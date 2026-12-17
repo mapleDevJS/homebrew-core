@@ -1,13 +1,14 @@
 class Slirp4netns < Formula
   desc "User-mode networking for unprivileged network namespaces"
   homepage "https://github.com/rootless-containers/slirp4netns"
-  url "https://github.com/rootless-containers/slirp4netns/archive/refs/tags/v1.3.3.tar.gz"
-  sha256 "8d24539967850bada944d56459eb9e9167357d57b39e864d95ed7d6c0dd0298d"
+  url "https://github.com/rootless-containers/slirp4netns/archive/refs/tags/v1.3.8.tar.gz"
+  sha256 "f08d0ba25c93778b851fa846f9a452216dae094f5137b64dd5ab36c809f703d5"
   license "GPL-2.0-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "dd912bc0ce8018c676baf2ea656ede9e286b4a8022674681f577aaf31ccaf0c3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "c1499a0137461b131c1f64210a5a2d732b260917d9a1c713342eb52d12bbbf18"
+    manifest_sha256 "40ca2aaf6b65e7913c821d2c8295934bc7fcf5d96d94694ae475c0e50ce28f7f"
+    sha256 cellar: :any, arm64_linux:  "8628a9619875acdd2a6380c08d77f84ae95801590cb8b6fc37e9ae857c59fae6"
+    sha256 cellar: :any, x86_64_linux: "840bdcbc56d6e9a3dfc9352ae159e04ca2fad21df2008cdb8a2a8c8b6570561c"
   end
 
   depends_on "autoconf" => :build
@@ -22,6 +23,18 @@ class Slirp4netns < Formula
   depends_on "libslirp"
   depends_on :linux
 
+  resource "homebrew-test-common", :test do
+    url "https://raw.githubusercontent.com/rootless-containers/slirp4netns/v1.2.1/tests/common.sh"
+    sha256 "756149863c2397c09fabbc0a3234858ad4a5b2fd1480fb4646c8fa9d294c001a"
+  end
+
+  resource "homebrew-test-api-socket", :test do
+    url "https://raw.githubusercontent.com/rootless-containers/slirp4netns/v1.2.1/tests/test-slirp4netns-api-socket.sh"
+    sha256 "075f43c98d9a848ab5966d515174b3c996deec8c290873d92e200dc6ceae1500"
+  end
+
+  deny_network_access!
+
   def install
     system "./autogen.sh"
     system "./configure", "--prefix=#{prefix}"
@@ -30,16 +43,6 @@ class Slirp4netns < Formula
   end
 
   test do
-    resource "homebrew-test-common" do
-      url "https://raw.githubusercontent.com/rootless-containers/slirp4netns/v1.2.1/tests/common.sh"
-      sha256 "756149863c2397c09fabbc0a3234858ad4a5b2fd1480fb4646c8fa9d294c001a"
-    end
-
-    resource "homebrew-test-api-socket" do
-      url "https://raw.githubusercontent.com/rootless-containers/slirp4netns/v1.2.1/tests/test-slirp4netns-api-socket.sh"
-      sha256 "075f43c98d9a848ab5966d515174b3c996deec8c290873d92e200dc6ceae1500"
-    end
-
     resource("homebrew-test-common").stage (testpath/"test")
     resource("homebrew-test-api-socket").stage (testpath/"test")
 

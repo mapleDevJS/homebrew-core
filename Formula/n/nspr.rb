@@ -1,8 +1,8 @@
 class Nspr < Formula
   desc "Platform-neutral API for system-level and libc-like functions"
   homepage "https://hg.mozilla.org/projects/nspr"
-  url "https://archive.mozilla.org/pub/nspr/releases/v4.38.2/src/nspr-4.38.2.tar.gz"
-  sha256 "e4092faeab77bdc9b32db1113e4215948ee768e26c4666db3b5a60b35f2c9105"
+  url "https://archive.mozilla.org/pub/nspr/releases/v4.41/src/nspr-4.41.tar.gz"
+  sha256 "c562b8ddfe93704b7dc077be013f01448fdc6c124b1821c0f10471a71cb2e9e6"
   license "MPL-2.0"
   compatibility_version 1
 
@@ -12,13 +12,15 @@ class Nspr < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "3805d2575867676338bd8bdb1bb4780482a14282b6a175826937404ebd1cb4dd"
-    sha256 cellar: :any,                 arm64_sequoia: "ceefc5a539beb299e3c9a57c9d7f53610bb81cba02902ed387cd5a37982ac046"
-    sha256 cellar: :any,                 arm64_sonoma:  "b2cd63bc9b605523db2d1bf60c0f5f6f0d5531983ba7fcc2d3063060ebe25cbd"
-    sha256 cellar: :any,                 sonoma:        "4eeb9ea3c9f202f2d35205f36bc3c36db4484ed3805ea1b1887e6c6b1f6c3c3d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "94d286afeb03039c370534bbe9efeb43ed42c72853541d059f0abf7624a6ae34"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1c6caf9854b18196ecd60afa83011882654e93b5244524962bb1389f68981231"
+    manifest_sha256 "d4b19e988e01425d0e202950a50faa069f44e87f8c4711d7e467f52b59e3832e"
+    sha256 cellar: :any, arm64_golden_gate: "25b9cc4221fb34c3af7c5c60e4dd3c647dc01699dc88dc65eaf552b7ed7fac4c"
+    sha256 cellar: :any, arm64_tahoe:       "3a878872def2d80cbb89df3950554a493f31fe9e93fc2fd8e1c066cf663e2fae"
+    sha256 cellar: :any, arm64_sequoia:     "2623e1272ea3b2ecf96f1cf678fedde3c5d91cb46a7a51c544dea3c7db581a57"
+    sha256 cellar: :any, arm64_linux:       "237555dfb50937ab0ffc153e463e203f34dfaa22207aae7dc40be9c2a7ecb210"
+    sha256 cellar: :any, x86_64_linux:      "a56e5253473c3b24d5a4743a044451853307c5e9738108c169062d89ceb857da"
   end
+
+  deny_network_access!
 
   def install
     ENV.deparallelize
@@ -33,12 +35,6 @@ class Nspr < Formula
       ]
       args << "--enable-macos-target=#{MacOS.version}" if OS.mac?
       system "./configure", *args
-
-      if OS.mac?
-        # Remove the broken (for anyone but Firefox) install_name
-        inreplace "config/autoconf.mk", "-install_name @executable_path/$@ ", "-install_name #{lib}/$@ "
-      end
-
       system "make"
       system "make", "install"
 

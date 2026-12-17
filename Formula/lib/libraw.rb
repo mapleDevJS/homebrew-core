@@ -1,11 +1,10 @@
 class Libraw < Formula
   desc "Library for reading RAW files from digital photo cameras"
   homepage "https://www.libraw.org/"
-  url "https://www.libraw.org/data/LibRaw-0.22.0.tar.gz"
-  sha256 "1071e6e8011593c366ffdadc3d3513f57c90202d526e133174945ec1dd53f2a1"
+  url "https://www.libraw.org/data/LibRaw-0.22.3.tar.gz"
+  sha256 "789f3c33466210a1a0907f747a97c715d21bbf4af712f257fcbbd90111b227e4"
   license any_of: ["LGPL-2.1-only", "CDDL-1.0"]
-  revision 1
-  compatibility_version 1
+  compatibility_version 2
 
   livecheck do
     url "https://www.libraw.org/download/"
@@ -13,12 +12,12 @@ class Libraw < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "84d64ea419852d30e62b845b818bf7787cdea94a320963e3c5b2aef4343cc9fd"
-    sha256 cellar: :any,                 arm64_sequoia: "103ad865d34ea2ff122569821813fbacd03684c3b5dc20554fd2e49ea28b665a"
-    sha256 cellar: :any,                 arm64_sonoma:  "8e96444be4032ee949444f0d67b874a22dfbb886ce68ddb9cfb5f06f576fb8ac"
-    sha256 cellar: :any,                 sonoma:        "9bb269ce1bd8563a0ca1941a1d40bb267e4870823ad086d3fb4fc066295c03ed"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e9287051f314cfdc92f385016fb6b234054b62ceaaa96d4eff9ad00d2ce08fc5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e670484b1d2a43f0a67e54418f3bfbe0cc152b9940d6a6fa118820a54d6cb472"
+    manifest_sha256 "7e356fcf2b0311c31dcbbc94bb914f80169798f5bde7b344b4217581dbc594fd"
+    sha256 cellar: :any, arm64_golden_gate: "3e328426ade77de1722d25c7649c4658556bfa4059da951cb37cbc1ca2626ca3"
+    sha256 cellar: :any, arm64_tahoe:       "d1eb97ac93caeff19b655788fc2e57762f80e869ce30b5e0ff15fc787b42ed75"
+    sha256 cellar: :any, arm64_sequoia:     "5c38386ead9d07465b4855a5cf06883460d9f4528b14a22813b9cd98277cab26"
+    sha256 cellar: :any, arm64_linux:       "e736dd3937afbf8c5f9a40ec5f0336ffbc9092859f415073f5930511eeaaae58"
+    sha256 cellar: :any, x86_64_linux:      "9e4e2b9d488641d187fa131a928be510ea032172695f9494a075f8f0692d6da7"
   end
 
   head do
@@ -41,6 +40,14 @@ class Libraw < Formula
     depends_on "zlib-ng-compat"
   end
 
+  resource "homebrew-librawtestfile", :test do
+    url "https://www.rawsamples.ch/raws/nikon/d1/RAW_NIKON_D1.NEF"
+    mirror "https://web.archive.org/web/20200703103724/https://www.rawsamples.ch/raws/nikon/d1/RAW_NIKON_D1.NEF"
+    sha256 "7886d8b0e1257897faa7404b98fe1086ee2d95606531b6285aed83a0939b768f"
+  end
+
+  deny_network_access!
+
   def install
     # Work around "checking for OpenMP flag of C compiler... unknown".
     # Using -dead_strip_dylibs so `brew linkage` can show if OpenMP is actually used.
@@ -54,12 +61,6 @@ class Libraw < Formula
   end
 
   test do
-    resource "homebrew-librawtestfile" do
-      url "https://www.rawsamples.ch/raws/nikon/d1/RAW_NIKON_D1.NEF"
-      mirror "https://web.archive.org/web/20200703103724/https://www.rawsamples.ch/raws/nikon/d1/RAW_NIKON_D1.NEF"
-      sha256 "7886d8b0e1257897faa7404b98fe1086ee2d95606531b6285aed83a0939b768f"
-    end
-
     resource("homebrew-librawtestfile").stage(testpath)
     filename = "RAW_NIKON_D1.NEF"
     system bin/"raw-identify", "-u", filename

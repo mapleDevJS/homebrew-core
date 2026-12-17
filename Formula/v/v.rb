@@ -13,17 +13,22 @@ class V < Formula
     patch do
       url "https://github.com/rupa/v/commit/d19e6ea79fe361c2c62fbf514d52691042ff83e1.patch?full_index=1"
       sha256 "13ca8ba595db0b168fc0a8b8363386ecdbc216cc3d6a94811b5bfa30d5abbbbf"
+      type :backport
+      resolves "https://github.com/rupa/v/issues/22"
     end
   end
 
   bottle do
     rebuild 1
+    manifest_sha256 "17f0bcd16ede11bfa23834b86ba74cfdfd041a05774c31cf6978e88ad71e8e19"
     sha256 cellar: :any_skip_relocation, all: "02186023120c9b712a9eb310bf10b090cee1e693c8e4f302880a414d8ea6f3e7"
   end
 
   uses_from_macos "vim"
 
   conflicts_with "vlang", because: "both install `v` binaries"
+
+  deny_network_access!
 
   def install
     # Align documentation to generate `:all` bottle

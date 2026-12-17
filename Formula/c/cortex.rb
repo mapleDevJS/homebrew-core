@@ -1,8 +1,8 @@
 class Cortex < Formula
   desc "Long term storage for Prometheus"
   homepage "https://cortexmetrics.io/"
-  url "https://github.com/cortexproject/cortex/archive/refs/tags/v1.20.1.tar.gz"
-  sha256 "606c4b3b2c25b2e339a53bb4d103dc31417742acbf078c4bb2333f66c331f09e"
+  url "https://github.com/cortexproject/cortex/archive/refs/tags/v1.22.0.tar.gz"
+  sha256 "eebef940dd30baceffc2658da4a5ef85911246dd2abd53e257067131cb97e853"
   license "Apache-2.0"
   head "https://github.com/cortexproject/cortex.git", branch: "master"
 
@@ -12,20 +12,26 @@ class Cortex < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3e86a0a76dd5d0c010675f07735b3cbbf94f487a5332764915f54697eb4db89b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "da6e0316585d857d5325c9ad80d64b8a7cc19b715e517b64f2aa6184bc0a8e82"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5256ca98ca78dc9c65feb1cee165a67067ffca426c8b91545d35cf962aec2dc5"
-    sha256 cellar: :any_skip_relocation, sonoma:        "cecedb96cd0e90c2c5214da360068360140864f71773b0c077e8756ec8b0e128"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "649fa031a84da07ea86a2b8d8a26d685b92dc2dc65126d694abd27bcbcf7d9bf"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "208cf7780d98e6531262b1242560688cffaa2a43aef6d1cd98f792a41dc17974"
+    manifest_sha256 "d1e2e96e24447c34baf0bce374bc5cc336f8caaf62a092edb91b4d8825093dfc"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "32a087ddbca6e0c5b73f4b20f93a578449dbc7ee8f4220eb13a3f0dfea707626"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "22f5b203a7b4a4bf86e956d8540b2907d87b04651fc9ea9391ee9990efd62f81"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0703caa7d4badfe64627df32a8ace39d1c98db4d2f61de83c322a2222575240f"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "64d17ed5843440b22655b3b1bb20ea39dfa5b739c7760b640eb2d55c4c8242dc"
+    sha256 cellar: :any,                 x86_64_linux:      "30e3b20395cc59c86e8fc615084cda8f061dd7cef315d641b6d3428fbaed5c96"
   end
 
   depends_on "go" => :build
 
   conflicts_with "cortexso", because: "both install `cortex` binaries"
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/cortex"
+    system "go", "build", *std_go_args, "./cmd/cortex"
     inreplace "docs/configuration/single-process-config-blocks.yaml", "/tmp", var
     etc.install "docs/configuration/single-process-config-blocks.yaml" => "cortex.yaml"
   end

@@ -1,18 +1,21 @@
 class GnomeOnlineAccounts < Formula
   desc "Single sign-on framework for GNOME"
   homepage "https://gitlab.gnome.org/GNOME/gnome-online-accounts"
-  url "https://download.gnome.org/sources/gnome-online-accounts/3.58/gnome-online-accounts-3.58.0.tar.xz"
-  sha256 "344d4dff9149a1adc4539417193e1eccc2f76ef40ac24e104ccf58072be55999"
+  url "https://download.gnome.org/sources/gnome-online-accounts/3.58/gnome-online-accounts-3.58.1.tar.xz"
+  sha256 "9ec1900cc51409c2067c07c828c10be06fe3bf68d2999bb72d7d5ed325ed9bbc"
   license "LGPL-2.0-or-later"
   head "https://gitlab.gnome.org/GNOME/gnome-online-accounts.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "2ff012c67d2a447bbeece45eca78ae3ca378890226918a4c21104bc2a30ae3b1"
-    sha256 arm64_sequoia: "f7b31e9528928f504d637396a69ea88aeb106f385fd912a5b5cf695cc4e2a99d"
-    sha256 arm64_sonoma:  "264166ba82934bf5846ea9ad04faa5dd8bf02eb83a13f8783c3cab7988fc0879"
-    sha256 sonoma:        "7436127fdbccac45c6f63efcde3a0c9d7c4fa24a59b5ae929893074bc3e9e8d0"
-    sha256 arm64_linux:   "bc2a40f73ea524c6811d3c5fa6286ef6b8b2e55b79a34578fc2dc170cd326d2f"
-    sha256 x86_64_linux:  "c1844d6614d2ec4169aa9155c4aab1939f2ec60259a29c5b973c5722b0ccc3fc"
+    rebuild 1
+    manifest_sha256 "0593d5b40081189832216cb2f1cd0d33ae2ceebbea68acfaa8ea4b34fc4237a7"
+    sha256 arm64_golden_gate: "85333c894a54fd1ba5d003abf61b5436ff9ec52d6239b5ca14a7ceeafb347fcf"
+    sha256 arm64_tahoe:       "04cf13423a86157fcdea4e74c97705f0450c53afc44794a71d5833760db100af"
+    sha256 arm64_sequoia:     "569c6f34e4ea94f239a0658f77ab1d10a77d02fc70bc2ad61de233cf48f49778"
+    sha256 arm64_sonoma:      "f2eeca5d607caa40105168e758381e55e59f38de52f8e88ad05c70ca425520cc"
+    sha256 sonoma:            "5cd23d2d6387c197c34111949750f2d894f61db35400b41d9a776537febf96c5"
+    sha256 arm64_linux:       "21b0d3091f9e7ac60d62bbdf7751f41b6b1384395f7da8585ee75c6e7fca04ec"
+    sha256 x86_64_linux:      "b470a5116c0d3a9164ad846b92925e57c40a78bab53c35a9a61b6fb79dc858f8"
   end
 
   depends_on "dbus" => :build
@@ -46,6 +49,8 @@ class GnomeOnlineAccounts < Formula
     depends_on "krb5"
   end
 
+  deny_network_access!
+
   def install
     # NOTE: `libgoa` is split out to provide a lightweight formula with minimal dependencies
     inreplace "src/meson.build", /^subdir\('goa'\)$/, "libgoa_dep = dependency(goa_api_name)"
@@ -62,9 +67,9 @@ class GnomeOnlineAccounts < Formula
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system Formula["glib"].opt_bin/"glib-compile-schemas", HOMEBREW_PREFIX/"share/glib-2.0/schemas"
-    system Formula["gtk4"].opt_bin/"gtk4-update-icon-cache", "-f", "-t", HOMEBREW_PREFIX/"share/icons/hicolor"
+  post_install_steps do
+    compile_gsettings_schemas
+    update_gtk_icon_cache
   end
 
   test do

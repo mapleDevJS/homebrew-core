@@ -1,10 +1,9 @@
 class Qt5compat < Formula
   desc "Qt 5 Core APIs that were removed in Qt 6"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qt5compat-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qt5compat-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qt5compat-everywhere-src-6.11.0.tar.xz"
-  sha256 "e62954646b2749723aa5c7db32faab407358734075590058a01e793382d4c63e"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qt5compat-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qt5compat-everywhere-src-6.12.1.tar.xz"
+  sha256 "32f47f68de1299d48faf02858be66fd708ee1273b1579e4fad474e7e728318b5"
   license all_of: [
     { any_of: ["LGPL-3.0-only", "GPL-2.0-only", "GPL-3.0-only"] },
     "BSD-2-Clause", # src/core5/codecs
@@ -18,22 +17,24 @@ class Qt5compat < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ce6be2bef184fd605bccd465da49161963095a7a5825ffa2ab4efdd50516e581"
-    sha256 cellar: :any,                 arm64_sequoia: "ed41b90ab51f152301f7a6ce7c0ddf3cbf0eeda457c90a58bbf6f51e8518b94a"
-    sha256 cellar: :any,                 arm64_sonoma:  "288951e0220c68ef54e8d010b160a7aa5b378f7e92286a85eae09bee162a81f2"
-    sha256 cellar: :any,                 sonoma:        "ed7ca647b517ae4565dbc7aa25e718f9aa80b7f6a8f267aa11938c2bfb2512e7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c83f03e9b436c11278492ff7ea1bf505bf7c53664994d0893ea67a7b104472a2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a2a33fc1094d7a5878328ae3a0d7d54667fd879e41e8e16df1060157fab4fb29"
+    manifest_sha256 "a45b0e4769bb58f3a11af1490fbaaf4f23700b36b9526049657a1303c24d2ec2"
+    sha256 cellar: :any, arm64_golden_gate: "b16f1619f15f3ac9aeaafdb6af48438de81f01e2c6d64dae350d2cc39ff2120c"
+    sha256 cellar: :any, arm64_tahoe:       "24a3e43100200b108f527b843f463b9ac7c1768558e4905769d7865bdda33368"
+    sha256 cellar: :any, arm64_sequoia:     "847399d3787f58b82f96412530d9534d4e7e83567b00a9a28e6c2199bea88fa4"
+    sha256 cellar: :any, arm64_linux:       "4206876426ca4caadfb8e5bfa90568b38ad9caf9c88446da5efcaa1b2c549767"
+    sha256 cellar: :any, x86_64_linux:      "ae4012925e7b54fdac2f44b628689ebcbb06ace18fd2b8ed6b749a16a16a157c"
   end
 
   depends_on "cmake" => [:build, :test]
   depends_on "ninja" => :build
   depends_on "pkgconf" => :test
 
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "qtbase"
   depends_on "qtdeclarative"
   depends_on "qtshadertools"
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -90,7 +91,7 @@ class Qt5compat < Formula
 
     ENV.delete "CPATH" if OS.mac?
     mkdir "qmake" do
-      system Formula["qtbase"].bin/"qmake", testpath/"test.pro"
+      system formula_opt_bin("qtbase")/"qmake", testpath/"test.pro"
       system "make"
       system "./test"
     end

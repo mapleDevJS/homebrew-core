@@ -1,10 +1,10 @@
 class OpenjdkAT8 < Formula
   desc "Development kit for the Java programming language"
   homepage "https://openjdk.org/"
-  url "https://github.com/openjdk/jdk8u/archive/refs/tags/jdk8u482-ga.tar.gz"
-  version "1.8.0-482"
-  BUILD_NUMBER = "b08".freeze # Please update when a new GA release is available: https://wiki.openjdk.org/spaces/jdk8u/overview.
-  sha256 "5f39085895a59d77dbe256427289558ae100013a547bcc7417492eea8b22b224"
+  url "https://github.com/openjdk/jdk8u/archive/refs/tags/jdk8u514-ga.tar.gz"
+  version "1.8.0-514"
+  BUILD_NUMBER = "b01".freeze # Please update when a new GA release is available: https://wiki.openjdk.org/spaces/jdk8u/overview
+  sha256 "99c43515f340937220fc99a99b43201809b7534b7821c41ce620a80fe2a07494"
   license "GPL-2.0-only"
 
   livecheck do
@@ -16,21 +16,24 @@ class OpenjdkAT8 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 sonoma:       "00a07d38b70286d9aa1fd41bf437b5fac36ef59d47d0717dc8270dfe226739b9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "6fbda949244ca72f7be006dc37f27ea7cab2dac0310a297c7cab697db9149486"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "9322d6b0d39dc54126928b937573645d0444b2f2d0ccd20b1087261d8d1fe650"
+    manifest_sha256 "89c263b5bd6b467bfbd9729a2fdb5ec9cba99db002194f25e55e3d09adda6fea"
+    sha256 cellar: :any, arm64_linux:  "a331826710d913c73a14714bbb6d4e07d4f1ef1806833940b0decd226dffcf5d"
+    sha256 cellar: :any, x86_64_linux: "501eff7c7fe494c77abc2a3760ae53defb8e48f67f82443445cb4a3eb238402b"
   end
 
   keg_only :versioned_formula
+
+  deprecate! date: "2022-03-13", because: :unmaintained
+  disable! date: "2030-12-31", because: :unmaintained
 
   depends_on "autoconf" => :build
   depends_on "pkgconf" => :build
   depends_on "freetype"
   depends_on "giflib"
 
-  uses_from_macos "cups"
-  uses_from_macos "unzip"
-  uses_from_macos "zip"
+  uses_from_macos "unzip" => :build
+  uses_from_macos "zip" => :build
+  uses_from_macos "cups" => :no_linkage
 
   on_macos do
     depends_on arch: :x86_64
@@ -41,14 +44,14 @@ class OpenjdkAT8 < Formula
   end
 
   on_linux do
+    depends_on "libxt" => :build
     depends_on "alsa-lib"
-    depends_on "fontconfig"
+    depends_on "fontconfig" => :no_linkage
     depends_on "libx11"
     depends_on "libxext"
     depends_on "libxi"
-    depends_on "libxrandr"
+    depends_on "libxrandr" => :no_linkage
     depends_on "libxrender"
-    depends_on "libxt"
     depends_on "libxtst"
   end
 
@@ -71,8 +74,10 @@ class OpenjdkAT8 < Formula
     end
   end
 
-  # NOTE: Since macOS Sonoma or newer don't include the required headers for JNF (JavaNativeFoundation.framework),
-  # we will use the headers provided at https://github.com/apple/openjdk.
+  # NOTE: macOS Sonoma+ SDK removed the JavaNativeFoundation headers required by JDK 8's Serviceability Agent (SA)
+  # and AppleScript engine. We provide a header-only shim placed in a framework-like layout and inject the framework
+  # search path into saproc.make so the SA debugger backend can find the headers while still linking against the
+  # system framework.
   resource "JavaNativeFoundation" do
     on_sonoma :or_newer do
       url "https://github.com/apple/openjdk/archive/refs/tags/iTunesOpenJDK-1014.0.2.12.1.tar.gz"
@@ -84,26 +89,27 @@ class OpenjdkAT8 < Formula
   patch :p0 do
     url "https://raw.githubusercontent.com/macports/macports-ports/04ad4a17332e391cd359271965d4c6dac87a7eb2/java/openjdk8/files/0001-8181503-Can-t-compile-hotspot-with-c-11.patch"
     sha256 "a02e0ea7c70390796e46b8b6565f986fedc17a08aa039ee3306438a39a60538a"
+    type :unofficial
   end
   patch :p0 do
     url "https://raw.githubusercontent.com/macports/macports-ports/04ad4a17332e391cd359271965d4c6dac87a7eb2/java/openjdk8/files/0006-Disable-C-11-warnings.patch"
     sha256 "127d9508b72005e849a6ada6adf04bd49a236731d769810e67793bdf2aa722fe"
+    type :unofficial
   end
   patch :p0, :DATA
 
   def install
     _, _, update = version.to_s.rpartition("-")
+
     boot_jdk = buildpath/"boot-jdk"
     resource("boot-jdk").stage boot_jdk
+
     java_options = ENV.delete("_JAVA_OPTIONS")
 
     # Work around clashing -I/usr/include and -isystem headers, as superenv already handles this detail for us.
-    inreplace "common/autoconf/flags.m4",
-              '-isysroot \"$SYSROOT\"', ""
+    inreplace "common/autoconf/flags.m4", '-isysroot \"$SYSROOT\"', ""
     inreplace "common/autoconf/toolchain.m4",
               '-isysroot \"$SDKPATH\" -iframework\"$SDKPATH/System/Library/Frameworks\"', ""
-    inreplace "hotspot/make/bsd/makefiles/saproc.make",
-              '-isysroot "$(SDKPATH)" -iframework"$(SDKPATH)/System/Library/Frameworks"', ""
 
     if OS.mac?
       # Fix macOS version detection. After 10.10 this was changed to a 6 digit number,
@@ -111,6 +117,25 @@ class OpenjdkAT8 < Formula
       inreplace "hotspot/make/bsd/makefiles/gcc.make" do |s|
         s.gsub! "$(subst .,,$(MACOSX_VERSION_MIN))", ENV["HOMEBREW_MACOS_VERSION_NUMERIC"]
         s.gsub! "MACOSX_VERSION_MIN=11.00.00", "MACOSX_VERSION_MIN=#{MacOS.version}"
+      end
+
+      if MacOS.version >= :sonoma
+        resource("JavaNativeFoundation").stage do
+          # Create a framework-like header shim that the saproc.make -F flag will find
+          # when searching for JavaNativeFoundation.framework.
+          jnf_shim = buildpath/"JavaNativeFoundation.framework"
+          jnf_headers = jnf_shim/"Headers"
+          jnf_headers.mkpath
+
+          # Copy the headers from Apple's openjdk archive.
+          Dir["apple/JavaNativeFoundation/JavaNativeFoundation/*.h"].each do |header|
+            cp header, jnf_headers
+          end
+        end
+
+        # Inject -F flag into saproc.make's SA_SYSROOT_FLAGS so the SA debugger backend compilation
+        # finds our header shim before falling through to the (headerless) system framework.
+        inreplace "hotspot/make/bsd/makefiles/saproc.make", "SA_SYSROOT_FLAGS=", "SA_SYSROOT_FLAGS=-F#{buildpath} "
       end
     else
       # Fix linker errors on brewed GCC.
@@ -136,6 +161,7 @@ class OpenjdkAT8 < Formula
     ]
 
     ldflags = ["-Wl,-rpath,#{loader_path.gsub("$", "\\$$$$")}/server"]
+
     if OS.mac?
       args += %w[
         --with-toolchain-type=clang
@@ -145,21 +171,12 @@ class OpenjdkAT8 < Formula
       extra_cflags = []
       extra_cxxflags = []
 
-      # On macOS Sonoma or newer, we provide the missing JNF headers from an external resource.
       if MacOS.version >= :sonoma
-        resource("JavaNativeFoundation").stage do
-          jnf_headers = buildpath/"jnf-headers"
-          jnf_headers.install Pathname.pwd/"apple/JavaNativeFoundation/JavaNativeFoundation"
-          # Work around for missing 'JavaNativeFoundation/JavaNativeFoundation.h' in MacosxDebuggerLocal.m.
-          (buildpath/"hotspot/agent/src/os/bsd").install_symlink jnf_headers
-          # Add JNF headers to extra flags.
-          extra_cflags << "-I#{jnf_headers}"
-          extra_cxxflags << "-I#{jnf_headers}"
-        end
+        # The JDK build system's jdk/makefiles also compile AppleScript sources that import JavaNativeFoundation.
+        # Adding -F here ensures those compilation units find our header shim.
+        extra_cflags << "-F#{buildpath}"
+        extra_cxxflags << "-F#{buildpath}"
       end
-
-      # Work around Xcode 16 bug: https://bugs.openjdk.org/browse/JDK-8340341.
-      extra_cflags << "-mllvm -enable-constraint-elimination=0" if DevelopmentTools.clang_build_version == 1600
 
       args << "--with-extra-cflags=#{extra_cflags.join(" ")}" unless extra_cflags.empty?
       args << "--with-extra-cxxflags=#{extra_cxxflags.join(" ")}" unless extra_cxxflags.empty?
@@ -176,6 +193,7 @@ class OpenjdkAT8 < Formula
       extra_rpath = rpath(source: libexec/"lib"/arch, target: libexec/"jre/lib"/arch)
       ldflags << "-Wl,-rpath,#{extra_rpath.gsub("$", "\\$$$$")}"
     end
+
     args << "--with-extra-ldflags=#{ldflags.join(" ")}"
 
     system "bash", "common/autoconf/autogen.sh"
@@ -185,13 +203,12 @@ class OpenjdkAT8 < Formula
     system "make", "bootcycle-images", "CONF=release"
 
     cd "build/release/images" do
-      jdk = libexec
-
       if OS.mac?
         libexec.install Dir["j2sdk-bundle/*"].first => "openjdk.jdk"
-        jdk /= "openjdk.jdk/Contents/Home"
+        jdk = libexec/"openjdk.jdk/Contents/Home"
       else
         libexec.install Dir["j2sdk-image/*"]
+        jdk = libexec
       end
 
       bin.install_symlink Dir[jdk/"bin/*"]
@@ -213,7 +230,7 @@ class OpenjdkAT8 < Formula
   test do
     (testpath/"HelloWorld.java").write <<~JAVA
       class HelloWorld {
-        public static void main(String args[]) {
+        public static void main(String[] args) {
           System.out.println("Hello, world!");
         }
       }
@@ -226,23 +243,6 @@ class OpenjdkAT8 < Formula
 end
 
 __END__
---- jdk/src/share/bin/splashscreen_stubs.c
-+++ jdk/src/share/bin/splashscreen_stubs.c
-@@ -61,11 +61,11 @@
- #define INVOKEV(name) _INVOKE(name, ,;)
-
- int     DoSplashLoadMemory(void* pdata, int size) {
--    INVOKE(SplashLoadMemory, NULL)(pdata, size);
-+    INVOKE(SplashLoadMemory, 0)(pdata, size);
- }
-
- int     DoSplashLoadFile(const char* filename) {
--    INVOKE(SplashLoadFile, NULL)(filename);
-+    INVOKE(SplashLoadFile, 0)(filename);
- }
-
- void    DoSplashInit(void) {
-
 --- jdk/src/share/native/com/sun/java/util/jar/pack/jni.cpp
 +++ jdk/src/share/native/com/sun/java/util/jar/pack/jni.cpp
 @@ -292,7 +292,7 @@

@@ -12,13 +12,18 @@ class GitSecrets < Formula
     patch do
       url "https://github.com/awslabs/git-secrets/commit/65891e23f341f159098300999edcce5983cd3ad8.patch?full_index=1"
       sha256 "add9ad9f5778dd38885a23b8b394601061a203d1862b91cd64c5ca2a0c9a6ab2"
+      type :backport
+      resolves "https://github.com/awslabs/git-secrets/pull/221"
     end
   end
 
   bottle do
     rebuild 1
+    manifest_sha256 "4f1f8a5b5cc8395ed7a680d625b60628be8aeeb6bc8dd7005c9d1366181a47f1"
     sha256 cellar: :any_skip_relocation, all: "826637bd7920ad23df848a7ffbfadb79a7d7c918b330d80bc7fea4dfb9fed1d5"
   end
+
+  deny_network_access!
 
   def install
     system "make", "install", "PREFIX=#{prefix}"

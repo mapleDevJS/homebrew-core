@@ -4,4 +4,9 @@ self-hosted-runner:
 # Configuration variables in array of strings defined in your repository or
 # organization. `null` means disabling configuration variables check.
 # Empty array means no configuration variable is allowed.
-config-variables: []
+config-variables:
+  - BREW_COMMIT_CLIENT_ID
+paths:
+  "**/.github/workflows/*command-not-found-db.yml":
+    ignore:
+      - unexpected key "queue" for "concurrency" section

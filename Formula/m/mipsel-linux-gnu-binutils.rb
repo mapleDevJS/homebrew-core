@@ -1,9 +1,9 @@
 class MipselLinuxGnuBinutils < Formula
   desc "GNU Binutils for mipsel-linux-gnu cross development"
   homepage "https://www.gnu.org/software/binutils/"
-  url "https://ftpmirror.gnu.org/gnu/binutils/binutils-2.46.0.tar.bz2"
-  mirror "https://ftp.gnu.org/gnu/binutils/binutils-2.46.0.tar.bz2"
-  sha256 "0f3152632a2a9ce066f20963e9bb40af7cf85b9b6c409ed892fd0676e84ecd12"
+  url "https://ftpmirror.gnu.org/binutils/binutils-2.47.tar.bz2"
+  mirror "https://ftp.gnu.org/gnu/binutils/binutils-2.47.tar.bz2"
+  sha256 "3068128c75cda9f898ccb4211d360246e8e195ffcc9dfb655b23ae23a54800e8"
   license "GPL-3.0-or-later"
 
   livecheck do
@@ -11,12 +11,15 @@ class MipselLinuxGnuBinutils < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "4f2876466d14051cf1cf6890da71148670f00c82610a5fe20592883ffa119444"
-    sha256 arm64_sequoia: "2a920ce4962541fbcd5ae03208e48cd9a562b972faf85a76938012e26aa44a78"
-    sha256 arm64_sonoma:  "b82236a26d9b2235a5f8de2d1d8788b2fbb64b92d56c1876bd588bc11267d744"
-    sha256 sonoma:        "7f1439192d29370f05571db6e11567524b075949d267b3e6847006d6334bec51"
-    sha256 arm64_linux:   "6947cc92890d2080de3d2cab0c717848b23e0a15585520d07ea77dbaae5f4866"
-    sha256 x86_64_linux:  "6cd7b50a76625e3dc2be82a336c8be32825d79266a589688e1f8268b59634a5e"
+    rebuild 1
+    manifest_sha256 "2d75c80909489246dc7670d93773538208c6a0b9b7db8493c978bde6973f51c6"
+    sha256 arm64_golden_gate: "29975d46bb7bfffb272512c6d7760ff5c2631f50ea8ef59e5cb9edaaf9366c13"
+    sha256 arm64_tahoe:       "94b594f3b82445d2508a7bbbf23c82b7a0de3d61cf9e657a2e9d23913ae2e533"
+    sha256 arm64_sequoia:     "8819ec12a0d970f550d30c2689257c63f0eaf47f53d83a428ecb979df4bf4dea"
+    sha256 arm64_sonoma:      "5fc7b613f8aae5059f398bd8f1edf251980eeec047ee8ae0d8355a3f21c34526"
+    sha256 sonoma:            "0b0c8bc1a2c99e12580ae8ac700074383321d163d8558109994c86bcbe6640d4"
+    sha256 arm64_linux:       "3c9dc197b2c8ee65be7102f723e1e5b40f38f5bee7301a5be2fb775868ca7311"
+    sha256 x86_64_linux:      "26d2ae87384660ae92caf7e29292d517452108e0d1f27ec76c0f5d9358ac77da"
   end
 
   depends_on "pkgconf" => :build
@@ -30,6 +33,8 @@ class MipselLinuxGnuBinutils < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     target = "mipsel-linux-gnu"
     system "./configure", "--target=#{target}",
@@ -37,7 +42,7 @@ class MipselLinuxGnuBinutils < Formula
                           "--with-system-zlib",
                           "--with-zstd",
                           "--disable-nls",
-                          *std_configure_args(libdir: lib/"target")
+                          *std_configure_args(libdir: lib/target)
     system "make"
     system "make", "install"
   end

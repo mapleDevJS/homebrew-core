@@ -1,18 +1,24 @@
 class Kubevious < Formula
   desc "Detects and prevents Kubernetes misconfigurations and violations"
-  homepage "https://github.com/kubevious/cli"
+  homepage "https://kubevious.io"
   url "https://registry.npmjs.org/kubevious/-/kubevious-1.0.64.tgz"
   sha256 "f67bb559bd0aee165186307e678cf03141ade8f8b79127bd10be0f47d85d0348"
   license "Apache-2.0"
 
   bottle do
     rebuild 1
+    manifest_sha256 "5b4d4cd7089685d43fb8f12f9ddb4cc597ff949786da31cf616223bca8525027"
     sha256 cellar: :any_skip_relocation, all: "0a90f43ca3f6dc2ce0eff8244708ad484bf9a6860f949a04fb124a0536f41b72"
   end
 
   depends_on "node"
 
+  allow_network_access! [:build, :test]
+
   def install
+    # Avoid the-logger==2.1.2 which is missing pino-multi-stream
+    inreplace "package.json", '"the-logger": "^2.1.1"', '"the-logger": "2.1.1"'
+
     system "npm", "install", *std_npm_args
     bin.install_symlink libexec.glob("bin/*")
   end

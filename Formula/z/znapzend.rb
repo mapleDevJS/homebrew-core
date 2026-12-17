@@ -1,8 +1,8 @@
 class Znapzend < Formula
   desc "ZFS backup with remote capabilities and mbuffer integration"
   homepage "https://www.znapzend.org/"
-  url "https://github.com/oetiker/znapzend/releases/download/v0.23.2/znapzend-0.23.2.tar.gz"
-  sha256 "69928caacde7468e5154d81197e257cd0c85ee3eedb3192be67fdfe486defefe"
+  url "https://github.com/oetiker/znapzend/releases/download/v0.23.6/znapzend-0.23.6.tar.gz"
+  sha256 "2b8903544b4013e3f059afa4812d20bc9d889d7ffda5a8fc5b7728f36599767a"
   license "GPL-3.0-or-later"
   head "https://github.com/oetiker/znapzend.git", branch: "master"
 
@@ -16,23 +16,80 @@ class Znapzend < Formula
 
   bottle do
     rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "0f04b481b943342f0ffe5a58835319c20820041f31311f29547f16e6ef72366e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "405bbba19b8422e333e11f67f73eb0c61a66150e551428f0c04b12aca2c1db99"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bd97162625dcc01bf084c870bdf6fd3ba45e3e0967c9b5108fec6cef9f11919b"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "d72402cd84c52f88fe2fcd86892efdd79f379ac886ef71fcf4143651d1e190db"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4c9f4aaa841ce75048b37c4c1c54a6860f40903f2e2463c8bbb5f95c1994d3b2"
-    sha256 cellar: :any_skip_relocation, ventura:       "f6273d56bb1e0c20ded2d6f4079cf7548dfd99bbab933ab4fc0b4cffae136869"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e713956866b46b71f518756ae9590023be91a54fa339a80fa05b30b6989ed43c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b66995be03c18d0b108924cc165fc08c19eb6ac27c4810669af9187ef16d7c99"
+    manifest_sha256 "abfb02d2ae24238831b3c8c4f7c98a902e11df25db31b4cc1e4fbb5e0db56530"
+    sha256 cellar: :any_skip_relocation, all: "051815a5a7dc66b5b31187d81767ccd4f49d213e4816311222b186d583c21a91"
   end
 
-  uses_from_macos "perl", since: :big_sur
+  depends_on "pod2man" => :build # generate same manpage on all OS
+  uses_from_macos "perl"
+
+  resource "ExtUtils::Config" do
+    url "https://cpan.metacpan.org/authors/id/L/LE/LEONT/ExtUtils-Config-0.010.tar.gz"
+    sha256 "82e7e4e90cbe380e152f5de6e3e403746982d502dd30197a123652e46610c66d"
+  end
+
+  resource "ExtUtils::Helpers" do
+    url "https://cpan.metacpan.org/authors/id/L/LE/LEONT/ExtUtils-Helpers-0.028.tar.gz"
+    sha256 "c8574875cce073e7dc5345a7b06d502e52044d68894f9160203fcaab379514fe"
+  end
+
+  resource "ExtUtils::InstallPaths" do
+    url "https://cpan.metacpan.org/authors/id/L/LE/LEONT/ExtUtils-InstallPaths-0.015.tar.gz"
+    sha256 "7d64eb2dfa87ead010cdf55c8a1bdfde50b7b5852d7cb8cf2304f55bea2eb007"
+  end
+
+  resource "Module::Build::Tiny" do
+    url "https://cpan.metacpan.org/authors/id/L/LE/LEONT/Module-Build-Tiny-0.053.tar.gz"
+    sha256 "3726d622da6f655e88fdf89e4fd597709c44970b47de65082003e8d86b5e193a"
+  end
+
+  resource "Class::Method::Modifiers" do
+    url "https://cpan.metacpan.org/authors/id/E/ET/ETHER/Class-Method-Modifiers-2.15.tar.gz"
+    sha256 "65cd85bfe475d066e9186f7a8cc636070985b30b0ebb1cde8681cf062c2e15fc"
+  end
+
+  resource "Role::Tiny" do
+    url "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Role-Tiny-2.002005.tar.gz"
+    sha256 "4618ec524618c104dc28a8cc86af129a00cad282aea7f4c75060ba05d4c8f4d7"
+  end
+
+  resource "Mojolicious" do
+    url "https://cpan.metacpan.org/authors/id/S/SR/SRI/Mojolicious-9.53.tar.gz"
+    sha256 "7a1417d6183929e274885c81e109e3a331c059c33ce1824929c1de81d9fe73bf"
+  end
+
+  resource "Mojo::Log::Role::Clearable" do
+    url "https://cpan.metacpan.org/authors/id/D/DB/DBOOK/Mojo-Log-Clearable-1.001.tar.gz"
+    sha256 "82e06a29d59e99ce260bfc69efb59deea795da246a638c2b439351b07b6c0a72"
+  end
+
+  deny_network_access!
 
   def install
+    ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"
+
+    resources.each do |r|
+      r.stage do
+        if File.exist? "Makefile.PL"
+          system "perl", "Makefile.PL", "INSTALL_BASE=#{libexec}",
+                                        "INSTALLMAN1DIR=none",
+                                        "INSTALLMAN3DIR=none",
+                                        "NO_PACKLIST=1",
+                                        "NO_PERLLOCAL=1"
+          system "make", "install"
+        else
+          system "perl", "Build.PL", "--create_packlist=0",
+                                     "--install_base", libexec,
+                                     "--install_path", "libdoc=none"
+          system "./Build"
+          system "./Build", "install"
+        end
+      end
+    end
+
     system "./configure", "--disable-silent-rules", *std_configure_args
-    system "make", "install"
+    system "make", "install", "SUBDIRS=lib"
     (var/"log/znapzend").mkpath
-    (var/"run/znapzend").mkpath
   end
 
   service do

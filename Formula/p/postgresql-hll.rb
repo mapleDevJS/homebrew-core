@@ -1,25 +1,28 @@
 class PostgresqlHll < Formula
   desc "PostgreSQL extension adding HyperLogLog data structures as a native data type"
   homepage "https://github.com/citusdata/postgresql-hll"
-  url "https://github.com/citusdata/postgresql-hll/archive/refs/tags/v2.19.tar.gz"
-  sha256 "d63d56522145f2d737e0d056c9cfdfe3e8b61008c12ca4c45bde7d9b942f9c46"
+  url "https://github.com/citusdata/postgresql-hll/archive/refs/tags/v2.21.tar.gz"
+  sha256 "808de7603e6f954690b7f1a4514f264ce0557f8c4bb9a0e8c0ba0249df4098ce"
   license "Apache-2.0"
+  revision 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "17db595caa269ee31d2b540fa9e441019ffac25b4062690824f5f726dcaa992d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e235a1f63bb5da5ac21e425ca4e051bf99a24eb6986e62eb8823e3dc010763e6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "69c8dad6e719c444fd0fea42b7def97b3503aa12875eca051f8488ada44d22c8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "214e7844d487ea202d54ebf8ae65677d980b8e371b26d29f067eb5f069a2a6d6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c34d132dd0e9543d3c14e707bf16fc28c36a41c51f81ff9bf8f8f0b6f9ce51c9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a5e546957897b0dcb512910e16d9a5667e10f2bb1bc8d672eae77a21d49ee289"
+    manifest_sha256 "44136de6f42ffeed40cd11f8d9f3eed65e791d743696345a5543504a4ea0bd4c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2e20080fbf12a371589beb62e1d87817cadef6f304f93ce35837d39c2c2584fa"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e15536b951cd3ecbf312d059f2df90671e64bd71c5df93421b02e8433f637c6d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c821165fe5515c612f1d3aae9588897f95d2cdecb5ee1bfe71b88cb5fb857cc9"
+    sha256 cellar: :any,                 arm64_linux:       "9d38de701e28590e7a5fc9eb8aee9ebef7e14fa80a06b0c64d4e36a8ad5351e6"
+    sha256 cellar: :any,                 x86_64_linux:      "77d6dde04122e326201d057092ed916fa37ce713a6fa6a208da5458e420f354c"
   end
 
-  depends_on "postgresql@17" => [:build, :test]
   depends_on "postgresql@18" => [:build, :test]
+  depends_on "postgresql@19" => [:build, :test]
 
   def postgresqls
-    deps.map(&:to_formula).sort_by(&:version).filter { |f| f.name.start_with?("postgresql@") }
+    deps(/\Apostgresql@/).map(&:to_formula).sort_by(&:version)
   end
+
+  allow_network_access! :test
 
   def install
     odie "Too many postgresql dependencies!" if postgresqls.count > 2
@@ -27,9 +30,9 @@ class PostgresqlHll < Formula
     postgresqls.each do |postgresql|
       ENV["PG_CONFIG"] = postgresql.opt_bin/"pg_config"
       system "make"
-      system "make", "install", "pkglibdir=#{lib/postgresql.name}",
-                                "datadir=#{share/postgresql.name}",
-                                "pkgincludedir=#{include/postgresql.name}"
+      system "make", "install", "pkglibdir=#{lib}/#{postgresql.name}",
+                                "datadir=#{share}/#{postgresql.name}",
+                                "pkgincludedir=#{include}/#{postgresql.name}"
       system "make", "clean"
     end
   end
@@ -43,12 +46,13 @@ class PostgresqlHll < Formula
 
       datadir = testpath/postgresql.name
       system pg_ctl, "initdb", "-D", datadir
-      (datadir/"postgresql.conf").write <<~EOS, mode: "a+"
+      (datadir/"postgresql.conf").write <<~CONF, mode: "a+"
         port = #{port}
-      EOS
+        unix_socket_directories = '#{testpath}'
+      CONF
       system pg_ctl, "start", "-D", datadir, "-l", testpath/"log-#{postgresql.name}"
       begin
-        system psql, "-p", port.to_s, "-c", "CREATE EXTENSION hll;", "postgres"
+        system psql, "-h", testpath, "-p", port.to_s, "-c", "CREATE EXTENSION hll;", "postgres"
       ensure
         system pg_ctl, "stop", "-D", datadir
       end

@@ -5,17 +5,19 @@ class Freeciv < Formula
   head "https://github.com/freeciv/freeciv.git", branch: "main"
 
   stable do
-    url "https://downloads.sourceforge.net/project/freeciv/Freeciv%203.2/3.2.4/freeciv-3.2.4.tar.xz"
-    sha256 "e0a19508bf69dc4fb7c251d391253794d772bfcce2dbd30fa453521244edd32c"
+    url "https://downloads.sourceforge.net/project/freeciv/Freeciv%203.2/3.2.7/freeciv-3.2.7.tar.xz"
+    sha256 "2720076d50f29db42cdc5e510e7c098f7793f7c0ac410fdf390a52bc57507917"
 
     # Backport support for Lua 5.5
     patch do
       url "https://github.com/freeciv/freeciv/commit/b427d038fab6c96983cef54cf618a4b07bd1a62f.patch?full_index=1"
       sha256 "4a0665180ff33e733809ec1185d484e6cc1dfed38ef7acd88f0f4e8042e5349f"
+      type :backport
     end
     patch do
       url "https://github.com/freeciv/freeciv/commit/4718723428fc8009b7d46f9b6133d0fd76f056ab.patch?full_index=1"
       sha256 "5d5cb19715488f34c0bb40b3379609a48454353d0aa1967b9c58ccbbff502faa"
+      type :backport
     end
   end
 
@@ -25,12 +27,12 @@ class Freeciv < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "109cfd1ecf6d7b7a583e63adcf244196d5b11fc1be132bef50c51d4a69f07453"
-    sha256 arm64_sequoia: "530b2aa5b7880af861e5e17d4ab95ce0980e26cc7cf27f88ebe51d9dea34d8e9"
-    sha256 arm64_sonoma:  "dbec237b1ed34f256535f8e45f2dc858b626a92d7c8a82972a90d650ecaab4f4"
-    sha256 sonoma:        "da78add7aeb770b21dc4e52682b281963a01cf8a324d15703db5cd1f852f6f8b"
-    sha256 arm64_linux:   "319677b0a829fb1aad86babc3ae3175ca0996d08a42ad5ae370cddcf08d0c26e"
-    sha256 x86_64_linux:  "8f2bf88e394e20849d65b6b5283b4d3661b7ccf3b7faa00ad8598f1862d52771"
+    manifest_sha256 "91e9469abc88da0606b40dd88493c4b1cd22f297ebffcf9103d68e6f244f43f9"
+    sha256 arm64_golden_gate: "23add6a497ac8e9f22db314e622eead2899cf7c0aa8545103b9328bf498a94a5"
+    sha256 arm64_tahoe:       "3bf3f47bd721c6016056385f42eb081e7e25c3d48a23a2fd1aed7cf6f8f03f64"
+    sha256 arm64_sequoia:     "f28fe448562920102cdd043c55ae6584e383c2dcd94304c4cbca1f8850f95bd2"
+    sha256 arm64_linux:       "e37d66ca4f4babc3c2aed8284ac289c244a9ba7817465f53ff6fdd9884128213"
+    sha256 x86_64_linux:      "3cf6366672e9284816b1e407c9960a17c9478c29c95c1e4502a626804d055662"
   end
 
   depends_on "meson" => :build
@@ -41,11 +43,11 @@ class Freeciv < Formula
   depends_on "gdk-pixbuf"
   depends_on "glib"
   depends_on "gtk4"
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "lua"
   depends_on "pango"
   depends_on "readline"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "sdl2_mixer"
   depends_on "xz"
   depends_on "zstd"
@@ -62,8 +64,9 @@ class Freeciv < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    ENV.cxx11
     ENV.append "LDFLAGS", "-Wl,-rpath,#{rpath}" if OS.mac?
 
     # Remove bundled lua
@@ -99,8 +102,9 @@ class Freeciv < Formula
       assert_path_exists testpath/file
     end
 
-    spawn bin/"freeciv-server", "-l", testpath/"test.log"
-    sleep 5
-    assert_path_exists testpath/"test.log"
+    with_test_process(bin/"freeciv-server", "-l", testpath/"test.log") do
+      sleep 5
+      assert_path_exists testpath/"test.log"
+    end
   end
 end

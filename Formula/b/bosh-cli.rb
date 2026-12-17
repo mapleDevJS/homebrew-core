@@ -1,26 +1,32 @@
 class BoshCli < Formula
   desc "Cloud Foundry BOSH CLI v2"
   homepage "https://bosh.io/docs/cli-v2/"
-  url "https://github.com/cloudfoundry/bosh-cli/archive/refs/tags/v7.10.1.tar.gz"
-  sha256 "875ec391f3086f71670b7e77581a12d2640c94a335e66fa1c2e05954c8e58db5"
+  url "https://github.com/cloudfoundry/bosh-cli/archive/refs/tags/v7.11.4.tar.gz"
+  sha256 "356ea1081203ed59a1bd92e76c393780fdb84e3eb2eb2a00d2978e6650117bd5"
   license "Apache-2.0"
   head "https://github.com/cloudfoundry/bosh-cli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e68bf9ea73768cf8379dfdad51bd5faadbf195057dc7194edd25051482b3f951"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e68bf9ea73768cf8379dfdad51bd5faadbf195057dc7194edd25051482b3f951"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e68bf9ea73768cf8379dfdad51bd5faadbf195057dc7194edd25051482b3f951"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a33581a869ae3eeb297b8776ee2b01c79c32f14aa9f0cce014359e64b5135ca5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "40ace130026ead730ff33f4ada6b09d171a74ae064375ca4e5153c9523b1ff9a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "86c76be2bbcb81b873f33410cf5bfbe0595f11e34c8056601e5bfaadf258e49d"
+    manifest_sha256 "fea6925f82814265d057140419223a9544a0bad201fa8af75cf32d5a41652aaa"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "21801b0f6b0600a62365537bf971474e209399716476814d2a97481f641fc295"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "21801b0f6b0600a62365537bf971474e209399716476814d2a97481f641fc295"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "21801b0f6b0600a62365537bf971474e209399716476814d2a97481f641fc295"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2a1918381d56cc61452a280ad9e9289c20383e57b2ab06bdd219e81c090d6f8b"
+    sha256 cellar: :any,                 x86_64_linux:      "9a5235f4de6a8c24f7eb2277031604c6b7c8eb8ada1bef356bd19a36502de63d"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     # https://github.com/cloudfoundry/bosh-cli/blob/master/ci/tasks/build.sh#L23-L24
     inreplace "cmd/version.go", "[DEV BUILD]", "#{version}-#{tap.user}-#{time.iso8601}"
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
 
     generate_completions_from_executable(bin/"bosh-cli", shell_parameter_format: :cobra)
   end

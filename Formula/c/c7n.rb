@@ -2,9 +2,9 @@ class C7n < Formula
   include Language::Python::Virtualenv
 
   desc "Rules engine for cloud security, cost optimization, and governance"
-  homepage "https://github.com/cloud-custodian/cloud-custodian"
-  url "https://github.com/cloud-custodian/cloud-custodian/archive/refs/tags/0.9.50.0.tar.gz"
-  sha256 "72d756cd42f2006f9cca65c302d28ab8d5986755c1eafaedfa6cbae898ededa5"
+  homepage "https://cloudcustodian.io"
+  url "https://github.com/cloud-custodian/cloud-custodian/archive/refs/tags/0.9.53.0.tar.gz"
+  sha256 "4b2bfaabe2d62f2118d0d1ee74011006248822ae1ebc6fefbb67f813244a6628"
   license "Apache-2.0"
 
   livecheck do
@@ -13,39 +13,40 @@ class C7n < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "2626c100a605d0c616d7845c18d5a2cb18a70a54a24d4a996cbce7e62ae960ba"
-    sha256 cellar: :any,                 arm64_sequoia: "c3329530ef7d508a3e10fb2f7db9399c5e0c268d2dcfb826236e273f0982bc3b"
-    sha256 cellar: :any,                 arm64_sonoma:  "6771400c807bf38ddccd37f9bcc7d62acfea775b3b44b3dab4a6c22a23af5e1f"
-    sha256 cellar: :any,                 sonoma:        "604f49b84bbbfec41ee487caa3897933feef10062fdc8245eaa581bd71906269"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ae24d71713d2b4e2102658a8c17bfcfd3f1682a1c41acc9622e5fe9a6113a251"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f4a4508609286d3b11b7609f0de66796fd86475a65a79898c843fc83da53bd63"
+    rebuild 1
+    manifest_sha256 "92209bed15b607bec2e2ec3b74d4097e502ebbf84b0436e7550c990dfd5b6b2f"
+    sha256 cellar: :any, arm64_golden_gate: "d8bfb1bd8df74b73afd88e2a33fde9fd4d1fdb42b7a677a9d1e17b81fdcf2174"
+    sha256 cellar: :any, arm64_tahoe:       "0ac26c46b65095f865d3314ffffeb66776871c93c0a7153fc207a46a898f9801"
+    sha256 cellar: :any, arm64_sequoia:     "01108cb118124a596c55911adcf461fb4b9af32d107ba47c7be6b3ae23c9474d"
+    sha256 cellar: :any, arm64_linux:       "7b47743d9f5191949ef57796335bfa95b2645e7b242786414d8e09862a0e6ac8"
+    sha256 cellar: :any, x86_64_linux:      "c6a0b6b350189b897291b2b3aec16f1a70b1ed9776163dfae9bd05a79bee76a6"
   end
 
   depends_on "cryptography" => :no_linkage
   depends_on "libyaml"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
   depends_on "rpds-py" => :no_linkage
 
   pypi_packages exclude_packages: ["cryptography", "rpds-py"]
 
   resource "argcomplete" do
-    url "https://files.pythonhosted.org/packages/38/61/0b9ae6399dd4a58d8c1b1dc5a27d6f2808023d0b5dd3104bb99f45a33ff6/argcomplete-3.6.3.tar.gz"
-    sha256 "62e8ed4fd6a45864acc8235409461b72c9a28ee785a2011cc5eb78318786c89c"
+    url "https://files.pythonhosted.org/packages/87/6f/5a73f04007ca950701765949209f068da628bd11f9c2da287278ce91e0ee/argcomplete-3.7.2.tar.gz"
+    sha256 "aad8b69a0b9969edb62db0d1752354c0d50717b10e0cbb00e2a958381b9fc6b9"
   end
 
   resource "attrs" do
-    url "https://files.pythonhosted.org/packages/6b/5c/685e6633917e101e5dcb62b9dd76946cbb57c26e133bae9e0cd36033c0a9/attrs-25.4.0.tar.gz"
-    sha256 "16d5969b87f0859ef33a48b35d55ac1be6e42ae49d5e853b597db70c35c57e11"
+    url "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz"
+    sha256 "d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32"
   end
 
   resource "boto3" do
-    url "https://files.pythonhosted.org/packages/7d/39/774ff22347856ebbe9da350045ad5851aa0524ee6e4832fdc98b27981801/boto3-1.42.71.tar.gz"
-    sha256 "500edd2699a3f479053bbfb407b06c231d1ff1e574f7c90d269d605a6a1f8160"
+    url "https://files.pythonhosted.org/packages/59/d3/fa092ae1c109100d0c5c14c69a316cd6d53c05fb57183fa77b1fcdef86ce/boto3-1.43.111.tar.gz"
+    sha256 "5ae342a16c848909cd42d4be404f69d9082e5705460198d4d3327eca5f6cddcb"
   end
 
   resource "botocore" do
-    url "https://files.pythonhosted.org/packages/37/65/a76ced7e1c7f61880ec474e301cb63c27fd47c09ae0b7e4ccaa3cd3b04c6/botocore-1.42.71.tar.gz"
-    sha256 "6b3796c76edeb78afee325a54e23508bbd57624faea1e4aeb8f6e9c1e1e79a0f"
+    url "https://files.pythonhosted.org/packages/6c/43/257e97270ddd6833fd54b11e544a09b441b02f8c731bdeb29b90479be565/botocore-1.43.111.tar.gz"
+    sha256 "44d5e80962ac6cb9e85af72667b77c9586451e3328ab0ce33195380767e213d8"
   end
 
   resource "jmespath" do
@@ -79,8 +80,8 @@ class C7n < Formula
   end
 
   resource "s3transfer" do
-    url "https://files.pythonhosted.org/packages/05/04/74127fc843314818edfa81b5540e26dd537353b123a4edc563109d8f17dd/s3transfer-0.16.0.tar.gz"
-    sha256 "8e990f13268025792229cd52fa10cb7163744bf56e719e0b9cb925ab79abf920"
+    url "https://files.pythonhosted.org/packages/76/43/35e4d8aa320bffe8287fe8f65f578fa2d2db0a64212f0e710dce58267854/s3transfer-0.19.2.tar.gz"
+    sha256 "ba0309fd86be3c27dbf78cdd813c13c5e1df16e5874b99d2535ebbdfb9892993"
   end
 
   resource "six" do
@@ -94,9 +95,11 @@ class C7n < Formula
   end
 
   resource "urllib3" do
-    url "https://files.pythonhosted.org/packages/c7/24/5f1b3bdffd70275f6661c76461e25f024d5a38a46f04aaca912426a2b1d3/urllib3-2.6.3.tar.gz"
-    sha256 "1b62b6884944a57dbe321509ab94fd4d3b307075e0c2eae991ac71ee15ad38ed"
+    url "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz"
+    sha256 "63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

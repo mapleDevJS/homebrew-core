@@ -1,21 +1,24 @@
 class Catch2 < Formula
   desc "Modern, C++-native, test framework"
   homepage "https://github.com/catchorg/Catch2"
-  url "https://github.com/catchorg/Catch2/archive/refs/tags/v3.13.0.tar.gz"
-  sha256 "650795f6501af514f806e78c554729847b98db6935e69076f36bb03ed2e985ef"
+  url "https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz"
+  sha256 "d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d"
   license "BSL-1.0"
+  compatibility_version 1
   head "https://github.com/catchorg/Catch2.git", branch: "devel"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ece311edb2ae65de9224e579597eca0ea7fdf77945df496810eb89f923271326"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3f5b1e2a2523026bc04cee55972a0161db22eaaf65de12bc297a7d8956667267"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "97d6aa2ffc9bebb1fe37c430f195348217736a06887c907c92072a6e0a1b5e51"
-    sha256 cellar: :any_skip_relocation, sonoma:        "fc4a77abe14e7c1398f3c7113b590d768c158f9e323f74676f3b8164d2323719"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6b2aaf48545afddf324378906d4e840c7ebed8990adb07f898b12f29e0fc041d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ade355fe90ce4cf9f241d8a22e9465c49e6e773d1193f25a97225acf586234a8"
+    manifest_sha256 "d4f09a4eb7cba5790523e6f8f13b44e345615d34f7b13891efd4f3e208d523ff"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7472a6ebbad97831aff9491feaa8d6c5e0ffd76f1e4d90065edbe61f090fb567"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7ded57838aa5d229e305adb3b7ada65e31697bca51607ee9ae1943c45822ddd2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "549dfe4e066817d3467b7c39df4112015e8a1c81d9b2008efef134400875dbbf"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "dcaed6d498c6d708ba770d3e84c5a03d186fd7eee71f956252c5b98be332bb86"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "9468f1be79a71a7d1ddaed94e780595f569d0e91e08edb86a24ef7cf151e40a5"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DCMAKE_CXX_STANDARD=17", *std_cmake_args

@@ -4,7 +4,7 @@ class Irssi < Formula
   url "https://github.com/irssi/irssi/releases/download/1.4.5/irssi-1.4.5.tar.xz"
   sha256 "72a951cb0ad622785a8962801f005a3a412736c7e7e3ce152f176287c52fe062"
   license "GPL-2.0-or-later" => { with: "openvpn-openssl-exception" }
-  revision 2
+  revision 3
 
   livecheck do
     url :stable
@@ -12,20 +12,20 @@ class Irssi < Formula
   end
 
   bottle do
-    rebuild 2
-    sha256 arm64_tahoe:   "380f42555868ac5b61259d1dddcd47d94d15e3b86829b379b750beaf2a47c6c9"
-    sha256 arm64_sequoia: "6cda96f843ce728a0493321ca5b9003a37ff61013939697bd314b168b7fd9ebd"
-    sha256 arm64_sonoma:  "e7aef7fff21ebc2f2e6abe9dba1768307bf2eb454a1ddba7a085c166bcb599ad"
-    sha256 sonoma:        "83c6d196ae4f4ddd984ae7b056de427a0ffb59118c4e3a29261e2aab483b0aba"
-    sha256 arm64_linux:   "5b9b324500185f2ab9dd750ab8d32c8318ae26f7baf077ec6837ee273c648df4"
-    sha256 x86_64_linux:  "b304553e132ba3665e7a2b6daca8393da7c6a4ec4ef24141dd437c979edd33be"
+    rebuild 1
+    manifest_sha256 "1501f2653d9fe871fe3b51bf9e9bded737dcaece3291de49d01b1b7626b30069"
+    sha256 arm64_golden_gate: "8abd032e0f87f1a0a6ada2bc59ff4c5ecf8741e30ec5e60810f4f05f3659abf0"
+    sha256 arm64_tahoe:       "63a9bacb5877588da97645351c1b2db8709421a909787e11da2663b34331f5c3"
+    sha256 arm64_sequoia:     "dd157a807bfb407c75deac84ecccb71acb21afe9d82b458d5d5749d76df25ca4"
+    sha256 arm64_linux:       "6207bbec2b3944dca829886bec462824f0192f89b9d61bdfd2afb69e70ee279d"
+    sha256 x86_64_linux:      "11aec7b48552d3ce880b87262551b9eefe1251e7850124b66bc2f996d7aa05f1"
   end
 
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
   depends_on "glib"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "perl"
 
   uses_from_macos "ncurses"
@@ -33,6 +33,8 @@ class Irssi < Formula
   on_macos do
     depends_on "gettext"
   end
+
+  deny_network_access!
 
   def install
     perl_vendorarch = Utils.safe_popen_read("perl", "-MConfig", "-e", "print $Config{vendorarch}")

@@ -2,8 +2,8 @@ class Kubekey < Formula
   desc "Installer for Kubernetes and / or KubeSphere, and related cloud-native add-ons"
   homepage "https://kubesphere.io"
   url "https://github.com/kubesphere/kubekey.git",
-      tag:      "v4.0.4",
-      revision: "254b4ff4ec3aead30270f3fa82d8ac2d5b069eab"
+      tag:      "v4.0.10",
+      revision: "58fdd469a88f4d5f4e734e62121b80cbd403d768"
   license "Apache-2.0"
   head "https://github.com/kubesphere/kubekey.git", branch: "main"
 
@@ -16,27 +16,25 @@ class Kubekey < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a5075a00df9944fa4e2564e2511b92d8f2d34912c72d307e95eb4f101eb4b574"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5785f76e03fc0a5b1bbe538ab311944658f43de86e1575c7561ffe99b9fbd5da"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "dbbe25cfbafbae2dd7e8aa5b52b1b12d4adc7b74f9b2bd7b82c5a0e3afb968aa"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6f6cef3564caab2e37fda7482ffe512b39779b281094160ec68eb2dfcc900653"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fb291fe15a6d247fbb2a7279bd561542735bad12d0e5122189a3d4c24d109f43"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b16572376755b88b6614337c171c549e1c42a34670e93f934944b2f3afc4fd92"
+    manifest_sha256 "eccff79b8666cdfc2b7ee7fc6300533a69faadb777bd5fc580d6aca010a67ae1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c1e2623680f2880c80650893d383ee394bd7c90cfb7f846143dfa7c8f46bc365"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ec00141c7a8f328a745b5a8e5e3c94e60c398bf8be5abe29455be4800c4aee35"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8ddcdba72ad50838b35a4beed1454433aaa7b67aceab19174861b46dd3218217"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "708d7928bb550380a787050c67f472041303d8bf5f9b05f99384b01905d3d0e9"
+    sha256 cellar: :any,                 x86_64_linux:      "a5678b77739f7d4afad2d089538e85475c9c63d575536d9b1b220a14db68691f"
   end
 
   depends_on "go" => :build
-  depends_on "pkgconf" => :build
-  depends_on "gpgme"
 
-  on_linux do
-    depends_on "btrfs-progs"
-    depends_on "device-mapper"
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
   end
 
   def install
     project = "github.com/kubesphere/kubekey/v#{version.major}"
     ldflags = %W[
-      -s -w
       -X #{project}/version.gitMajor=#{version.major}
       -X #{project}/version.gitMinor=#{version.minor}
       -X #{project}/version.gitVersion=v#{version}

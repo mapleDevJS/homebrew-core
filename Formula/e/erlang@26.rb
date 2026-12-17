@@ -3,8 +3,8 @@ class ErlangAT26 < Formula
   homepage "https://www.erlang.org/"
   # Download tarball from GitHub; it is served faster than the official tarball.
   # Don't forget to update the documentation resource along with the url!
-  url "https://github.com/erlang/otp/releases/download/OTP-26.2.5.18/otp_src_26.2.5.18.tar.gz"
-  sha256 "0415793dbca27cf1ceb688f2198ccd669f0039a87309b9e882f14b61c1161f26"
+  url "https://github.com/erlang/otp/releases/download/OTP-26.2.5.21/otp_src_26.2.5.21.tar.gz"
+  sha256 "e1fde86f4e2874d4c136221a34753b5b785d762b910fb3fb35a23a6a7faf0a64"
   license "Apache-2.0"
 
   livecheck do
@@ -13,17 +13,22 @@ class ErlangAT26 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8aad27faa59d6ced9a83f2321efc51c78372fd996086def4b10a2415520f88c9"
-    sha256 cellar: :any,                 arm64_sequoia: "34141bb2325a2ed7365169a426a23059fe042a772bd0e63ef3e4beb1d4255a82"
-    sha256 cellar: :any,                 arm64_sonoma:  "a69f8b1d25a42bfb5b96e1f762da086b11749332ed05e529a6ad1788539d480a"
-    sha256 cellar: :any,                 sonoma:        "81a1cacb509fe93e81947582d28ee42dcf5c7ada628eea3bb937a2b5ca37623a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b24c1a008a50a904bf2c885172248e48f765b15951f993d11fbe45936b62426b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "55d519f8c154814206fc734b9eb42189488be6689a7cbdf970d525e2937b2deb"
+    rebuild 1
+    manifest_sha256 "29de84ab94f563556629950a0d2f46485a559aa9cc578b110f3924af46e20754"
+    sha256 cellar: :any, arm64_golden_gate: "d977a0f4ce46804747d701bc660aefebf8374e87dbe51b2ed048bad457fa0028"
+    sha256 cellar: :any, arm64_tahoe:       "5fb2436c16382f76b0b7710424fc335df5ec22cf18448213eebf9ee8377bb181"
+    sha256 cellar: :any, arm64_sequoia:     "90678c5300e6b09e19a142d0063d70fe372cc809a76f833f3411a8379e784b51"
+    sha256 cellar: :any, arm64_linux:       "a78b53683c9678b615dad545cccfeff964924e2a938a2c3db288db326a860f49"
+    sha256 cellar: :any, x86_64_linux:      "5533faa2542eda62b1b3dfad84837734ceba760b4447a7323084d1668b50fffa"
   end
 
   keg_only :versioned_formula
 
-  depends_on "openssl@3"
+  # EOL with OTP-29 release
+  deprecate! date: "2026-05-27", because: :unsupported
+  disable! date: "2027-05-27", because: :unsupported
+
+  depends_on "openssl@4"
   depends_on "unixodbc"
   depends_on "wxwidgets@3.2" # for GUI apps like observer
 
@@ -36,13 +41,15 @@ class ErlangAT26 < Formula
   end
 
   resource "html" do
-    url "https://github.com/erlang/otp/releases/download/OTP-26.2.5.18/otp_doc_html_26.2.5.18.tar.gz"
-    sha256 "25cc4dda891dbb284c5038e0ed94ae9e58fbff289526e204177b83db5046d422"
+    url "https://github.com/erlang/otp/releases/download/OTP-26.2.5.21/otp_doc_html_26.2.5.21.tar.gz"
+    sha256 "f403cb0218bbcbc479878fc75c7c61e914c0c867b6eec41cfb46f2178b9e43b1"
 
     livecheck do
       formula :parent
     end
   end
+
+  allow_network_access! :test
 
   def install
     odie "html resource needs to be updated" if version != resource("html").version
@@ -54,9 +61,10 @@ class ErlangAT26 < Formula
     # Do this if building from a checkout to generate configure
     system "./otp_build", "autoconf" unless File.exist? "configure"
 
-    wxwidgets = deps.find { |dep| dep.name.match?(/^wxwidgets(@\d+(\.\d+)*)?$/) }.to_formula
+    wxwidgets = dep("wxwidgets").to_formula
     wx_config = wxwidgets.opt_bin/"wx-config-#{wxwidgets.version.major_minor}"
 
+    openssl_prefix = dep("openssl").opt_prefix
     args = %W[
       --enable-dynamic-ssl-lib
       --enable-hipe
@@ -64,8 +72,8 @@ class ErlangAT26 < Formula
       --enable-smp-support
       --enable-threads
       --enable-wx
-      --with-odbc=#{Formula["unixodbc"].opt_prefix}
-      --with-ssl=#{Formula["openssl@3"].opt_prefix}
+      --with-odbc=#{formula_opt_prefix("unixodbc")}
+      --with-ssl=#{openssl_prefix}
       --without-javac
       --with-wx-config=#{wx_config}
     ]
@@ -102,7 +110,7 @@ class ErlangAT26 < Formula
   test do
     system bin/"erl", "-noshell", "-eval", "crypto:start().", "-s", "init", "stop"
 
-    (testpath/"factorial").write <<~EOS
+    (testpath/"factorial").write <<~ERLANG
       #!#{bin}/escript
       %% -*- erlang -*-
       %%! -smp enable -sname factorial -mnesia debug verbose
@@ -123,7 +131,7 @@ class ErlangAT26 < Formula
 
       fac(0) -> 1;
       fac(N) -> N * fac(N-1).
-    EOS
+    ERLANG
 
     chmod 0755, "factorial"
     assert_match "usage: factorial integer", shell_output("./factorial")

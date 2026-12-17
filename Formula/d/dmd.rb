@@ -4,12 +4,12 @@ class Dmd < Formula
   license "BSL-1.0"
 
   stable do
-    url "https://github.com/dlang/dmd/archive/refs/tags/v2.112.0.tar.gz"
-    sha256 "33592dc18855bd113914ca065d9e88018745afaa5fbf85b971fbc1a6663c9ec5"
+    url "https://github.com/dlang/dmd/archive/refs/tags/v2.114.0.tar.gz"
+    sha256 "54f1a8528dba28eebe7d2b69c19ebf76410a03432655a0713d2a1d7acb78fab0"
 
     resource "phobos" do
-      url "https://github.com/dlang/phobos/archive/refs/tags/v2.112.0.tar.gz"
-      sha256 "99e046c1107bc3f365910f5cb52937483c9a5528f2d4ef543b8690ad66723f16"
+      url "https://github.com/dlang/phobos/archive/refs/tags/v2.114.0.tar.gz"
+      sha256 "c02e654d57059547d3ccc41b4e2bb8d0ba0fad4604c67632259983bcdfdffdaf"
 
       livecheck do
         formula :parent
@@ -23,8 +23,8 @@ class Dmd < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, sonoma:       "a746a1c494721caba7ca9193a97d9c9c550599dcc3bfec608a937d1460f3963d"
-    sha256                               x86_64_linux: "c54dda66e096b2640e6c0432c73b984033c16daede0f0da46d78caee726d320b"
+    manifest_sha256 "619a43e6a33d2fa6e34b0313672759e1c18d98d61df051bf0ca8d6fddb6b6966"
+    sha256 x86_64_linux: "d5c219e279810bea09eab40787f9d6fee321d965545eb2687c2ec2b3ac309c97"
   end
 
   head do
@@ -45,13 +45,15 @@ class Dmd < Formula
     disable! date: "2026-09-25", because: "is unsupported, https://docs.brew.sh/Support-Tiers#future-macos-support"
   end
 
+  deny_network_access!
+
   def install
     odie "phobos resource needs to be updated" if build.stable? && version != resource("phobos").version
 
     dmd_make_args = %W[
       INSTALL_DIR=#{prefix}
       SYSCONFDIR=#{etc}
-      HOST_DMD=#{Formula["ldc"].opt_bin}/ldmd2
+      HOST_DMD=#{formula_opt_bin("ldc")}/ldmd2
       ENABLE_RELEASE=1
       VERBOSE=1
     ]
@@ -87,27 +89,6 @@ class Dmd < Formula
     etc.install "dmd.conf"
   end
 
-  # Previous versions of this formula may have left in place an incorrect
-  # dmd.conf.  If it differs from the newly generated one, move it out of place
-  # and warn the user.
-  def install_new_dmd_conf
-    conf = etc/"dmd.conf"
-
-    # If the new file differs from conf, etc.install drops it here:
-    new_conf = etc/"dmd.conf.default"
-    # Else, we're already using the latest version:
-    return unless new_conf.exist?
-
-    backup = etc/"dmd.conf.old"
-    opoo "An old dmd.conf was found and will be moved to #{backup}."
-    mv conf, backup
-    mv new_conf, conf
-  end
-
-  def post_install
-    install_new_dmd_conf
-  end
-
   def caveats
     <<~EOS
       Ancillary tools (e.g. ddemangle, dustmite, rdmd) are now in the `dtools` formula.
@@ -115,7 +96,7 @@ class Dmd < Formula
   end
 
   test do
-    (testpath/"hello.d").write <<~EOS
+    (testpath/"hello.d").write <<~D
       import std.stdio;
 
       void main(string[] args)
@@ -128,7 +109,7 @@ class Dmd < Formula
               writefln("args[%d] = '%s'", index, arg);
           }
       }
-    EOS
+    D
 
     system bin/"dmd", "-fPIC", "hello.d"
     system "./hello"

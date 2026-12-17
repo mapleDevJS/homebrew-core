@@ -1,9 +1,9 @@
 class Ejabberd < Formula
   desc "XMPP application server"
   homepage "https://www.ejabberd.im"
-  url "https://github.com/processone/ejabberd/archive/refs/tags/26.03.tar.gz"
-  sha256 "584b9d43a1f67e929fdb08fa7429f359fabc022923aca311666b1073ed709a52"
-  license "GPL-2.0-only"
+  url "https://github.com/processone/ejabberd/archive/refs/tags/26.09.tar.gz"
+  sha256 "2853a0ccafc0343ba47a3a848267fd9971c521d594a29c4caa8114bc511f10ab"
+  license "GPL-2.0-or-later"
   head "https://github.com/processone/ejabberd.git", branch: "master"
 
   # There can be a notable gap between when a version is tagged and a
@@ -15,21 +15,23 @@ class Ejabberd < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b440c79f05b5cfa0bc7d6d855716cba0c2ae2a3605ac0ec2814d364a6aac7ded"
-    sha256 cellar: :any,                 arm64_sequoia: "8f224288b9a94c60615169c46fe162d2e6804831ba5f68ec5ba7e015abe91dd5"
-    sha256 cellar: :any,                 arm64_sonoma:  "bce339940797be51a1f1b0b94acc0e4205103870930f3a1417d54276fe30ca62"
-    sha256 cellar: :any,                 sonoma:        "6335a60927919311572936b8ac7b374a4545f9a3b734573fadd9b0278a132758"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ebf0f8934a281d5ea9eac7cda328af2cd7f7fc5a503d2ba14bad156a12f94e6f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7edfd5b829a9e4db6d611eedb3e43e14b63d67f81019b1ce8b8b927a872bc3b3"
+    rebuild 1
+    manifest_sha256 "55ff03a7474128f837ea6b1342985e4a1226b8cee5222fc560808d2fa5a3aaa1"
+    sha256 cellar: :any, arm64_golden_gate: "b87da71b6087fc4d6e0f14529d5e2ace6e084bce4b2034eb53f9768055feaea0"
+    sha256 cellar: :any, arm64_tahoe:       "f443eaca963223e2bb4a4e2606ef1d6dae495bd8fcbaa1422221f92a0c073af8"
+    sha256 cellar: :any, arm64_sequoia:     "5e503a2872ac7ba226147af4f6cf59d9ee268715090535f61c5b2d29f8a84b8d"
+    sha256 cellar: :any, arm64_linux:       "18d250117501102ce3024f68afa15db5c2f393d5a6aa430ba9878785846f4f41"
+    sha256 cellar: :any, x86_64_linux:      "753d24b45df736f9e4787bae75aadd9d608f13b14142dc54ac4cd1c5d0aa82c4"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
-  depends_on "elixir" => :build
+  depends_on "rebar3" => :build
+  depends_on "elixir"
   depends_on "erlang"
   depends_on "gd"
   depends_on "libyaml"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "expat"
 
@@ -44,16 +46,17 @@ class Ejabberd < Formula
 
   conflicts_with "couchdb", because: "both install `jiffy` lib"
 
-  def install
-    ENV["TARGET_DIR"] = ENV["DESTDIR"] = "#{lib}/ejabberd/erlang/lib/ejabberd-#{version}"
-    ENV["MAN_DIR"] = man
-    ENV["SBIN_DIR"] = sbin
+  allow_network_access! :test
+
+  def fetch
+    openssl = dep("openssl")
+    ENV.append_to_cflags "-I#{openssl.opt_include}"
+    ENV.append "LDFLAGS", "-L#{openssl.opt_lib}"
+    ENV["MIX_REBAR3"] = formula_opt_bin("rebar3")/"rebar3"
 
     args = %W[
-      --prefix=#{prefix}
       --sysconfdir=#{etc}
       --localstatedir=#{var}
-      --disable-debug
       --enable-pgsql
       --enable-mysql
       --enable-odbc
@@ -61,35 +64,39 @@ class Ejabberd < Formula
       --enable-system-deps
     ]
 
+    # Configure the build in fetch so the conditional dependencies are resolved.
+    # Also use libexec to avoid potentially conflicting copies of Erlang packages
     system "./autogen.sh"
-    system "./configure", *args
+    system "./configure", *args, *std_configure_args(libdir: libexec)
 
     # 26.03 Makefile runs `invites-deps` targets in parallel, which can race
     # on bootstrap zip extraction in non-interactive environments.
     ENV.deparallelize
 
-    # Set CPP to work around cpp shim issue:
-    # https://github.com/Homebrew/brew/issues/5153
-    system "make", "CPP=#{ENV.cc} -E"
-
-    system "make", "install"
-
-    (etc/"ejabberd").mkpath
+    system "make", "deps"
+    cd "deps/epam" do
+      system "rebar3", "get-deps"
+    end
+    cd "deps/xmpp" do
+      system "rebar3", "get-deps"
+    end
   end
 
-  def post_install
+  def install
+    ENV["MIX_OS_CONCURRENCY_LOCK"] = "0"
+    ENV["MIX_REBAR3"] = formula_opt_bin("rebar3")/"rebar3"
+    # Makefile isn't written for parallel jobs and reduce risk after disabling Mix concurrency lock
+    ENV.deparallelize
+
+    # Makefile asks `elixir` for this and gets a versioned Cellar path, which breaks on every Elixir bump
+    elixir_libdir = "ELIXIR_LIBDIR_RAW=#{formula_opt_prefix("elixir")}/lib/elixir/lib"
+
+    system "make", elixir_libdir
+    system "make", "install", elixir_libdir
+
+    (etc/"ejabberd").mkpath
     (var/"lib/ejabberd").mkpath
     (var/"spool/ejabberd").mkpath
-
-    # Create the vm.args file, if it does not exist. Put a random cookie in it to secure the instance.
-    vm_args_file = etc/"ejabberd/vm.args"
-    unless vm_args_file.exist?
-      require "securerandom"
-      cookie = SecureRandom.hex
-      vm_args_file.write <<~EOS
-        -setcookie #{cookie}
-      EOS
-    end
   end
 
   def caveats
@@ -101,7 +108,7 @@ class Ejabberd < Formula
   end
 
   service do
-    run [opt_sbin/"ejabberdctl", "start"]
+    run [opt_sbin/"ejabberdctl", "foreground"]
     environment_variables HOME: var/"lib/ejabberd"
     working_dir var/"lib/ejabberd"
   end
@@ -120,11 +127,13 @@ class Ejabberd < Formula
     cp etc/"ejabberd/ejabberd.yml", testpath/"ejabberd.yml"
     inreplace testpath/"ejabberd.yml", "port: 1883", "port: #{free_port}"
 
-    pid = spawn(sbin/"ejabberdctl", "--node", node, "foreground", pgroup: true)
-    sleep 5
-    assert_equal "pong\n", shell_output("#{sbin}/ejabberdctl --node #{node} ping")
-  ensure
-    Process.kill "TERM", -pid
-    Process.wait pid
+    output_log = testpath/"output.log"
+    # `ejabberdctl` execs `beam.smp`, which outlives a TERM sent to the script alone; signal the group
+    with_test_process(sbin/"ejabberdctl", "--node", node, "foreground",
+                      signal: "-TERM", pgroup: true, [:out, :err] => output_log.to_s) do
+      sleep 5
+      assert_equal "pong\n", shell_output("#{sbin}/ejabberdctl --node #{node} ping")
+      refute_match(/ERROR/i, output_log.read)
+    end
   end
 end

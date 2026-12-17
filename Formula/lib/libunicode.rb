@@ -1,17 +1,17 @@
 class Libunicode < Formula
   desc "Modern C++20 Unicode library"
   homepage "https://github.com/contour-terminal/libunicode"
-  url "https://github.com/contour-terminal/libunicode/archive/refs/tags/v0.8.0.tar.gz"
-  sha256 "1cea0180dd75a46132505330218efc102152fc4eb52462e470ea2bebf836cc58"
+  url "https://github.com/contour-terminal/libunicode/archive/refs/tags/v0.9.5.tar.gz"
+  sha256 "7c619227c9866ee90c6443a7382df11306619a00c561a76b0a973882bc7b82e2"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "4846522bed2a20e0e55fc78d44bddfda8d20cc548e1ae52e11e2c515ab25497e"
-    sha256 cellar: :any,                 arm64_sequoia: "18c77a62061164b2bb648f3c0d2f81c6dc59c6d55d203c630d4b4b76502cb50c"
-    sha256 cellar: :any,                 arm64_sonoma:  "2c6d41deab236a258845bfe7cad0d1a23150b1c96ee5de45de133c342a993ef9"
-    sha256 cellar: :any,                 sonoma:        "f425c312c6fc2946ae0cc20ee4bc69279c891c3f0c81036891ddc8ffe640bb8d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a5e2f93a5968bc3f0386cc34b9ab84188d71dcd9e6418bcee9c82f3ee5439ab1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "875b32c339c1e465c6f2a1a1830b6d6e68b7a2a932638276c527088a395fb3dc"
+    manifest_sha256 "a06ac5b5d36942110cd8b5520d17a6e1f882d9c39ced70dfd549637ba102269e"
+    sha256 cellar: :any, arm64_golden_gate: "c36eef01f17313f2c9daa223b25093031e0ec9f35f4b67b79007861a691762fa"
+    sha256 cellar: :any, arm64_tahoe:       "279e3ccddfa2ba7e14d30f54034cc52949fb9f4da6ab0f4711bce7e289ad4d15"
+    sha256 cellar: :any, arm64_sequoia:     "7f8c00ea732c7c1bd629f0d50d78b6dcc3b10de66bfe8332734c9e9510916a40"
+    sha256 cellar: :any, arm64_linux:       "8698f0fa266f2977de20b6d96038affcaf2b72a96ce3e3ed594a216a888144a7"
+    sha256 cellar: :any, x86_64_linux:      "1a15a6cd1ef8a0afdc162035e861db112a0f09eee0788bfa78ba619ded7c1023"
   end
 
   depends_on "cmake" => :build
@@ -20,10 +20,6 @@ class Libunicode < Formula
 
   on_macos do
     depends_on "llvm" if DevelopmentTools.clang_build_version <= 1500
-  end
-
-  on_linux do
-    depends_on "gcc" # TODO: remove and rebuild bottle on Ubuntu 24.04
   end
 
   fails_with :clang do
@@ -36,7 +32,22 @@ class Libunicode < Formula
     cause "Requires C++20 std::format, https://gcc.gnu.org/gcc-13/changes.html#libstdcxx"
   end
 
+  resource "ucd" do
+    url "https://www.unicode.org/Public/17.0.0/ucd/UCD.zip"
+    sha256 "2066d1909b2ea93916ce092da1c0ee4808ea3ef8407c94b4f14f5b7eb263d28e"
+
+    livecheck do
+      url "https://raw.githubusercontent.com/contour-terminal/libunicode/refs/tags/v#{LATEST_VERSION}/CMakeLists.txt"
+      regex(/LIBUNICODE_UCD_VERSION "v?(\d+(?:\.\d+)+)"/i)
+    end
+  end
+
+  deny_network_access!
+
   def install
+    ucd = resource("ucd")
+    ucd.stage("_ucd/ucd-#{ucd.version}")
+
     args = %W[
       -DLIBUNICODE_EXAMPLES=OFF
       -DLIBUNICODE_TESTING=OFF

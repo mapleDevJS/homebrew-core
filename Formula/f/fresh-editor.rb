@@ -1,22 +1,28 @@
 class FreshEditor < Formula
   desc "Text editor for your terminal: easy, powerful and fast"
   homepage "https://sinelaw.github.io/fresh/"
-  url "https://github.com/sinelaw/fresh/archive/refs/tags/v0.2.21.tar.gz"
-  sha256 "578036ffc1dde76aa0bfd7f5f1ae675268f42e09aa7f4d2b824856e282bcc758"
-  license "GPL-2.0-or-later"
+  url "https://github.com/sinelaw/fresh/archive/refs/tags/v0.5.11.tar.gz"
+  sha256 "b4cdf4fa892cff195991c53c80a04ee22f1b705959a9cbcbee6ea21446d7b173"
+  license "GPL-3.0-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b4724d5880121419cc93b23d42a2b54a282cf764ba7bde5780d3ac4cbc87ee50"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "90820ca00a35b2be9320fe9233ea1b5636f9040f0b623e3bbbc553375e331a1f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2b05995bacf2d384288170fd71962b57c457a171ed09819bc6b67bac08e2305d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e1ba2d120a77b394d128f48e41f795b9ec40deb58cdc85976993c5b8b6f1c725"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "58ab1c38618ef0ce0a1fbaed4f474aa106f0cf814d8151b4fcdd8e152dffba66"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "df8aa76d560be67dadeadd8a0ce4682094b5efa96b7246db54b297608bf43185"
+    manifest_sha256 "1c476d2f7760920dd824408bc02fc96f4f41858f56daf72e94a49db82cc6c402"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3acc91b64564fc80f2913aa8b5312016d2771bb3f52bbdb7b6b0413069ad6fe4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fe107a706ae23a406637d388b08fccbc4b69081a832028a91439f9aa5afee658"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cb2f3887255d5d451a268c3ff91b025376d8ef0f9f7ba78e31ecbc3789bdb523"
+    sha256 cellar: :any,                 arm64_linux:       "bdfe6f66b0f71d4d5344e061e6224a4b5073f61eacd5d8f37a08313e3fbd6e0b"
+    sha256 cellar: :any,                 x86_64_linux:      "69e8961a09f0b6668a8dab1346b7b0af3439715e5db7c8267941f345c48d31b8"
   end
 
   depends_on "rust" => :build
 
   uses_from_macos "llvm" => :build # for libclang to build rquickjs-sys
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "crates/fresh-editor")

@@ -2,76 +2,53 @@ class Exiftool < Formula
   desc "Perl lib for reading and writing EXIF metadata"
   homepage "https://exiftool.org"
   # Ensure release is tagged production before submitting.
-  # https://exiftool.org/history.html
-  url "https://exiftool.org/Image-ExifTool-13.50.tar.gz"
-  mirror "https://cpan.metacpan.org/authors/id/E/EX/EXIFTOOL/Image-ExifTool-13.50.tar.gz"
-  sha256 "27e2d66eb21568cc0d59520f89afcaaa50735e1ad9fa4b36d0a4ccf916c70d31"
+  # https://exiftool.sourceforge.net/history.html
+  # TODO: Upstream temporarily uses SourceForge due to issues with DreamHost. Check if they resolve this
+  url "https://downloads.sourceforge.net/project/exiftool/Image-ExifTool-13.68.tar.gz"
+  mirror "https://exiftool.org/Image-ExifTool-13.68.tar.gz"
+  mirror "https://cpan.metacpan.org/authors/id/E/EX/EXIFTOOL/Image-ExifTool-13.68.tar.gz"
+  sha256 "5924f8d1c12f1ac2327eaa0fc59516506d3ae14fdaf5e691b025a0946c2453ef"
   license any_of: ["Artistic-1.0-Perl", "GPL-1.0-or-later"]
   compatibility_version 1
+  head "https://git.code.sf.net/p/exiftool/code.git", branch: "master"
 
   livecheck do
-    url "https://exiftool.org/history.html"
-    regex(/production release is.*?href=.*?Image[._-]ExifTool[._-]v?(\d+(?:\.\d+)+)\.t/i)
+    url "https://exiftool.sourceforge.net/history.html"
+    regex(/production\s+release\s+is.*?href=.*?Image[._-]ExifTool[._-]v?(\d+(?:\.\d+)+)\.t/im)
+    strategy :page_match
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "416d7b391c1765cd0d1d14fbae34a226a074adee20e16a63024f626186ed4935"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2288bcc7820d33cd20d71cb9d3339b21d441f9cff9b8cbc1ab20a7226dee4891"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f8cefabec3c1341a38e0f55bb16c4b5010a39ae7d7b17cad98ed487fb792b1ce"
-    sha256 cellar: :any_skip_relocation, tahoe:         "28ae052442b9b7a8fe4f76189e50e14c9ba51e141c5214983fff86368ada86d3"
-    sha256 cellar: :any_skip_relocation, sequoia:       "1a27e30f5c6a74ca7862542b5c47286e7517f6dbfa487324ce3bfdb70ea1221b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a456cb44f4418c7663261fa28a3902cb284f74045c32243e0d102c76e17b7075"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "95596b30070a21851fb7f765176c31f482e817c01d754beef8a4aba1e2d60ea5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "11bda5dc7f5a6a5f6bd54aaf55c924c8d021a1a731d5860da4d420502dbbd560"
+    manifest_sha256 "d2ea7e5aca2d7778b777a0aa9d3fd8c4da6ea5f9fda606837c363ed7f268b19b"
+    sha256 cellar: :any, arm64_golden_gate: "ff43fad2030ab4b1a91ebe29ba7beabbad9c91d2efadd2d526b06ea9b16a8272"
+    sha256 cellar: :any, arm64_tahoe:       "cbbd17e0ed17b402bf4c9d8ab16b7a60fe585ec0e4679ca0744d503990234388"
+    sha256 cellar: :any, arm64_sequoia:     "c388eac9c85b2f3435b1416321c54416255bb42e744ddae64636f5d98835adc4"
+    sha256 cellar: :any, arm64_linux:       "733a69156ed5c89e969caa4182303b314cadb40e85dbea1a8bd06816d9d5a940"
+    sha256 cellar: :any, x86_64_linux:      "9ded23e5cc06be71aa6280b13ac0a984e22c273a8a97d2195f666047e79bb9c0"
   end
 
-  depends_on "cmake" => :build
+  depends_on "brotli"
+  depends_on "xz"
 
   uses_from_macos "perl"
 
-  resource "FFI::CheckLib" do
-    url "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/FFI-CheckLib-0.31.tar.gz"
-    sha256 "04d885fc377d44896e5ea1c4ec310f979bb04f2f18658a7e7a4d509f7e80bb80"
+  # Resources are for "recommends" which include the following non-core modules:
+  # ├── Archive::Zip (included in macOS perl)
+  # ├── Compress::Raw::Lzma
+  # ├── IO::Compress::Brotli / IO::Uncompress::Brotli (patched to remove bundled brotli and Alien::cmake3)
+  # │   └── File::Slurper
+  # └── POSIX::strptime
+
+  resource "Archive::Zip" do
+    on_linux do
+      url "https://cpan.metacpan.org/authors/id/P/PH/PHRED/Archive-Zip-1.68.tar.gz"
+      sha256 "984e185d785baf6129c6e75f8eb44411745ac00bf6122fb1c8e822a3861ec650"
+    end
   end
 
-  resource "File::Which" do
-    url "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/File-Which-1.27.tar.gz"
-    sha256 "3201f1a60e3f16484082e6045c896842261fc345de9fb2e620fd2a2c7af3a93a"
-  end
-
-  resource "Capture::Tiny" do
-    url "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Capture-Tiny-0.50.tar.gz"
-    sha256 "ca6e8d7ce7471c2be54e1009f64c367d7ee233a2894cacf52ebe6f53b04e81e5"
-  end
-
-  resource "File::chdir" do
-    url "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/File-chdir-0.1011.tar.gz"
-    sha256 "31ebf912df48d5d681def74b9880d78b1f3aca4351a0ed1fe3570b8e03af6c79"
-  end
-
-  resource "Path::Tiny" do
-    url "https://cpan.metacpan.org/authors/id/D/DA/DAGOLDEN/Path-Tiny-0.150.tar.gz"
-    sha256 "ff20713d1a14d257af9c78209001f40dc177e4b9d1496115cbd8726d577946c7"
-  end
-
-  resource "Alien::Build" do
-    url "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-Build-2.84.tar.gz"
-    sha256 "8e891fd3acbac39dd8fdc01376b9abff931e625be41e0910ca30ad59363b4477"
-  end
-
-  resource "Mozilla::CA" do
-    url "https://cpan.metacpan.org/authors/id/L/LW/LWP/Mozilla-CA-20250602.tar.gz"
-    sha256 "adeac0752440b2da094e8036bab6c857e22172457658868f5ac364f0c7b35481"
-  end
-
-  resource "Sort::Versions" do
-    url "https://cpan.metacpan.org/authors/id/N/NE/NEILB/Sort-Versions-1.62.tar.gz"
-    sha256 "bf5f3307406ebe2581237f025982e8c84f6f6625dd774e457c03f8994efd2eaa"
-  end
-
-  resource "Alien::cmake3" do
-    url "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Alien-cmake3-0.08.tar.gz"
-    sha256 "93dfb1146f0053ec1ed59558f5f6d8f85d87b822a8433c6485d419c4f0182f1f"
+  resource "Compress::Raw::Lzma" do
+    url "https://cpan.metacpan.org/authors/id/P/PM/PMQS/Compress-Raw-Lzma-2.225.tar.gz"
+    sha256 "1292b126d831822f6b45c6c02c4fc69cc5ffbf6dc8f2515ff4f301cfcfcf684d"
   end
 
   resource "File::Slurper" do
@@ -80,50 +57,56 @@ class Exiftool < Formula
   end
 
   resource "IO::Compress::Brotli" do
-    url "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/IO-Compress-Brotli-0.019.tar.gz"
-    sha256 "37f40dd7cee44acea26f2f763a773e61d4ec223305ddeeca4612443cbf288fbf"
+    url "https://cpan.metacpan.org/authors/id/T/TI/TIMLEGGE/IO-Compress-Brotli-0.022.tar.gz"
+    sha256 "364d2f4131548d6fac5f2df7750d0bd8ebfee10a7c28eb05e7b98ce6ac7facc1"
+
+    # Workaround to unbundle brotli until supported upstream. All Linux distros do something similar
+    # but we can't use their patches as they either are for old versions or don't work with brew brotli
+    patch do
+      file "Patches/exiftool/unbundle-brotli.diff"
+      type :unofficial
+      resolves "https://github.com/timlegge/perl-IO-Compress-Brotli/issues/5"
+    end
   end
 
-  def install
-    perl_lib = libexec/"lib/perl5"
-    ENV.prepend_create_path "PERL5LIB", perl_lib
+  resource "POSIX::strptime" do
+    url "https://cpan.metacpan.org/authors/id/G/GO/GOZER/POSIX-strptime-0.13.tar.gz"
+    sha256 "a818109829e35a4ac79677d68063865f40c87c99ca7f3a20890177a8f8e5c277"
+  end
 
-    resources.each do |r|
+  resource "sunset-logo-jxl", :test do
+    url "https://github.com/libjxl/conformance/blob/5399ecf01e50ec5230912aa2df82286dc1c379c9/testcases/sunset_logo/input.jxl?raw=true"
+    sha256 "6617480923e1fdef555e165a1e7df9ca648068dd0bdbc41a22c0e4213392d834"
+  end
+
+  allow_network_access! :test
+
+  def install
+    ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"
+
+    resources.reject(&:test?).each do |r|
       r.stage do
-        system "perl", "Makefile.PL", "INSTALL_BASE=#{libexec}"
-        if r.name == "IO::Compress::Brotli"
-          ENV.deparallelize { system "make", "install" }
-        else
-          system "make", "install"
-        end
+        # Remove bundled brotli code
+        rm_r("brotli") if r.name == "IO::Compress::Brotli"
+
+        system "perl", "Makefile.PL", "INSTALL_BASE=#{libexec}", "INSTALLMAN3DIR=none"
+        system "make", "install"
       end
     end
 
     system "perl", "Makefile.PL", "INSTALL_BASE=#{libexec}"
     system "make", "install"
 
-    # replace the hard-coded path to the lib directory
-    inreplace "exiftool", "unshift @INC, $incDir;", <<~EOS
-      use Config;
-      unshift @INC, "#{perl_lib}";
-      unshift @INC, "#{perl_lib}/$Config{archname}";
-    EOS
-
-    bin.install "exiftool"
+    (bin/"exiftool").write_env_script libexec/"bin/exiftool", PERL5LIB: ENV["PERL5LIB"]
     doc.install Dir["html/*"]
-    man1.install "blib/man1/exiftool.1"
-    man3.install Dir["blib/man3/*"]
+    man1.install_symlink libexec/"man/man1/exiftool.1"
+    man3.install_symlink libexec.glob("man/man3/*.3pm")
   end
 
   test do
     test_image = test_fixtures("test.jpg")
     assert_match %r{MIME Type\s+: image/jpeg},
                  shell_output("#{bin}/exiftool #{test_image}")
-
-    resource "sunset-logo-jxl" do
-      url "https://github.com/libjxl/conformance/blob/5399ecf01e50ec5230912aa2df82286dc1c379c9/testcases/sunset_logo/input.jxl?raw=true"
-      sha256 "6617480923e1fdef555e165a1e7df9ca648068dd0bdbc41a22c0e4213392d834"
-    end
 
     resource("sunset-logo-jxl").stage do
       system bin/"exiftool", "-api", "Compress=1", "-Artist=homebrew", "-m", "input.jxl"

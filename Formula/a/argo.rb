@@ -2,28 +2,38 @@ class Argo < Formula
   desc "Get stuff done with container-native workflows for Kubernetes"
   homepage "https://argoproj.io"
   url "https://github.com/argoproj/argo-workflows.git",
-      tag:      "v4.0.4",
-      revision: "fe0af119897a54f4c7db117a5912a5559c46532f"
+      tag:      "v4.1.7",
+      revision: "21748f1a8b8df09c8f8b1d8d3c8d701d93991f29"
   license "Apache-2.0"
   head "https://github.com/argoproj/argo-workflows.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1dfe0d05715ec95d16b449b30eb730bbe64b22f6f0274655ec528d39ec3f0cf0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "9922ebf3bc29d7c892b1dfd03c7e1048c321153c4150732bdd3b9c80051fb494"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "67fa2f1271e7eadf8bdc82b44384cbd218845ef02e1d16459bca9ff56005e333"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7c89b2b35ad9b36fcc7dee4d61b716b589c8a92018fb6b582da1299b57e0357b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ebfb30657bb098dfcab9ce77af9c523ec33393f70e6eca29c8d758451a0c5c9e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bdd98cf046bd7aeadf904f299b998f25e9a5eda60bb7ab04475dd40bf2d9f006"
+    manifest_sha256 "20c5335456c6ce9fedf8dee219af0c1ac4a5f5f3b67c2403e9cad25ac6bd864a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c1132ef596104352a8bb7c6875e00f5ffd3b641271af8dc5f2a83be997c3049c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fc3b60d11c05069cb2cf83d865f4d86e7e8f67ef9fc67c557dfce0298f4978e7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "faabdc36a6ae6a97145ac5c113117a0f523eb975802c575f27e73629e3f5d301"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1cb0a21121ca1a971d1bb254f6264e0905fcb9662ae68aaaed0fe4249a3d4793"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "72b1e900d4cf46fe1fd4483cdd6d14204e2669f406a6cd762697fab603abc493"
   end
 
   depends_on "go" => :build
   depends_on "node" => :build
   depends_on "yarn" => :build
 
+  deny_network_access!
+
+  def fetch
+    # Run targets that need network access to fetch Go modules
+    ENV["GOPATH"] = buildpath/"go"
+    system "make", "#{buildpath}/go/bin/openapi-gen",
+                   "vendor/modules.txt",
+                   "pkg/apis/workflow/v1alpha1/zz_generated.deepcopy.go"
+    system "yarn", "install", "--cwd=ui", "--immutable"
+  end
+
   def install
-    # this needs to be remove to prevent multiple 'operation not permitted' errors
-    inreplace "Makefile", "CGO_ENABLED=0", ""
-    system "make", "dist/argo", "-j1"
+    ENV["GOPATH"] = buildpath/"go"
+    system "make", "dist/argo"
     bin.install "dist/argo"
 
     generate_completions_from_executable(bin/"argo", "completion")

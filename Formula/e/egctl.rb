@@ -1,29 +1,36 @@
 class Egctl < Formula
   desc "Command-line utility for operating Envoy Gateway"
   homepage "https://gateway.envoyproxy.io/"
-  url "https://github.com/envoyproxy/gateway/archive/refs/tags/v1.7.1.tar.gz"
-  sha256 "bc1f15ca3a67e0a9ef4ab7afd73bf98a7e8103f95a248c7ad208eaaafacbe369"
+  url "https://github.com/envoyproxy/gateway/archive/refs/tags/v1.10.1.tar.gz"
+  sha256 "d06aa7e5fc7bbffd6489b4e7570bcee829c9daafded787ba7156f9dbc95f2c1c"
   license "Apache-2.0"
   head "https://github.com/envoyproxy/gateway.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "100efea92132b93db7e4262dff67222a93ac93ea6b3364a05e7520dfb1eab6eb"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cd53928fc0283b17bf13284fb50bd001d426bd59850085d26f1beb0929ab1864"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5edbe2b28bc302d9e910dffaa2d5efdfb80ffe0229a9bf59d5d2909607d57eaf"
-    sha256 cellar: :any_skip_relocation, sonoma:        "3a1e01f4830b3235532c2a8258181d0b3d4845e040ac356f1760547cabde4644"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "370c2fc146fc55e0b62fbbb7a21fb63300402074aad9f2dac300eeb41f757d90"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4b97eda674488e44a47d5a8713dc4cfec4b64dd62aa85311d91a431d9951717f"
+    manifest_sha256 "1244fb87f6b27a80ea3d96002d0fbb068717cea228aca68d37e5cfd4298b1bb7"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ab933314e6cbab0d66f9ef8af71235546f4d86e2a455eb43e8155caaf8e38576"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e8fc2398afd5dcf8b2da43e7741d51eebce52b53d62e0fc4bbde55e7f70dd35b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b3532ff14b9074cf9a49766ff4be9e6b96070e628081ea7522ea304364a4e5b3"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b810d2be6e26f31b88d7ac19ddf0592a4cf5be9ed6cbd1a468e2865bb94855e4"
+    sha256 cellar: :any,                 x86_64_linux:      "ad8df1403097b491b6e89a91a603399fe94d0a3e48ebf72213ce18a79c3b11bb"
   end
 
   depends_on "go" => :build
 
   on_linux do
-    depends_on "btrfs-progs"
+    on_intel do
+      depends_on "btrfs-progs" => :build
+    end
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
   end
 
   def install
     ldflags = %W[
-      -s -w
       -X github.com/envoyproxy/gateway/internal/cmd/version.envoyGatewayVersion=#{version}
       -X github.com/envoyproxy/gateway/internal/cmd/version.gitCommitID=#{tap.user}
     ]
@@ -102,7 +109,7 @@ class Egctl < Formula
                   value: /
     YAML
 
-    expected = <<~EOS
+    expected = <<~YAML
       xds:
         default/eg:
           '@type': type.googleapis.com/envoy.admin.v3.RoutesConfigDump
@@ -139,7 +146,7 @@ class Egctl < Formula
                     upgradeConfigs:
                     - upgradeType: websocket
 
-    EOS
+    YAML
 
     output = shell_output("#{bin}/egctl x translate --from gateway-api --to xds -t route -f #{testpath}/input.yaml")
     assert_equal expected, output

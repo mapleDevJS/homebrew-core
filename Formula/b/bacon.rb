@@ -1,36 +1,39 @@
 class Bacon < Formula
   desc "Background rust code check"
   homepage "https://dystroy.org/bacon/"
-  url "https://github.com/Canop/bacon/archive/refs/tags/v3.22.0.tar.gz"
-  sha256 "ee6ea9784bc14e404a3dd11c2deddb4b75d597e29b645a57773011945a664f8d"
+  url "https://github.com/Canop/bacon/archive/refs/tags/v3.27.0.tar.gz"
+  sha256 "399bab77910997682e0753398372e2b4158e93c9fd9ecfdefa6ff214a013d66c"
   license "AGPL-3.0-or-later"
   head "https://github.com/Canop/bacon.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "268bb427d8ee661df203675928dd285c967dcf7623633448541f58a6cad0330f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "908048f3d7c82b637e1b4290388daf4c209ef65a2a11b0cc4a8c3588feb6d24a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1877330c9596234df01aeaf28093424c994eef378575f16cb4f9e834ea47c539"
-    sha256 cellar: :any_skip_relocation, sonoma:        "973e04ecfc46ba54111f004a747aa542e7a88df8b49936783fdfb5f4b1ba6cbf"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "44d24d9a034321fc5f2c08d303c278eae8785dfacead8c19a6f654e68b94d805"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bd39e0e50e4f24d54f199891b05ea7cd88fc85a514fe39aaf75bec399d86591a"
+    manifest_sha256 "2f066efbbd95e10e03bd13eee8bcc1e7061180677ff394d2560bdbd9616e5ec6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ecd98a16b8a66a1eae12d96fc19fa19c1f31674be42307165cea04a3e54e2fa0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fe4359c409f4673b89175208cdb78d92e55a569b43cf93b7b95e797839cefc57"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "eac66b6436378f15f4dc921851b93a5bf837238a35b1daaab6f8fcf3bea99cd0"
+    sha256 cellar: :any,                 arm64_linux:       "a81206ca3a273400067bf02c7c5b5d46d271b742d3d0ce98ef60b0967587f051"
+    sha256 cellar: :any,                 x86_64_linux:      "fc86177fa7f5b15fae44c0003d4307ed3bbe3c2e8aa328b7d866c5c5d0e144c2"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "rustup" => :test
 
-  on_linux do
-    depends_on "alsa-lib"
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
     system "cargo", "install", *std_cargo_args
+    generate_completions_from_executable(bin/"bacon", shell_parameter_format: :clap)
   end
 
   test do
     # Show that we can use a different toolchain than the one provided by the `rust` formula.
     # https://github.com/Homebrew/homebrew-core/pull/134074#pullrequestreview-1484979359
-    ENV.prepend_path "PATH", Formula["rustup"].bin
+    ENV.prepend_path "PATH", formula_opt_bin("rustup")
     system "rustup", "set", "profile", "minimal"
     system "rustup", "default", "beta"
 

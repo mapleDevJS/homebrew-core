@@ -3,19 +3,25 @@ class Mlx < Formula
 
   desc "Array framework for Apple silicon"
   homepage "https://ml-explore.github.io/mlx/build/html/index.html"
-  url "https://github.com/ml-explore/mlx/archive/refs/tags/v0.31.1.tar.gz"
-  sha256 "37e2a585a2bb28bcd3432af1c45d5c1ba8d560704ae285c3f9fd22a041e37004"
+  url "https://github.com/ml-explore/mlx/archive/refs/tags/v0.32.5.tar.gz"
+  sha256 "b318f8763a31c9eb66b38e378ae2655e6c9874a51d1ef03aa7c4de4ab977c5af"
   license all_of: [
     "MIT", # main license
     "Apache-2.0", # metal-cpp resource
   ]
-  compatibility_version 2
+  compatibility_version 8
   head "https://github.com/ml-explore/mlx.git", branch: "main"
 
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "3edc4fe17b5ac1ed2298d135ae4a3d92ce3e95cb777dd5cb9f97df141ed0183b"
-    sha256 cellar: :any, arm64_sequoia: "94ad9fc96bad27b1f2409550f21b214b02326cc3bc20ee997478b95abe9558cf"
-    sha256 cellar: :any, arm64_sonoma:  "694e1ef8bcc9e3dfdb1a954bc9e2e7353c3622c0405ae72f8e824f0b871a8b6f"
+    manifest_sha256 "57dc5b3b8924a7620d262d96e3625edf9ad810a088817d651e4ef8d53100ae3c"
+    sha256 cellar: :any, arm64_golden_gate: "5e12f7fb509682f8f4590de87d90a5283efc06feb8eee5d52278d1442288fd08"
+    sha256 cellar: :any, arm64_tahoe:       "7b9acddcfb8c6a61133ad7afd1827130ea3c9be20c557c78f7afc3e374b9237c"
+    sha256 cellar: :any, arm64_sequoia:     "868f02799fdc01e556c33b8e0a4456a189db5263d689a6d87f24390092e042fc"
   end
 
   depends_on "cmake" => :build
@@ -27,16 +33,13 @@ class Mlx < Formula
   depends_on xcode: ["15.0", :build] # for metal
   depends_on arch: :arm64
   depends_on macos: :sonoma
-  depends_on :macos
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   # https://github.com/ml-explore/mlx/blob/v#{version}/CMakeLists.txt
   # Included in not_a_binary_url_prefix_allowlist.json
   resource "metal-cpp" do
-    on_arm do
-      url "https://developer.apple.com/metal/cpp/files/metal-cpp_26.zip"
-      sha256 "4df3c078b9aadcb516212e9cb03004cbc5ce9a3e9c068fa3144d021db585a3a4"
-    end
+    url "https://developer.apple.com/metal/cpp/files/metal-cpp_26.zip"
+    sha256 "4df3c078b9aadcb516212e9cb03004cbc5ce9a3e9c068fa3144d021db585a3a4"
   end
 
   # Update to GIT_TAG at https://github.com/ml-explore/mlx/blob/v#{version}/mlx/io/CMakeLists.txt
@@ -45,13 +48,12 @@ class Mlx < Formula
     sha256 "9e30bc1eb82cc2231150d39ce37dcdd6f844d6994fba18da83fc537a487ba86f"
   end
 
-  def python3
-    "python3.14"
-  end
+  deny_network_access!
 
   def install
-    ENV.append_to_cflags "-I#{Formula["nlohmann-json"].opt_include}/nlohmann"
+    ENV.append_to_cflags "-I#{formula_opt_include("nlohmann-json")}/nlohmann"
     (buildpath/"gguflib").install resource("gguflib")
+    (buildpath/"metal_cpp").install resource("metal-cpp")
 
     mlx_python_dir = prefix/Language::Python.site_packages(python3)/"mlx"
 
@@ -59,22 +61,19 @@ class Mlx < Formula
     # which redirects FetchContent_Declare() to find_package() and helps find our `fmt`.
     # To re-block fetches, we use the not-recommended `FETCHCONTENT_FULLY_DISCONNECTED`.
     args = %W[
-      -DCMAKE_MODULE_LINKER_FLAGS=-Wl,-rpath,#{rpath(source: mlx_python_dir)}
+      -DUSE_SYSTEM_FMT=ON
       -DHOMEBREW_ALLOW_FETCHCONTENT=ON
       -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+      -DCMAKE_MODULE_LINKER_FLAGS=-Wl,-rpath,#{rpath(source: mlx_python_dir)},-rpath,#{lib}
+      -DCMAKE_INSTALL_RPATH=#{rpath}
       -DFETCHCONTENT_TRY_FIND_PACKAGE_MODE=ALWAYS
       -DFETCHCONTENT_SOURCE_DIR_GGUFLIB=#{buildpath}/gguflib
+      -DFETCHCONTENT_SOURCE_DIR_METAL_CPP=#{buildpath}/metal_cpp
     ]
-    args << if Hardware::CPU.arm?
-      (buildpath/"metal_cpp").install resource("metal-cpp")
-      "-DFETCHCONTENT_SOURCE_DIR_METAL_CPP=#{buildpath}/metal_cpp"
-    else
-      "-DMLX_ENABLE_X64_MAC=ON"
-    end
 
     ENV["CMAKE_ARGS"] = (args + std_cmake_args).join(" ")
     ENV[build.head? ? "DEV_RELEASE" : "PYPI_RELEASE"] = "1"
-    ENV["MACOSX_DEPLOYMENT_TARGET"] = "#{MacOS.version.major}.#{MacOS.version.minor.to_i}"
+    ENV["MACOSX_DEPLOYMENT_TARGET"] = MacOS.version.to_s
 
     system python3, "-m", "pip", "install", *std_pip_args, "."
   end

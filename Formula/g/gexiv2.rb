@@ -3,18 +3,18 @@ class Gexiv2 < Formula
   homepage "https://wiki.gnome.org/Projects/gexiv2"
   # release info on the website might lag behind, refer to gitlab tags for latest release info
   # see discussions in https://gitlab.gnome.org/GNOME/gexiv2/-/issues/77
-  url "https://download.gnome.org/sources/gexiv2/0.16/gexiv2-0.16.0.tar.xz"
-  sha256 "d96f895f24539f966f577b2bb2489ae84f8232970a8d0c064e4a007474a77bbb"
+  url "https://download.gnome.org/sources/gexiv2/0.16/gexiv2-0.16.2.tar.xz"
+  sha256 "aad9e240fdffbe85e390f46ee0a567e251baea5c29c3d8690260388683dc8d0a"
   license "GPL-2.0-or-later"
 
   bottle do
     rebuild 1
-    sha256 cellar: :any, arm64_tahoe:   "24d603085d106cc7d08e199642d858d2b962ffa9e38c40ee4b23bf9953efeeee"
-    sha256 cellar: :any, arm64_sequoia: "0c2696669b2614cbd240188c86a6e45db6ec4e9d672382ae39723f1bb4afb59f"
-    sha256 cellar: :any, arm64_sonoma:  "26e318f39f877307501fc0f7106a8c5541d0e3d6f3bb4761ce3bab0cf76b5221"
-    sha256 cellar: :any, sonoma:        "0a21ff17505b6557231bad21b09a6aaf47e249aa18c1983018a3620fa73cb923"
-    sha256               arm64_linux:   "6f720afb3387da506741f5c2bd998feefc0b208b4c280e5181b0c2f2f768690f"
-    sha256               x86_64_linux:  "d1a0c6ea1f0c31654fa2aa67ec016dc93ae6b19cab16866c72452400111102f1"
+    manifest_sha256 "9b471809e3a7fc7fde414d455cfcea317897bbb258661920f102d5a8c85bf363"
+    sha256 cellar: :any, arm64_golden_gate: "2e204499e2c5020da2f9444a17a74b1f5e54766d488391df23aa434f13759843"
+    sha256 cellar: :any, arm64_tahoe:       "b1ead16882a5901c4fce3e577f80a619eb28ee3d118f25055887a1827ba6d255"
+    sha256 cellar: :any, arm64_sequoia:     "983259b8361b35ad3b36271e2f700b6501f0a7f8fe321569bc31bf7598a7e143"
+    sha256 cellar: :any, arm64_linux:       "6dcef23aeb0616a03eba7718254d8c04f76ebbeb94d9610fefb73c77c7d848f0"
+    sha256 cellar: :any, x86_64_linux:      "e69a8f189e0ba658ba6d2f8f06a8e52315643bcc4b0983c9312b4142c39f7c13"
   end
 
   depends_on "gobject-introspection" => :build
@@ -22,14 +22,12 @@ class Gexiv2 < Formula
   depends_on "ninja" => :build
   depends_on "pkgconf" => [:build, :test]
   depends_on "pygobject3" => [:build, :test]
-  depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
   depends_on "vala" => :build
   depends_on "exiv2"
   depends_on "glib"
 
-  def python3
-    "python3.14"
-  end
+  deny_network_access!
 
   def install
     site_packages = prefix/Language::Python.site_packages(python3)

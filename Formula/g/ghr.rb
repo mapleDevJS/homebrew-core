@@ -2,24 +2,30 @@ class Ghr < Formula
   desc "Upload multiple artifacts to GitHub Release in parallel"
   # homepage bug report, https://github.com/tcnksm/ghr/issues/168
   homepage "https://github.com/tcnksm/ghr"
-  url "https://github.com/tcnksm/ghr/archive/refs/tags/v0.18.0.tar.gz"
-  sha256 "2428daa1de7e03850349994e49857e336cb5cabc882ed4b9261f9aba87a9dc9e"
+  url "https://github.com/tcnksm/ghr/archive/refs/tags/v0.18.6.tar.gz"
+  sha256 "138a3a5e5c88268ff79cde69fd21c67af7c919d6b388da8e23f398f86871dbf8"
   license "MIT"
   head "https://github.com/tcnksm/ghr.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2f4f4fc3b527be585c72a31a66f22ea8354f9f90e8d663055f2ad22ccaf5869a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2f4f4fc3b527be585c72a31a66f22ea8354f9f90e8d663055f2ad22ccaf5869a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2f4f4fc3b527be585c72a31a66f22ea8354f9f90e8d663055f2ad22ccaf5869a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "3e861c7fb1499758baf3d0a5cde1b2e7c406b26481242eb85ad10c837514ad57"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c81cc7471402c35c0fa7d35d9c14788b3e76f89d9889b02c02a0c60a66084670"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6c552e786a40e5ebdbb6e8a459b2154e9ada5db8c7d803f8ce5b05181344eab7"
+    manifest_sha256 "362a03501af41ee2ce3c78ad1ac3cabb83d4d022beae297516361d84b286075b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3ebbbe8bb5422b10ed67e8953469c6dbe26746f48cae356c1a9fb983dd58f82d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3ebbbe8bb5422b10ed67e8953469c6dbe26746f48cae356c1a9fb983dd58f82d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3ebbbe8bb5422b10ed67e8953469c6dbe26746f48cae356c1a9fb983dd58f82d"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f4f15fa52e06c484c9b8126a93cd38b669fd994f5086b9638f4688c37b6361ed"
+    sha256 cellar: :any,                 x86_64_linux:      "1d8bdc9181ee529ecc04da326d9d049601159f253dbde4e79cfaaace5ddacb60"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
   end
 
   test do

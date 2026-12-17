@@ -1,17 +1,17 @@
 class Ugrep < Formula
   desc "Ultra fast grep with query UI, fuzzy search, archive search, and more"
   homepage "https://ugrep.com/"
-  url "https://github.com/Genivia/ugrep/archive/refs/tags/v7.6.0.tar.gz"
-  sha256 "afe88bdf4062239df240aaa2b4c788bb4282f554dee0982010bb3d36ef29e1c0"
+  url "https://github.com/Genivia/ugrep/archive/refs/tags/v7.8.5.tar.gz"
+  sha256 "f080ab6cd9d96a5357570cb60a99e09ebe5eef11cf322c35373dbe815378a1f2"
   license "BSD-3-Clause"
 
   bottle do
-    sha256 arm64_tahoe:   "6f47d110903e10447c9ad8a00908f6a830722365ca4a91efaf52cff54ec0ee3e"
-    sha256 arm64_sequoia: "2b49e49e27a3b0164cc35ff34313ed647d7e8b2bbbb67ee5ef66a7c9350534a8"
-    sha256 arm64_sonoma:  "5dcbd6a3036d2ae8d757969ea76f9cacee9c8b5689af8519a4dc804d41df06f4"
-    sha256 sonoma:        "2c38a20711410770d5315f6c27bbe1b435f6ce04e34c15428b7057ba3e510eab"
-    sha256 arm64_linux:   "0aae020a5a0fe79bf62c1fa7ffe6cb1698f0060691c71bc99a367a845f56f0f0"
-    sha256 x86_64_linux:  "6cf97fe3b33ef1ef4f9ac70cb54085e66f462c4060eb35a0c16cbff7777689f4"
+    manifest_sha256 "8a39631031c10a9bbc26651c69af4b0188f555ada346de5f3a9b24cc204c496a"
+    sha256 arm64_golden_gate: "afe39938ff337878063ba14bad8e0d0fdb3d2f3a42320aeea53b90a3551ba5f7"
+    sha256 arm64_tahoe:       "f7d7552d1777de106c893f49f6ec792d69bcc9a8eac6af9dbd78df2cd678faa1"
+    sha256 arm64_sequoia:     "0f329a1b4bdc06c6775bc09bfe32a040929d957f367ef02198eaa8b58e1b9b03"
+    sha256 arm64_linux:       "3229016a379629da5236b569ada6c3bbdf20b86f71b703447f9d9bf497b2497c"
+    sha256 x86_64_linux:      "ee0050a426e74e01c03fe6d98f19da14c4a46cacfb2c9e862781ee6c997a46ac"
   end
 
   depends_on "brotli"
@@ -25,6 +25,8 @@ class Ugrep < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--enable-color",

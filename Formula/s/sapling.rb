@@ -1,10 +1,10 @@
 class Sapling < Formula
   desc "Source control client"
   homepage "https://sapling-scm.com"
-  url "https://github.com/facebook/sapling/archive/refs/tags/0.2.20260317-201835+0234c21f.tar.gz"
-  sha256 "6e0eaa1b1a6e21003e45120ba23b6466ae2a91b5b5d5e80c347981dfac61d975"
+  url "https://github.com/meta/sapling/archive/refs/tags/0.2.20261103-145137+6282ac56.tar.gz"
+  sha256 "0dd35dba5f99bbb97fbfbb18075aa183ae7d63d28954c2d92160ed50bba9cdfb"
   license "GPL-2.0-or-later"
-  head "https://github.com/facebook/sapling.git", branch: "main"
+  head "https://github.com/meta/sapling.git", branch: "main"
 
   livecheck do
     url :stable
@@ -15,12 +15,12 @@ class Sapling < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256 arm64_tahoe:   "bcc8f92b5352181eebc179a39a818df3ecfb5df27273ecdfce5a2d2f8cea92b2"
-    sha256 arm64_sequoia: "1b990fd8fbf7dc1d585d7f879a2865854995c1743963fc02abdc9cf888eb97d0"
-    sha256 arm64_sonoma:  "fb87ed59e4a96bfb1bf860c010a6a9ee1195168da8da83a58fe95f7881495cc2"
-    sha256 sonoma:        "0f1bcacb15dd92517710c35f6665580d5e1426db798ba16cdfb4c08b67bdaa9b"
-    sha256 arm64_linux:   "20a323bfa9845ce5ee37ed0a0d01dc5967d80f3858c6131a295b0518607d6cde"
-    sha256 x86_64_linux:  "cc67e8b49a40e4170aa1a394bd329cbac444f11cd7e3c52543486d6918ef3df0"
+    manifest_sha256 "9ac2bf32e14b71dfc0011d43c37bf644473b9cf1a49554bdc817565afec8d1e4"
+    sha256 arm64_golden_gate: "6dca61c1fac4aafc98fe53f8e93ad1a53e647ab8700137643dd72239a85f475d"
+    sha256 arm64_tahoe:       "da1fe12a02ea54125c7a95fe5c37788f832279c490cca9cca7783d53b18d946a"
+    sha256 arm64_sequoia:     "7d498da8a2906c4ee2bb4c4792da413676ae6ade743070257886bd848462a720"
+    sha256 arm64_linux:       "dcbbf30d28be32495177893498227f3760dc60c51a571941935457d07034e759"
+    sha256 x86_64_linux:      "3b4744bea98831873e7293d07c20777254063b0aac3c99b681c1704cf522aed8"
   end
 
   depends_on "cmake" => :build
@@ -31,8 +31,8 @@ class Sapling < Formula
   depends_on "gh"
   depends_on "libssh2"
   depends_on "node"
-  depends_on "openssl@3"
-  depends_on "python@3.12" # Python 3.13 issue: https://github.com/facebook/sapling/issues/980
+  depends_on "openssl@4"
+  depends_on "python@3.13" # remove from versioned_dependencies_conflicts_allowlist when using Python 3.14+
 
   uses_from_macos "llvm" => :build # for libclang
   uses_from_macos "bzip2"
@@ -48,7 +48,7 @@ class Sapling < Formula
   conflicts_with "sl", because: "both install `sl` binaries"
 
   def watchman_rev
-    watchman_repo = "https://github.com/facebook/watchman.git"
+    watchman_repo = "https://github.com/meta/watchman.git"
     max_date = version.patch.to_s.match(/^(\d{4})(\d{2})(\d{2})\b/).captures.join(".")
     tags = Utils.safe_popen_read("git", "ls-remote", "--sort=-version:refname", "--tags", watchman_repo)
     tags.scan(%r{^(\S+)\trefs/tags/v(\d{4}\.\d{2}\.\d{2})(?:\.\d+)+$}) do |rev, date|
@@ -61,7 +61,7 @@ class Sapling < Formula
     # Workaround to improve reproducibility as Cargo.toml uses branch for some dependencies.
     # Actual reproducible builds won't be possible without a Cargo.lock.
     #
-    # Related issue: https://github.com/facebook/sapling/issues/547
+    # Related issue: https://github.com/meta/sapling/issues/547
     if build.stable?
       github_hashes = buildpath.glob("build/deps/github_hashes/*/*-rev.txt").to_h do |revfile|
         commit = revfile.read[/commit ([0-9a-f]+)$/i, 1]
@@ -92,10 +92,9 @@ class Sapling < Formula
       odie "Inreplace did not modify any branch usage in Cargo.toml manifests!" if no_modification
     end
 
-    python3 = "python3.12"
     ENV["LIBSSH2_SYS_USE_PKG_CONFIG"] = "1"
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["PYTHON_SYS_EXECUTABLE"] = which(python3)
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
+    ENV["PYTHON_SYS_EXECUTABLE"] = ENV["PYO3_PYTHON"] = python3
     ENV["SAPLING_VERSION"] = if build.stable?
       version
     else
@@ -123,11 +122,11 @@ class Sapling < Formula
     end
 
     dylibs = [
-      Formula["libssh2"].opt_lib/shared_library("libssh2"),
-      Formula["openssl@3"].opt_lib/shared_library("libssl"),
-      Formula["openssl@3"].opt_lib/shared_library("libcrypto"),
+      formula_opt_lib("libssh2")/shared_library("libssh2"),
+      dep("openssl").opt_lib/shared_library("libssl"),
+      dep("openssl").opt_lib/shared_library("libcrypto"),
     ]
-    dylibs << (Formula["curl"].opt_lib/shared_library("libcurl")) if OS.linux?
+    dylibs << (formula_opt_lib("curl")/shared_library("libcurl")) if OS.linux?
 
     dylibs.each do |library|
       assert Utils.binary_linked_to_library?(bin/"sl", library),

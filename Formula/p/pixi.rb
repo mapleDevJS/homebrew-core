@@ -1,8 +1,8 @@
 class Pixi < Formula
   desc "Package management made easy"
   homepage "https://pixi.sh"
-  url "https://github.com/prefix-dev/pixi/archive/refs/tags/v0.66.0.tar.gz"
-  sha256 "37be89e8b089b78b5f65356688258771f34434c545bcccaafde7948d59c2bccd"
+  url "https://github.com/prefix-dev/pixi/archive/refs/tags/v0.87.0.tar.gz"
+  sha256 "38d003bf16be3a8ba322fbcc0d16e2e66e087763e1588e9b03dca3db0edd34b9"
   license "BSD-3-Clause"
   head "https://github.com/prefix-dev/pixi.git", branch: "main"
 
@@ -15,12 +15,12 @@ class Pixi < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "24228ad1f522d32fb53b3ba2645dc43b781cc17909f4dd1656138ffa33179920"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c8752fb6ac067169be06a30fd80bd2054c6bff1d16491ad4ab256df250d12f1d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ecc7d56efefd7d117453defe95000ce7df672a47dfb4c52938e753e5f4b3d5d5"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9a5a27543e44e8f96c137c5528a576e293c1a03fba57b269d5cc0d09bcc44887"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ec1566ce17f69ae84b410943635c45c52658f68768e089011f68a293274aa308"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4e6d9e84e23bdb80c1140187bc4cc0a45b1fb1f2765b53729473839b4898792c"
+    manifest_sha256 "e994aff86cfc2c2fceba0d1bb8d405fbc7a358750e4c5efb8c8234902706dd71"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "08760f250e2fb2bca0e51999a84a0faa736f33f37f49df1d0d495f484e06d197"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "38e2bc5dd082e36fedc9beec7b8f592a4954653e43699661f1af5f706781afdf"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e47772a1de8170ad28649dfb1243b9c92771fc23cac5037a21e5aebb280cef19"
+    sha256 cellar: :any,                 arm64_linux:       "50ae7d0a56da9dfe19765de000468448d101883bbaca6d2f70f6bf6a6275aab6"
+    sha256 cellar: :any,                 x86_64_linux:      "4fddbc0545a3dccd211eb83d67906fdcfe7597ac78f1f1030073b008000f99ff"
   end
 
   depends_on "cmake" => :build
@@ -30,8 +30,14 @@ class Pixi < Formula
   uses_from_macos "bzip2"
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
     depends_on "xz" # for liblzma
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

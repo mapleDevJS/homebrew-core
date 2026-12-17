@@ -2,25 +2,30 @@ class KubectlCnpg < Formula
   desc "CloudNativePG plugin for kubectl"
   homepage "https://cloudnative-pg.io/"
   url "https://github.com/cloudnative-pg/cloudnative-pg.git",
-      tag:      "v1.29.0",
-      revision: "23eae00cd7aad82978397798dd27b600eb25ae3d"
+      tag:      "v1.31.0",
+      revision: "54fbfc4b2140883a972342df6242966cdf62049e"
   license "Apache-2.0"
   head "https://github.com/cloudnative-pg/cloudnative-pg.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7d0ad36ff850b3d1af2dd9fced6fc79900725eb4befea43623ba92261b09912e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c6b5873dc9b19e0fcd97bd2adf8b04c5a971234ecd97ab8f518f5ccb0e590cd5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5311eb25705d192462a83c12c17d894732343141ee31cbd1ed1b12d19ea33037"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7fd9ddd9b1f1b4b23b0ee9f971ef8f14e1a50028c0d29ad613af8060b22e1562"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "db6eae479d43d7884030039f5373fdb46a51afdd23082ac7da2eabcf9948554d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "66eda2b640c7c4dd0765b46b3fa46e0b8ebf23b25b0c57751bdef5c42addeb2d"
+    manifest_sha256 "15104b2b5dce50ec3b98ffac6be6203f8e09d0cee09a7d301d9b5bb32c7c74ba"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "42c5c94a32889ab391147b05795fb9fbbb6a8d94c1bdc65508b9cf717a656d27"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "222588a20d852f5fecb856356f2dc43c8ad0d57d967271e3fb58113482056dea"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1dca49409c30c9a06c16103fb26eafd8e66100e807b14ff4713f2ad66d6a10f7"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "685f9c3a57086660649d0c0578f153d6dfed904de3f141eae8270fc82d59082b"
+    sha256 cellar: :any,                 x86_64_linux:      "5b93613b3fb59f34f806afaa6ffa60b9a5580a3382889e9b6a5886050c6cebc5"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/cloudnative-pg/cloudnative-pg/pkg/versions.buildVersion=#{version}
       -X github.com/cloudnative-pg/cloudnative-pg/pkg/versions.buildCommit=#{Utils.git_head}
       -X github.com/cloudnative-pg/cloudnative-pg/pkg/versions.buildDate=#{time.iso8601}
@@ -28,11 +33,11 @@ class KubectlCnpg < Formula
     system "go", "build", *std_go_args(ldflags:), "./cmd/kubectl-cnpg"
     generate_completions_from_executable(bin/"kubectl-cnpg", shell_parameter_format: :cobra)
 
-    kubectl_plugin_completion = <<~EOS
+    kubectl_plugin_completion = <<~SH
       #!/usr/bin/env sh
       # Call the __complete command passing it all arguments
       kubectl cnpg __complete "$@"
-    EOS
+    SH
 
     (bin/"kubectl_complete-cnpg").write(kubectl_plugin_completion)
     chmod 0755, bin/"kubectl_complete-cnpg"

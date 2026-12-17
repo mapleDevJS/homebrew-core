@@ -1,20 +1,18 @@
 class Rqbit < Formula
   desc "Fast command-line bittorrent client and server"
   homepage "https://github.com/ikatson/rqbit"
-  url "https://github.com/ikatson/rqbit/archive/refs/tags/v8.1.1.tar.gz"
-  sha256 "452b8260fabba938567e1819a9edfcf6b69579ecd5f8b87fee4ca1666fa8fede"
+  url "https://github.com/ikatson/rqbit/archive/refs/tags/v9.1.0.tar.gz"
+  sha256 "5bf15132fa6f7395ea94c7428d53070aaf72f2adb9b5387c27ecd496830abfb3"
   license "Apache-2.0"
   head "https://github.com/ikatson/rqbit.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e67ea2e32ddb0dfa94f7f369f5067e4b87d4ba989942e5a1eabc150fe6992d63"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "92e638e63d0887e92e07f9269a0780efc424b129c2c6c77defeeb475815733b6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "abde32ab711dfb6e35b4820298f253cde4f4a3d7f1004b269dccff61869754ad"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "535aff6ec35570430fd0c2cf2032a1beffc33b381855e5ebb4a4946e343cab43"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0738b342798a9e02ce8e754e5bec29167e05bffe04c3877e4ab90111ef58488a"
-    sha256 cellar: :any_skip_relocation, ventura:       "5e46d0d0d6ddec3d97d0ff3aee5ce554439edc45f009e9f3646c6df2633a3de1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0fc58d1f39c3788a5b19b90a18a8735ffaa1cc8b0478c43c39a4ed5f07dcc68d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6392ea3522c23a0c05d5fffb972545fbbd38a32eee31883f64a4e59d87970580"
+    manifest_sha256 "c8c2b03d3e1961661576b96916d233dba23d155ddd8178a38771e7dfb3f24829"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5424d8dcaa06035c2ef8c61741a4cf5cfbb152c70322bae916cb812b7ccb599f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "cfc65b9a5980ce607c476dc6171f4207097d5b74f46420afec2d242ba9cd95a8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a86b8a4944c47bc763a08be24610270f83a1d8c450b2845efd096c4143b37dea"
+    sha256 cellar: :any,                 arm64_linux:       "5915cad2671dc54512c556af877ee9296a3b7f4d1ceb499f1dde223a932f7f12"
+    sha256 cellar: :any,                 x86_64_linux:      "15ee248b2a00d7b1d952d053dd82d2f0529c9e0122184d0e542cfc7b629e23ee"
   end
 
   depends_on "node" => :build
@@ -22,14 +20,22 @@ class Rqbit < Formula
   depends_on "rust" => :build
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+    cd "crates/librqbit/webui" do
+      system "npm", "install", *std_npm_args(prefix: false)
+    end
   end
 
   def install
-    # Ensure the declared `openssl@3` dependency will be picked up.
+    # Ensure the declared `openssl@4` dependency will be picked up.
     # https://docs.rs/openssl/latest/openssl/#manual
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    ENV["OPENSSL_DIR"] = formula_opt_prefix("openssl@4")
 
     system "cargo", "install", *std_cargo_args(path: "crates/rqbit")
 
@@ -44,8 +50,8 @@ class Rqbit < Formula
     if OS.linux?
       require "utils/linkage"
       [
-        Formula["openssl@3"].opt_lib/shared_library("libssl"),
-        Formula["openssl@3"].opt_lib/shared_library("libcrypto"),
+        dep("openssl").opt_lib/shared_library("libssl"),
+        dep("openssl").opt_lib/shared_library("libcrypto"),
       ].each do |library|
         assert Utils.binary_linked_to_library?(bin/"rqbit", library),
                "No linkage with #{library.basename}! Cargo is likely using a vendored version."
@@ -60,6 +66,6 @@ class Rqbit < Formula
     EOS
 
     output = shell_output("#{bin}/rqbit download --list --output-folder #{testpath} '#{magnet_uri}'")
-    assert_match " File \"archlinux-2017.02.01-dual.iso\", size 870.0Mi", output
+    assert_match "File archlinux-2017.02.01-dual.iso, size 870.0Mi", output
   end
 end

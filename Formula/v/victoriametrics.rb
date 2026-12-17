@@ -1,8 +1,8 @@
 class Victoriametrics < Formula
   desc "Cost-effective and scalable monitoring solution and time series database"
   homepage "https://victoriametrics.com/"
-  url "https://github.com/VictoriaMetrics/VictoriaMetrics/archive/refs/tags/v1.139.0.tar.gz"
-  sha256 "9e622fa1c59f89bc9b9c8e34cc8d9458eecc30b58961c8aa97012ef08b9bd293"
+  url "https://github.com/VictoriaMetrics/VictoriaMetrics/archive/refs/tags/v1.158.0.tar.gz"
+  sha256 "92be3f8f08b3ac98345cfe3af4bec9e884a6155260c3f239479f3cd1097de0fe"
   license "Apache-2.0"
 
   # There are tags like `pmm-6401-v1.89.1` in the upstream repo. They don't
@@ -14,18 +14,24 @@ class Victoriametrics < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1268cb14490a0be6e6471629dd30d016739d2829d33c27e69c6d5292faddb72f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5a88f67a2c6aab1968bc6a17f1fb7e729c10ad79abdf42c6abf62e8cf5c3e6f5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e6f176161f544d5652134d046170329f423851ddceef9e83bc0d7fdcd267c9ae"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e00bbd58deaf3436b86822f19d8655aec041fe556db271acc37c575ae2d0ed85"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b3fd0285f3fcc6ed38015cd0d5d216cd2018794177f69e2e12bdd60e0c87d96c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cad7e4496019881238e64cb9aa560d092995b282f9ef9003abff7f5afe5d1e7a"
+    manifest_sha256 "da11664f7a2dcf6574710da15eb14a69588260b6b257a7f969bdc60307be8665"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a0c336c68e539108e6c9282f72eb4fd373f770ae4e7a33873ef05315aa8ca446"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ca0e7a90e314f49c4ea98614454797d414b990e87252a7f959c6e0e2dcb3c240"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3c31e0a8bf10906f9a3277681615fc4ef6d44d933f5d997e2eea9021226ceb69"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "5abc90306da92fd955d297995c1816bfe5cdf052e3782232da446281602468f5"
+    sha256 cellar: :any,                 x86_64_linux:      "240b9038bdd4a20975d6ac940589d884cee08cc00912a63c18bc80e8382d102f"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/VictoriaMetrics/VictoriaMetrics/lib/buildinfo.Version=#{version}"
+    ldflags = "-X github.com/VictoriaMetrics/VictoriaMetrics/lib/buildinfo.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:, output: bin/"victoria-metrics"), "./app/victoria-metrics"
 
     (etc/"victoriametrics/scrape.yml").write <<~YAML
@@ -64,16 +70,14 @@ class Victoriametrics < Formula
           - targets: ["127.0.0.1:#{http_port}"]
     YAML
 
-    pid = spawn bin/"victoria-metrics",
-                "-httpListenAddr=127.0.0.1:#{http_port}",
-                "-promscrape.config=#{testpath}/scrape.yml",
-                "-storageDataPath=#{testpath}/victoriametrics-data"
-    sleep 5
-    assert_match "Single-node VictoriaMetrics", shell_output("curl -s 127.0.0.1:#{http_port}")
+    with_test_process(bin/"victoria-metrics",
+                      "-httpListenAddr=127.0.0.1:#{http_port}",
+                      "-promscrape.config=#{testpath}/scrape.yml",
+                      "-storageDataPath=#{testpath}/victoriametrics-data") do
+      sleep 5
+      assert_match "Single-node VictoriaMetrics", shell_output("curl -s 127.0.0.1:#{http_port}")
 
-    assert_match version.to_s, shell_output("#{bin}/victoria-metrics --version")
-  ensure
-    Process.kill("TERM", pid)
-    Process.wait(pid)
+      assert_match version.to_s, shell_output("#{bin}/victoria-metrics --version")
+    end
   end
 end

@@ -1,23 +1,25 @@
 class X8664ElfGcc < Formula
   desc "GNU compiler collection for x86_64-elf"
   homepage "https://gcc.gnu.org"
-  url "https://ftpmirror.gnu.org/gnu/gcc/gcc-15.2.0/gcc-15.2.0.tar.xz"
-  mirror "https://ftp.gnu.org/gnu/gcc/gcc-15.2.0/gcc-15.2.0.tar.xz"
-  sha256 "438fd996826b0c82485a29da03a72d71d6e3541a83ec702df4271f6fe025d24e"
+  url "https://ftpmirror.gnu.org/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
+  mirror "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
+  sha256 "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
   license "GPL-3.0-or-later" => { with: "GCC-exception-3.1" }
+  compatibility_version 1
 
   livecheck do
     formula "gcc"
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "c09336382ae4333e2e8f4f87bed391f86a47470a3432321a0f56c404c1146f36"
-    sha256 arm64_sequoia: "77f70f69f5c62e425fd619acfabba6efe710c92a04c1a1c9ec149aad59ee84b4"
-    sha256 arm64_sonoma:  "0e8de4013e8b6d1de430cf0444be0bc9400f391b1f6342373a82dc20fc7cd761"
-    sha256 sonoma:        "e6e89c590cd3487f158f988cf1863712045e517286c04ff610320dba1cecb0fb"
-    sha256 arm64_linux:   "69660b3b18050c91c9859d50d3406528769f9962151040832bb521c842333bad"
-    sha256 x86_64_linux:  "29f9506ffca0f41dbf6c866535ea4cef4dcdde626822d291adbdc27f3c6a0eac"
+    manifest_sha256 "aa875fac4906465205d25d44f4889e8d9b112197603e454609043f93ec3a9980"
+    sha256 arm64_golden_gate: "f828993cf20cc7a4b3b9e2b422ecde16776e71704feaa693e0280c54219bf1d7"
+    sha256 arm64_tahoe:       "e9f305dc9038fd22323895665a941954e358bc638ef8a6433bfc11d335733919"
+    sha256 arm64_sequoia:     "1990807cfea7251438784a156ea4be60124b83ea48bcd2883899779596a096d4"
+    sha256 arm64_sonoma:      "ca9de5b00fe17a37ad7468961d6ba573ad93f33e26ba6e960837de2132d8b70f"
+    sha256 sonoma:            "88b218dd851cfa1ab911277b8d14284b8552cc613ba5298b922fb92e508eb12c"
+    sha256 arm64_linux:       "a19561596adf36c14d5357ce6cee29eafdfaaea48502a116242085171c0bab0c"
+    sha256 x86_64_linux:      "78d07523e145543b1354810b6bf1302af8153fc24468ec73e057ab67d885debe"
   end
 
   depends_on "gmp"
@@ -30,6 +32,8 @@ class X8664ElfGcc < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     target = "x86_64-elf"
     mkdir "x86_64-elf-gcc-build" do
@@ -39,8 +43,8 @@ class X8664ElfGcc < Formula
                              "--disable-nls",
                              "--without-isl",
                              "--without-headers",
-                             "--with-as=#{Formula["x86_64-elf-binutils"].bin}/x86_64-elf-as",
-                             "--with-ld=#{Formula["x86_64-elf-binutils"].bin}/x86_64-elf-ld",
+                             "--with-as=#{formula_opt_bin("x86_64-elf-binutils")}/x86_64-elf-as",
+                             "--with-ld=#{formula_opt_bin("x86_64-elf-binutils")}/x86_64-elf-ld",
                              "--with-system-zlib",
                              "--enable-languages=c,c++"
       system "make", "all-gcc"
@@ -64,7 +68,7 @@ class X8664ElfGcc < Formula
     C
 
     system bin/"x86_64-elf-gcc", "-c", "-o", "test-c.o", "test-c.c"
-    output = shell_output("#{Formula["x86_64-elf-binutils"].bin}/x86_64-elf-objdump -a test-c.o")
+    output = shell_output("#{formula_opt_bin("x86_64-elf-binutils")}/x86_64-elf-objdump -a test-c.o")
     assert_match "file format elf64-x86-64", output
   end
 end

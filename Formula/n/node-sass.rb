@@ -1,20 +1,22 @@
 class NodeSass < Formula
   desc "JavaScript implementation of a Sass compiler"
   homepage "https://github.com/sass/dart-sass"
-  url "https://registry.npmjs.org/sass/-/sass-1.99.0.tgz"
-  sha256 "840e556f3c47f6dd862733872364698c2355952e8cb6d55e6416032dfe2dcb26"
+  url "https://registry.npmjs.org/sass/-/sass-1.109.0.tgz"
+  sha256 "94895b7e0bad64c9b2ec51e71a65d1ef2a482a45a895ad4675bbfadfc08a3862"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e158e50a3851ffc29d73f1dd168884a89dedd72fa0a4f10d117044229865a68b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e158e50a3851ffc29d73f1dd168884a89dedd72fa0a4f10d117044229865a68b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e158e50a3851ffc29d73f1dd168884a89dedd72fa0a4f10d117044229865a68b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "c48a966a91cbebc6be50e1ca00c7705bf0508efad903f3bebc28664220f2eadc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e52a14043ca160795894eb7c1477fb005aaebbf619c477ce87f5b4bf0ddae00b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "79749ba42766dcd1253d89f2261162cff1e1e528ea005372af725900e51ae221"
+    manifest_sha256 "215401a37e56a67a11a9b5bf63f70d7b72aacbddd41fdf2be3fedae9dbb36571"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0438312eafcc10ad5ca94f7fac0deb68bcd2982f1bfaf2441150e8635b5d3e08"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0438312eafcc10ad5ca94f7fac0deb68bcd2982f1bfaf2441150e8635b5d3e08"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0438312eafcc10ad5ca94f7fac0deb68bcd2982f1bfaf2441150e8635b5d3e08"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e19f11fd1d2b9032f9140f73ccaa032a501d0f3e2a998fd595cb6805c3264d7b"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "650f1aa33d3127035f50f27de86bece392ea0ac6d8d37612cb6af4042c80482f"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args
@@ -22,13 +24,13 @@ class NodeSass < Formula
   end
 
   test do
-    (testpath/"test.scss").write <<~EOS
+    (testpath/"test.scss").write <<~SCSS
       div {
         img {
           border: 0px;
         }
       }
-    EOS
+    SCSS
 
     assert_equal "div img{border:0px}",
     shell_output("#{bin}/sass --style=compressed test.scss").strip

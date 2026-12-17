@@ -1,33 +1,39 @@
 class SequoiaSqv < Formula
   desc "Simple OpenPGP signature verification program"
   homepage "https://sequoia-pgp.org/"
-  url "https://gitlab.com/sequoia-pgp/sequoia-sqv/-/archive/v1.3.0/sequoia-sqv-v1.3.0.tar.bz2"
-  sha256 "cfa9159cbeda4e4d0e3c2778374b24004037bb21d5ea6441f0fb80c68cedfce0"
+  url "https://gitlab.com/sequoia-pgp/sequoia-sqv/-/archive/v1.6.0/sequoia-sqv-v1.6.0.tar.bz2"
+  sha256 "79c8d9fa918dab2aa8a8b432608e8bae7e58df230ed528c748ffd6b9081280dd"
   license "LGPL-2.0-or-later"
+  compatibility_version 1
   head "https://gitlab.com/sequoia-pgp/sequoia-sqv.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "568055ffe201b99282b0109f992799923d0b7ddb91d07a8b4f316ebeb22f4fc0"
-    sha256 cellar: :any,                 arm64_sequoia: "5e55783ed124a3414dabd9e6621462b146b6056f195c89295ae63fbda89e6cd5"
-    sha256 cellar: :any,                 arm64_sonoma:  "a9b453a25fbeddfc5705d07fba41b082709c3b26727f72c9db0960ec6ec2bb54"
-    sha256 cellar: :any,                 arm64_ventura: "fb6f4007a7cc381ee7fc39150cc08000b3c4b0d6c61ab5f771840d15522f5abb"
-    sha256 cellar: :any,                 sonoma:        "cac0ede5fd6bd2543a994cf67d8a48dfb76de9c1a0ae922655decdd47db2b924"
-    sha256 cellar: :any,                 ventura:       "bca9e265980a5e1d492157f174a32c7c0264799ccc7dd121456924eebc6850b8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "436baddd5f72daf501ea4c966dac93f4ef811a0af1c6a933fcbab808afd34711"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6929e0826397eb7eb9ac89cbb5c431a7b0fb561d968ac9402fe4385831be52b0"
+    manifest_sha256 "59a26237be6a5702b0b76180a839a67f22f4e9a5b242dcf2830ee6563314bd51"
+    sha256 cellar: :any, arm64_golden_gate: "ed185eb0bb5b8119193955e326a043bae2d897032b34aa2a1f4f39d86f52df33"
+    sha256 cellar: :any, arm64_tahoe:       "e4cfa68d0e23506ef35026e7656c4063e50fdb4e063b501368e04c2368fa285c"
+    sha256 cellar: :any, arm64_sequoia:     "53352b7d65f659005d3da60e35984ab4dcc3bfe49ce89dafab91e4dea0a3ec09"
+    sha256 cellar: :any, arm64_linux:       "9e460e49f006db0b23947505eed0551e362cbe70e107e792dfec14e359b6ecd6"
+    sha256 cellar: :any, x86_64_linux:      "c6a061e31395edcda1b3ca6a2668c1e391a8d0d3499dac5a8b182d9158506a03"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
 
-  depends_on "gmp"
-  depends_on "nettle"
+  depends_on "openssl@4"
 
-  uses_from_macos "llvm" => :build
+  uses_from_macos "llvm" => :build # for libclang (bindgen)
+
+  # Test needs to fetch stable tarball
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
     ENV["ASSET_OUT_DIR"] = buildpath
-    system "cargo", "install", *std_cargo_args
+    system "cargo", "install", "--no-default-features", *std_cargo_args(features: "crypto-openssl")
 
     man1.install Dir["man-pages/*.1"]
     bash_completion.install "shell-completions/sqv.bash" => "sqv"

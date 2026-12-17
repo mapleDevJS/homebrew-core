@@ -1,18 +1,18 @@
 class AwsCrtCpp < Formula
   desc "C++ wrapper around the aws-c-* libraries"
   homepage "https://github.com/awslabs/aws-crt-cpp"
-  url "https://github.com/awslabs/aws-crt-cpp/archive/refs/tags/v0.38.4.tar.gz"
-  sha256 "2a0ec17b6e41d42b362d2502db26d07cf80667a2fc87a67352a27df9dfcb64a9"
+  url "https://github.com/awslabs/aws-crt-cpp/archive/refs/tags/v0.44.8.tar.gz"
+  sha256 "015b76be64f9015371f36255a22b7c7292dc194cc28501de6e2ae20ee74837f4"
   license "Apache-2.0"
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "02f176edc16a510b579fcf794d8ccedb98b224c7062cb4dbdf5da4c8216c4e61"
-    sha256 cellar: :any,                 arm64_sequoia: "ae963d21df23acc7f0e1c082ebf74d44a74573d7f60a756e9e53a70596b5045c"
-    sha256 cellar: :any,                 arm64_sonoma:  "d5579b9313dca861f97069655c43c05eb78d41648eacc758046a054cfca17d01"
-    sha256 cellar: :any,                 sonoma:        "13b95d39f7ed5a94c0bb2e7d5ad76965c18e13e91ee07785ae180fe4e8c24524"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e670c232acf51b73b496475a20e78efe718879c06c337c62f3e8e0527981fa18"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "17f4d951957182169fd2fef22665f24c7bab0b7ccc636f3c125e4c8351473b62"
+    manifest_sha256 "35b370578746288ead9871f6a0e9652d205f2974289b5af592df17bce8e2d69c"
+    sha256 cellar: :any, arm64_golden_gate: "8a41ce87d3685c88bb0786ec795f41f03956800380866363ec1fa4703d053580"
+    sha256 cellar: :any, arm64_tahoe:       "0252fcb5f4cf7143fd1e123f0ee8bcd33c56dbb86d1a38838873b22ba6dd6bae"
+    sha256 cellar: :any, arm64_sequoia:     "b70b1bc18ee28a0ddc49218fa88429e88e9aa50789da17a90ffcc50cad649c0f"
+    sha256 cellar: :any, arm64_linux:       "df06d6c980289e6f9357f7da6e264619886acbdf9a11261589a1f59181aacae0"
+    sha256 cellar: :any, x86_64_linux:      "8a40d31749539fe4379b41dff68dd47c1b91ad95f0ee24b4147cb3c6dc3dc5a3"
   end
 
   depends_on "cmake" => :build
@@ -27,11 +27,13 @@ class AwsCrtCpp < Formula
   depends_on "aws-c-sdkutils"
   depends_on "aws-checksums"
 
+  deny_network_access!
+
   def install
     args = %W[
       -DBUILD_DEPS=OFF
       -DBUILD_SHARED_LIBS=ON
-      -DCMAKE_MODULE_PATH=#{Formula["aws-c-common"].opt_lib}/cmake
+      -DCMAKE_MODULE_PATH=#{formula_opt_lib("aws-c-common")}/cmake
     ]
     # Avoid linkage to `aws-c-compression`
     args << "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-dead_strip_dylibs" if OS.mac?

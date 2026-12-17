@@ -1,18 +1,18 @@
 class Bettercap < Formula
   desc "Swiss army knife for network attacks and monitoring"
   homepage "https://www.bettercap.org/"
-  url "https://github.com/bettercap/bettercap/archive/refs/tags/v2.41.5.tar.gz"
-  sha256 "85513871e105a182eb92f80ba9563ac37cb8a48bcfa98d30e1197e74c42ff15a"
+  url "https://github.com/bettercap/bettercap/archive/refs/tags/v2.42.0.tar.gz"
+  sha256 "cdcce5b68b426c286b0b6aa1aabd2c84f6e891dd3b6e441d4a61de07ccf653a3"
   license "GPL-3.0-only"
   head "https://github.com/bettercap/bettercap.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "15b798189de67d4dc426ab5c94cdccab4bf59182278b310a9aaadb7117eb6325"
-    sha256 cellar: :any,                 arm64_sequoia: "e6203b04e0be9c73b1c6ea04fb1e7fd34bd128fc176b015b84342d0ef4ad1dab"
-    sha256 cellar: :any,                 arm64_sonoma:  "668174c52388b7774f3fc48be0f033e62d0cc8b5ec9f6d36df143a43cef86f6b"
-    sha256 cellar: :any,                 sonoma:        "fe3eec9287d1c782de232d5b4058a78618a8bf441bc07798cf3ca00dd2aceb95"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e103cd293cf7d899effe2c623ceee4e44dfc83f0742a2ab18d9bc242fb61a4a6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9d77279baf4543717c4c2799faacdb567499b07167b4958237208650b032ea51"
+    manifest_sha256 "39b701d95ea5acf7cd3ae420d2b198861e4703a681ca8dea00d0b54dea806fca"
+    sha256 cellar: :any, arm64_golden_gate: "706483dbc0e1bbebe564de4f159812cd72f3f794a5eec4a164cd5342bda0c9a8"
+    sha256 cellar: :any, arm64_tahoe:       "2d6084eb7e421172f44c9206ee938886106710b040614720c8119829b230c059"
+    sha256 cellar: :any, arm64_sequoia:     "56cdb6f133975e2571e5cae18fe989a1f728a05966cf698be1e662f8113cfefd"
+    sha256 cellar: :any, arm64_linux:       "0bfb044dc2d4719d3a500df194e2ac184f958f26f74fa59550c30e3d9a779b14"
+    sha256 cellar: :any, x86_64_linux:      "722fcac485f99d4280b90240c647eda156a3a77fc0a66c25b4c512305cffebb1"
   end
 
   depends_on "go" => :build
@@ -25,14 +25,14 @@ class Bettercap < Formula
     depends_on "libnetfilter-queue"
   end
 
-  resource "ui" do
-    url "https://github.com/bettercap/ui.git",
-        revision: "ca482e9820552bc71acba6047504efbd0a05043f"
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
   end
 
   def install
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
-    (buildpath/"modules/ui/ui").install resource("ui")
     system "make", "build"
     bin.install "bettercap"
   end

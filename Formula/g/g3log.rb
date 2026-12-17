@@ -1,22 +1,22 @@
 class G3log < Formula
   desc "Asynchronous, 'crash safe', logger that is easy to use"
   homepage "https://github.com/KjellKod/g3log"
-  url "https://github.com/KjellKod/g3log/archive/refs/tags/2.6.tar.gz"
-  sha256 "afd3d3d8de29825de408e1227be72f3bef8a01c2c0180c46271b4da9bb4fa509"
+  url "https://github.com/KjellKod/g3log/archive/refs/tags/2.6.2.tar.gz"
+  sha256 "def0e36d3e4a4382f73c3e28949cb2506ee53952c2d209dd1584f4de71880f57"
   license "Unlicense"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d709b89aa430846366121b385f710239c46c2f4ca6bd3dbbed07158a633b9bca"
-    sha256 cellar: :any,                 arm64_sequoia: "53d72c30b9c9d193b8130c2801645c67504d5a2c12532984cbf478dd143f81ca"
-    sha256 cellar: :any,                 arm64_sonoma:  "b80a5c5242decc0bd7f779bad92027c92969928c67e5b89b1c6fb15e69a1b932"
-    sha256 cellar: :any,                 arm64_ventura: "c9a0603682f5e3e90ca5d878759b65898c92ad09707357f3581b0eae972412f6"
-    sha256 cellar: :any,                 sonoma:        "9d4fb3f8551b036e1fe0d92c3d7c1f999c7689337981d8e39126491ef5b4bcb1"
-    sha256 cellar: :any,                 ventura:       "62b18373fbcfcd6e4d096db1d501a5f49de0049dcb4d6bd8b41c54882e1dd1e9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d2df8ec1d0d5c4cdaeaf8568dbd20ba04216ce52f663fa03daccd046b5d66d0c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ae9c07ce3d886636fa40e90bab2e89bd0b8997b303a2470035c272f738098c7d"
+    manifest_sha256 "f0f838945fa0442202092bbf72f6253dd5fb95a68edd8ce99d67e61d7653e8f5"
+    sha256 cellar: :any, arm64_golden_gate: "49873f2179186250fbac3998335926647dc3b5e9c0a6036e4005cf3f8c14201d"
+    sha256 cellar: :any, arm64_tahoe:       "f22f91e81fa7d15100763a8d0ab5cfe2cde57a32cbdc3f085a1ac300c482766e"
+    sha256 cellar: :any, arm64_sequoia:     "cd4b794fa87b8020a682335a2567748005acfa6aaf2aaf35c0daa01190c9fa2c"
+    sha256 cellar: :any, arm64_linux:       "904ad88c792807a2e1bb28d678d4438a1aed0a9988b9bab25dd2af5b6c815b77"
+    sha256 cellar: :any, x86_64_linux:      "08e099884a633ca4e933f828cffb3d38c3c40f26e82f615a072d5cae004160ac"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DADD_G3LOG_UNIT_TEST=OFF", *std_cmake_args

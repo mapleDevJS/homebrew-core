@@ -1,8 +1,8 @@
 class LibpqAT16 < Formula
   desc "Postgres C API library"
   homepage "https://www.postgresql.org/docs/16/libpq.html"
-  url "https://ftp.postgresql.org/pub/source/v16.13/postgresql-16.13.tar.bz2"
-  sha256 "dc2ddbbd245c0265a689408e3d2f2f3f9ba2da96bd19318214b313cdd9797287"
+  url "https://ftp.postgresql.org/pub/source/v16.16/postgresql-16.16.tar.bz2"
+  sha256 "9d5cd8633043b75740d5d59749c6b7365e6aeb53c47098b1a5e80bb18f87881a"
   license "PostgreSQL"
 
   livecheck do
@@ -11,30 +11,33 @@ class LibpqAT16 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "5cc46c4542ca515a886a7a510611f10026ca3a3a91071c8220a6adb0e24c1080"
-    sha256 arm64_sequoia: "a64f8e38fb21fc67c85a763aa62052b45b81db53fd63e8e4f027d76eea63a25a"
-    sha256 arm64_sonoma:  "bebe5031c645c3ef0d3aea8b9e0d5e09047c7c439ccf2ccd613df024957b403c"
-    sha256 sonoma:        "9df34f501f38042a1549accc95a17888dfc4ed2bd764fee90384d3491ebcde20"
-    sha256 arm64_linux:   "be173df5566c4bc70daae6af37c60b58f11783dc0ce66c35547af15b6512145b"
-    sha256 x86_64_linux:  "bb0e0b7fbff7b5bf283c350b1023afeb1f3f0700c67bbfe77003be6833753ed4"
+    manifest_sha256 "e332bc3454d50dab568d9a8534b2f16f4343231c81425ed98039a96745116b72"
+    sha256 arm64_golden_gate: "60bfdfdb73888a46c590bb863ff078fdebdf62cc63316267688d3c55f0531425"
+    sha256 arm64_tahoe:       "e6ceb424a15eae8a54b3969cd649465ab5ec933921dbfb304eb6c79bcfe2446f"
+    sha256 arm64_sequoia:     "aa7204411a5920ec9e2d0496afa7f26b05467470e2f9133b31c6c19019e81d4f"
+    sha256 arm64_linux:       "956eb30605049c7c8c5becc95015eaacd94938810d062cacc5fa21cbed0962cc"
+    sha256 x86_64_linux:      "445083bc44249cea7f13891fe26d30a2b7b90e686682a7e43845c43fb1fc46f2"
   end
 
   keg_only :versioned_formula
 
   # https://endoflife.date/postgresql
   deprecate! date: "2028-11-09", because: :unmaintained, replacement_formula: "libpq"
+  disable! date: "2029-11-09", because: :unmaintained, replacement_formula: "libpq"
 
   depends_on "pkgconf" => :build
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   # GSSAPI provided by Kerberos.framework crashes when forked.
   # See https://github.com/Homebrew/homebrew-core/issues/47494.
   depends_on "krb5"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "readline"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     ENV.runtime_cpu_detection

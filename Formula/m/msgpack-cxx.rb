@@ -1,9 +1,10 @@
 class MsgpackCxx < Formula
   desc "MessagePack implementation for C++ / msgpack.org[C++]"
   homepage "https://msgpack.org/"
-  url "https://github.com/msgpack/msgpack-c/releases/download/cpp-7.0.0/msgpack-cxx-7.0.0.tar.gz"
-  sha256 "7504b7af7e7b9002ce529d4f941e1b7fb1fb435768780ce7da4abaac79bb156f"
+  url "https://github.com/msgpack/msgpack-c/releases/download/cpp-9.0.0/msgpack-cxx-9.0.0.tar.gz"
+  sha256 "303d3a7321aee65eb9450db8a6c973954e00af34b88ba0c0aca236bc50bfb8a9"
   license "BSL-1.0"
+  compatibility_version 1
   head "https://github.com/msgpack/msgpack-c.git", branch: "cpp_master"
 
   livecheck do
@@ -12,11 +13,14 @@ class MsgpackCxx < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "a5f83dd35fe0b8f343a0db873809f53cc000bcd33f2d87dd56785d2619b39716"
+    manifest_sha256 "3e19c4f022cc95b92db2d676c2d9caae72ec2ce346cf35d7128d4890d2a44a25"
+    sha256 cellar: :any_skip_relocation, all: "01cb7589dc70746dda9933c2ca5b02197b948771544bdb519b8c5f626fd72f7e"
   end
 
   depends_on "cmake" => :build
-  depends_on "boost"
+  depends_on "boost" => :no_linkage
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

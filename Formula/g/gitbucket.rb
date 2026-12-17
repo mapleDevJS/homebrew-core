@@ -1,12 +1,13 @@
 class Gitbucket < Formula
   desc "Git platform powered by Scala offering"
   homepage "https://gitbucket.github.io/"
-  url "https://github.com/gitbucket/gitbucket/releases/download/4.46.0/gitbucket.war"
-  sha256 "20106c7194d0ce112b832733ca9cdca3cdae340f07c3979e2fbd92300d89fd98"
+  url "https://github.com/gitbucket/gitbucket/releases/download/4.48.0/gitbucket.war"
+  sha256 "bbd08775a5a19d51a4358f481fb16eceecb992b2b0c83bfac414e54717310359"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "30b555336be297c4290a00693fbb1dcfcf22302bc6a1962d139a1d62e53a3f76"
+    manifest_sha256 "b75fe14ddccedd8e4052f6097f22589b6f16d8f93865afd870db6bbf28a5e6f8"
+    sha256 cellar: :any_skip_relocation, all: "ba514792f807df50229673e8aab37945e89b4a5e071c2a9626ff627943a812b5"
   end
 
   head do
@@ -16,9 +17,17 @@ class Gitbucket < Formula
 
   depends_on "openjdk"
 
+  allow_network_access! :test
+
+  def fetch
+    return unless build.head?
+
+    # https://github.com/sbt/sbt/wiki/User-Stories:--Offline-mode-and-Dependency-Locking
+    system "sbt", "executable"
+  end
+
   def install
     if build.head?
-      system "sbt", "executable"
       libexec.install "target/executable/gitbucket.war"
     else
       libexec.install "gitbucket.war"
@@ -32,17 +41,21 @@ class Gitbucket < Formula
   end
 
   service do
-    run [Formula["openjdk"].opt_bin/"java", "-Dmail.smtp.starttls.enable=true", "-jar", opt_libexec/"gitbucket.war",
-         "--host=127.0.0.1", "--port=8080"]
+    run [
+      formula_opt_bin("openjdk")/"java",
+      "-Dmail.smtp.starttls.enable=true",
+      "-jar",
+      opt_libexec/"gitbucket.war",
+      "--host=127.0.0.1",
+      "--port=8080",
+    ]
   end
 
   test do
-    java = Formula["openjdk"].opt_bin/"java"
-    fork do
-      $stdout.reopen(testpath/"output")
-      exec "#{java} -jar #{libexec}/gitbucket.war --port=#{free_port}"
+    java = formula_opt_bin("openjdk")/"java"
+    with_test_process(java, "-jar", libexec/"gitbucket.war", "--port=#{free_port}", out: "output") do
+      sleep 12
     end
-    sleep 12
     refute_match "Exception", File.read("output")
   end
 end

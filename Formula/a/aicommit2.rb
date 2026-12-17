@@ -1,18 +1,30 @@
 class Aicommit2 < Formula
   desc "Reactive CLI that generates commit messages for Git and Jujutsu with AI"
   homepage "https://github.com/tak-bro/aicommit2"
-  url "https://registry.npmjs.org/aicommit2/-/aicommit2-2.5.8.tgz"
-  sha256 "5eea02e5c26f25517b5bb69d6f136590d516b1965c20152d41bf6096543f388a"
+  url "https://registry.npmjs.org/aicommit2/-/aicommit2-2.17.2.tgz"
+  sha256 "5a1f368601fd22cec947c7549a08d8aab48c81c08ab21bcad321ef20d21d659f"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "5dd7d2863f45c2eaf354a4007dccc5e78c51dea3b6313a5ea55ae091748091c7"
+    manifest_sha256 "36efca2a48a90735ba1c519928bde4bf1139055f8a2d29e9cf029178d0867722"
+    sha256 cellar: :any_skip_relocation, all: "699cee466e03f3a81db0255968e11c0989d80091e2c270f3e23ed988b0d2f5bc"
   end
 
   depends_on "node"
 
+  allow_network_access! :build
+
   def install
-    system "npm", "install", *std_npm_args
+    # Optional dependencies include `@github/copilot-sdk`
+    # which uses proprietary license
+    (libexec/"aicommit2").install buildpath.glob("*")
+    cd libexec/"aicommit2" do
+      system "npm", "install", "--omit=optional", *std_npm_args(prefix: false)
+      with_env(npm_config_prefix: libexec) do
+        system "npm", "link"
+      end
+    end
+
     bin.install_symlink libexec.glob("bin/*")
   end
 

@@ -1,8 +1,8 @@
 class SwiftSection < Formula
   desc "CLI tool for parsing mach-o files to obtain Swift information"
   homepage "https://github.com/MxIris-Reverse-Engineering/MachOSwiftSection"
-  url "https://github.com/MxIris-Reverse-Engineering/MachOSwiftSection/archive/refs/tags/0.8.2.tar.gz"
-  sha256 "56bcbdff3eae986d5d7596289dc5a5583b35baae878b9fbfe382f922857ecf11"
+  url "https://github.com/MxIris-Reverse-Engineering/MachOSwiftSection/archive/refs/tags/0.28.0.tar.gz"
+  sha256 "6d1fdc03cf3a8885e064c5756df9d6516d57f6e8e14d8e9a6babc13ac2afe7a3"
   license "MIT"
   head "https://github.com/MxIris-Reverse-Engineering/MachOSwiftSection.git", branch: "main"
 
@@ -12,19 +12,20 @@ class SwiftSection < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f1fddd48911ac1e7843eea89f934f4068a8366b183d456cbac62242a9569b796"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "9cd607f730ea74acdc0c29435ad7ca3d331bedbbe6f961636c86f35a470c7bee"
+    manifest_sha256 "13410838630d0bdec420bd47049c56f1d29ffec354f05b738c13b50b53d19bae"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "68839ec62eff61c99e6e63117360ecc71d59cdc844e65c088329f0b028e70d51"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "51745bcd535398ce4a5de749b10b690c0c06370dbca5815eec126176d5feceb5"
   end
 
-  # The Package.swift file requires Swift 5.10 or later.
-  # But it is actually only builable with Swift 6.1+ due to the usage of trailing commma in comma-separated lists.
-  depends_on xcode: ["16.3", :build]
-  depends_on :macos
+  # The Package.swift file requires Swift 6.2 or later.
+  # But it is failed to build on Sequoia with Xcode 26.3
+  depends_on xcode: ["26.4", :build]
+  depends_on macos: :tahoe # aligned to build Xcode as cannot cross-compile
 
   uses_from_macos "swift" => :build
 
   def install
-    system "swift", "build", "--disable-sandbox", "-c", "release"
+    system "swift", "build", "--product", "swift-section", *std_swift_args
     bin.install ".build/release/swift-section"
     generate_completions_from_executable(bin/"swift-section", "--generate-completion-script")
   end

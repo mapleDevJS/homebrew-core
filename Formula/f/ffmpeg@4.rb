@@ -1,12 +1,13 @@
 class FfmpegAT4 < Formula
   desc "Play, record, convert, and stream audio and video"
   homepage "https://ffmpeg.org/"
-  url "https://ffmpeg.org/releases/ffmpeg-4.4.6.tar.xz"
-  sha256 "2290461f467c08ab801731ed412d8e724a5511d6c33173654bd9c1d2e25d0617"
+  url "https://ffmpeg.org/releases/ffmpeg-4.4.9.tar.xz"
+  sha256 "c85dc1f9f35c34bcd1bbba3fdbb44ece296e13769f822534b28b7b1c7be302a1"
   # None of these parts are used by default, you have to explicitly pass `--enable-gpl`
   # to configure to activate them. In this case, FFmpeg's license changes to GPL v2+.
-  license "GPL-2.0-or-later"
-  revision 6
+  # Passing `--enable-version3` changes the license to GPL v3+.
+  license "GPL-3.0-or-later"
+  revision 1
   compatibility_version 1
 
   livecheck do
@@ -15,17 +16,34 @@ class FfmpegAT4 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "19f443b24c6279c943197da8d7618d500403f4262efe8d9a1c70d38a674cb903"
-    sha256 arm64_sequoia: "201ff161dd7e271b97b3315c44e9b13dcb31545b7c0f59256df1b40a6da2e0d8"
-    sha256 arm64_sonoma:  "43c04a8c2c1e5e9b8de6dbfda8091efb1e9184f5ceb59a15170f26ddbafcbf02"
-    sha256 sonoma:        "0075ffeccdfee3f465cff5b7f792825fa54df390d9cc02f3e0ffdfa0b265e86e"
-    sha256 arm64_linux:   "9ddb1b586bcff70eae241a304a5d15d02a342840f96c41e064f471e469ca9c1f"
-    sha256 x86_64_linux:  "9b860a4b780f6394b7635e52825be8f786b53020e3cbed1ea0c4203c461217c5"
+    manifest_sha256 "e5787bb9650e62aad8cc87a9d39785eb0f4e2a25960044c5590913a1bd87ceb3"
+    sha256 arm64_golden_gate: "6b6246a7346fbc8143b5634ff32c6d8af5264fbfe542f4723e48df512bc4d10e"
+    sha256 arm64_tahoe:       "c6989fce7b02ae5b958f6d8e2b0ad6f6c2428a0895eabeb3767798523d4da5b6"
+    sha256 arm64_sequoia:     "d3234438d3f9d2c0318012c718daf04471a41b1ae493cda7e5dca918de336134"
+    sha256 arm64_linux:       "8a00c04ecb9774c1890f60ad87dbd42dbf9c84626d77f8113c0b54e55c6951e8"
+    sha256 x86_64_linux:      "509af90b0575bd65318b6b41ed3a5963dd13141f3f97fb8fa093efce7a3189da"
   end
 
   keg_only :versioned_formula
 
-  depends_on "nasm" => :build
+  # On deprecation date, we had over 7 versions of FFmpeg. `ffmpeg@4` had
+  # 1,168 installs on request in 90 days.
+  # It has 3,512 installs in 90 days, but this is mostly due to the
+  # ffmepg2theora and moc formuale, that are already deprecated.
+  # Final disabled date for reverse dependecies is 2027-04-06.
+  #
+  # This means ffmpeg@4 no longer
+  # satisfies https://docs.brew.sh/Versions#acceptable-versioned-formulae
+  #
+  # > No more than five versions of a formula (including the main one)
+  # > will be supported at any given time, unless they are popular
+  # > (e.g. have over 1000 analytics 90 days installs of usage)
+  #
+  # Deprecate / disable dates for ffmpeg@4 are set in a conservative
+  # approach to ensure users have ample time to transition.
+  deprecate! date: "2027-05-01", because: :versioned_formula
+  disable! date: "2028-05-01", because: :versioned_formula
+
   depends_on "pkgconf" => :build
 
   depends_on "aom"
@@ -48,7 +66,7 @@ class FfmpegAT4 < Formula
   depends_on "opus"
   depends_on "rav1e"
   depends_on "rubberband"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "snappy"
   depends_on "speex"
   depends_on "srt"
@@ -79,6 +97,12 @@ class FfmpegAT4 < Formula
     depends_on "libxv"
     depends_on "zlib-ng-compat"
   end
+
+  on_intel do
+    depends_on "nasm" => :build
+  end
+
+  deny_network_access!
 
   def install
     args = %W[

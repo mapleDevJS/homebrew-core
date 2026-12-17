@@ -1,26 +1,27 @@
 class Scipy < Formula
   desc "Software for mathematics, science, and engineering"
   homepage "https://www.scipy.org"
-  url "https://files.pythonhosted.org/packages/7a/97/5a3609c4f8d58b039179648e62dd220f89864f56f7357f5d4f45c29eb2cc/scipy-1.17.1.tar.gz"
-  sha256 "95d8e012d8cb8816c226aef832200b1d45109ed4464303e997c5b13122b297c0"
+  url "https://files.pythonhosted.org/packages/7e/74/66de6258867beb2ef08f35f9f2ac017a52cacd5081714d239ff1a442d458/scipy-1.18.1.tar.gz"
+  sha256 "52c4b7422442aba924d03ad4019852b08a92e64ea187b933135687bfe2747307"
   license "BSD-3-Clause"
+  revision 1
   compatibility_version 1
   head "https://github.com/scipy/scipy.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "78f1f5aed3d3b4f72f9df7ca3a12f9fbbe38b037eb3ed1f5267dd743c6ca8e7a"
-    sha256 cellar: :any,                 arm64_sequoia: "2f74aa1069b4f9705fef6f6542d5f9912e99b642a554dc5e00c9dd3fda71f875"
-    sha256 cellar: :any,                 arm64_sonoma:  "fba1a0ab3414bd57d0077ddf4e98ec75c983e745d3686dd4f9d6de08766d3e99"
-    sha256 cellar: :any,                 sonoma:        "c8783212ebe892ba6f7b7ffae47c3cee9e75d73e51b27ce5b2c729c07251c954"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8fff82c03b8ddb88896760fc68f86badcf38520a93046082af1d6937dcb21ca3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e270d3de3e13788049162a7fd4b7d215fc3ddf08b4ae96d76cdec9d11e0ceea6"
+    manifest_sha256 "addcb4646c9f479f8e307e76b57e1848dacfc8e74c85b0570fae10d9402e55cd"
+    sha256 cellar: :any, arm64_golden_gate: "e8ae830f596de5db64742e9002200e2c5dd446931329ab827699e2ea9e17b216"
+    sha256 cellar: :any, arm64_tahoe:       "2c9d141fcf20b4d940ae8f6afc72f2701575fc01a43d9405c856ce6ac7de4c7b"
+    sha256 cellar: :any, arm64_sequoia:     "0e257740e396f1681e4db35423db83f19233d25b2d9d4f24d57e243f0c725ed7"
+    sha256 cellar: :any, arm64_linux:       "cd30b8a3e6f3b15a9c5f40a67e26c2d15c8cb9d6ba43ad04c2640eb68451ea0b"
+    sha256 cellar: :any, x86_64_linux:      "4cf54564e8ae2e6700f572be36b22337c16aba90b9be7db9d76f78beda6e0f2f"
   end
 
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
-  depends_on "python@3.13" => [:build, :test]
   depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
   depends_on "gcc" # for gfortran
   depends_on "numpy"
   depends_on "openblas"
@@ -32,20 +33,12 @@ class Scipy < Formula
 
   pypi_packages exclude_packages: "numpy"
 
-  def pythons
-    deps.map(&:to_formula)
-        .select { |f| f.name.start_with?("python@") }
-        .map { |f| f.opt_libexec/"bin/python" }
-  end
+  allow_network_access! :build
 
   def install
-    pythons.each do |python3|
+    python3_interpreters.each do |python3|
       system python3, "-m", "pip", "install", *std_pip_args(build_isolation: true), "."
     end
-  end
-
-  def post_install
-    HOMEBREW_PREFIX.glob("lib/python*.*/site-packages/scipy/**/*.pyc").map(&:unlink)
   end
 
   test do
@@ -53,7 +46,7 @@ class Scipy < Formula
       from scipy import special
       print(special.exp10(3))
     PYTHON
-    pythons.each do |python3|
+    python3_interpreters.each do |python3|
       assert_equal "1000.0", shell_output("#{python3} test.py").chomp
     end
   end

@@ -1,8 +1,8 @@
 class Biome < Formula
   desc "Toolchain of the web"
   homepage "https://biomejs.dev/"
-  url "https://github.com/biomejs/biome/archive/refs/tags/@biomejs/biome@2.4.10.tar.gz"
-  sha256 "95ce7203f4bc5452188fb90a84af593de4a15d5846930fa9afa390bdff0e97e7"
+  url "https://github.com/biomejs/biome/archive/refs/tags/@biomejs/biome@2.6.11.tar.gz"
+  sha256 "2d995b1295949c52e2de7dff7f7f0dc7e2d2300c8cd1457d59deb3b4456a193a"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/biomejs/biome.git", branch: "main"
 
@@ -12,17 +12,29 @@ class Biome < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2c333df28b5781c8deda485cb13db8f5e1d30101cef2f4e63b281a439d04c708"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "8110e5409c251a10ab7ce24305914ab418c0c6fb50cfeea67db9ddbf3b4b454d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bccb9c961363eff27e65df7824e533d25940ab5163370bc4f4d12cdceda38091"
-    sha256 cellar: :any_skip_relocation, sonoma:        "68deb677d67a8eef5edac51e1b83fa713d238dc0343d6fde12f2780a6bb40e3f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e42e616c3042a650f7d24985c755b1f2b546dddaa254a63247155c22861f5625"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "09bd686a650fc98b418d33cc7800764577a78bd8d196eb87e5b873d8c29d32e9"
+    manifest_sha256 "4e66417ae491d7e4bb53506ae1f153188adedad0493168d7cf7ccc79cd567ac6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f5c2e604aafaad8a9d21daf4632afca92f2c4e690e2aa9bea48fbd453c0c0301"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "413c76995d517f8ecc73b5d797b65fdf6c1b5662b6468160bcb04e8b7155c425"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "197924b4af5de942b507aee3302008d27f13168b2bc7949ec5e5e2f61c4bcf80"
+    sha256 cellar: :any,                 arm64_linux:       "52052fd47e219a715786caa9ffad64b1caa1d8d124d6b959252ff07cc7005757"
+    sha256 cellar: :any,                 x86_64_linux:      "0121bc5ab4f2363dc5b49bde77c8a5601f00b65b7b0a201d2260a12405a3531d"
   end
 
   depends_on "rust" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
+    # Work around SIGKILL on arm64 linux runner from fat LTO
+    github_arm64_linux = OS.linux? && Hardware::CPU.arm? &&
+                         ENV["HOMEBREW_GITHUB_ACTIONS"].present? &&
+                         ENV["GITHUB_ACTIONS_HOMEBREW_SELF_HOSTED"].blank?
+    # Use thin LTO on macOS to reduce build time.
+    ENV["CARGO_PROFILE_RELEASE_LTO"] = "thin" if OS.mac? || github_arm64_linux
     ENV["BIOME_VERSION"] = version.to_s
     system "cargo", "install", *std_cargo_args(path: "crates/biome_cli")
   end

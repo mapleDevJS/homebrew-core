@@ -1,15 +1,14 @@
 class Squashfuse < Formula
   desc "FUSE filesystem to mount squashfs archives"
   homepage "https://github.com/vasi/squashfuse"
-  url "https://github.com/vasi/squashfuse/releases/download/0.6.1/squashfuse-0.6.1.tar.gz"
-  sha256 "7b18a58c40a3161b5c329ae925b72336b5316941f906b446b8ed6c5a90989f8c"
+  url "https://github.com/vasi/squashfuse/releases/download/0.6.5/squashfuse-0.6.5.tar.gz"
+  sha256 "9ec44b8ee6309e09bdcdeba422edc745e876db16136acacb74ecc7e7131e5763"
   license "BSD-2-Clause"
-  revision 1
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "dca859436a32269db6a94a7fd36284a86ad466bff008d7b56a555e72c15d49f6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "a02ea0c2e2ad0d15354c74b6dc3b55dd2f7f839ffd7592730e2049b6e60d0341"
+    manifest_sha256 "48afd21c58dd5477cbf367e7d60b759a692f3caa2e41bc54028f1334f99d4d03"
+    sha256 cellar: :any, arm64_linux:  "48e1563ce44a6bee3d99184c9a47af2da16707b66e48804563d558c183a69a66"
+    sha256 cellar: :any, x86_64_linux: "3bdce0f0ca9b1bf3e5a9537528da7bfa3134b03c45e9e7b301d2e161d651e5a4"
   end
 
   depends_on "pkgconf" => :build
@@ -21,6 +20,8 @@ class Squashfuse < Formula
   depends_on "xz"
   depends_on "zlib-ng-compat"
   depends_on "zstd"
+
+  deny_network_access!
 
   def install
     system "./configure", *std_configure_args

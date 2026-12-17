@@ -1,36 +1,38 @@
 class Stgit < Formula
   desc "Manage Git commits as a stack of patches"
   homepage "https://stacked-git.github.io"
-  url "https://github.com/stacked-git/stgit/releases/download/v2.5.5/stgit-2.5.5.tar.gz"
-  sha256 "9d84329c84bbb3e84b97b57aa29a79aa69f13c896f05842cd3a0f46fff3afe57"
+  url "https://github.com/stacked-git/stgit/releases/download/v2.7.0/stgit-2.7.0.tar.gz"
+  sha256 "180a60734935e66bab10d524a367e602bfb3b73c8ab720c4bcdd4b2dcb64004d"
   license "GPL-2.0-only"
-  revision 1
   head "https://github.com/stacked-git/stgit.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e9a2472fb50048b0b022f20a5a1043c986cccbb42e26ec119c6d854b6071ee0f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "920ab2c4eb232fca926817eea3d50284eee59a6ca78009321ecae95c2b0a9225"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b0a3793db5006b763851e80d888b830e13c3fd17cfaf0eef744a261894a0123b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "08987529eab4d62f17063aa78837bdc9ad80486820289a3a24670b497394c92d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6a2149594fbddbd6b1a5edd5885301e5a231c2296a09039ce5bf36921be8db37"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d416973811f15765d0354ec0c3e22eb468c987bb0dddcd38e10de0a0cd789e61"
+    manifest_sha256 "053686861465b69b8b9ecb9cf2228e11af779f9907681a95c793d602bc720589"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "cdb5375d03fcf49f6d04a19489ba6319027312ae15bfc035f84a322194d6867e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a02c56b8183ae8889509dc1751a0b92d963b427282e9e777bd8390347b7e732d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "41cf334a64a9f2af8996f27fb06b7cb74de83d72354e45b3318b026bf3d7c190"
+    sha256 cellar: :any,                 arm64_linux:       "65d079218c62a998502f79b406ca1a34a2b5caaf7226bb5f0fd4e3c60fce6958"
+    sha256 cellar: :any,                 x86_64_linux:      "42242a4304cc7c2dc27e2f37f5b4b336fc2c4e8cf860f440d913476ab2fad170"
   end
 
   depends_on "asciidoc" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "xmlto" => :build
-  depends_on "git"
 
   uses_from_macos "curl"
+  uses_from_macos "git" # needs git >= 2.2.0. Consider using system git on Linux once RHEL 7 ELS ends
 
-  on_linux do
-    depends_on "zlib-ng-compat"
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
     ENV["XML_CATALOG_FILES"] = etc/"xml/catalog"
-    system "make", "prefix=#{prefix}", "install-bin", "install-man"
+    system "cargo", "install", *std_cargo_args
+    system "make", "prefix=#{prefix}", "install-man"
     system "make", "prefix=#{prefix}", "-C", "contrib/vim", "install"
     generate_completions_from_executable(bin/"stg", "completion")
   end

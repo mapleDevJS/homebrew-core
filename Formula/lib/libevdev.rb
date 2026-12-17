@@ -1,18 +1,22 @@
 class Libevdev < Formula
   desc "Wrapper library for evdev devices"
   homepage "https://www.freedesktop.org/wiki/Software/libevdev/"
-  url "https://www.freedesktop.org/software/libevdev/libevdev-1.13.6.tar.xz"
-  sha256 "73f215eccbd8233f414737ac06bca2687e67c44b97d2d7576091aa9718551110"
+  url "https://www.freedesktop.org/software/libevdev/libevdev-1.14.0.tar.xz"
+  sha256 "5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332"
   license "MIT"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "b1e035ed8ce1a581d5d9c317f04a158fc22a80ca48b8686971935424a3302311"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "70e3e3f2f3524ac16d9380aefe34e1f47d33a06a76a9f460d1bcfcd83df245f7"
+    manifest_sha256 "b3b8de6ea94066aa0a16dc005502e49c058e148dc97a4d4c2d451001fa773421"
+    sha256 cellar: :any, arm64_linux:  "73e7c8138dd0955c482fa9e6fd87bbdfb89a3045b75deb1f4b4fda8a33d69bdd"
+    sha256 cellar: :any, x86_64_linux: "92d31e986391308838c15131b8bc4acb64c0399ea85387cfae58ffacae3261e1"
   end
 
   depends_on "pkgconf" => :build
-  depends_on "python@3.14" => :build
+  depends_on "python@3.15" => :build
   depends_on :linux
+
+  deny_network_access!
 
   def install
     system "./configure", "--disable-silent-rules", *std_configure_args
@@ -32,6 +36,6 @@ class Libevdev < Formula
       }
     C
     system ENV.cc, testpath/"test.c", "-I#{include}/libevdev-1.0", "-L#{lib}", "-levdev", "-o", "test"
-    assert_equal "Inappropriate ioctl for device", shell_output(testpath/"test").chomp
+    assert_equal "Permission denied", shell_output(testpath/"test").chomp
   end
 end

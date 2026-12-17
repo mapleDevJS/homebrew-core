@@ -1,24 +1,32 @@
 class Cloudfox < Formula
   desc "Automating situational awareness for cloud penetration tests"
-  homepage "https://github.com/BishopFox/cloudfox"
-  url "https://github.com/BishopFox/cloudfox/archive/refs/tags/v2.0.1.tar.gz"
-  sha256 "ea30c806537f8b705e2a1a9f626a01eb9085853190afe2d3a8392935170e8bea"
+  homepage "https://bishopfox.com/blog/introducing-cloudfox"
+  url "https://github.com/BishopFox/cloudfox/archive/refs/tags/v2.0.5.tar.gz"
+  sha256 "642f16328c9c9c6673453d44a361172836c542fb8098285b0cf363e5715a2be0"
   license "MIT"
   head "https://github.com/BishopFox/cloudfox.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f1535f63bf52392205ac68dce9a6898f7bec0d5b7b2470696f219253083c404a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f1535f63bf52392205ac68dce9a6898f7bec0d5b7b2470696f219253083c404a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f1535f63bf52392205ac68dce9a6898f7bec0d5b7b2470696f219253083c404a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0242cc7ef0b849d50221f900cc72f4c493aea89f367e1672fac2434fa4801f5c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ee765a524cbffefcb80e2986aa6bdcd0f6f934ef8746070aeb14afdb134c6c98"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "670fe16c63f8c51c790ab75fb07cea0887713ed6e359bc2b9fd77c804e836ceb"
+    manifest_sha256 "e5d8519f89735f7b7ac1460195c4714ad58d3e6d64d61b70f9f73e819fa8cd4a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "59b7600aa7c1436bd73bb80a52e94dafd3033447ee8c685a63af9b456f39805b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8992debbe2a49ca5da78a772f3945a1b35e450bdbdc076cc8bfa3408fd249b34"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8992debbe2a49ca5da78a772f3945a1b35e450bdbdc076cc8bfa3408fd249b34"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "8992debbe2a49ca5da78a772f3945a1b35e450bdbdc076cc8bfa3408fd249b34"
+    sha256 cellar: :any_skip_relocation, sonoma:            "b2fac4a4e08d92063ce01d2444938a5d823e01759d3f17a1d4c80c8150ce6c32"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "734f21e383ab86b8d78bb81e2f7c5ad2ad03678fcec1c7d23306b236d970e429"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "28fed77de1d3254b6087337ef3e0311ed8a1af1af39390562a3959a65b09b88d"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
     generate_completions_from_executable(bin/"cloudfox", shell_parameter_format: :cobra)
   end
 

@@ -1,8 +1,8 @@
 class Kapp < Formula
   desc "CLI tool for Kubernetes users to group and manage bulk resources"
   homepage "https://carvel.dev/kapp/"
-  url "https://github.com/carvel-dev/kapp/archive/refs/tags/v0.65.1.tar.gz"
-  sha256 "b3052206113574e32a4f2f84985139ca2ece1ce81ab714b5b8f802ae902659d0"
+  url "https://github.com/carvel-dev/kapp/archive/refs/tags/v0.66.3.tar.gz"
+  sha256 "f32d4564a3b0c6c52626b86370fcebfc2277b0c30eb3769d98af1ecd72336752"
   license "Apache-2.0"
   head "https://github.com/carvel-dev/kapp.git", branch: "develop"
 
@@ -12,18 +12,20 @@ class Kapp < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fe73d8448578e9c25d2d8d4796f8324ebc7128f92c19f676a897badebaf37009"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fe73d8448578e9c25d2d8d4796f8324ebc7128f92c19f676a897badebaf37009"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "fe73d8448578e9c25d2d8d4796f8324ebc7128f92c19f676a897badebaf37009"
-    sha256 cellar: :any_skip_relocation, sonoma:        "18ccb02f72f8fde9f6f795da1d7761f3ce93f80fad9c9f49e8d0296dea9ac52c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7c006f6de59bcb6d47d1ae1cbf1beeb15bdd7798fe7573f220fbbdafd5fd5931"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fd605a305a77e35c7bf97f2afb2f3a982181167a23be08dee14528e850b9374f"
+    manifest_sha256 "165fa7477c9062a2fb841c4dddab3701bf4fe2add92173a640d9811d3856a569"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0439c05503d8b77854691e52502f28adb834edfdf5ab61fffd43d8b368b79f73"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c9759a05defbbfd5984e55241ff351425ff46ec07f6e0b2828a0b4d7a8dcda6e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cb8c2e3e742f58ca1e68c3ce17b2975ca11d519caab8db4df95795ea10d712c0"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "63b67fb9972010c940959ed2c829c5b49eb157b50742602d45b5cd2e00da89e1"
+    sha256 cellar: :any,                 x86_64_linux:      "ab37a47487e471fdcc63636b03350202974a8a4b1be1d32dd30b82b34eed015e"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
   def install
-    ldflags = "-s -w -X carvel.dev/kapp/pkg/kapp/version.Version=#{version}"
+    ldflags = "-X carvel.dev/kapp/pkg/kapp/version.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:), "./cmd/kapp"
 
     generate_completions_from_executable(bin/"kapp", shell_parameter_format: :cobra)

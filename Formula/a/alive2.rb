@@ -2,7 +2,7 @@ class Alive2 < Formula
   desc "Automatic verification of LLVM optimizations"
   homepage "https://github.com/AliveToolkit/alive2"
   license "MIT"
-  revision 2
+  revision 11
   head "https://github.com/AliveToolkit/alive2.git", branch: "master"
 
   stable do
@@ -14,16 +14,26 @@ class Alive2 < Formula
     patch do
       url "https://github.com/AliveToolkit/alive2/commit/a86aaa0ea44c5671ce3e998ec6d422feaa95b236.patch?full_index=1"
       sha256 "6645b59d29e7a4bbe45e91f57391cf9d4e5dbc27ba99a93c89ad13b14d57a7c4"
+      type :backport
+      resolves "https://github.com/AliveToolkit/alive2/pull/1265"
+    end
+
+    # Backport commit for LLVM 23
+    patch do
+      url "https://github.com/AliveToolkit/alive2/commit/155386f37536a8f64d78c0ef7d52f7d3f1926cd1.patch?full_index=1"
+      sha256 "01b319ccbfdb2a8c2a98bd2d5fc2e5b9564511f2738afae1b8d125d014af1678"
+      type :backport
+      resolves "https://github.com/AliveToolkit/alive2/pull/1309"
     end
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "2e00cec934b19e6e0782c0cb50f5bc1e99700d05d30c303306cef3290e477cbc"
-    sha256 cellar: :any,                 arm64_sequoia: "564aceec0c207995bdf1a7c52af3c85d294520a241dc9a640fcedd7987be9cce"
-    sha256 cellar: :any,                 arm64_sonoma:  "f29e72693a3db068ad2d63c04008c12a304d03e96beded350fee908f129b9296"
-    sha256 cellar: :any,                 sonoma:        "c1bc73895f64d8c25d4c5b91e18787cc2d02ef0aafd18f0c87b60ec2ab8363fc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3c77e368b62bbd426c27ebaad1666c6aaa5d7aa75dd0ca7c75d1103c419113de"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "53d1bf9e90e54266e4d36fb5193dba3f668b826f3bbc0363e012c2f31f6e1029"
+    manifest_sha256 "841932c41fe8a2b200ae314a5681be8bd198a023f1ff17c9106f4ad57a181dc3"
+    sha256 cellar: :any, arm64_golden_gate: "06f9d69f98930c3bf0d2bb9d5c3ea3adbda0b7e66aa9de44ecdda7e3db0f6ef7"
+    sha256 cellar: :any, arm64_tahoe:       "81ec8a38475c2de7b2403ee0c57e804efd8109c77dcf9f55a94a1ff9747e563f"
+    sha256 cellar: :any, arm64_sequoia:     "9660f9abb3a09268cbc957a0d2c4f0c22cee8b920fc0a00633ab3d285f020761"
+    sha256 cellar: :any, arm64_linux:       "fc435d817d80bda343a3a0fb8d37aa66e20c190fc5d851accf4247063b765da8"
+    sha256 cellar: :any, x86_64_linux:      "54420aafcd96fac0ab17e0b43bef456fba8fc1efe0a0a751509b5ac0af562a06"
   end
 
   depends_on "cmake" => :build
@@ -42,6 +52,8 @@ class Alive2 < Formula
     cause "error: reference to local binding 'src_data' declared in enclosing function 'IR::State::copyUBFromBB'"
   end
 
+  deny_network_access!
+
   def install
     system "cmake", "-S", ".", "-B", "build", "-DBUILD_LLVM_UTILS=ON", "-DBUILD_TV=ON", *std_cmake_args
     system "cmake", "--build", "build"
@@ -53,9 +65,9 @@ class Alive2 < Formula
       int main(void) { return 0; }
     C
 
-    clang = Formula["llvm"].opt_bin/"clang"
+    clang = formula_opt_bin("llvm")/"clang"
     system clang, "-O3", "test.c", "-S", "-emit-llvm",
-                  "-fpass-plugin=#{lib/shared_library("tv")}",
+                  "-fpass-plugin=#{lib}/#{shared_library("tv")}",
                   "-Xclang", "-load",
                   "-Xclang", lib/shared_library("tv")
   end

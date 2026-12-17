@@ -3,27 +3,30 @@ class Azqr < Formula
   homepage "https://azure.github.io/azqr/"
   # pull from git tag to get submodules
   url "https://github.com/Azure/azqr.git",
-      tag:      "v.3.0.4",
-      revision: "bb91ee76296876dcd00914ccee0733d01da2ef61"
+      tag:      "v.4.3.3",
+      revision: "3871f9344306ead037e728a491e4d33682545347"
   license "MIT"
   head "https://github.com/Azure/azqr.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "02e11a5457fad70a86a130e96a4ea48cd660f454e407a38364d4d4e5a477c30c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "02e11a5457fad70a86a130e96a4ea48cd660f454e407a38364d4d4e5a477c30c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "02e11a5457fad70a86a130e96a4ea48cd660f454e407a38364d4d4e5a477c30c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e67838420ea4c7bee3c5e3ad7b3e44c762d9e175531e0558e4738281fbd028fc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "438cf119923f031803cc00ebd230cbc7f62d6abac5fe7900c7acd8f8d308fd4c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "03c2575c53333d07fceabdaae5871a0da0270cbf8e3ed624cd18fab5e0a89e60"
+    manifest_sha256 "c97ebe35520cc4fc56a73997076b3fe269a7028070069be657acf5f1d935d1ba"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7774cb666fd8bef8b6b45e6f539cd491ad5b149ce4b61f650e1bf56df7e29603"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7774cb666fd8bef8b6b45e6f539cd491ad5b149ce4b61f650e1bf56df7e29603"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7774cb666fd8bef8b6b45e6f539cd491ad5b149ce4b61f650e1bf56df7e29603"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "193d92ee1c28b2e0cf5a1669581af2b8d8a2e4a3519b6ac85d01d74b79cf25df"
+    sha256 cellar: :any,                 x86_64_linux:      "2906cc60c6a1a9b8c4c324b48f9ba330368904ffb30399c66d8746ee2cf3ab03"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X github.com/Azure/azqr/cmd/azqr/commands.version=#{version}
-    ]
+    ldflags = %W[-X github.com/Azure/azqr/cmd/azqr/commands.version=#{version}]
     system "go", "build", *std_go_args(ldflags:), "./cmd/azqr"
 
     generate_completions_from_executable(bin/"azqr", shell_parameter_format: :cobra)

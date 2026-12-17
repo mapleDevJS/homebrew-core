@@ -2,11 +2,11 @@ class RocqElpi < Formula
   desc "Elpi extension language for Rocq"
   homepage "https://github.com/LPCIC/coq-elpi"
   # Update resources based on https://github.com/LPCIC/coq-elpi/blob/v#{version}/rocq-elpi.opam#L18-L26
-  url "https://github.com/LPCIC/coq-elpi/releases/download/v3.3.1/rocq-elpi-3.3.1.tar.gz"
-  sha256 "97468eea82299c7276ea5e1047342e8897de5a437a357e595a5728183ea66721"
+  url "https://github.com/LPCIC/coq-elpi/releases/download/v3.7.0/rocq-elpi-3.7.0.tar.gz"
+  sha256 "56c8279b16fdc01d972aab28bbe672a3c93067d497cde98884d8305ea65a6a5a"
   license "LGPL-2.1-or-later"
   revision 1
-  compatibility_version 1
+  compatibility_version 6
 
   livecheck do
     url :stable
@@ -14,12 +14,12 @@ class RocqElpi < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "bf16e11e81aed811ff3370122873ec135f0476d5330b19b23d7739e170bf6713"
-    sha256 arm64_sequoia: "5f85a3d033ed19eb30ccf6e830beafeebcb7e103c7499ba6286499f09e91250b"
-    sha256 arm64_sonoma:  "633a069ba51abb921442b4e1595ed42afe8b04457642fb8dbec23bc4538a8012"
-    sha256 sonoma:        "f97723ee6985064bae456a0ac66f9a1aa2a4c6bce468b9c7a9c8f2d43154a390"
-    sha256 arm64_linux:   "f41e452874613a8407aa014a926e1d5f9ff9bbfd602f915012f4e4cbf817dd00"
-    sha256 x86_64_linux:  "e43ac552f0e02fc52356122e1069a60266d814aff7082300e4869bbad7d64259"
+    manifest_sha256 "5dee37a4eaf813e83a5fc80a737ffbd1ebc0c743e4ddef47b772582b87ca9018"
+    sha256 arm64_golden_gate: "580d19227cf176efc2143f80f15bfa175035dd6c997e9e64be49a446bf47d315"
+    sha256 arm64_tahoe:       "709ee29a29f6a7d666987700b7e4db42dce4f73e446e00f89228b42f90567de4"
+    sha256 arm64_sequoia:     "7b914c9efb0db094deaba2bd7baeb72491f0ddbff5e89becc971497c8ae28525"
+    sha256 arm64_linux:       "02e1744d6b4d3c2b9fb96730900383dc2d4af4f0cf2e850a14f6562bbb8033fc"
+    sha256 x86_64_linux:      "0d44a526713f42e95ca36e8c4334b79d7ceab6701cdb50d4323e84d7a8e9dfcc"
   end
 
   depends_on "dune" => :build
@@ -33,8 +33,8 @@ class RocqElpi < Formula
   # The result is similar to using `--deps-only` in other formulae. We can't
   # run that here as it installs a duplicate copy of `rocq`.
   resource "elpi" do
-    url "https://raw.githubusercontent.com/LPCIC/elpi/refs/tags/v3.6.1/elpi.opam"
-    sha256 "24e253b1cd5afb678f0f1e0d7f340ac3c549cf974a5c029a402c2fab5d582635"
+    url "https://raw.githubusercontent.com/LPCIC/elpi/refs/tags/v4.1.1/elpi.opam"
+    sha256 "fb7e5df93d012c2803196751107036ce8c8bcee84644410a455d99700ec512e9"
   end
 
   resource "ppx_optcomp" do
@@ -42,11 +42,15 @@ class RocqElpi < Formula
     sha256 "59af9cf06bdc1d2682de3eb95bd179e48659d4dc76bd60e15feb5fbe07d42400"
   end
 
+  allow_network_access! :build
+
   def install
     # Use libexec as root to avoid risk of moving non-relocatable binaries
     with_env(OPAMROOT: libexec, OPAMYES: "1", OPAMNODEPEXTS: "1", OPAMNOSELFUPGRADE: "1") do
       system "opam", "init", "--compiler=ocaml-system", "--disable-sandboxing", "--no-setup"
-      system "opam", "install", "elpi.#{resource("elpi").version}", "ppx_optcomp.v#{resource("ppx_optcomp").version}"
+      elpi_version = resource("elpi").version
+      ppx_optcomp_version = resource("ppx_optcomp").version
+      system "opam", "install", "elpi.#{elpi_version}", "ppx_optcomp.v#{ppx_optcomp_version}"
     end
 
     # Only keep packages needed at runtime but leave them in libexec to avoid
@@ -57,8 +61,15 @@ class RocqElpi < Formula
     # Add symlinks to reduce subdirectories in path needed to use rocq-elpi
     libexec.install_symlink libexec.glob("ocaml-system/*")
 
+    # `ocamlfind` 1.9.9 writes relative paths, which resolve against the working
+    # directory rather than the switch.
+    inreplace libexec/"ocaml-system/lib/findlib.conf" do |s|
+      s.gsub!(/^destdir=.*/, "destdir=\"#{libexec}/lib\"")
+      s.gsub!(/^path=.*/, "path=\"#{HOMEBREW_PREFIX}/lib/ocaml:#{libexec}/lib\"")
+    end
+
     ENV["OCAMLFIND_CONF"] = libexec/"lib/findlib.conf"
-    system "make", "dune-files"
+
     system "dune", "build", "-p", name, "@install"
     system "dune", "install", name, "--prefix=#{prefix}",
                                     "--libdir=#{lib}/ocaml",
@@ -82,7 +93,7 @@ class RocqElpi < Formula
     ENV["OCAMLFIND_CONF"] = libexec/"lib/findlib.conf"
     cp pkgshare/"example_data_base.v", testpath
     space = " "
-    assert_equal <<~TEXT, shell_output("#{Formula["rocq"].bin}/rocq compile example_data_base.v")
+    assert_equal <<~TEXT, shell_output("#{formula_opt_bin("rocq")}/rocq compile example_data_base.v")
       The Db contains [phone_prefix USA 1]
       Phone prefix for USA is 1
       The Db contains#{space}

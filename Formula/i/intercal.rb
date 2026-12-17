@@ -1,8 +1,8 @@
 class Intercal < Formula
   desc "Esoteric, parody programming language"
   homepage "http://catb.org/~esr/intercal/"
-  url "http://catb.org/~esr/intercal/intercal-0.33.tar.gz"
-  sha256 "211e0c5bbfe8064d28a4ca366cb87d64a2a87d5b43aa5eebccae092bacf1e1ca"
+  url "http://catb.org/~esr/intercal/intercal-0.35.tar.gz"
+  sha256 "b55e8edc68e2517a067a902766e2f57b97b502553fdcbae2b5ab2463ba58f0e1"
   license "GPL-2.0-or-later"
 
   # The latest version tags in the Git repository are `0.31` (2019-06-12) and
@@ -18,9 +18,10 @@ class Intercal < Formula
   end
 
   bottle do
-    sha256 sonoma:       "d9b34181204263b17a9046ea236d9a2ef7eb49b9de6415349b7408f86aa21ead"
-    sha256 arm64_linux:  "88da8548d1711605f7fd7f8047a53b9526f09b42951f4bed028d2a3bb177d8ce"
-    sha256 x86_64_linux: "40cc61c43817df434de521373dd522acc5d65cd28c6ee74abe1bf6ab7a377d43"
+    manifest_sha256 "7bbac366dbb6a9eb14190643aa3c085249fdd3a64b5b3b493adf3c3397141fb1"
+    sha256 sonoma:       "89bd47009d0b3badca873c9a90da5c598e37c3b8d321a5b193e7c7a2fb471bad"
+    sha256 arm64_linux:  "0ba5bbd64a3a282d3f4e6d399d2db42e064a5377305db6ceaf3e0f32bf6b9185"
+    sha256 x86_64_linux: "19b7f6bc3117e3fcd0bf5f3e707d2e96307cb2adc07179a19a4ce301d5edae8c"
   end
 
   head do
@@ -42,6 +43,8 @@ class Intercal < Formula
     deprecate! date: "2025-09-25", because: :unsupported
     disable! date: "2026-09-25", because: :unsupported
   end
+
+  deny_network_access!
 
   def install
     # clang doesn't support -fno-toplevel-reorder, so we

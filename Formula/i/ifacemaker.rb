@@ -1,26 +1,30 @@
 class Ifacemaker < Formula
   desc "Generate interfaces from structure methods"
   homepage "https://github.com/vburenin/ifacemaker"
-  url "https://github.com/vburenin/ifacemaker/archive/refs/tags/v1.3.0.tar.gz"
-  sha256 "36d1b93300169c2d9d607fc7c082ff62914300e2d20f67250113d0f9acf71457"
+  url "https://github.com/vburenin/ifacemaker/archive/refs/tags/v1.5.0.tar.gz"
+  sha256 "55e0dfc64213827ee984048634cf4af29e96f02a839542f719c807fb6a204473"
   license "Apache-2.0"
   head "https://github.com/vburenin/ifacemaker.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "94db1845c66afa670c6b7e21d5d552918f22eee09a0f08f1133f0ee030f7a78e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6154bb922ed27a72a91b0d10e5ec06218ff8b9a49b247fae68a65dbc948621f0"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6154bb922ed27a72a91b0d10e5ec06218ff8b9a49b247fae68a65dbc948621f0"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "6154bb922ed27a72a91b0d10e5ec06218ff8b9a49b247fae68a65dbc948621f0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6bfa1e6a33785aedb8ccdf3cb1289a4401000966fbaeea575f5b40cfd3dca554"
-    sha256 cellar: :any_skip_relocation, ventura:       "6bfa1e6a33785aedb8ccdf3cb1289a4401000966fbaeea575f5b40cfd3dca554"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3965817642d73ac92add1f56c90513f1aea6afb7aa0062554ced5e4811e0f8a7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "25971c5b2fee2f1a24f267bef1f1e9a6070a1f3f5bfa6a693012dc07b2de1d13"
+    manifest_sha256 "e0e1935fbc9e854b87c4e34919764b60183d75167c3e72c18138f9dca9ac53b0"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "559fb93832e542351707abd4ffa96bea989e1f0bd3c750937e1703b7e273c21b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "559fb93832e542351707abd4ffa96bea989e1f0bd3c750937e1703b7e273c21b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "559fb93832e542351707abd4ffa96bea989e1f0bd3c750937e1703b7e273c21b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ce01b1d842c6d89166b335e99425a96f9aa20fcce26ce6fb5aecc5873b341f2f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "793fa810bd8e85b386c146096d35d3ce623d7a384d63556a8aac81287aec396f"
   end
 
   depends_on "go"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
   end
 
   test do
@@ -38,7 +42,7 @@ class Ifacemaker < Formula
     GO
 
     output = shell_output("#{bin}/ifacemaker -f human.go -s Human -i HumanIface -p humantest " \
-                          "-y \"HumanIface makes human interaction easy\"" \
+                          "-y \"HumanIface makes human interaction easy\" " \
                           "-c \"DONT EDIT: Auto generated\"")
     assert_match "type HumanIface interface", output
   end

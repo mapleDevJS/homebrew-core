@@ -1,74 +1,38 @@
 class Tcpreplay < Formula
   desc "Replay saved tcpdump files at arbitrary speeds"
   homepage "https://tcpreplay.appneta.com/"
-  url "https://github.com/appneta/tcpreplay/releases/download/v4.5.2/tcpreplay-4.5.2.tar.gz"
-  sha256 "ccff3bb29469a04ccc20ed0b518e3e43c4a7b5a876339d9435bfd9db7fe5d0f1"
+  url "https://github.com/appneta/tcpreplay/archive/refs/tags/v4.6.4.tar.gz"
+  sha256 "e6aa11c8b948f1a9e4b682d9f083a6f4874b4269a37ef09151f76634f726e400"
   license all_of: ["BSD-2-Clause", "BSD-3-Clause", "BSD-4-Clause", "GPL-3.0-or-later", "ISC"]
+  head "https://github.com/appneta/tcpreplay.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b176ea94713287877a7ea7070827e6c878b02dc5b041fbb72d86959844067489"
-    sha256 cellar: :any,                 arm64_sequoia: "e1d0937d05aafd45c31f68cc66122d3bbd37d7fddca7772af45bd17f9d7ad16b"
-    sha256 cellar: :any,                 arm64_sonoma:  "151b9f95a3924504efbd0458e1136d24eee4555989cacd7f3289daaae63c1d8e"
-    sha256 cellar: :any,                 arm64_ventura: "bebe392ee113e4351695149aa69c3a5f49a23141e29d5a1d87653994add8266c"
-    sha256 cellar: :any,                 sonoma:        "02f52b95155aa75b197e8c1c726acb334c3f3c24bf76fcd1823bed6610afbc0e"
-    sha256 cellar: :any,                 ventura:       "8c7ab5e0ffd729cda025aa995fa9bb607c47170d44c41dc438f82f1032cd22f1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7adebd39df6e58f28d5da9cb969966b411a6e6dcf844e0fc65956ce9fea96a29"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1602f54ea30d09b224bf50cb03fd4c505aafc866a73a8eb58182bca38dae5dbd"
+    manifest_sha256 "4d971f5bb8e32214685fd047f14ea84997450444f7c384ffa4106d365e32e724"
+    sha256 cellar: :any, arm64_golden_gate: "e3b3da2dbff74e922cbc50621b5d54dd06f6b741d91ba5f2ff475c1702a58ef9"
+    sha256 cellar: :any, arm64_tahoe:       "c2628b0363bea16ac99b22f8a58439f607d49533c215c71d77b7d991418a1955"
+    sha256 cellar: :any, arm64_sequoia:     "b72e6ffa300c51971f8e3947a00bbd8101b73338669cbc81c3573a505f53806c"
+    sha256 cellar: :any, arm64_linux:       "54c2e898c04c6a20fe162ad98e4495d0c8093bd8dbaa25465f14ea9a037fe1de"
+    sha256 cellar: :any, x86_64_linux:      "4d62ef82f4d34ac32ca4e5a36aaaed520f89dfe30c9a54de44be7d9f0a380f6a"
   end
 
-  depends_on "autoconf" => :build
-  depends_on "automake" => :build
-  depends_on "libtool" => :build
+  depends_on "cmake" => :build
   depends_on "libdnet"
 
+  uses_from_macos "python" => :build
   uses_from_macos "libpcap"
 
-  on_sonoma :or_older do
-    # Fix build failure due to signature mismatch for `TAILQ_FOREACH_REVERSE`
-    # between the bundled `queue.h` and system `queue.h`.
-    # https://github.com/appneta/tcpreplay/issues/981
-    patch :DATA
-  end
+  deny_network_access!
 
   def install
-    args = %W[
-      --disable-debug
-      --disable-dependency-tracking
-      --disable-silent-rules
-      --prefix=#{prefix}
-      --enable-dynamic-link
-      --with-libdnet=#{Formula["libdnet"].opt_prefix}
-    ]
+    args = %W[-DWITH_LIBDNET=#{formula_opt_prefix("libdnet")}]
+    args << "-DWITH_LIBPCAP=#{formula_opt_prefix("libpcap")}" if OS.linux?
 
-    args << if OS.mac?
-      ENV["MACOSX_DEPLOYMENT_TARGET"] = MacOS.version
-
-      "--with-macosx-sdk=#{MacOS.version}"
-    else
-      "--with-libpcap=#{Formula["libpcap"].opt_prefix}"
-    end
-
-    system "./configure", *args
-
-    system "make", "install"
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
+    system "cmake", "--build", "build"
+    system "cmake", "--install", "build"
   end
 
   test do
     system bin/"tcpreplay", "--version"
   end
 end
-
-__END__
-diff --git i/src/fragroute/mod.c w/src/fragroute/mod.c
-index e7effdc6..ed6feb7d 100644
---- i/src/fragroute/mod.c
-+++ w/src/fragroute/mod.c
-@@ -177,7 +177,7 @@ mod_close(void)
- {
-     struct rule *rule;
- 
--    TAILQ_FOREACH_REVERSE(rule, &rules, next, head)
-+    TAILQ_FOREACH_REVERSE(rule, &rules, head, next)
-     {
-         if (rule->mod->close != NULL)
-             rule->data = rule->mod->close(rule->data);

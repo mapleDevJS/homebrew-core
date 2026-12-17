@@ -3,12 +3,13 @@ class GoogleJavaFormat < Formula
 
   desc "Reformats Java source code to comply with Google Java Style"
   homepage "https://github.com/google/google-java-format"
-  url "https://github.com/google/google-java-format/releases/download/v1.35.0/google-java-format-1.35.0-all-deps.jar"
-  sha256 "bfb7f9ead6cd328389bc2da53860443bc0e805dfd08cc889bfdf43b26cb2a6e8"
+  url "https://github.com/google/google-java-format/releases/download/v2.0.0/google-java-format-2.0.0-all-deps.jar"
+  sha256 "c78feb48c549fa7114b7ea11db3b456808f7b371ffe84e6643a44dd2f9588639"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "2a12a2156a19226e997743574718b35bb4bc06a371e0843989eada4d5970a5d0"
+    manifest_sha256 "5b2dea89a71befb79691633acf27bbe0e514a919c4c804c5a1edeb1842996a31"
+    sha256 cellar: :any_skip_relocation, all: "193bfa102eb99487237be90da7b66df0d2fd1e676fae2188db624a69c8763642"
   end
 
   depends_on "openjdk"
@@ -16,13 +17,15 @@ class GoogleJavaFormat < Formula
   uses_from_macos "python"
 
   resource "google-java-format-diff" do
-    url "https://raw.githubusercontent.com/google/google-java-format/v1.35.0/scripts/google-java-format-diff.py"
-    sha256 "c1f2c6e8af0fc34a04adfcb01b35e522a359df5da1f5db5102ca9e0ca1f670fd"
+    url "https://raw.githubusercontent.com/google/google-java-format/v2.0.0/scripts/google-java-format-diff.py"
+    sha256 "9fa04c5dd3b10ed48a02b319afab116a79a31f5ba3b27ed4b3549dd20eafc04a"
 
     livecheck do
       formula :parent
     end
   end
+
+  deny_network_access!
 
   def install
     if version != resource("google-java-format-diff").version

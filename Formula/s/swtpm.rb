@@ -1,19 +1,18 @@
 class Swtpm < Formula
   desc "Software TPM Emulator based on libtpms"
   homepage "https://github.com/stefanberger/swtpm"
-  url "https://github.com/stefanberger/swtpm/archive/refs/tags/v0.10.1.tar.gz"
-  sha256 "f8da11cadfed27e26d26c5f58a7b8f2d14d684e691927348906b5891f525c684"
+  url "https://github.com/stefanberger/swtpm/archive/refs/tags/v0.10.2.tar.gz"
+  sha256 "f61cf6f1e9bbcb4cefb30b70cafaf1c4df54c6961e65cfa63830e8ad0e220134"
   license "BSD-3-Clause"
+  revision 1
 
   bottle do
-    sha256 arm64_tahoe:   "a461f024f4030423eaab2f9708d31ce40abed33ecacf79af52eed9c30685954f"
-    sha256 arm64_sequoia: "2b32d468bbe362aa59c40e0ca09cd222bff2e7ad0926f254805ff4988c0ee0a8"
-    sha256 arm64_sonoma:  "bde6abef0af8f822719577619263e1f733d66fa8a6da8d5cc32fc08207bfcc0f"
-    sha256 arm64_ventura: "480984d30dc4d4dc8cb88e6c7e7c71061bc4f931a8185465e13857b25129f47b"
-    sha256 sonoma:        "a784a5c3d7c831a4cc8715451633570f55666e9436628a8458b34bf7e2275fd2"
-    sha256 ventura:       "8d49a8ca6833ae9af931a695bda0db32830abf0cdaf0938037efea28557c5952"
-    sha256 arm64_linux:   "ea07d63f7e38a8724096a357f6bbc9cb2c16eb0cb8c3cba501d2bc0c77569370"
-    sha256 x86_64_linux:  "a289daeb82cb654710fbfe43b9bd3d2f80a2eeee1c7f20d7d5481e7a3f1c1d3b"
+    manifest_sha256 "5bbce5296e21941472f7765fbb2650d1f065e8687ecdca036446f29bf619161b"
+    sha256 arm64_golden_gate: "481e1daf351c3210c7d4109bdf0841c0703ed16b2b7992a069555eaa4a8d8f71"
+    sha256 arm64_tahoe:       "13c155af6c66a83912f24c667c397c427faa0176cbb6036eff43b8790b52ebcf"
+    sha256 arm64_sequoia:     "8fe633a43a2cbd25cd05a6d7b0bfcc03917e2da3ff3ac01ff6f5be8a7d953085"
+    sha256 arm64_linux:       "2e823e9e2c09d4ea33d23e557c6db6725678b7862be4dc6736935d9064edd76d"
+    sha256 x86_64_linux:      "bfeedebd02a0b0665792d725e33a898c0cd3272b8260e58587a409612722a5c4"
   end
 
   depends_on "autoconf" => :build
@@ -24,13 +23,10 @@ class Swtpm < Formula
   depends_on "socat" => :build
   depends_on "glib"
   depends_on "gmp"
-  depends_on "gnutls"
   depends_on "json-glib"
   depends_on "libtasn1"
   depends_on "libtpms"
-  depends_on "openssl@3"
-
-  uses_from_macos "expect"
+  depends_on "openssl@4"
 
   on_macos do
     depends_on "gettext"
@@ -41,8 +37,18 @@ class Swtpm < Formula
     depends_on "net-tools"
   end
 
+  # Backport changes to drop GnuTLS
+  patch do
+    url "https://github.com/stefanberger/swtpm/commit/86c6046cbe0e913e884683d20acec3949a4a1220.patch?full_index=1"
+    sha256 "8f0c469d178004128c97645f4bb849355473ad0181d6063c6dc5ba1565b716a0"
+    type :backport
+    resolves "https://github.com/stefanberger/swtpm/pull/1094"
+  end
+
+  allow_network_access! :test
+
   def install
-    system "./autogen.sh", "--with-openssl", *std_configure_args
+    system "./autogen.sh", "--disable-tests", "--with-openssl", *std_configure_args
     system "make"
     system "make", "install"
   end

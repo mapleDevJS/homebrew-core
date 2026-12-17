@@ -1,26 +1,26 @@
 class Ledit < Formula
   desc "Line editor for interactive commands"
   homepage "https://pauillac.inria.fr/~ddr/ledit/"
-  url "https://github.com/chetmurthy/ledit/archive/refs/tags/ledit-2-07.tar.gz"
-  sha256 "0252dc8d3eb40ba20b6792f9d23b3a736b1b982b674a90efb913795f02225877"
+  url "https://github.com/chetmurthy/ledit/archive/refs/tags/2.08.tar.gz"
+  sha256 "0f10f70bcdde68ce6514d4eedeb0774653322385a642d1ee696438b5594050f1"
   license "BSD-3-Clause"
-  revision 2
+  revision 1
 
   livecheck do
     url :stable
-    regex(/^ledit[._-]v?(\d+(?:[.-]\d+)+)$/i)
+    regex(/^(?:ledit[._-])?v?(\d+(?:[.-]\d+)+)$/i)
     strategy :git do |tags, regex|
       tags.filter_map { |tag| tag[regex, 1]&.tr("-", ".") }
     end
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "0fe88c4c03d6f9d38e2b230ecf971637752d04a927d710cfc8e62e8f9b0dd899"
-    sha256                               arm64_sequoia: "710dc116b1f5858005b3b135313ecd8c156ae196d0e3107877f31ef226ef11d9"
-    sha256                               arm64_sonoma:  "7f8f6e093464dc08dd0d0066ddd1c1297ca5028ed1a00d24d0781615323572a9"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6443e3f4a7374c9fbb06bc37c792739d9abdc6762ad7607eac74c8ea28f3c158"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ed4115e5c24dd1325cb8c5106f59b4aaa6a719a9e719a5ce0437a273b752ca3c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ed4115e5c24dd1325cb8c5106f59b4aaa6a719a9e719a5ce0437a273b752ca3c"
+    manifest_sha256 "91b12e33c91ae43ad8ed080e4aaec3feda6d71fde11586623d912faf18f5e0db"
+    sha256                               arm64_golden_gate: "991855179eac253440d7e9286c46839ea9ce0fea6475ee1a9462120a14ab14ab"
+    sha256                               arm64_tahoe:       "4588fe36e65c0dc2aceac049ce08b4896dbc68c3937894f973c9b3302efd7400"
+    sha256                               arm64_sequoia:     "d5591770d02fd1dbd69441274604e91269742865c2ac64dedeb95cd3f8cdabc4"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "35264e3ace14f2b900d145b92577cc47ae4ae4208ba1cf01e6e2b1ed4618153e"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "35264e3ace14f2b900d145b92577cc47ae4ae4208ba1cf01e6e2b1ed4618153e"
   end
 
   depends_on "ocaml-findlib" => :build
@@ -28,10 +28,12 @@ class Ledit < Formula
   depends_on "camlp5"
   depends_on "ocaml"
 
+  deny_network_access!
+
   def install
     # Work around for https://github.com/Homebrew/homebrew-test-bot/issues/805
     if ENV["HOMEBREW_GITHUB_ACTIONS"] && !(Formula["ocaml-findlib"].etc/"findlib.conf").exist?
-      ENV["OCAMLFIND_CONF"] = Formula["ocaml-findlib"].opt_libexec/"findlib.conf"
+      ENV["OCAMLFIND_CONF"] = formula_opt_libexec("ocaml-findlib")/"findlib.conf"
     end
 
     # like camlp5, this build fails if the jobs are parallelized

@@ -7,16 +7,16 @@ class Alot < Formula
       tag:      "v0.12",
       revision: "40a190f4c5f18c1283fdb3186393c4a778f865a5"
   license "GPL-3.0-only"
-  head "https://github.com/pazz/alot.git", branch: "master"
+  revision 4
+  head "https://github.com/pazz/alot.git", branch: "main"
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4e86a0ce97d6cc8a8304488d2effccc54c982a8af7ec914166b63869b9c5f973"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3eba4481b042e48b8ddb83af29f6b08acd482a32f56bebdb21ba9b7c8b4279c8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ec6a1dd495e088b77c06b1a15825c4f54b09f3af1362f570083ec45ceb9de2f1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0146d2771d5a6ba5bbe478f357bed586a45742432e1ac1cc76b6a5d3ea18ad62"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3b7c69764ff639df46ddf9005590910f67f456da7a693de2d6b89052ff87838d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "840419a87627aa0cf71ddf62fc064883b133623a7b8a1eb0a5c8f1f368c7ba3f"
+    manifest_sha256 "82833031820247cde38ef51a8af14cf419961953f6581fbdfbed800d6740b8bf"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "950e7bfd59a2336e80c88938d6391e907d36ada6fa70ba277fdab4115bfd16df"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b2d4c3b50d87bd8a1cb07d597b7233105aae73e071487a7efa5a0cd51e192a1b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5eca46b580869353b7ad41f997021ad23c87e182a59a5ba5805d931555eaaa1d"
+    sha256 cellar: :any,                 arm64_linux:       "4f36986f60984088fce65e7c61be2f4419fc55059279d5f4118ed46854ad5bc9"
+    sha256 cellar: :any,                 x86_64_linux:      "b23d4a9fd081d19667aaabca7f3b6b5881ee0268428f2128e176e2db44de3c2a"
   end
 
   depends_on "sphinx-doc" => :build
@@ -24,7 +24,7 @@ class Alot < Formula
   depends_on "gpgmepy" => :no_linkage
   depends_on "libmagic" => :no_linkage
   depends_on "notmuch"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   # Dependencies include non-PyPI packages so cannot use Homebrew's default resolver
   pypi_packages package_name:   "",
@@ -56,8 +56,8 @@ class Alot < Formula
   end
 
   resource "idna" do
-    url "https://files.pythonhosted.org/packages/6f/6d/0703ccc57f3a7233505399edb88de3cbd678da106337b9fcde432b65ed60/idna-3.11.tar.gz"
-    sha256 "795dafcc9c04ed0c1fb032c2aa73654d8e8c5023a7df64a53f39190ada629902"
+    url "https://files.pythonhosted.org/packages/f5/08/8eea9d4b8302028f3abb2c0813953f7aec26d33b7a8960ed760e65ff29fa/idna-3.20.tar.gz"
+    sha256 "a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44"
   end
 
   resource "incremental" do
@@ -66,8 +66,8 @@ class Alot < Formula
   end
 
   resource "packaging" do
-    url "https://files.pythonhosted.org/packages/65/ee/299d360cdc32edc7d2cf530f3accf79c4fca01e96ffc950d8a52213bd8e4/packaging-26.0.tar.gz"
-    sha256 "00243ae351a257117b6a241061796684b084ed1c516a08c48a3f7e147a9d80b4"
+    url "https://files.pythonhosted.org/packages/7d/fa/3944b40b07da9ce895c0e6303a5ab7d53da063554f534556b134a54d6093/packaging-26.3.tar.gz"
+    sha256 "94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79"
   end
 
   resource "python-magic" do
@@ -81,29 +81,18 @@ class Alot < Formula
   end
 
   resource "twisted" do
-    url "https://files.pythonhosted.org/packages/13/0f/82716ed849bf7ea4984c21385597c949944f0f9b428b5710f79d0afc084d/twisted-25.5.0.tar.gz"
-    sha256 "1deb272358cb6be1e3e8fc6f9c8b36f78eb0fa7c2233d2dbe11ec6fee04ea316"
-
-    # Fix asyncio error with Python 3.14, remove in next release
-    # PR ref: https://github.com/twisted/twisted/pull/12508
-    patch do
-      url "https://github.com/twisted/twisted/commit/c8a4c700a71c283bd65faee69820f88ec97966cb.patch?full_index=1"
-      sha256 "04b849f18e6ef01e7ee2903dba13ffa8bcb04c6d9c182d25410605320d819bd2"
-    end
-    patch do
-      url "https://github.com/twisted/twisted/commit/69b81f9038eea5ef60c30a3460abb4cc26986f72.patch?full_index=1"
-      sha256 "f999fc976327e955fbe82348dfd8c336925bc1f87cfaf4bd4c95deeb0570116d"
-    end
+    url "https://files.pythonhosted.org/packages/fe/31/a5f99ae7f1550914b0702b8f78118d95a79da20525d26fbc1b2ab42bc8ae/twisted-26.10.0.tar.gz"
+    sha256 "5f0355403e507fc23ceea85e9dbb4bc59335aabde41dd324e8b8cea180dd38de"
   end
 
   resource "typing-extensions" do
-    url "https://files.pythonhosted.org/packages/72/94/1a15dd82efb362ac84269196e94cf00f187f7ed21c242792a923cdb1c61f/typing_extensions-4.15.0.tar.gz"
-    sha256 "0cea48d173cc12fa28ecabc3b837ea3cf6f38c6d1136f85cbaaf598984861466"
+    url "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz"
+    sha256 "dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5"
   end
 
   resource "urwid" do
-    url "https://files.pythonhosted.org/packages/b1/59/67cd42db7c549c0c106d2b56d2d2ec1915c459e0a92722029efc5359e871/urwid-3.0.5.tar.gz"
-    sha256 "24be27ffafdb68c09cd95dc21b60ccfd02843320b25ce5feee1708b34fad5a23"
+    url "https://files.pythonhosted.org/packages/ee/16/8d5b79d05dc960ec6527bb58c773b1bfe68ac90c8ee551771765e87a3971/urwid-5.0.1.tar.gz"
+    sha256 "338d6a0f8e7c58c205dd823b9c777b0f7a290c7ea661fcf81b12c42e4072ca24"
   end
 
   resource "urwidtrees" do
@@ -112,35 +101,44 @@ class Alot < Formula
   end
 
   resource "wcwidth" do
-    url "https://files.pythonhosted.org/packages/35/a2/8e3becb46433538a38726c948d3399905a4c7cabd0df578ede5dc51f0ec2/wcwidth-0.6.0.tar.gz"
-    sha256 "cdc4e4262d6ef9a1a57e018384cbeb1208d8abbc64176027e2c2455c81313159"
+    url "https://files.pythonhosted.org/packages/ea/01/e5ac23733628a6bbb91913a765fcf55ee8070d8d991bc88fdaaf805052c7/wcwidth-0.9.4.tar.gz"
+    sha256 "fd8d57d3cdfe570e3265c8fab1885c24e34ef40889c0759c0c304a19e9835954"
   end
 
   resource "zope-interface" do
-    url "https://files.pythonhosted.org/packages/86/a4/77daa5ba398996d16bb43fc721599d27d03eae68fe3c799de1963c72e228/zope_interface-8.2.tar.gz"
-    sha256 "afb20c371a601d261b4f6edb53c3c418c249db1a9717b0baafc9a9bb39ba1224"
+    url "https://files.pythonhosted.org/packages/de/ff/a1f0021a26033da0df223fd05a7455d6d2881b67daf2c6dc897b4fe0a427/zope_interface-8.7.tar.gz"
+    sha256 "0b47b62e8d0d99b24bcdd32f4f2120425e5019c3bee2ad69a0e1d75737487a96"
   end
 
-  # Check for any changes needed in `extra_packages`
-  def check_pypi_extra_packages
-    pypi_deps = File.read("pyproject.toml")[/^dependencies\s*=\s*\[\s*"([^\]]*)"\s*,?\s*\]/, 1]
-    odie "Failed to parse PyPI dependencies from pyproject.toml!" if pypi_deps.nil?
-
-    pypi_deps = pypi_deps.split(/"\s*,\s*"/).map { |pypi_dep| pypi_dep[/^([a-z0-9._-]+)/i, 1] }
-    pypi_deps -= %w[gpg notmuch2]
-    pypi_deps.sort!
-    odie "Parsed extra_packages: #{pypi_deps.inspect}" if pypi_packages_info.extra_packages != pypi_deps
+  # Python 3.15 removed `glob.glob1`
+  patch do
+    url "https://github.com/pazz/alot/commit/1632613bf03a20d0d81b6e1cb0e5b8fc96e6c16e.patch?full_index=1"
+    sha256 "4f4826967eaae447aca7fae399fcc4e89af37f14bc8bf5a89aeba752471d743e"
+    type :backport
+    resolves "https://github.com/pazz/alot/pull/1713"
   end
+
+  allow_network_access! :build
 
   def install
-    check_pypi_extra_packages if build.stable?
+    # Check for any changes needed in `extra_packages`
+    if build.stable?
+      pypi_deps = File.read("pyproject.toml")[/^dependencies\s*=\s*\[\s*"([^\]]*)"\s*,?\s*\]/, 1]
+      odie "Failed to parse PyPI dependencies from pyproject.toml!" if pypi_deps.nil?
+
+      pypi_deps = pypi_deps.split(/"\s*,\s*"/).map { |pypi_dep| pypi_dep[/^([a-z0-9._-]+)/i, 1] }
+      pypi_deps -= %w[gpg notmuch2]
+      pypi_deps.sort!
+      odie "Parsed extra_packages: #{pypi_deps.inspect}" if pypi_packages_info.extra_packages != pypi_deps
+    end
+
     venv = virtualenv_install_with_resources
 
     pkgshare.install Pathname("extra").children - [Pathname("extra/completion")]
     zsh_completion.install "extra/completion/alot-completion.zsh" => "_alot"
 
     ENV["LC_ALL"] = "en_US.UTF-8"
-    ENV["SPHINXBUILD"] = Formula["sphinx-doc"].opt_bin/"sphinx-build"
+    ENV["SPHINXBUILD"] = formula_opt_bin("sphinx-doc")/"sphinx-build"
     ENV.prepend_path "PYTHONPATH", venv.site_packages
     cd "docs" do
       system "make", "pickle"
@@ -156,7 +154,7 @@ class Alot < Formula
       path=#{testpath}/Mail
     EOS
     (testpath/"Mail").mkpath
-    system Formula["notmuch"].bin/"notmuch", "new"
+    system formula_opt_bin("notmuch")/"notmuch", "new"
 
     require "pty"
     PTY.spawn(bin/"alot", "--logfile", testpath/"out.log") do |_r, _w, pid|

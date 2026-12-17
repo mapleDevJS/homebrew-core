@@ -1,27 +1,33 @@
 class Helmfile < Formula
   desc "Deploy Kubernetes Helm Charts"
   homepage "https://github.com/helmfile/helmfile"
-  url "https://github.com/helmfile/helmfile/archive/refs/tags/v1.4.3.tar.gz"
-  sha256 "217899641679d77ffabde608f9e35ae4ecd3f179479ed236412215c74fd226e3"
+  url "https://github.com/helmfile/helmfile/archive/refs/tags/v1.9.0.tar.gz"
+  sha256 "d9f4068c7be1a9501426aeb9f4f76f7091ca29fa6d34f2bfd82250fbc9c0b360"
   license "MIT"
   version_scheme 1
   head "https://github.com/helmfile/helmfile.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cf11175a44b12e88a47913b98b067ab81721706b65c766551808ab7dbf740392"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "05718ae9236ea245df7639d08e212587868874c460f224d33d2a77c4f9a7b676"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "38df126e8de40655cfe4f1ee1c86ebc3f55979b83988c2de9efd8c4d7ec94569"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4440df46da9dd5fa3872894bb10043c28365b022c56bc2c120a2d9b60162aeb6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d19163f272d31f18d22b729749a7663c7fc3012bda2b1f8df140626ba8c806b9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5be6484d604eb59db31a926047f4c65f9e5ffb96e634d6604a9dff5d01cb2b46"
+    manifest_sha256 "21bdcbaf52dea26e9cd8145daa684f191165ef46094865ac5fa5880b7d94ad5b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "aba710ce36690d91a26721c6885722ea5644dbbf6d6ee75a59b31456ba87ca47"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b8ccc8e339ff70cb2152700c5db0003b31d92a5466dfb35ed4932b5b9a8bcbbd"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4f4bfd233b228cd704af29422904b4c752a48a8f6e9d9db9a2c67b12413d6385"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "dd1b806aa6828cf77d7c870c42737127d32e7a4ee67c69a82e68b1df80c61df2"
+    sha256 cellar: :any,                 x86_64_linux:      "752fa018cff19ef1f5e9ba816522b3737467f0c39a5b14fa6b2568281f01ddde"
   end
 
   depends_on "go" => :build
   depends_on "helm"
 
+  # `test do` block adds a helm chart repository
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X go.szostok.io/version.version=v#{version}
       -X go.szostok.io/version.buildDate=#{time.iso8601}
       -X go.szostok.io/version.commit="brew"

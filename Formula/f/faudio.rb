@@ -1,22 +1,24 @@
 class Faudio < Formula
   desc "Accuracy-focused XAudio reimplementation for open platforms"
   homepage "https://fna-xna.github.io/"
-  url "https://github.com/FNA-XNA/FAudio/archive/refs/tags/26.04.tar.gz"
-  sha256 "d5030cff133ababe33bbc036a21ae5de911f8928ba81bde3d6c2395d62bb8096"
+  url "https://github.com/FNA-XNA/FAudio/archive/refs/tags/26.12.tar.gz"
+  sha256 "34686965d6bcf0199c96bff25a17b00513bb032d6340aaf9b81d74f12e4f14dc"
   license "Zlib"
   head "https://github.com/FNA-XNA/FAudio.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "90b4e8a6747ee1ab1eb66d1a92f6ebe147d78d9e74be5636acdd2201145bf034"
-    sha256 cellar: :any,                 arm64_sequoia: "457de6e73ec7baad5ceeb1f588748e7bbae3ae30f1456c98241c638c4ab59c2c"
-    sha256 cellar: :any,                 arm64_sonoma:  "3afacbb4c458339f59b476bfe60e0afb674062ad9aba748544024918dbd91094"
-    sha256 cellar: :any,                 sonoma:        "97ada89348928eca68be6d46d10476918b460e404a1e4ab5ec307c64d338a386"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b93314d94d0dab5829523734fefcdc483b9cbf1cae2d600a77c706eb63787e7b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9ec935b67a75f04159dfe703305657ad4831b2d8aecac85da3d312b35378e709"
+    manifest_sha256 "7844312f73c0211be76c6405b371c9d0d12c5dfad8e3ed5f25b256793e577a92"
+    sha256 cellar: :any, arm64_golden_gate: "2724e0dbd4b556cce4ddb28cd8e354b6ff84de9d4e5d197bdefff0d0509a72a2"
+    sha256 cellar: :any, arm64_tahoe:       "9e4b036021c577e53501e88ae9e5b6709bd649072e4d35a90d58d4ac084e980b"
+    sha256 cellar: :any, arm64_sequoia:     "b8d3d32bbd326faf593f69a4f49aa3181a75de5e14d191f671f183c64418b0a1"
+    sha256 cellar: :any, arm64_linux:       "a72066718b8d25a7f4564501756764cb48d65dfef57f3b451a459e6893d72af1"
+    sha256 cellar: :any, x86_64_linux:      "9f702df03c4b2d4dd5ed289101237a58ed39e711175c11a2e50d841112375ab0"
   end
 
   depends_on "cmake" => :build
   depends_on "sdl3"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

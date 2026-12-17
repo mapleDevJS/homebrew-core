@@ -11,6 +11,8 @@ class MingwW64 < Formula
     # gcc
     "GPL-3.0-or-later" => { with: "GCC-exception-3.1" },
   ]
+  revision 3
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -18,12 +20,14 @@ class MingwW64 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "298d5ca67d497f70b61351ff954b3b3a6384d10d7e23fc35948f227821d730c2"
-    sha256 arm64_sequoia: "07eebaebcae187932b41573b59f3f8e33a92a892608d05ed07cb53930636b129"
-    sha256 arm64_sonoma:  "1add0b74a4cb2cc4980adfdde03e6fda0f9eda143c46ca510f5de8df2176e650"
-    sha256 sonoma:        "fb9719a502355193cf828cb626131890c9e148d3985099d3b0abe6815876a0df"
-    sha256 arm64_linux:   "26f0d10101da67e975b32656345e0bd63affcca8f33f088dd8f3078d66046217"
-    sha256 x86_64_linux:  "27bc6a705a7b8ac8e82b83746dd330d98917bf6741ec3dff8a343558f41f2572"
+    manifest_sha256 "bf9d57c9fb8fc4873a40ca8b635f581037a05d00dce0c00ff36f34e320549bf7"
+    sha256 arm64_golden_gate: "de39e7069ae35357ab142a1b004c2e4060100ab50d25d9ed500f0ab24b87ee8f"
+    sha256 arm64_tahoe:       "0d68ab737a8bbc8c63ac6ac7acc0695e2887c1169df9a4423f1180090079b1d5"
+    sha256 arm64_sequoia:     "aed828e844d196fc550ca8b2491906d99f279af99663cd5b2d43603a111a4ea0"
+    sha256 arm64_sonoma:      "fad568c214bedae5c7ab82a5ad8cc6f032c98fe78b035a1a69bd39e308ef3c7c"
+    sha256 sonoma:            "623551323695d700a811c0243cba59cfff7d31a9e42f66ae02cf7d84b9cbcb00"
+    sha256 arm64_linux:       "2856cacd926740ff8723ec384e9b4f4d7eb752e2c931910fc6c9126fbb0ae95e"
+    sha256 x86_64_linux:      "605f349c41fe616e1a485415ef4ad873faf4cbec75ebec0a5d2ae9d4f75e0c8a"
   end
 
   # binutils searches for zstd using pkg-config
@@ -42,20 +46,25 @@ class MingwW64 < Formula
   end
 
   resource "binutils" do
-    url "https://ftpmirror.gnu.org/gnu/binutils/binutils-2.46.0.tar.bz2"
-    mirror "https://ftp.gnu.org/gnu/binutils/binutils-2.46.0.tar.bz2"
-    sha256 "0f3152632a2a9ce066f20963e9bb40af7cf85b9b6c409ed892fd0676e84ecd12"
+    url "https://ftpmirror.gnu.org/binutils/binutils-2.47.tar.bz2"
+    mirror "https://ftp.gnu.org/gnu/binutils/binutils-2.47.tar.bz2"
+    sha256 "3068128c75cda9f898ccb4211d360246e8e195ffcc9dfb655b23ae23a54800e8"
+    livecheck do
+      formula "binutils"
+    end
   end
 
   resource "gcc" do
-    url "https://ftpmirror.gnu.org/gnu/gcc/gcc-15.2.0/gcc-15.2.0.tar.xz"
-    mirror "https://ftp.gnu.org/gnu/gcc/gcc-15.2.0/gcc-15.2.0.tar.xz"
-    sha256 "438fd996826b0c82485a29da03a72d71d6e3541a83ec702df4271f6fe025d24e"
+    url "https://ftpmirror.gnu.org/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
+    mirror "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz"
+    sha256 "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
   end
 
   def target_archs
     ["i686", "x86_64"].freeze
   end
+
+  deny_network_access!
 
   def install
     target_archs.each do |arch|
@@ -102,10 +111,10 @@ class MingwW64 < Formula
         --enable-languages=c,c++,objc,obj-c++,fortran
         --with-ld=#{arch_dir}/bin/#{target}-ld
         --with-as=#{arch_dir}/bin/#{target}-as
-        --with-gmp=#{Formula["gmp"].opt_prefix}
-        --with-mpfr=#{Formula["mpfr"].opt_prefix}
-        --with-mpc=#{Formula["libmpc"].opt_prefix}
-        --with-isl=#{Formula["isl"].opt_prefix}
+        --with-gmp=#{formula_opt_prefix("gmp")}
+        --with-mpfr=#{formula_opt_prefix("mpfr")}
+        --with-mpc=#{formula_opt_prefix("libmpc")}
+        --with-isl=#{formula_opt_prefix("isl")}
         --with-system-zlib
         --with-zstd
         --disable-multilib
@@ -226,7 +235,11 @@ class MingwW64 < Formula
     ENV.remove_macosxsdk if OS.mac?
     target_archs.each do |arch|
       target = "#{arch}-w64-mingw32"
-      outarch = (arch == "i686") ? "i386" : "x86-64"
+      outarch = if arch == "i686"
+        "i386"
+      else
+        "x86-64"
+      end
 
       system bin/"#{target}-gcc", "-o", "test.exe", "hello.c"
       assert_match "file format pei-#{outarch}", shell_output("#{bin}/#{target}-objdump -a test.exe")

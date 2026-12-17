@@ -1,17 +1,17 @@
 class Snapraid < Formula
   desc "Backup program for disk arrays"
   homepage "https://www.snapraid.it/"
-  url "https://github.com/amadvance/snapraid/releases/download/v14.1/snapraid-14.1.tar.gz"
-  sha256 "b33e19558ad0f29f1c8d3907a772377f1125f19b44003db8b8df05cec46cd7c6"
+  url "https://github.com/amadvance/snapraid/releases/download/v15.2/snapraid-15.2.tar.gz"
+  sha256 "0740169f66c506c29846a5aef57d2b11ffe5c354c5bb0ba260f2b5f328f985c5"
   license "GPL-3.0-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ae244c68599c9f836cd7ead50b72aac6bc1ff693c17c78c10884deae913bf424"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "823465ce79d61c2d1f3094e7ec468b75bb0adcb062678d71e4a371d8d93d2821"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a3e3f24ffa52fa6769f13ab164bcca08eb93603544f50331e48aee74181cdc25"
-    sha256 cellar: :any_skip_relocation, sonoma:        "66ea8f86e7d6001e4c4afa93c366792c7adcb440c837d841330835f17568c605"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3dca5fa97366e905beecfb1c0eb9c83a760bd7733419caefce4cf89d5eea34fb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "16ff37466314bb669f4b8c9950fabfce60bd39d4303e44d42712fa091d94d555"
+    manifest_sha256 "ee6b54b212efd1d21e84faa2a3e1a6ee6fc50ba405755bb346f3a6051a5a20c8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2f64ea3fac81ce492afc84f9f11908b13d2ee840264b7fad60c2dfceb8422843"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5061ccc0b54119eafca236e7d785d6862eb414ac6354f843ae369e6864cc34c6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ffa9f5a29ede49280602d252896d5508a9897be65914d8c82631e8e6f639e039"
+    sha256 cellar: :any,                 arm64_linux:       "60283ee633221dcd64c1e3b3e74f9d2f358fa2e84fb04be15737ab8db415a3b0"
+    sha256 cellar: :any,                 x86_64_linux:      "5e2ddeb564d2ad1f0f75039816278098ec984e463c3fbba3ff46c7ade1c44cc2"
   end
 
   head do
@@ -20,6 +20,8 @@ class Snapraid < Formula
     depends_on "autoconf" => :build
     depends_on "automake" => :build
   end
+
+  deny_network_access!
 
   def install
     system "./autogen.sh" if build.head?

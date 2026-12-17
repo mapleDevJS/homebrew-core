@@ -1,8 +1,8 @@
 class Librevenge < Formula
   desc "Base library for writing document import filters"
   homepage "https://sourceforge.net/p/libwpd/wiki/librevenge/"
-  url "https://downloads.sourceforge.net/project/libwpd/librevenge/librevenge-0.0.5/librevenge-0.0.5.tar.xz"
-  sha256 "106d0c44bb6408b1348b9e0465666fa83b816177665a22cd017e886c1aaeeb34"
+  url "https://downloads.sourceforge.net/project/libwpd/librevenge/librevenge-0.0.7/librevenge-0.0.7.tar.xz"
+  sha256 "8ffaf60e29ba53a2becb662502987044d718cd5a79ee0dee173a8839b0f31360"
   license any_of: ["LGPL-2.1-or-later", "MPL-2.0"]
   compatibility_version 1
 
@@ -12,13 +12,12 @@ class Librevenge < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "facf55a083cd1ced9b8d830f69bc324721fec9fd04ae71c39c8cb86bd0e2d6e1"
-    sha256 cellar: :any,                 arm64_sequoia: "58bd7e8c6ffaa76bb0b29e3412627f99910e7a8f71a779dd918155b2ee391591"
-    sha256 cellar: :any,                 arm64_sonoma:  "4f454529bdd59fd1a61cb63c2c177d1c340c870b725270b511ffabfc71d4bdc2"
-    sha256 cellar: :any,                 sonoma:        "a2eedb69f6bee6315ecd3bc943aede16981a396afd64a0485f89745393d36ee2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "afcdbbc6e5a973ec55ff425bef158b615e3848aec37c5451b2164aba68064823"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8aaa3a093a95ef3606ae834193919e16384b5161ded94cae54fb5d005fc3c269"
+    manifest_sha256 "c0076c018a3e26bfa6389eef3dc0c556b6901696ec7475ddf59754cd9a4531cb"
+    sha256 cellar: :any, arm64_golden_gate: "942aeaaacf235fc44289ab679714af36ed8c19568ee4f4be928324e554759ed9"
+    sha256 cellar: :any, arm64_tahoe:       "dab486186ab2968f7b930e308e7d12925d6dc9dbf492368be2c6498dd83a7374"
+    sha256 cellar: :any, arm64_sequoia:     "417eafb7d6500b9473b0af3f54743440fe834ec6a1a93a30c508db3e483810e1"
+    sha256 cellar: :any, arm64_linux:       "f95dbcf3925bfd3830a09c22a4f7a6bc2d17f9e86c4e4114a71827a44e736953"
+    sha256 cellar: :any, x86_64_linux:      "8b87b365db0d43e8043204cd561e23f5f0af1f235c5878d2edbf44ef8ab44753"
   end
 
   depends_on "boost" => :build
@@ -27,6 +26,8 @@ class Librevenge < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--without-docs",

@@ -1,10 +1,9 @@
 class Corsixth < Formula
   desc "Open source clone of Theme Hospital"
   homepage "https://github.com/CorsixTH/CorsixTH"
-  url "https://github.com/CorsixTH/CorsixTH/archive/refs/tags/v0.69.2.tar.gz"
-  sha256 "cbad15f9a16edd4c068ce14fb17f39cdb811dab0135fca80fafffa9a45732aec"
+  url "https://github.com/CorsixTH/CorsixTH/archive/refs/tags/v0.70.3.tar.gz"
+  sha256 "83bb446923f161f42cc0ff6de7fa47f4fb23c455973c40e0b5708d91193b1ed8"
   license "MIT"
-  revision 1
   head "https://github.com/CorsixTH/CorsixTH.git", branch: "master"
 
   # Upstream uses GitHub releases to indicate that a version is released
@@ -16,43 +15,43 @@ class Corsixth < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "b4f772b1be3d58659f0f2a8edf319f3d75a5cabce381c00a24249936ccb4c6f1"
-    sha256 arm64_sequoia: "259ef9b4fc61dd9ff3056679d97bfc5f63a2312a671e7432e6f99337f32a486a"
-    sha256 arm64_sonoma:  "37df3671019913aa6856fa54ef77b104b7050c1302e69af55f35744171ed53d7"
-    sha256 sonoma:        "b2fe6522ea0a6678c8ccd1d04c685d5eda18ce288aa9d52f283cab0ab38034d5"
-    sha256 arm64_linux:   "1abb0a5d9fce89718f14d908306a2bcd904cbfa6b9276309f3c7c2455daadc15"
-    sha256 x86_64_linux:  "6590db90107ccdd804ee592950f8f70719d0215feabc76e22bdb2f3525437770"
+    manifest_sha256 "54cd6d1eb9f42a2def9f2f81c1bc47004c96655e4c8208026b6ac9e4ca638604"
+    sha256 arm64_golden_gate: "ffa8183fcbf6dde5cdfcfd5159450310493004f2f9ea53f9c40fe6906cba830b"
+    sha256 arm64_tahoe:       "9e7e67bf20a753e7fe06a0adc875a1be446fd7c25e80eb12e3358d93db5c4a2d"
+    sha256 arm64_sequoia:     "17e8b42e4ffb995f5bfaed76e63239df6621d9432d14e452d5bccd4288d38047"
+    sha256 arm64_linux:       "98b4c5ca2df8dd35527c20330c021e29eb7748f3bbf34c8cb0ad5197cc97a681"
+    sha256 x86_64_linux:      "8384768b6e8977d6ec8701f72ef59e6afb621be69fb227a0c373b6bc8bf3dd85"
   end
 
   depends_on "cmake" => :build
   depends_on "luarocks" => :build
   depends_on "ffmpeg"
   depends_on "freetype"
+  depends_on "libpng"
   depends_on "lpeg" => :no_linkage
-  depends_on "lua@5.4"
-  depends_on "sdl2"
+  depends_on "lua"
+  depends_on "rtmidi"
+  depends_on "sdl2-compat"
   depends_on "sdl2_mixer"
 
   uses_from_macos "curl"
 
   on_linux do
     depends_on "mesa"
+    depends_on "zlib-ng-compat"
   end
 
   resource "luafilesystem" do
-    url "https://github.com/keplerproject/luafilesystem/archive/refs/tags/v1_9_0.tar.gz"
+    url "https://github.com/lunarmodules/luafilesystem/archive/refs/tags/v1_9_0.tar.gz"
     sha256 "1142c1876e999b3e28d1c236bf21ffd9b023018e336ac25120fb5373aade1450"
   end
 
   # Make sure I point to the right version!
   def lua
-    Formula["lua@5.4"]
+    Formula["lua"]
   end
 
   def install
-    # https://github.com/orgs/CorsixTH/projects/15
-    odie 'Switch to `depends_on "lua"`' if build.stable? && version >= "0.70.0"
-
     ENV["TARGET_BUILD_DIR"] = "."
     ENV["FULL_PRODUCT_NAME"] = "CorsixTH.app"
 
@@ -67,18 +66,22 @@ class Corsixth < Formula
       end
     end
 
-    datadir = OS.mac? ? prefix/"CorsixTH.app/Contents/Resources/" : pkgshare
+    datadir = if OS.mac?
+      prefix/"CorsixTH.app/Contents/Resources/"
+    else
+      pkgshare
+    end
     args = std_cmake_args + %W[
       -DLUA_INCLUDE_DIR=#{lua.opt_include}/lua
-      -DLUA_LIBRARY=#{lua.opt_lib/shared_library("liblua")}
+      -DLUA_LIBRARY=#{lua.opt_lib}/#{shared_library("liblua")}
       -DLUA_PROGRAM_PATH=#{lua.opt_bin}/lua
       -DCORSIX_TH_DATADIR=#{datadir}
     ]
     # On Linux, install binary to libexec/bin so we can put an env script with LUA_PATH in bin.
     args << "-DCMAKE_INSTALL_BINDIR=#{libexec}/bin" unless OS.mac?
 
-    system "cmake", ".", *args
-    system "make"
+    system "cmake", "-S", ".", "-B", "build", *args
+    system "cmake", "--build", "build"
     if OS.mac?
       resources = %w[
         CorsixTH/CorsixTH.lua
@@ -88,14 +91,19 @@ class Corsixth < Formula
         CorsixTH/Graphics
         CorsixTH/Bitmap
       ]
-      cp_r resources, "CorsixTH/CorsixTH.app/Contents/Resources/"
-      prefix.install "CorsixTH/CorsixTH.app"
+      app = buildpath/"build/CorsixTH/CorsixTH.app"
+      cp_r resources, app/"Contents/Resources"
+      prefix.install app
     else
-      system "make", "install"
+      system "cmake", "--install", "build"
     end
 
     lua_env = { LUA_PATH: ENV["LUA_PATH"], LUA_CPATH: ENV["LUA_CPATH"] }
-    bin_path = OS.mac? ? prefix/"CorsixTH.app/Contents/MacOS/CorsixTH" : libexec/"bin/corsix-th"
+    bin_path = if OS.mac?
+      prefix/"CorsixTH.app/Contents/MacOS/CorsixTH"
+    else
+      libexec/"bin/corsix-th"
+    end
     (bin/"CorsixTH").write_env_script(bin_path, lua_env)
   end
 
@@ -108,7 +116,6 @@ class Corsixth < Formula
 
     PTY.spawn(bin/"CorsixTH") do |r, _w, pid|
       sleep 30
-      sleep 30 if OS.mac? && Hardware::CPU.intel?
       Process.kill "KILL", pid
 
       output = ""

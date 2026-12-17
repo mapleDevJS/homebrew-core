@@ -1,25 +1,32 @@
 class Diffnav < Formula
   desc "Git diff pager based on delta but with a file tree"
   homepage "https://github.com/dlvhdr/diffnav"
-  url "https://github.com/dlvhdr/diffnav/archive/refs/tags/v0.11.0.tar.gz"
-  sha256 "df3879b12275bed16065ad9c08107c874445d265aa1fdc51d5f66a1f2fb7f392"
+  url "https://github.com/dlvhdr/diffnav/archive/refs/tags/v0.14.0.tar.gz"
+  sha256 "a9e707b20be3b3d96a98cb9de018e181906cdbd4fe46de806b626368ca0ebfa2"
   license "MIT"
   head "https://github.com/dlvhdr/diffnav.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2fab53e6a649edf1434ee108d81cf4d8810713ef5fd14c7cbe6b05059f22c850"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2fab53e6a649edf1434ee108d81cf4d8810713ef5fd14c7cbe6b05059f22c850"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2fab53e6a649edf1434ee108d81cf4d8810713ef5fd14c7cbe6b05059f22c850"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4d11a088fb274bda33190e0acdc786157ae32d4b303ddb42a1442a903df1e4dd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3e777d7c97922dda39af604506d950694fa8c3bf4fb2d6110210bc49eda676ad"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "42d4a4b37e195334e09191b9186ed35d26e9b152ec46850594f66cd494d6b545"
+    manifest_sha256 "e8fa24f82849306c635fe8f15c943ca1633a7d71fe3dc5efa808dfb69ab5ed04"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "fd4e062db88b08f765900f9a0f1a5c905faa60ada414fb39f855ecfeb1ab9d2b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fd4e062db88b08f765900f9a0f1a5c905faa60ada414fb39f855ecfeb1ab9d2b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "fd4e062db88b08f765900f9a0f1a5c905faa60ada414fb39f855ecfeb1ab9d2b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1902aa6c3b0fdcef0fa685be0cbeaf8a674b002178e56942662c2a24364ab97b"
+    sha256 cellar: :any,                 x86_64_linux:      "884d05d72860ad534997b46836f3917f77df17c7c1603971d2d1cf99ae08ff36"
   end
 
   depends_on "go" => :build
   depends_on "git-delta"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
+    generate_completions_from_executable(bin/"diffnav", shell_parameter_format: :cobra)
   end
 
   test do

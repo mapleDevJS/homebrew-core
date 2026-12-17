@@ -1,48 +1,50 @@
 class BulkExtractor < Formula
   desc "Stream-based forensics tool"
   homepage "https://github.com/simsong/bulk_extractor/wiki"
-  url "https://github.com/simsong/bulk_extractor/releases/download/v2.1.1/bulk_extractor-2.1.1.tar.gz"
-  sha256 "0cd57c743581a66ea94d49edac2e89210c80a2a7cc90dd254d56940b3d41b7f7"
+  url "https://github.com/simsong/bulk_extractor/releases/download/v2.2.0/bulk_extractor-2.2.0.tar.gz"
+  sha256 "b9e15d40d711aa43590e1bf1a25d30943e3bad8371281d7c80d3803a6f34c268"
   license "MIT"
-  revision 3
 
   livecheck do
     url :stable
-    regex(/^v?(\d+(?:\.\d+)+)$/i)
+    strategy :github_latest
   end
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fce16972463075eb40a46aff2cec48868513aeeb181a67fbdf41ead522d06d0e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d584ce493285ccd23882534b8707dc2635a97ff4890fb3c84051a2544b9eaf91"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ba5d8eec3919cad2196afcabb07b9f92d04de7e46d908887aae54cdb655a57fa"
-    sha256 cellar: :any_skip_relocation, sonoma:        "cd2032241f7acb78ae73beb4254a1c9a55ad60b88568b52e260859ae01eacc41"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "63def3013392e1b55add767f77b6722108804e57ccf91090ea82f3cff28292aa"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "19a7347706e0ec70fd5db04d47420c392ff30a7f9da887cb8f66c56c86ba7c6b"
+    manifest_sha256 "41085ba70cb5a3847b4fbd4e72ad940b8c53c96eceb5baea63f7f99986d499b9"
+    sha256 cellar: :any, arm64_golden_gate: "b00244e0721c42019de5f538f62216319831f2b36270c5d001d50e016e5b27fa"
+    sha256 cellar: :any, arm64_tahoe:       "b24559ddfbf33739ec78e8a3bf7186b3b79c5fff6005410518df98a013e3f1e2"
+    sha256 cellar: :any, arm64_sequoia:     "ce0e850624d6db32edc9f7fffdf6ff713fdb7e86cc5489e5166540fdb6566bcb"
+    sha256 cellar: :any, arm64_sonoma:      "1aeef957b72026510d04879bde39d553be64d8eaeca55f42e9f4b894e8ca5064"
+    sha256 cellar: :any, sonoma:            "4f601e0442bef357c5c75f1e780bc9a7ef652965320b532747c98aa7858ced7f"
+    sha256 cellar: :any, arm64_linux:       "e2ad92284668d2422db43f57e88adfa6ccdc4ee07a91da8c46d18a1e9bd3bda0"
+    sha256 cellar: :any, x86_64_linux:      "b1adc306b7efaaecfa6130c975050cec0d5efb06222922e8e8dfefc70bd57ceb"
   end
 
   head do
     url "https://github.com/simsong/bulk_extractor.git", branch: "main"
+
     depends_on "autoconf" => :build
     depends_on "automake" => :build
   end
 
+  depends_on "abseil" => :build # only needed for `re2.pc`
   depends_on "pkgconf" => :build
-  # Not actually used at runtime, but required at build-time
-  # due to a stray `RE2::` reference.
-  depends_on "re2" => :build
+  depends_on "re2"
 
   uses_from_macos "flex" => :build
   uses_from_macos "expat"
   uses_from_macos "ncurses"
 
   on_linux do
-    depends_on "openssl@3" # uses CommonCrypto on macOS
+    depends_on "openssl@4" # uses CommonCrypto on macOS
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    # Avoid overlinkage with abseil and re2.
+    # Avoid overlinkage with abseil.
     ENV.append "LDFLAGS", "-Wl,-dead_strip_dylibs" if OS.mac?
     system "./bootstrap.sh" if build.head?
     # Disable RAR to avoid problematic UnRAR license
@@ -52,8 +54,6 @@ class BulkExtractor < Formula
 
     # Install documentation
     (pkgshare/"doc").install Dir["doc/*.{html,txt,pdf}"]
-
-    (lib/"python2.7/site-packages").install Dir["python/*.py"]
   end
 
   test do

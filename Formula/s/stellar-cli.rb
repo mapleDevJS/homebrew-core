@@ -1,31 +1,36 @@
 class StellarCli < Formula
   desc "Stellar command-line tool for interacting with the Stellar network"
   homepage "https://developers.stellar.org"
-  url "https://github.com/stellar/stellar-cli/archive/refs/tags/v25.2.0.tar.gz"
-  sha256 "1fb292367927b4d06a6fa0eeb8546066eb53f51fd838f6037c941bd0b70187fe"
+  url "https://static.crates.io/crates/stellar-cli/stellar-cli-30.0.1.crate"
+  sha256 "c33c65392d9227c4628ecbb73041ae62bf81b25579badbabd27ebbbd6fa58992"
   license "Apache-2.0"
   head "https://github.com/stellar/stellar-cli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "587fec478e377cd418f9d8f25552b70318e0f72eb27305a796a4eee94d13f164"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "de9b285cea2c11a3a18d2076b8e04af3d0e0ace4f1490dc8a459185b5d1971cd"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f01d11a8917535cba2addeb6bb62aff4f0457ae8e549aa2182345770cb81d0de"
-    sha256 cellar: :any_skip_relocation, sonoma:        "02352140e9c281763730a0d561c226946b4d5d4a94fa53317055dc4bc35f552a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cfb605020c9dfc8f06209843799060abd061414a2e7b8556e471a77875180eaa"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "954a0f587dfdb2b9716032bcaf5cc4ab9a8914496798561b65b6824689754f89"
+    manifest_sha256 "2f44c76071862347aa659b55e4907ad7ae28555a002410e067bb28df62699433"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "fd612a77fe8bb996d7dbe8805507de1597eafada542eb81b6cb0beb58d348aad"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3c751a89d17e98c91c3593ec845ed83b4d7f378288c9e9b6049beb2a7f26361d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1f267d407b19663e9202236e9fa6ded0006cc431d361400be6542444269543df"
+    sha256 cellar: :any,                 arm64_linux:       "f4a9b18920f7cd8fb030fed21794f577f29b9b55c9e08dd0019be4827a2ad2e4"
+    sha256 cellar: :any,                 x86_64_linux:      "93f036784808a30ed667f7fd0dc4c852cfb930276f9d4946fb01e7f6efacc8c1"
   end
 
-  depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
 
   on_linux do
+    depends_on "pkgconf" => :build
     depends_on "dbus"
     depends_on "systemd" # for libudev
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
-    system "cargo", "install", "--bin=stellar", *std_cargo_args(path: "cmd/stellar-cli")
+    system "cargo", "install", "--bin=stellar", *std_cargo_args
   end
 
   test do

@@ -1,37 +1,33 @@
 class GoAT125 < Formula
   desc "Open source programming language to build simple/reliable/efficient software"
   homepage "https://go.dev/"
-  url "https://go.dev/dl/go1.25.8.src.tar.gz"
-  mirror "https://fossies.org/linux/misc/go1.25.8.src.tar.gz"
-  sha256 "e988d4a2446ac7fe3f6daa089a58e9936a52a381355adec1c8983230a8d6c59e"
+  url "https://go.dev/dl/go1.25.14.src.tar.gz"
+  mirror "https://fossies.org/linux/misc/go1.25.14.src.tar.gz"
+  sha256 "9e83f44f5fc297378861b4e16cc6aa114be8add7993fb3ceb2c512380aa4d582"
   license "BSD-3-Clause"
-  compatibility_version 2
-
-  livecheck do
-    url "https://go.dev/dl/?mode=json"
-    regex(/^go[._-]?v?(1\.25(?:\.\d+)*)[._-]src\.t.+$/i)
-    strategy :json do |json, regex|
-      json.map do |release|
-        next if release["stable"] != true
-        next if release["files"].none? { |file| file["filename"].match?(regex) }
-
-        release["version"][/(\d+(?:\.\d+)+)/, 1]
-      end
-    end
-  end
+  compatibility_version 3
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bda08a2cddf994cf92e7c4a1c4c770f44e6f51efae590d495808967f40b23461"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "bda08a2cddf994cf92e7c4a1c4c770f44e6f51efae590d495808967f40b23461"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bda08a2cddf994cf92e7c4a1c4c770f44e6f51efae590d495808967f40b23461"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8ae4e6dccc6e85670d2b39d55f67c06a4864d459beeb97205c9358a025d060d5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "53732bc4fea3a55f4cf8707c0b604538c67988462b065720686db70b07773acc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1605aa27d1632b7875c3a7cbd21e8131c956c29162d206321353b122eeee2fb4"
+    manifest_sha256 "b9b2ec957caf5d887fcb767598019073144fb90baf676626a127ba670698c608"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "45f63fcb12c3bc031fb0304c2d4ee447af77be324694f4e2c1474fd86a7608ca"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "61be046a0f2c3b9728763ae50ffa7448914c8737a460a4ea7189b877b8277b24"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "61be046a0f2c3b9728763ae50ffa7448914c8737a460a4ea7189b877b8277b24"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "61be046a0f2c3b9728763ae50ffa7448914c8737a460a4ea7189b877b8277b24"
+    sha256 cellar: :any_skip_relocation, sonoma:            "f527080db7d49d44f8109865ad789176c2a18e83a504ba677aceb28bbb65639a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "58aaf180a983cdf77496541decd3da1156475c2b59563e20faa7f76da03c36fe"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "dcbaff73ded3ccaec1ced8458af91585e119f9511725ca7f7a10a236a0a9dd5e"
   end
 
   keg_only :versioned_formula
 
+  # EOL with Go 1.27 release (2026-08-19)
+  # Ref: https://go.dev/doc/devel/release#policy
+  deprecate! date: "2026-08-25", because: :unsupported
+  disable! date: "2027-08-25", because: :unsupported
+
   depends_on "go" => :build
+
+  deny_network_access!
 
   def install
     libexec.install Dir["*"]

@@ -1,9 +1,10 @@
 class Ldns < Formula
   desc "DNS library written in C"
   homepage "https://nlnetlabs.nl/projects/ldns/"
-  url "https://nlnetlabs.nl/downloads/ldns/ldns-1.9.0.tar.gz"
-  sha256 "abaeed2858fbea84a4eb9833e19e7d23380cc0f3d9b6548b962be42276ffdcb3"
+  url "https://nlnetlabs.nl/downloads/ldns/ldns-1.9.2.tar.gz"
+  sha256 "b524fa21994b6e834200ceb8c27f1b84bda5982fe35706f058196c079db94d5d"
   license "BSD-3-Clause"
+  revision 1
   compatibility_version 1
 
   # https://nlnetlabs.nl/downloads/ldns/ since the first-party site has a
@@ -14,31 +15,31 @@ class Ldns < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "629f7a51a1a2803dd5416db7237b7c640e72b04614f2012df5fe08cd9639636f"
-    sha256 cellar: :any,                 arm64_sequoia: "714d554e3c767062e77498ba92c0ff91b0871d86197ad91f90da65d9db3ab254"
-    sha256 cellar: :any,                 arm64_sonoma:  "81f4fd69ea66890b1b1db8122b5da93744270950657363ba40c32dec57b0df80"
-    sha256 cellar: :any,                 sonoma:        "190aaba1359ad4d26285d31902e53da00ee506610528baafdc1fbf539fb4f9a7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5ee79e560ef1f4d78924cf2070eb8dadca89a504f0f5417a99d3bd3730589d70"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4ad62627c746df971912e4cafba581db58e81f0bd90cb93bba6292213467237f"
+    rebuild 1
+    manifest_sha256 "fc9c15b027199defa3cc92f82e50de2fff20f876274988537e843147ade3060c"
+    sha256 cellar: :any, arm64_golden_gate: "bd5f2fd751a447da77cb8528bda0019d8230d0045dd094bafac0b40579280ff9"
+    sha256 cellar: :any, arm64_tahoe:       "b091aad44eaf206d452c168760e542ab1a288241670dd06b4e8854b98db3d22a"
+    sha256 cellar: :any, arm64_sequoia:     "ea5496fc061586e2b9f4547ed614d2f18ba10b771524fcff4ea3080c63447288"
+    sha256 cellar: :any, arm64_linux:       "bea6ef6fb5b2e072190a57984806f124112feb22e18a41fd6ba914cac2919cff"
+    sha256 cellar: :any, x86_64_linux:      "e11ba0a197b2396e6e92ea269044210a2d7a279afc03cf6522ad65f3dc3bcc31"
   end
 
   depends_on "swig" => :build
-  depends_on "openssl@3"
-  depends_on "python@3.14"
+  depends_on "openssl@4"
+  depends_on "python@3.15"
 
   conflicts_with "drill", because: "both install a `drill` binary"
 
-  def python3
-    "python3.14"
-  end
+  deny_network_access!
 
   def install
+    openssl_prefix = dep("openssl").opt_prefix
     args = %W[
       --with-drill
       --with-examples
-      --with-ssl=#{Formula["openssl@3"].opt_prefix}
+      --with-ssl=#{openssl_prefix}
       --with-pyldns
-      PYTHON_PLATFORM_SITE_PKG=#{prefix/Language::Python.site_packages(python3)}
+      PYTHON_PLATFORM_SITE_PKG=#{prefix}/#{Language::Python.site_packages(python3)}
       top_builddir=#{buildpath}
       --disable-dane-verify
       --without-xcode-sdk
@@ -47,7 +48,7 @@ class Ldns < Formula
     # Fixes: ./contrib/python/ldns_wrapper.c:2746:10: fatal error: 'ldns.h' file not found
     inreplace "contrib/python/ldns.i", "#include \"ldns.h\"", "#include <ldns/ldns.h>"
 
-    ENV["PYTHON"] = which(python3)
+    ENV["PYTHON"] = python3
 
     # Exclude unrecognized options
     args += std_configure_args.reject { |s| s["--disable-debug"] || s["--disable-dependency-tracking"] }

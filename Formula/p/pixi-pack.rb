@@ -1,18 +1,18 @@
 class PixiPack < Formula
   desc "Pack and unpack conda environments created with pixi"
   homepage "https://pixi.sh/latest/advanced/production_deployment/#pixi-pack"
-  url "https://github.com/quantco/pixi-pack/archive/refs/tags/v0.7.6.tar.gz"
-  sha256 "33d9c3fd58bb50c631825d18328c2eac070d1db4486fdf85f0e347b16904a944"
+  url "https://github.com/quantco/pixi-pack/archive/refs/tags/v0.7.12.tar.gz"
+  sha256 "7cbef9759c399ecbc3b67ebf8c2ad8599bc41c425adb68e7556cbdc2d5a706ca"
   license "BSD-3-Clause"
   head "https://github.com/quantco/pixi-pack.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "41065e402d34bb40a6683aea5bf9a58aa534993ba0b99905d126ec7ebe9c1068"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2334b3e68c777ec93b9fb70d6f035002555bfa9e78f844047c791ca1f549e287"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "dfb5bfc42b432f335e464e320c347673671d35318b57603496b8a09492710caa"
-    sha256 cellar: :any_skip_relocation, sonoma:        "19940134c0bbdba3ecc71f3fdcec18eaf7127a9b87f35311030cd166eb61d704"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "eea4c1018c0d753fcae841efdc56ceb515681d7839a7bb2e775a2adf8163ec4c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9d7f3c034c07fccd47a2064125fefafce811393e57b14f7fcff93d6c803b37e9"
+    manifest_sha256 "bb41b4f275f64c179e68cd8b2ae49531515a8aba1076f2710037e3db09b17d3c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c497ad550466f5c73ca5e4b51b00f346f1feb7bac95a7157a7642b98d656243d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "abbca8c86337c32b83b09d15bfccf80364029084021c8d321e7f70d2fe32ab33"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8778ff7e5cf494ed7cb8318066be7d42c83247a497e3dfa3595badcae4bf509e"
+    sha256 cellar: :any,                 arm64_linux:       "de70e3865b0efb9b1eb40b4f821f34f5d5bb0100fcb266693eca23f8ede50f9c"
+    sha256 cellar: :any,                 x86_64_linux:      "a28e13f1747f4532ccda5362ab451c7006f489c85494ca348e73ef3abaa48a02"
   end
 
   depends_on "cmake" => :build
@@ -22,10 +22,17 @@ class PixiPack < Formula
   uses_from_macos "bzip2"
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix if OS.linux?
     system "cargo", "install", *std_cargo_args
 
     generate_completions_from_executable(bin/"pixi-pack", "completion", "-s")

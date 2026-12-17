@@ -1,8 +1,8 @@
 class Libseccomp < Formula
   desc "Interface to the Linux Kernel's syscall filtering mechanism"
   homepage "https://github.com/seccomp/libseccomp"
-  url "https://github.com/seccomp/libseccomp/releases/download/v2.6.0/libseccomp-2.6.0.tar.gz"
-  sha256 "83b6085232d1588c379dc9b9cae47bb37407cf262e6e74993c61ba72d2a784dc"
+  url "https://github.com/seccomp/libseccomp/releases/download/v2.6.2/libseccomp-2.6.2.tar.gz"
+  sha256 "6b845d352c6d7887d8d134c43d86850d40f5dcee11ad1675c18197ae4d869d42"
   license "LGPL-2.1-only"
   compatibility_version 1
 
@@ -12,8 +12,9 @@ class Libseccomp < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "1ecb12a4236e7e8906c1e5a632ea775dbaaa06afcaf10899d00f25b768d5b40c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "827764369e33cc2ca6ef5961ab87b4005dc023942fe407f1427d775aec63e4d0"
+    manifest_sha256 "c35fb84f55f25e4579d3af4d79bc171b1af85de58ff2de6f9f3154a91fd55e91"
+    sha256 cellar: :any, arm64_linux:  "c0fcbf64b62f0c2f52d373094a8b995eae04b741c9913e7444a13385a1607ad4"
+    sha256 cellar: :any, x86_64_linux: "cfb7331e0f2524d22aeeeacd1832ff2426adc04ccaf2fdc75fff48610da88624"
   end
 
   head do
@@ -26,6 +27,8 @@ class Libseccomp < Formula
 
   depends_on "gperf" => :build
   depends_on :linux
+
+  deny_network_access!
 
   def install
     system "./autogen.sh" if build.head?

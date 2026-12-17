@@ -1,8 +1,8 @@
 class Fish < Formula
   desc "User-friendly command-line shell for UNIX-like operating systems"
   homepage "https://fishshell.com"
-  url "https://github.com/fish-shell/fish-shell/releases/download/4.6.0/fish-4.6.0.tar.xz"
-  sha256 "fc9165f733a0e28a3dba11c9b1a286bc88a853f152a6694cd993512a2f1761aa"
+  url "https://github.com/fish-shell/fish-shell/releases/download/4.9.3/fish-4.9.3.tar.xz"
+  sha256 "20998a25f73217ddcc19f499055fd587e9912d1ad6e7109120fbcf2871f0b98c"
   license "GPL-2.0-only"
   compatibility_version 1
   head "https://github.com/fish-shell/fish-shell.git", branch: "master"
@@ -12,15 +12,14 @@ class Fish < Formula
     regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
-  pour_bottle? only_if: :default_prefix
-
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "94fe41e0661a3194d12d33e5af9a7ddf75ca8c39d45a3492189ca57b444b7257"
-    sha256 cellar: :any,                 arm64_sequoia: "e3eb0ab6e9a24cb2b1a1a973ee0120a8168e03805cc614804af0d7a3ec0c09fe"
-    sha256 cellar: :any,                 arm64_sonoma:  "98af27d2566d805e8675d360cffe9a97efadcc43ea5529be883199fd3896bf44"
-    sha256 cellar: :any,                 sonoma:        "577c2ba5dea7dca57e66e22daaf4e867ec4be32838adccbaf15651865c59ac1c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "76cfde2b9fe36c516bd04e71bfb626ed0ce4da1c9db2bb129b98cf6718993c8f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7fad48e08956993a287d1c045eb8b9d81da278677dfd06cc24c7de6b3ccba263"
+    rebuild 1
+    manifest_sha256 "96b1ed77f26f209c38541fc337752689a251163a19736fb77b2462e54faf870d"
+    sha256 cellar: :any, arm64_golden_gate: "fff30eb9cfc4c346addafecbd79a361078c5fc3ac3a1145336f116aa1f2dcad3"
+    sha256 cellar: :any, arm64_tahoe:       "9ba271b9578b67538c408c488680b31d9e9c4cc55e2b00970913bd9b7bf91f89"
+    sha256 cellar: :any, arm64_sequoia:     "e0b4f919892ab14edfb938750f65ef688e1613fae672d7f1fcaeaa6db5478a1e"
+    sha256 cellar: :any, arm64_linux:       "af68b390a09718effdc4d2ac1a835375749416cb80b6d363495fbe96f942fa12"
+    sha256 cellar: :any, x86_64_linux:      "679fdd4401aea3b419d4991dc7c78d30ee23a2a681864e6edc09738896641822"
   end
 
   depends_on "cmake" => :build
@@ -28,21 +27,31 @@ class Fish < Formula
   depends_on "sphinx-doc" => :build
   depends_on "pcre2"
 
-  def install
-    system "cmake", "-S", ".", "-B", "build", *std_cmake_args,
-                    "-DCMAKE_INSTALL_SYSCONFDIR=#{etc}",
-                    "-DWITH_DOCS=ON",
-                    "-Dextra_functionsdir=#{HOMEBREW_PREFIX}/share/fish/vendor_functions.d",
-                    "-Dextra_completionsdir=#{HOMEBREW_PREFIX}/share/fish/vendor_completions.d",
-                    "-Dextra_confdir=#{HOMEBREW_PREFIX}/share/fish/vendor_conf.d"
-    system "cmake", "--build", "build"
-    system "cmake", "--install", "build"
+  # Fix inline install code parsing with CMake 4.5.
+  patch do
+    url "https://github.com/chenrui333/fish-shell/commit/33502c2cc0c38ccfea820dbe364858273ef70fa8.patch?full_index=1"
+    sha256 "63f6db1de990fec0d60dcb8b1365c96fa09dd39e40fd649e33358373ec3474f6"
+    type :unofficial
+    resolves "https://github.com/fish-shell/fish-shell/pull/13097"
   end
 
-  def post_install
-    (pkgshare/"vendor_functions.d").mkpath
-    (pkgshare/"vendor_completions.d").mkpath
-    (pkgshare/"vendor_conf.d").mkpath
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
+  def install
+    args = %W[
+      -DCMAKE_INSTALL_SYSCONFDIR=#{etc}
+      -DWITH_DOCS=ON
+      -Dextra_functionsdir=#{HOMEBREW_PREFIX}/share/fish/vendor_functions.d
+      -Dextra_completionsdir=#{HOMEBREW_PREFIX}/share/fish/vendor_completions.d
+      -Dextra_confdir=#{HOMEBREW_PREFIX}/share/fish/vendor_conf.d
+    ]
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
+    system "cmake", "--build", "build"
+    system "cmake", "--install", "build"
   end
 
   test do

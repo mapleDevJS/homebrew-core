@@ -1,8 +1,8 @@
 class Tbox < Formula
   desc "Glib-like multi-platform C library"
-  homepage "https://github.com/tboox/tbox"
-  url "https://github.com/tboox/tbox/archive/refs/tags/v1.8.0.tar.gz"
-  sha256 "3b919f61055b75fe9cb3796477468f6fe7524801d429e6ac48933ddde9caafbd"
+  homepage "https://tboox.top"
+  url "https://github.com/tboox/tbox/archive/refs/tags/v1.8.3.tar.gz"
+  sha256 "5c9789729047e80e90b221f9f511004b8647d993793cfb5943550ecd19a2ff23"
   license "Apache-2.0"
   head "https://github.com/tboox/tbox.git", branch: "dev"
 
@@ -12,25 +12,21 @@ class Tbox < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b2e54884a4e796cfcf80f0626c4709cfb2457a7f55322620087960dd3898dc43"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "191ed24e6b0df03c2f5d2de83f4fbae1f3471ef00ebd52e4fcad6cc8d49716e9"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "78bc0408e71342dfbdd429ff61b6958bafb01dcb2fd243a29b52a5a1337e04d1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d43414168d16c5dcc7b64f140cc6a6bdc1dff6284e6115267aea03d7a5982192"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "988c17883fa3616f79372ae9e8856ca03249c33a8feee0ccbcfceedcc3d33c01"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1cfd614c4c971f8b922e37ae936cb23625adc02c47c4f570587a5274ee357e26"
+    manifest_sha256 "77905360b032b597aa36d8cd3c8664e4a1ffe6bc64b2cb2804b8297f95401bf3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "eeccc890daca6000f1e101e55f79cb6ae945709c40178fd3aeb113dfb403c20c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3a5afda62c72b2290f05d66d09a9eb0c01fe9a98f484f06579749cc431cb762f"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6e59219b7fd04a7fbae576c73957bf58cc3eec4177f0243c9cd4237325541e8c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "cbc770b3250bd4ff903b47d3f31a5dfa1b529c4f65073a44bde80417324dc4d5"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "393d1438652f8e64e831b62bf2035b1b0dfc1185cac7307d1f7aca3315442903"
   end
 
   depends_on "xmake" => :build
 
-  # Fix an error for misleading indentation in wcscat.c
-  # PR ref: https://github.com/tboox/tbox/pull/309
-  patch do
-    url "https://github.com/tboox/tbox/commit/057b9247239ec930bb3b742b2c0ec96aec95fdc8.patch?full_index=1"
-    sha256 "d1384e7a285751777a73a24f1ca8de09bd1ff77f5e39049db6e6103220b3ae35"
-  end
+  deny_network_access!
 
   def install
-    system "xmake", "config", "--charset=y", "--demo=n", "--small=y", "--xml=y"
+    system "xmake", "config", "--charset=y", "--demo=n", "--small=y", "--xml=y",
+           "--cflags=-Wno-error=misleading-indentation"
     system "xmake"
     system "xmake", "install", "-o", prefix
   end

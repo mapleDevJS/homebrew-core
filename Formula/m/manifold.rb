@@ -1,22 +1,24 @@
 class Manifold < Formula
   desc "Geometry library for topological robustness"
   homepage "https://github.com/elalish/manifold"
-  url "https://github.com/elalish/manifold/releases/download/v3.4.1/manifold-3.4.1.tar.gz"
-  sha256 "c0283695648886df3a0ab35ead473622338782a05a247664925eb3c41ced0181"
+  url "https://github.com/elalish/manifold/releases/download/v4.0.0/manifold-4.0.0.tar.gz"
+  sha256 "97d9086a644211ae4baca6e4e4fd48ad4aea0450c8e704f058a98b6350457da2"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "aa1b6aaf8f53281c221c85243a4857958878b5c438cf394e1f9148bde3c95dbc"
-    sha256 cellar: :any,                 arm64_sequoia: "bd78a4a16e4367941bab70bf3b838ee256235ef3f241f704b05f10f0af24821a"
-    sha256 cellar: :any,                 arm64_sonoma:  "523b788337489adc047b5a754a1863bb1095383c3ddea2970bcad1f3b6cf3e13"
-    sha256 cellar: :any,                 sonoma:        "69af5b7f329fd5921321da5d0711c01a80fb2c4591111dc5d3937763e58cab00"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3ca61fbcfb6a53c3ba4ec5f3d7c8deed9c2787abe870f8e38b2946ddae75f5b6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "79739a087311fa1e90f161f8bcfb53fe2eae82a13fced9e4db37a5d5cc970d14"
+    manifest_sha256 "b5bcee11b9234d424d77431e3ce11afb44fbbdb12a2a94be2a31ab5e7d4aaff3"
+    sha256 cellar: :any, arm64_golden_gate: "d16f1c8c82abcd82de1147c6d281b84c3948ce9567ab437952fd7ded873f7adc"
+    sha256 cellar: :any, arm64_tahoe:       "209132c1dbda4cd5b0c0b44192879ea0b4ff947fbeacc6a6b2837974073bc3e8"
+    sha256 cellar: :any, arm64_sequoia:     "9c96f565e50e16844dbc1bae38fa771a0319767475c66e293dd7f14b89607136"
+    sha256 cellar: :any, arm64_linux:       "5632a1a10aa8c31110f348c138a03f6e34bf4f80b2fbc5752029dd762b175fe5"
+    sha256 cellar: :any, x86_64_linux:      "0c3a073e9f21eb2486f4a15dd4cb982ee477c1ebf60e05d2b1c23176035143c0"
   end
 
   depends_on "cmake" => :build
   depends_on "clipper2"
   depends_on "tbb"
+
+  deny_network_access!
 
   def install
     args = %w[

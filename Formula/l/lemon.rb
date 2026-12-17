@@ -1,9 +1,9 @@
 class Lemon < Formula
   desc "LALR(1) parser generator like yacc or bison"
   homepage "https://www.hwaci.com/sw/lemon/"
-  url "https://sqlite.org/2026/sqlite-src-3510300.zip"
-  version "3.51.3"
-  sha256 "f8a67a1f5b5cae7c6d42f0994ca7bf1a4a5858868c82adc9fc1340bed5eb8cd2"
+  url "https://www.sqlite.org/2026/sqlite-src-3550000.zip"
+  version "3.55.0"
+  sha256 "253298b330bb5c78035db3334610b7aad3f03f92f6079a667ab22d58e3c91a8f"
   license "blessing"
 
   livecheck do
@@ -13,18 +13,18 @@ class Lemon < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4c7bb26090126cbea0b2fefa4f9bbb2fc4fdf623ee23a9d8f95a543e33886bdc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d3e870ef6d0be4833709f7cc3f7ca404f87fc3dba7e93f3dab7987a574109e6c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bfd956f08549a5315c8a94cbc0356ebb9de6e0eaf19511576407f2e7be2d36f0"
-    sha256 cellar: :any_skip_relocation, tahoe:         "e2c95f602211d6e8811c8cd4434bcd037426277645edbe09d5be6c1c9ff29f18"
-    sha256 cellar: :any_skip_relocation, sequoia:       "8935f6d67e500ebaa036812e4a5721ca8051530513bc3135e1b8bbf117bbe502"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a34354e6ebe1d55a772cec79dfbb8ee6cd3d9ec76a3423230656e6b2f16e0d75"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "04b0bdbef3b291b742f45d219201013a353ef6b6c206da304b2fa3f1fb1af9cc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c97987d8f30e5090e9b18f92e7d1a9ffc9750c345e8e09812096875cb649267f"
+    manifest_sha256 "fea327d7ec19341db69fa65fdc4749cf1aaa4f7c9795088aa5c37514fc2a9f23"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0661f74c1a47e6e59b6ef1b9d96843cee2df2ab55d164975de9a74e3a4925182"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d6b7ae654b81a50218213283a77b1c76b0c5f59c95dc71d46ce30769536ab8da"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a85e2634ec360c592ea0395957a1cd2ab58a79227bf1444572ad1ccc41b1582b"
+    sha256 cellar: :any,                 arm64_linux:       "11c9f6935bc29834a716d58a2a2235762474edd4efec4f8151e27b9fd921ff99"
+    sha256 cellar: :any,                 x86_64_linux:      "a90dde2ee3c21dd52d8502806d7eb5c79dbec59b75c6ec2b205dfa9c973a6fe5"
   end
 
   # Submitted the patch via email to the upstream
   patch :DATA
+
+  deny_network_access!
 
   def install
     pkgshare.install "tool/lempar.c"

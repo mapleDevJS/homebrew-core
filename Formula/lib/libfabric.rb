@@ -1,9 +1,10 @@
 class Libfabric < Formula
   desc "OpenFabrics libfabric"
   homepage "https://ofiwg.github.io/libfabric/"
-  url "https://github.com/ofiwg/libfabric/releases/download/v2.5.0/libfabric-2.5.0.tar.bz2"
-  sha256 "276019edca708dc0569cf3064a412e395ba7b1883299781caed120594f850995"
+  url "https://github.com/ofiwg/libfabric/releases/download/v2.8.0/libfabric-2.8.0.tar.bz2"
+  sha256 "5de7687d2d097bcb79b7520d34cf5ebc111aa4b36e37c4266cbbd73750f39951"
   license any_of: ["BSD-2-Clause", "GPL-2.0-only"]
+  compatibility_version 1
   head "https://github.com/ofiwg/libfabric.git", branch: "main"
 
   livecheck do
@@ -12,12 +13,12 @@ class Libfabric < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a1eb0057e663c8af7421591234897c10c74d79710f723abb192597bdc998cf47"
-    sha256 cellar: :any,                 arm64_sequoia: "0fe138a7dc7caa903e23eb5988a71dcba1182795e41db8523b607cde4a4a61cf"
-    sha256 cellar: :any,                 arm64_sonoma:  "9be8a61f9317ba1552f4eebde4e8f8d6aaadb991cf9a62783df71a3f8b380bb6"
-    sha256 cellar: :any,                 sonoma:        "03287e12855e2ddcd1a40875d5a5d10b59806a4f2c22d02b3cf57f2d30a456af"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9d50bd3884ecc069218225496a277cb383e5921dc11e02152dd27e3655a4fd7d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "30debe7328f7ee2392e18eab9425c12553e90768cf89d698ff9b525bfbc5c133"
+    manifest_sha256 "10b64f9d8b9ab1f23841c9f0a7780846e6594556a7dde4cb1669b7c99b965e28"
+    sha256 cellar: :any, arm64_golden_gate: "298dfff746483c5f82783f9f54c1eea419b1ba14b4c24015ccad1ef7354f3a5f"
+    sha256 cellar: :any, arm64_tahoe:       "8d08ff7215f44f5a9c1a2ab8d3eb395adbef082e343621d35bc8e90087708144"
+    sha256 cellar: :any, arm64_sequoia:     "a32d9a3c1123527531a2a996dd691a98e5698a14e36742fcb9e01278393a68e2"
+    sha256 cellar: :any, arm64_linux:       "2a4ae6cb82d73471f6dd660315b75e2e63cf80876523e1bf5f362e620d44fb80"
+    sha256 cellar: :any, x86_64_linux:      "4a0d662b57b8dc3142c19346ebf7e45f3c4f57e6465603391a1a618891e8626f"
   end
 
   depends_on "autoconf" => :build
@@ -27,6 +28,8 @@ class Libfabric < Formula
   on_macos do
     conflicts_with "mpich", because: "both install `fabric.h`"
   end
+
+  deny_network_access!
 
   def install
     system "autoreconf", "--force", "--install", "--verbose"

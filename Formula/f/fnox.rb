@@ -1,34 +1,47 @@
 class Fnox < Formula
   desc "Fort Knox for your secrets - flexible secret management tool"
   homepage "https://fnox.jdx.dev/"
-  url "https://github.com/jdx/fnox/archive/refs/tags/v1.20.0.tar.gz"
-  sha256 "2eff69f2e9388cf0735ee1ddd525e1645f577403483d34fa475d11870e79ab85"
+  url "https://github.com/jdx/fnox/archive/refs/tags/v1.53.0.tar.gz"
+  sha256 "76e734ae2f1b2c2919ed36adfaf2dd6280f7b4d61323837bcdbee63907c8e756"
   license "MIT"
   head "https://github.com/jdx/fnox.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e775a6109a92bde96feeed68c70509af4f422b688b7e9af983a203fa55a76261"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "68a04cba0d74f6c460f2084117f09c5500a463859bfee1c0ad4173b817257dac"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "af11969768f86901410093693d5215cee946b729fff0d7ffec0818795af9a2d5"
-    sha256 cellar: :any_skip_relocation, sonoma:        "65d4d42cd77c55c4d9122bb8698312dd586324a0d0852790bb5a0014915f1c87"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9b86bb4a8ecb647815d5137fbe4fa819bf402637c5d171b7406d57162d741e13"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "94e11b47fabba29b68674a5c79cd52b3e9b7d577d1aa011cec2c15b177fa0d7b"
+    manifest_sha256 "e23ff014122dfd96d5577531f1651eab0b5a2804b4714b2183ddaf378cad650e"
+    sha256 cellar: :any, arm64_golden_gate: "9eebf28b92f69823fb663eded8aa95c11af974a8df94a77a85bcfd6550ddb74d"
+    sha256 cellar: :any, arm64_tahoe:       "71cd1260484c7d5c10e91e4979f7620cea2cc4187a843c8d0cfeb5281c210710"
+    sha256 cellar: :any, arm64_sequoia:     "11b913fda9513cb5189897c23a7a428768ee558b6235bad517b18cb4ce24ad03"
+    sha256 cellar: :any, arm64_linux:       "9ccabc47fd35d8ad06f1be74f8caa4f166b6f71ba04c459436a99cc6b4cca6a8"
+    sha256 cellar: :any, x86_64_linux:      "35abaad54b487dac57c7b12643a8c66ae64a82b8bc071dadf6f8d1da2041b112"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "age" => :test
+  depends_on "openssl@4"
+  depends_on "sqlcipher"
   depends_on "usage"
 
+  on_macos do
+    depends_on "node" => :build # Touch ID approval UI header generation
+  end
+
   on_linux do
-    depends_on "openssl@3"
+    depends_on "aws-lc"
     depends_on "systemd" # libudev
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
-    # Ensure that the `openssl` crate picks up the intended library.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
+    ENV["AWS_LC_SYS_USE_SYSTEM"] = "1" if OS.linux?
+    ENV["LIBSQLITE3_SYS_USE_PKG_CONFIG"] = "1"
     ENV["OPENSSL_NO_VENDOR"] = "1"
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix if OS.mac?
 
     system "cargo", "install", *std_cargo_args
 
@@ -38,7 +51,10 @@ class Fnox < Formula
   test do
     assert_match version.to_s, shell_output("#{bin}/fnox --version")
 
-    test_key = shell_output("age-keygen")
+    # `age` 1.4.0 has switched to generating post-quantum keys by default,
+    # but as of version 1.51.0, `fnox` does not support them yet.
+    # https://github.com/jdx/fnox/discussions/248
+    test_key = shell_output("age-keygen --pq=false")
     test_key_line = test_key.lines.grep(/^# public key:/).first.sub(/^# public key: /, "").strip
     secret_key_line = test_key.lines.grep(/^AGE-SECRET-KEY-/).first.strip
 

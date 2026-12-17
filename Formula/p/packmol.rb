@@ -1,10 +1,10 @@
 class Packmol < Formula
   desc "Packing optimization for molecular dynamics simulations"
-  homepage "https://www.ime.unicamp.br/~martinez/packmol/"
-  url "https://github.com/m3g/packmol/archive/refs/tags/v21.2.1.tar.gz"
-  sha256 "6b8275be64e425fd578e7606ac22bb586108bc6b5c17d417873bd108928f830f"
+  homepage "https://m3g.github.io/Packmol.jl/"
+  url "https://github.com/m3g/Packmol.jl/archive/refs/tags/v100.4.0.tar.gz"
+  sha256 "bd5c2b5703eefad30ce382de348957aa335e77938912f8aee079e073e28f18cb"
   license "MIT"
-  head "https://github.com/m3g/packmol.git", branch: "master"
+  head "https://github.com/m3g/Packmol.jl.git", branch: "main"
 
   livecheck do
     url :stable
@@ -12,33 +12,55 @@ class Packmol < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "66dca45d680f232725848fdc4694bf9dfadac085e552a7ed22dcfd427b809dd1"
-    sha256 cellar: :any,                 arm64_sequoia: "63d5cdb33317d3c1ec2bfa0aca7f2bc9be7352b5bee5e8aba9210b97f21bee0f"
-    sha256 cellar: :any,                 arm64_sonoma:  "1f3452eb657fdbdb80ad6c19a8ec5922a5f316512ca8dd50513d226206a597e5"
-    sha256 cellar: :any,                 sonoma:        "fcd7991577fa4dcc089dcbbfa53349adaa64f6e85ddb22822f6efd41e2117b66"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2b39134f576191a899dd10173b0df655bbc196ac76a2ad296fdc7225ecb40f7f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bfc65283514a3d88d3f4f28bf2b2749f2df38973fae0c82995570897d253574d"
+    manifest_sha256 "39efd291e6dc1289745494681b989d5c698c6d28b8776facbac613cf8d82c5b8"
+    sha256 cellar: :any, arm64_golden_gate: "31254e3c5b3058476852fce9baed19ba4088368f20a9f864c7510fcbf195b3cb"
+    sha256 cellar: :any, arm64_tahoe:       "12b8120903c37435076b696abfdd7e8f3ddd28aac1c402d942ea88cec93736b0"
+    sha256 cellar: :any, arm64_sequoia:     "dbe0ebd73ae83913390a6c8c4fc7df245d909dab5826ecca4e1b0f6043177f47"
+    sha256               arm64_linux:       "f485338262ac4c19d95186cc0bd273d36c78ec9a6c25803a723b7ed29dc3dddc"
+    sha256               x86_64_linux:      "5e7cb93b4bb434981cdaaa3858048fbe7a63c6696211e6140c140beef82b6362"
   end
 
-  depends_on "cmake" => :build
-  depends_on "gcc" # for gfortran
+  depends_on "julia"
 
-  resource "homebrew-testdata" do
-    url "https://www.ime.unicamp.br/~martinez/packmol/examples/examples.tar.gz"
-    sha256 "97ae64bf5833827320a8ab4ac39ce56138889f320c7782a64cd00cdfea1cf422"
+  resource "homebrew-testdata", :test do
+    url "https://github.com/m3g/MolSimTestFiles/releases/download/packmol_tutorials-v1/packmol_tutorials.tar.gz"
+    sha256 "3475bc493feada562c4365fe37e6662291df889108f9ba94487463c9276b3539"
   end
+
+  allow_network_access! :build
 
   def install
-    system "cmake", "-S", ".", "-B", "build", *std_cmake_args
-    system "cmake", "--build", "build"
-    system "cmake", "--install", "build"
+    ENV["JULIA_DEPOT_PATH"] = buildpath/".julia"
+    ENV["JULIA_PKG_PRECOMPILE_AUTO"] = "0"
 
-    pkgshare.install "solvate.tcl"
-    (pkgshare/"examples").install resource("homebrew-testdata")
+    # Link against brewed `julia` instead of bundling a private copy of its libraries
+    # PR ref: https://github.com/m3g/Packmol.jl/pull/155
+    inreplace "juliac/build.jl" do |s|
+      s.gsub! 'rpath="@bundle",', ""
+      s.gsub! "bundle_products(bundle)", ""
+    end
+
+    system "julia", "--project=juliac", "-e", "using Pkg; Pkg.instantiate()"
+    system "julia", "--project=juliac", "juliac/build.jl", "build"
+    bin.install "build/packmol"
   end
 
   test do
-    cp Dir["#{pkgshare}/examples/*"], testpath
+    testpath.install resource("homebrew-testdata")
+    (testpath/"interface.inp").write <<~EOS
+      tolerance 2.0
+      filetype xyz
+      output interface.xyz
+      structure water.xyz
+        number 100
+        inside box -10. 0. 0. 0. 20. 20.
+      end structure
+      structure chlor.xyz
+        number 20
+        inside box 0. 0. 0. 10. 20. 20.
+      end structure
+    EOS
     system bin/"packmol < interface.inp"
+    assert_equal "400", (testpath/"interface.xyz").readlines.first.strip
   end
 end

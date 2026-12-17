@@ -2,41 +2,54 @@ class Aom < Formula
   desc "Codec library for encoding and decoding AV1 video streams"
   homepage "https://aomedia.googlesource.com/aom"
   url "https://aomedia.googlesource.com/aom.git",
-      tag:      "v3.13.3",
-      revision: "92d4c37fbdd08944a0e721bbaeb13318f10aebb0"
+      tag:      "v3.15.3",
+      revision: "b141d9c45db236335351c8a4b2a14b3ade27c937"
   license "BSD-2-Clause"
+  compatibility_version 1
   head "https://aomedia.googlesource.com/aom.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "5732d2c4ce27812b3954b48119d31a2bfcb73c891800f2218f84ca5d6a525490"
-    sha256 cellar: :any,                 arm64_sequoia: "8b6d724c032db9499a90806406b0df155e405d85357e071ba79e9d8586f76486"
-    sha256 cellar: :any,                 arm64_sonoma:  "301f6461f3406e257b2b33facb48cd6df146f6de57be2dc1de24f9e5699e8bb7"
-    sha256 cellar: :any,                 sonoma:        "a7d2815367a7897ddea6704e97de75b5b65f633607a994b5a96c6ee2e96a9ed6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1edd769ce48b73437ba4bfc374d5455850a7a6d50b09a53ac11f110daaceb7c8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e6aff200f4c09e2e793f56843f74d1776a85d2ffd7162b7955cd1a8ee5162743"
+    manifest_sha256 "9912a2f63f553e0d589c2bf31ef5e2d0438e1a054d575c9895bb19bc4244a191"
+    sha256 cellar: :any, arm64_golden_gate: "62c6e88627ca648845e877164e637feb66e64fbcc95a839f1f4a484fdfa359cd"
+    sha256 cellar: :any, arm64_tahoe:       "1700f28827f8c737481b7f0b702aadd0c2c760108a3cf9fa8c227e4bfe17e518"
+    sha256 cellar: :any, arm64_sequoia:     "39acbc6e2fc0c0e02623a314fc1247153288cd4c30d8945e45e4629da963f784"
+    sha256 cellar: :any, arm64_linux:       "aa0af3f40be623f4b538464c2040f5c67f065de387833cda57c4c7e91a499e5e"
+    sha256 cellar: :any, x86_64_linux:      "1e3c1c9925e655d8c21273ff97ee8828d9162a837f58cf503e5bb0e77ba46e02"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
-  depends_on "jpeg-xl"
   depends_on "libvmaf"
 
   on_intel do
-    depends_on "yasm" => :build
+    depends_on "nasm" => :build
   end
+
+  resource "homebrew-bus_qcif_15fps.y4m", :test do
+    url "https://media.xiph.org/video/derf/y4m/bus_qcif_15fps.y4m"
+    sha256 "868fc3446d37d0c6959a48b68906486bd64788b2e795f0e29613cbb1fa73480e"
+  end
+
+  allow_network_access! :test
 
   def install
     ENV.runtime_cpu_detection
 
-    args = [
-      "-DCMAKE_INSTALL_RPATH=#{rpath}",
-      "-DENABLE_DOCS=off",
-      "-DENABLE_EXAMPLES=on",
-      "-DENABLE_TESTDATA=off",
-      "-DENABLE_TESTS=off",
-      "-DENABLE_TOOLS=off",
-      "-DBUILD_SHARED_LIBS=on",
-      "-DCONFIG_TUNE_VMAF=1",
+    # TODO: report upstream
+    # `snprintf` gets the whole buffer size as `cur` advances, aborting under `_FORTIFY_SOURCE`
+    inreplace "common/webmenc.cc",
+              "snprintf(cur, total_size,",
+              "snprintf(cur, total_size - (cur - result),"
+
+    args = %W[
+      -DCMAKE_INSTALL_RPATH=#{rpath}
+      -DENABLE_DOCS=OFF
+      -DENABLE_EXAMPLES=ON
+      -DENABLE_TESTDATA=OFF
+      -DENABLE_TESTS=OFF
+      -DENABLE_TOOLS=OFF
+      -DBUILD_SHARED_LIBS=ON
+      -DCONFIG_TUNE_VMAF=1
     ]
 
     system "cmake", "-S", ".", "-B", "brewbuild", *args, *std_cmake_args
@@ -45,11 +58,6 @@ class Aom < Formula
   end
 
   test do
-    resource "homebrew-bus_qcif_15fps.y4m" do
-      url "https://media.xiph.org/video/derf/y4m/bus_qcif_15fps.y4m"
-      sha256 "868fc3446d37d0c6959a48b68906486bd64788b2e795f0e29613cbb1fa73480e"
-    end
-
     testpath.install resource("homebrew-bus_qcif_15fps.y4m")
 
     system bin/"aomenc", "--webm",

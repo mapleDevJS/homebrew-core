@@ -3,25 +3,27 @@ class Borgbackup < Formula
 
   desc "Deduplicating archiver with compression and authenticated encryption"
   homepage "https://www.borgbackup.org/"
-  url "https://files.pythonhosted.org/packages/eb/38/7fc8c8c7d9dba455f0e29f2ab5b77109313f4e58fe5014d0e1b7855de3cd/borgbackup-1.4.4.tar.gz"
-  sha256 "2716bc124a24908efcac9436df31b716d1f0bbd828ad39b18f73bfdd772a651a"
+  url "https://files.pythonhosted.org/packages/62/5b/aec6c069840f64f744d661c5eea1c648d407bebb836b2e12d8a3b9939bb4/borgbackup-1.4.5.tar.gz"
+  sha256 "4f9a5fe584c504b15485841236750dea16aa7cd2ddbc4a594e9d2ce5c49c4508"
   license "BSD-3-Clause"
+  revision 1
   head "https://github.com/borgbackup/borg.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "cef0d0124fdb140060100f61ea57c1bdf7d72d80d9cf25e3bd22f42e7947cbea"
-    sha256 cellar: :any,                 arm64_sequoia: "af26aae2b9e0afda3078aa9f469c8525cfcaf6b50b6a803837d64d9709b14c6f"
-    sha256 cellar: :any,                 arm64_sonoma:  "20a80495a3bba5d35382d3d85187601ea60cf590cace21da85201fcf860b7790"
-    sha256 cellar: :any,                 sonoma:        "a2a8796545d9be4e01d4d13b717cafce8ffaa1d40fff5d9d4b6457333aa3221e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8799c68b83b8490a5aba4b30839b81a3962e95d8e11a440765c9f58174b70d23"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e655e9ba03ae174b79acfb4bd8de8deb6408c77430b58a84ce252d9dbcdf5656"
+    rebuild 1
+    manifest_sha256 "e992406ab8973406738bb0503f5e0b49f8794ed8c1a170ecdbb773ce01aac89f"
+    sha256 cellar: :any, arm64_golden_gate: "05a9cc854e2bc6b0d8c3b538005183af2fe945089d8d48d140c5271ade7b71c4"
+    sha256 cellar: :any, arm64_tahoe:       "19316a0d35fdf740fa189c58662e56d6fb77f1cbccc5a5a97f9e6b36893cd608"
+    sha256 cellar: :any, arm64_sequoia:     "909a4356fd646a2646376586d73b698ddd3f834a93688022e9a4f5445d16a701"
+    sha256 cellar: :any, arm64_linux:       "b66826caaaff982a458aaee68e4399e7471231fcf88efe4629a06326d1a9da52"
+    sha256 cellar: :any, x86_64_linux:      "3cf6acdf1f1829988ecd76440b3a4d768c3e58c2bb1f8a0d4ab3e3ffe0404f56"
   end
 
   depends_on "pkgconf" => :build
   depends_on "libb2"
   depends_on "lz4"
-  depends_on "openssl@3"
-  depends_on "python@3.14"
+  depends_on "openssl@4"
+  depends_on "python@3.15"
   depends_on "xxhash"
   depends_on "zstd"
 
@@ -30,21 +32,26 @@ class Borgbackup < Formula
   end
 
   resource "msgpack" do
-    url "https://files.pythonhosted.org/packages/4d/f2/bfb55a6236ed8725a96b0aa3acbd0ec17588e6a2c3b62a93eb513ed8783f/msgpack-1.1.2.tar.gz"
-    sha256 "3b60763c1373dd60f398488069bcdc703cd08a711477b5d480eecc9f9626f47e"
+    url "https://files.pythonhosted.org/packages/31/f9/c0a1c127f9049db9155afc316952ea571720dd01833ff5e4d7e8e6352dbb/msgpack-1.2.1.tar.gz"
+    sha256 "04c721c2c7448767e9e3f2520a475663d8ee0f09c31890f6d2bd70fd636a9647"
   end
 
   resource "packaging" do
-    url "https://files.pythonhosted.org/packages/65/ee/299d360cdc32edc7d2cf530f3accf79c4fca01e96ffc950d8a52213bd8e4/packaging-26.0.tar.gz"
-    sha256 "00243ae351a257117b6a241061796684b084ed1c516a08c48a3f7e147a9d80b4"
+    url "https://files.pythonhosted.org/packages/7d/fa/3944b40b07da9ce895c0e6303a5ab7d53da063554f534556b134a54d6093/packaging-26.3.tar.gz"
+    sha256 "94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79"
   end
 
+  allow_network_access! :build
+
   def install
-    ENV["BORG_LIBB2_PREFIX"] = Formula["libb2"].prefix
-    ENV["BORG_LIBLZ4_PREFIX"] = Formula["lz4"].prefix
-    ENV["BORG_LIBXXHASH_PREFIX"] = Formula["xxhash"].prefix
-    ENV["BORG_LIBZSTD_PREFIX"] = Formula["zstd"].prefix
-    ENV["BORG_OPENSSL_PREFIX"] = Formula["openssl@3"].prefix
+    ENV["BORG_LIBB2_PREFIX"] = formula_opt_prefix("libb2")
+    ENV["BORG_LIBLZ4_PREFIX"] = formula_opt_prefix("lz4")
+    ENV["BORG_LIBXXHASH_PREFIX"] = formula_opt_prefix("xxhash")
+    ENV["BORG_LIBZSTD_PREFIX"] = formula_opt_prefix("zstd")
+    ENV["BORG_OPENSSL_PREFIX"] = dep("openssl").opt_prefix
+
+    # Parallel cythonize needs POSIX semaphores, which the Linux build sandbox denies
+    inreplace "setup.py", /^cpu_threads = .*/, "cpu_threads = None"
 
     virtualenv_install_with_resources
 

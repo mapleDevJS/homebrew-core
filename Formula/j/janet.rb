@@ -1,28 +1,30 @@
 class Janet < Formula
   desc "Dynamic language and bytecode vm"
   homepage "https://janet-lang.org"
-  url "https://github.com/janet-lang/janet/archive/refs/tags/v1.41.2.tar.gz"
-  sha256 "168e97e1b790f6e9d1e43685019efecc4ee473d6b9f8c421b49c195336c0b725"
+  url "https://github.com/janet-lang/janet/archive/refs/tags/v1.43.1.tar.gz"
+  sha256 "01e82762eac894af315db2e1e0cecdf3a935a27e2cde79ec1b8840a8a5ae0e85"
   license "MIT"
   head "https://github.com/janet-lang/janet.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "95713b9d30546fdaab9f6f1f5f519f1cbc80089fe98afca9862639e7736ba51d"
-    sha256 cellar: :any,                 arm64_sequoia: "1e161621c9e8774fdaba026fcf56a1cd8ef71ab988182784aa06a486f11a2f2f"
-    sha256 cellar: :any,                 arm64_sonoma:  "7b9915ba7cdab2c07954cd308505e608c96cf88560e32998a138d54b78d6b1d4"
-    sha256 cellar: :any,                 sonoma:        "dbd1061f7b9eb25f476d1f8f1c1e0a3dee4b38bfe779c78a61af65d47c0beec1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b93f65debdf478e42ade08470c501b78f89c9c4bfa759d228eb91bf9a412426c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "355439f1ee0ff6b1c47e00fb2ab241bc3d584cc9409c28b8978981095d08dd36"
+    manifest_sha256 "6a7589dc2964bf00da6766bddefdbbeb2d91cddf47c60b420f0f5147620f1c3a"
+    sha256 cellar: :any, arm64_golden_gate: "30fd298f829c53e4fd8bc8f35bd9331c20fa93f417461b110fa67b24984c0c70"
+    sha256 cellar: :any, arm64_tahoe:       "077dd7bd0cb4c9c43d40b0831569031d2abb0a069f7cec206c1796a8995fcbd8"
+    sha256 cellar: :any, arm64_sequoia:     "fd7c5f2b4d8227a96e36f4d380d75f2a1bdefe030700ae5ed04ec8557708f2fd"
+    sha256 cellar: :any, arm64_linux:       "512deb9cabf3c298aaf360316efc07dfb63d57ec77a4a6fa430da9ec41f265de"
+    sha256 cellar: :any, x86_64_linux:      "028b229d9fb9a83cb3bb2a0a32b9667390c6d289a1b18b81523874ad21f1a898"
   end
 
   resource "jpm" do
-    url "https://github.com/janet-lang/jpm/archive/refs/tags/v1.1.0.tar.gz"
-    sha256 "337c40d9b8c087b920202287b375c2962447218e8e127ce3a5a12e6e47ac6f16"
+    url "https://github.com/janet-lang/jpm/archive/refs/tags/v1.2.0.tar.gz"
+    sha256 "4282b36b44a9b35367d128982f2cfaa67370e4e5a305b3999d86a64fadd308d2"
   end
 
   def syspath
     HOMEBREW_PREFIX/"lib/janet"
   end
+
+  deny_network_access!
 
   def install
     # Replace lines in the Makefile that attempt to create the `syspath`
@@ -35,20 +37,23 @@ class Janet < Formula
 
     system "make"
     system "make", "install"
-  end
-
-  def post_install
-    mkdir_p syspath unless syspath.exist?
 
     resource("jpm").stage do
-      ENV["PREFIX"] = prefix
-      ENV["JANET_BINPATH"] = HOMEBREW_PREFIX/"bin"
-      ENV["JANET_HEADERPATH"] = HOMEBREW_PREFIX/"include/janet"
-      ENV["JANET_LIBPATH"] = HOMEBREW_PREFIX/"lib"
-      ENV["JANET_MANPATH"] = HOMEBREW_PREFIX/"share/man/man1"
-      ENV["JANET_MODPATH"] = syspath
-      system bin/"janet", "bootstrap.janet"
+      (libexec/"jpm").install Dir["*"]
     end
+  end
+
+  post_install_steps do
+    mkdir_p "{{HOMEBREW_PREFIX}}/lib/janet"
+    run "janet", args: ["bootstrap.janet"], base: :bin, chdir: "{{libexec}}/jpm",
+         env: {
+           "PREFIX"           => "{{prefix}}",
+           "JANET_BINPATH"    => "{{HOMEBREW_PREFIX}}/bin",
+           "JANET_HEADERPATH" => "{{HOMEBREW_PREFIX}}/include/janet",
+           "JANET_LIBPATH"    => "{{HOMEBREW_PREFIX}}/lib",
+           "JANET_MANPATH"    => "{{HOMEBREW_PREFIX}}/share/man/man1",
+           "JANET_MODPATH"    => "{{HOMEBREW_PREFIX}}/lib/janet",
+         }
   end
 
   def caveats

@@ -20,29 +20,28 @@ class GitNow < Formula
     patch do
       url "https://github.com/iwata/git-now/commit/be74736cb95e8213cd06cc6fe85f467e26b9a3c2.patch?full_index=1"
       sha256 "6f13e7baeb0160e937221e51cd5736fabc57e3b8ba9309b88a8b17b5d14bb767"
+      type :backport
     end
   end
 
   bottle do
     rebuild 2
+    manifest_sha256 "9d9903860a9a6302240873d8450ad5c58f7708530401e71974b6c2f9abd3d950"
     sha256 cellar: :any_skip_relocation, all: "3ab8b27aefe8c9e0580cffc3c996028dbfcbca7f9c0c90a9141585d682f816b4"
   end
 
   depends_on "gnu-getopt"
 
+  deny_network_access!
+
   def install
     (buildpath/"shFlags").install resource("shFlags")
     system "make", "prefix=#{libexec}", "install"
-    (bin/"git-now").write_env_script libexec/"bin/git-now", PATH: "#{Formula["gnu-getopt"].opt_bin}:$PATH"
+    (bin/"git-now").write_env_script libexec/"bin/git-now", PATH: "#{formula_opt_bin("gnu-getopt")}:$PATH"
     zsh_completion.install "etc/_git-now"
   end
 
   test do
-    (testpath/".gitconfig").write <<~EOS
-      [user]
-        name = Real Person
-        email = notacat@hotmail.cat
-    EOS
     touch "file1"
     system "git", "init"
     system "git", "add", "file1"

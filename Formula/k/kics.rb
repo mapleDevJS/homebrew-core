@@ -1,8 +1,8 @@
 class Kics < Formula
   desc "Detect vulnerabilities, compliance issues, and misconfigurations"
   homepage "https://kics.io/"
-  url "https://github.com/Checkmarx/kics/archive/refs/tags/v2.1.20.tar.gz"
-  sha256 "7424ca07901a8534f6aa9b9d21b4c3aa873a027cf22e4bf334c5cf7fba134ae3"
+  url "https://github.com/Checkmarx/kics/archive/refs/tags/v2.2.3.tar.gz"
+  sha256 "66ad68355d3fe9f7bb71e142dda7b33756be224341a16690647ea3d944609302"
   license "Apache-2.0"
   head "https://github.com/Checkmarx/kics.git", branch: "master"
 
@@ -12,18 +12,24 @@ class Kics < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "69b651845bef63ef3e63a5def6e8fc0ad5788408ed9efdc3dabe33c83d8b3efd"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d958a4982aa9c912bddb6a60484241f95579cd4e91cf81ed3c288b8c167c62cb"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "925b758d19f6e9ab3a0fa71ce18407e84bbf1a5785dd143ec808dd102b4ce438"
-    sha256 cellar: :any_skip_relocation, sonoma:        "74c888c48f65a012f9b792b6cd9a076f85e1fe9cef2bacf51ffc2be020e2da40"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4e1f16b9d7c4d637ceac3bd28b3441997264a21276c7c40846bc11beb25a0d92"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d255abf15014b2d9a57a42c7f6cd66c33d3ffdfbe64d5079653b3408149af043"
+    manifest_sha256 "575b0c67633955d582b37894a129eea70f4211047b09f3440819eb05eb992d7c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "38e3fefb1b158de9a5ad605476f373eef58b75eecf2614ba4d47c9d8c63ad740"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "482be5c0b93ffdde6cf4696048b1f5d908d9009a4c9e893da32f0b8d994c241f"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "be399bcb62f0011b22f7ab3b346d0aec1fc0aae70fc00b283b015054edc02331"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "8e86bf54c8bff42e56431cf5b821a00d4095ba10d62be6472e657f7aa3ed00fb"
+    sha256 cellar: :any,                 x86_64_linux:      "31b0893a01d05aba5432c98e1b6bef3d62b410ac1bba79701854bc29162bc8fb"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/Checkmarx/kics/v#{version.major}/internal/constants.Version=#{version}"
+    ldflags = "-X github.com/Checkmarx/kics/v#{version.major}/internal/constants.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:), "./cmd/console"
 
     pkgshare.install "assets"

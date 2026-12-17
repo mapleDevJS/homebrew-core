@@ -1,8 +1,8 @@
 class Maxwell < Formula
   desc "Reads MySQL binlogs and writes row updates as JSON to Kafka"
   homepage "https://maxwells-daemon.io/"
-  url "https://github.com/zendesk/maxwell/releases/download/v1.44.0/maxwell-1.44.0.tar.gz"
-  sha256 "fc0dcb98b701dc35b5190bd446d0eb9ec869e6c4d0b6945dbc3542e94e949a68"
+  url "https://github.com/zendesk/maxwell/releases/download/v1.48.0/maxwell-1.48.0.tar.gz"
+  sha256 "89904f60d1a2cb3d173c8a8957cf757fec9c18783efc9524a31a43168fc70162"
   license "Apache-2.0"
 
   livecheck do
@@ -11,10 +11,13 @@ class Maxwell < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "7936717f581277493c6ad575ea46d192b8928105b5f03eb8c68ce1aa85de6441"
+    manifest_sha256 "a52c5833ae0661cd8e7471e4eacf94b16781d6198c8b0ca6167acdb0cf0e281a"
+    sha256 cellar: :any_skip_relocation, all: "dbb9fdd48e6e0e31ec2070771957aa18eca7f652593a6f542fda52ce4094bbe0"
   end
 
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     libexec.install Dir["*"]
@@ -29,16 +32,13 @@ class Maxwell < Formula
   test do
     log = testpath/"maxwell.log"
 
-    fork do
-      $stdout.reopen(log)
-      $stderr.reopen(log)
-      # Tell Maxwell to connect to a bogus host name so we don't actually connect to a local instance
-      # The '.invalid' TLD is reserved as never to be installed as a valid TLD.
-      exec "#{bin}/maxwell --host not.real.invalid"
-    end
-    sleep 15
+    # Tell Maxwell to connect to a bogus host name so we don't actually connect to a local instance
+    # The '.invalid' TLD is reserved as never to be installed as a valid TLD.
+    with_test_process(bin/"maxwell", "--host", "not.real.invalid", [:out, :err] => log.to_s) do
+      sleep 15
 
-    # Validate that we actually got in to Maxwell far enough to attempt to connect.
-    assert_match "CommunicationsException: Communications link failure", log.read
+      # Validate that we actually got in to Maxwell far enough to attempt to connect.
+      assert_match "CommunicationsException: Communications link failure", log.read
+    end
   end
 end

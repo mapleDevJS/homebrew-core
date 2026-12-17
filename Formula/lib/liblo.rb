@@ -1,18 +1,20 @@
 class Liblo < Formula
   desc "Lightweight Open Sound Control implementation"
   homepage "https://liblo.sourceforge.net/"
-  url "https://downloads.sourceforge.net/project/liblo/liblo/0.34/liblo-0.34.tar.gz"
-  sha256 "69aa0cd365dba5ea7799b850a7da659ad303e6074bbd67f4ab84e4d6f5f6c3a4"
+  url "https://downloads.sourceforge.net/project/liblo/liblo/0.36/liblo-0.36.tar.gz"
+  sha256 "c08d14832e8dcf8f06840405824a4f9611a0cb3daed0198946326c740941c8b6"
   license "LGPL-2.1-or-later"
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f08a0362c895fd58456663358085ba1641a39f0fc74d62136c07efeb4d25e299"
-    sha256 cellar: :any,                 arm64_sequoia: "a9e38a71645c64dc13e45f4fd3d9b7e12fed84c15cfed55d17e3e23d10138691"
-    sha256 cellar: :any,                 arm64_sonoma:  "49cd38572b94d428f60ec1f1587537ba71cdcccf9f2a11f496f0c9f611e7fafd"
-    sha256 cellar: :any,                 sonoma:        "e6e20a668824e9b917bc5b07dad6c338668c4e4ed561df20b630fceb24c0321e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "10cedad46fbb3f57a057122e5d4fad858108996c40b1cec044d6d9fe9e096ddc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e119d8b42b66ba6da8115416827c9dfdbcaeea774b2b2d707c74fdce4e467da2"
+    manifest_sha256 "675f688f58aed9c9bceadd94b6157eec1ca123e2462566c65ca1982bb54e1e3d"
+    sha256 cellar: :any, arm64_golden_gate: "f558415024a6b8041888f603191ebc6daca66b44385063256b71b12cd9b51bd1"
+    sha256 cellar: :any, arm64_tahoe:       "3e5c9bbe029eb036a57ceb3ac9d21c86207b7664d8090fac3f965a4e727f2c40"
+    sha256 cellar: :any, arm64_sequoia:     "0ecd70af8934a06beeefe747b9e3ef582c94ea9614755e50ae3e56b6378ef0b7"
+    sha256 cellar: :any, arm64_sonoma:      "878d985c3f7a2e53c3adcc65e308b7e2370f737c2c4702926c826daf8b3ac54e"
+    sha256 cellar: :any, sonoma:            "965e2bc2f34568601a389b8d362a9372daae9f4a8af538195ea8c27041b7d4ea"
+    sha256 cellar: :any, arm64_linux:       "ece61966fa563a4892581668e9fbed446d46241c6ea6047f85cd210cf3d418f1"
+    sha256 cellar: :any, x86_64_linux:      "e36cf1ed039648e309e60598cb1812342295fba148efb5ee1625ddb895873662"
   end
 
   head do
@@ -25,13 +27,12 @@ class Liblo < Formula
 
   depends_on "doxygen" => :build
 
-  def install
-    if build.head?
-      system "./autogen.sh", *std_configure_args
-    else
-      system "./configure", *std_configure_args
-    end
+  deny_network_access!
 
+  def install
+    configure = build.head? ? "./autogen.sh" : "./configure"
+
+    system configure, *std_configure_args
     system "make", "install"
   end
 

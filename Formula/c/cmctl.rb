@@ -1,26 +1,31 @@
 class Cmctl < Formula
   desc "Command-line tool to manage cert-manager"
   homepage "https://cert-manager.io"
-  url "https://github.com/cert-manager/cmctl/archive/refs/tags/v2.4.1.tar.gz"
-  sha256 "70c9f5e1fbcf526c87c5a862afca663b816e3ec1eda2d55c7edf70e33fb00fe5"
+  url "https://github.com/cert-manager/cmctl/archive/refs/tags/v2.6.2.tar.gz"
+  sha256 "5dd1bc9a68e0d3a76776746b4c20b60e44516176b97921dd5d8e71c304726182"
   license "Apache-2.0"
   head "https://github.com/cert-manager/cmctl.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "291b511a8c5fa486f5cf94358527770d4f0307563b221425a64c0a9a2c06a63d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5fc1d5ac986e39da4fa61785b9ce49db17292a37b61957d94e0fa25ce80bb174"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b27b55bc9fdc8f36c7e7dd57412dd18959bfafb4e1910b793145129cce0a6646"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f61491c8f73e2de22532677e52eb0987cf27a3a2b95ba5298c2a2984d29a8fc6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "dd0970ba25aa60ad39e6546b58f92e7a90e15def9ac788c700f6fa19eb074a87"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2648686a59c1ddaebd2b738b36e4ded146c5ff7e1393ec3f84c20b8acdb4f379"
+    manifest_sha256 "825cb6b9c7b77c6aa0697b5bbc3822254588b6b7d547615531ad37c5d54368aa"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "bb85f23d67cf27f6bdc08a39bff5a237178259c41b3875d678a0b8fd56297c6e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a881921ec3321d24f748ebf90006bc22890261054f1271891f8e2afb9248fe81"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b3ae32507235bd3c48de6e25c9d32efd67a01754d5a8401bf9723021a8192897"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "8420e51c988ae22c0fffe39dcee1e993aa66a8f81e6fd05cd6b31134972eda26"
+    sha256 cellar: :any,                 x86_64_linux:      "1b9bfcf48c1ae1944d0d5d94c10a804738c04eb096e07ff85920129e426ad097"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     project = "github.com/cert-manager/cmctl/v2"
     ldflags = %W[
-      -s -w
       -X #{project}/pkg/build.name=cmctl
       -X #{project}/pkg/build/commands.registerCompletion=true
       -X github.com/cert-manager/cert-manager/pkg/util.AppVersion=v#{version}

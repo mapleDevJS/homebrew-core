@@ -1,8 +1,8 @@
 class Sslmate < Formula
   desc "Buy SSL certs from the command-line"
   homepage "https://sslmate.com"
-  url "https://packages.sslmate.com/other/sslmate-1.10.0.tar.gz"
-  sha256 "ca378afc28c54a38f29ab8956f8d405b2d12489e66c0fa7a4fe6acc8769e5f91"
+  url "https://packages.sslmate.com/other/sslmate-1.10.1.tar.gz"
+  sha256 "934fa2a83ab5d28591f78fda263bcdbb870a2a40abab56bdcd427c61a12ecd65"
   license "MIT"
 
   livecheck do
@@ -11,14 +11,12 @@ class Sslmate < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "606285c1406a2e5dce609201742f8308849268d7374493e6293d00382ba73dbf"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "606285c1406a2e5dce609201742f8308849268d7374493e6293d00382ba73dbf"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "606285c1406a2e5dce609201742f8308849268d7374493e6293d00382ba73dbf"
-    sha256 cellar: :any_skip_relocation, tahoe:         "606285c1406a2e5dce609201742f8308849268d7374493e6293d00382ba73dbf"
-    sha256 cellar: :any_skip_relocation, sequoia:       "606285c1406a2e5dce609201742f8308849268d7374493e6293d00382ba73dbf"
-    sha256 cellar: :any_skip_relocation, sonoma:        "606285c1406a2e5dce609201742f8308849268d7374493e6293d00382ba73dbf"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ce71bcc850c75c1fbeb6f4cb3ae7bdba4ba0999fa29f7205db5e90dca9ad0a63"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "95bf782697993d0df50f7cb2ab865b07262ab8b1d0b8828cdfda97ef29e44be5"
+    manifest_sha256 "60b2db9f92be1fcfd4e3bf7d046821823b08b2aa16093d9b1cc1befbfc7b9d86"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "04d4906956e2bcbbf890167d8144a343f9e68f1814ef2273f2be65a367adfbbe"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "04d4906956e2bcbbf890167d8144a343f9e68f1814ef2273f2be65a367adfbbe"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "04d4906956e2bcbbf890167d8144a343f9e68f1814ef2273f2be65a367adfbbe"
+    sha256 cellar: :any,                 arm64_linux:       "bf47ef25d5f0b0b0a5607ab1c5e5969d219abda90542612938baf2fedba88873"
+    sha256 cellar: :any,                 x86_64_linux:      "ff9e711338d5c2eb950dbbd0c9fb00216cc1f540b1bf98a99c9a0076b44a5af7"
   end
 
   uses_from_macos "perl"
@@ -34,6 +32,8 @@ class Sslmate < Formula
       sha256 "5a645878dc570ac33661581fbb090ff24ebce17d43ea53fd22e105a856a47290"
     end
   end
+
+  deny_network_access!
 
   def install
     if OS.linux?

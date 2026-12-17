@@ -1,20 +1,18 @@
 class Giza < Formula
   desc "Scientific plotting library for C/Fortran built on cairo"
   homepage "https://danieljprice.github.io/giza/"
-  url "https://github.com/danieljprice/giza/archive/refs/tags/v1.5.0.tar.gz"
-  sha256 "d45f1f930b4e4a3c77e0b110b97b732c290d169bf9ae0c3fc7dcd2895c1b3afe"
+  url "https://github.com/danieljprice/giza/releases/download/v2.0.2/giza-v2.0.2.tar.gz"
+  sha256 "2dc801eb976ab28d083cb41b5e4dc595c4d956d9fed173c5d76fcf29eca0210d"
   license "LGPL-3.0-only"
-  head "https://github.com/danieljprice/giza.git", branch: "master"
+  head "https://github.com/danieljprice/giza.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "357de5d9ec314c012a17c428792abc415a69b41c79a3a70217306b99b7b0553f"
-    sha256 cellar: :any,                 arm64_sequoia: "d5cc5b8ea3baf6cb3405ec37acb4ef91623456492cd0222787bf9461272d4e80"
-    sha256 cellar: :any,                 arm64_sonoma:  "77d5fc21407f015635c46f41f0bdcb5aabbb320c967f30d3eafe639f9b1d9b71"
-    sha256 cellar: :any,                 arm64_ventura: "bdd8d667ec2cd0d4553748b79f8e77f41a4740f7bae0e584e0981274f3def56d"
-    sha256 cellar: :any,                 sonoma:        "b4eed7ab19e5b3d979c9e3329d764ad7059b4d65b6ae3fcf75ce2a6159cf2f7c"
-    sha256 cellar: :any,                 ventura:       "0e7d7bed8f2db32709a52169fb98bd47c57c361138364e4dbc7a4a41604273e5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7d695e84283aa5d04c6565ef04815a27020c0011ffdf3f6a58e86565a08aef9d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ce3e71bc56a0ebaaf18f8649b0b92eec8e51149ebc6a2ce5bdd9ffce0e5c6cdf"
+    manifest_sha256 "547141b12396bdcd732cf571fe760c13238c03bbb898529ae5b2dc870ae05425"
+    sha256 cellar: :any, arm64_golden_gate: "bace3a6c060d0cf27fe083ce67c0411e7c95a857f62c87bc2dbee8651b3dfc89"
+    sha256 cellar: :any, arm64_tahoe:       "aedfa2ec4113e16783808da789e4694a454c27f9d97625bccc753da91b0a21a6"
+    sha256 cellar: :any, arm64_sequoia:     "ce32cb992f9273f6794ac62fdbb885e2c75093e27857bf1dedc8b628cd0b8970"
+    sha256 cellar: :any, arm64_linux:       "08cbfd00229cf6258d3a7e2b535ae7a106cccebea8d836ed8c99fe4dea3a4ae4"
+    sha256 cellar: :any, x86_64_linux:      "b86531a6ed5276eb486542eedcb26dbb82087f4508b0ff5d2fc2a7d665ca02b7"
   end
 
   depends_on "pkgconf" => :build
@@ -24,6 +22,8 @@ class Giza < Formula
   depends_on "freetype"
   depends_on "gcc" # for gfortran
   depends_on "libx11"
+
+  deny_network_access!
 
   def install
     system "./configure", "--disable-silent-rules", *std_configure_args
@@ -39,10 +39,10 @@ class Giza < Formula
 
     flags = %W[
       -I#{include}
-      -I#{Formula["cairo"].opt_include}/cairo
+      -I#{formula_opt_include("cairo")}/cairo
       -L#{lib}
-      -L#{Formula["libx11"].opt_lib}
-      -L#{Formula["cairo"].opt_lib}
+      -L#{formula_opt_lib("libx11")}
+      -L#{formula_opt_lib("cairo")}
       -lX11
       -lcairo
       -lgiza

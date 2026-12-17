@@ -1,17 +1,18 @@
 class TerraformProviderLibvirt < Formula
   desc "Terraform provisioning with Linux KVM using libvirt"
   homepage "https://github.com/dmacvicar/terraform-provider-libvirt"
-  url "https://github.com/dmacvicar/terraform-provider-libvirt/archive/refs/tags/v0.9.7.tar.gz"
-  sha256 "94b859477830e8d0d7a6a8a0fa5ac714b714e114d90242d2a285dc3b4905a03f"
+  url "https://github.com/dmacvicar/terraform-provider-libvirt/archive/refs/tags/v0.9.9.tar.gz"
+  sha256 "ac862a6eb4a9aeac94bf61a3f1eea6f1a3854b01bc75ad2f0be19847b9dcee7a"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f7534297d3ea162905a226070dc91e179fedf6b4da25720d1fb86f335196edad"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f7534297d3ea162905a226070dc91e179fedf6b4da25720d1fb86f335196edad"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f7534297d3ea162905a226070dc91e179fedf6b4da25720d1fb86f335196edad"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5b6bbd38ee00e6e94934710258e438bb4d5aebd744342b91259657b08eeeef22"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0d2177750f88f092cf8f1f399b11aa1c538f18bac8aafa046bc55918c7a50afb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "788f8f2502fab6e58e51ceffd8de25c5aad7a95a77c7e024d572fba5e7364e76"
+    manifest_sha256 "a307fb67f5a10ae22120071d11cab266f9c82f7f701b8f9e57b8d7bf04d87411"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ecf2ea570063ead11059953492b9f30bb1f487ab32699a76e308fca2279fd4e2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2b4d7d9e3a013173b18c0fdd592b1cadf2a95537d530def466b3928fd9be571a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2b4d7d9e3a013173b18c0fdd592b1cadf2a95537d530def466b3928fd9be571a"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "2b4d7d9e3a013173b18c0fdd592b1cadf2a95537d530def466b3928fd9be571a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "7c3f8dc493d2694dc239f4a3d4041aa37392cbc7e3dbef75f486dc5d7b12656f"
+    sha256 cellar: :any,                 x86_64_linux:      "f346f7fdf0492086389b01fb749c3ba5f41ac918ba0d407db2daf95a941e1edb"
   end
 
   depends_on "go" => :build
@@ -19,9 +20,15 @@ class TerraformProviderLibvirt < Formula
 
   depends_on "libvirt"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     system "go", "run", "./internal/codegen"
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.version=#{version}")
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}")
   end
 
   test do

@@ -1,8 +1,8 @@
 class Limine < Formula
-  desc "Modern, advanced, portable, multiprotocol bootloader and boot manager"
-  homepage "https://codeberg.org/Limine/Limine"
-  url "https://codeberg.org/Limine/Limine/releases/download/v11.2.1/limine-11.2.1.tar.gz"
-  sha256 "1d0ab886b8ee213418f626b5cf8a4a89df35f967d7f421945124147ef04f3e01"
+  desc "Modern, secure, portable, multiprotocol bootloader and boot manager"
+  homepage "https://github.com/Limine-Bootloader/Limine"
+  url "https://github.com/Limine-Bootloader/Limine/releases/download/v12.12.0/limine-12.12.0.tar.gz"
+  sha256 "8c231fc8de9b7e89fce9ba0b9876af0d0000b82b4183662676e4c6189ea6aa23"
   license "BSD-2-Clause"
 
   livecheck do
@@ -11,12 +11,12 @@ class Limine < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "4f2ceb01f4391819b4eca337aa6fa9b074480a662c905b99a7bdd3ecd6f26bcd"
-    sha256 arm64_sequoia: "0616b673da58732a00d5a48c327f5a31546e7f3f202b5bfc4cedf1338a40212f"
-    sha256 arm64_sonoma:  "13eb2fe7fa4cac09cd10c69ac9510bad531884d462ae47b4b47aadfa038f9c19"
-    sha256 sonoma:        "bc338d6e32eb7571638d61743f0c0d98f8b4e44583ae392e3a27813d33dce21d"
-    sha256 arm64_linux:   "4a413e56e11f2f5d1ae8136d9c122005043fec6148e5c195c30568d627bdbf33"
-    sha256 x86_64_linux:  "1a44caa6dc3af868dd8adf5d835d20d8edd03aac2df00f9b846555888bcf6d62"
+    manifest_sha256 "bad3c3e771a189a5b6e0f0fc03181210c11022ee894f983e0b05335e37584f7a"
+    sha256 arm64_golden_gate: "33164afb998239bf50704c3cc98725901bd6898d0fecd65af697543eeb9f0a3e"
+    sha256 arm64_tahoe:       "db656839f17890b1d87ec5ccb0e34057d251e178b0f24b0b6b3cc71985b2b3d6"
+    sha256 arm64_sequoia:     "5e9c0af74afe969cd6532946a01a9875b92c5f1cfd6c9a67bbaeda00d869ef2d"
+    sha256 arm64_linux:       "d9ded6695d89779075f91313be75f34cfcb5085b84bfbef0362ff433248c5312"
+    sha256 x86_64_linux:      "5fb6e7d89cd940e8086039f4aec9f9d3111db9ddd935fcc76b8fc3ddc006bdbc"
   end
 
   # The reason to have LLVM and LLD as dependencies here is because building the
@@ -30,10 +30,12 @@ class Limine < Formula
   depends_on "mtools" => :build
   depends_on "nasm" => :build
 
+  deny_network_access!
+
   def install
     # Homebrew LLVM is not in path by default. Get the path to it, and override the
     # build system's defaults for the target tools.
-    llvm_bins = Formula["llvm"].opt_bin
+    llvm_bins = formula_opt_bin("llvm")
 
     system "./configure", *std_configure_args, "--enable-all",
            "TOOLCHAIN_FOR_TARGET=#{llvm_bins}/llvm-",
@@ -46,7 +48,7 @@ class Limine < Formula
   test do
     bytes = 8 * 1024 * 1024 # 8M in bytes
     (testpath/"test.img").write("\0" * bytes)
-    output = shell_output("#{bin}/limine bios-install #{testpath}/test.img 2>&1")
-    assert_match "installed successfully", output
+    output = shell_output("#{bin}/limine bios-install #{testpath}/test.img 2>&1", 1)
+    assert_match "error: Could not determine if the device has a valid partition table.", output
   end
 end

@@ -1,30 +1,31 @@
 class Wangle < Formula
   desc "Modular, composable client/server abstractions framework"
-  homepage "https://github.com/facebook/wangle"
-  url "https://github.com/facebook/wangle/archive/refs/tags/v2026.03.30.00.tar.gz"
-  sha256 "1bddd34e8c95ce6b427261083f7144342958036137d33210aa223b51109b4d94"
+  homepage "https://github.com/meta/wangle"
+  url "https://github.com/meta/wangle/archive/refs/tags/v2026.12.14.00.tar.gz"
+  sha256 "dbc49f9d70dbfa3d5092433052729acbdd177ec3f31f6e66d628a7c8c39c8f08"
   license "Apache-2.0"
   compatibility_version 1
-  head "https://github.com/facebook/wangle.git", branch: "main"
+  head "https://github.com/meta/wangle.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1f553be2dbecf500c3b6cff7cbc59ef725d9214084d64f8d97a944de3ea565f7"
-    sha256 cellar: :any,                 arm64_sequoia: "55eb48c3814fb614da6a5e178c84647dc3635a8af6564859513951466ae2c4ff"
-    sha256 cellar: :any,                 arm64_sonoma:  "1b3891c6c25037951971f9828a9073edee05d80dcb814b8fd33b2e7ad1bb7f36"
-    sha256 cellar: :any,                 sonoma:        "ad6a376ff5e80a1b38e06aa348acc20df3720a6596dfd7c712c78d4e02ed631a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "dc912f3de4167d7c57817f79a9ff4fc8cafe2d897c8fab6e05d5b73396ff47d2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cf46a25ede521244d9bf3a72a992fc09dff3ce3ed453d3f0545b0d56c1612073"
+    manifest_sha256 "920e7073dd1d092cabc55a01290e9d15a1f3b3768de7671a33beeb485ac263bd"
+    sha256 cellar: :any, arm64_golden_gate: "e23cf9969cbf8232017e6ea58f0fe3249081042860e36d456824b29d4f472ff1"
+    sha256 cellar: :any, arm64_tahoe:       "6c8b8fbe63e58738e004babb962ddaff6bc48a24e31a30367f6e8510a776a03d"
+    sha256 cellar: :any, arm64_sequoia:     "466979b15675ee0a3f5ff16d704f344fa44fd08adef164eb54bc01bf82d352e8"
+    sha256 cellar: :any, arm64_linux:       "aec555f8df21dc0697f3890b85b3eb57c29ec02e1e9234d7420a74b7a1400aa1"
+    sha256 cellar: :any, x86_64_linux:      "1d6ede3714fa220508d785d3e4efde0107ea21ca2e3f04166f0ea754bf665a4e"
   end
 
   depends_on "cmake" => [:build, :test]
   depends_on "libevent" => :build
-  depends_on "double-conversion"
   depends_on "fizz"
   depends_on "fmt"
   depends_on "folly"
   depends_on "gflags"
   depends_on "glog"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  allow_network_access! :test
 
   def install
     args = ["-DBUILD_TESTS=OFF"]
@@ -48,7 +49,7 @@ class Wangle < Formula
       project(Echo LANGUAGES CXX)
       set(CMAKE_CXX_STANDARD 20)
 
-      list(APPEND CMAKE_MODULE_PATH "#{Formula["fizz"].opt_libexec}/cmake")
+      list(APPEND CMAKE_MODULE_PATH "#{formula_opt_libexec("fizz")}/cmake")
       find_package(gflags REQUIRED)
       find_package(folly CONFIG REQUIRED)
       find_package(fizz CONFIG REQUIRED)
@@ -61,7 +62,10 @@ class Wangle < Formula
     CMAKE
 
     ENV.delete "CPATH"
-    system "cmake", "-S", ".", "-B", "build", "-DCMAKE_MODULE_PATH=#{testpath}/cmake", "-Wno-dev"
+    openssl_prefix = dep("openssl").opt_prefix
+    system "cmake", "-S", ".", "-B", "build", "-DCMAKE_MODULE_PATH=#{testpath}/cmake",
+                    "-DCMAKE_BUILD_RPATH=#{HOMEBREW_PREFIX}/lib",
+                    "-DOPENSSL_ROOT_DIR=#{openssl_prefix}", "-Wno-author"
     system "cmake", "--build", "build"
 
     port = free_port
@@ -69,15 +73,18 @@ class Wangle < Formula
     sleep 30
 
     require "pty"
+    require "io/console"
     output = ""
-    PTY.spawn(testpath/"build/EchoClient", "-port", port.to_s) do |r, w, pid|
-      w.write "Hello from Homebrew!\nAnother test line.\n"
-      sleep 60
-      Process.kill "TERM", pid
-      begin
-        r.each_line { |line| output += line }
-      rescue Errno::EIO
-        # GNU/Linux raises EIO when read is done on closed pty
+    PTY.spawn(testpath/"build/EchoClient", "-host", "127.0.0.1", "-port", port.to_s) do |r, w, pid|
+      r.noecho do
+        w.write "Hello from Homebrew!\nAnother test line.\n"
+        sleep 60
+        Process.kill "TERM", pid
+        begin
+          r.each_line { |line| output += line }
+        rescue Errno::EIO
+          # GNU/Linux raises EIO when read is done on closed pty
+        end
       end
     end
     assert_match("Hello from Homebrew!", output)

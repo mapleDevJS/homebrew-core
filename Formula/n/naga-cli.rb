@@ -1,23 +1,29 @@
 class NagaCli < Formula
   desc "Shader translation command-line tool"
   homepage "https://wgpu.rs/"
-  url "https://static.crates.io/crates/naga-cli/naga-cli-29.0.0.crate"
-  sha256 "fa062330cab34f42161e422209e6f0f15780bb3ecb82c3772c27c649294c0e12"
+  url "https://static.crates.io/crates/naga-cli/naga-cli-31.0.1.crate"
+  sha256 "ed47d7828abc152e46ce1d3f82384aa32e4ff1fc1d497455bb7edd93bf7011b0"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/gfx-rs/wgpu.git", branch: "trunk"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1b185a3cc22da980b8088581b770dcf0060be7087211030c2d21cee5a85ad282"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d2483edd57a637548d7cdeb9dddc71b05c9a2e134c12eabc4f2ad7cea528704e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6d5c0c61ec785bfd132412de80c628886ba5144a874b10d53f4d45f698befd70"
-    sha256 cellar: :any_skip_relocation, sonoma:        "bdd3ff07ffb59ba84917ba3cde09435f99ede1be63a43614f0ab5aeeced7ee6d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9a5f02d9e7391eda054d2fc57ed0e710a0e9a0fe3aab8377284d51b0bbce2040"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bdec1021f60d2e0913c3bd74f58f7256c6507c9ae06209eedf9a09058593e53d"
+    manifest_sha256 "c96933c7851c10907de24f13afe83f84f27a51dbbb7b50069a8971dad4d5d7e4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6e099102e7dcef20e7499de13ea394533dd2a0c39dcae60e81c843b3b4909e8c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1e89f4ce361f61fd11c2be367b595b3a6cb4c3c9f9b23d715b9c6fc9f20ec234"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cf116856ba2b62dc391953dda3f1c18f53aac0261747d3ee2f7d8e30912b6821"
+    sha256 cellar: :any,                 arm64_linux:       "5b5fdef24fc2d2e70301fd2688b7df660bc48e50cabbeddf51263b075bb9eaf9"
+    sha256 cellar: :any,                 x86_64_linux:      "610aba08dc850f0e1767e928a948cbbe0c111a38210a0c34d73001798801e9f2"
   end
 
   depends_on "rust" => :build
 
   conflicts_with "naga", because: "both install `naga` binary"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args
@@ -44,7 +50,7 @@ class NagaCli < Formula
     system bin/"naga", test_wgsl, test_out_wgsl, test_out_frag, test_out_metal, test_out_hlsl, test_out_dot,
            "--profile", "es310", "--entry-point", "derivatives"
     assert_equal <<~WGSL, test_out_wgsl.read
-      @fragment#{" "}
+      @fragment
       fn derivatives(@builtin(position) foo: vec4<f32>) -> @location(0) vec4<f32> {
           let x = dpdx(foo);
           let y = dpdy(foo);
@@ -99,7 +105,7 @@ class NagaCli < Formula
 
       float4 derivatives(FragmentInput_derivatives fragmentinput_derivatives) : SV_Target0
       {
-          float4 foo = fragmentinput_derivatives.foo_1;
+          float4 foo = float4(fragmentinput_derivatives.foo_1.xyz, 1.0 / fragmentinput_derivatives.foo_1.w);
           float4 x = ddx(foo);
           float4 y = ddy(foo);
           float4 z = fwidth(foo);

@@ -12,13 +12,18 @@ class RustcCompletion < Formula
     patch do
       url "https://github.com/roshan/rust-bash-completion/commit/932e9bb4e9f28c2785de2b8db6f0e8c050f4f9be.patch?full_index=1"
       sha256 "3da76d5469e7fa4579937d107a2661f740d704ac100442f37310aa6430f171a2"
+      type :backport
+      resolves "https://github.com/roshan/rust-bash-completion/pull/2"
     end
   end
 
   bottle do
     rebuild 1
+    manifest_sha256 "3e2d87b4e686a809e66d596f3d11103f774f2c79bda1e0d1531b1e61bf772c22"
     sha256 cellar: :any_skip_relocation, all: "25c56cce81d2dbed3850ae8bcfc984a605ce5e734bacb82aefece825e896b9db"
   end
+
+  deny_network_access!
 
   def install
     bash_completion.install "etc/bash_completion.d/rustc"

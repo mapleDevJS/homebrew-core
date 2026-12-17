@@ -1,8 +1,8 @@
 class FleetCli < Formula
   desc "Manage large fleets of Kubernetes clusters"
-  homepage "https://github.com/rancher/fleet"
-  url "https://github.com/rancher/fleet/archive/refs/tags/v0.15.0.tar.gz"
-  sha256 "17dd712218dc408e67cfa62093486f325700aedd983e42c22f62294d95c39d71"
+  homepage "https://fleet.rancher.io/"
+  url "https://github.com/rancher/fleet/archive/refs/tags/v0.17.1.tar.gz"
+  sha256 "e748cef4fb71628978923e538ee5ab93095521c3fb1c5ada80bbb1850a94cbab"
   license "Apache-2.0"
   head "https://github.com/rancher/fleet.git", branch: "main"
 
@@ -12,19 +12,24 @@ class FleetCli < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "34017ca0bc4c9a1eaa472bd91c6979d73e2a431f6a95947284b740597815ee8e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e8f25c6a4cf7a866eaf6b994ec2cca36a0d7d933df061962ff96f3f2191e5ea5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c18484071c3be9b7548851a6b20462bc73c4ebc9ee6c8caafd00a407bc828d5f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "892b85a66c7af5f284115a5c1ecd95d12088c12f44f775b8795637264d074bff"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7563a4f08ea3c2cf1e8f33361876849f264ee0a49cadeec7f8a179f12ddc8562"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f0a5169d05b779c4d0626ec8b00123fca6eb1b51c2a6ca4d070807c4a36b29c5"
+    manifest_sha256 "ca475fa1a4b5d4367afd9053c62f4b332f64abf0f5446697470ecd9b00668aac"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "18f123652d7fcf4ea69f1dfb590a1e325421b2077bf9a030436febb931ed6b4a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9f97a92c2faa06f7936eb3b11f63cae1515478e3715741a65ab7dbc5685d3733"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "64a4693581272ca90a7328029559c8182bfc9b914a8a354086cb3d4ca68fb108"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "dbd636a29c6b7e45ad33b7b130ffc16e727afe165b68e94c61ab634d1920d7fe"
+    sha256 cellar: :any,                 x86_64_linux:      "ac31ac6d44005d38f8409550bf1badd25a111a993810bb4fdfa01ec0997fb158"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/rancher/fleet/pkg/version.Version=#{version}
       -X github.com/rancher/fleet/pkg/version.GitCommit=#{tap.user}
     ]

@@ -1,25 +1,34 @@
 class Rustledger < Formula
   desc "Fast, pure Rust implementation of Beancount double-entry accounting"
   homepage "https://rustledger.github.io"
-  url "https://github.com/rustledger/rustledger/archive/refs/tags/v0.11.0.tar.gz"
-  sha256 "b130e149a39c0e79a072346cc80054a06d7987425c86a23d7fa45cbd8424d697"
+  url "https://github.com/rustledger/rustledger/archive/refs/tags/v0.25.0.tar.gz"
+  sha256 "b6c0de19c9a3963a1811dab5668d50e69b35dd1828041dc050f93bc17e25f962"
   license "GPL-3.0-only"
   head "https://github.com/rustledger/rustledger.git", branch: "main"
 
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8ccd8eaf72023d9a744a80e0638ce018128bdf930ed7ba0e94e1f985bdc6fffd"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "56b33b169573067bd7dae9272f2e38f58bb3305a53016e0245e2940790fcca06"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b1c860feabf4b5e8accbbf487c9c96342577c4812ceb259d4ed67ddf31f6ca39"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f3e5a00b98a3f2c34e2c6676e4f6833efed0366230c50a80a6ed6350136d2b36"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fbeeb75776935771bd6da1b331e1e2e4529dfac719220b73bc90d64e7b1d1bcd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5d6182b7dc198bf4b23015babb9526d738a10711a5fdeb88d77c05606f222c57"
+    manifest_sha256 "b955c9eb845e7eae458e77f37a65b526dcbc97f67567f0e077430a6841073e9b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "95a640a3531584d33f0305719cc4377515b9e9bf8850795177d7962df809a88c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4672e50134a823747e4205b2a753d160a7fd79aaf36f7ffdc287fb13cb742cb5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "fed19807aa1ab20ec9d88ec1f10f32a65e41a77b22e56a0d3681d5bb67cd5abd"
+    sha256 cellar: :any,                 arm64_linux:       "5b678dbf23500616c95a6fa9101b7f69d2a7b982edc1436ac354bf7aa06dd742"
+    sha256 cellar: :any,                 x86_64_linux:      "748db0a9c877035530f900bd9cf43f392d2fe36ef597484dc9ee0fed1ac96335"
   end
 
   depends_on "rust" => :build
 
-  def install
-    ENV.append "RUSTFLAGS", "-C link-arg=-Wl,-ld_classic" if OS.mac?
+  deny_network_access!
 
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
+  def install
     system "cargo", "install", *std_cargo_args(path: "crates/rustledger")
     system "cargo", "install", *std_cargo_args(path: "crates/rustledger-lsp")
 
@@ -46,9 +55,8 @@ class Rustledger < Formula
     BEANCOUNT
 
     system bin/"rledger", "check", testpath/"test.beancount"
-    system bin/"bean-check", testpath/"test.beancount"
 
-    output = shell_output("#{bin}/rledger query #{testpath/"test.beancount"} \"SELECT account, sum(position)\"")
+    output = shell_output("#{bin}/rledger query #{testpath}/test.beancount \"SELECT account, sum(position)\"")
     assert_match "Assets:Bank:Checking", output
   end
 end

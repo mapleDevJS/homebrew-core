@@ -1,9 +1,10 @@
 class Pybind11 < Formula
   desc "Seamless operability between C++11 and Python"
   homepage "https://github.com/pybind/pybind11"
-  url "https://github.com/pybind/pybind11/archive/refs/tags/v3.0.3.tar.gz"
-  sha256 "787459e1e186ee82001759508fefa408373eae8a076ffe0078b126c6f8f0ec5e"
+  url "https://github.com/pybind/pybind11/archive/refs/tags/v3.1.0.tar.gz"
+  sha256 "ef712655692a2e9bf7bb7874c022564a45f91d847ddee987e720cd9e28849665"
   license "BSD-3-Clause"
+  revision 1
   compatibility_version 1
 
   livecheck do
@@ -12,16 +13,16 @@ class Pybind11 < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "f0b5e787c739690f4d244c535cc23209e2e6dd0c78b7f64a2d1cd5511ba23fa7"
+    manifest_sha256 "12d4cba9d14fa36a71b2df0135e9734f942865af2d7998ff7af174ff95f2785f"
+    sha256 cellar: :any_skip_relocation, all: "50efc761973bd6d81b9cb1d5dc4c75680edecc65d1ebae73e33e586058e8e82e"
   end
 
   depends_on "cmake" => :build
-  depends_on "python@3.13" => [:build, :test]
   depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
 
   def pythons
-    deps.map(&:to_formula)
-        .select { |f| f.name.match?(/^python@3\.\d+$/) }
+    deps(/\Apython@3\.\d+\z/).map(&:to_formula)
   end
 
   def install

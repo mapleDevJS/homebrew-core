@@ -11,10 +11,16 @@ class Digdag < Formula
   end
 
   bottle do
+    manifest_sha256 "82fad1c91a002eddd656981596cc64531d318eef9b20c3878af43d3aafc52835"
     sha256 cellar: :any_skip_relocation, all: "3af153565676568e99be6edfa30c63e2729d7c3e0b1c89cad5fbb49550be4ac3"
   end
 
+  deprecate! date: "2026-05-02", because: :unmaintained
+  disable! date: "2027-05-02", because: :unmaintained
+
   depends_on "openjdk@11"
+
+  deny_network_access!
 
   def install
     libexec.install "digdag-#{version}.jar"

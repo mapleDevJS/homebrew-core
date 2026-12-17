@@ -1,18 +1,19 @@
 class PerlXmlParser < Formula
   desc "Perl module for parsing XML documents"
   homepage "https://github.com/cpan-authors/XML-Parser"
-  url "https://cpan.metacpan.org/authors/id/T/TO/TODDR/XML-Parser-2.56.tar.gz"
-  sha256 "a78bfcd3834fde7411acee2f5fcd74deeecfbaa8cee86f16c33c42dde2fd8fff"
+  url "https://cpan.metacpan.org/authors/id/T/TO/TODDR/XML-Parser-2.61.tar.gz"
+  sha256 "d9ff14ec95b1437c28e98767a5999d294f5e37f07447b72c0932d30ab1e74311"
   license "Artistic-2.0"
+  compatibility_version 1
   head "https://github.com/cpan-authors/XML-Parser.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9a102ab8e7fc6f8c729075b45f37927d26db352959a992d5a06bd75cb4a187fc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0f39aa47aee3b3351694d96c152628ad0c389dd24a9593655c9c289d664edb0f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "85763a17083836d3a3090cf62dacd4d33a169b49056f9c167672e74c2ea2cf44"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f5c26cdc636219021eb336f53344623d2e8fa87e37a641f061b54619bd185641"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fa5799b7a71d8f333575c5378cca557fa048b4a1f195c33322fba8b1ab2c985d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f133d5131834016cbaee553f70496b5603568036baa9675c488c509ac5eab3ae"
+    manifest_sha256 "4991ffcb7fd44190a04b2c85fb6c37f61ad95e1538d4a021098e7fb99410b67d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5163bd8530b266bb2865050eb772fedf353c1c424e41ef1bb4f3e58154bac696"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4efd16bc7bcc9f26dcb481137de0ea666a8259237dad21f920c9cc242247a82f"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2e76480096754be7673d93aeae4d5c1eb9ba94ff9b1bca317ae94a6abb8e3597"
+    sha256 cellar: :any,                 arm64_linux:       "895256ec23c3426af538d17bfd01be9983fa5b47c663c498d706c8bb7d0a26e0"
+    sha256 cellar: :any,                 x86_64_linux:      "57af28821e8a030dda4b2ef7add9f9b59430a98dcdd317cc34461cd52be3da13"
   end
 
   depends_on "perl" # macOS Perl already has the XML::Parser module
@@ -22,6 +23,8 @@ class PerlXmlParser < Formula
     url "https://cpan.metacpan.org/authors/id/E/ET/ETHER/File-ShareDir-Install-0.14.tar.gz"
     sha256 "8f9533b198f2d4a9a5288cbc7d224f7679ad05a7a8573745599789428bc5aea0"
   end
+
+  deny_network_access!
 
   def install
     resource("File::ShareDir::Install").stage buildpath/"File-ShareDir-Install"
@@ -42,6 +45,6 @@ class PerlXmlParser < Formula
   end
 
   test do
-    system Formula["perl"].opt_bin/"perl", "-e", "require XML::Parser;"
+    system formula_opt_bin("perl")/"perl", "-e", "require XML::Parser;"
   end
 end

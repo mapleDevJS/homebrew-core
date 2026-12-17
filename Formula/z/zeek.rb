@@ -1,8 +1,8 @@
 class Zeek < Formula
   desc "Network security monitor"
   homepage "https://zeek.org/"
-  url "https://github.com/zeek/zeek/releases/download/v8.1.1/zeek-8.1.1.tar.gz"
-  sha256 "b5f9edd4a10412426e6414d2f851ba42ce1fa94b59ccbad4238519adae6fc065"
+  url "https://github.com/zeek/zeek/releases/download/v9.0.2/zeek-9.0.2.tar.gz"
+  sha256 "6436585307912d539ebc57b6bc78e579bc8c5bbed189b56c87ad8f24010a316a"
   license "BSD-3-Clause"
   head "https://github.com/zeek/zeek.git", branch: "master"
 
@@ -12,13 +12,12 @@ class Zeek < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "444fa891df006c4513561272d00eb7c7a07e98c6504637e8fe265be18c5a9a22"
-    sha256 arm64_sequoia: "33189a6424cad59aa69fc9f15327d8c742761015ee15e34bbb475a404933e449"
-    sha256 arm64_sonoma:  "834f4180afcbbd36d0b5bc60e77f0dab14c10a5bc66cc514a4e463238733a5e1"
-    sha256 sonoma:        "6b331685a5819570105c8c5d37c68cfe4840ccf6b8b70d4d2f7a005e11035950"
-    sha256 arm64_linux:   "0b99912e2ce0c49354f6af8010d29cf35238304c70bebb81b6a0db296af4011c"
-    sha256 x86_64_linux:  "20566003c46777f2c2b6c1eaef8630bd6034f20e3350e99625c6ac82a90defde"
+    manifest_sha256 "7174e70ed6e87c779df98efcc55b279aeaf8c96cf839016c8be4834ebf16bd74"
+    sha256 arm64_golden_gate: "4a7eece6ffe2a9546e1552f41f33b14ae8c09b89e53de9a0272a53f906130257"
+    sha256 arm64_tahoe:       "d18b0b58484e4bc61862f454dac01a0b9201866d6ba90d4a64b2f1511a6d5223"
+    sha256 arm64_sequoia:     "f229e369275f6948c220e9bad134672dbee8d7d7307dacc066d557da4d7e702d"
+    sha256 arm64_linux:       "88db8d6c20aa491fc4b04502fd44cc3a9c262e04893f5287c80802e0ac9fbc7a"
+    sha256 x86_64_linux:      "f8dd882db3e3a2fa3cf1f4887c7a56cbb2fe6428a02892f4a7fefdfedd29b567"
   end
 
   depends_on "bison" => :build
@@ -28,9 +27,9 @@ class Zeek < Formula
   depends_on "c-ares"
   depends_on "libmaxminddb"
   depends_on "libuv"
-  depends_on "node@24"
-  depends_on "openssl@3"
-  depends_on "python@3.14"
+  depends_on "node"
+  depends_on "openssl@4"
+  depends_on "python@3.15"
   depends_on "zeromq"
 
   uses_from_macos "krb5"
@@ -39,6 +38,8 @@ class Zeek < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     # Remove SDK paths from zeek-config. This breaks usage with other SDKs.
@@ -51,21 +52,24 @@ class Zeek < Formula
     # Avoid references to the Homebrew shims directory
     inreplace "auxil/spicy/hilti/toolchain/src/config.cc.in", "${CMAKE_CXX_COMPILER}", ENV.cxx
 
-    system "cmake", "-S", ".", "-B", "build",
-                    "-DBROKER_DISABLE_TESTS=on",
-                    "-DINSTALL_AUX_TOOLS=on",
-                    "-DINSTALL_ZEEKCTL=on",
-                    "-DUSE_GEOIP=on",
-                    "-DCARES_ROOT_DIR=#{Formula["c-ares"].opt_prefix}",
-                    "-DCARES_LIBRARIES=#{Formula["c-ares"].opt_lib/shared_library("libcares")}",
-                    "-DLibMMDB_LIBRARY=#{Formula["libmaxminddb"].opt_lib/shared_library("libmaxminddb")}",
-                    "-DOPENSSL_ROOT_DIR=#{Formula["openssl@3"].opt_prefix}",
-                    "-DPYTHON_EXECUTABLE=#{which("python3.14")}",
-                    "-DZEEK_ETC_INSTALL_DIR=#{etc}",
-                    "-DZEEK_LOCAL_STATE_DIR=#{var}",
-                    "-DDISABLE_JAVASCRIPT=off",
-                    "-DNODEJS_ROOT_DIR=#{Formula["node@24"].opt_prefix}",
-                    *std_cmake_args
+    openssl_prefix = dep("openssl").opt_prefix
+    args = %W[
+      -DBROKER_DISABLE_TESTS=on
+      -DINSTALL_AUX_TOOLS=on
+      -DINSTALL_ZEEKCTL=on
+      -DUSE_GEOIP=on
+      -DCARES_ROOT_DIR=#{formula_opt_prefix("c-ares")}
+      -DCARES_LIBRARIES=#{formula_opt_lib("c-ares")}/#{shared_library("libcares")}
+      -DLibMMDB_LIBRARY=#{formula_opt_lib("libmaxminddb")}/#{shared_library("libmaxminddb")}
+      -DOPENSSL_ROOT_DIR=#{openssl_prefix}
+      -DPYTHON_EXECUTABLE=#{python3}
+      -DZEEK_ETC_INSTALL_DIR=#{etc}
+      -DZEEK_LOCAL_STATE_DIR=#{var}
+      -DDISABLE_JAVASCRIPT=off
+      -DNODEJS_ROOT_DIR=#{formula_opt_prefix("node")}
+    ]
+
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end

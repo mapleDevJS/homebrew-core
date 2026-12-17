@@ -2,7 +2,7 @@ class Bloaty < Formula
   desc "Size profiler for binaries"
   homepage "https://github.com/google/bloaty"
   license "Apache-2.0"
-  revision 48
+  revision 56
   head "https://github.com/google/bloaty.git", branch: "main"
 
   stable do
@@ -12,18 +12,17 @@ class Bloaty < Formula
     # Support system Abseil. Needed for Protobuf 22+.
     # Backport of: https://github.com/google/bloaty/pull/347
     patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/bloaty/system-abseil.patch"
-      sha256 "d200e08c96985539795e13d69673ba48deadfb61a262bdf49a226863c65525a7"
+      file "Patches/bloaty/system-abseil.patch"
     end
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "32254b4c4924ba2518de4a49ff20c09c75850a0d06ef6405c8fe7195f7bd3f37"
-    sha256 cellar: :any, arm64_sequoia: "1782d9c4fa2d9b57319420d86b337c92ce492aa6b6d2df589c0b4031a7a1e344"
-    sha256 cellar: :any, arm64_sonoma:  "5d3323a27b65db08d16708fa7674be40c92b4e334fad958b39c4667c63aad24b"
-    sha256 cellar: :any, sonoma:        "1e620084aa2982d41a72f7a82020d18f4cc6f46b2cfe9fbb3307b76444a27959"
-    sha256               arm64_linux:   "cec8c5b040ed277f3675b45deb5de562ffba21b6ddc690750723104725095172"
-    sha256               x86_64_linux:  "07e25a07890dcbab914482dc37430f5d2cf826870b897b6db117f23162399ae0"
+    manifest_sha256 "8b9a689fb37e07265d9324b2ba1a9ac82589d220578c2c5bf33d4d5854fcd8a6"
+    sha256 cellar: :any, arm64_golden_gate: "00e02765d3a8a1bd10a03f9b18c959de7809ca58772eb45905e853833fd80a02"
+    sha256 cellar: :any, arm64_tahoe:       "d212986a515d4f88119c8d732618ac718d6e404e6c00b433a5843681da63ec04"
+    sha256 cellar: :any, arm64_sequoia:     "c0e07a6895d10ba022ba5b2707d4ecaadae64edf0ec5885a4b45ef123bd7cb00"
+    sha256               arm64_linux:       "1ced78ad4efe02b8f3f28189f6f2f469065c6a2d47b0fae95ea13bc9060fd481"
+    sha256               x86_64_linux:      "746faa8169f717d7c564b54fcc75a9ab5391533bd59efcbd940d43a4def6797d"
   end
 
   depends_on "cmake" => :build
@@ -32,6 +31,8 @@ class Bloaty < Formula
   depends_on "capstone"
   depends_on "protobuf"
   depends_on "re2"
+
+  deny_network_access!
 
   def install
     # Workaround until new release with

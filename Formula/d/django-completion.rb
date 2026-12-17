@@ -1,8 +1,8 @@
 class DjangoCompletion < Formula
   desc "Bash completion for Django"
   homepage "https://www.djangoproject.com/"
-  url "https://github.com/django/django/archive/refs/tags/6.0.3.tar.gz"
-  sha256 "842ee33de28c1e3338e62e868f44d407aa7d1a631a097af5cf464dce7e17d290"
+  url "https://github.com/django/django/archive/refs/tags/6.1.4.tar.gz"
+  sha256 "6c855bd60b9a28d7d30110ec60331f17e8630a697fe2392a824b7a28f7976c5c"
   license "BSD-3-Clause"
   head "https://github.com/django/django.git", branch: "main"
 
@@ -12,8 +12,11 @@ class DjangoCompletion < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "2b121826d79bbb6f88059247b256ce484f831a07321bae3a39f7006392bf943d"
+    manifest_sha256 "351cfe9f1749d7818a076b14f42634ef12eefb34458e4632049c3ed25a18e89e"
+    sha256 cellar: :any_skip_relocation, all: "a83483c003690d7a8f338162d130df80e92e2013f0b80486cebf863022e6f5a4"
   end
+
+  deny_network_access!
 
   def install
     bash_completion.install "extras/django_bash_completion" => "django"

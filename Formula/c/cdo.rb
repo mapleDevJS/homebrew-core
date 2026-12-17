@@ -1,9 +1,10 @@
 class Cdo < Formula
   desc "Climate Data Operators"
   homepage "https://code.mpimet.mpg.de/projects/cdo"
-  url "https://code.mpimet.mpg.de/attachments/download/30182/cdo-2.6.0.tar.gz"
-  sha256 "752d5cda6fa3fdb8a04dcea16af5918e5f9f54657d9a5d2e35ae34f5755c31d8"
-  license "GPL-2.0-only"
+  url "https://code.mpimet.mpg.de/attachments/download/30254/cdo-2.6.6_1.tar.gz"
+  version "2.6.6-1"
+  sha256 "8a98fe0e0969c4ced89030ab0b755fe9578ce4df3989cc86480fcf9c89a6d91f"
+  license "BSD-3-Clause"
 
   livecheck do
     url "https://code.mpimet.mpg.de/projects/cdo/news"
@@ -13,12 +14,12 @@ class Cdo < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6ba8a2f9742d13f5aa6a7cff08f8ba6e27df53a3f535762f0fafc432cf72150f"
-    sha256 cellar: :any,                 arm64_sequoia: "3ef898f47d4050e5d68d584494c426990bac21004927e5aa90d79638d464f212"
-    sha256 cellar: :any,                 arm64_sonoma:  "120b0a3bde18f4bff97d86858bebae0eb4d5cbd1af15260c6a2c2dfe64133789"
-    sha256 cellar: :any,                 sonoma:        "fe86c49e27d75e036471845bbbbf26239fabcd7cd52d0f7df0471bcb9b214add"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fe3e3ca55382e51cc4d7ffefbe2cd9a073da639aefa05f289c2293a3de88d8e7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1a73f6c3ce13ff500639aa8905e35415bdc28e5a0161d3518f0f3f33c5e41b04"
+    manifest_sha256 "751d3583d032e905f22bd34d1cbc37c33617ab10376c2f4e7867598db0e79deb"
+    sha256 cellar: :any, arm64_golden_gate: "f9077858f95b445f3163e23b01169213079839c8d024a9df70d83635a4006f44"
+    sha256 cellar: :any, arm64_tahoe:       "be75aa3d9169245e31e5e20ba457b54b71733d899b4a0936463b7383c0b61b57"
+    sha256 cellar: :any, arm64_sequoia:     "a14b629df79549759e6dba33f2e0fa6ae4e13196622da8f7bd193e69fb254be9"
+    sha256 cellar: :any, arm64_linux:       "9c97f391b0fccb8f7e2b84510913e26b1f9d2ebc113dab5fe82f644c839fb479"
+    sha256 cellar: :any, x86_64_linux:      "132e4ee262f83c4977a565d03c0f4cbcd742d23a815302beeaa5d39e056c28d8"
   end
 
   depends_on "eccodes"
@@ -30,7 +31,11 @@ class Cdo < Formula
   uses_from_macos "python" => :build
 
   on_macos do
-    depends_on "llvm" => :build if DevelopmentTools.clang_build_version <= 1500
+    depends_on "llvm" => :build if DevelopmentTools.clang_build_version <= 1699
+  end
+
+  on_sequoia do
+    depends_on xcode: ["26.0", :build] if DevelopmentTools.clang_build_version >= 1700 # for std::jthreads
   end
 
   on_linux do
@@ -38,18 +43,20 @@ class Cdo < Formula
   end
 
   fails_with :clang do
-    build 1500
-    cause "Requires C++20 support"
+    build 1699
+    cause "needs C++20 std::jthreads"
   end
+
+  deny_network_access!
 
   def install
     args = %W[
       --disable-openmp
-      --with-eccodes=#{Formula["eccodes"].opt_prefix}
-      --with-netcdf=#{Formula["netcdf"].opt_prefix}
-      --with-hdf5=#{Formula["hdf5"].opt_prefix}
-      --with-proj=#{Formula["proj"].opt_prefix}
-      --with-szlib=#{Formula["libaec"].opt_prefix}
+      --with-eccodes=#{formula_opt_prefix("eccodes")}
+      --with-netcdf=#{formula_opt_prefix("netcdf")}
+      --with-hdf5=#{formula_opt_prefix("hdf5")}
+      --with-proj=#{formula_opt_prefix("proj")}
+      --with-szlib=#{formula_opt_prefix("libaec")}
     ]
 
     system "./configure", *args, *std_configure_args

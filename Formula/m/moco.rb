@@ -1,8 +1,8 @@
 class Moco < Formula
   desc "Stub server with Maven, Gradle, Scala, and shell integration"
   homepage "https://github.com/dreamhead/moco"
-  url "https://search.maven.org/remotecontent?filepath=com/github/dreamhead/moco-runner/1.5.0/moco-runner-1.5.0-standalone.jar"
-  sha256 "67fffbf936877012e7ecd754cb72c6e1908ca38cf1cc0140c79fd6ab81da2ef1"
+  url "https://search.maven.org/remotecontent?filepath=com/github/dreamhead/moco-runner/1.6.1/moco-runner-1.6.1-standalone.jar"
+  sha256 "f61ea62275e2b11590472b74de933a65f62ea05ff4de8b94f6b06173773301b1"
   license "MIT"
 
   livecheck do
@@ -11,11 +11,13 @@ class Moco < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, all: "521d8b998c0312dccbb48389843c42e5c3f3edb17618eaa8b017038d040a420c"
+    manifest_sha256 "ecbee2288713066fd4c2ae02ad4fd09c5629d1dd9044f30ae8322cf19ccfe034"
+    sha256 cellar: :any_skip_relocation, all: "75d231201d51d05d699392664c9d9a3bd979c863dcb09e6a75ed646251975019"
   end
 
   depends_on "openjdk"
+
+  allow_network_access! :test
 
   def install
     libexec.install "moco-runner-#{version}-standalone.jar"
@@ -35,13 +37,9 @@ class Moco < Formula
     JSON
 
     port = free_port
-    pid = spawn bin/"moco", "http", "-p", port.to_s, "-c", testpath/"config.json"
-    begin
+    with_test_process(bin/"moco", "http", "-p", port.to_s, "-c", testpath/"config.json") do
       sleep 10
       assert_match "Hello, Moco", shell_output("curl -s http://127.0.0.1:#{port}")
-    ensure
-      Process.kill "SIGTERM", pid
-      Process.wait pid
     end
   end
 end

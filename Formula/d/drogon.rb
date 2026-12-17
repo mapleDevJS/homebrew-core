@@ -3,26 +3,25 @@ class Drogon < Formula
   homepage "https://drogon.org"
   # pull from git tag to get submodules
   url "https://github.com/drogonframework/drogon.git",
-      tag:      "v1.9.12",
-      revision: "89aca8c7993c8194f2c109c1d06a3b45bf363d5d"
+      tag:      "v1.9.14",
+      revision: "3aae769cc405cf5abb9d477675c6430924f02c7c"
   license "MIT"
   head "https://github.com/drogonframework/drogon.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256                               arm64_tahoe:   "e54d554cd89483fea3b1033aa7a8c0142b8dd0a7f6e96fe99851c0250f9a103c"
-    sha256                               arm64_sequoia: "a7d97d0b74b7b8bc3740fd0eaafcf93f1fe0ab72f683a28da9e3256111cb0df2"
-    sha256                               arm64_sonoma:  "f02d33b2b8f47537762cd61f8ddacdb8503a4e898cd4086e6869068a5817ef79"
-    sha256                               sonoma:        "a2dddfaf010e2f0040161dc6e7d6365f269fc7ef16f6b2b30cb28c972c2343ef"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "19365063e0137d2933f96c033ed5b064b14784e84ac5d65c7b2eff84c84fa3e2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4608264dbac7b1e42f24b1d12c16cf9f67a8d62a6165bae4534acebf4941e274"
+    manifest_sha256 "20699bdb22e137247160d642d07a0169a15bcd41cb629623a0187091493efb85"
+    sha256 cellar: :any, arm64_golden_gate: "9a87aa794ec1b8fcefa96a03b41aafb03211f4271cbca7a784fcd2add0b7f15d"
+    sha256 cellar: :any, arm64_tahoe:       "dda5b31078f592a8856318c8c526961effd0e1e9e41dc04a7ad617ac59120b2c"
+    sha256 cellar: :any, arm64_sequoia:     "a682a4681c8999f5404f7d0086a4ac303df23fc53e91e66fc4b1e496622da836"
+    sha256 cellar: :any, arm64_linux:       "12c49819b5aeefeb7cc6cbb9ca1d3609fe23cb22af3b42d05f1036ac90d0be07"
+    sha256 cellar: :any, x86_64_linux:      "741ac3d98fa34e79878f408b17f1ecde11b089b9d9778d9d8a62a3ceb2325fcd"
   end
 
   depends_on "cmake" => [:build, :test]
   depends_on "brotli"
   depends_on "c-ares"
   depends_on "jsoncpp"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "sqlite"
 
@@ -31,9 +30,11 @@ class Drogon < Formula
     depends_on "zlib-ng-compat"
   end
 
+  allow_network_access! :test
+
   def install
     args = ["-DBUILD_SHARED_LIBS=ON", "-DCMAKE_INSTALL_RPATH=#{rpath}"]
-    args << "-DUUID_DIR=#{Formula["util-linux"].opt_prefix}" if OS.linux?
+    args << "-DUUID_DIR=#{formula_opt_prefix("util-linux")}" if OS.linux?
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
@@ -46,17 +47,14 @@ class Drogon < Formula
       port = free_port
       inreplace "main.cc", "5555", port.to_s
 
-      system "cmake", "-S", ".", "-B", "build"
+      openssl_prefix = dep("openssl").opt_prefix
+      system "cmake", "-S", ".", "-B", "build", "-DCMAKE_PREFIX_PATH=#{openssl_prefix}"
       system "cmake", "--build", "build"
 
-      begin
-        pid = spawn("build/hello")
+      with_test_process("build/hello") do
         sleep 1
         result = shell_output("curl -s 127.0.0.1:#{port}")
         assert_match "<hr><center>drogon", result
-      ensure
-        Process.kill("SIGINT", pid)
-        Process.wait(pid)
       end
     end
   end

@@ -1,9 +1,10 @@
 class Zebra < Formula
   desc "Information management system"
   homepage "https://www.indexdata.com/resources/software/zebra/"
-  url "https://ftp.indexdata.com/pub/zebra/idzebra-2.2.10.tar.gz"
-  sha256 "9ac047f9a4b402722a697062680cdc8fe4a9232da58de0976d7424a79208ad98"
+  url "https://ftp.indexdata.com/pub/zebra/idzebra-2.2.11.tar.gz"
+  sha256 "f8a2745425967d6dd133a55b9e8431484e50b0d62f6c90b7bca37399bd528dec"
   license "GPL-2.0-or-later"
+  revision 1
 
   livecheck do
     url "https://ftp.indexdata.com/pub/zebra/"
@@ -11,18 +12,17 @@ class Zebra < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "19bbf8d4ccb9a2101ba988660c99f28619faadf473dc5841385cd1946f8327b9"
-    sha256 arm64_sequoia: "8889a6a7ad2c160e224033529b6395f61de7619d8a603992ecb0edc606baa02b"
-    sha256 arm64_sonoma:  "5a8bab3d5c6af8415011b994f40f1618aa685668898bbc3994fd8f3ca7e38001"
-    sha256 sonoma:        "d5fd63bd6a150619f6ffbe4e314f286eabe3e999423e9cb9f35b71d86e681547"
-    sha256 arm64_linux:   "eb2d58aaffda0097ed21f908680cc33e649366997d5dcafaf89fa08c0b67af5b"
-    sha256 x86_64_linux:  "3559c2ea4ab4cea38fc905077c4873dd471586252375aaa2bc744a5037694b29"
+    manifest_sha256 "863a9a83445ad720cef58b861e32e00c3180478f3203dc4c28f57f39a9d2300f"
+    sha256 arm64_golden_gate: "e75de204bccfd984aa544ac7be99337ee2e0c4f97bcb8794e15d0a22cdfb30e8"
+    sha256 arm64_tahoe:       "6f2d39bb8881559788a41d4aa0983818a8a46ae07b30b05df33a67f8dc2533c8"
+    sha256 arm64_sequoia:     "45666b5a6246de532ffa5387733b1bf735d3826ce512f178d054ee3617114db6"
+    sha256 arm64_linux:       "5b4ddb1aedd0fc2ecd193be7b474afd9482066be0fc8b91ed22d57aef881f655"
+    sha256 x86_64_linux:      "c4f77d2e56ca41e3594b308047ecc106b334b3580634d2c8519c226d0fe7f2ab"
   end
 
   depends_on "pkgconf" => :build
 
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "yaz"
 
   uses_from_macos "bzip2"
@@ -34,6 +34,8 @@ class Zebra < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--disable-silent-rules",

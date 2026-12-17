@@ -1,8 +1,8 @@
 class Cadical < Formula
   desc "Clean and efficient state-of-the-art SAT solver"
   homepage "https://fmv.jku.at/cadical/"
-  url "https://github.com/arminbiere/cadical/archive/refs/tags/rel-3.0.0.tar.gz"
-  sha256 "282b1c9422fde8631cb721b86450ae94df4e8de0545c17a69a301aaa4bf92fcf"
+  url "https://github.com/arminbiere/cadical/archive/refs/tags/rel-3.1.1.tar.gz"
+  sha256 "dad0837f6b49d6ede0f4f50fa91df4dee3b7a217ba069a23f16304916f99cdee"
   license "MIT"
 
   livecheck do
@@ -11,13 +11,15 @@ class Cadical < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2967cc0540cdaf175371d3a4f566ada6998c14f565af4f3a0e844c38655e25d0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "34eb631b3ca9f327844f593b90c8caf146e677c34221dece4e06d6e70309bf14"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "117549d37410d5cb9466328e14940c6d97aa1e7349536f146abac6df7e8dfb64"
-    sha256 cellar: :any_skip_relocation, sonoma:        "c79fc253f0b70e9271afec97af7ccfa616c27399ae98469493bf269cd0329e27"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0b1269bb97bdc24a8a221815916362376d69f3a9f200adf44eb7052a6cb37161"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7d52a60004435c341e172b804ab0aa96e12170ab4b94e6f2919707a61f59b9e6"
+    manifest_sha256 "47509a749c98b230358354051bd40ca2bdc3f9bf04b3f9882933862070cfd237"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b8ce997044d2fbfbc39f163d6282589b13074582f859b88592f9f38d73fd327a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9b84e6ba290a70f89bb813cf4ec8925591cbb4776e24808ad83741876e35d2c6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "43c7f4f70acf65cbfee355dcb0bbf09357e3d22cd649f6e5234673f9d14fd525"
+    sha256 cellar: :any,                 arm64_linux:       "670158c0facaa161ad73b3e18a7b09d1b3ec4b92e40ac9dcd8e78e7498689598"
+    sha256 cellar: :any,                 x86_64_linux:      "49e147743b7f11440b27fd8e99723f074f92b56c8d4897a1801453f565357cb6"
   end
+
+  deny_network_access!
 
   def install
     args = []

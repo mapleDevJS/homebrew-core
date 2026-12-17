@@ -1,32 +1,43 @@
 class Libpqxx < Formula
   desc "C++ connector for PostgreSQL"
   homepage "https://pqxx.org/development/libpqxx/"
-  url "https://github.com/jtv/libpqxx/archive/refs/tags/7.10.5.tar.gz"
-  sha256 "a827dc8a02f4b6110bce66a56d8d97e4526a5128e2f36fa698fd2b1dfb1b9044"
+  url "https://github.com/jtv/libpqxx/archive/refs/tags/8.0.2.tar.gz"
+  sha256 "028c5fba4982e759fe182af1103ccd08b02bb4e1f9f12a551e01d21cac0c4440"
   license "BSD-3-Clause"
-  compatibility_version 1
+  compatibility_version 2
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8c37900dc12a476a4d4c1d6027e28f5bcbd48dd0c13d0d5eef9130365db04f09"
-    sha256 cellar: :any,                 arm64_sequoia: "a167b4c5b35c0e9226475349c2255eb13f471843a7bf2ab5749845ae0cb17b1a"
-    sha256 cellar: :any,                 arm64_sonoma:  "5d6010ea63e22a52c3a57772b928c3db42258e03371d0fadcb342540d5e9f7eb"
-    sha256 cellar: :any,                 sonoma:        "04c3c2f21bfd8c568c4de68c41c6110ec3bd96fbff44a22eec8c1b0cc1c41bbc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7e2d5fa38a95abfaee1581de92d57b84b059364ad4d20908aaf53295467d6a76"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1d837edceff2ce790992504d93fc7c46fbb1856ed6ccc747c78a5ccc8261be89"
+    manifest_sha256 "46db00e9c3aefeafb259ad6a79f1b27548892ccc57e7446399dfcbc66908d008"
+    sha256 cellar: :any, arm64_golden_gate: "86baec85a91cc925e483e56e4f134e87e3298db5ab4a822baf4a00ee1b98eeb9"
+    sha256 cellar: :any, arm64_tahoe:       "0d30cd49ad4b035df2f372c37c5f263247fea8708b18d0cda5ce8399a52f83db"
+    sha256 cellar: :any, arm64_sequoia:     "048591e09583cba17b6064712cac75a8593bb557b3c6a30f7d895789d06a6c71"
+    sha256 cellar: :any, arm64_sonoma:      "1c59d26de230c3d9e72d14ac72b99401a3231a9e29e4df764a8985321ac101ea"
+    sha256 cellar: :any, sonoma:            "01527e47ed423503e4c9dd2f9507fb54ad5295e7c1a96be250fc641b07a68f2a"
+    sha256 cellar: :any, arm64_linux:       "3662aa967964766b3f42c7e04767e4a7743237d49551ef0fd1ab9086255407e1"
+    sha256 cellar: :any, x86_64_linux:      "900be1f444a2ce2301cb3d7e58486c57316225ab467bba7caf26d1b8221aa2bc"
   end
 
-  depends_on "pkgconf" => :build
-  depends_on "xmlto" => :build
+  depends_on "cmake" => :build
   depends_on "libpq"
 
   uses_from_macos "python" => :build
 
-  def install
-    ENV.append "CXXFLAGS", "-std=c++17"
-    ENV["PG_CONFIG"] = Formula["libpq"].opt_bin/"pg_config"
+  fails_with :gcc do
+    version "12"
+    cause "Requires C++20 std::format, https://gcc.gnu.org/gcc-13/changes.html#libstdcxx"
+  end
 
-    system "./configure", "--disable-silent-rules", "--enable-shared", *std_configure_args
-    system "make", "install"
+  deny_network_access!
+
+  def install
+    args = %w[
+      -DBUILD_SHARED_LIBS=ON
+      -DSKIP_BUILD_TEST=ON
+    ]
+
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
+    system "cmake", "--build", "build"
+    system "cmake", "--install", "build"
   end
 
   test do
@@ -37,7 +48,7 @@ class Libpqxx < Formula
         return 0;
       }
     CPP
-    system ENV.cxx, "-std=c++17", "test.cpp", "-L#{lib}", "-lpqxx",
+    system ENV.cxx, "-std=c++20", "test.cpp", "-L#{lib}", "-lpqxx",
            "-I#{include}", "-o", "test"
     # Running ./test will fail because there is no running postgresql server
     # system "./test"

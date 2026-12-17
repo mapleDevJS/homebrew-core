@@ -1,8 +1,8 @@
 class Topgrade < Formula
   desc "Upgrade all the things"
   homepage "https://github.com/topgrade-rs/topgrade"
-  url "https://github.com/topgrade-rs/topgrade/archive/refs/tags/v17.2.1.tar.gz"
-  sha256 "f8a0868885a75b3591ab7d77f2e1d7d9a0178331ae058f613dac219bf47e03e6"
+  url "https://github.com/topgrade-rs/topgrade/archive/refs/tags/v18.0.0.tar.gz"
+  sha256 "402d297a44b72b7d55e095df159386ece843751ff60168e141d839679c1de11e"
   license "GPL-3.0-or-later"
   head "https://github.com/topgrade-rs/topgrade.git", branch: "main"
 
@@ -14,15 +14,21 @@ class Topgrade < Formula
   no_autobump! because: :bumped_by_upstream
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "249de0ea689c658fc06602c0c8072e61ae3374f96c16bb4ca884196c0ac02174"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f253ea20382ce74b7b5439c36fedfed0c4de74ce5eac10acdb29e3938a87564e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "842b1f9122892dbde4191a010e275c15b34e506ba5c43746243ccd3867da1440"
-    sha256 cellar: :any_skip_relocation, sonoma:        "93f5261e145598ce3ea381073e3b2d09a1a8788f03073d846685eef156a183df"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6179941355158448baabd7b9cefeb503a30e68e88654276d3b653a9911f6c6a5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2cb7a31caf7c3fd4262a46b5e8d459d4b614bc2033fdbb841a2c2c85422c5b96"
+    manifest_sha256 "c160b2be9bae6eebf4a02436921533ed752c28cec352f6a8359bdfe94d192c18"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "749aaf4b3e8b7110c5f11a10b0419cb689fa6ed4bf7e68febc9d3a01ff74d56d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b075aca6decdce2c17c6940e9b39a2192da724f29ed5cfc1bb879b5c561eb229"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f39608881ded6b79a59ad6a51d05c00277cddafb9bfae693eda8e58042252906"
+    sha256 cellar: :any,                 arm64_linux:       "ce31018a316b6b24f3e69df85488f0d69d93dc2397923e121ab04696268c2674"
+    sha256 cellar: :any,                 x86_64_linux:      "5c4f609dc09e34c931a6f400f63f7810ca4ec7e0c597760f89851788d345472a"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

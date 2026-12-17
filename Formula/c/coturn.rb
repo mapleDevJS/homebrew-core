@@ -1,8 +1,8 @@
 class Coturn < Formula
   desc "Free open source implementation of TURN and STUN Server"
   homepage "https://github.com/coturn/coturn"
-  url "https://github.com/coturn/coturn/archive/refs/tags/4.9.0.tar.gz"
-  sha256 "e01c0701792231d67768e0e314ebad6395501759ea56772dc7e36d3badec5549"
+  url "https://github.com/coturn/coturn/archive/refs/tags/4.19.2.tar.gz"
+  sha256 "2c80e4dffd0eb410951ba469f5cf8bd9b4a0658afc72d816f5c519c0c988d75c"
   license "BSD-3-Clause"
 
   livecheck do
@@ -11,23 +11,28 @@ class Coturn < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "e1bc1cd5d0a26a528e51ffce5f780106f91851b2256ddc3524acd3f7e37d49fc"
-    sha256                               arm64_sequoia: "9ac2525f1551dbf51574b89d307607340b2c5b8de355ba1ee1b4077e0ff9d853"
-    sha256                               arm64_sonoma:  "f4caf7856ffc1f1fc627898dd6152971d88525b9dd8ee76a2ce402a816322055"
-    sha256 cellar: :any,                 sonoma:        "57898556ba6dd2ca2db060c21638a87f836dfdec414305cd1b9bc3e871aceab2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bcbf83817ad6bb9f5877771e1e428fc092dd984c8ef4bc4dd3452b9c3742b64c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ba12ae36102a8e832e27a97fc93c085071a1296e77d1fef465d18821f4771683"
+    manifest_sha256 "6fd105ba7e4add8d35637e5affa80c937dee473911c48cf4f6e6e2242b28cb9e"
+    sha256 arm64_golden_gate: "382858b794737f8ca159c4ea3685cd83ec69367a9281cea4dac30ba37012a2cf"
+    sha256 arm64_tahoe:       "7dbe6c2b8f06f074beec4322e65f38fb5ebc85ef09276c3b45498bb129e414f9"
+    sha256 arm64_sequoia:     "868c6a3dd7923e64f8aa44aa8dd77669c0f47cdc32d332c1cfd72981e3f60524"
+    sha256 arm64_linux:       "74ada9eab70f6dcdb2f9c22c85ff459b262d8618acc016e65c736a4e48bd95a1"
+    sha256 x86_64_linux:      "781f5489062daf3c12d13a994e0b568b1badc931d095782c267607cb4f7cb672"
   end
 
   depends_on "pkgconf" => :build
   depends_on "hiredis"
   depends_on "libevent"
   depends_on "libpq"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  uses_from_macos "sqlite"
+
+  deny_network_access!
 
   def install
-    ENV["SSL_CFLAGS"] = "-I#{Formula["openssl@3"].opt_include}"
-    ENV["SSL_LIBS"] = "-L#{Formula["openssl@3"].opt_lib} -lssl -lcrypto"
+    openssl = dep("openssl")
+    ENV["SSL_CFLAGS"] = "-I#{openssl.opt_include}"
+    ENV["SSL_LIBS"] = "-L#{openssl.opt_lib} -lssl -lcrypto"
     system "./configure", "--disable-silent-rules",
                           "--mandir=#{man}",
                           "--localstatedir=#{var}",

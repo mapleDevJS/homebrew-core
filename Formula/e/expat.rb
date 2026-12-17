@@ -1,8 +1,8 @@
 class Expat < Formula
   desc "XML 1.0 parser"
   homepage "https://libexpat.github.io/"
-  url "https://github.com/libexpat/libexpat/releases/download/R_2_7_5/expat-2.7.5.tar.lz"
-  sha256 "975e76ab8a5625190bd04a577fa9efc246798c25b8ec665acb6f7951be8b0646"
+  url "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz"
+  sha256 "61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa"
   license "MIT"
   compatibility_version 1
 
@@ -15,16 +15,17 @@ class Expat < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "04fed88fc5ea63211829695ae832be622bba9b224f8c84f4882a6776b3f5cca7"
-    sha256 cellar: :any,                 arm64_sequoia: "266fc399a590e756abd38ce5b2923c397876253704dd4c3fde01816dffb7843e"
-    sha256 cellar: :any,                 arm64_sonoma:  "8b5d48b744487494f5649db6f7a971bff4e48aac5fc48b16c19d6622787b04d1"
-    sha256 cellar: :any,                 sonoma:        "68d8779156448d1396abf021453156bede9a0c119e35b46f64cb901fe7dc5f8c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "24a79da446d9ca71589c8951de336f0b4851828007ee9ee03f3272b4ccc288e6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "79b6001a08f1a82a9bd2e23d0048f6d7fd812d14f5526f482ccff75b674dcc39"
+    manifest_sha256 "7657283d781d963d9657cb69599d820a5a47da96213c8f69d2668d14733d750f"
+    sha256 cellar: :any, arm64_golden_gate: "0e8be62afddc9e967408bccb554fedb2388dd984b01c0ad66d17add2cbb126b1"
+    sha256 cellar: :any, arm64_tahoe:       "60236e1bc7a8526ad2bbc8e80ea919e60521ced50d7fbae8e3505fb2574a3eb8"
+    sha256 cellar: :any, arm64_sequoia:     "543b98eddd6d8067bd2188008c5344f611a346eb85bb7ba19318a04673a87184"
+    sha256 cellar: :any, arm64_linux:       "4f08d765239bf8688edeb9a2ebcc0b028f3273f8515017ea02c645882df56cb1"
+    sha256 cellar: :any, x86_64_linux:      "3eb5a1ea53d34e6e3a631096c5552665ca4f826dcaf04bb55d4126cd742df009"
   end
 
   head do
     url "https://github.com/libexpat/libexpat.git", branch: "master"
+
     depends_on "autoconf" => :build
     depends_on "automake" => :build
     depends_on "docbook2x" => :build
@@ -33,12 +34,15 @@ class Expat < Formula
 
   keg_only :provided_by_macos
 
+  deny_network_access!
+
   def install
-    cd "expat" if build.head?
-    system "autoreconf", "-fiv" if build.head?
-    args = ["--mandir=#{man}"]
-    args << "--with-docbook" if build.head?
-    system "./configure", *std_configure_args, *args
+    if build.head?
+      cd "expat"
+      system "./buildconf.sh"
+      args = ["--with-docbook"]
+    end
+    system "./configure", *args, *std_configure_args
     system "make", "install"
   end
 

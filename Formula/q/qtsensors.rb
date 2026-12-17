@@ -1,15 +1,14 @@
 class Qtsensors < Formula
   desc "Provides access to sensors via QML and C++ interfaces"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtsensors-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtsensors-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtsensors-everywhere-src-6.11.0.tar.xz"
-  sha256 "412829258bc9f42766ed13a4b9d66604f184d349510b3248ec065cf90e1fc3c7"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtsensors-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtsensors-everywhere-src-6.12.1.tar.xz"
+  sha256 "68965b9ad073c4f535cb6028858f0217cca320a7fca087005d85d7750caaf7fb"
   license all_of: [
     { any_of: ["LGPL-3.0-only", "GPL-2.0-only", "GPL-3.0-only"] },
     "BSD-3-Clause", # *.cmake
   ]
-  compatibility_version 1
+  compatibility_version 2
   head "https://code.qt.io/qt/qtsensors.git", branch: "dev"
 
   livecheck do
@@ -17,12 +16,12 @@ class Qtsensors < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "4ea2463f8474d8e777927138c3319d13dc288057618c3f8481bcec1da9636f70"
-    sha256 cellar: :any,                 arm64_sequoia: "afe7493f7c9078fa51f3e51842bd8115d5baa64854afb285ff8bdb0b141bb7f0"
-    sha256 cellar: :any,                 arm64_sonoma:  "3f5ca5f47de1f3c5c0e82c701e9a0da481bae4f0ab179ae387e647b94f6386d5"
-    sha256 cellar: :any,                 sonoma:        "d2ce95fdeeaec00e92d06fd9e8b08e061d62a1cdbf7efa4b5e8ac1239085baa7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4ed2843ec56d976a0f7936a325d3324d5f391d2e48a45797f0c2e2de38d9458e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "509ed7f5f2e03ca5d2fa51ea0775d2b3ebe06ce4defd327d3b0228d622cfa3fe"
+    manifest_sha256 "3443c0e5d569bd0e07cfb1941b7c10b24b22caf6f514f9bbf9af9f7553540dad"
+    sha256 cellar: :any, arm64_golden_gate: "90ba0614e490838034f0944105dda2658a999800285b9d5e190eda5144855bee"
+    sha256 cellar: :any, arm64_tahoe:       "6154a41fa12821bf767335db7b9aae7fe1c63e1b15064a0f674ffd5f5655356f"
+    sha256 cellar: :any, arm64_sequoia:     "32bbc4c48ab35afdf06792b82ddd732b687f11a7f2b1ae55fda677e370d52791"
+    sha256 cellar: :any, arm64_linux:       "ce18fae5981311f29df0e6da0d4e417c78a93b243215971defbed2eda2e44ae6"
+    sha256 cellar: :any, x86_64_linux:      "007831787b081e2e7a8889c9bdfbfaa037310b32f4e1af24410002cd5a4a08c9"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -31,6 +30,10 @@ class Qtsensors < Formula
 
   depends_on "qtbase"
   depends_on "qtdeclarative"
+
+  conflicts_with "qt@5", because: "both link conflicting binaries"
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -82,7 +85,7 @@ class Qtsensors < Formula
 
     ENV.delete "CPATH" if OS.mac?
     mkdir "qmake" do
-      system Formula["qtbase"].bin/"qmake", testpath/"test.pro"
+      system formula_opt_bin("qtbase")/"qmake", testpath/"test.pro"
       system "make"
       system "./test"
     end

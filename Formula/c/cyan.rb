@@ -6,58 +6,75 @@ class Cyan < Formula
   url "https://github.com/asdfzxcvbn/pyzule-rw/archive/refs/tags/v1.4.4.tar.gz"
   sha256 "fa2ce2a9a715ef9691f77a293ad58a61a6daf170896aebf32024c0ee797fc4a4"
   license "Unlicense"
+  revision 1
   head "https://github.com/asdfzxcvbn/pyzule-rw.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "3aaa04dcb1c17fb7c594bf66255d9657bad473ad3192f2f953a459a6ef117555"
-    sha256 cellar: :any,                 arm64_sequoia: "2afe45a12098c644a1783fde362b37338ef093eae02f027c69594827cc988df2"
-    sha256 cellar: :any,                 arm64_sonoma:  "8704c006c8abc7cb5f92f02a6fc45ffae48b99098de33cbfc0cf3d0c5aa7d955"
-    sha256 cellar: :any,                 sonoma:        "eb51d22bf9f8d1ca28278c1873893b47b1f50ebca6c9cab061561beda3cc6f08"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "739a405a26eaad070e1b0fc5094a8140db6d947492d8772f901ad45a90ab9114"
+    rebuild 1
+    manifest_sha256 "de2c7689710f33939b59a0323d75a41d4a96c518b5ac96ab91ef1e38b0f44c22"
+    sha256 cellar: :any, arm64_golden_gate: "52cc6000a9a67a242f455db1e13ba2a31664d164f251cf92d2c61a6b21630f1e"
+    sha256 cellar: :any, arm64_tahoe:       "9482f01935c9f0df5f2b5b910622901b2e696d25ae49957674578f9760ded5e9"
+    sha256 cellar: :any, arm64_sequoia:     "b7963eb2fb7d37c639f19ffb38c93e428ec366afead86daa3e617c5b4e24f0dd"
+    sha256 cellar: :any, arm64_linux:       "f37df5113c3af409e21a94825643b65a25af250190366fac4ee055c937c72ebc"
+    sha256 cellar: :any, x86_64_linux:      "3f10e6d697bdb75a5038dd5b960defc8d384a4211a2eb7681d02ed4c8c092225"
   end
 
-  depends_on "python@3.14"
+  depends_on "cmake" => :build # for lief
+  depends_on "ninja" => :build # for lief
+  depends_on "rust" => :build # for lief
+  depends_on "ldid-procursus"
+  depends_on "python@3.15"
 
   on_linux do
-    depends_on arch: :x86_64 # insert_dylib does not support Linux arm64
     depends_on "llvm"
   end
 
-  def install
-    venv = virtualenv_create(libexec, "python3.14")
-    venv.pip_install buildpath
-    bin.install_symlink libexec/"bin/cyan"
-    bin.install_symlink libexec/"bin/cgen"
+  resource "lief" do
+    url "https://github.com/lief-project/LIEF/archive/refs/tags/1.0.0.tar.gz"
+    sha256 "2cf412695ff739d82e129db441e5c2025f3bb4873a3d3a1d3dd4cf300b682abd"
 
-    site_packages = libexec/Language::Python.site_packages("python3.14")
+    livecheck do
+      url :url
+    end
+  end
+
+  allow_network_access! :build
+
+  def install
+    venv = virtualenv_install_with_resources without: "lief"
+
+    # https://lief.re/doc/latest/compilation.html#python-bindings
+    resource("lief").stage do
+      venv.pip_install Pathname.pwd/"api/python"
+    end
 
     # Keep only tool binaries for the current OS/architecture pair.
-    tools_system = OS.mac? ? "Darwin" : "Linux"
-    tools_arch = if OS.mac?
-      Hardware::CPU.arm? ? "arm64" : "x86_64"
+    tools_arch = if !OS.mac? && Hardware::CPU.arm64?
+      "aarch64"
     else
-      Hardware::CPU.arm? ? "aarch64" : "x86_64"
+      Hardware::CPU.arch.to_s
     end
-    tools_root = site_packages/"cyan/tools"
-    tools_root.children.each do |system_dir|
-      next unless system_dir.directory?
-      next if system_dir.basename.to_s == tools_system
+    tools_root = venv.site_packages/"cyan/tools"
+    tools_os_dir = tools_root/OS.kernel_name
+    tools_dir = tools_os_dir/tools_arch
+    rm_r(tools_root.children.select(&:directory?) - [tools_os_dir])
+    rm_r(tools_os_dir.children.select(&:directory?) - [tools_dir])
 
-      rm_r system_dir
-    end
+    # Replace prebuilt binaries
+    tools_dir.each_child do |tool|
+      cmd = tool.basename.to_s
+      rm(tool)
+      next if cmd == "insert_dylib" # has no license so fall back to LIEF
 
-    current_system_dir = tools_root/tools_system
-    current_system_dir.children.each do |arch_dir|
-      next unless arch_dir.directory?
-      next if arch_dir.basename.to_s == tools_arch
-
-      rm_r arch_dir
-    end
-
-    if OS.linux?
-      tools_dir = current_system_dir/tools_arch
-      rm tools_dir/"lipo"
-      tools_dir.install_symlink Formula["llvm"].opt_bin/"llvm-lipo" => "lipo"
+      replacement = if cmd == "ldid"
+        formula_opt_bin("ldid-procursus")/cmd
+      elsif OS.linux?
+        formula_opt_bin("llvm")/"llvm-#{cmd.tr("_", "-")}"
+      else
+        DevelopmentTools.locate(cmd)
+      end
+      odie "Unable to find replacement for prebuilt #{cmd}!" if replacement.blank? || !replacement.exist?
+      ln_s replacement.relative_path_from(tools_dir), tools_dir/cmd
     end
   end
 

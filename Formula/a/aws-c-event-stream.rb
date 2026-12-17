@@ -1,24 +1,27 @@
 class AwsCEventStream < Formula
   desc "C99 implementation of the vnd.amazon.eventstream content-type"
   homepage "https://github.com/awslabs/aws-c-event-stream"
-  url "https://github.com/awslabs/aws-c-event-stream/archive/refs/tags/v0.7.0.tar.gz"
-  sha256 "88835b4c78462547917f622fd9dda45c991b7e356d9c07e2f0537d4d97fbd4fb"
+  url "https://github.com/awslabs/aws-c-event-stream/archive/refs/tags/v1.0.0.tar.gz"
+  sha256 "c3817ab04bf9c70fa3582a31243666a9a643ebe45f121f58d5fef5ff4787f8e0"
   license "Apache-2.0"
-  compatibility_version 1
+  revision 1
+  compatibility_version 2
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "650f8d16066cb5429d0dc4f5ffd60fdd63c402c184d2fd9cd9c9592c8f3edbea"
-    sha256 cellar: :any,                 arm64_sequoia: "d85395211ce132b8840e4805479503486f6346cc173712edba721acc90a891ef"
-    sha256 cellar: :any,                 arm64_sonoma:  "1d418d1fe1df20d6b8d7c046da560d561e0f9676773f60654c659559f702d4fc"
-    sha256 cellar: :any,                 sonoma:        "07eebede34f51bac83219ce13f1afb4fbf262460e8a21b4cf2dcf637e9a64e65"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9bf7e81a5d77851096f96adbe69f216ec3d08aad50093c98071d114d99a7841d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2da13887f8427923c7f22c7e2fa87d380d1a2be1c990cf6ef01ec73605606fda"
+    manifest_sha256 "397ba00e1f47d91e07f25296f1241d644a7899d60372724e4981eda0ff1a1271"
+    sha256 cellar: :any, arm64_golden_gate: "7f7a1f5d3435b401dadd509955225a96df462bcb40a470be2f69540fc04fbee3"
+    sha256 cellar: :any, arm64_tahoe:       "a4fa6ea2c5ca98bdff56e4570fb21301ce43b666b06311c9d57fa5f17a349147"
+    sha256 cellar: :any, arm64_sequoia:     "a14c5ec4f3ee3b3b825ffe9809c5ff027af33c04e77bb685ac80dd76c6135fd6"
+    sha256 cellar: :any, arm64_linux:       "bd10341b5a3aae1d541bd8640db708e333bc51fbedef51b57bafcf332a5a5096"
+    sha256 cellar: :any, x86_64_linux:      "7484d7bc56734a148d56b6ceb1b03792b5dbde78218ad94b7929a20f4c897fbb"
   end
 
   depends_on "cmake" => :build
   depends_on "aws-c-common"
   depends_on "aws-c-io"
   depends_on "aws-checksums"
+
+  deny_network_access!
 
   def install
     args = ["-DBUILD_SHARED_LIBS=ON"]
@@ -55,7 +58,7 @@ class AwsCEventStream < Formula
       }
     C
     system ENV.cc, "test.c", "-o", "test", "-L#{lib}", "-laws-c-event-stream",
-                   "-L#{Formula["aws-c-common"].opt_lib}", "-laws-c-common"
+                   "-L#{formula_opt_lib("aws-c-common")}", "-laws-c-common"
     system "./test"
   end
 end

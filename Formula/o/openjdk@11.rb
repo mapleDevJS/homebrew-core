@@ -1,8 +1,8 @@
 class OpenjdkAT11 < Formula
   desc "Development kit for the Java programming language"
   homepage "https://openjdk.org/"
-  url "https://github.com/openjdk/jdk11u/archive/refs/tags/jdk-11.0.30-ga.tar.gz"
-  sha256 "5357c80e529dc131cbd8eb1121fa1e54bae7aaa53c038391ea053281266c1718"
+  url "https://github.com/openjdk/jdk11u/archive/refs/tags/jdk-11.0.33.1-ga.tar.gz"
+  sha256 "292f87dac41b2e9b717cb567ea9bb8c50596ee928c9fe31f95752c3d7daf7018"
   license "GPL-2.0-only"
   compatibility_version 1
 
@@ -12,16 +12,18 @@ class OpenjdkAT11 < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "cc39878610883e6bd2b7fd4bbec7d97a4561ba8d196df32424629391cf5e32c0"
-    sha256 cellar: :any,                 arm64_sequoia: "7f50d2b87ceb160ee580777aa702e8827b82235c8c0000b75f41464b4e2d27f7"
-    sha256 cellar: :any,                 arm64_sonoma:  "0a49166a5a50ee00e65d22e80b8a5e8fb9193e6be5e6789d903d83d67c5f9eca"
-    sha256 cellar: :any,                 sonoma:        "3dccdd9e3052c5a9ddde091407d24a4fe2f7cfc41028ace08ea6d2890fbdd909"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "57585af6588c21f64a4102d776bf19fb1c44efdabb855eac3297c484a45b32b7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cc2c7f36d3022e4c8eb698d2afa82215ffa2f8ab58bea63c8fc2a04e84522115"
+    manifest_sha256 "08680e2c46440768cdd373b70412e63bb6ff481143feca231be14dc3cae3cee6"
+    sha256 cellar: :any, arm64_golden_gate: "c45ac373f1d776a96abc5c5f3e8749aacb32bb1d172af3a5dc33eb272116ebd3"
+    sha256 cellar: :any, arm64_tahoe:       "ab71ac5e633dd0552d6d4fe818eabc2654dc2c0ad1b9a04d0ea2305188fd421b"
+    sha256 cellar: :any, arm64_sequoia:     "c0e6f8089482d25f044b2aac5ebb4a880035ed1dade94c9e20a4162a013b841f"
+    sha256 cellar: :any, arm64_linux:       "33ae3dec80e612e01c7e8be91968f56bbb4228f5f6dd0a9a967a1ae551865a92"
+    sha256 cellar: :any, x86_64_linux:      "126751dbe2ab33f370aac1dcc5416ba05614a450407007fbb46c295ad6c44ea2"
   end
 
   keg_only :versioned_formula
+
+  deprecate! date: "2023-09-30", because: :unmaintained
+  disable! date: "2032-01-31", because: :unmaintained
 
   depends_on "autoconf" => :build
   depends_on "pkgconf" => :build
@@ -32,19 +34,19 @@ class OpenjdkAT11 < Formula
   depends_on "libpng"
   depends_on "little-cms2"
 
-  uses_from_macos "cups"
-  uses_from_macos "unzip"
-  uses_from_macos "zip"
+  uses_from_macos "unzip" => :build
+  uses_from_macos "zip" => :build
+  uses_from_macos "cups" => :no_linkage
 
   on_linux do
+    depends_on "libxt" => :build
     depends_on "alsa-lib"
-    depends_on "fontconfig"
+    depends_on "fontconfig" => :no_linkage
     depends_on "libx11"
     depends_on "libxext"
     depends_on "libxi"
-    depends_on "libxrandr"
+    depends_on "libxrandr" => :no_linkage
     depends_on "libxrender"
-    depends_on "libxt"
     depends_on "libxtst"
     depends_on "zlib-ng-compat"
   end
@@ -54,8 +56,8 @@ class OpenjdkAT11 < Formula
   resource "boot-jdk" do
     on_macos do
       on_arm do
-        url "https://cdn.azul.com/zulu/bin/zulu11.84.17-ca-jdk11.0.29-macosx_aarch64.tar.gz"
-        sha256 "09ed1734c2d88fadcb75fdbec1ba5467d32e7fa2b10894541aa8e3d3ce78dc2d"
+        url "https://cdn.azul.com/zulu/bin/zulu11.88.17-ca-jdk11.0.31-macosx_aarch64.tar.gz"
+        sha256 "fe756215bc360cab0703c9c851f7e46d4762591dff33011420a710d4950e79b1"
       end
       on_intel do
         url "https://download.java.net/java/GA/jdk11/9/GPL/openjdk-11.0.2_osx-x64_bin.tar.gz"
@@ -64,8 +66,8 @@ class OpenjdkAT11 < Formula
     end
     on_linux do
       on_arm do
-        url "https://cdn.azul.com/zulu/bin/zulu11.84.17-ca-jdk11.0.29-linux_aarch64.tar.gz"
-        sha256 "5a225a0fe0a92bc6c04c8c5aeb03c697c6fd114465829f23e494a2ad44fa1cc0"
+        url "https://cdn.azul.com/zulu/bin/zulu11.88.17-ca-jdk11.0.31-linux_aarch64.tar.gz"
+        sha256 "8fa22d2c45355b7db381f932f8cda60f959299e2836167d79f0ccb3b1465f0fb"
       end
       on_intel do
         url "https://download.java.net/java/GA/jdk11/9/GPL/openjdk-11.0.2_linux-x64_bin.tar.gz"
@@ -74,10 +76,13 @@ class OpenjdkAT11 < Formula
     end
   end
 
+  # uses local ports during build process
+  allow_network_access! :build
+
   def install
     boot_jdk = buildpath/"boot-jdk"
     resource("boot-jdk").stage boot_jdk
-    boot_jdk /= "Contents/Home" if OS.mac? && !Hardware::CPU.arm?
+    boot_jdk /= "Contents/Home" if OS.mac?
     java_options = ENV.delete("_JAVA_OPTIONS")
 
     args = %W[
@@ -107,6 +112,7 @@ class OpenjdkAT11 < Formula
     ]
 
     ldflags = ["-Wl,-rpath,#{loader_path.gsub("$", "\\$$")}/server"]
+
     args += if OS.mac?
       ldflags << "-headerpad_max_install_names"
 
@@ -115,8 +121,8 @@ class OpenjdkAT11 < Formula
 
       %W[
         --enable-dtrace
-        --with-freetype-include=#{Formula["freetype"].opt_include}
-        --with-freetype-lib=#{Formula["freetype"].opt_lib}
+        --with-freetype-include=#{formula_opt_include("freetype")}
+        --with-freetype-lib=#{formula_opt_lib("freetype")}
         --with-sysroot=#{MacOS.sdk_path}
       ]
     else
@@ -127,11 +133,11 @@ class OpenjdkAT11 < Formula
         --with-stdc++lib=dynamic
       ]
     end
+
     args << "--with-extra-ldflags=#{ldflags.join(" ")}"
 
-    if DevelopmentTools.clang_build_version == 1600
-      args << "--with-extra-cflags=-mllvm -enable-constraint-elimination=0"
-    end
+    # Fix: prevent clang C++ driver from receiving `-std=gnu23` (Homebrew CI macOS + Linux toolchains)
+    args << "--with-extra-cxxflags=-std=gnu++17"
 
     system "bash", "configure", *args
 
@@ -164,7 +170,7 @@ class OpenjdkAT11 < Formula
   test do
     (testpath/"HelloWorld.java").write <<~JAVA
       class HelloWorld {
-        public static void main(String args[]) {
+        public static void main(String[] args) {
           System.out.println("Hello, world!");
         }
       }

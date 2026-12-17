@@ -1,8 +1,8 @@
 class IncludeWhatYouUse < Formula
   desc "Tool to analyze #includes in C and C++ source files"
   homepage "https://include-what-you-use.org/"
-  url "https://include-what-you-use.org/downloads/include-what-you-use-0.26.src.tar.gz"
-  sha256 "5247c0c9a59df9d14e8aa7408ffec4134c6a4aef12f590929111fbfeac930a08"
+  url "https://include-what-you-use.org/downloads/include-what-you-use-0.27.src.tar.gz"
+  sha256 "f6871eeea7dc9741cd00aae546d7514abe84b91ca3d1f096f15095e6ac14875f"
   license "NCSA"
   head "https://github.com/include-what-you-use/include-what-you-use.git", branch: "master"
 
@@ -16,12 +16,12 @@ class IncludeWhatYouUse < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e9305ba6904fb9eaf0667bf1ecb997ac246f9324a8a7ab8dda143cea9fe68d7f"
-    sha256 cellar: :any,                 arm64_sequoia: "682e8c9a6382511726473c66db09aa6d1ff49dcb9de8cadf5fb076c58640d692"
-    sha256 cellar: :any,                 arm64_sonoma:  "c22754d7c061f04621025f151d0aeee90da20bd9dfab05e92fe7e18d05e8050e"
-    sha256 cellar: :any,                 sonoma:        "fac4b6b56a0f3dd03be07545c89b3be4ac623398ccc8a6b8ea1e46117ba8a585"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "49d35bcdc687d3501d9c9e7c89f4d44d0650beb24f7f2f2562c2d0cd1075cfba"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e2d2879a2aa78ab98386305bf0f4b53b998ba4554f6bcf9cbd0422734c316974"
+    manifest_sha256 "05790883301e8572aabdddbd849ea81f54693e37533f976ddcd86904203c7071"
+    sha256 cellar: :any, arm64_golden_gate: "4fce5918451b08ad5cd0a827748950af2b538d4f282fabbe342bfbfbc2b71dd5"
+    sha256 cellar: :any, arm64_tahoe:       "351fa8bc1e7418609ff30597104d5dc987f941f5a5129543de1fc8c1449def9f"
+    sha256 cellar: :any, arm64_sequoia:     "66c6f3859580a31a845875d49c30f5c3adc9adf66069765850c9d1058ba72413"
+    sha256 cellar: :any, arm64_linux:       "5bea47087378a639d64d68166a1e21e5f2afe1baa66f8a288cb76ba2ff801a59"
+    sha256 cellar: :any, x86_64_linux:      "24d4126ed0b06b7e3614b48327bec953e3e2e2fd29829b34b705be555501e7c8"
   end
 
   depends_on "cmake" => :build
@@ -33,16 +33,19 @@ class IncludeWhatYouUse < Formula
   end
 
   def llvm
-    deps.map(&:to_formula).find { |f| f.name.match?(/^llvm(@\d+(\.\d+)*)?$/) }
+    dep("llvm").to_formula
   end
+
+  deny_network_access!
 
   def install
     resource_dir = Utils.safe_popen_read(llvm.opt_bin/"clang", "-print-resource-dir").chomp
     resource_dir.sub! llvm.prefix.realpath, llvm.opt_prefix
 
+    relative_resource_dir = Pathname(resource_dir).relative_path_from(bin)
     args = %W[
       -DIWYU_RESOURCE_RELATIVE_TO=iwyu
-      -DIWYU_RESOURCE_DIR=#{Pathname(resource_dir).relative_path_from(bin)}
+      -DIWYU_RESOURCE_DIR=#{relative_resource_dir}
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args

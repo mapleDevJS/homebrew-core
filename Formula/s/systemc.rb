@@ -1,8 +1,8 @@
 class Systemc < Formula
   desc "Core SystemC language and examples"
   homepage "https://systemc.org/overview/systemc/"
-  url "https://github.com/accellera-official/systemc/archive/refs/tags/3.0.2.tar.gz"
-  sha256 "9b3693ed286aab958b9e5d79bb0ad3bc523bbc46931100553275352038f4a0c4"
+  url "https://github.com/accellera-official/systemc/archive/refs/tags/3.0.3.tar.gz"
+  sha256 "6b4906fe564c81941b5d57c75ee9b20c44c3f4ead1cf607f38ff7beea9aacce4"
   license "Apache-2.0"
 
   livecheck do
@@ -11,25 +11,22 @@ class Systemc < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "15b664b77b7660ce613e8219fb38b3dc192431896fe645906b97a57ce3ef03d2"
-    sha256 cellar: :any,                 arm64_sequoia: "be8e6a1922de610fda5745e21b8a2f1a8ae64db9afef613395ada807f218caf9"
-    sha256 cellar: :any,                 arm64_sonoma:  "e4c83297291edc511fcef51f9a87d919b4a7bb05059cf90be30de4614dd4f360"
-    sha256 cellar: :any,                 sonoma:        "6e344cab620163cae309e39ddfef2a322d4906340b75b73a5ce236939f5dbfa9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2fa78339db2c12469cd5b4af5b79be4c5b0ec1c75cee2d28a54a049f62ad4ffb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6b646135f7f9d2940ab5b0c4c6eafc5fcf0c2632933664964d5747cf9e1c87ac"
+    manifest_sha256 "dac7f5ecd7700e469c014bdd766b5babf37612543be174d3f652279c3856c456"
+    sha256 cellar: :any, arm64_golden_gate: "fcd5186cdeab5b80b87cfa28ee9ff624a60bf5d0ffa41ae3dc21756f228b0c4b"
+    sha256 cellar: :any, arm64_tahoe:       "c008aa010a53956b9aa13a13d7a7b0f7ea26787f24cc6f40c93a72d6d9a2792c"
+    sha256 cellar: :any, arm64_sequoia:     "8560e9ae47a230b7bbec101b4f865b71782d9fc6af3eff00d92b9cd777fed492"
+    sha256 cellar: :any, arm64_linux:       "ddf90d22af1cfec1739170292688e17b9757b8d1e1d28f0fc006d01d4e05b4b6"
+    sha256 cellar: :any, x86_64_linux:      "0a36fe41e9ff4727ec773bbcb6bdf972f17fe58cc75950dd1405e39c4bd2556d"
   end
 
-  depends_on "autoconf" => :build
-  depends_on "autoconf-archive" => :build
-  depends_on "automake" => :build
-  depends_on "doxygen" => :build
-  depends_on "libtool" => :build
+  depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
-    ENV.append "CXXFLAGS", "-std=gnu++17"
-    system "autoreconf", "--force", "--install", "--verbose"
-    system "./configure", "--with-unix-layout", *std_configure_args
-    system "make", "install"
+    system "cmake", "-S", ".", "-B", "build", *std_cmake_args
+    system "cmake", "--build", "build"
+    system "cmake", "--install", "build"
   end
 
   test do

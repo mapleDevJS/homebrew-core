@@ -1,10 +1,11 @@
 class GitAnnex < Formula
   desc "Manage files with git without checking in file contents"
   homepage "https://git-annex.branchable.com/"
-  url "https://hackage.haskell.org/package/git-annex-10.20260316/git-annex-10.20260316.tar.gz"
-  sha256 "57c36e06aa97ed950bb59a050b85ebdc8748220c2457b4dbb10163d2cb57f009"
+  url "https://hackage.haskell.org/package/git-annex-10.20261215/git-annex-10.20261215.tar.gz"
+  sha256 "0b09dff6c1d42f053042501fb41f15d26e4fc55e10f92adb2a6875fdedd2b7bf"
   license all_of: ["AGPL-3.0-or-later", "BSD-2-Clause", "BSD-3-Clause",
                    "GPL-2.0-only", "GPL-3.0-or-later", "MIT"]
+  compatibility_version 1
   head "git://git-annex.branchable.com/", branch: "master"
 
   livecheck do
@@ -13,19 +14,21 @@ class GitAnnex < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "4c9f1f4ba2287c46bfa5bf7ea11ebd01037d8c23550126f00002f65545cb8e89"
-    sha256 cellar: :any,                 arm64_sequoia: "d7ec6e7dd2d605294249a6182b6c9fc9af5c56ed76163e4d8182725b7f0c827b"
-    sha256 cellar: :any,                 arm64_sonoma:  "1de9b2491652cbaa4eb7502cbedfa4ebcb9face8901d639c5bc7b2ffa1cceef6"
-    sha256 cellar: :any,                 sonoma:        "23af7c516480886ae64808f05da065916f97a0301f74213a855a013a667ed3eb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9656a28504a99b889c810173a4e42d565b5c29bb2ba2e95a155343a3f14da94d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "72200aea0a9830d129c422ad80740677169d79ba772bf7399a0d6580024e63c6"
+    manifest_sha256 "fd015557d4aaf98107262cb0244acd9aa75b4a1d024e251c004da230016d60bf"
+    sha256 cellar: :any, arm64_golden_gate: "97bec30a41816af3c5800a8829e1427415e2bc89ae1ee79992c8b9e9dee61545"
+    sha256 cellar: :any, arm64_tahoe:       "eba2034558cd135ab216271bfb967a384f98dfe1d1716d4222acc1851f2af17b"
+    sha256 cellar: :any, arm64_sequoia:     "5c0ee00124e1f8982fdb3756d9a82dcca42f959a292525eae5994cb216f83c70"
+    sha256 cellar: :any, arm64_linux:       "5a246badcfe9d58f675d745d1c440c6fdfb23ac02414ad97cb486d2c0174a0bf"
+    sha256 cellar: :any, x86_64_linux:      "a240fc65b052f9b0198b2caf6a24fa057a21e1ed07398e7b49965d91925945d6"
   end
 
   depends_on "cabal-install" => :build
   depends_on "ghc" => :build
   depends_on "pkgconf" => :build
+  depends_on "botan"
   depends_on "gmp"
   depends_on "libmagic"
+  depends_on "sqlite"
 
   uses_from_macos "libffi"
 
@@ -33,12 +36,25 @@ class GitAnnex < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
+  deny_network_access!
+
+  def fetch
+    args = [
+      # Workaround to build with GHC 9.14
+      "--allow-newer=base,template-haskell",
+      # Workaround build failing if memory flag falls back to negated resolution
+      "--constraint=aws<0.25.3",
+      # Unbundle sqlite
+      "--constraint=persistent-sqlite +systemlib +use-pkgconfig",
+    ]
+    system "cabal", "v2-configure", *args
 
     system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args, "--flags=+S3 +Servant"
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args
     bin.install_symlink "git-annex" => "git-annex-shell"
     bin.install_symlink "git-annex" => "git-remote-annex"
     bin.install_symlink "git-annex" => "git-remote-tor-annex"

@@ -1,25 +1,31 @@
 class Gabo < Formula
   desc "Generates GitHub Actions boilerplate"
-  homepage "https://github.com/ashishb/gabo"
-  url "https://github.com/ashishb/gabo/archive/refs/tags/v1.7.8.tar.gz"
-  sha256 "40ef49ee16cefd0c0c798fea45359c3d134fbb3efe409741748424a601ce3237"
+  homepage "https://ashishb.net/tech/common-pitfalls-of-github-actions/"
+  url "https://github.com/ashishb/gabo/archive/refs/tags/v1.28.0.tar.gz"
+  sha256 "d647d683b7cc05df31811ae307cd5f47181139b2f7549b4e9b77c4a7ef7b639c"
   license "Apache-2.0"
   head "https://github.com/ashishb/gabo.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3659a389fc76d79407a2de7a8dd369127660cb9c2ada08e879773d5ea1762e1d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3659a389fc76d79407a2de7a8dd369127660cb9c2ada08e879773d5ea1762e1d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3659a389fc76d79407a2de7a8dd369127660cb9c2ada08e879773d5ea1762e1d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "994c91ef72296ef74b4b3fe5f50812496a89af47a349f71ef0fbcdc81e520ea6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5eee6684aee5f9f722a8b334321baa60fe99fcba37bea844be5e6e1c07c87232"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "180b4ea968743c12bda33337f189b9f0ee00c80b2c003d520fd4b5ff0733eaad"
+    manifest_sha256 "5756fa8cd0bfea1ff8d2a4744f31f23eae7f65f8ac1dfd82b8fca07189a2b331"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ea110e45838b9f038ecc508cd1ef04092329b29ab4eccb02b13113ff40ceb7db"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ea110e45838b9f038ecc508cd1ef04092329b29ab4eccb02b13113ff40ceb7db"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ea110e45838b9f038ecc508cd1ef04092329b29ab4eccb02b13113ff40ceb7db"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b6cd2eae55ccc8e3f855b60901c4961bd35d176ecdb8bd9821dcb9ee07200820"
+    sha256 cellar: :any,                 x86_64_linux:      "11e0abf2be1d7531fac943a802d43e47a9e7947db78373221a8c02076a7358eb"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download", "-C", "src/gabo"
+  end
+
   def install
     cd "src/gabo" do
-      system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/gabo"
+      system "go", "build", *std_go_args, "./cmd/gabo"
     end
   end
 

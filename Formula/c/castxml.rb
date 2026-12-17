@@ -1,10 +1,9 @@
 class Castxml < Formula
   desc "C-family Abstract Syntax Tree XML Output"
   homepage "https://github.com/CastXML/CastXML"
-  url "https://github.com/CastXML/CastXML/archive/refs/tags/v0.7.0.tar.gz"
-  sha256 "e70728229db5444384befcba9681a01497e9a19e35166ce1ffef3b5cbc8eeefe"
+  url "https://github.com/CastXML/CastXML/archive/refs/tags/v0.8.0.tar.gz"
+  sha256 "68e91af54851ef341fae72299f7576892c3317f7b40d00590ed79d00dc30a16c"
   license "Apache-2.0"
-  revision 1
   head "https://github.com/CastXML/castxml.git", branch: "master"
 
   livecheck do
@@ -13,16 +12,18 @@ class Castxml < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "dac8eb2ebe8f34868e8f9e4851507ec1b36d2617be04670149d09df4ba7e8a77"
-    sha256 cellar: :any,                 arm64_sequoia: "1d8e8c80d511b4caf120b190aaec38308805f46d12d11f8a25e63823e38ffb51"
-    sha256 cellar: :any,                 arm64_sonoma:  "3dc6b1a96297fecf5c67837c55edf34d81900f8e9cecbc33ba9839a3dbfff643"
-    sha256 cellar: :any,                 sonoma:        "196b284a940cb82eeaaef68c69816322d3780fd0ccff403f238064dc08e79073"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a3582afd45fd31626602e6e800110bc4433c7aaee98552d590bea3d19b739aff"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c1746325a50cb2b71178fd06d9759de65091313333efe38bca72faff558deff9"
+    manifest_sha256 "6c18ac146985ae5b10258c4f0d9ac0a6ccf194ab577ea95e52eac188094b6bfd"
+    sha256 cellar: :any, arm64_golden_gate: "039a14ae39047740a8b6850f53d88148b722bc071cd37395bb8a44c71cfae1f9"
+    sha256 cellar: :any, arm64_tahoe:       "66736a050176a0b00c1e9e4ce673d27d54bf71de45418a1fdf4237f9802febaa"
+    sha256 cellar: :any, arm64_sequoia:     "c9731c93b32a473bd9068438e8d5d883a20b26c2c5320779af2ada2d291aede8"
+    sha256 cellar: :any, arm64_linux:       "d95073b63b918f63e3539542ddb83ceb1f695df7f2460e1ab2264564e8295ffe"
+    sha256 cellar: :any, x86_64_linux:      "55dd10254d28551c47b417bd90e058dc37ee7389442816de913f4a1a9fa88cb4"
   end
 
   depends_on "cmake" => :build
   depends_on "llvm"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

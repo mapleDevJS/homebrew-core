@@ -1,8 +1,8 @@
 class SpirvTools < Formula
   desc "API and commands for processing SPIR-V modules"
   homepage "https://github.com/KhronosGroup/SPIRV-Tools"
-  url "https://github.com/KhronosGroup/SPIRV-Tools/archive/refs/tags/vulkan-sdk-1.4.341.0.tar.gz"
-  sha256 "15bfb678138cdf9cd1480dfb952547bbb66b763a735b6d5582578572f5c2e6f9"
+  url "https://github.com/KhronosGroup/SPIRV-Tools/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz"
+  sha256 "e6c83a215538fbfd265ccf398d3877985055df1273dbed73912bd05307664688"
   license "Apache-2.0"
   version_scheme 1
   compatibility_version 1
@@ -14,14 +14,12 @@ class SpirvTools < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "987d2e6c830ba5bd78ddb1ed153ff96300ae82f1214541da1b9d396b1ecf5fec"
-    sha256 cellar: :any,                 arm64_sequoia: "16870c601269fc1d9019e70216d72100700ac972733ca583a45b8dd4670993b6"
-    sha256 cellar: :any,                 arm64_sonoma:  "912dd89569602634bb84ddc2ce48102aafa8567499d30843f2f58b4e3760c86c"
-    sha256 cellar: :any,                 tahoe:         "06d3cde68bf229dcbd498dd5b120d073c06e6912ff434d795f46f2a6a5cb91e1"
-    sha256 cellar: :any,                 sequoia:       "5664d6e1c63a0e31c0cc712fe06dab8320564534c4713a32cd3b66b04c1a9bc0"
-    sha256 cellar: :any,                 sonoma:        "94d00bae6723ad522e0f311591d6e46991b6a4daf81d6d5208763c1b175650b1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a43324ad7687e75cb9370a0fca2de2bdb1f2ce659d865dc21c9387e0ea5ede87"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bbc4f609a57841786ca5829e4d41bb1d262035ef9e9239b2717dcb164a97d04e"
+    manifest_sha256 "1702cdc592f808ec4ce610e6b5f95596226348b73ed8f4372ca31cb80cef31fa"
+    sha256 cellar: :any, arm64_golden_gate: "be9c608d9d4062e661bf54c48df8eefcda66503655a68bcf251621eb4b4592d3"
+    sha256 cellar: :any, arm64_tahoe:       "f1b075c2a107e314872144082b0ae49c18c15d7002e818fb60fe62f2d1c72e5a"
+    sha256 cellar: :any, arm64_sequoia:     "bb9db0cc79ff0ac541fb4324840527101fb7f57dce9a8c43d92b9252ab12983a"
+    sha256 cellar: :any, arm64_linux:       "df8588d02e23b70111c93e2d015eee5fae1b2b0bcb811814871f5ed7532a9cb5"
+    sha256 cellar: :any, x86_64_linux:      "bd6916b758897be4fa710c214736c83fc46697ea425fdb118cf597b31c4e2a92"
   end
 
   depends_on "cmake" => :build
@@ -29,12 +27,14 @@ class SpirvTools < Formula
 
   uses_from_macos "python" => :build
 
+  deny_network_access!
+
   def install
     system "cmake", "-S", ".", "-B", "build",
                     "-DCMAKE_INSTALL_RPATH=#{rpath}",
                     "-DBUILD_SHARED_LIBS=ON",
                     "-DPython3_EXECUTABLE=#{which("python3")}",
-                    "-DSPIRV-Headers_SOURCE_DIR=#{Formula["spirv-headers"].opt_prefix}",
+                    "-DSPIRV-Headers_SOURCE_DIR=#{formula_opt_prefix("spirv-headers")}",
                     "-DSPIRV_SKIP_TESTS=ON",
                     "-DSPIRV_TOOLS_BUILD_STATIC=OFF",
                     *std_cmake_args

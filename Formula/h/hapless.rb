@@ -6,23 +6,24 @@ class Hapless < Formula
   url "https://files.pythonhosted.org/packages/2c/ab/a5c875f00927421371c9c36849030ba84dc171e7157575fd85126e893064/hapless-0.15.1.tar.gz"
   sha256 "b54707a5f77ac8e779bfd0c8c49344333e9d40a5c9479f0da1c303ffa237077d"
   license "MIT"
-  revision 1
+  revision 2
   head "https://github.com/bmwant/hapless.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f169b0818ad25ef07114e116e4e9334c44bb4ff0e5eccc13aae728e3a17e53e6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e57876a959e0ac43420f19167686995a7c451141ab243639d6828c84d0f89ba5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "81d714d9e2ca4ccc878aec973c7b60e32676e9c28ad87b82ef334367de09a399"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ab3e595aee0267253ee8d84c95cb0795b74b7519ac5ceb037b5aa2c58c470d89"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ba7b3f19bfa985154140df5a871ff98be1ff56db3d410a6a03fcb49462758984"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d45c8d4794f6121888e0c65e1e3c53ebc8137de42368ac378e297fec15ad965e"
+    rebuild 1
+    manifest_sha256 "46da1b0db50b6f94f042d1b7464d4d765c6e9ca35b45e6336eb6329b871063ff"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8c4a8abad7a825e0af46936d46b1d7c37dbf3a3bdff7a94c2e119b0a27f37eea"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "773eaf7faca505c02feaa8cc7a710414fcc832dbc6a7dde21612637bcf9ff1fb"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0210b50e7a01cfb54fbd8c11007103b568e5265bad5d8b5368341d191342f1f0"
+    sha256 cellar: :any,                 arm64_linux:       "eae7e3a0a9e25df4d88c2f8f415ab64cf3fc17ba87cfa5d03aac2258e5bb2fb0"
+    sha256 cellar: :any,                 x86_64_linux:      "981461e9ee40c4146e2960e14194ab6d76fad5d70cb9d4c6e10f3acb535b83b6"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   resource "click" do
-    url "https://files.pythonhosted.org/packages/3d/fa/656b739db8587d7b5dfa22e22ed02566950fbfbcdc20311993483657a5c0/click-8.3.1.tar.gz"
-    sha256 "12ff4785d337a1bb490bb7e9c2b1ee5da3112e94a8622f26a6c77f5d2fc6842a"
+    url "https://files.pythonhosted.org/packages/c7/0e/7fa0ef50764b67090eca4114772a2abf8b6148198475e54c660b97caeee6/click-8.5.0.tar.gz"
+    sha256 "ba0d2089de75ea0310e2dde03160e6ca10009947fb95a182f9b54021bb272e34"
   end
 
   resource "django-environ" do
@@ -31,13 +32,13 @@ class Hapless < Formula
   end
 
   resource "humanize" do
-    url "https://files.pythonhosted.org/packages/ba/66/a3921783d54be8a6870ac4ccffcd15c4dc0dd7fcce51c6d63b8c63935276/humanize-4.15.0.tar.gz"
-    sha256 "1dd098483eb1c7ee8e32eb2e99ad1910baefa4b75c3aff3a82f4d78688993b10"
+    url "https://files.pythonhosted.org/packages/0a/ea/13a1ef3c12d12662905801495283530251918b70d62d368f1d2e0272c70d/humanize-4.16.0.tar.gz"
+    sha256 "7dc2244a2f84a4bfb1d36c37bac80cd78e35cdc5c119206d87b018e1445f3a3f"
   end
 
   resource "markdown-it-py" do
-    url "https://files.pythonhosted.org/packages/5b/f5/4ec618ed16cc4f8fb3b701563655a69816155e79e24a17b651541804721d/markdown_it_py-4.0.0.tar.gz"
-    sha256 "cb0a2b4aa34f932c007117b194e945bd74e0ec24133ceb5bac59009cda1cb9f3"
+    url "https://files.pythonhosted.org/packages/06/ff/7841249c247aa650a76b9ee4bbaeae59370dc8bfd2f6c01f3630c35eb134/markdown_it_py-4.2.0.tar.gz"
+    sha256 "04a21681d6fbb623de53f6f364d352309d4094dd4194040a10fd51833e418d49"
   end
 
   resource "mdurl" do
@@ -51,8 +52,8 @@ class Hapless < Formula
   end
 
   resource "pygments" do
-    url "https://files.pythonhosted.org/packages/c3/b2/bc9c9196916376152d655522fdcebac55e66de6603a76a02bca1b6414f6c/pygments-2.20.0.tar.gz"
-    sha256 "6757cd03768053ff99f3039c1a36d6c0aa0b263438fcab17520b30a303a82b5f"
+    url "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz"
+    sha256 "610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c"
   end
 
   resource "rich" do
@@ -64,6 +65,8 @@ class Hapless < Formula
     url "https://files.pythonhosted.org/packages/ef/52/9ba0f43b686e7f3ddfeaa78ac3af750292662284b3661e91ad5494f21dbc/structlog-25.5.0.tar.gz"
     sha256 "098522a3bebed9153d4570c6d0288abf80a031dfdb2048d59a49e9dc2190fc98"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

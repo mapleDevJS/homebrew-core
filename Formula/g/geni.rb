@@ -1,24 +1,28 @@
 class Geni < Formula
   desc "Standalone database migration tool"
   homepage "https://github.com/emilpriver/geni"
-  url "https://github.com/emilpriver/geni/archive/refs/tags/v1.2.0.tar.gz"
-  sha256 "502092df412629b6a38862dea074edae022f41deab8d7da48445ade3b24430b4"
+  url "https://github.com/emilpriver/geni/archive/refs/tags/v1.3.4.tar.gz"
+  sha256 "2a57169850dded856604ff39f58e935b8678cc59b4d29be116a53557dc040d4a"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e6a5359e78bc6b71a9189c22079a1678404f02d0ef7e7222757ce5fb9c808cec"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "beda34d1febe4a0a0c975cc6b01a9671c8cf2311ea560c753b427941be4fe4ad"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3748b5f00546667d5e79caccf1c936b3e5b6e1580c5c2ca250acb8770f436b3e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "bf5a2eb2268b91b9b8581aee3ff3e10cfc1c54872492d81e4cd3c7afeddfa223"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d591a76d2d406f9b42aa694b8b90f6b3c8cc683497639cbb710beccc823f5fc1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3f36a0ff0a1d9e3d6169f062b258c7a3b799f5b66a2c9990280f2efe0653f278"
+    manifest_sha256 "1c89accf4af8e4ff085a43f3173cf835d871ed1519dd88f4b13d2e44edf7db3c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f85de71d95f1e2196dd5ff7a9aa8112e6fdeb7ab772e43d8f582225330d2eff5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2e898ce6d76bbaed220dadc127b92eff4c3126248945cafd4aebbc4fb300fd85"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "22471864ad6f91e46e18242dbc9656cb9bd850a42b9ddc1fb3244f91880216d9"
+    sha256 cellar: :any,                 arm64_linux:       "f4a8b10ef011dd62fd754be9e7e120658f5e148f3c148227e00031b8292b8b71"
+    sha256 cellar: :any,                 x86_64_linux:      "d8190253211cbb35a9138c8aca8f2c3120e6a4639d7af89c6b479b36a3e741cc"
   end
 
   depends_on "rust" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
-    # Workaround to build `aegis v0.9.3` for arm64 linux without -march `sha3`
-    ENV.append_to_cflags "-march=native" if OS.linux? && Hardware::CPU.arm?
     system "cargo", "install", *std_cargo_args
   end
 

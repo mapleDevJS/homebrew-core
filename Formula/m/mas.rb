@@ -1,11 +1,24 @@
 class Mas < Formula
   desc "Mac App Store command-line interface"
   homepage "https://github.com/mas-cli/mas"
-  url "https://github.com/mas-cli/mas.git",
-      tag:      "v6.0.1",
-      revision: "535562b304eb110700eb57f289317f7b5c41cb2d"
   license "MIT"
   head "https://github.com/mas-cli/mas.git", branch: "main"
+
+  stable do
+    url "https://github.com/mas-cli/mas.git",
+        tag:      "v7.0.0",
+        revision: "7c70ffdfd9f71a654300a78b3b627782e6abe1b4"
+
+    # Backport to fix build with Swift 6.4
+    on_tahoe :or_newer do
+      patch do
+        url "https://github.com/mas-cli/mas/commit/21a7eff7905fbc2daf79150287a6eb17496d1667.patch?full_index=1"
+        sha256 "e5b02ff06093c0f9f8a2c1eaea91aa5834ec7bc95ced6ab50f2e2b2e6306d319"
+        type :backport
+      end
+      patch :DATA # https://github.com/mas-cli/mas/commit/377a1e7147b29885b5370fe03f370421dff2ad2e
+    end
+  end
 
   livecheck do
     url :stable
@@ -13,31 +26,40 @@ class Mas < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "230f3f2b181f34401a690183ffe7ae26b038252b7a43a07bf49941fdcfaa4f56"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "40865540d35bab88be3b08906cbad8c529b519c4fe424f4584ff1740d6f781cb"
-    sha256 cellar: :any,                 arm64_sonoma:  "3b8df47fd3a3cc15e81475337e767a779a505692e169c09a8f556cd12f8473de"
-    sha256 cellar: :any,                 sonoma:        "127de59def45b51dae56f74280a21c807e7c4a670e2c8ae00c4559f2c21fdaec"
+    manifest_sha256 "53cf8d774f1576d9e12565d36bea3f8db9e0819c2ce1df06f86cf726a0e83173"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "641455eac9e2dfeaa0cff4238d4d644f6c2b91d25492e95c1ebc4461967eab97"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "294b2bb9fa19e6b395129d792fc5880b326906268d4ad023259e9aa9dee85a93"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8e1586d7240b2e3bfada5528fc18da035adbafdda2a55d4b69a00a272eedf88c"
+    sha256 cellar: :any,                 arm64_sonoma:      "3a7a9c6e7042ac3db18357200989a9ee89f730b067593445ec4d556e425a3eca"
+    sha256 cellar: :any,                 sonoma:            "53be6dd8eb7dcb6f930653f901c48ceea0602aa4584681faf92ffa35679bd1db"
   end
 
   depends_on :macos
 
   uses_from_macos "swift" => :build, since: :sequoia # swift 6.2+
+  uses_from_macos "jq", since: :sequoia
 
   on_sequoia :or_newer do
     depends_on xcode: ["26.0", :build]
   end
 
-  on_sonoma :or_older do
-    depends_on "swift" => :build
+  # Test looks up an app on itunes.apple.com
+  allow_network_access! :test
+
+  def fetch
+    # SwiftPM tries to apply its own sandbox, which cannot nest inside the
+    # build sandbox; Homebrew's sandbox still confines the whole process.
+    system "swift", "package", "resolve", "--disable-sandbox"
   end
 
   def install
     ENV["MAS_DIRTY_INDICATOR"] = ""
-    system "Scripts/build", "homebrew/core/mas", "--disable-sandbox", "-c", "release"
-    bin.install ".build/release/mas"
+    system "Scripts/build", "#{tap&.name}/#{name}", "--disable-sandbox", "-c", "release"
+    (libexec/"bin").install ".build/release/mas"
+    bin.install "Scripts/mas"
     system "swift", "package", "--disable-sandbox", "generate-manual"
     man1.install ".build/plugins/GenerateManual/outputs/mas/mas.1"
-    bash_completion.install "contrib/completion/mas-completion.bash" => "mas"
+    bash_completion.install "contrib/completion/mas.bash" => "mas"
     fish_completion.install "contrib/completion/mas.fish"
   end
 
@@ -46,3 +68,22 @@ class Mas < Formula
     assert_includes shell_output("#{bin}/mas info 497799835"), "Xcode"
   end
 end
+
+__END__
+diff --git a/Sources/mas/Utilities/Output/Printer.swift b/Sources/mas/Utilities/Output/Printer.swift
+index bf35ec1c3239da502ffc12bb9c48b368af2b88df..412cd17d28d72ead8de3c3d979ca1a53454e2758 100644
+--- a/Sources/mas/Utilities/Output/Printer.swift
++++ b/Sources/mas/Utilities/Output/Printer.swift
+@@ -116,10 +116,10 @@ struct Printer {
+ 	}
+ 
+ 	private func print(_ items: [String], separator: String, terminator: String, to fileHandle: FileHandle) {
+-		unsafe items.joined(separator: separator)
++		try? unsafe items.joined(separator: separator)
+ 			.appending(terminator)
+ 			.utf8
+-			.withContiguousStorageIfAvailable { try? unsafe fileHandle.write(contentsOf: unsafe $0) }
++			.withContiguousStorageIfAvailable(fileHandle.write(contentsOf:))
+ 	}
+ 
+ 	private func print(

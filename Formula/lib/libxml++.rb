@@ -1,35 +1,32 @@
 class Libxmlxx < Formula
   desc "C++ wrapper for libxml"
-  homepage "https://libxmlplusplus.sourceforge.net/"
-  url "https://github.com/libxmlplusplus/libxmlplusplus/releases/download/2.42.3/libxml++-2.42.3.tar.xz"
-  sha256 "74b95302e24dbebc56e97048e86ad0a4121fc82a43e58d381fbe1d380e8eba04"
+  homepage "https://libxmlplusplus.github.io/libxmlplusplus/"
+  url "https://github.com/libxmlplusplus/libxmlplusplus/releases/download/5.6.1/libxml++-5.6.1.tar.xz"
+  sha256 "4996e8a73995e8a4cd656c8591dce38181146edfc30cb47c97d1db3c56990ad7"
   license "LGPL-2.1-or-later"
-  revision 1
+  compatibility_version 2
 
   livecheck do
     url :stable
-    regex(/^v?(2\.([0-8]\d*?)?[02468](?:\.\d+)*?)$/i)
+    regex(/^v?(\d+\.([0-8]\d*?)?[02468](?:\.\d+)*?)$/i)
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "2ae111013e6054a6f75cb5af460b83fad5ddc9ef99bd4852140489053130803c"
-    sha256 cellar: :any, arm64_sequoia: "14b1de5dfecf8f74985f32b2024fa403ed2bb97c59843351fac956783468ee67"
-    sha256 cellar: :any, arm64_sonoma:  "d0a9d767fd866a1a7b993a5805c09f68ba4cef7f489d97949f7c92b5505ec52d"
-    sha256 cellar: :any, sonoma:        "e90b41d9e57fb9e404364f9753a6e05a59a7d4a113f0d7d1a3197116885cc30a"
-    sha256               arm64_linux:   "1431cd3ea47beea8cf74e6e37b34e1b19a90e896d7b207f96c4c46649f13eaef"
-    sha256               x86_64_linux:  "528fb163b90b28ed96f64e65743c5730ad142ea8ea5fb7a89f43876099da59f1"
+    manifest_sha256 "d2c42b82f35957bcbeeb2f952aeb7fe467e9102915f53d4e64d25306609031bb"
+    sha256 cellar: :any, arm64_golden_gate: "182c9944a6023fef0dcda471ac25cc29ed09310e7c05011b96a75d77de9a9a20"
+    sha256 cellar: :any, arm64_tahoe:       "fdbe9557488a16846189d4f49654a169871088fa73f86bd3812e3432dc4e7763"
+    sha256 cellar: :any, arm64_sequoia:     "487793daf95de7fef460f9061699e69789992630305506a29ce9a5c76f4a5624"
+    sha256 cellar: :any, arm64_linux:       "f1e371fbb6d89963a1f98a363c7b0d54f548c799ed233c6a989dff0c4a83e182"
+    sha256 cellar: :any, x86_64_linux:      "09494a8837bf85f1d5369e80809b146cc6f59f76ff06249322aef76648da5d51"
   end
 
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => [:build, :test]
-  depends_on "glibmm@2.66"
 
   uses_from_macos "libxml2"
 
-  # Fix naming clash with libxml macro.
-  # Backport of: https://github.com/libxmlplusplus/libxmlplusplus/pull/74
-  patch :DATA
+  deny_network_access!
 
   def install
     system "meson", "setup", "build", *std_meson_args
@@ -49,42 +46,9 @@ class Libxmlxx < Formula
          return 0;
       }
     CPP
-
-    flags = shell_output("pkgconf --cflags --libs libxml++-2.6").chomp.split
-    system ENV.cxx, "-std=c++11", "test.cpp", "-o", "test", *flags
+    command = "#{formula_opt_bin("pkgconf")}/pkgconf --cflags --libs libxml++-5.0"
+    flags = shell_output(command).strip.split
+    system ENV.cxx, "-std=c++17", "test.cpp", "-o", "test", *flags
     system "./test"
   end
 end
-
-__END__
-diff --git a/libxml++/parsers/textreader.cc b/libxml++/parsers/textreader.cc
-index 223dd9a..c80b0f4 100644
---- a/libxml++/parsers/textreader.cc
-+++ b/libxml++/parsers/textreader.cc
-@@ -19,7 +19,7 @@ public:
-   int Int(int value);
-   bool Bool(int value);
-   char Char(int value);
--  Glib::ustring String(xmlChar* value, bool free = false);
-+  Glib::ustring String(xmlChar* value, bool should_free = false);
-   Glib::ustring String(xmlChar const* value);
- 
-   TextReader & owner_;
-@@ -403,7 +403,7 @@ char TextReader::PropertyReader::Char(int value)
-   return value;
- }
- 
--Glib::ustring TextReader::PropertyReader::String(xmlChar* value, bool free)
-+Glib::ustring TextReader::PropertyReader::String(xmlChar* value, bool should_free)
- {
-   owner_.check_for_exceptions();
-   
-@@ -412,7 +412,7 @@ Glib::ustring TextReader::PropertyReader::String(xmlChar* value, bool free)
-     
-   const Glib::ustring result = (char *)value;
- 
--  if(free)
-+  if(should_free)
-     xmlFree(value);
- 
-   return result;

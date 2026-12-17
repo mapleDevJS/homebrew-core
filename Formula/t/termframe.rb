@@ -1,24 +1,31 @@
 class Termframe < Formula
   desc "Terminal output SVG screenshot tool"
   homepage "https://github.com/pamburus/termframe"
-  url "https://github.com/pamburus/termframe/archive/refs/tags/v0.8.3.tar.gz"
-  sha256 "91fd9496ddf27c573f742150a8966cb026240ba789e398a7b7ae7ca7f703b7b1"
+  url "https://github.com/pamburus/termframe/archive/refs/tags/v0.11.2.tar.gz"
+  sha256 "39d83152886737ffa22cdd48da8ef7c48155c7ce3bc63f85127e3d20daf9077d"
   license "MIT"
   head "https://github.com/pamburus/termframe.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e3d3911175f7255ff09163996d38e983e3452f405b2378656109208f4abb7da3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a9b2c17a6c5cddcd6d7bd1427ef736b1596cc45b60c10d720169e52fb39183a9"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e6d44083ee63af594a5f229e818f0a81973b59c7241fbe08ba87f0614d8ce1ec"
-    sha256 cellar: :any_skip_relocation, sonoma:        "dd9940d4ecdeb8d55162c392c68a289d7ab9eef575a72676b428bff3ca4c8417"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f83d8e7dd12c02674894f034bb44583bdb4efc5894058345ffc2fc9268e616bf"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "dba0c6986599c02ddc6978a3cc033996eb9eddc42443e93df81e33a23d8d5347"
+    manifest_sha256 "77fd7cc6deed235ae5fc63ea84dfede115e66cdc478cc7c6da459b6e94f599cd"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f1c645bf3e7e31dffbb7aad713c95ace5e1edc67a74fda05fafce77dedbb9289"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "29b4463ae3fb70a8285a503a0c9d9a41e7ab566951dff35a345359185c75e19d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "339cbbf2f9a3ab2286b3037c7d2dc136c71b8162a778945a20b236e63a27d134"
+    sha256 cellar: :any,                 arm64_linux:       "eeb812320874c114869aa353da17abb18a35decb273acb38eac7e0b521d8848f"
+    sha256 cellar: :any,                 x86_64_linux:      "8c7b3e57cbc955a368cab7da574b462c4b648bd7e02c7f50117b497ace69c578"
   end
 
   depends_on "rust" => :build
 
   on_linux do
     depends_on "zlib-ng-compat"
+  end
+
+  # `test do` block downloads fonts.
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

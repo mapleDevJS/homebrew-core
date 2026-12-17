@@ -3,19 +3,18 @@ class Ruby < Formula
   homepage "https://www.ruby-lang.org/"
   license "Ruby"
   compatibility_version 1
-  head "https://github.com/ruby/ruby.git", branch: "master"
 
   stable do
     # TODO: enable default_user_install when updating to Ruby 4.1
-    url "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.2.tar.gz"
-    sha256 "51502b26b50b68df4963336ca41e368cde92c928faf91654de4c4c1791f82aac"
+    url "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.gz"
+    sha256 "b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1"
 
     # Should be updated only when Ruby is updated (if an update is available).
     # The exception is Rubygem security fixes, which mandate updating this
     # formula & the versioned equivalents and bumping the revisions.
     resource "rubygems" do
-      url "https://rubygems.org/rubygems/rubygems-4.0.8.tgz"
-      sha256 "b18663def26384e467f2594bf27190c580771df0ca7ba444afa1d76609881813"
+      url "https://rubygems.org/rubygems/rubygems-4.1.0.tgz"
+      sha256 "d0483e63c81c1f9c9c236ed4ec1bb0efd196e9aae858cdf4d309a0da51a82a2b"
 
       livecheck do
         url "https://rubygems.org/pages/download"
@@ -30,30 +29,37 @@ class Ruby < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "20aa2a6031cc84853deccbfa216e42e842c1e1597a1335b7bb85f97f3d74fe1a"
-    sha256 arm64_sequoia: "b4319787e83337a4eb12778d3b80efdec7545f83df79529ddfd69a1ddca92a67"
-    sha256 arm64_sonoma:  "b6462047bc41a601178a813d6e8748ff2f572b9b958800f00da9022c1aac9397"
-    sha256 sonoma:        "47e2e1df7653208ed558a7355eedc69d2c268d88112acbdc9daca6598ce8525d"
-    sha256 arm64_linux:   "5dd4ab6c3478eb0fb1997508079cad388ffc49cbdf2b872d704ba0bbf5627100"
-    sha256 x86_64_linux:  "add492ecc16215c294f693d86a093aa21f5f64b41d061c60e7063e8f00eabff8"
+    manifest_sha256 "67d9a88367ba5a4875d88e856c5c9fffa2fbeb53967e73ccf7e0d99796864e70"
+    sha256 arm64_golden_gate: "3fce03a6413b497c4c53bdd72138b83e5d142dbe32f4b59a10f5e1cdc739f5f3"
+    sha256 arm64_tahoe:       "e916067f925e9a3d4c84761f7adc51630d425b8679486923d59adcc5537b57b2"
+    sha256 arm64_sequoia:     "af69ccdbf9562f12659f8a950fb23ed643ccd3aadacafa92fee965ec0280f740"
+    sha256 arm64_linux:       "2d35222cc842e18006a3fd04a081b792e87d61f1bb16f06cb466e420e3480e85"
+    sha256 x86_64_linux:      "d679b71d100ca6ce8ee9cb37c34bc181e034a4ce6b1863d907e3727813244324"
   end
 
-  keg_only :provided_by_macos
+  head do
+    url "https://github.com/ruby/ruby.git", branch: "master"
 
-  depends_on "autoconf" => :build
+    depends_on "autoconf" => :build
+  end
+
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "libyaml"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
-  uses_from_macos "gperf"
   uses_from_macos "libffi"
   uses_from_macos "libxcrypt"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  # TODO: remove when enabling default_user_install
+  link_overwrite "bin/bundle", "bin/bundler"
+
+  # Test installs gems from rubygems.org
+  allow_network_access! :test
 
   def determine_api_version
     Utils.safe_popen_read(bin/"ruby", "-e", "print Gem.ruby_api_version")
@@ -65,7 +71,8 @@ class Ruby < Formula
         determine_api_version
       else
         # Best effort guess
-        "#{stable.version.major.to_i}.#{stable.version.minor.to_i + 1}.0+0"
+        next_minor = stable.version.minor.to_i + 1
+        "#{stable.version.major.to_i}.#{next_minor}.0+0"
       end
     else
       "#{version.major.to_i}.#{version.minor.to_i}.0"
@@ -81,7 +88,7 @@ class Ruby < Formula
   end
 
   def install
-    paths = %w[libyaml openssl@3].map { |f| Formula[f].opt_prefix }
+    paths = %w[libyaml openssl@4].map { |f| formula_opt_prefix(f) }
     # Add versioned Ruby RPATH so user-installed gems can work when user is switched to versioned Ruby
     paths << versioned_opt_prefix if OS.linux? && !versioned_formula?
 
@@ -122,19 +129,6 @@ class Ruby < Formula
     # A newer version of ruby-mode.el is shipped with Emacs
     elisp.install Dir["misc/*.el"].reject { |f| f == "misc/ruby-mode.el" }
 
-    if OS.linux?
-      arch = Utils.safe_popen_read(
-        bin/"ruby", "-rrbconfig", "-e", 'print RbConfig::CONFIG["arch"]'
-      ).chomp
-      # Don't restrict to a specific GCC compiler binary we used (e.g. gcc-5).
-      inreplace lib/"ruby/#{api_version}/#{arch}/rbconfig.rb" do |s|
-        s.gsub! ENV.cxx, "c++"
-        s.gsub! ENV.cc, "cc"
-        # Change e.g. `CONFIG["AR"] = "gcc-ar-11"` to `CONFIG["AR"] = "ar"`
-        s.gsub!(/(CONFIG\[".+"\] = )"(?:gcc|g\+\+)-(.*)-\d+"/, '\\1"\\2"')
-      end
-    end
-
     if build.stable? # Use bundled RubyGems for --HEAD (will be newer)
       # This is easier than trying to keep both current & versioned Ruby
       # formulae repeatedly updated with Rubygem patches.
@@ -167,43 +161,7 @@ class Ruby < Formula
     # Customize rubygems to look/install in the global gem directory
     # instead of in the Cellar, making gems last across reinstalls
     config_file = lib/"ruby/#{api_version}/rubygems/defaults/operating_system.rb"
-    config_file.write rubygems_config
-  end
-
-  def post_install
-    # Since Gem ships Bundle we want to provide that full/expected installation
-    # but to do so we need to handle the case where someone has previously
-    # installed bundle manually via `gem install`.
-    # TODO: remove when enabling default_user_install
-    rm(%W[
-      #{rubygems_bindir}/bundle
-      #{rubygems_bindir}/bundler
-    ].select { |file| File.exist?(file) })
-    rm_r(Dir[HOMEBREW_PREFIX/"lib/ruby/gems/#{api_version}/gems/bundler-*"])
-
-    # Use versioned opt path so user-installed gems can work when user is switched to versioned Ruby.
-    # Needs to be done in postinstall since install names are modified by brew after install method.
-    # TODO: Consider adding a DSL for this to avoid performance cost of post install and binary patching
-    if OS.mac? && !versioned_formula?
-      dylib = (lib/"libruby.dylib").realpath
-      old_dylib_id = dylib.dylib_id
-      new_dylib_id = old_dylib_id.sub("#{opt_prefix}/", "#{versioned_opt_prefix}/")
-      return if old_dylib_id == new_dylib_id
-      return unless File.exist?(new_dylib_id)
-
-      dylib_mode = dylib.stat.mode
-      begin
-        chmod 0664, dylib
-        MachO::Tools.change_dylib_id(dylib, new_dylib_id)
-        MachO.codesign!(dylib) if Hardware::CPU.arm?
-      ensure
-        chmod dylib_mode, dylib
-      end
-    end
-  end
-
-  def rubygems_config
-    <<~RUBY
+    config_file.write <<~RUBY
       module Gem
         class << self
           alias :old_default_dir :default_dir
@@ -281,6 +239,23 @@ class Ruby < Formula
         end
       end
     RUBY
+  end
+
+  # Since Gem ships Bundle we want to provide that full/expected installation
+  # but to do so we need to handle the case where someone has previously
+  # installed bundle manually via `gem install`.
+  # TODO: remove the `remove` step when enabling default_user_install
+  post_install_steps do
+    remove "{{HOMEBREW_PREFIX}}/lib/ruby/gems/{{version.major_minor}}.0/gems/bundler-*", recursive: true
+    on_macos do
+      if_path_exists "opt/ruby@{{version.major_minor}}/lib/libruby.{{version.major_minor}}.dylib",
+                     base: :homebrew_prefix do
+        change_dylib_id "lib/libruby.dylib",
+                        "{{HOMEBREW_PREFIX}}/opt/ruby@{{version.major_minor}}/" \
+                        "lib/libruby.{{version.major_minor}}.dylib",
+                        resolve_source: true
+      end
+    end
   end
 
   def caveats

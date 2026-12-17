@@ -1,10 +1,11 @@
 class ApacheArrowGlib < Formula
   desc "GLib bindings for Apache Arrow"
   homepage "https://arrow.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=arrow/arrow-23.0.1/apache-arrow-23.0.1.tar.gz"
-  mirror "https://archive.apache.org/dist/arrow/arrow-23.0.1/apache-arrow-23.0.1.tar.gz"
-  sha256 "bd09adb4feac11fe49d1604f296618866702be610c86e2d513b561d877de6b18"
+  url "https://www.apache.org/dyn/closer.lua?path=arrow/arrow-26.0.1/apache-arrow-26.0.1.tar.gz"
+  mirror "https://archive.apache.org/dist/arrow/arrow-26.0.1/apache-arrow-26.0.1.tar.gz"
+  sha256 "1dd1b6701d9de58a4ed82b107539682f46ef6b9e22747e18e03204125c05a987"
   license "Apache-2.0"
+  compatibility_version 3
   head "https://github.com/apache/arrow.git", branch: "main"
 
   livecheck do
@@ -12,12 +13,12 @@ class ApacheArrowGlib < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "24553932397543b3d41feebb2fa20c8d559ddcadf6e3f06c6ff779975372a821"
-    sha256 cellar: :any, arm64_sequoia: "b994f13b97fbd98404c610cb55309db467f0ab945494f4dfcd4cc3ba18bc7979"
-    sha256 cellar: :any, arm64_sonoma:  "fa4d5c0c81ebe2cc1c4ce81eae1925d1970c387750c1caec3cdb06e65dd28580"
-    sha256 cellar: :any, sonoma:        "86ad2fa2782c4882f9c00ff72baa65b62860071112085f9b9484291eb06f167a"
-    sha256               arm64_linux:   "cbe8b75ac2f2bcaa5fb4da3ec5d04e67f4792dba890d93bdeb9db4524d844caa"
-    sha256               x86_64_linux:  "a3e637fb77960c7cbd20190a3c5aa65ec646d275b6dc9c56836114f7fb943143"
+    manifest_sha256 "2e9f5bc650313d21aea2bad312b2f6330a76d448abceb4f49f3b431cc5aabc27"
+    sha256 cellar: :any, arm64_golden_gate: "0fa11814e476620b7162422677b1d297a5d1a7ff38a46f4b6811a26516aa175f"
+    sha256 cellar: :any, arm64_tahoe:       "de4e39599d7e53f3bd384e7374c3afac7a53f0ef97c9e4980938dc9345195a3b"
+    sha256 cellar: :any, arm64_sequoia:     "0e00fad1c31493dd3e5077d1c91f9c32fa8c0f40fb834b0e9fa0c83346c47cc8"
+    sha256 cellar: :any, arm64_linux:       "fffeb225b17f3e5493e1f06056f70c9567b63333b61598699db19bd62525f3e3"
+    sha256 cellar: :any, x86_64_linux:      "b552037c1a46f94ff9bb46d6b76ac845345f47cf06e59d9bf46affc691ab518b"
   end
 
   depends_on "gobject-introspection" => :build
@@ -26,6 +27,8 @@ class ApacheArrowGlib < Formula
   depends_on "pkgconf" => [:build, :test]
   depends_on "apache-arrow"
   depends_on "glib"
+
+  deny_network_access!
 
   def install
     system "meson", "setup", "build", "c_glib", *std_meson_args

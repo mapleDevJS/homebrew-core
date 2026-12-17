@@ -1,10 +1,11 @@
 class Fuego < Formula
   desc "Collection of C++ libraries for the game of Go"
   homepage "https://fuego.sourceforge.net/"
-  url "https://svn.code.sf.net/p/fuego/code/trunk", revision: "1981"
+  url "https://github.com/mmueller65/fuego/archive/edd2392f7a87d8f1dc9b83f6a5b54a17edf20826.tar.gz"
   version "1.1"
+  sha256 "85cf2fe4556847c2d48364980faf1d7a558d8170d4aea1fb1f4441819ad0b725"
   license any_of: ["GPL-3.0-only", "LGPL-3.0-only"]
-  revision 16
+  revision 17
   version_scheme 1
   head "https://svn.code.sf.net/p/fuego/code/trunk"
 
@@ -16,13 +17,18 @@ class Fuego < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256                               arm64_tahoe:   "3985560eb7b1c53182f39df987972bbcd06bd8bcd6c16eb609623a43eb19de2f"
-    sha256                               arm64_sequoia: "357f8554c146ab3791a6103ba4d9729cb50828db85da47572d5522c7e954521f"
-    sha256                               arm64_sonoma:  "1d1dc9eb0d6f42dc020b1832149f266405638e0ca59d3cadf53f709026e26c23"
-    sha256                               sonoma:        "edb923e3b530b4a3c54c92ef05cc4166747173fdf04495e7d1ee6583e09dbf0e"
-    sha256                               arm64_linux:   "7608d687864d3edb733ad68725d273f05da35477398bbcd4ada9d468e669be0c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "af8c62d00784576b78a9dd73f796cde7bfc29ffde66cd17c437eb3759630d013"
+    rebuild 1
+    manifest_sha256 "d1701c3a81930f00b1aab8e2b4339f33aee58aa6bf9756b582048dca9b5846a4"
+    sha256               arm64_golden_gate: "0ac57f9efc9df803f73083d7b7c10e0fb5ede9d03973a3e53c454fa65bfd5bf0"
+    sha256               arm64_tahoe:       "2ad5e0e31c90e52b2c6c08c966dbed5639af0ed0c6563ca490ed09838e0a1674"
+    sha256               arm64_sequoia:     "82c01a4fe369b17681584dd93708c58831f496a366d8624ae68ecb1de14116d3"
+    sha256               arm64_linux:       "682aaf86607f2638749a1567988634d6933474338d5aab992a5b3e71ee5839e6"
+    sha256 cellar: :any, x86_64_linux:      "7d77975632ed4d15595cddf57abf2eec648d2ffe7ccc9b536cdc83733748c33a"
   end
+
+  # Last release on 2011-03-13, last svn activity on 2019-12-10
+  deprecate! date: "2026-10-17", because: :unmaintained
+  disable! date: "2027-04-17", because: :unmaintained
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
@@ -30,16 +36,19 @@ class Fuego < Formula
 
   conflicts_with "fuego-firestore", because: "both install `fuego` binaries"
 
+  deny_network_access!
+
   def install
     # Work around build failure with Boost 1.85.0
     # Issue ref: https://sourceforge.net/p/fuego/tickets/108/
     inreplace "fuegomain/FuegoMain.cpp", ".branch_path()", ".parent_path()"
     inreplace "smartgame/SgStringUtil.cpp", /^(\s*)(normalizedFile)\.normalize\(\);$/,
                                             "\\1\\2 = \\2.lexically_normal();"
+    ENV.cxx11 # for Boost 1.92.0+
 
     system "autoreconf", "--force", "--install", "--verbose"
     system "./configure", "--disable-silent-rules",
-                          "--with-boost=#{Formula["boost"].opt_prefix}",
+                          "--with-boost=#{formula_opt_prefix("boost")}",
                           *std_configure_args
     system "make", "install", "LIBS=-lpthread"
   end

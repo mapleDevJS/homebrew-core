@@ -1,32 +1,28 @@
 class Nerdctl < Formula
   desc "ContaiNERD CTL - Docker-compatible CLI for containerd"
   homepage "https://github.com/containerd/nerdctl"
+  url "https://github.com/containerd/nerdctl/archive/refs/tags/v2.4.4.tar.gz"
+  sha256 "f023b3ea04dabbfe6d865487729fde26c01d0d59a02d675275921412eadc3961"
   license "Apache-2.0"
   head "https://github.com/containerd/nerdctl.git", branch: "main"
 
-  stable do
-    url "https://github.com/containerd/nerdctl/archive/refs/tags/v2.2.2.tar.gz"
-    sha256 "55d4a28e05ad7b4691d79cd113d623c8fed5077653e426d5457a6232259f4ad2"
-
-    # CNI: add Homebrew's installation path
-    # https://github.com/containerd/nerdctl/pull/4761
-    # Merged into main, targeted for v2.3.0.
-    patch do
-      url "https://github.com/containerd/nerdctl/commit/a1cffd64ccc1ac6c261f10937e3b3fa57ccac90c.patch?full_index=1"
-      sha256 "667781729c9225e28fe9ddb2ad32e7b46f2bcfc62b5ef95e5e9b592e0c221414"
-    end
-  end
-
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "ed24b21eaf6d27dede5df48055d2b0a5abd299f95e5ac41f449cab4e491557ec"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "b00bb44232a31a7cedaa6144060f4cd514d4e859837567ae503b3a37f312e7d9"
+    manifest_sha256 "a84ddadc1f0a0139744291091a576a61247de63a4307c29a73e9ccbb3934c04d"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "7b2dae9aa975d29acbbda6cb2904befcbe4d32662f03ff342e807cb9db4938ac"
+    sha256 cellar: :any,                 x86_64_linux: "40064d277518e9b90f47b40e8b17de70b97668a7a39c163d9675023e2d2baa9a"
   end
 
   depends_on "go" => :build
   depends_on :linux
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/containerd/nerdctl/v#{version.major}/pkg/version.Version=#{version}"
+    ldflags = "-X github.com/containerd/nerdctl/v#{version.major}/pkg/version.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:), "./cmd/nerdctl"
     bin.install Dir["extras/rootless/*"]
     doc.install Dir["docs/*"]

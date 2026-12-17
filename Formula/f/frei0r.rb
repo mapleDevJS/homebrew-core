@@ -1,23 +1,28 @@
 class Frei0r < Formula
   desc "Minimalistic plugin API for video effects"
   homepage "https://frei0r.dyne.org/"
-  url "https://github.com/dyne/frei0r/archive/refs/tags/v2.5.6.tar.gz"
-  sha256 "bfe715df3d33c1acb857732962402bb8b0eef73e9dde1b58485d3e3b0e42e182"
+  url "https://github.com/dyne/frei0r/archive/refs/tags/v3.9.1.tar.gz"
+  sha256 "8bc246393b7b59136bc92abf9ead368ee0a964369ef88d99bb95cddfab07ffd1"
   license "GPL-2.0-or-later"
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "90e250739d6a8fedbbba1ef4800350f6a0ff6d3d86102273544ecc2d14cccedc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a99cacf361ef04dcec595f1faa2a88180502e23b3cacc823f4f67cbb5cfa4b5d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "de8754332469b1fa82614a20563b89037ccd674aef45cc80fc437217e18676ed"
-    sha256 cellar: :any_skip_relocation, sonoma:        "433a2abc4c6a8d13fd382f42bc4104f593d29397e48155f6b0d6989d5fcd7ca9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "405fb35048d0586f0689a12339e974303431e14c520d6a8c5a0a5e54a290bece"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7437c3c0c632a4c78c4b9af4ee8d6d22c661c03fe61db375b3f39c3b3777c369"
+    manifest_sha256 "6c5ced8acf3065b98a00f9f0054e76f9ea110c4f6dfdb12a3ad21d078dd9df0e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "960cf1d5d1bcd39c7c906d5c0f89fd4cd958faef86461be8f24f64f4b914a2cf"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0550d1148c2214f8b09729059d53cc1f4938a5ca66210de8245b3eac033b08fc"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "50ef1024efe79a19291be30ce13e23ec1bec3b17b9db6053ba84444320355b96"
+    sha256 cellar: :any,                 arm64_linux:       "560e8cb0b218e88f8f012cea6c711ae602c9f4f33a50dc5e19dd5054b00bf7f4"
+    sha256 cellar: :any,                 x86_64_linux:      "b1a4c3500ea40e473ef1bc6d281b5fa5f49034e25b59f659153fc126c61aba1a"
   end
 
   depends_on "cmake" => :build
 
+  deny_network_access!
+
   def install
+    # Skip the Linux-only `shadert0y` filter, which needs OpenGL/EGL from `mesa`
+    inreplace "src/filter/CMakeLists.txt", "add_subdirectory (shadert0y)", ""
+
     args = %w[
       -DWITHOUT_OPENCV=ON
       -DWITHOUT_GAVL=ON

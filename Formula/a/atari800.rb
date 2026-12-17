@@ -1,13 +1,9 @@
 class Atari800 < Formula
   desc "Atari 8-bit machine emulator"
   homepage "https://atari800.github.io/"
+  url "https://github.com/atari800/atari800/releases/download/ATARI800_7_3_1/atari800-7.3.1-src.tgz"
+  sha256 "61b53aa27a0b8bf58ca8c1065e4494dd643687d54471aac8913030ae98761c13"
   license "GPL-2.0-or-later"
-
-  stable do
-    url "https://github.com/atari800/atari800/releases/download/ATARI800_5_2_0/atari800-5.2.0-src.tgz"
-    sha256 "3874d02b89d83c8089f75391a4c91ecb4e94001da2020c2617be088eba1f461f"
-    depends_on "sdl12-compat"
-  end
 
   livecheck do
     url :stable
@@ -18,13 +14,12 @@ class Atari800 < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "8ee4d61f11fc57cc49859acab122eb2496d334f6e9907fb7dcfd4170c4765e50"
-    sha256 cellar: :any,                 arm64_sequoia: "3edaff9d17021ae93a506a9d7dbc4777a78defbae57f1048e1e4ccd3fa02fe9c"
-    sha256 cellar: :any,                 arm64_sonoma:  "c185ab09782ff89d74a1224e5524e2c9135426372a685c478266b52e7b021221"
-    sha256 cellar: :any,                 sonoma:        "78268655a61188a6720ce820e5eb52e6ad9fc0265d10b6d04d29a1e0305889fd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ef23849a07d7554863256ffc128394a76a4e47eda8f93628a74e828dc66bec31"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8a30c9a3ddb2ceaa47e20b75a14833b53aebdd8851d893f306c42ebd8a79fbee"
+    manifest_sha256 "01ce63af4360194863a34c3c57534ad78e61dd7e14524d38c2da4a52b4b31967"
+    sha256 cellar: :any, arm64_golden_gate: "9378f75ab5e58b3b09c395f6676d93caa40d39400758c2478b483c36af2cb769"
+    sha256 cellar: :any, arm64_tahoe:       "862041c8d8993970b4ba348d5a41189f452faf3a9b9c60d35541a669a7b6947a"
+    sha256 cellar: :any, arm64_sequoia:     "bfad143f74dbfd6d8c7803ec06685631e65d06c560596403907d3a1c905e18ce"
+    sha256 cellar: :any, arm64_linux:       "0a1bf8ada340e85540bb4d19aa7aa87366c71683c6dcce0d387056f5e42c2d64"
+    sha256 cellar: :any, x86_64_linux:      "12d79c4eaa659510e43b18b080f5d915e8005f60a1685d89640e42cc15ed7e4b"
   end
 
   head do
@@ -33,15 +28,17 @@ class Atari800 < Formula
     depends_on "autoconf" => :build
     depends_on "automake" => :build
     depends_on "libtool" => :build
-    depends_on "sdl2"
   end
 
   depends_on "libpng"
+  depends_on "sdl2-compat"
 
   on_linux do
     depends_on "readline"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "./autogen.sh" if build.head?

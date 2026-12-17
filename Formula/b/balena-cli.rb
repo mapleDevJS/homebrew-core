@@ -1,8 +1,8 @@
 class BalenaCli < Formula
   desc "Command-line tool for interacting with the balenaCloud and balena API"
   homepage "https://docs.balena.io/reference/balena-cli/latest/"
-  url "https://registry.npmjs.org/balena-cli/-/balena-cli-24.0.3.tgz"
-  sha256 "7960fb725c264db12d350e32bfe264162b117d94fefbacf57a2ef50924dbce61"
+  url "https://registry.npmjs.org/balena-cli/-/balena-cli-26.3.3.tgz"
+  sha256 "106ce2c0e45453e51e779e424749f056a0c8e4361f69ba3d993fc97bfd68a958"
   license "Apache-2.0"
 
   livecheck do
@@ -13,14 +13,15 @@ class BalenaCli < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "30e918ea831b797aae48717469a801364000832635cb277e00b4eff510a112e4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "8443d6be331aeda3cb14f0338dccb65c6cf5efc57364c0905954ebfbc7b980aa"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8443d6be331aeda3cb14f0338dccb65c6cf5efc57364c0905954ebfbc7b980aa"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f1fccb23fe40ba474feddbf33eb718843fb662e17bf9792c03baef1cde316ee7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ff2318e9e990cbb9672d87221907d2a77c7e3e00c7e6358369af143fd409abac"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4f65f81f5df1cb3c54ddfda6513358b658a55d096dbbc296d507cc416152919a"
+    manifest_sha256 "c02925f49e99d01f5356dca8ebcddb1acd063b60714877ba4ca12a8ff4e7518c"
+    sha256 cellar: :any, arm64_golden_gate: "46e97208eabba643ca3c2a745d9e4dc8e16ddc44907beb9bd3158f5fb94de260"
+    sha256 cellar: :any, arm64_tahoe:       "6d9371eb1e73cb94a54f3f9f39824d6ca2a654a0e04bbfb3e269e09dd2738521"
+    sha256 cellar: :any, arm64_sequoia:     "6d9371eb1e73cb94a54f3f9f39824d6ca2a654a0e04bbfb3e269e09dd2738521"
+    sha256 cellar: :any, arm64_linux:       "ace15622b6e64436ad5e6800bbc9a6512b4499e40ee7da07dfba65872d187065"
+    sha256 cellar: :any, x86_64_linux:      "9def6a365a9be3df6dd7fabd53d985cb73996fc26d25b9e42a6a6f529cc8dcf1"
   end
 
+  depends_on "go" => :build
   depends_on "node"
 
   on_linux do
@@ -29,17 +30,37 @@ class BalenaCli < Formula
     depends_on "xz" # for liblzma
   end
 
+  allow_network_access! :build
+
   def install
     ENV.deparallelize
 
     system "npm", "install", *std_npm_args
     bin.install_symlink libexec.glob("bin/*")
 
+    # Build dependency @balena/compose-parser from vendored Go source
+    compose_parser = libexec/"lib/node_modules/balena-cli/node_modules/@balena/compose-parser"
+    cd compose_parser do
+      ENV["CGO_ENABLED"] = "0"
+      system "go", "build", "-C", "lib", *std_go_args(output: "../bin/balena-compose-parser")
+    end
+
     # Remove incompatible pre-built binaries
     os = OS.kernel_name.downcase
+    modules = %w[
+      bare-buffer
+      bare-fs
+      bare-os
+      bare-path
+      bare-url
+      bcrypt
+      lzma-native
+      mountutils
+      xxhash-addon
+    ]
     arch = Hardware::CPU.intel? ? "x64" : Hardware::CPU.arch.to_s
     node_modules = libexec/"lib/node_modules/balena-cli/node_modules"
-    node_modules.glob("{bcrypt,lzma-native,mountutils}/prebuilds/*")
+    node_modules.glob("{#{modules.join(",")}}/prebuilds/*")
                 .each do |dir|
                   if dir.basename.to_s == "#{os}-#{arch}"
                     dir.glob("*.musl.node").each(&:unlink) if OS.linux?

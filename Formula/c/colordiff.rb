@@ -2,7 +2,7 @@ class Colordiff < Formula
   desc "Color-highlighted diff(1) output"
   homepage "https://www.colordiff.org/"
   url "https://www.colordiff.org/colordiff-1.0.22.tar.gz"
-  sha256 "93a9f8b83a19cd61d1f7f306f8ddebea8f5ea11f3a4d236ec843ba50cea58dea"
+  sha256 "f96f73c54521c53f14dc164d5a3920c9ca21a0e5f8e9613f43812a98af3e22af"
   license "GPL-2.0-or-later"
 
   livecheck do
@@ -11,10 +11,14 @@ class Colordiff < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "0925b7ca0eb5b58f2cf3f85f7354eb1f57bdc5114c3d509c829abf1df7479dec"
+    rebuild 1
+    manifest_sha256 "c5a16eee5fb9d23e609eb0a5177d9565100156af11ef1d39185f5b57c881803f"
+    sha256 cellar: :any_skip_relocation, all: "c5f2ba805cda620b13a3505474a5ff2e3d119e1239cd6c3142a0c4c85dd6c29a"
   end
 
   depends_on "coreutils" => :build # GNU install
+
+  deny_network_access!
 
   def install
     man1.mkpath

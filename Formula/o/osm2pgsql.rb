@@ -1,24 +1,26 @@
 class Osm2pgsql < Formula
   desc "OpenStreetMap data to PostgreSQL converter"
   homepage "https://osm2pgsql.org"
-  url "https://github.com/osm2pgsql-dev/osm2pgsql/archive/refs/tags/2.2.0.tar.gz"
-  sha256 "567dad078f8a66d6d706ac1876b5251b688109d16974909d89ce2056d6e9f258"
-  license "GPL-2.0-only"
+  url "https://github.com/osm2pgsql-dev/osm2pgsql/archive/refs/tags/2.3.1.tar.gz"
+  sha256 "e90461bd78787fd5cf82f73ac4bc0cfccbc4f498f35dce59eb4d168a380d6ac0"
+  license "GPL-2.0-or-later"
   head "https://github.com/osm2pgsql-dev/osm2pgsql.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "a5f9ab6a4a201781ae815d913f773583684dca4538e0aff2d992ca8e9b5a177a"
-    sha256 arm64_sequoia: "c22d991054d0f3ca640e949d2be019afc6d5e7bd8825f359eab3e8b7604acda8"
-    sha256 arm64_sonoma:  "14964a21c76e55705881b99d27a459ed1a098126fe6d3632368df967129ea9dc"
-    sha256 sonoma:        "77ff1260704e17ec3aa45de6bcc3947b3dddf0c31693b266305201ca7f148545"
-    sha256 arm64_linux:   "c554b99264e3a52791e14c304dae74e0c37f9d87082752e79169b00b6c1ef231"
-    sha256 x86_64_linux:  "719e9ab7dbc8d76cc317006f9492c619bcd79a40b24b76056e04a9d6f9264b11"
+    manifest_sha256 "28983d961ab4e51ef40ee2b8d9f1019d3b7898a4a4c2db3666190fa79b7aeb9d"
+    sha256 arm64_golden_gate: "d833f1a61803b53126ef3557d0759044e4793194294e46afd11d8667675673ee"
+    sha256 arm64_tahoe:       "522d9266142eff6e01870ecb9ce4a3ab322d89cdb92b108481b005f7acccad2e"
+    sha256 arm64_sequoia:     "fdb18378a006c5797178a76a00be72348b2b658612af277fbe847b6973ec2f0e"
+    sha256 arm64_sonoma:      "cee292968039e234fb2cb5acce2e7f81c0cfe33420507977dc7ee3a283dc5074"
+    sha256 sonoma:            "fb230f552f453fa4ed10a7a0e34e0b04f778e06bff56b76af5d7b5fb047dd4b1"
+    sha256 arm64_linux:       "1b3e63b1f6874b8716ce1af840b354ca3de5c67053626fab357b07f1fccaad91"
+    sha256 x86_64_linux:      "c333cae12f6d30c322a6239e722de3d55204cb02db905e57013db0647f63bb94"
   end
 
   depends_on "boost" => :build
   depends_on "cli11" => :build
   depends_on "cmake" => :build
+  depends_on "fmt" => :build
   depends_on "libosmium" => :build
   depends_on "lua" => :build
   depends_on "nlohmann-json" => :build
@@ -43,12 +45,11 @@ class Osm2pgsql < Formula
                                      "set(LUA_VERSIONS5 #{lua_version})"
 
     # Remove bundled libraries
-    rm_r(Dir["contrib/*"] - ["contrib/fmt"])
+    rm_r(Dir["contrib/*"])
 
-    # TODO: Switch to external fmt when v12+ is supported
     args = %w[
       -DEXTERNAL_CLI11=ON
-      -DEXTERNAL_FMT=OFF
+      -DEXTERNAL_FMT=ON
       -DEXTERNAL_LIBOSMIUM=ON
       -DEXTERNAL_PROTOZERO=ON
       -DWITH_LUAJIT=ON

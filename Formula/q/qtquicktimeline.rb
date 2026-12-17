@@ -1,15 +1,14 @@
 class Qtquicktimeline < Formula
   desc "Enables keyframe-based animations and parameterization"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtquicktimeline-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtquicktimeline-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtquicktimeline-everywhere-src-6.11.0.tar.xz"
-  sha256 "06dbe1cc541431fa321023992ca4ccf83c76b25d07bbf516e0af887a38f32cd6"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtquicktimeline-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtquicktimeline-everywhere-src-6.12.1.tar.xz"
+  sha256 "2dea872fa020f7f0b12a340127c88108cff00439e54f6bfe61853507e8f01617"
   license all_of: [
     "GPL-3.0-only",
     "BSD-3-Clause", # *.cmake
   ]
-  compatibility_version 1
+  compatibility_version 2
   head "https://code.qt.io/qt/qtquicktimeline.git", branch: "dev"
 
   livecheck do
@@ -17,12 +16,12 @@ class Qtquicktimeline < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "91782d84372ab39cbd536d44c785b9c8ed9cdfc6f9677c63f07886f80e98a0b0"
-    sha256 cellar: :any,                 arm64_sequoia: "f8fa5b90d1431c36fe072bdb5ce4c339296ae1a24457e0c4748bc4e934fa2485"
-    sha256 cellar: :any,                 arm64_sonoma:  "84bd2c5f75477b8b0b6827fb8af978d2a924194af30afd0bfa6953602c504c16"
-    sha256 cellar: :any,                 sonoma:        "7f7a7a0d7dbfb749d435c96ec315dae6ccb869a579a4ee5b8a24d090e9062dfd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d7add69a692c6b21a74d7d20ada4de150f4efee26af78d182764ade6260ddfd3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a585698cb81b92e2dc0ec6df828b2ece10fcbdeadaa4eac5a75df2845b9f7e8f"
+    manifest_sha256 "aa3c240ec5bdfab2b54a952876f58299fa7f33973d33967706565c923c9a059e"
+    sha256 cellar: :any, arm64_golden_gate: "26288bf0781370529089b2fefdef83453b653bb7c0ec5e4fdfa53e6b71e213a3"
+    sha256 cellar: :any, arm64_tahoe:       "31cbd31ed6ebbacd2885d5ee54bae4f11f8638204914ddc19d2779072fb32f22"
+    sha256 cellar: :any, arm64_sequoia:     "72ab8fe47fe159fdb2b60e034a534e6b250d95171ea8c9d950cb5240a323c8b3"
+    sha256 cellar: :any, arm64_linux:       "75cbc7a10d04001e16ab31d1e3d965fd3886c44cc58d817b4bebce3116c232ab"
+    sha256 cellar: :any, x86_64_linux:      "57bb39a0283416015c1a9b597929287a26c665ecee1a7315c30a5ca88938856e"
   end
 
   depends_on "cmake" => :build
@@ -30,6 +29,8 @@ class Qtquicktimeline < Formula
 
   depends_on "qtbase"
   depends_on "qtdeclarative"
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -81,7 +82,7 @@ class Qtquicktimeline < Formula
     QML
 
     ENV["LC_ALL"] = "en_US.UTF-8"
-    ENV["QT_QPA_PLATFORM"] = "minimal" if OS.linux?
-    system Formula["qtdeclarative"].bin/"qml", "test.qml"
+    ENV["QT_QPA_PLATFORM"] = "minimal"
+    system formula_opt_bin("qtdeclarative")/"qml", "test.qml"
   end
 end

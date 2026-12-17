@@ -2,28 +2,35 @@ class Kubebuilder < Formula
   desc "SDK for building Kubernetes APIs using CRDs"
   homepage "https://github.com/kubernetes-sigs/kubebuilder"
   url "https://github.com/kubernetes-sigs/kubebuilder.git",
-      tag:      "v4.13.1",
-      revision: "1c484f91df846970e72b0344cca86c5c98845ea8"
+      tag:      "v4.16.0",
+      revision: "4d01fcdf146e4d832fc973ef95684a00bcf0f0c0"
   license "Apache-2.0"
   head "https://github.com/kubernetes-sigs/kubebuilder.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "819c0fbc7476f3c443111102cccf664c37607c97aefbf7580f128366c2136ac7"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "819c0fbc7476f3c443111102cccf664c37607c97aefbf7580f128366c2136ac7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "819c0fbc7476f3c443111102cccf664c37607c97aefbf7580f128366c2136ac7"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5dcfe0d640aaebb163afc835c773c45f674931bda8e355a3a0131b83df4a6b45"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cd910b0c7db5619bfc94acdce4c544727b8e0a40dc50ccf1329a9ce8f8bab287"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3939ef1b9c0f7f86458258abf6a9c3eb60019cbe33b1a3ea51a3f1b4c43affe1"
+    manifest_sha256 "f235893daddbb5887f260a90fe2ed1ff479a05a2de39b5d3416df42c0da164dd"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b9426683dc0f8201c4548f901ded21b2ec737297a30e82fafb13b20037ccb144"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b9426683dc0f8201c4548f901ded21b2ec737297a30e82fafb13b20037ccb144"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b9426683dc0f8201c4548f901ded21b2ec737297a30e82fafb13b20037ccb144"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "b9426683dc0f8201c4548f901ded21b2ec737297a30e82fafb13b20037ccb144"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d727955024ca9f49ae7129a31e29b314f2c8daa48aafaefa7f5c18c4e4a6c90a"
+    sha256 cellar: :any,                 x86_64_linux:      "b73825289bca4d709644ee29a04d390b26d707b94d7c9b5f9f006325565c1efb"
   end
 
   depends_on "go"
 
+  # Test scaffolds a project, which downloads Go modules
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    goos = Utils.safe_popen_read("#{Formula["go"].bin}/go", "env", "GOOS").chomp
-    goarch = Utils.safe_popen_read("#{Formula["go"].bin}/go", "env", "GOARCH").chomp
+    goos = Utils.safe_popen_read("#{formula_opt_bin("go")}/go", "env", "GOOS").chomp
+    goarch = Utils.safe_popen_read("#{formula_opt_bin("go")}/go", "env", "GOARCH").chomp
 
     ldflags = %W[
-      -s -w
       -X sigs.k8s.io/kubebuilder/v4/cmd.kubeBuilderVersion=#{version}
       -X sigs.k8s.io/kubebuilder/v4/cmd.goos=#{goos}
       -X sigs.k8s.io/kubebuilder/v4/cmd.goarch=#{goarch}

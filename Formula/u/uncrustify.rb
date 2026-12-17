@@ -1,22 +1,24 @@
 class Uncrustify < Formula
   desc "Source code beautifier"
   homepage "https://uncrustify.sourceforge.net/"
-  url "https://github.com/uncrustify/uncrustify/archive/refs/tags/uncrustify-0.82.0.tar.gz"
-  sha256 "e05f8d5ee36aaa1acfa032fe97546b7be46b1f4620e7c38037f8a42e25fe676f"
+  url "https://github.com/uncrustify/uncrustify/archive/refs/tags/uncrustify-0.84.0.tar.gz"
+  sha256 "598d8a47b2d4e162e8466d61dccfd62f72a9f3a74e58318bfc99b1d187d13733"
   license "GPL-2.0-or-later"
   head "https://github.com/uncrustify/uncrustify.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d2147d198e4aa63bd7765b2bb793c62b99396db991cd1200136953042a4e9996"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0925adba92160a19225ee1ee15a3d0216cc40e64d0fa12543f7ae45a414ac430"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "986c576d015d2e421590aacc04c10c23931d39afb37ce526a86f027655a20066"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9452de45814ca613f1fd5497e356ed7ebf151e27892e899dd2de997b409ef5d3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f77747fb27d76a15d3a9eae89e5ebaf02cad3890f21a3bc7cd82865dcff2befc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b069a15ffe6e93dcf3d6a7e1a8dbe108e7599c494ae9d67ddc3d64c1add0e898"
+    manifest_sha256 "8d721bc0cf373262cba0036e3791c398d8f6b3f1f0574191bf183b735b42dbdc"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "419002ec4194d7315282dca2f00f3df03ba370e7f6b1db4adccdbd24256094b7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7c789a9eb041756728c6990bfb629ccc7538d7774c3de6c93501ed23c2eb479b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "97498e3de7372c9b2693b86a85dbdd617b908f56b6f55094a76086ef46d47033"
+    sha256 cellar: :any,                 arm64_linux:       "cb15e12da8f0ce99631be532567a8a802ad4e1324147a03be1d3e9dbd4f926c2"
+    sha256 cellar: :any,                 x86_64_linux:      "c8a521969be32e94fd413c21cc3564f3dda5563fc7355e05ff1ec756adf9d6ec"
   end
 
   depends_on "cmake" => :build
   uses_from_macos "python" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

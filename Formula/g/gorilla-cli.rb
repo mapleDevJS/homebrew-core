@@ -10,11 +10,13 @@ class GorillaCli < Formula
 
   bottle do
     rebuild 2
+    manifest_sha256 "8d6d6103f019aca928c6d547cfe9211d5f470f854e43df71de1230da04af2145"
     sha256 cellar: :any_skip_relocation, all: "90ce1cb08fa3609ce611dcfbfb001512cd5a5c4f1bfa19de9b7be1d5994eb799"
   end
 
   # service is down: https://github.com/gorilla-llm/gorilla-cli/issues/64
   deprecate! date: "2025-06-17", because: :unmaintained
+  disable! date: "2026-06-17", because: :unmaintained
 
   depends_on "certifi"
   depends_on "python@3.14"
@@ -81,11 +83,15 @@ class GorillaCli < Formula
     sha256 "4d478375d31bc5395a3c55c40ccdf3354688364cd61c4f6adacaa9215d0b3605"
   end
 
+  allow_network_access! [:build, :test]
+
   def install
     virtualenv_install_with_resources
   end
 
   test do
+    ENV["GIT_CONFIG_GLOBAL"] = "#{testpath}/.gitconfig"
+
     system "git", "config", "--global", "user.email", "BrewTestBot@example.com"
     (testpath/".gorilla-cli-userid").write "BrewTestBot"
     # FIXME: Upstream's API https://cli.gorilla-llm.com has expired SSL cert.

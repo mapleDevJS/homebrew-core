@@ -3,30 +3,30 @@ class LiterateGit < Formula
 
   desc "Render hierarchical git repositories into HTML"
   homepage "https://github.com/bennorth/literate-git"
-  url "https://files.pythonhosted.org/packages/61/ef/443d7a7db6d72b4f905fe43ea34b3f7f6ca5b2edc0ad241290671ef6c454/literategit-0.5.3.tar.gz"
-  sha256 "bd634cb4305d1e99f9f994c07aac2d68492f939598f776e9abb7376488378b47"
+  url "https://files.pythonhosted.org/packages/3f/83/8891468bd2e70fdd89e50bcdb5249adfca85fa29d08b99a97e0a899d2044/literategit-0.5.6.tar.gz"
+  sha256 "9cdb07088fe7be59d4f24239b90b9c041d8c2c42de7af3c53681e8272f9010b6"
   license "GPL-3.0-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7b6925bcc4d2cd98ca66c9718c64bba3e9ce9e33ac52dcab9071393f29048e07"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "89c8e458d420f64da110eb59f24849b9f516a79252b81fe1e0c76ff611c71031"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8a2fa92954da47c45de82d1c1cb98b5c131ba8ad46c317fc0f2ee3948406f9f8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "24ed1b94875f33458ec2e45542878931124892c57ae25a92a62647a719c07ce1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1e790764cf320e398f5ed43ccdfb58281ef18c75dde3e9a4f48fe988cf054613"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7c1c7daf0837e9b7b13cda7e128e01a950a073c55093e94a6dbf31ce286493b4"
+    manifest_sha256 "3297ff1aa3b25f06f458e964c42de133b19ad43504555352070545a335024eb5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "070c1d7d4e588a76e1a610e99b03b3dcc712be3fa7e573f772957f32351d937e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a961d660e284c741c141917219102be4aca044f901ccbb8df498bd2a171b5fd2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "eb972e9c77eecbaaa25dfc7658cb9d18f7c72c2ab98066768f644e9ab52c6a11"
+    sha256 cellar: :any,                 arm64_linux:       "c72bcbaa15a7b709a3b697d1f26f6ba7826682493340f8dbcd7ae3932c0e288b"
+    sha256 cellar: :any,                 x86_64_linux:      "43714ded0a7da75ff5a8203d7834f2db5131f4be06f15efa65ea23018dc99dc3"
   end
 
   depends_on "pkgconf" => :build
   depends_on "pygit2" => :no_linkage
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   uses_from_macos "libffi"
 
   pypi_packages exclude_packages: "pygit2"
 
   resource "click" do
-    url "https://files.pythonhosted.org/packages/3d/fa/656b739db8587d7b5dfa22e22ed02566950fbfbcdc20311993483657a5c0/click-8.3.1.tar.gz"
-    sha256 "12ff4785d337a1bb490bb7e9c2b1ee5da3112e94a8622f26a6c77f5d2fc6842a"
+    url "https://files.pythonhosted.org/packages/45/37/edbf1b0707709013c0cf2e8317e03d97ed29bf4cac709fe328904ae92a38/click-8.5.1.tar.gz"
+    sha256 "9bbfada76703fd1d784b83eea012e3e8c6a001a876543ef104fa56aaaeb072b4"
   end
 
   resource "jinja2" do
@@ -40,14 +40,16 @@ class LiterateGit < Formula
   end
 
   resource "markupsafe" do
-    url "https://files.pythonhosted.org/packages/7e/99/7690b6d4034fffd95959cbe0c02de8deb3098cc577c67bb6a24fe5d7caa7/markupsafe-3.0.3.tar.gz"
-    sha256 "722695808f4b6457b320fdc131280796bdceb04ab50fe1795cd540799ebe1698"
+    url "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz"
+    sha256 "2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6"
   end
 
   resource "pygments" do
-    url "https://files.pythonhosted.org/packages/c3/b2/bc9c9196916376152d655522fdcebac55e66de6603a76a02bca1b6414f6c/pygments-2.20.0.tar.gz"
-    sha256 "6757cd03768053ff99f3039c1a36d6c0aa0b263438fcab17520b30a303a82b5f"
+    url "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz"
+    sha256 "610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

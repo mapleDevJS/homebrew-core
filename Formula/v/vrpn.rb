@@ -2,19 +2,18 @@ class Vrpn < Formula
   desc "Virtual reality peripheral network"
   homepage "https://github.com/vrpn/vrpn/wiki"
   # Avoid git checkout which pulls in bundled libraries as submodules
-  url "https://github.com/vrpn/vrpn/archive/refs/tags/v07.36.tar.gz"
-  sha256 "bed00ae060fc7c0cfdaa2fa01f6f2db4976d431971e8824b710eb63cfbba0df7"
+  url "https://github.com/vrpn/vrpn/archive/refs/tags/v07.40.tar.gz"
+  sha256 "1c53e5365ea108d414e52784fc59b71afc828a92aa43e053000b42e21c153a2d"
   license "BSL-1.0"
   head "https://github.com/vrpn/vrpn.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "7a981cfd4e68e7163f971f6e56085100c03ac7520145e90f7323f2b5c2751934"
-    sha256 cellar: :any,                 arm64_sequoia: "d99728e78e407b8273e823ce437e72c974a74b04c96b51e07d32933dcfc8a75d"
-    sha256 cellar: :any,                 arm64_sonoma:  "9a640c1246bb42659b8f827c27e0102f22b42455cd0da26ea634c60ecf9def79"
-    sha256 cellar: :any,                 sonoma:        "5430e050e017cf4f2be4f9022f0c8619464064c9ce3894cdb5d61447417caae3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ae557530fbcb369b6ada4d947509c369cb73a4c04705733e15d881a09c0ca5ae"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bc618017186b6bad9f673099037a120edae12fcef7cf7ed07820117888b4a4b0"
+    manifest_sha256 "a69861a664851b7bfeaf85c444ec43c920edb51b4a430ba373acc772fa79169c"
+    sha256 cellar: :any, arm64_golden_gate: "8176db78eed204e99ca22d38bf66b1f7af46863d7870ea2c2f9cec4d13554e3c"
+    sha256 cellar: :any, arm64_tahoe:       "9c2fc2e04a103dab5f8c82e4213e0517124d0e1860ce908bd8945df243004e38"
+    sha256 cellar: :any, arm64_sequoia:     "1db4766ffbec8e6cd783d98c382cc2f2827e0c816ca9a6abf46e17c0c9a38fab"
+    sha256 cellar: :any, arm64_linux:       "389fc416a7d5b0560d36a990ad67c7c0d215ddb44661b88b77958f794b22d27f"
+    sha256 cellar: :any, x86_64_linux:      "5aa55d111d9c1f6a54b479754c174f553768c77590a3f6ea83041e217038755b"
   end
 
   depends_on "cmake" => :build
@@ -22,12 +21,14 @@ class Vrpn < Formula
   depends_on "jsoncpp"
   depends_on "libusb" # for HID support
 
+  allow_network_access! :test
+
   def install
     # Workaround for jsoncpp_lib resulting in jsoncpp_lib-NOTFOUND which may be
     # a side effect of switching the `jsoncpp` build to meson.
     inreplace "cmake/FindJsonCpp.cmake",
               "set(JSONCPP_LIBRARY ${JSONCPP_IMPORTED_LIBRARY})",
-              "set(JSONCPP_LIBRARY \"#{Formula["jsoncpp"].opt_lib/shared_library("libjsoncpp")}\")"
+              "set(JSONCPP_LIBRARY \"#{formula_opt_lib("jsoncpp")}/#{shared_library("libjsoncpp")}\")"
 
     args = %w[
       -DBUILD_SHARED_LIBS=ON

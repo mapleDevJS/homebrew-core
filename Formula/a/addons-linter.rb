@@ -1,15 +1,18 @@
 class AddonsLinter < Formula
   desc "Firefox Add-ons linter, written in JavaScript"
   homepage "https://github.com/mozilla/addons-linter"
-  url "https://registry.npmjs.org/addons-linter/-/addons-linter-10.3.0.tgz"
-  sha256 "2f4e7f8da9e6ca587571ccc8bdf69542f934e6484e39fa7dccaa7866dbddb8e8"
+  url "https://registry.npmjs.org/addons-linter/-/addons-linter-10.18.0.tgz"
+  sha256 "7686a7a2948f8bcd5a659ea6cab0b19cbdb28aa04d79f091d7e53ef628a8a7ce"
   license "MPL-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "d2b233d3f416ced5134266f6846e17d661733b430f97da866f5bca8e35ef36c9"
+    manifest_sha256 "ee4271ff2ddad8170d4a7cb079b19eed24838fe685713a3febf5a95ae1ea7908"
+    sha256 cellar: :any_skip_relocation, all: "9a667d7b7644ef126d74617186d65cf1eb716f019a401fe3b10f1aa3a9a2d763"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

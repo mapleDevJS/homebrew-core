@@ -1,24 +1,26 @@
 class Dos2unix < Formula
   desc "Convert text between DOS, UNIX, and Mac formats"
-  homepage "https://waterlan.home.xs4all.nl/dos2unix.html"
-  url "https://waterlan.home.xs4all.nl/dos2unix/dos2unix-7.5.4.tar.gz"
-  mirror "https://fossies.org/linux/misc/dos2unix-7.5.4.tar.gz"
-  sha256 "f811a2b9e4a0c936c61ef7c1732993d1820e5cf011f4d93861885ccb8101ca21"
+  homepage "https://waterlander.net/dos2unix/"
+  url "https://waterlander.net/dos2unix/files/dos2unix-7.5.8.tar.gz"
+  sha256 "2f45beb650f3e84c3b8ae7f284d250c270166d0e1bba5a023e1cc64e1f6c4232"
   license "BSD-2-Clause"
+  compatibility_version 1
 
   livecheck do
-    url "https://waterlan.home.xs4all.nl/dos2unix/"
+    url :homepage
     regex(/href=.*?dos2unix[._-]v?(\d+(?:\.\d+)+)\.t/i)
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6f48b3846b387e212bd4ca051eb32739aa476305389b3b1cd27a0d38c131ec7c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "239d0877e2fd028bcc4df0f66a86bdce32c85e3b473f9d1496e6f00f403fe082"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c58f0d00b0c0b62f631c72ff4c13d4817a60d88a0fe33154315071320ea94c55"
-    sha256 cellar: :any_skip_relocation, sonoma:        "3d0e070195b9a64348d2587fd10abd2849542cd044dbb4e330e4f228c30edad6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5fa8742ac06a538e56623d3fa36f024516359497d658e9c3463436568780871b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2f4e6a8f91f8d4bad774b9fbcbf65a849528b17bdacfa8d8d1ba56f29b6d293d"
+    manifest_sha256 "5f5b89d5a1ddeccd376c59a7f9e837d0a5031a17858b0cb39de9ef3ec961e40a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0063c8b61a3b817ec6e20d92b7ab7185daa1e5a41e464662ad88a1a0bfc988cd"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "43f6fa8a16bda494bf7ddd5464d79a642ae909dde46b7e9002c4d83f4650341a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6f56e19e6bcaf5b1089e25d3e83270c9e74d9b18b846589689b42d706ba5bb4f"
+    sha256 cellar: :any,                 arm64_linux:       "b9499b927cd65a5ebd93c170ed294737559336f15c90c5916c6fdd2dd97fbc75"
+    sha256 cellar: :any,                 x86_64_linux:      "e52dd6fa8b6148f3b2950bd818286b8c242020af157b10ee6d8844c14292b665"
   end
+
+  deny_network_access!
 
   def install
     args = %W[

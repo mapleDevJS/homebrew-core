@@ -1,8 +1,8 @@
 class Re2 < Formula
   desc "Alternative to backtracking PCRE-style regular expression engines"
   homepage "https://github.com/google/re2"
-  url "https://github.com/google/re2/releases/download/2025-11-05/re2-2025-11-05.tar.gz"
-  sha256 "87f6029d2f6de8aa023654240a03ada90e876ce9a4676e258dd01ea4c26ffd67"
+  url "https://github.com/google/re2/releases/download/2026-12-08/re2-2026-12-08.tar.gz"
+  sha256 "d1f900f69d85bf46f5c3245b447d19f1830cc0d965bc8a5554545489d5244e0e"
   license "BSD-3-Clause"
   version_scheme 1
   compatibility_version 1
@@ -14,16 +14,18 @@ class Re2 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "c3d8133e1af82433fd8491050aafc3cdf81e2728c1d171818e187001f5c5efb1"
-    sha256 cellar: :any,                 arm64_sequoia: "9dfd8e748444eb04b1180dfa861cef831d720588d016051c60bf1b9bc77bea4f"
-    sha256 cellar: :any,                 arm64_sonoma:  "2417787aad7998e86107097674b67fa1f32bed1eadc7a60261f6f1a024a1c55a"
-    sha256 cellar: :any,                 sonoma:        "336269669bfd8cab867b5ea69d99706e2b73dc0fa796ac987f5ad665010735cf"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "74f2417e6840a1af5020085db3513cdc047e5dbe24bf9213871eb388b2af6bcc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5d2b0fa3b0b1954bd06ca343641936d0d0833d0a80a7aa543eaca0a95332c055"
+    manifest_sha256 "df58a67a219a261921b71ebf7087f860940178fed0ffad1e4499842e6bc6b642"
+    sha256 cellar: :any, arm64_golden_gate: "e48197d1a9849e09715029b1afa146d6f88c2f1fd4d0ee3181142b85cc787e7d"
+    sha256 cellar: :any, arm64_tahoe:       "cd6a07490f747acf74b9f897a01d007870347f97a6245f6bf8582ebc3732f5c7"
+    sha256 cellar: :any, arm64_sequoia:     "b71330725c339d6ff7ac93df15317cfc40b29f5fb8030f380a12e483f7814907"
+    sha256 cellar: :any, arm64_linux:       "278341e81f3bec3bac6069c1d48555167218da0a17128145022bbd19ec44a5c6"
+    sha256 cellar: :any, x86_64_linux:      "fcba29cce4e3c77db9e424e982c0d23865666b203a9c2bd05477420a5e3bf5b0"
   end
 
   depends_on "cmake" => :build
   depends_on "abseil"
+
+  deny_network_access!
 
   def install
     # Build and install static library

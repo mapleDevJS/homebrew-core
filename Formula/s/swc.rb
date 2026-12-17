@@ -1,8 +1,8 @@
 class Swc < Formula
   desc "Super-fast Rust-based JavaScript/TypeScript compiler"
   homepage "https://swc.rs"
-  url "https://github.com/swc-project/swc/archive/refs/tags/v1.15.24.tar.gz"
-  sha256 "0a45f37aa61affb76c391101452faea9588e174b4c9bcaf1ee4a349c3ae1c271"
+  url "https://github.com/swc-project/swc/archive/refs/tags/v1.16.31.tar.gz"
+  sha256 "031e354d1062933cdf28d447b64325f236fe250a41bfd238025c7bd050ee9acc"
   license "Apache-2.0"
   head "https://github.com/swc-project/swc.git", branch: "main"
 
@@ -12,20 +12,26 @@ class Swc < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "eef87bcf2cc797fdb793faf7efe2716ea7c5b372e274495795178db30ed68247"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fd3ad83b8e3ef2ce7cae587c86b15c7da317f8baf0c77d860f0630bbcb60a995"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6ae24bfe22354be8b21d27f6981728d1a651c2581d2b4ed86b878e875e9af363"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7649d48deaf5cc7fa30ff3cdc648d0dd7efd81d54ab5f9704b230cc6763440c8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d185376168fd02353928d6f71eade61b6bcaeed434dc93180a726990930dce8c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6e637fe03c6c79f0c2699fcb2b6b1dc7fcadc6c1c12df2de6c036ac05542c11c"
+    manifest_sha256 "ebdc336bc2d49023263aea3f203ca324969d970fbe8ad8c3822443385cd884d4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "303b6ca6747f5c7041c79341217948b3e2d6a86b0b0920bff7296dcf6a353bec"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "eca78393180c1bd3668b79fe2848ac954f1a2ac3fbb2055a947b5fdc8b2d1e96"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ae7a2abb7dc56077782a471cc6c2ec2d65dfa6a5c447a328f83448927f8a976e"
+    sha256 cellar: :any,                 arm64_linux:       "7bbc7a2ae3950cbaca5068c64fb2d6a9aea9b503b9aa94b752221f045ddb4ea7"
+    sha256 cellar: :any,                 x86_64_linux:      "c1599e9bd41d12f41006d3a677b560e579c24f4f15a42df48c5709079f46b253"
   end
 
   depends_on "rust" => :build
 
-  def install
+  deny_network_access!
+
+  def fetch
     # `-Zshare-generics=y` flag is only supported on nightly Rust
     rm ".cargo/config.toml"
 
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
+  def install
     system "cargo", "install", *std_cargo_args(path: "crates/swc_cli_impl")
   end
 

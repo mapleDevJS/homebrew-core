@@ -3,31 +3,34 @@ class Fobis < Formula
 
   desc "KISS build tool for automatically building modern Fortran projects"
   homepage "https://github.com/szaghi/FoBiS"
-  url "https://files.pythonhosted.org/packages/fa/96/10f2eec393f94d25b3e7ca5947f00083ce78b03df4852088f95911f139b7/fobis_py-3.7.8.tar.gz"
-  sha256 "ea3da1f521a83b0a879bcc453d14b5062c285401da027f03e4c7a1e64401a87c"
+  url "https://files.pythonhosted.org/packages/bc/70/f591683db313378dc16c4ceade71de7b7a397829b21d9e49c5386316fda4/fobis_py-4.0.2.tar.gz"
+  sha256 "3460117c0ca3b1f1f8eb29669f5c83e23df05b81ecce2c4e1703a07ae1ffd477"
   license "GPL-3.0-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "08d61d8ad98038e33e90c4b048ce781ead5f34aece9ad0d79fbcce22fb31f200"
+    manifest_sha256 "184d22d488805a2104e33009f93231ca2a65e971a94fb430d7f693011e5563f1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "efef052d8b23f1b7f557cc2ed85a7ca881b5ecda2d731ebfb3a413cd1022cb90"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "efef052d8b23f1b7f557cc2ed85a7ca881b5ecda2d731ebfb3a413cd1022cb90"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "efef052d8b23f1b7f557cc2ed85a7ca881b5ecda2d731ebfb3a413cd1022cb90"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "efef052d8b23f1b7f557cc2ed85a7ca881b5ecda2d731ebfb3a413cd1022cb90"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "0900b1468a06dca9bdbcb8a59d82532669614aa1b8fd85a7a925d02837f72005"
   end
 
   depends_on "gcc" # for gfortran
   depends_on "graphviz"
-  depends_on "python@3.14"
+  depends_on "pydantic" => :no_linkage
+  depends_on "python@3.15"
+
+  pypi_packages exclude_packages: "pydantic"
 
   resource "annotated-doc" do
-    url "https://files.pythonhosted.org/packages/57/ba/046ceea27344560984e26a590f90bc7f4a75b06701f653222458922b558c/annotated_doc-0.0.4.tar.gz"
-    sha256 "fbcda96e87e9c92ad167c2e53839e57503ecfda18804ea28102353485033faa4"
-  end
-
-  resource "click" do
-    url "https://files.pythonhosted.org/packages/3d/fa/656b739db8587d7b5dfa22e22ed02566950fbfbcdc20311993483657a5c0/click-8.3.1.tar.gz"
-    sha256 "12ff4785d337a1bb490bb7e9c2b1ee5da3112e94a8622f26a6c77f5d2fc6842a"
+    url "https://files.pythonhosted.org/packages/0b/7d/bdbf3062e5dae31da8b3de1e3269110beb93d268df4a7f6d22b167c6cee0/annotated_doc-0.0.7.tar.gz"
+    sha256 "0a30ef8f5322a4173720ae6712dc9a5e58f5a19868f3f167b4b5778db066c2b5"
   end
 
   resource "markdown-it-py" do
-    url "https://files.pythonhosted.org/packages/5b/f5/4ec618ed16cc4f8fb3b701563655a69816155e79e24a17b651541804721d/markdown_it_py-4.0.0.tar.gz"
-    sha256 "cb0a2b4aa34f932c007117b194e945bd74e0ec24133ceb5bac59009cda1cb9f3"
+    url "https://files.pythonhosted.org/packages/16/fc/cee2c45553c9a9bf77d8b0c391560c556d7ed756b1f0bb35eb5d48db09ea/markdown_it_py-4.3.0.tar.gz"
+    sha256 "91a58fa5b72c71a40cf7177250fd767480d7a2bb3ac426ccfb76fb90305fdaaa"
   end
 
   resource "mdurl" do
@@ -36,13 +39,13 @@ class Fobis < Formula
   end
 
   resource "pygments" do
-    url "https://files.pythonhosted.org/packages/c3/b2/bc9c9196916376152d655522fdcebac55e66de6603a76a02bca1b6414f6c/pygments-2.20.0.tar.gz"
-    sha256 "6757cd03768053ff99f3039c1a36d6c0aa0b263438fcab17520b30a303a82b5f"
+    url "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz"
+    sha256 "610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c"
   end
 
   resource "rich" do
-    url "https://files.pythonhosted.org/packages/b3/c6/f3b320c27991c46f43ee9d856302c70dc2d0fb2dba4842ff739d5f46b393/rich-14.3.3.tar.gz"
-    sha256 "b8daa0b9e4eef54dd8cf7c86c03713f53241884e814f4e2f5fb342fe520f639b"
+    url "https://files.pythonhosted.org/packages/c0/8f/0722ca900cc807c13a6a0c696dacf35430f72e0ec571c4275d2371fca3e9/rich-15.0.0.tar.gz"
+    sha256 "edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36"
   end
 
   resource "shellingham" do
@@ -51,12 +54,15 @@ class Fobis < Formula
   end
 
   resource "typer" do
-    url "https://files.pythonhosted.org/packages/f5/24/cb09efec5cc954f7f9b930bf8279447d24618bb6758d4f6adf2574c41780/typer-0.24.1.tar.gz"
-    sha256 "e39b4732d65fbdcde189ae76cf7cd48aeae72919dea1fdfc16593be016256b45"
+    url "https://files.pythonhosted.org/packages/f4/8f/4583099c74623e04610d9df01ff58a9217935e88fdbd4b14167ebe99c134/typer-0.29.3.tar.gz"
+    sha256 "8189a53bb9684dc551e0b61e71904b323214884f2eb14bfe71aa859ae980d10a"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources
+    generate_completions_from_executable(bin/"fobis", shell_parameter_format: :typer)
   end
 
   test do

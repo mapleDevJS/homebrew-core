@@ -1,19 +1,23 @@
 class UmkaLang < Formula
   desc "Statically typed embeddable scripting language"
   homepage "https://github.com/vtereshkov/umka-lang"
-  url "https://github.com/vtereshkov/umka-lang/archive/refs/tags/v1.5.5.tar.gz"
-  sha256 "b7673a445ee2ffbd161c89cb076452d8e04c4d842babf6c5bca963e52b75adfd"
+  url "https://github.com/vtereshkov/umka-lang/archive/refs/tags/v1.5.7.tar.gz"
+  sha256 "b4dce5652a7e974e9ad63182f74b6033269b2d3ecad81b7d88f093816446e646"
   license "BSD-2-Clause"
   head "https://github.com/vtereshkov/umka-lang.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "71a5436d053b21e283fbb06d9af7e7759aa48e97595e75ee2a9988b057562bd4"
-    sha256 cellar: :any,                 arm64_sequoia: "d817c9cbc87a0b2b11e9d4f99a191cb5b79e501a1c5f143deaf92e639d279f5d"
-    sha256 cellar: :any,                 arm64_sonoma:  "410794c594fc46bbd6e6d462d778a72c0078670ac0783a7b2b6ffb719fff710a"
-    sha256 cellar: :any,                 sonoma:        "67a296c502cdd51cde57976e7bb79096d6de79ca7ced79a938e07867925b4838"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "166e489ab4ebceca8e323def456813df04abcc2ebb9d2e5954399baa66884a5a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c75995cc4b4357d4df58387e9c25e310b599dfb7d9e4fa2ca38acc5a64213eee"
+    manifest_sha256 "ba9041a909c7316bfc2ceb987c26a0207cbb53e4d64d2b7df25d530a5936e124"
+    sha256 cellar: :any, arm64_golden_gate: "76f4a58912abd874777ddd36479fccd85c38f4af2a9b5a6ba8e206a1eeedb7fc"
+    sha256 cellar: :any, arm64_tahoe:       "9ffe7dadd236feba2e82c1f46bc6b6611fe763acd2b870025f14c2a01543793a"
+    sha256 cellar: :any, arm64_sequoia:     "d94f2d1e20ac0059aee234c228fafede9805cae32b06bd1055c56da7cae7f623"
+    sha256 cellar: :any, arm64_sonoma:      "785d3f7b167b6c676f6e872a7806244283e39d879f5570ce51bd356cf10a673a"
+    sha256 cellar: :any, sonoma:            "224453b1eb6959eb77c3e11cfc40582fbc03b459a758836b969690e413d1e28b"
+    sha256 cellar: :any, arm64_linux:       "b2f01f3004b96eea9ad51fa1422024e9d5b26de6df0e307870bf8633940dd2a9"
+    sha256 cellar: :any, x86_64_linux:      "44c64007151458d2943d83b9b9e1b65f38c5f521fd31efb89ad6b4895eab7cb6"
   end
+
+  deny_network_access!
 
   def install
     # Workaround to build on arm64 linux
@@ -36,11 +40,12 @@ class UmkaLang < Formula
 
     assert_match "Hello Umka!", shell_output("#{bin}/umka #{testpath}/hello.um")
 
-    (testpath/"test.c").write <<~C
+    (testpath/"test.c").write <<~'C'
       #include <stdio.h>
       #include <umka_api.h>
+
       int main(void) {
-          printf("Umka version: %s\\n", umkaGetVersion());
+          printf("Umka version: %s\n", umkaGetVersion());
           return 0;
       }
     C

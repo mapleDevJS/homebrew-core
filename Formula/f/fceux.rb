@@ -1,29 +1,24 @@
 class Fceux < Formula
   desc "All-in-one NES/Famicom Emulator"
   homepage "https://fceux.com/"
-  license "GPL-2.0-only"
-  revision 9
+  url "https://github.com/TASEmulators/fceux.git",
+      tag:      "v2.8.1",
+      revision: "96a1db9b98e553a8514a1d63c1bcf8ae8bb7c1e8"
+  license all_of: [
+    "GPL-2.0-or-later",
+    "LGPL-2.1-or-later", # src/drivers/common/{hq2x.cpp,nes_ntsc*}
+    "MIT", # src/emufile*, src/drivers/Qt/TasEditor/, src/lua/
+  ]
+  revision 1
   head "https://github.com/TASEmulators/fceux.git", branch: "master"
 
-  stable do
-    url "https://github.com/TASEmulators/fceux.git",
-        tag:      "v2.6.6",
-        revision: "34eb7601c415b81901fd02afbd5cfdc84b5047ac"
-
-    # patch for `New timeStamp.cpp file renders fceux x86-only` issue
-    patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/fceux/2.6.6-arm.patch"
-      sha256 "0890494f4b5db5fa11b94e418d505cea87dc9b9f55cdc6c97e9b5699aeada4ac"
-    end
-  end
-
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "9bbe75f88e4ef4f07b66016f279989d0152b3b9b4eda6205116248a8ff493e7f"
-    sha256 cellar: :any,                 arm64_sequoia: "badb3805a8337d784f6708f2105b9c5b7cd388166ee101597011fb73e1ec3e3e"
-    sha256 cellar: :any,                 arm64_sonoma:  "a9913d680aac448b262ee33b2e6e5296493e8c861c25859a08f4091fb5823848"
-    sha256                               sonoma:        "3b270af853ae3f5485310667683262f23d2420940db6e1eaa0291a01e0d9409d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "23e56b704f9059aca2ac48e73eeae0c74ada48f58296ac98e58f5a6f69479044"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6d51564f3c8477453d8b0ea8045237bf8c8c73e770679b3a60518eeda71a3c40"
+    manifest_sha256 "1d4f18f6759b32eef9bf4b7a59f6108e1beb1aee31cdd059ad3a62ae398d0c99"
+    sha256 cellar: :any, arm64_golden_gate: "3300d1a04a07a662199cdee5adc4c2d94eea0a1be6045a5d6ed671db7b66fec6"
+    sha256 cellar: :any, arm64_tahoe:       "6a88a953f2561489dba9b2d2f111733d7324267001cc5dedcf02d167402414c7"
+    sha256 cellar: :any, arm64_sequoia:     "d0fae9fd6741620f1a0763bc6beef4a1fb75cf74d31ace6c020e951ab401d581"
+    sha256               arm64_linux:       "f703177a02dc97f888e3f27325e159fc0f0e011f41a077c3151a94783411d204"
+    sha256               x86_64_linux:      "d181ac15435de3daf2ae7a8fc72241260688af39a0e74d36b953bd3dbbfd4160"
   end
 
   depends_on "cmake" => :build
@@ -33,7 +28,7 @@ class Fceux < Formula
   depends_on "libarchive"
   depends_on "minizip"
   depends_on "qtbase"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "x264"
   depends_on "x265"
 
@@ -43,11 +38,13 @@ class Fceux < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    # Workaround until upstream handles newer minizip 1.3.2 cflags after
-    # https://github.com/madler/zlib/commit/7e6f0784cc0c33e8d5fcb368248168c6656f73c8
-    ENV.append_to_cflags "-I#{Formula["minizip"].opt_include}/minizip"
+  # x265 4.4 `PicStruct` enumerators clash with x264's `pic_struct_e`
+  # Issue ref: https://github.com/Multicorewareinc/x265/issues/1082
+  patch :DATA
 
+  deny_network_access!
+
+  def install
     args = ["-DQT6=ON"]
     args << "-DPUBLIC_RELEASE=1" if build.stable?
     system "cmake", "-S", ".", "-B", ".", *args, *std_cmake_args
@@ -70,3 +67,26 @@ class Fceux < Formula
     system bin/"fceux", "--help"
   end
 end
+
+__END__
+--- a/src/drivers/Qt/AviRecord.cpp
++++ b/src/drivers/Qt/AviRecord.cpp
+@@ -52,7 +52,18 @@
+ #include "x264.h"
+ #endif
+ #ifdef _USE_X265
++// x265 4.4 PicStruct enumerators clash with x264.h pic_struct_e
++#define PIC_STRUCT_AUTO x265_PIC_STRUCT_AUTO
++#define PIC_STRUCT_TOP_BOTTOM x265_PIC_STRUCT_TOP_BOTTOM
++#define PIC_STRUCT_BOTTOM_TOP x265_PIC_STRUCT_BOTTOM_TOP
++#define PIC_STRUCT_TOP_BOTTOM_TOP x265_PIC_STRUCT_TOP_BOTTOM_TOP
++#define PIC_STRUCT_BOTTOM_TOP_BOTTOM x265_PIC_STRUCT_BOTTOM_TOP_BOTTOM
+ #include "x265.h"
++#undef PIC_STRUCT_AUTO
++#undef PIC_STRUCT_TOP_BOTTOM
++#undef PIC_STRUCT_BOTTOM_TOP
++#undef PIC_STRUCT_TOP_BOTTOM_TOP
++#undef PIC_STRUCT_BOTTOM_TOP_BOTTOM
+ #endif
+ #ifdef _USE_LIBAV
+ #ifdef __cplusplus

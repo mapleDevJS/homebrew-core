@@ -1,40 +1,33 @@
 class Hashlink < Formula
   desc "Virtual machine for Haxe"
   homepage "https://hashlink.haxe.org/"
+  url "https://github.com/HaxeFoundation/hashlink/archive/refs/tags/1.16.tar.gz"
+  sha256 "c392ce6e1d3670bcb60c85d83a161591707de9cdb6b00b48e79f9ea7807fc5a9"
   license "MIT"
   revision 1
   head "https://github.com/HaxeFoundation/hashlink.git", branch: "master"
 
-  stable do
-    url "https://github.com/HaxeFoundation/hashlink/archive/refs/tags/1.15.tar.gz"
-    sha256 "3c3e3d47ed05139163310cbe49200de8fb220cd343a979cd1f39afd91e176973"
-
-    # Backport fix for arm64 linux, https://github.com/HaxeFoundation/hashlink/pull/765
-    patch do
-      url "https://github.com/HaxeFoundation/hashlink/commit/6794cdbe4407d26f405e5978890de67d4d42a96d.patch?full_index=1"
-      sha256 "fe885f32e89831a3269cb0da738316843af8ee80f55dc859c97a9cfb1725e7d8"
-    end
-  end
-
   bottle do
-    rebuild 2
-    sha256 cellar: :any,                 arm64_tahoe:   "63eb38d4dbc69ab9f8c71ecfd3c8b1f81673ddf015454e0141289747c0ac4269"
-    sha256 cellar: :any,                 arm64_sequoia: "f81bd39b0a2962b274cad50e95190e5c86d4f9da5cbd27b8b5a7a3c807e3af00"
-    sha256 cellar: :any,                 arm64_sonoma:  "454fec90a208dd51f0a65bb848be96e8f343c2c1b038c7f26a7805cae6c74dbb"
-    sha256 cellar: :any,                 sonoma:        "8e5ebb95cd5752506bef4698f51e476d7de12aa64ed962a0664a48ffc63d60d8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "48372fc177336412549a92467756268d1da1ca27718ef3b68b2b4824bee10a8e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2d7d71f666e42bc1e991d8376470e7755653ec6b1629b4d080e2a5d3bb541b4d"
+    manifest_sha256 "a4a18ba6a691a791cf1b96b63ac6010d994ed6189498928354f873500060e2a8"
+    sha256 cellar: :any, arm64_golden_gate: "5a3f7bb9afc8b15ee6c6b908d5573e5ae79464b3f0570906597e29663481ccdc"
+    sha256 cellar: :any, arm64_tahoe:       "d56e01dc93c896bf944bc4bf2681e3b07e21d799b3efe6b76c4782aac1d8220a"
+    sha256 cellar: :any, arm64_sequoia:     "8c5c6d5360b4fc4736b2f309a504f4f484ed5df51eb56f305964392597ac407a"
+    sha256 cellar: :any, arm64_linux:       "2ae4c203061f11b96a22c58401384d0dad4b908ca8b1d4c7da09c1fba7c1346b"
+    sha256 cellar: :any, x86_64_linux:      "31bbf0fa11a130c8caad66cc6c3245afab6fe7b644f1a958104d7f2df7875115"
   end
 
+  deprecate! date: "2027-03-31", because: "needs deprecated `haxe` which needs EOL `mbedtls@3`"
+
+  depends_on "pkgconf" => :build
   depends_on "haxe" => :test
   depends_on "jpeg-turbo"
   depends_on "libogg"
   depends_on "libpng"
   depends_on "libuv"
   depends_on "libvorbis"
-  depends_on "mbedtls@3"
+  depends_on "mbedtls"
   depends_on "openal-soft"
-  depends_on "sdl2"
+  depends_on "sdl3"
 
   uses_from_macos "sqlite"
 
@@ -44,16 +37,13 @@ class Hashlink < Formula
     depends_on "zlib-ng-compat"
   end
 
+  allow_network_access! :test
+
   def install
     # NOTE: This installs lib/*.hdll files which would be audited by `--new`.
     # These appear to be renamed shared libraries specifically used by HashLink.
     args = ["PREFIX=#{prefix}"]
-
-    if OS.linux?
-      args << "ARCH=arm64" if Hardware::CPU.arm?
-      # On Linux, also set RPATH in LIBFLAGS, so that the linker will also add the RPATH to .hdll files.
-      inreplace "Makefile", "LIBFLAGS =", "LIBFLAGS = -Wl,-rpath,${INSTALL_LIB_DIR}"
-    end
+    args << "ARCH=arm64" if OS.linux? && Hardware::CPU.arm?
 
     system "make", *args
     system "make", "install", *args
@@ -71,15 +61,15 @@ class Hashlink < Formula
   end
 
   test do
-    haxebin = Formula["haxe"].bin
+    haxebin = formula_opt_bin("haxe")
 
-    (testpath/"HelloWorld.hx").write <<~EOS
+    (testpath/"HelloWorld.hx").write <<~HAXE
       class HelloWorld {
           static function main() Sys.println("Hello world!");
       }
-    EOS
+    HAXE
 
-    (testpath/"TestHttps.hx").write <<~EOS
+    (testpath/"TestHttps.hx").write <<~HAXE
       class TestHttps {
         static function main() {
           var http = new haxe.Http("https://www.google.com/");
@@ -91,7 +81,7 @@ class Hashlink < Formula
           http.request();
         }
       }
-    EOS
+    HAXE
 
     system "#{haxebin}/haxe", "-hl", "HelloWorld.hl", "-main", "HelloWorld"
     system "#{haxebin}/haxe", "-hl", "TestHttps.hl", "-main", "TestHttps"

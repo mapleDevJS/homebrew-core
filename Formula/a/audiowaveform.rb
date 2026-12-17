@@ -1,17 +1,20 @@
 class Audiowaveform < Formula
   desc "Generate waveform data and render waveform images from audio files"
   homepage "https://codeberg.org/chrisn/audiowaveform"
-  url "https://codeberg.org/chrisn/audiowaveform/archive/1.11.0.tar.gz"
-  sha256 "87f7422b823ccb1621d715010649a9b0c1a0ce9a4e4b26c2784cb7f2b94589f4"
+  url "https://codeberg.org/chrisn/audiowaveform/archive/1.11.1.tar.gz"
+  sha256 "cf827d835efe4edb48c16f48be7a9502d7572c9d6f92f811af5238d64b36bda2"
   license "GPL-3.0-only"
+  revision 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1a46708684e47e59c0c97f12730a79568473d70c20b198f17abf3f44e1419fc8"
-    sha256 cellar: :any,                 arm64_sequoia: "0a29810f388e9252e30ae8ac65ab4b0382310a39496ee11968255c1faba91f8c"
-    sha256 cellar: :any,                 arm64_sonoma:  "50d62cc5d859c9196359e1eb1b9e6bd4deb82848e45c2ccbdc57f59a19665c96"
-    sha256 cellar: :any,                 sonoma:        "f84ec9bbc74481908f5686ebd04893e15e4d82d39d32b2b7f9f64c068290df07"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4440a2064bf90b55931f98247825e9b1029385ee25b2e1665d0a9719174ecbc5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "be445bcb1ddc838feedf1d08780e30274e951596fd52b6979fc3eb033d099d66"
+    manifest_sha256 "b086ac8c5f7bafee538c6b8003662f4243a856e2a652fc7c949a72d6b976cd41"
+    sha256 cellar: :any, arm64_golden_gate: "0fa9a362eccf394c01aaa1468ad5da87e190c40b1b07c0f379fed54476ae5de2"
+    sha256 cellar: :any, arm64_tahoe:       "9172fdfdb61944eb65e4e0a77811ef0b15ab19e5dab5b69562517de137ab1be7"
+    sha256 cellar: :any, arm64_sequoia:     "49a5359ac7e0da2120e27fef9b050469ad5da4e7545beaf710b93e4fe72f7505"
+    sha256 cellar: :any, arm64_sonoma:      "2d246ebc85a71145b347c8f34651547e1225e57e4d0847c74fccfc148c8ea461"
+    sha256 cellar: :any, sonoma:            "4d9d1e23e0ce06f6893579ef1bdad1281ba0105411136801ac1c3af2f09b9436"
+    sha256 cellar: :any, arm64_linux:       "ca72f938578beb11f855aa227a6d240c791472c5c6b7c5fef75406ff564d8006"
+    sha256 cellar: :any, x86_64_linux:      "00f8ff508d51d82d730cde316f326bb1b0a6ecb0563d72ac2c3de2540c4cc59e"
   end
 
   depends_on "cmake" => :build
@@ -20,6 +23,8 @@ class Audiowaveform < Formula
   depends_on "libid3tag"
   depends_on "libsndfile"
   depends_on "mad"
+
+  deny_network_access!
 
   def install
     cmake_args = %w[-DENABLE_TESTS=OFF]

@@ -1,23 +1,22 @@
 class Libnotify < Formula
   desc "Library that sends desktop notifications to a notification daemon"
   homepage "https://gitlab.gnome.org/GNOME/libnotify"
-  url "https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.8.tar.xz"
-  sha256 "23420ef619dc2cb5aebad613f4823a2fa41c07e5a1d05628d40f6ec4b35bfddd"
+  url "https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.9.tar.xz"
+  sha256 "c906bb084027ea512f94a60fbfc0cc8d4f17e4b4d525bed370d07a6d8714c923"
   license "LGPL-2.1-or-later"
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "d8ee57b001510f29334c55080553cf34f41b9e8643484429ec1a0d4852f9fb58"
-    sha256 cellar: :any, arm64_sequoia: "4081e1a50cd23929e7c1ae070e81bf2dc85e6099a274d4e1b98a60da459d0cb6"
-    sha256 cellar: :any, arm64_sonoma:  "2f5cab371969079dbee0c140accfc7a3267bbf006c63e3a1935c153fde4033a7"
-    sha256 cellar: :any, sonoma:        "43ec242ea169e80dda511f44370f9df94f2f50d0996a60149f236c9bbcc515ef"
-    sha256               arm64_linux:   "30a82c884d084884e6d52521fd84aa30c4192e60bca5756b8973a4a786280cf1"
-    sha256               x86_64_linux:  "8a89fcc90b7fc4b1a4559cadd439c9565ea597d4b6184125eb7e17ece817e483"
+    manifest_sha256 "8cb55b4c02e63a182aa219e5a5f791f6d25f9bb63f6d7530d16a9398318d5b20"
+    sha256 cellar: :any, arm64_golden_gate: "2eb6e99dd9d15ee38593cdd68239c88165e7ff5a132c35a2767fff539c3bb190"
+    sha256 cellar: :any, arm64_tahoe:       "17d27073f8693a48fcb06242b0cf2f95f387c59ca1cdea34ba6f7ac6c37fcd2e"
+    sha256 cellar: :any, arm64_sequoia:     "d996e1c3ff28aa9f40862aae4c4d38cb21d1cc9c56acc5cadb784e351e8f0991"
+    sha256 cellar: :any, arm64_linux:       "75d318b4a27ed7deafeec4debcd00bb1a6795be0ddc866fc799bd9e1aa86d661"
+    sha256 cellar: :any, x86_64_linux:      "c2bbddebc2cb10170c95fb511284b39300a8cfc5d2e7e872bc2a8b2305b9c94f"
   end
 
   depends_on "docbook-xsl" => :build
   depends_on "gobject-introspection" => :build
-  depends_on "gtk-doc" => :build
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => [:build, :test]
@@ -25,16 +24,20 @@ class Libnotify < Formula
   depends_on "gdk-pixbuf"
   depends_on "glib"
 
+  uses_from_macos "libxslt" => :build # for xsltproc
+
   on_macos do
     depends_on "gettext"
   end
+
+  deny_network_access!
 
   def install
     ENV["XML_CATALOG_FILES"] = "#{etc}/xml/catalog"
 
     args = %w[
       -Dgtk_doc=false
-      -Dman=false
+      -Dman=true
       -Dtests=false
     ]
 

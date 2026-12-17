@@ -3,32 +3,32 @@ class Chapel < Formula
 
   desc "Programming language for productive parallel computing at scale"
   homepage "https://chapel-lang.org/"
-  url "https://github.com/chapel-lang/chapel/releases/download/2.8.0/chapel-2.8.0.tar.gz"
-  sha256 "80e8c3018e33e49674c7a2542e062547ea41d64d6595edb3b799e90c88f963f8"
+  url "https://github.com/chapel-lang/chapel/releases/download/2.11.0/chapel-2.11.0.tar.gz"
+  sha256 "f2d1da4c61eeb3d94e5b24710689fd40c167f2c81a123a90bde7b5d063562884"
   license "Apache-2.0"
   head "https://github.com/chapel-lang/chapel.git", branch: "main"
 
   no_autobump! because: :bumped_by_upstream
 
   bottle do
-    sha256 arm64_tahoe:   "a73efe05b4551688355d1ddc3707424ae86573fc91352aec8c0eae6e0c4f6ce4"
-    sha256 arm64_sequoia: "9dcd53c9c5b564dfe18e8adab1fcaa9bace0847b05e9a7e0895c9bc2118d0a72"
-    sha256 arm64_sonoma:  "e1deda3af30cfb9d006072dd0b87bb57f76337d5819abad0076a0281495b5589"
-    sha256 sonoma:        "8cdec547c132c71423804efa6c22c49dd802351b5e4984b8caa21ff09130e785"
-    sha256 arm64_linux:   "2a8974a412dad807f368dc6ec6d0e81be099202c12536a741cd414752b864efb"
-    sha256 x86_64_linux:  "69749327935b602942509d11a242e12641fb5d5c3692592cf7794d18519802ac"
+    manifest_sha256 "594562c3702694eaf5d27027ad1e3d03e02680cb6b268958fc14acd003d50953"
+    sha256 arm64_golden_gate: "ed5c58dc8c45515cd39b22fa996b4deefaec33676f425bc7c539f90b323ff9e1"
+    sha256 arm64_tahoe:       "0f61be4ab8c4a66d938ae5b062fa2afd46e3db17563c2ca0dde235bfed0bd544"
+    sha256 arm64_sequoia:     "d0ee5da5a60d7d1e8aa289ae4316c5e2f91c13a63b48f7417426ff144ceadf7a"
+    sha256 arm64_linux:       "0c8af29cd7d2ddc6a5868d91a15eb2926a4c17e8909ea01a7bc1593a3ed837c9"
+    sha256 x86_64_linux:      "822b084e600c29c212114406d8d9ee8ff014dfd7e08805e6ea2fa936f4d52f11"
   end
 
   depends_on "cmake"
   depends_on "gmp"
   depends_on "hwloc"
   depends_on "jemalloc"
-  depends_on "llvm@21"
+  depends_on "llvm"
   depends_on "pkgconf"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   def llvm
-    deps.map(&:to_formula).find { |f| f.name.match? "^llvm" }
+    dep("llvm").to_formula
   end
 
   # determine the C backend to use based on the system
@@ -43,10 +43,12 @@ class Chapel < Formula
 
   def install
     # Always detect Python used as dependency rather than needing aliased Python formula
-    python = "python3.14"
-    # It should be noted that this will expand to: 'for cmd in python3.14 python3 python python2; do'
-    # in our find-python.sh script.
-    inreplace "util/config/find-python.sh", /^(for cmd in )(python3 )/, "\\1#{python} \\2"
+    inreplace "util/config/find-python.sh", /^(for cmd in )(python3 )/, "\\1#{python3.basename} \\2"
+
+    # We link jemalloc dynamically, so its `Libs.private` only adds a duplicate C++ runtime
+    inreplace "util/chplenv/chpl_jemalloc.py",
+              'pkgconfig_get_system_link_args("jemalloc")',
+              'pkgconfig_get_system_link_args("jemalloc", static=False)'
 
     # a lot of scripts have a python3 or python shebang, which does not point to python3.12 anymore
     Pathname.glob("**/*.py") do |pyfile|
@@ -60,7 +62,7 @@ class Chapel < Formula
 
     # This ENV avoids a problem where cmake cache is invalidated by subsequent make calls
     ENV["CHPL_CMAKE_USE_CC_CXX"] = "1"
-    ENV["CHPL_CMAKE_PYTHON"] = python
+    ENV["CHPL_CMAKE_PYTHON"] = python3
 
     # This ENV avoids issues with GASNet picking up the wrong linker
     ENV["CHPL_IGNORE_GASNET_LD"] = "1"
@@ -117,6 +119,7 @@ class Chapel < Formula
 
       with_env(CHPL_PIP_FROM_SOURCE: "1") do
         system "make", "chpldoc"
+        system "make", "c2chapel"
         system "make", "chplcheck"
         system "make", "chpl-language-server"
       end
@@ -148,7 +151,8 @@ class Chapel < Formula
 
     # Install chpl and other binaries (e.g. chpldoc) into bin/ as exec scripts.
     platform = if OS.linux? && Hardware::CPU.is_64_bit?
-      "linux64-#{Hardware::CPU.arm? ? "aarch64" : Hardware::CPU.arch}"
+      target_arch = Hardware::CPU.arm? ? "aarch64" : Hardware::CPU.arch
+      "linux64-#{target_arch}"
     else
       "#{OS.kernel_name.downcase}-#{Hardware::CPU.arch}"
     end
@@ -159,7 +163,7 @@ class Chapel < Formula
     (lib/"cmake/chpl").install libexec.glob("lib/cmake/chpl/*")
 
     chplrun_udp = libexec/"bin"/platform/"chplrun-udp"
-    chplrun_udp.write <<~EOS
+    chplrun_udp.write <<~BASH
       #!/bin/bash
       GASNET_SPAWNFN=L \
       GASNET_ROUTE_OUTPUT=0 \
@@ -168,7 +172,7 @@ class Chapel < Formula
       GASNET_WORKERIP=127.0.0.0 \
       CHPL_RT_OVERSUBSCRIBED=yes \
       exec "$@"
-    EOS
+    BASH
     chplrun_udp.chmod 0755
     bin.install_symlink chplrun_udp => "chplrun-udp"
   end
@@ -194,6 +198,7 @@ class Chapel < Formula
     ENV["CHPL_LIB_PATH"] = HOMEBREW_PREFIX/"lib"
     ENV["CHPL_IGNORE_GASNET_LD"] = "1"
     ENV["CHPL_RT_SILENCE_UNUSED_CORES"] = "1"
+    ENV["CHPL_START_TEST_ARGS"] = "--test-root #{testpath}"
 
     cd libexec do
       system "util/test/checkChplInstall"
@@ -227,6 +232,8 @@ class Chapel < Formula
            "--print-commands", libexec/"examples/hello.chpl"
     system bin/"chpldoc", "--version"
     system bin/"mason", "--version"
+
+    system bin/"c2chapel", "--version"
 
     # Test chplcheck, if it works CLS probably does too.
     # chpl-language-server will hang indefinitely waiting for a LSP client

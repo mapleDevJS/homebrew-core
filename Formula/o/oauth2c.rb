@@ -1,26 +1,30 @@
 class Oauth2c < Formula
   desc "User-friendly CLI for OAuth2"
-  homepage "https://github.com/cloudentity/oauth2c"
-  url "https://github.com/cloudentity/oauth2c/archive/refs/tags/v1.19.0.tar.gz"
-  sha256 "ff2b46b344b3444e344bba336fefe6e7706b3196b69c4e38c9e95dd527110745"
+  homepage "https://github.com/SecureAuthCorp/oauth2c"
+  url "https://github.com/SecureAuthCorp/oauth2c/archive/refs/tags/v1.21.1.tar.gz"
+  sha256 "8f033f91e14bddc3ff3ae2c7cdf804f4e794d94dfa0e9ef4751d9b9d9cd212c4"
   license "Apache-2.0"
-  head "https://github.com/cloudentity/oauth2c.git", branch: "master"
+  head "https://github.com/SecureAuthCorp/oauth2c.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e75715a36d6ef6248ca5d9ea3c3640a84f56ea674cd473dead06e2c5ca30160a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e75715a36d6ef6248ca5d9ea3c3640a84f56ea674cd473dead06e2c5ca30160a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e75715a36d6ef6248ca5d9ea3c3640a84f56ea674cd473dead06e2c5ca30160a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "212dedc74ce1045c7d9ddfd7c6f7b5bbafe868598b33e29a6b998d74b9a6f825"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "451c6e4bfef376b6484a2af2e95a75fa2075670ce4a521e41a46709c356955e2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bff01427c8c97ff748c92541c90d2a1274bca0853011afd944ab6acae4ec619c"
+    manifest_sha256 "dee2f54271a902f0ba593881afda7be6426538be5b16e11775649de6d35fbdc9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d75d44a4993f6232df595f26415b5391523d2bf5f81c0f8ec355a8ec731b0be2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d75d44a4993f6232df595f26415b5391523d2bf5f81c0f8ec355a8ec731b0be2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d75d44a4993f6232df595f26415b5391523d2bf5f81c0f8ec355a8ec731b0be2"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "9c99ff220b799c8fe151c963564b8a657f1d5081d52c2a6e9ca0380e13784999"
+    sha256 cellar: :any,                 x86_64_linux:      "490575b781e17bb1df816f758a177f6d2f9cccf7019524b2dadd0c1e9910f181"
   end
 
   depends_on "go" => :build
 
-  def install
-    ldflags = "-s -w -X main.commit= -X main.version=#{version} -X main.date=#{time.iso8601}"
+  allow_network_access! :test
 
-    system "go", "build", *std_go_args(ldflags:)
+  def fetch
+    system "go", "mod", "download"
+  end
+
+  def install
+    system "go", "build", *std_go_args(ldflags: :goreleaser)
 
     generate_completions_from_executable(bin/"oauth2c", shell_parameter_format: :cobra)
   end

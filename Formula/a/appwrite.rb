@@ -1,32 +1,39 @@
 class Appwrite < Formula
   desc "Command-line tool for Appwrite"
   homepage "https://appwrite.io"
-  url "https://registry.npmjs.org/appwrite-cli/-/appwrite-cli-17.2.1.tgz"
-  sha256 "9a3e3e9025bf6957bce55773fa4ccf2db9cfb36e27bb92325a511eaba1dc0e95"
+  url "https://github.com/appwrite/sdk-for-cli/archive/refs/tags/29.0.0.tar.gz"
+  sha256 "5709acaea86e292886be18704564ef83573e151ffb2ed64cd7d5cc4d0b10cc38"
   license "BSD-3-Clause"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "26724467d8cd94ccc02f08d5bba3b73d369fb369a72a8bb7c2a3a4e50ff41879"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "bf4a3b55ca61d2a332d7cbe3aa92b35210b7f1f11a1c8c4eaf387132b18212ed"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bf4a3b55ca61d2a332d7cbe3aa92b35210b7f1f11a1c8c4eaf387132b18212ed"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ff042e95eebfba875a6f571f0fd9e08f67e3cb950557ea2290ade24cecdc6183"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f29d1b78921a679df7f778ba2fb91547dde4606eab8eb132ca5adac705187f17"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f29d1b78921a679df7f778ba2fb91547dde4606eab8eb132ca5adac705187f17"
+    manifest_sha256 "190037c1fe8ea0e10952da80c8936ec11e1cac60029c8bb34c0bd52131218c13"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "bfaed5abd55223731f658760422117bd8e68c5f11dc6ba88443885dcf343e987"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "bfaed5abd55223731f658760422117bd8e68c5f11dc6ba88443885dcf343e987"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "bfaed5abd55223731f658760422117bd8e68c5f11dc6ba88443885dcf343e987"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "fef49de115b08e6656a08fac8fe52182ad9f33524e1f0826a1deb9f2010dc76e"
+    sha256 cellar: :any,                 x86_64_linux:      "8ca3f4f88640066048c7087c6443e3820353ab25fcf54923127346829bd7210d"
   end
 
-  depends_on "node"
+  depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    # `go mod tidy` needs module metadata beyond what `go mod download` fetches
+    system "go", "mod", "tidy"
+  end
 
   def install
-    system "npm", "install", *std_npm_args
-    bin.install_symlink libexec.glob("bin/*")
+    # https://github.com/appwrite/sdk-for-cli/blob/4399a3321898f40cf982acbd4859d506c9d4d9f4/.goreleaser.yaml#L19-L22
+    system "go", "mod", "tidy"
+    system "go", "build", *std_go_args(ldflags: "-X github.com/appwrite/sdk-for-cli/internal/app.Version=#{version}")
 
-    node_modules = libexec/"lib/node_modules/appwrite-cli/node_modules"
-    deuniversalize_machos node_modules/"fsevents/fsevents.node" if OS.mac?
+    generate_completions_from_executable(bin/"appwrite", "completion")
   end
 
   test do
     output = shell_output("#{bin}/appwrite client --endpoint http://localhost/v1 2>&1", 1)
-    assert_match "Error: Invalid endpoint", output
+    assert_match "Error: invalid endpoint", output
 
     assert_match version.to_s, shell_output("#{bin}/appwrite --version")
   end

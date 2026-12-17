@@ -1,10 +1,10 @@
 class Poppler < Formula
   desc "PDF rendering library (based on the xpdf-3.0 code base)"
   homepage "https://poppler.freedesktop.org/"
-  url "https://poppler.freedesktop.org/poppler-26.04.0.tar.xz"
-  sha256 "b0955163114af96bc0106f68cb24daf973a629462453d8b82775f81b0d4e0693"
-  license "GPL-2.0-only"
-  compatibility_version 3
+  url "https://poppler.freedesktop.org/poppler-26.12.0.tar.xz"
+  sha256 "1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024"
+  license any_of: ["GPL-2.0-only", "GPL-3.0-only"] # see README-XPDF
+  compatibility_version 10
   head "https://gitlab.freedesktop.org/poppler/poppler.git", branch: "master"
 
   livecheck do
@@ -13,12 +13,12 @@ class Poppler < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "fbdf4c7b2b192b74b94c1c6bc32c7ab62c2985d6af6e9ff0bb256a504c011861"
-    sha256 arm64_sequoia: "104a1b259f934d2e273fc9ddf6997c44eef552b111dbf7a17c1d6daf02a8a288"
-    sha256 arm64_sonoma:  "5c87f637b4ba8d818ce079fa76e7dec401a79605d12e8d764c2af034b6179d4d"
-    sha256 sonoma:        "485f75afc3df14da17ed619c3b98193875ee12bee861d749e136c9e4fe9d8986"
-    sha256 arm64_linux:   "2e1e4fda5ec5aafa7e6d97e79199268135535a80a695af99b54eeacd0a617bd9"
-    sha256 x86_64_linux:  "949e46fcdedfa1844535f62e012f1fe1db9a0afece4b4a0cfeb73db34c63a2b0"
+    manifest_sha256 "50ba300f96b0d6279c40fe5c39aee8ac67a2b6f794a8634e6066ab0feaee1ab3"
+    sha256 arm64_golden_gate: "99b29258cf0d2efaf63c723cb044cd405d23c385a59048195c25d4d8f93cce4d"
+    sha256 arm64_tahoe:       "65fbff2e8b9194373b666bac4f73540378bbe0a464cd77f7f1f2b280a0cefca3"
+    sha256 arm64_sequoia:     "22deacd14681f3a323f86b53f20a8e09c150327610156e982b7b7b46ccc311bb"
+    sha256 arm64_linux:       "9cc67375e95d17a7ef0582155c9b8ee18d7fc2d0aba94eda0b0c65766e88d53b"
+    sha256 x86_64_linux:      "e5b3770809152a99d32bd93283955fefeb1360048eb1d4a27b7fbf87865b7438"
   end
 
   depends_on "cmake" => :build
@@ -26,11 +26,13 @@ class Poppler < Formula
   depends_on "gobject-introspection" => :build
   depends_on "pkgconf" => :build
 
+  depends_on "brotli"
   depends_on "cairo"
   depends_on "fontconfig"
   depends_on "freetype"
   depends_on "glib"
   depends_on "gpgmepp"
+  depends_on "harfbuzz"
   depends_on "jpeg-turbo"
   depends_on "libpng"
   depends_on "libtiff"
@@ -40,12 +42,11 @@ class Poppler < Formula
   depends_on "openjpeg"
 
   uses_from_macos "gperf" => :build
-  uses_from_macos "curl", since: :monterey # 7.68.0 required by poppler as of https://gitlab.freedesktop.org/poppler/poppler/-/commit/8646a6aa2cb60644b56dc6e6e3b3af30ba920245
+  uses_from_macos "curl", since: :sonoma # needs curl >= 8.5
 
   on_macos do
     depends_on "gettext"
     depends_on "gpgme"
-    depends_on "libassuan"
   end
 
   on_linux do
@@ -65,11 +66,12 @@ class Poppler < Formula
     end
   end
 
+  deny_network_access!
+
   def install
     args = std_cmake_args + %W[
       -DBUILD_GTK_TESTS=OFF
       -DENABLE_BOOST=OFF
-      -DENABLE_CMS=lcms2
       -DENABLE_GLIB=ON
       -DENABLE_QT5=OFF
       -DENABLE_QT6=OFF
@@ -87,6 +89,9 @@ class Poppler < Formula
     lib.install "build_static/libpoppler.a"
     lib.install "build_static/cpp/libpoppler-cpp.a"
     lib.install "build_static/glib/libpoppler-glib.a"
+
+    # Add extra metafiles for licensing information
+    prefix.install "COPYING3", "README-XPDF"
 
     resource("font-data").stage do
       system "make", "install", "prefix=#{prefix}"

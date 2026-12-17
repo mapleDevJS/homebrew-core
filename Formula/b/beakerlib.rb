@@ -1,17 +1,18 @@
 class Beakerlib < Formula
   desc "Shell-level integration testing library"
   homepage "https://github.com/beakerlib/beakerlib"
-  url "https://github.com/beakerlib/beakerlib/archive/refs/tags/1.33.2.tar.gz"
-  sha256 "e13f4df8ad055c05bcca2226d92e298156eb9ea6de81415c844e567e4e7ab117"
+  url "https://github.com/beakerlib/beakerlib/archive/refs/tags/1.33.4.tar.gz"
+  sha256 "b4e1fd4a3ea39923583d9ac70d698b5313306f686020b857963e20b63e444d21"
   license "GPL-2.0-only"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4729c40211eb3f12feaad75e38c1ff947bfcb513005e8cf8e154d3e734f137bc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5f480c7030f43289613ac3761ef28eb548ce526a788fb3b3da7c462fba5d3a05"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d62cdf165cb1e28665c10d7396f4d3768d46a3d51c8347ed22f00804b0741f9c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6ecddac5a81ead7fcc40956ce114301d9dba6b383022aef8d877656dcc610e53"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "56de7cf183eb5bac857cd3826e4d55773dd4a58d5b697159f5568090fcd58546"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1bb712c0defd08955d01485c42f990c072b076c631d8c5fa2a003973dd110c1b"
+    manifest_sha256 "170162d0327bd71578292df65cd2c216b0c4109e6f3b2bbf572d9780eeeddf5c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a69831a8a5a170e2d3a2cb888a40429cacce5dad1caef1eb7040be3bcb0d72e6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8a489cceb18ba2a9b035810dd8af210e150915aa11937a1d6efd1a35a75d70c7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "20e1a9475a34b43787d529ce0c846ee8ea928514c2444a4afe0a1911b2febb54"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "158466dad405373a74fe8dda0ea27632949de3dfa721d8e2aaeba81b34b25ea2"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "fc257afb53d16d696958b0351c09ffdae5a0ab3314d96d643ea55a18e5d779a5"
   end
 
   on_macos do
@@ -20,17 +21,19 @@ class Beakerlib < Formula
     depends_on "gnu-getopt"
   end
 
+  deny_network_access!
+
   def install
     make_args = [
       "DD=#{prefix}",
     ]
-    make_args << "GETOPT_CMD=#{Formula["gnu-getopt"].opt_bin}/getopt" if OS.mac?
-    make_args << "READLINK_CMD=#{Formula["coreutils"].opt_bin}/greadlink" if OS.mac?
+    make_args << "GETOPT_CMD=#{formula_opt_bin("gnu-getopt")}/getopt" if OS.mac?
+    make_args << "READLINK_CMD=#{formula_opt_bin("coreutils")}/greadlink" if OS.mac?
     system "make", *make_args, "install"
   end
 
   test do
-    (testpath/"test.sh").write <<~SHELL
+    (testpath/"test.sh").write <<~SH
       #!/usr/bin/env bash
       source #{share}/beakerlib/beakerlib.sh || exit 1
       rlJournalStart
@@ -38,7 +41,7 @@ class Beakerlib < Formula
           rlPass "All works"
         rlPhaseEnd
       rlJournalEnd
-    SHELL
+    SH
     expected_journal = /\[\s*PASS\s*\]\s*::\s*All works/
     ENV["BEAKERLIB_DIR"] = testpath
     system "bash", testpath/"test.sh"

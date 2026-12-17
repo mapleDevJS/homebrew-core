@@ -1,9 +1,8 @@
 class Libpng < Formula
   desc "Library for manipulating PNG images"
   homepage "https://www.libpng.org/pub/png/libpng.html"
-  url "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.56/libpng-1.6.56.tar.xz"
-  mirror "https://sourceforge.mirrorservice.org/l/li/libpng/libpng16/1.6.56/libpng-1.6.56.tar.xz"
-  sha256 "f7d8bf1601b7804f583a254ab343a6549ca6cf27d255c302c47af2d9d36a6f18"
+  url "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.59/libpng-1.6.59.tar.xz"
+  sha256 "d80dd2a38a37f803cb9b6ac7b14bd6e74ddc3b654780a8380bdf93523fdb4389"
   license "libpng-2.0"
   compatibility_version 1
 
@@ -13,16 +12,16 @@ class Libpng < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "293be4230646bf12d6ec509ad04fb7687d6bcb62e70f7662bb9f3a7082b02c2c"
-    sha256 cellar: :any,                 arm64_sequoia: "90f24ecc6634943512f759636b45958a8df87f740cb77e3436543dace84c995a"
-    sha256 cellar: :any,                 arm64_sonoma:  "c12fb89b2d4f107d82e71be5f70ba39f58da5fa78d5a244564e20d968d65620a"
-    sha256 cellar: :any,                 sonoma:        "f4b55df78d51ddb24cd92eb73abb462520d0e1b11ff6d8c0f8fbe76b79bc9c17"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "dff215af8bf71c4ea63b6868d23e7301f382c2f7e80845cd6c162410feeb7789"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c766bfc93270a082725d527bc42669309318b6d8e5bc6fa67a2e20bb92640ba8"
+    manifest_sha256 "641b40f5c40c8e538f2571ddab492b96a2472a13f9c6ceed4b14553d200fefbf"
+    sha256 cellar: :any, arm64_golden_gate: "7e04225ac0bc048d2b12c603f678e5fa36459909812f2f1306dbd97af337cdec"
+    sha256 cellar: :any, arm64_tahoe:       "de1c24778cb63a442682c1e6a391560662046a68c2f0c207ecb4abbc81e98cff"
+    sha256 cellar: :any, arm64_sequoia:     "6461c4dde6a693b559c531357b32126bd649ab67f53db5a5b70c25a5c12de4f1"
+    sha256 cellar: :any, arm64_linux:       "51e66ffc9fe346bc8a42733a5c0ef451d85a7a83192e57e313cc945ed788f210"
+    sha256 cellar: :any, x86_64_linux:      "8955801e64761d8552a9cc206195694a438ab0b87cfe69f9ddbe9c29f69cfc50"
   end
 
   head do
-    url "https://github.com/glennrp/libpng.git", branch: "libpng16"
+    url "https://github.com/pnggroup/libpng.git", branch: "libpng16"
 
     depends_on "autoconf" => :build
     depends_on "automake" => :build
@@ -38,6 +37,8 @@ class Libpng < Formula
       sha256 "f925a657a5343cfb724414c01e87afd4d60b1f82a46edc0e11f016a126f84064"
     end
   end
+
+  deny_network_access!
 
   def install
     resource("pngtest.png").stage(buildpath) if OS.linux?

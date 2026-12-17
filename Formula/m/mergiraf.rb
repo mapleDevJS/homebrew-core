@@ -1,21 +1,27 @@
 class Mergiraf < Formula
   desc "Syntax-aware git merge driver"
   homepage "https://mergiraf.org"
-  url "https://codeberg.org/mergiraf/mergiraf/archive/v0.16.3.tar.gz"
-  sha256 "c2f3f6b50496cbadb7d9caeb6cfc4e0dab8f99aaed5d9a560b30208cb68108f0"
+  url "https://codeberg.org/mergiraf/mergiraf/archive/v0.20.0.tar.gz"
+  sha256 "85a1dc9e60e8ebc22ffe161cc08cb998f18f5e27b7e23319f35328a69a95fd10"
   license "GPL-3.0-only"
   head "https://codeberg.org/mergiraf/mergiraf.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "18490f889c68e66727a7160c98ff5d09349d928f0c80162289c007a6faa9ec89"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "48d93e4ecc7c8c5060ceefbfef420edd79af1faffa54bb9d31f53028da6c4aae"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b59d57aedbf6cb1e8cc9f68bb98860dff1773629d6900f4c5ff240595a29f03b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "93906bfff2b641d832991af3b12eb6e15983de3d8c9e1ce84ac3064339892fa5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "edf3f494751a5b80b73c00fef69d9d54d105ce877b178a3ec7d25e1c82ac6e54"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fb17c2950357dfb68b64c9bdc7e52aad9a7893bd36ffa3e790b9e80da88b6aa1"
+    manifest_sha256 "16b53a59af36d308f58bba5f86b7bf8ba62508f028d2466082d185ef56601605"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6cfa5f2da73d1de20a2e5ac468087be030deef6a0bceab0fe8851d5adce0d57b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f0e38cdc14a1c56d2f6f66f04f9d7441a9d7fa27fbfbbd3388710734c10ecdde"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6efc7bf4a38b82faf5b9cfc9d18a9bd6a648bd7e808e4267d2bdcf23ba686b2e"
+    sha256 cellar: :any,                 arm64_linux:       "c34d8d842b6f4d8d1f99b3281a0b563994cd807cf146e69bd32c247071faaac0"
+    sha256 cellar: :any,                 x86_64_linux:      "11105ab497a9b70e746240ac7ebaae55e75fabb91e16f7a84dbde841a0d49858"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

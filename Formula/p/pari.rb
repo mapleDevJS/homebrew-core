@@ -1,8 +1,8 @@
 class Pari < Formula
   desc "Computer algebra system designed for fast computations in number theory"
   homepage "https://pari.math.u-bordeaux.fr/"
-  url "https://pari.math.u-bordeaux.fr/pub/pari/unix/pari-2.17.3.tar.gz"
-  sha256 "8d9c4fcd584c468d27e0f23c36836587284452094c4b1c404c20c4b810462dcb"
+  url "https://pari.math.u-bordeaux.fr/pub/pari/unix/pari-2.19.1.tar.gz"
+  sha256 "419553b11ff8c3ecb8e9031b7d91d7cee003a5d721e685fcb499565c96fe2943"
   license "GPL-2.0-or-later"
   compatibility_version 1
 
@@ -12,18 +12,18 @@ class Pari < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "687e5d1d2fa3ef5d2833933b52b3137c4894bdb3d56a1b4e04dcd045b271abc3"
-    sha256 arm64_sequoia: "8ced75493e3475237d74a086aa8816ca1801ed5d500894525c7d98cd18e8cd23"
-    sha256 arm64_sonoma:  "3d21c691097747448ab40e08dfa67f8fd36f5a182f15f0bce7e29fa3dc0433ed"
-    sha256 tahoe:         "edecfbb507dc4abb0779a15e664d3ab0a292e88bd847f49c18dd41133d17f951"
-    sha256 sequoia:       "a6491dc92759d74111fb8b25a20a01178c821f5dd3b336a670e04844810f97dd"
-    sha256 sonoma:        "0e06fd81183ff0471eb14c5d92acd38ec890b26237a913c9b1636d860d15651a"
-    sha256 arm64_linux:   "1be7e33bcdf15fdddc9e4344ecc2fa87526aa2028b99ff15a9383de2056af163"
-    sha256 x86_64_linux:  "91b8c8184e5bc18e90a54da5f87bc5ba678a40b7cbb6338a14558162f0bb5f31"
+    manifest_sha256 "23accd7d5b0ba1d185f922cb29727205e4f25385e3618f8e18a2bca733cad514"
+    sha256 arm64_golden_gate: "a03865fe7af505f8c0160920f78f19aea5fde67dc582e748f3649668014b02c7"
+    sha256 arm64_tahoe:       "623ae5e33125fae3d5ee61504964333961bbf00add579dec9cff08d9a009750b"
+    sha256 arm64_sequoia:     "d9d1cd586b3499a1bc8750745487e90f3bbe1a4ce98d1fca0dc156e2c891c438"
+    sha256 arm64_linux:       "907cd39b53b8e598587893c20ed97da3cdea9f2026102e2223ea7c87bf3d4f99"
+    sha256 x86_64_linux:      "ed1a87e02b58bfd4329dc6c35238f5281ff460a3a4dda85049c1e3599ea14ee9"
   end
 
   depends_on "gmp"
   depends_on "readline"
+
+  deny_network_access!
 
   def install
     # Work around for optimization bug causing corrupted last_tmp_file
@@ -31,8 +31,8 @@ class Pari < Formula
     # Ref: https://pari.math.u-bordeaux.fr/cgi-bin/bugreport.cgi?bug=2608
     ENV.O1 if ENV.compiler == :clang
 
-    readline = Formula["readline"].opt_prefix
-    gmp = Formula["gmp"].opt_prefix
+    readline = formula_opt_prefix("readline")
+    gmp = formula_opt_prefix("gmp")
     system "./Configure", "--prefix=#{prefix}",
                           "--with-gmp=#{gmp}",
                           "--with-readline=#{readline}",

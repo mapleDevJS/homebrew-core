@@ -1,10 +1,10 @@
 class Aqbanking < Formula
   desc "Generic online banking interface"
   homepage "https://www.aquamaniac.de/rdm/projects/aqbanking"
-  url "https://www.aquamaniac.de/rdm/attachments/download/652/aqbanking-6.9.1.tar.gz"
-  sha256 "fc94a2bebfbb4fc26b98dc93c8fa36a8026298cd7995f79821c480db35587f6b"
+  url "https://www.aquamaniac.de/rdm/attachments/download/654/aqbanking-6.9.2.tar.gz"
+  sha256 "244b5f7a139f829928f5cdc3f5f7488517b3e8aa63625a92741c3efc1892bb3f"
   license "GPL-2.0-or-later"
-  revision 1
+  revision 3
 
   livecheck do
     url "https://www.aquamaniac.de/rdm/projects/aqbanking/files"
@@ -14,21 +14,18 @@ class Aqbanking < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256 arm64_tahoe:   "7db4a15d5f2aa78404440c074eb6047cc0da90d438eefbe6ffd1d9e1154c643b"
-    sha256 arm64_sequoia: "f0daed13df37ec6ca3a1fc0fd4ecb0d04bbea144a726b7b3fcf787c9b1efa02f"
-    sha256 arm64_sonoma:  "3a864898c11ba68aff2df0bf62de8979c194503e441aa61fd6cac264bb7a9336"
-    sha256 sonoma:        "c30dcfe21ce76e17a1946569670c811c703bccd17b1daea664dd33047b91ed85"
-    sha256 arm64_linux:   "52c58af371c636ab28d10a47fb435fe8b648d4cbda9603a5ff39d0bc354d5f55"
-    sha256 x86_64_linux:  "13e7b2cf905b47f59136a7e109895942314e466993f248804d71f1ef3e16cc0f"
+    manifest_sha256 "b7d3b5e58a99c9dfd7e63ca1c15a337f7476ae2ed3de6ef52b31c5e8add0489c"
+    sha256 arm64_golden_gate: "629e8f3ee5692f3f5538cfb704ff8f23ee3a4cb38bee5fc8ec2fc8c5c8d77782"
+    sha256 arm64_tahoe:       "0df5c83604300fc1b70b8549c0559841496a02e0f1ba5a6f103c59f17aaaf6b4"
+    sha256 arm64_sequoia:     "4fc0da60ea3cf71d31af15da9fa781f36f5a9278fa43a125127b4705f33b972e"
+    sha256 arm64_linux:       "93f030d976154906be9e6751ee680b37a4f29c07dd152eee759f5de18ee35103"
+    sha256 x86_64_linux:      "7fcefd526dc83eac4bdf3733e311bdbe094e5a1cb12f7d41f30e6356de68c907"
   end
 
   depends_on "gmp"
   depends_on "gwenhywfar"
-  depends_on "ktoblzcheck"
   depends_on "libxml2"
   depends_on "libxmlsec1"
-  depends_on "libxslt" # Our libxslt links with libgcrypt
-  depends_on "openssl@3"
   depends_on "pkgconf" # aqbanking-config needs pkg-config for execution
 
   on_macos do
@@ -39,8 +36,11 @@ class Aqbanking < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     ENV.deparallelize
+    ENV.append "LDFLAGS", "-Wl,-dead_strip_dylibs" if OS.mac? # avoid openssl linkage
 
     inreplace "aqbanking-config.in.in", "@PKG_CONFIG@", "pkg-config"
     system "./configure", "--enable-cli", *std_configure_args

@@ -2,21 +2,23 @@ class Dcd < Formula
   desc "Auto-complete program for the D programming language"
   homepage "https://github.com/dlang-community/DCD"
   url "https://github.com/dlang-community/DCD.git",
-      tag:      "v0.16.2",
-      revision: "a0441ba8c5c7d841e481413a56a1ebe4f8364811"
+      tag:      "v0.19.4",
+      revision: "61945c007df08af40b329baaad04c2b5b3e8a293"
   license "GPL-3.0-or-later"
   head "https://github.com/dlang-community/dcd.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1966e81506f5f625ed5b722e5c175627e6e0d43a92476cf5c9d0ccf913543342"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a4f17aaf983de82ecebb439d2930d0931f0fc14cdf26461eedf8957324a305a5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f14a2baca4b73884355567d5f7f79704228fbbec0b9d393ad57ef03258358873"
-    sha256 cellar: :any_skip_relocation, sonoma:        "069055822ce1852715cc2f0706817a14c4d44850828518c8a89cfcd5dce89e86"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ee6cafd4c32a6e22bf4413553a3f0e146b793705d10e7a184607f01dc7361ac3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6b1a68af1ecbab4810fce908f67b3f569e28bc55cf4e851c07d456ca11a92d96"
+    manifest_sha256 "bbd7b43dee8050edb87a72fcc5fc4dd4d6ad25f45e4b40b700363c2aed69d432"
+    sha256               arm64_golden_gate: "c4c91f43d9f6eb322155777b0a6f12ead207a4f557e668d32edd034ca710b494"
+    sha256               arm64_tahoe:       "f5786b92c21a959f0ed743470e305d576ab850cdcdaa32c965fe754fdad8c5e6"
+    sha256               arm64_sequoia:     "189d61bc888b3b46aa3e46cbe200303c5bcc28c940e87cfa124988381761d846"
+    sha256 cellar: :any, arm64_linux:       "f2bdc99f4671cd10cbf54bf909dbd0782676cd1758dc57c5457cc3eff0932e02"
+    sha256 cellar: :any, x86_64_linux:      "0b19ede8ffae996b7727dd29925fbe57c5223c2e7446224653604181578514ed"
   end
 
   depends_on "ldc" => :build
+
+  allow_network_access! :test
 
   def install
     system "make", "ldc"
@@ -28,13 +30,11 @@ class Dcd < Formula
 
     # spawn a server, using a non-default port to avoid
     # clashes with pre-existing dcd-server instances
-    server = spawn bin/"dcd-server", "-p", port.to_s
-    # Give it generous time to load
-    sleep 0.5
-    # query the server from a client
-    system bin/"dcd-client", "-q", "-p", port.to_s
-  ensure
-    Process.kill "TERM", server
-    Process.wait server
+    with_test_process(bin/"dcd-server", "-p", port.to_s) do
+      # Give it generous time to load
+      sleep 0.5
+      # query the server from a client
+      system bin/"dcd-client", "-q", "-p", port.to_s
+    end
   end
 end

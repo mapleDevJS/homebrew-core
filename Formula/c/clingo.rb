@@ -1,10 +1,10 @@
 class Clingo < Formula
   desc "ASP system to ground and solve logic programs"
   homepage "https://potassco.org/clingo/"
-  url "https://github.com/potassco/clingo/archive/refs/tags/v5.8.0.tar.gz"
-  sha256 "4ddd5975e79d7a0f8d126039f1b923a371b1a43e0e0687e1537a37d6d6d5cc7c"
+  url "https://github.com/potassco/clingo/archive/refs/tags/v5.8.3.tar.gz"
+  sha256 "25d22cc25f95a8e7a8bac94cbe24b812574de9320250bdcb9d7f7e9e58c2a0d0"
   license "MIT"
-  revision 1
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -12,12 +12,12 @@ class Clingo < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "7d606936da6a7f4091d200cf507e6d84dbadab7e44ccea7ddf1f85b04e1c92ec"
-    sha256 cellar: :any,                 arm64_sequoia: "cadf7db4623f11e771514eb2a29b08625bffacb5e38289d7f6b8bf76ac84bf36"
-    sha256 cellar: :any,                 arm64_sonoma:  "b6a25764a9f579481219b13cc37b85370e1711d65479ac5157aa174de25dfa38"
-    sha256 cellar: :any,                 sonoma:        "0ce74dea22d40520801a1bad792df7cb8ea148b39f57fa7f24076beae86f01f0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "295fb70cc8ee473656c529f06107ca59bd4b439fb98fc50af1db18003940a109"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "790e57292114c711904b97f44dfcd4f6bb09535f73b9d0e54d61f4e862d40156"
+    manifest_sha256 "0075d13a2ec27efdda1b016026f8ad02f41b494124273cc9256abcd7d4f46432"
+    sha256 cellar: :any, arm64_golden_gate: "c0ca281d75541169a2e0d96f15c9124d19275190d326e36dd2fc9181b4d900d6"
+    sha256 cellar: :any, arm64_tahoe:       "06e5319794a0356d7af5d51ab931a345d139fee4ac45f9f20c381d46663862d9"
+    sha256 cellar: :any, arm64_sequoia:     "d8c51dd05900aabd0540447c84a194edf3498b47c8892f76a30e37f6f3a75a09"
+    sha256 cellar: :any, arm64_linux:       "d812aad6e13116d73ab430109a298b4f849fa334a81bd353a634ad36fd6b47ff"
+    sha256 cellar: :any, x86_64_linux:      "3f91437caba22bf1ba618b8bbeb65af3540456ddb8a50113b31fc779e1a8edb8"
   end
 
   head do
@@ -30,7 +30,7 @@ class Clingo < Formula
   depends_on "doxygen" => :build
   depends_on "cffi"
   depends_on "lua"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   # This formula replaced the clasp & gringo formulae.
   # https://github.com/Homebrew/homebrew-core/pull/20281
@@ -40,9 +40,7 @@ class Clingo < Formula
   link_overwrite "bin/lpconvert"
   link_overwrite "bin/reify"
 
-  def python3
-    which("python3.14")
-  end
+  deny_network_access!
 
   def install
     site_packages = Language::Python.site_packages(python3)

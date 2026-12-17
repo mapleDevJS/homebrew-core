@@ -1,9 +1,9 @@
 class Druid < Formula
   desc "High-performance, column-oriented, distributed data store"
   homepage "https://druid.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=druid/36.0.0/apache-druid-36.0.0-bin.tar.gz"
-  mirror "https://archive.apache.org/dist/druid/36.0.0/apache-druid-36.0.0-bin.tar.gz"
-  sha256 "e4a61b1ada6aedba77b12a9819a03e452e167d9605fd71c12af8a59074b9b490"
+  url "https://www.apache.org/dyn/closer.lua?path=druid/39.0.0/apache-druid-39.0.0-bin.tar.gz"
+  mirror "https://archive.apache.org/dist/druid/39.0.0/apache-druid-39.0.0-bin.tar.gz"
+  sha256 "219fa33ea9eaf2f8e745de8f5bfba3e630152cb78ff763f8690e935edef90516"
   license "Apache-2.0"
 
   livecheck do
@@ -12,11 +12,12 @@ class Druid < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "09c60d994d8322faf5943d8d0c748909a2ed92b4868e48b54061f1c47a0c85b1"
+    manifest_sha256 "e432c66dd534c1cadbcb26b511cf74f834b7509b559dd8cc9caf4e7c03295a12"
+    sha256 cellar: :any_skip_relocation, all: "72ad52abb73c276b34fc9cbbfa78d3e7361eba572f60a4ddc6b5d17995ab3861"
   end
 
   depends_on "zookeeper" => :test
-  depends_on "openjdk@17" # JDK 21 issue: https://github.com/apache/druid/issues/17429
+  depends_on "openjdk"
 
   # check https://github.com/apache/druid/blob/master/docs/development/extensions-core/mysql.md#install-mysql-connectorj
   # for mysql-connector-java version compatibility
@@ -25,6 +26,8 @@ class Druid < Formula
     url "https://search.maven.org/remotecontent?filepath=com/mysql/mysql-connector-j/8.2.0/mysql-connector-j-8.2.0.jar"
     sha256 "06f14fbd664d0e382347489e66495ca27ab7e6c2e1d9969a496931736197465f"
   end
+
+  allow_network_access! :test
 
   def install
     rm_r "quickstart/tutorial"
@@ -54,7 +57,7 @@ class Druid < Formula
     end
 
     bin.install Dir["#{libexec}/bin/*.sh"]
-    bin.env_script_all_files libexec/"bin", Language::Java.overridable_java_home_env("17")
+    bin.env_script_all_files libexec/"bin", Language::Java.overridable_java_home_env
 
     Pathname.glob("#{bin}/*.sh") do |file|
       mv file, bin/"druid-#{file.basename}"
@@ -92,14 +95,14 @@ class Druid < Formula
     ENV["DRUID_PID_DIR"] = testpath
     ENV["ZOO_LOG_DIR"] = testpath
 
-    system Formula["zookeeper"].opt_bin/"zkServer", "start"
+    system formula_opt_bin("zookeeper")/"zkServer", "start"
     begin
       pid = spawn bin/"druid-broker.sh", "start"
       sleep 40
     ensure
       system bin/"druid-broker.sh", "stop"
       # force zookeeper stop since it is sometimes still alive after druid-broker.sh finishes
-      system Formula["zookeeper"].opt_bin/"zkServer", "stop"
+      system formula_opt_bin("zookeeper")/"zkServer", "stop"
       Process.wait pid
     end
 

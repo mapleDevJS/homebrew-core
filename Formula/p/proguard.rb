@@ -1,8 +1,8 @@
 class Proguard < Formula
   desc "Java class file shrinker, optimizer, and obfuscator"
   homepage "https://www.guardsquare.com/en/products/proguard"
-  url "https://github.com/Guardsquare/proguard/releases/download/v7.9/proguard-7.9.0.tar.gz"
-  sha256 "4c464be10204f66ee67b93bacd1f4fbba2975d83f88b78666b52e19647693de9"
+  url "https://github.com/Guardsquare/proguard/releases/download/v7.10.0/proguard-7.10.0.tar.gz"
+  sha256 "fbff4dfe037d0724ff767ad555c06ebd14063ccf99a657cf05a69e6f2610da21"
   license "GPL-2.0-or-later"
 
   livecheck do
@@ -11,12 +11,13 @@ class Proguard < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "7c442107e7bd1b66ff323cb59d4aa45936946c04452618781451618d042605a5"
+    manifest_sha256 "3b3bb8a6cd350d4da9f82c7e8778bfa642529e8b71814166eefff960f3a698a7"
+    sha256 cellar: :any_skip_relocation, all: "aa81c4810128067999e4c8c6b648002074354d6fc4f0935bb954c5f1f45d1829"
   end
 
   depends_on "openjdk"
 
-  conflicts_with cask: "android-commandlinetools", because: "both install `retrace` binaries"
+  deny_network_access!
 
   def install
     libexec.install "lib/proguard.jar"

@@ -1,19 +1,19 @@
 class Cryptol < Formula
   desc "Domain-specific language for specifying cryptographic algorithms"
   homepage "https://galoisinc.github.io/cryptol/master/RefMan.html"
-  url "https://hackage.haskell.org/package/cryptol-3.5.0/cryptol-3.5.0.tar.gz"
-  sha256 "7341c026ef83b18d2c784cfedb37003f74d1560605cd9c3107b5b6fc31fb2f84"
+  url "https://hackage.haskell.org/package/cryptol-3.6.0/cryptol-3.6.0.tar.gz"
+  sha256 "cc0a7ef3b20f4543386209b9077c0d9064c22e0db81f30e8ab4cc8f5dc4a8d93"
   license "BSD-3-Clause"
+  revision 1
   head "https://github.com/GaloisInc/cryptol.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "f5f24a0cd70a9680033bcca7983f92298b9970819ea5048034b01c06ef761755"
-    sha256 cellar: :any,                 arm64_sequoia: "05b0c231a927a089c6eb30e5fdf2be6800acb034165831a7f922d95b5b03395e"
-    sha256 cellar: :any,                 arm64_sonoma:  "e56cd834fbb39dedcfa204a32722f2cfe885dd4f648857479c20e76892a25ef1"
-    sha256 cellar: :any,                 sonoma:        "a3084a03efbd1b3d8a3ecfdfeeebda0f06e235652a0204ad4e7b663568c6b659"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ad4a6f9b4ce272625e31eb25a4f2f3a955d2a219dedc3b9cc4ebd95625bedcf5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b0691ab5284a9b219e134f6f93a10ca1023a964590c78b03621f15d1fb199ed6"
+    manifest_sha256 "4c9c9c440588de38c6b9ed28df3588fe1df58ccac4427248a06d2b3eb9effcbb"
+    sha256 cellar: :any, arm64_golden_gate: "e0954bc152744c95e1a4fcc9906413003dd04f0656c214dbd0a8a2f42e13fab0"
+    sha256 cellar: :any, arm64_tahoe:       "f3d0a0295ad14f3049a3c90d1b9c18d946c3a28efd25ab41820d1037f9c31077"
+    sha256 cellar: :any, arm64_sequoia:     "27d07d49485c5507677ece6f0e73f2c2237b521eb758698c3d500949515db27a"
+    sha256 cellar: :any, arm64_linux:       "06943dea01ca9f8b1e30a85668ac35ad210352f777b48f9b35635d19a77424a8"
+    sha256 cellar: :any, x86_64_linux:      "31b45aacbf5cf51fb3aa3bf364b268f5e37a16c4d1776e7176d3b154a3c05c08"
   end
 
   depends_on "cabal-install" => :build
@@ -28,8 +28,14 @@ class Cryptol < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
+  deny_network_access!
+
+  def fetch
     system "cabal", "v2-update"
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
     system "cabal", "v2-install", *std_cabal_v2_args
   end
 

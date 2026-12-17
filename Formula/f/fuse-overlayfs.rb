@@ -1,14 +1,23 @@
 class FuseOverlayfs < Formula
   desc "FUSE implementation for overlayfs"
   homepage "https://github.com/containers/fuse-overlayfs"
-  url "https://github.com/containers/fuse-overlayfs/archive/refs/tags/v1.16.tar.gz"
-  sha256 "45968517603389ead067222d234bc8d8ed33e4b4f8ba16216bdd3e6aedcccea9"
+  url "https://github.com/containers/fuse-overlayfs/archive/refs/tags/v1.18.tar.gz"
+  sha256 "fdd1896c8de35a15eb14444d7880be81d635fcbbc4ad162d8bc3ccf5627aa8c7"
   license "GPL-2.0-or-later"
-  revision 1
+  compatibility_version 1
+
+  # There can be a notable gap between when a version is tagged and a
+  # corresponding release is created, so we check the "latest" release instead
+  # of the Git tags.
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "7649727cba94e4394ec42a29c8dbb1c9bad932f1125b0ad27f8e3b65e014d5fc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "b6506681f06a7d624118e4570f465e79cccf1ee7374b3a2d7e088adf46e72252"
+    manifest_sha256 "b407a587e695bcd86627eeb1e3d26d4e1df57123576b00654ed11297c8243353"
+    sha256 cellar: :any, arm64_linux:  "07e98bb9c3567a01f235c2795f26ecd26527e74d7c028799d7f959d64b7fca7d"
+    sha256 cellar: :any, x86_64_linux: "9716362ba6cf8a65ae245092aff2934a8690bf9841f1ba297046a3a53a9811d1"
   end
 
   depends_on "autoconf" => :build
@@ -17,6 +26,8 @@ class FuseOverlayfs < Formula
 
   depends_on "libfuse"
   depends_on :linux
+
+  deny_network_access!
 
   def install
     system "autoreconf", "--force", "--install", "--verbose"

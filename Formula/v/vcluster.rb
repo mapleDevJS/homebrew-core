@@ -1,9 +1,8 @@
 class Vcluster < Formula
   desc "Creates fully functional virtual k8s cluster inside host k8s cluster's namespace"
   homepage "https://www.vcluster.com"
-  url "https://github.com/loft-sh/vcluster.git",
-      tag:      "v0.33.1",
-      revision: "ac04311a85bce383aacdda0721408e98f8ef453c"
+  url "https://github.com/loft-sh/vcluster/archive/refs/tags/v0.38.1.tar.gz"
+  sha256 "f53d3b06f880aa1650e87a0cc2bda1c3deb44d3b347bd89509893fcb69594d33"
   license "Apache-2.0"
   head "https://github.com/loft-sh/vcluster.git", branch: "main"
 
@@ -16,29 +15,32 @@ class Vcluster < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "0fd529461e1335c809a44763158e2d14ef06ecb58863b3174bc16bc308f20bd2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "45d988b4ea093f783af67e609f9d2c7d03cc3a3a22d4009e9e82e9e2da4bb4a4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a83338360751eda28c1e4a959e3bfda594f113e59851b52109853705515c316d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6d8298f83793bf886123eb1bf02576961dd79627999a10cd03eb688d92783c91"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "499ad54b991b497ecdf5088b2c782843ffdea83181e0349fc6c3560bae70dab2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "41103b25d357435fd16b885f77266dcfdc660703cf29aaf077c2e2532d7ce724"
+    manifest_sha256 "d08edfdd6919a4aaad37ccc08e3ec8294b1bdf398416a90f235a7310c7b5ff21"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ae3a151035323d7f63f96ee40ca0765fa85fc647b77732827bbd50818abc2e53"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "63ae1cf37d12bc3f390b072b4792c765aee01f358f5dfa3fc8b7cf6412ef1f02"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "14a25ea74be89a96cee8c44d8dac26ac4f1261faf93e572f34b09ca65111955c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "939c801fbe1f16e48f2df73b86f0fc9cd5f397e9e9526d6ddd0bcf622fd7640d"
+    sha256 cellar: :any,                 x86_64_linux:      "0423a3d422a55e5e164cf642a14a0c1b3ed0ed51c5a2002baa76fc242ed99f29"
   end
 
   depends_on "go" => :build
-  depends_on "helm@3"
+  depends_on "helm"
   depends_on "kubernetes-cli"
 
-  def install
-    ldflags = "-s -w -X main.commitHash=#{Utils.git_head} -X main.buildDate=#{time.iso8601} -X main.version=#{version}"
+  deny_network_access!
+
+  def fetch
+    # `go generate` downloads the disposable email domains blocklist
     system "go", "generate", "./..."
-    system "go", "build", "-mod", "vendor", *std_go_args(ldflags:), "./cmd/vclusterctl"
+  end
+
+  def install
+    system "go", "build", "-mod", "vendor", *std_go_args(ldflags: "-X main.version=#{version}"), "./cmd/vclusterctl"
 
     generate_completions_from_executable(bin/"vcluster", shell_parameter_format: :cobra)
   end
 
   test do
-    ENV.prepend_path "PATH", Formula["helm@3"].opt_bin
-
     assert_match version.to_s, shell_output("#{bin}/vcluster version")
 
     output = shell_output("#{bin}/vcluster create vcluster -n vcluster --create-namespace 2>&1", 1)

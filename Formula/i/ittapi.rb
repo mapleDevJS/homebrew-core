@@ -1,21 +1,24 @@
 class Ittapi < Formula
   desc "Intel Instrumentation and Tracing Technology (ITT) and Just-In-Time (JIT) API"
   homepage "https://github.com/intel/ittapi"
-  url "https://github.com/intel/ittapi/archive/refs/tags/v3.26.7.tar.gz"
-  sha256 "29aa0dd50cdf0f0a0a21563eafc5b7ce79052c19594a64017a51f09304a4a39f"
+  url "https://github.com/intel/ittapi/archive/refs/tags/v3.28.4.tar.gz"
+  sha256 "70572732cdf41c2625fe18c8f3d4f71533b114cb6889fba18495422973560ca3"
   license "GPL-2.0-only"
   head "https://github.com/intel/ittapi.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2d05101c17697633c91b8cf06058aac95ae5e2e1947f9f3dbc68b9a84db53ccb"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5a5993bf31e09437b413c602fcdac7ec1fc783248b2121d9fbf5766a87c3022c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8fa365b006c87ce4fc95ca3dcc2cd556ba1a269954495322419d4e6bd9fdf7e1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ac55f764a363deb44bf6c2fb5efff6014d3fac293ac285cc8b6e175cfb3b68b6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3a6a36c1506023abbd92c88c07da92313074f6976636931a6483db496833ca4a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "34fc8bac72d908cd322d8e876c1a18221df43034af87d47915d5156845ae4cb2"
+    manifest_sha256 "aa64cee16f8ace607f9724e28587dab39c327c8340c601cf20f097eab6c174f4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1e228bd1ab4294e46024d37c3e92f72380fb3064eecde4e594d31c6b53e005f9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2883d94a5feb406111ea3a69a67ec46165ce2ca3665ce1f1a0dd271af284c522"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cfcbbb0fdcd5528a0baced38a097f8100bc37c18a2f91c348d510de8b32336b1"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "c4c9865a55afa28d7a18e6de38c96f5cb7facbd428b9f71042c533cf6b4b4369"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "6daff97acb8174a65ed544d85aaad4afea6760ea3089868fb479fd2585973618"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "4f77c9fef67067f195a0657996445fd04e54b5a00637e361e2dc27c2230fae0f"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

@@ -1,10 +1,10 @@
 class Flint < Formula
   desc "C library for number theory"
   homepage "https://flintlib.org/"
-  url "https://github.com/flintlib/flint/releases/download/v3.4.0/flint-3.4.0.tar.gz"
-  sha256 "9497679804dead926e3affeb8d4c58739d1c7684d60c2c12827550d28e454a33"
+  url "https://github.com/flintlib/flint/releases/download/v3.6.0/flint-3.6.0.tar.gz"
+  sha256 "b95e2c7792f5eea4a1c8d2d42c4098434756832e57a094b295eb5dfdc9b4c36b"
   license "LGPL-3.0-or-later"
-  compatibility_version 1
+  compatibility_version 3
 
   livecheck do
     url :stable
@@ -13,12 +13,14 @@ class Flint < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "7ed744e782c8f2ec39097e89f333493247ed0edb5d4e19c0cb729003a9131791"
-    sha256 cellar: :any,                 arm64_sequoia: "394c68bb4acb7026e5bf02843706a61ae1b23dd4c451e18fc23d23c1d2d3867e"
-    sha256 cellar: :any,                 arm64_sonoma:  "2180a9d4657aba18c8bba14f55b4594742e5dbd34b505127afa92324b62dad8d"
-    sha256 cellar: :any,                 sonoma:        "28805b3eee716445aa9513690841e961f74273c6e5ea33cd2ba23ff3e4002c8b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5fa53f2cab0d3a03af52033f31095b06f10cca788ba19119b6788477ae7a9ac5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0fb876906fcaadbec62baf8734f08cf0dcda573f7573ce5a303811c889ac1138"
+    manifest_sha256 "51ce61adb180388714a5d4bacc903a69870ecdef252e722c934ef24bf966e3d2"
+    sha256 cellar: :any, arm64_golden_gate: "c1e64e40044d32f7e4491d03d4cd0b1a6afceb438522978e317ddb25f0ea9ef6"
+    sha256 cellar: :any, arm64_tahoe:       "e040bcec24eecf023f8a852fdc2794de46e0587c6e0e01313b8141225a653b4c"
+    sha256 cellar: :any, arm64_sequoia:     "b57f4c7c5416116829ea76751d48d95abb921310c5530c1ba61cfb435b8c4aac"
+    sha256 cellar: :any, arm64_sonoma:      "dd74071df50a5635f1abc805c7bc0b5624a54c74b53da578e3fb7a3659cba8c6"
+    sha256 cellar: :any, sonoma:            "597672fed24e829d2b71d57a5942e7090f2e45e40795c23ee3b993b239e751f4"
+    sha256 cellar: :any, arm64_linux:       "7d72101ca52195bbce9cf296649c3d0408286e855df53bf549a145975e26b337"
+    sha256 cellar: :any, x86_64_linux:      "76e84930b504a663deadec306b1ba53e0e28e9aaa207b04174530e16d7fd3230"
   end
 
   head do
@@ -34,13 +36,12 @@ class Flint < Formula
 
   uses_from_macos "m4" => :build
 
-  def install
-    # to build against NTL
-    ENV.cxx11
+  deny_network_access!
 
+  def install
     args = %W[
-      --with-gmp=#{Formula["gmp"].prefix}
-      --with-mpfr=#{Formula["mpfr"].prefix}
+      --with-gmp=#{formula_opt_prefix("gmp")}
+      --with-mpfr=#{formula_opt_prefix("mpfr")}
     ]
 
     if Hardware::CPU.intel?
@@ -49,11 +50,7 @@ class Flint < Formula
       # we cannot rely on -march options
       if build.bottle?
         # prevent avx{2,512} in case we are building on a machine that supports it
-        args << if OS.mac?
-          "--host=#{ENV.effective_arch}-apple-darwin#{OS.kernel_version}"
-        else
-          "--host=#{ENV.effective_arch}-unknown-linux-gnu"
-        end
+        args << "--host=#{ENV.effective_arch}-unknown-linux-gnu"
       elsif Hardware::CPU.avx2?
         # TODO: enable avx512 support
         args << "--enable-avx2"
@@ -117,7 +114,7 @@ class Flint < Formula
           return EXIT_SUCCESS;
       }
     C
-    system ENV.cc, "test.c", "-I#{include}/flint", "-L#{lib}", "-L#{Formula["gmp"].lib}",
+    system ENV.cc, "test.c", "-I#{include}/flint", "-L#{lib}", "-L#{formula_opt_lib("gmp")}",
            "-lflint", "-lgmp", "-o", "test"
     system "./test", "2"
   end

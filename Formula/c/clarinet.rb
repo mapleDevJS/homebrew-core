@@ -1,9 +1,10 @@
 class Clarinet < Formula
   desc "Command-line tool and runtime for the Clarity smart contract language"
   homepage "https://stackslabs.com/"
-  url "https://github.com/stx-labs/clarinet/archive/refs/tags/v15.16.0.tar.gz"
-  sha256 "ae6d5745c0c917ac2bb31f004a24ba8810d8f701e217ef852c014e8f4b51bc19"
+  url "https://github.com/stx-labs/clarinet/archive/refs/tags/v4.3.0.tar.gz"
+  sha256 "a1453d79a2fdc5ce6b9291e2c6931e4c330b0b8a6746d649d53dff48bb208a18"
   license "GPL-3.0-only"
+  version_scheme 1
   head "https://github.com/stx-labs/clarinet.git", branch: "main"
 
   livecheck do
@@ -12,15 +13,21 @@ class Clarinet < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f62a490818fea2ce6a4e753b6bbf96848ca7870bc818789b5dc9f9699f03efd2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2a65f71d3b0f08cdde26e201642388ec5502e4cfd3ad15ea8ec5d1c5263c8c93"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "48833f760c850659d04f65fa9ad3829137872f69c3554752733ad7aba9da36e6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "45b624cb63fe2ad93fd42d72f7844025c61746db2d05604a456fd5289071841b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9a6dd9ce24715efb4d7fc7ae202827781bb50763c4f3d7d3136591c6c8d847e3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3616cf850b08701961939d595ad2927c532520775b02fe33c93957aed1270492"
+    manifest_sha256 "1738c5c480c54d964b818b7602311f9411d0947596524a302f64cc7561af7731"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "63850aebf747c63d3295c6b36a444af7abee4dbff0764936bcf243feadaf1d7e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fcfaafcdefd0a9b5eebb5d13ca6e0c6fe30f193aa9b236e29f022346015e7c14"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b24b901f1b68d97b7b9dd72a88a768f7a5d849e6aa048d158e3925d316c4e0c7"
+    sha256 cellar: :any,                 arm64_linux:       "570dff2732f3d90aa953b0c21118e404e7e354e31ae248cc390d89bf86c037d5"
+    sha256 cellar: :any,                 x86_64_linux:      "e8f21e6a08e516194a3ad376d207e38da73f42aa2d596eb7d59289f0404bbafe"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "components/clarinet-cli")

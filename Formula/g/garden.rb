@@ -1,21 +1,27 @@
 class Garden < Formula
   desc "Grow and cultivate collections of Git trees"
-  homepage "https://github.com/garden-rs/garden"
-  url "https://github.com/garden-rs/garden/archive/refs/tags/v2.6.0.tar.gz"
-  sha256 "86134b51c5adba8688e5e06f5437234694ee7950bbd3e7219501edf9a0199afe"
+  homepage "https://garden-rs.gitlab.io"
+  url "https://github.com/garden-rs/garden/archive/refs/tags/v2.8.0.tar.gz"
+  sha256 "398bab121145f71656d0349f99ed77d52534021414818fbd3bb6e81dcd311111"
   license "MIT"
   head "https://github.com/garden-rs/garden.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e347f01f66eaa9e582bc6af516498c6af3a923359e35ea713ebd4ba4e44d77b3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "46ce400ace29a7079e5196c1ffc90117ed8fbb3ac4478d301dcfb0b0e6acdd04"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8590dee00e58ae8d9e4e108e7451f59df55cfae95500deb4d5bf62e24f15469a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "81e6dfed5c8130b506350fcede2fe6f6c0d8b46c1fb5c93562b94679348d37b4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1709360b691104459b7226b416d2cacf671a52b43fc04bb6cac94fb226d6fca0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e217e78e48287a716d8f43befddd2e1e4b0395070ec0f9ba293a682ee7326533"
+    manifest_sha256 "76c6f1a486701f4c0a3fb343f3793e8ffcb0b58f055157156d6bfe1e4e46ff96"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "740639240bd5ef109e9dc8f74e4affbfb1acee01acd70ff9ca3f86865c00ce65"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "50d97e80870c0e9a46bf633b8090bbf572670aacd824a03bdb28b89c9417a4c4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "01464f95040b194fe3e2d8a506eb5d051655d4156696d3c77f8f991ea7b9ffdd"
+    sha256 cellar: :any,                 arm64_linux:       "11b6c1396d3736cf4426ab4af88c47731ac21ffc24d5dbf7047f8de970bf86fe"
+    sha256 cellar: :any,                 x86_64_linux:      "0d980b3e85755ae4d480437ebf05081ab9a8ca6888f63d36dd71ce8606f18ef7"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args
@@ -23,7 +29,7 @@ class Garden < Formula
   end
 
   test do
-    (testpath/"garden.yaml").write <<~EOS
+    (testpath/"garden.yaml").write <<~YAML
       trees:
         current:
           path: ${GARDEN_CONFIG_DIR}
@@ -33,7 +39,7 @@ class Garden < Formula
         test: touch ${filename}
       variables:
         filename: $ echo output
-    EOS
+    YAML
     system bin/"garden", "-vv", "test", "current"
     assert_path_exists testpath/"current"
     assert_path_exists testpath/"output"

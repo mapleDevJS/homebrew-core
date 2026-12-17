@@ -1,23 +1,25 @@
 class Algol68g < Formula
   desc "Algol 68 compiler-interpreter"
-  homepage "https://jmvdveer.home.xs4all.nl/algol.html"
-  url "https://jmvdveer.home.xs4all.nl/algol68g-3.11.0.tar.gz"
-  sha256 "2ec25100cd76c620deec2d61876db44091d80910a79bb783ebe336aeaa0eed74"
+  homepage "https://algol68genie.nl/en/algol-68-genie/"
+  url "https://algol68genie.nl/algol68g-3.14.0.tar.gz"
+  sha256 "4f3117d07f4314f1551ae0c865543466bcff7309f31b6f5819a297923f765737"
   license "GPL-3.0-or-later"
 
   livecheck do
-    url "https://jmvdveer.home.xs4all.nl/en.download.algol-68-genie-current.html"
+    url :homepage
     regex(/href=.*?algol68g[._-]v?(\d+(?:\.\d+)+)\.t/i)
   end
 
   bottle do
-    sha256 arm64_tahoe:   "589b4e02c09987a5a190f0068b2c554fb2b89a33b8be7e061f6e7a8a12a9965b"
-    sha256 arm64_sequoia: "7cf73c7c0b03fc857a2d715c4e7026b5d3030421e21aaa1412c673e3351eab3a"
-    sha256 arm64_sonoma:  "c112d674290cc526eb15b8e31c8eb68e19f65e25b1249726213bad5462b25118"
-    sha256 sonoma:        "5f1cacca82582fba60be1bc4e23242766e2e76d052ebf38dceccb7441c72bd2b"
-    sha256 arm64_linux:   "35176c8ff2532d8c812d1b2959f5d66453ac2b4aa35201da54a5a4aa0d072c9d"
-    sha256 x86_64_linux:  "8b5c74f8df54773ae44117159f108d17bb57e8ee60e7d35b8c70f91271e9694c"
+    manifest_sha256 "4dd536ab5fed240d7caa72dbb43c632109c45d942e998c4b6f398c50b12228ce"
+    sha256 cellar: :any, arm64_golden_gate: "e8c4f631637031c10947d6e9ad2f4f78415a7ec3f0c83b7e2667c6e8483cc3a7"
+    sha256 cellar: :any, arm64_tahoe:       "c41cb3b3181b7786567c03df7c762a28534a52e2faefbabce440975131d69b36"
+    sha256 cellar: :any, arm64_sequoia:     "e876c9e38fb99023508d17c022518ea52e8201fdd0542207905f9ecce1b6bc80"
+    sha256               arm64_linux:       "125ec12f604b8026bc231ed72247b2ca31a2db989a194d6a86bc189ef09cd44f"
+    sha256               x86_64_linux:      "d419d2d2ba6147ff7c0096d0be10f3ccce85a4b5847ec6ac291ec2718ed707bf"
   end
+
+  depends_on "readline"
 
   uses_from_macos "curl"
   uses_from_macos "ncurses"
@@ -26,16 +28,18 @@ class Algol68g < Formula
     depends_on "libpq"
   end
 
+  deny_network_access!
+
   def install
-    system "./configure", "--prefix=#{prefix}"
+    system "./configure", *std_configure_args
     system "make", "install"
   end
 
   test do
     path = testpath/"hello.alg"
-    path.write <<~EOS
+    path.write <<~ALGOL
       print("Hello World")
-    EOS
+    ALGOL
 
     assert_equal "Hello World", shell_output("#{bin}/a68g #{path}").strip
   end

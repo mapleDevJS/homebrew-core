@@ -1,8 +1,8 @@
 class Task < Formula
   desc "Feature-rich console based todo list manager"
   homepage "https://taskwarrior.org/"
-  url "https://github.com/GothenburgBitFactory/taskwarrior/releases/download/v3.4.2/task-3.4.2.tar.gz"
-  sha256 "d302761fcd1268e4a5a545613a2b68c61abd50c0bcaade3b3e68d728dd02e716"
+  url "https://github.com/GothenburgBitFactory/taskwarrior/releases/download/v3.6.0/task-3.6.0.tar.gz"
+  sha256 "2873ca80feb03ac202816d69a57f06403bf1c2d7ca082ac9f3aa06ad9f1d7a8a"
   license "MIT"
   compatibility_version 1
   head "https://github.com/GothenburgBitFactory/taskwarrior.git", branch: "develop"
@@ -13,12 +13,12 @@ class Task < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "cc6340ca46a8ccbc3e2c8712e8ef69faa5cdb328b105d84bd605bb956777eafb"
-    sha256 arm64_sequoia: "474f4515f109d7ef2b9834d2cebddb06182d3d11c477bae99000d9eb6aa40676"
-    sha256 arm64_sonoma:  "de5f379d7cbf9801583a3dd2a66c953925b7ba2f142ac25e1a959847b605238e"
-    sha256 sonoma:        "3174738a25b98886b22b14bad71b49fdca9c7d0a13157ff695a3e45f1b8efc23"
-    sha256 arm64_linux:   "5dfec83b72433cd1702bf4d9ccae6923547259053d742eb9e954305fea211295"
-    sha256 x86_64_linux:  "0391e1e4292445ce5006a922a5b24b0f25aa41844c6b0626e4a6e96e17df5d52"
+    manifest_sha256 "3ff1d9d8e581614574c046d8be686b0cf2b39a74e852b909bbea922acd15e73a"
+    sha256 arm64_golden_gate: "f4468b0306e1c9d46b866f2e17d7aa52c1a23862052a7bce8ff8f7e734cec4c4"
+    sha256 arm64_tahoe:       "a421f78fdbc6aa60fd93478e05d43d611b58fcfc5a21b701bb3867a91ef3ef7a"
+    sha256 arm64_sequoia:     "088c6c5d85755ff6356726ba2400b72e20c0bc27dd8d46ff20f082397dff2010"
+    sha256 arm64_linux:       "4c5c98cb80620e466dc2190ed9ca10d0131546976b190adc6822c7748fcc5d23"
+    sha256 x86_64_linux:      "6121a4b57df4034801e45b6bcc2ccfcf8a987e8f143054fa0b2008ed0c9b585a"
   end
 
   depends_on "cmake" => :build
@@ -32,12 +32,8 @@ class Task < Formula
 
   conflicts_with "go-task", because: "both install `task` binaries"
 
-  # Fix to not download `corrosion` when `SYSTEM_CORROSION` is turned on
-  # PR ref: https://github.com/GothenburgBitFactory/taskwarrior/pull/3976
-  patch do
-    url "https://github.com/GothenburgBitFactory/taskwarrior/commit/cd1d184f62ee45fa0030a85ede698b7aed865aa3.patch?full_index=1"
-    sha256 "a5775db70a678f8d666bd69f31aef0bccb98cf252f15d3d28f05233a6bd3b720"
-  end
+  # Needed for CMake's `corrosion_add_cxxbridge`
+  allow_network_access! :build
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DSYSTEM_CORROSION=ON", *std_cmake_args

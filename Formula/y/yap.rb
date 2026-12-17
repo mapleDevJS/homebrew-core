@@ -1,22 +1,30 @@
 class Yap < Formula
   desc "On-device audio transcription using Speech.framework"
   homepage "https://github.com/finnvoor/yap"
-  url "https://github.com/finnvoor/yap/archive/refs/tags/1.2.0.tar.gz"
-  sha256 "bbaeba13b2c9cd73e89564d97e6fc85ab05273648e81d6dd61ca79bd7f453295"
+  url "https://github.com/finnvoor/yap/archive/refs/tags/1.2.2.tar.gz"
+  sha256 "a078bb4908cea4e0eb22953e4acf85b137d6d69218deed652658e21fac905793"
   license "CC0-1.0"
   head "https://github.com/finnvoor/yap.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe: "2f3886f0ad5dd5f823b83dd6447a0899caf5f47b5c5a95085b610edd9630f2f9"
+    manifest_sha256 "33f84cd7fcfa7dac846e6a6fb21c0e61089f1d08729d0130ec0abf5a5b55c6a8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c2d736e0613c4718c96505c8d37f5bfcb31f1134499f49156242c984d8499a4f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f53a363b4e7c0ac5de8c5b3175d743e137d05dbba52bff99104804e37c505ce0"
   end
 
-  depends_on xcode: ["26.0", :build]
   depends_on macos: :tahoe
-  depends_on :macos
-  uses_from_macos "swift" => [:test]
+  uses_from_macos "swift" => [:build, :test]
+
+  deny_network_access!
+
+  def fetch
+    # SwiftPM tries to apply its own sandbox, which cannot nest inside the
+    # build sandbox; Homebrew's sandbox still confines the whole process.
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
 
   def install
-    system "swift", "build", "--disable-sandbox", "-c", "release", "--product", "yap"
+    system "swift", "build", "--product", "yap", *std_swift_args
     bin.install ".build/release/yap"
   end
 

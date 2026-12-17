@@ -1,8 +1,8 @@
 class Pmtiles < Formula
   desc "Single-file executable tool for creating, reading and uploading PMTiles archives"
   homepage "https://protomaps.com/docs/pmtiles"
-  url "https://github.com/protomaps/go-pmtiles/archive/refs/tags/v1.30.1.tar.gz"
-  sha256 "31573a3fa6e74c684355459a639b1b509f16732e2c5e1c73d8ba9e88e2e52a86"
+  url "https://github.com/protomaps/go-pmtiles/archive/refs/tags/v1.31.2.tar.gz"
+  sha256 "022386795fae441dd35927e4061daaed8cda7e21ba0a2e2253c8fd0d85bc482f"
   license "BSD-3-Clause"
 
   livecheck do
@@ -11,27 +11,35 @@ class Pmtiles < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9920aca1ebe7f9ac196ce1bc3a4262626881dc0d10e483617cbebefeaf230b73"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "9fb0e8aff15f6bc6db4797cd42afd5d031c600ef65d1ca2dd05a2b75e8fbf466"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8aafb63c3aee00c9d4ebcc358e940fc69839c45fcc4882f5e7a8fdd97f7573c6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ab331b8efd354a5148167b23fc8561db4cdb1bf6bf3fda183dc726a8b8328fbf"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "473b9ad9c577cf74267b068360b1f7ead50bfdc8ce542d2b098dac9e66db7af6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a614d0b189f217858a9799eb6407ddf8feb82ca8b8566f9aae02efbea60e1bb8"
+    manifest_sha256 "c7ebedadf366bea7b5dc61c34e4feff9fe77c36a6d3e8996e53bbd69a765dd6d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8476a760676ae10da0cd17f4b5163cb7c89039e1db17fcf17093e6aa964fa0ea"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "97a0329f0e88fbbac341495b5615b1d4086dc1401f60d68c5ac1a4971de70e96"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e7ff0e7d2200f4cfa2a2c138130bf8d1d3d0199ae86d6912c6cd2a8062afdd9c"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "c6dba8b2647a829ceb427b1281384750b62ca25653806e1748c2a9fd811c5bcd"
+    sha256 cellar: :any_skip_relocation, sonoma:            "19929d009b2743cbf54bef3ad1282320de25a735529b6416512792f933439ffd"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "221f0bdaec0c85c400537c9241747fb3a8521fb37b5dd1b2df067a5571bebdea"
+    sha256 cellar: :any,                 x86_64_linux:      "2725fda54374c65baa157d8244076679fccf27a1d223a1ef2ffddba2d9b75c45"
   end
 
   depends_on "go" => :build
 
+  # `test do` block runs a local tile server
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
   end
 
   test do
     port = free_port
-    pid = spawn bin/"pmtiles", "serve", ".", "--port", port.to_s
-    sleep 3
-    output = shell_output("curl -sI http://localhost:#{port}")
-    assert_match "HTTP/1.1 204 No Content", output
-  ensure
-    Process.kill("HUP", pid)
+    with_test_process(bin/"pmtiles", "serve", ".", "--port", port.to_s, signal: "HUP") do
+      sleep 3
+      output = shell_output("curl -sI http://localhost:#{port}")
+      assert_match "HTTP/1.1 204 No Content", output
+    end
   end
 end

@@ -1,18 +1,20 @@
 class Htpdate < Formula
   desc "Synchronize time with remote web servers"
   homepage "https://www.vervest.org/htp/"
-  url "https://github.com/twekkel/htpdate/archive/refs/tags/v2.0.1.tar.gz"
-  sha256 "4c771fe3fc5c4ab5f9393dd501bdc51e4c067297cf304ad1e74e1965ac1c066f"
+  url "https://github.com/twekkel/htpdate/archive/refs/tags/v2.1.0.tar.gz"
+  sha256 "92a787338666d02d5b871444de5b0d5128f789d041342204f9c9837309da8080"
   license "GPL-2.0-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "252973c63d0ffe671e5fd12a3d36e93d425d826a5f2cdc2ecb1fe61c8e93fa58"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e4b7cdf70ede339e75d8d7850c466b805da963caec24bbe618b38cece0ca7ddb"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6181009ddb2265370b8b08909177e75cdfa7a07cc1a6f177028303c48af0c24c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "62e3483ab73cc15f974dd59dbf279c2731260735e3480c65cea451747c1bcca2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2a05e01faebc3b5662fcbd7063fc46c90832b32f345b36c639293b0b8f28dde1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c005ab298294a4e5ffa2c0d9cad5f0b30e08f60bcb4e61e0e808e32e91d2af1a"
+    manifest_sha256 "550b5aa7abb9f955902479550b0e859de2eb9f0c61b926afafa5ae0c1a414338"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c19851f27f2b44bdbe96c7bce23c908813692604d84a88c508b10907255bcf6f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4c79aeaa809a1a655acfb947efbf82b08e05ab7129253c54876088713ef0fdb9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f125ebdf91cebf9321a700da992c6e9521bc1c658a751cf6c8bcf841b0f8c9e2"
+    sha256 cellar: :any,                 arm64_linux:       "cbdb3d9d6c1b5ebe0d3c4ddab0bc09859b211ee28d22e91a4fc2c905183956f2"
+    sha256 cellar: :any,                 x86_64_linux:      "6d9728c52b94d93db11904cff17a18df6ac4c4c3ad6bf145f50cc6b4f880da12"
   end
+
+  allow_network_access! :test
 
   def install
     system "make", "prefix=#{prefix}",

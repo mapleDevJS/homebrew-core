@@ -1,8 +1,8 @@
 class Onedpl < Formula
   desc "C++ standard library algorithms with support for execution policies"
   homepage "https://github.com/uxlfoundation/oneDPL"
-  url "https://github.com/uxlfoundation/oneDPL/archive/refs/tags/oneDPL-2022.11.0-release.tar.gz"
-  sha256 "aa14be44914d3e067b9879f3736319fe9f3cd3e5123b33ffb626550455e67620"
+  url "https://github.com/uxlfoundation/oneDPL/archive/refs/tags/oneDPL-release-2022.14.0.tar.gz"
+  sha256 "1e40549d300265aac5459e6e52b5aa5ae9073586067c4a4a38a21c3511ca0373"
   # Apache License Version 2.0 with LLVM exceptions
   license "Apache-2.0" => { with: "LLVM-exception" }
 
@@ -12,11 +12,14 @@ class Onedpl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "f5ca5ee144a9525adf9b9a9f8ad5e480d08e5f159893cf51446e2c8a4e8b7177"
+    manifest_sha256 "e4bbc1434eff39930798c28dd815a56b0fd1e12204d765b77a469a4701464291"
+    sha256 cellar: :any_skip_relocation, all: "18ffa11fff8224f7f04c18f2c76f5f5ca02d1b44225a9ab70d1748b7b94f1be7"
   end
 
   depends_on "cmake" => :build
   depends_on "tbb"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

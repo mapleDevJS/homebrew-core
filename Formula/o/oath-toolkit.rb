@@ -1,11 +1,12 @@
 class OathToolkit < Formula
   desc "Tools for one-time password authentication systems"
-  homepage "https://www.nongnu.org/oath-toolkit/"
-  url "https://download-mirror.savannah.gnu.org/releases/oath-toolkit/oath-toolkit-2.6.14.tar.gz"
-  mirror "https://fossies.org/linux/privat/oath-toolkit-2.6.14.tar.gz"
-  sha256 "8b1da365759f1249be57a82aec6e107f7b57dc77d813f96dc0aaf81624f28971"
+  homepage "https://oath-toolkit.codeberg.page/"
+  url "https://download.savannah.nongnu.org/releases/oath-toolkit/oath-toolkit-2.6.15.tar.gz"
+  mirror "https://download-mirror.savannah.gnu.org/releases/oath-toolkit/oath-toolkit-2.6.15.tar.gz"
+  sha256 "8ad24aa9ff13c0edf3efc2573d90e85cf8b5ce7e82c08042574c1591f9d91eaa"
   license all_of: ["GPL-3.0-or-later", "LGPL-2.1-or-later"]
   revision 1
+  compatibility_version 1
 
   livecheck do
     url "https://download.savannah.gnu.org/releases/oath-toolkit/"
@@ -13,16 +14,16 @@ class OathToolkit < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "e8c95f4f09ec9349d195a5f3ae9fe7bb2fbf8db26e85c9e35a6c9486a067a673"
-    sha256 cellar: :any, arm64_sequoia: "8ee88352b7074345247d1208d9033c496787074cae517a8dace2d1e6f19c1956"
-    sha256 cellar: :any, arm64_sonoma:  "a8771c1c125e8aba500f940d688009e616a3f0f1d9369794c954065cda97b808"
-    sha256               sonoma:        "e45b792ac8ca0ade286842b7ace8c8f4b2877bab1af410df5f8fd9d1fe7a3f2b"
-    sha256               arm64_linux:   "02d0fc79f3aa20f18d76029ed09e3f3669a134e2687507ee64b151b7e74028ae"
-    sha256               x86_64_linux:  "ba94938ff24cbe9dcc373d7bbd4e6a4e58367ff2ab0b54a44eab9aa65b45e5a9"
+    manifest_sha256 "a2f021bf94bcf213443eaa6c3b125ac2d9e6448668dd407faf8847eb8b3164d2"
+    sha256 arm64_golden_gate: "105e3fd83b633bf6997782f273b543eca735f70486fe89372aa0bb3f41999d87"
+    sha256 arm64_tahoe:       "2bbd6a571051d2636fe7d17d6d55ac1b69ba9e04375f39dae39909b14dd5a4db"
+    sha256 arm64_sequoia:     "0615216e69455c0f2a2f6f8e2ced8e7c73da55ca2f636e43aa21c887f04ca1cc"
+    sha256 arm64_linux:       "8b1f26d6d999b30fd2df65bb1b1a6cf431fc56d3cf6abb26536a9e062b327e6f"
+    sha256 x86_64_linux:      "996eaa6198b5db2abeb586835784c2ffd98fc1964ce45a26278c35595fb83a41"
   end
 
   head do
-    url "https://gitlab.com/oath-toolkit/oath-toolkit.git", branch: "main"
+    url "https://codeberg.org/oath-toolkit/oath-toolkit.git", branch: "main"
 
     depends_on "autoconf" => :build
     depends_on "automake" => :build
@@ -34,11 +35,13 @@ class OathToolkit < Formula
 
   depends_on "libxml2"
   depends_on "libxmlsec1"
-  depends_on "openssl@3"
+
+  deny_network_access!
 
   def install
-    system "autoreconf", "--force", "--install", "--verbose" if build.head?
+    ENV.append "LDFLAGS", "-Wl,-dead_strip_dylibs" if OS.mac? # avoid openssl linkage
 
+    system "autoreconf", "--force", "--install", "--verbose" if build.head?
     system "./configure", *std_configure_args
     system "make"
     system "make", "install"

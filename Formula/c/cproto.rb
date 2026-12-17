@@ -1,9 +1,9 @@
 class Cproto < Formula
   desc "Generate function prototypes for functions in input files"
   homepage "https://invisible-island.net/cproto/"
-  url "https://invisible-mirror.net/archives/cproto/cproto-4.7y.tgz"
-  mirror "https://deb.debian.org/debian/pool/main/c/cproto/cproto_4.7y.orig.tar.gz"
-  sha256 "0bd1d8be8ff0a4ca43f947f95750d34f64eda93c9e2ca79100fd60140b7c6331"
+  url "https://invisible-mirror.net/archives/cproto/cproto-4.8a.tgz"
+  mirror "https://deb.debian.org/debian/pool/main/c/cproto/cproto_4.8a.orig.tar.gz"
+  sha256 "beb121e08c0d47b5bd719071c32a77edcc31dff992a84e3d9a59c0f7ec9fadd3"
   license :public_domain
 
   livecheck do
@@ -12,18 +12,20 @@ class Cproto < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "58bffd226d337b3dafa76c0826592375412dbd7c168f4c0a1c77c97a029f7f5a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fb3de8c47565f6ec10acd1481ad063139c9147a86d9fe9082dcf21bc29905889"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "122d4b64c1aace8c5424428c5a92a62904571e65837713fc4b851e9f94b8aa54"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "1d0ad1d890320e7f0c515df9b7b8dc3539f9a4325e41dd4d7f6a0425976fcf2e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ce7a3c81d6c61db780af378231e6c03f34ae2b9781391ea6a8a08d35c606a960"
-    sha256 cellar: :any_skip_relocation, ventura:       "66e49c9ef793c0c0c3b874224283e1aba46de0b03c91bbc406816ad4462cbfe6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b439e277afd138e4921a535b01d8e2ea791e3bcb2c0d5c4dfc43ca85535d78f6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "79811b19af9c17898e97d36b997ceefee377b25273d783de07ec8c01a59f2d51"
+    manifest_sha256 "3438dfb945811f856d2f3423524959dde454e179c455fe9fe35d202476285922"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "bd2a0255197d99ce0412fdef69c2e946aad795b8c84d3bb8beb4cede2bf8547a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9ba9c248c0887cccb3f81057bfcef8a05862b5627574f31f545d0a27c8dd7160"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c8ffd686ae41ff4ef3cb88d648f6a59c6a92243912632efa2827b1fdb9651fe5"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "456abbd2e8d94552d991bff61a63b393b791b2126d6922626fd7c5a522467330"
+    sha256 cellar: :any_skip_relocation, sonoma:            "35be189aefe776a96712046ef54fc40a363882e37be99f9941af850f26dcbc8e"
+    sha256 cellar: :any,                 arm64_linux:       "c7f372dc2d217837cfe6c634387cb289e7c5c317be55928fd72c9237260230d8"
+    sha256 cellar: :any,                 x86_64_linux:      "046a3ba0b1788b53bd5a00fca53c305333a22dfbef862702350dad749d3014b1"
   end
 
   uses_from_macos "bison" => :build
   uses_from_macos "flex" => :build
+
+  deny_network_access!
 
   def install
     system "./configure", "--disable-debug",

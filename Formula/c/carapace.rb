@@ -1,28 +1,31 @@
 class Carapace < Formula
   desc "Multi-shell multi-command argument completer"
   homepage "https://carapace.sh"
-  url "https://github.com/carapace-sh/carapace-bin/archive/refs/tags/v1.6.4.tar.gz"
-  sha256 "3fd24a09e1f67b9abbc8370711c0ff2a6f4180dc723a1ba848de798c0aea2274"
+  url "https://github.com/carapace-sh/carapace-bin/archive/refs/tags/v1.8.6.tar.gz"
+  sha256 "0bdaf311fdabb40795a32941100d8442a63ac7a90be7a545fb2105c0c52f246d"
   license "MIT"
   head "https://github.com/carapace-sh/carapace-bin.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f71e8ce1665eca02073cf7f895c7e631cfc9630f5d0411c0a78e137e0a53b381"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f71e8ce1665eca02073cf7f895c7e631cfc9630f5d0411c0a78e137e0a53b381"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f71e8ce1665eca02073cf7f895c7e631cfc9630f5d0411c0a78e137e0a53b381"
-    sha256 cellar: :any_skip_relocation, sonoma:        "be524b7470c746914c426b3d0392c7b2830c0813421154b5c915e81ee52ed147"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f65862b0df7a41c5237389a171c41cdb50217942066ef8ebec2b2e307d8479d1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d2008b43e93bf1e19a413e605f8d40229ae43b2ddea5b36be205623e5115a6cd"
+    manifest_sha256 "361e24736cd97dc2a6e13b6f4aa5d81db3de470ae38586cb70df5a72916f8811"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5bab2cd24b27e7d3a2e70a2acbceb54cf3828dc54a7eecc36917bb1685b14a02"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5bab2cd24b27e7d3a2e70a2acbceb54cf3828dc54a7eecc36917bb1685b14a02"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5bab2cd24b27e7d3a2e70a2acbceb54cf3828dc54a7eecc36917bb1685b14a02"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "16797d8e8927faa2f0dbadacc068d090d0c96f902181ed24963fb62329df9718"
+    sha256 cellar: :any,                 x86_64_linux:      "d2b9a14ae30882af6299e47c40360506585008c1acf3c529416d706249a0b9fb"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     system "go", "generate", "./..."
-    ldflags = %W[
-      -s -w
-      -X main.version=#{version}
-    ]
+    ldflags = %W[-X main.version=#{version}]
     system "go", "build", *std_go_args(ldflags:, tags: "release"), "./cmd/carapace"
 
     generate_completions_from_executable(bin/"carapace", "carapace")

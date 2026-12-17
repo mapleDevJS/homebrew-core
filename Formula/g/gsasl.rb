@@ -1,21 +1,19 @@
 class Gsasl < Formula
   desc "SASL library command-line interface"
   homepage "https://www.gnu.org/software/gsasl/"
-  url "https://ftpmirror.gnu.org/gnu/gsasl/gsasl-2.2.2.tar.gz"
-  mirror "https://ftp.gnu.org/gnu/gsasl/gsasl-2.2.2.tar.gz"
-  sha256 "41e8e442648eccaf6459d9ad93d4b18530b96c8eaf50e3f342532ef275eff3ba"
+  url "https://ftpmirror.gnu.org/gsasl/gsasl-2.2.5.tar.gz"
+  mirror "https://ftp.gnu.org/gnu/gsasl/gsasl-2.2.5.tar.gz"
+  sha256 "df945124890583b92d7d3b9703f2cfa9a7ee6c48118352a4009b5165f6216dbe"
   license "GPL-3.0-or-later"
   compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "1dd75fa56b2505c6edd733f8848a46dd624dba73d43df132deddc1a05c167d30"
-    sha256 arm64_sequoia: "f7ec07e3b1add0e32af563452c3f8ebf2317b3acad6b6a48b029dd72491354ab"
-    sha256 arm64_sonoma:  "be4ad77df9264e1dbcd61df831870348ef3f0f7033f59c201f60ca78b8f5b608"
-    sha256 arm64_ventura: "9abcebd5e9da69094251b1d2de7434c3d97cc502bcf18406e5689bfb9ad166cc"
-    sha256 sonoma:        "f8b9c8e586b6e83810512a0feb031b2b1a16f181c3c06b3a223ba7463dca256d"
-    sha256 ventura:       "7915a31160f8bc10fe820d2e00e885d422af7b81d1c3b9f47c6c290083020635"
-    sha256 arm64_linux:   "653c99b1e92e213c8f3d2a479bc24fa7db0b6d7a13e00110470f02b331412f92"
-    sha256 x86_64_linux:  "e617b7fd6c52d487cdd7e33f6ade76b2fa98499605192cd1420c06fa5b3218ae"
+    manifest_sha256 "05919274e986c49e8f4bdcf674449d399ee1ac538d1a80303ff5b38c7ba385d8"
+    sha256 arm64_golden_gate: "73aee4b7c18588563e665bf79d3e90feec5173c7ff7dbaea75ec6efe97928a39"
+    sha256 arm64_tahoe:       "1cc07cc5a0d2d4d31fabc044e76a1845b3b80e00acec1fb69ac1ecd74cf35322"
+    sha256 arm64_sequoia:     "05f0de7e87442ff533a74111cc46cf838b6bc97db98fb9cf6d1032a555577b67"
+    sha256 arm64_linux:       "62988eb6885e45c8d66c858e454c46bb31def18aa99b79f76a49b34d14b05a9e"
+    sha256 x86_64_linux:      "d588300c42f04d655b984d634f4f0138efd687375c7336cefaad03c2cee129a4"
   end
 
   depends_on "libgcrypt"
@@ -23,6 +21,8 @@ class Gsasl < Formula
   on_macos do
     depends_on "gettext"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--with-gssapi-impl=mit", *std_configure_args

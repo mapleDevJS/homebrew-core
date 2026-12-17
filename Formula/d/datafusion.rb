@@ -1,24 +1,33 @@
 class Datafusion < Formula
   desc "Apache Arrow DataFusion and Ballista query engines"
   homepage "https://arrow.apache.org/datafusion"
-  url "https://www.apache.org/dyn/closer.lua?path=datafusion/datafusion-53.0.0/apache-datafusion-53.0.0.tar.gz"
-  mirror "https://archive.apache.org/dist/datafusion/datafusion-53.0.0/apache-datafusion-53.0.0.tar.gz"
-  sha256 "f2bcdec8d820c6668427921b99007343ec47d61d628c9c677eba464133eb3528"
+  url "https://www.apache.org/dyn/closer.lua?path=datafusion/datafusion-56.0.0/apache-datafusion-56.0.0.tar.gz"
+  mirror "https://archive.apache.org/dist/datafusion/datafusion-56.0.0/apache-datafusion-56.0.0.tar.gz"
+  sha256 "89187ce4a9d6ea65e2edca2503b690e1dc5853c3ee3bb6c672a05bf9b1ecbbf3"
   license "Apache-2.0"
   head "https://github.com/apache/datafusion.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a6149c1deeedd247c331b30b2c69d78a831285a7cf253bf8d8431826d9de9789"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fcd584a8ecdfd24b6ee7d543caf5937d48015133284521d9ad9f974e5de86aa1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a3954abb4fa06d39e85a6514621157ca4a12f4dc634071fe9ee4a6f3820a67d1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1a844598f3d4a62826452ed16f03a9562cb9df99aafd17d26837278fa340ad12"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8bcd05873aaad1d5414961f7e3263b00ac3fcc53de9fe80e6f157c203e5de3f8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "47616973d2618798160d6ed6e38906e2fa904745eb1d6a4a6416503d9747439f"
+    manifest_sha256 "c12ac169a5b55ab157f86e9c09d0ea04e94ff92cc19e192a16927552e2e21337"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f6cfe1c4e373395b49a10e8bdaf3d7444c3689aacb1a16bed395b91269577076"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "164bc12e058bfa1e08b24190445c4c791595a4e62cc9e8c61bc27b97900f54f2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a172ce5e7825526d864c832e951121afbfa197e59f32767815a463bf3b0a5e31"
+    sha256 cellar: :any,                 arm64_linux:       "06ceeb07a4fa701c11a7b4eea251e67b28eb8686b558efae51c1a2f93420619e"
+    sha256 cellar: :any,                 x86_64_linux:      "42afdc033422022682ba3f06e2f86a836679ed187270bd77fa247065623884d7"
   end
 
   depends_on "rust" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
+    # Avoid OOM on GitHub runners
+    inreplace "Cargo.toml", /^lto = true$/, 'lto = "thin"' if OS.linux? && ENV["HOMEBREW_GITHUB_ACTIONS"]
+
     system "cargo", "install", *std_cargo_args(path: "datafusion-cli")
   end
 

@@ -1,8 +1,8 @@
 class Scotch < Formula
   desc "Package for graph partitioning, graph clustering, and sparse matrix ordering"
   homepage "https://gitlab.inria.fr/scotch/scotch"
-  url "https://gitlab.inria.fr/scotch/scotch/-/archive/v7.0.11/scotch-v7.0.11.tar.bz2"
-  sha256 "82fb468485b153a41031e50a7ca668fccbd3b8561d31dc7535da4210dde01f48"
+  url "https://gitlab.inria.fr/scotch/scotch/-/archive/v7.0.18/scotch-v7.0.18.tar.bz2"
+  sha256 "c16f2f22961d89c5980eded6d14b23de48a10c6ba2d5c543cbf8590ffab01a95"
   license "CECILL-C"
   head "https://gitlab.inria.fr/scotch/scotch.git", branch: "master"
 
@@ -12,12 +12,12 @@ class Scotch < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d84363ab0cdc3b0a2b0d05347158a30361f2694e441db84e4fdd549ceb39ac31"
-    sha256 cellar: :any,                 arm64_sequoia: "cf99aaa54bdf7ca12122af0d4bf5adfee1227dd613789645ae37f7decda59885"
-    sha256 cellar: :any,                 arm64_sonoma:  "fd4cdbffde2ed42d05c78fa4d0ff32a6acb18504a682d44b709c752a86b1425b"
-    sha256 cellar: :any,                 sonoma:        "70c317924634f70ef971e306832042b778c105ddf4708e9c2f51291c86a92d0c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1e676c45f8ddabb75072cf687e37ab3be3ec7bbccb3636488c1bc07f498fd593"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "df940782b8de2e7b436fc7c64bca5210cec1a38a9e5bb6c679bcb0f3c5d43e8a"
+    manifest_sha256 "22907ee08fd25a4dd07bd4b6605edf2a7459993d9b1f26541bf4f837af868b35"
+    sha256 cellar: :any, arm64_golden_gate: "5580ae66da57907858ea5f2682ea2552b218880cfaf3e7a8ad31b7fd3013fa87"
+    sha256 cellar: :any, arm64_tahoe:       "282c686e36b3320a9247fdcce54a03599aff3a1164b2eebae89f825a54bcebd1"
+    sha256 cellar: :any, arm64_sequoia:     "5648b0f4aaefdb81b1661c139489d09452ad65927e4248d5b5b1025df5e441da"
+    sha256 cellar: :any, arm64_linux:       "1d3cf82689aaba48d3cb287e696318015ba4aebda10a330d3ede3992e240bd77"
+    sha256 cellar: :any, x86_64_linux:      "e3c0a680cb5c00cee88d5d9e962423a6bca93fc0b696722cba224c99d4e9c85e"
   end
 
   depends_on "bison" => :build
@@ -31,6 +31,8 @@ class Scotch < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     args = %W[
@@ -67,7 +69,7 @@ class Scotch < Formula
     C
 
     args = %W[-I#{include} -L#{lib} -lscotch -lscotcherr -pthread -lz -lm]
-    args << "-L#{Formula["zlib-ng-compat"].opt_lib}" if OS.linux?
+    args << "-L#{formula_opt_lib("zlib-ng-compat")}" if OS.linux?
 
     system ENV.cc, "test.c", *args
     assert_match version.to_s, shell_output("./a.out")

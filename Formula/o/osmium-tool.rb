@@ -1,18 +1,21 @@
 class OsmiumTool < Formula
   desc "Libosmium-based command-line tool for processing OpenStreetMap data"
   homepage "https://osmcode.org/osmium-tool/"
-  url "https://github.com/osmcode/osmium-tool/archive/refs/tags/v1.19.0.tar.gz"
-  sha256 "192713eef894735cf2d0dbeed3f8def67c067198e553de01d4a1f14417a64019"
+  url "https://github.com/osmcode/osmium-tool/archive/refs/tags/v1.19.1.tar.gz"
+  sha256 "e629d2f3e500ffa5df6f1b1689161ab3dea3a82f66beec2b453a74b8d782f949"
   license "GPL-3.0-or-later"
+  revision 1
+  compatibility_version 1
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "56aa31ece77621faa6d77d4ca2c477ccfc79c27cc1a7e7103b2a0eb94e0e5e94"
-    sha256 cellar: :any,                 arm64_sequoia: "9d870ea12d0d8c312be211d39af65b76e3c8f98c9ae4fce5757be66a105df725"
-    sha256 cellar: :any,                 arm64_sonoma:  "6e87840c8c5123626e4e35e70338208033bbe1f3b18a9666581d5c8fae2a0c9a"
-    sha256 cellar: :any,                 sonoma:        "ec7db1d7bff5552e5915f0800b6704569e974c0319fd402324ef462e642c2ecb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d3510e3c24b08f1e086981e75f4f77116fdb0ca621dcbc46169c1dd35d61b1d2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "62e18c5d574d7ba904a6527b942f5ab00db567e93faf4105c56f8dd7802d4141"
+    manifest_sha256 "620426ba19dd1291ba806bd59754e8e9cec62322eab13ae9fea46f2621068db3"
+    sha256 cellar: :any, arm64_golden_gate: "495c9d0a5b0567d5c72468b35b357fa8a59e2b339286ad5a25645d2ca38ad964"
+    sha256 cellar: :any, arm64_tahoe:       "bbd3f3446f65fb406c0b9edabc4824610e8a74cd1c92671004a3be8346c0c996"
+    sha256 cellar: :any, arm64_sequoia:     "37ee8165ca3d08b499c78c2c97d84ba40afed80579e4123d98e17b6ed85cb0cc"
+    sha256 cellar: :any, arm64_sonoma:      "44b9c87c5cf30be97252b7464d8ba51eab9e09af76f9bf2b71ff9ed2d65eac7c"
+    sha256 cellar: :any, sonoma:            "6beeee89716a3d736da4b43b13e39f0e572dc12a33e5938b9352cde7a0cb1b66"
+    sha256 cellar: :any, arm64_linux:       "91f3e6aa24473cc30859302a18d56dcfc46e42bdfc4893952f3fd7270ac4d9d0"
+    sha256 cellar: :any, x86_64_linux:      "c84b3f5aa9b8252701fde4f56a7aeb727466e185ca0c3f326e7509abbb102062"
   end
 
   depends_on "cmake" => :build
@@ -30,8 +33,10 @@ class OsmiumTool < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    protozero = Formula["protozero"].opt_include
+    protozero = formula_opt_include("protozero")
 
     system "cmake", "-S", ".", "-B", "build", "-DPROTOZERO_INCLUDE_DIR=#{protozero}", *std_cmake_args
     system "cmake", "--build", "build"

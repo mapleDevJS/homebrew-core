@@ -1,21 +1,27 @@
 class Skillshare < Formula
   desc "Sync skills across AI CLI tools"
   homepage "https://skillshare.runkids.cc"
-  url "https://github.com/runkids/skillshare/archive/refs/tags/v0.18.7.tar.gz"
-  sha256 "501064ceb6867b16b4a6a3a6ba2a92e4fdfcc4a9e7a78f0b6b2e1f98253b9337"
+  url "https://github.com/runkids/skillshare/archive/refs/tags/v0.38.6.tar.gz"
+  sha256 "b9cac66e7aacafaf22334756ce5efb93cd197afaf7244ae387dff969083549ea"
   license "MIT"
   head "https://github.com/runkids/skillshare.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8df25a0f232b3edb2ab8611709fbb4034799e663e08031fa89ad3a549f7cc690"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "8df25a0f232b3edb2ab8611709fbb4034799e663e08031fa89ad3a549f7cc690"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8df25a0f232b3edb2ab8611709fbb4034799e663e08031fa89ad3a549f7cc690"
-    sha256 cellar: :any_skip_relocation, sonoma:        "44469d0170da39afc093cda5f340cb9a35447f51d57ebeddf23051e3625c2ee5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0d7b00c8f6905cc8aa19fa851b34d072e7fcde4efb4459bb8a9f8158f8d5ab0a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f2065310226e0498bc442e4a0241d1f37eb48ca90c9f8a4e026e0509c7d65381"
+    manifest_sha256 "ff10ba6faf987083dce0916e25376063ece2237d6ae74233ba8c53986d7fed90"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8d73e30241602b866efa3a8289958441f2dacca3d45726a631e13aaf363aa4a1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8d73e30241602b866efa3a8289958441f2dacca3d45726a631e13aaf363aa4a1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8d73e30241602b866efa3a8289958441f2dacca3d45726a631e13aaf363aa4a1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "7c6e43f50f6964974ed09db515cba6a3fb2b4e7686829f73fb988d1f4488a8a0"
+    sha256 cellar: :any,                 x86_64_linux:      "3ba5f52882e94c9580c6969bf6ad320016f50295c4bff152fa5faebbef3d6d2a"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     # Avoid building web UI
@@ -23,11 +29,7 @@ class Skillshare < Formula
     mkdir_p ui_path
     (buildpath/"#{ui_path}/index.html").write "<!DOCTYPE html><html><body><h1>UI not built</h1></body></html>"
 
-    ldflags = %W[
-      -s -w
-      -X main.version=#{version}
-    ]
-    system "go", "build", *std_go_args(ldflags:), "./cmd/skillshare"
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}"), "./cmd/skillshare"
   end
 
   test do

@@ -1,29 +1,20 @@
 class OpenBabel < Formula
   desc "Chemical toolbox"
   homepage "https://github.com/openbabel/openbabel"
+  url "https://github.com/openbabel/openbabel/archive/refs/tags/openbabel-3-2-1.tar.gz"
+  version "3.2.1"
+  sha256 "e140c25480fe1678d00b9a52462368fa4e7805fba67b12ee496784437f3e239e"
   license "GPL-2.0-only"
-  revision 5
   head "https://github.com/openbabel/openbabel.git", branch: "master"
-
-  stable do
-    url "https://github.com/openbabel/openbabel/releases/download/openbabel-3-1-1/openbabel-3.1.1-source.tar.bz2"
-    sha256 "a6ec8381d59ea32a4b241c8b1fbd799acb52be94ab64cdbd72506fb4e2270e68"
-
-    # Backport support for configuring PYTHON_INSTDIR to avoid Setuptools
-    patch do
-      url "https://github.com/openbabel/openbabel/commit/f7910915c904a18ac1bdc209b2dc9deeb92f7db3.patch?full_index=1"
-      sha256 "f100bb9bffb82b318624933ddc0027eeee8546bf4d6deda5067ecbd1ebd138ea"
-    end
-  end
 
   bottle do
     rebuild 1
-    sha256                               arm64_tahoe:   "2c456fe61ba2215e23fa09d39cb689657c1ca8f73d46eac8e9216171e3464ac1"
-    sha256                               arm64_sequoia: "e7d58eda61ed6ac0d01c9025485ffa6c8cd5ed22948dcc3111aabaf64f157637"
-    sha256                               arm64_sonoma:  "f93aaad06396b9f3b960319baa8c6579a4e7b6ceb21f0f4c64f139b00f8a95e0"
-    sha256                               sonoma:        "97be0b112e05a4f9ab90c96895d8893316edb68e05deffff11b9d0ccdb7e8a47"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "89bea578b4834dc7ec4e571d6d5902f997d1bc98dbc0ae2b47354eb714e514c7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "af664d295e831c8bb50b88cf5457936d37843930d17685b7d2b7cddcf4e7a960"
+    manifest_sha256 "228c10180e8c541148d9230c6495f9cba6ed316753fa63ad40c2ffab32a1d218"
+    sha256 arm64_golden_gate: "603093a5e4deab773c1f1fbcbe3fc1778a45e0e26a1a950d8435b362982e39f4"
+    sha256 arm64_tahoe:       "7980fe2ac4bc44fb8836c6fbe47781c5cc449184287a711953417cec0169d5e5"
+    sha256 arm64_sequoia:     "c463a919a8c1c96967ae4f97b0fbf6ec9c093510955830c2c7dfe836ab451843"
+    sha256 arm64_linux:       "2b2c65c0f6da95edfad0cb5686f8c590ceeb63a9484eeaf8dae0dd23744d2298"
+    sha256 x86_64_linux:      "8783b8513e67d61d177f615960b036587db1f5c93ac8e4f8f7922d9492f9b65d"
   end
 
   depends_on "cmake" => :build
@@ -34,7 +25,7 @@ class OpenBabel < Formula
   depends_on "cairo"
   depends_on "eigen"
   depends_on "inchi"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   uses_from_macos "libxml2"
 
@@ -42,35 +33,19 @@ class OpenBabel < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def python3
-    "python3.14"
-  end
-
   conflicts_with "surelog", because: "both install `roundtrip` binaries"
 
-  def install
-    # Fix to error: ‘clock’ was not declared in this scope on Linux
-    inreplace "include/openbabel/obutil.h", "#include <math.h>", "#include <ctime>\n\\0"
+  deny_network_access!
 
+  def install
     args = %W[
-      -DINCHI_INCLUDE_DIR=#{Formula["inchi"].opt_include}/inchi
+      -DINCHI_INCLUDE_DIR=#{formula_opt_include("inchi")}/inchi
       -DOPENBABEL_USE_SYSTEM_INCHI=ON
       -DRUN_SWIG=ON
       -DPYTHON_BINDINGS=ON
-      -DPYTHON_EXECUTABLE=#{which(python3)}
-      -DPYTHON_INSTDIR=#{prefix/Language::Python.site_packages(python3)}
+      -DPYTHON_EXECUTABLE=#{python3}
+      -DPYTHON_INSTDIR=#{prefix}/#{Language::Python.site_packages(python3)}
     ]
-
-    # Workaround to build with CMake 4
-    args << "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
-    inreplace "CMakeLists.txt", "cmake_policy(SET CMP0042 OLD)",
-                                "cmake_policy(SET CMP0042 NEW)"
-
-    # Workaround to build with eigen 5.0.0
-    # Issue ref: https://github.com/openbabel/openbabel/issues/2839
-    args += %W[-DEIGEN3_FOUND=ON -DEIGEN3_INCLUDE_DIR=#{Formula["eigen"].opt_include}/eigen3]
-    inreplace "CMakeLists.txt", "set (CMAKE_CXX_STANDARD 11)", "set (CMAKE_CXX_STANDARD 14)"
-    rm "cmake/modules/FindEigen3.cmake"
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"

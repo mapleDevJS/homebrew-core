@@ -1,18 +1,18 @@
 class Bazelisk < Formula
   desc "User-friendly launcher for Bazel"
   homepage "https://github.com/bazelbuild/bazelisk/"
-  url "https://github.com/bazelbuild/bazelisk/archive/refs/tags/v1.28.1.tar.gz"
-  sha256 "e80f76b9d86f529e9d267ce0d333365ea14ec92b3269f81ab85cbd69edab2793"
+  url "https://github.com/bazelbuild/bazelisk/archive/refs/tags/v1.31.0.tar.gz"
+  sha256 "7aff92f74b73f1560bd1425ca853e6b5f78babef11f4ab10582165fa82a63ad4"
   license "Apache-2.0"
   head "https://github.com/bazelbuild/bazelisk.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "67df07d7ee863610c15c12a82897f330b43172c2fbee7f6e0efeecea11588ae6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "67df07d7ee863610c15c12a82897f330b43172c2fbee7f6e0efeecea11588ae6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "67df07d7ee863610c15c12a82897f330b43172c2fbee7f6e0efeecea11588ae6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6b1aef90e89503450a044f99642aaa4864b50995b2da1fc2bfd5e9c4ca3095fb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8a4c8ef0ed3cc6db983294b50d77b42d20980b77f98733519a502960c488f894"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6fdf2ac011fbf9ac9ae5bc6818cc725d7e73d9d75cfaf1bde872f380a5c100fd"
+    manifest_sha256 "68b481e0fc550eb6d045d86ea0b492c95074a592508b90dc53484e7915baa25e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9833f0f7310b065421ccbca2938508da2b850c08b1483e39bd8852791480b194"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9833f0f7310b065421ccbca2938508da2b850c08b1483e39bd8852791480b194"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9833f0f7310b065421ccbca2938508da2b850c08b1483e39bd8852791480b194"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "bb646ad128a7f03db713beb21e860f7b6b278c81fd7924e1545f56f8016786b4"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "b747bd90f2433f349c64acb2c3c0bf81fa57bf7b8d58c7a0c4871808c6e7054c"
   end
 
   depends_on "go" => :build
@@ -24,9 +24,16 @@ class Bazelisk < Formula
     sha256 "4094dc84add2f23823bc341186adf6b8487fbd5d4164bd52d98891c41511eba4"
   end
 
+  # `test do` block downloads a Bazel release
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = OS.mac? ? "1" : "0"
-    system "go", "build", *std_go_args(ldflags: "-s -w -X github.com/bazelbuild/bazelisk/core.BazeliskVersion=#{version}")
+    system "go", "build", *std_go_args(ldflags: "-X github.com/bazelbuild/bazelisk/core.BazeliskVersion=#{version}")
 
     bin.install_symlink "bazelisk" => "bazel"
 

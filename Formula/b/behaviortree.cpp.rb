@@ -1,17 +1,17 @@
 class BehaviortreeCpp < Formula
   desc "Behavior Trees Library in C++"
   homepage "https://www.behaviortree.dev/"
-  url "https://github.com/BehaviorTree/BehaviorTree.CPP/archive/refs/tags/4.9.0.tar.gz"
-  sha256 "74a22cf46d7cd423d7065616528cfd68bcd925b3fc2b819a99413cdd3334c02a"
+  url "https://github.com/BehaviorTree/BehaviorTree.CPP/archive/refs/tags/4.11.2.tar.gz"
+  sha256 "f7859d7352fb3d9f587c9949f9292da638263a7bd4319404f74bd4bbb2bbd543"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "114719f633b5ca2f9633a1e216818ce5e5be32adda4ff470dab3240a7ac5f4c4"
-    sha256 cellar: :any,                 arm64_sequoia: "03a0a0c273a511c2d7ef3ed76c3871c9ca2474354734e260d61af36c212efe61"
-    sha256 cellar: :any,                 arm64_sonoma:  "0996134f6c16aa796a48e444e757ac491d9e959cba7ce70ff91731af8af0dc26"
-    sha256 cellar: :any,                 sonoma:        "1928e8dd45bc8e90a760f7118929ac6875ffdf4625dc6407efbeabbe04a45c2e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3a23cbd22d0f61cc11c44630a9fc28487d75bb721750bd5ee721f33b9c1edc1c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "de5e85e34d2e581413dbfc25823c7c1579b58c2ffc1525ec0b0b8afa1da666b3"
+    manifest_sha256 "6f07f613ed9add1491eb2f8f2d289f77ffadf3e9b8808226e59beafc3c36b7c6"
+    sha256 cellar: :any, arm64_golden_gate: "428cfb3c780a8f07953d1abd9ebd72bb7565fa755bf68164d2bd59d4489e6e18"
+    sha256 cellar: :any, arm64_tahoe:       "a023b4d7dd9320a08c1f7d44123eb6904b1a2ef75003f598b25fa96da442b1ec"
+    sha256 cellar: :any, arm64_sequoia:     "758ab754928307d96462c83dba576a3a4b026b5277b478a8d4c8cea15753aeab"
+    sha256 cellar: :any, arm64_linux:       "2c537004db382f73924d7c995bb596dd9acd529a359442e3ea9c94ce0cdb4992"
+    sha256 cellar: :any, x86_64_linux:      "29302930e474e813ea39198a0b252c1d092b2115d0c82dec5cffc7e1dce9a5c2"
   end
 
   depends_on "cmake" => :build
@@ -19,6 +19,8 @@ class BehaviortreeCpp < Formula
   depends_on "zeromq"
 
   uses_from_macos "sqlite"
+
+  deny_network_access!
 
   def install
     args = %W[

@@ -1,17 +1,17 @@
 class Rtorrent < Formula
   desc "Ncurses BitTorrent client based on libtorrent-rakshasa"
   homepage "https://github.com/rakshasa/rtorrent"
-  url "https://github.com/rakshasa/rtorrent/releases/download/v0.16.8/rtorrent-0.16.8.tar.gz"
-  sha256 "1040d14c909ffae51361805d03aa5d11fcfbc2df65daae5c09696d9e70853853"
+  url "https://github.com/rakshasa/rtorrent/releases/download/v0.16.29/rtorrent-0.16.29.tar.gz"
+  sha256 "baaa11030634bae737659f0ba55b62cba19e9cb3da48654b45eb295e14ea5d51"
   license "GPL-2.0-or-later"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "133e2b8cfea5b2561c24d5804f000ff92559f2e55100b2e50028e50d3a49d892"
-    sha256 cellar: :any,                 arm64_sequoia: "04c89301842dcf5cbcbf5ca5e93b45ddc2d40743909184bb8b7e8a591aa3f0fb"
-    sha256 cellar: :any,                 arm64_sonoma:  "5fc54c06eb5da6a20d0342f5f6f9ce11cea5e5b82f7c25477aa835957126b609"
-    sha256 cellar: :any,                 sonoma:        "f624efd2b30dfc3aabe3843efadc9cd10a7b96cc0a02b20afa24e138d1aca6ce"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "94b106fdbf20b3311ae406063367df20c96e6e594e5f66bc791681120b36f70a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6c10d65c169a3046665446bd751dd071a79c68bf1035afcdff121bd68da7da2f"
+    manifest_sha256 "64693394a33551ab025314c070e0cc8e4e3deea7309da6c95238c05af0e07ac7"
+    sha256 cellar: :any, arm64_golden_gate: "2385f46d30a106320a0966052ec31ac12e1e38406a759d41648b3d057bdfe342"
+    sha256 cellar: :any, arm64_tahoe:       "fa08c82e9f2f72f83454285969fe1ad26e62a0c69d9fac5bf049453334aa01b7"
+    sha256 cellar: :any, arm64_sequoia:     "be0223267455593db28137065be332e712182c6296b0dd5caf772f2834a48325"
+    sha256 cellar: :any, arm64_linux:       "1e8a25ae96811193748bb4de28a70e792c02b5cbd0176166a8183b8e1e675865"
+    sha256 cellar: :any, x86_64_linux:      "1cb55150bcea908b71a4d808e6491edc1805d2b915769e2ad493287abe4c6b92"
   end
 
   depends_on "autoconf" => :build
@@ -25,6 +25,12 @@ class Rtorrent < Formula
 
   uses_from_macos "curl"
   uses_from_macos "ncurses"
+
+  on_linux do
+    depends_on "zlib-ng-compat"
+  end
+
+  allow_network_access! :test
 
   def install
     system "autoreconf", "--force", "--install", "--verbose"

@@ -1,26 +1,25 @@
 class Mpi4py < Formula
   desc "Python bindings for MPI"
   homepage "https://mpi4py.github.io/"
-  url "https://github.com/mpi4py/mpi4py/releases/download/4.1.1/mpi4py-4.1.1.tar.gz"
-  sha256 "eb2c8489bdbc47fdc6b26ca7576e927a11b070b6de196a443132766b3d0a2a22"
+  url "https://github.com/mpi4py/mpi4py/releases/download/4.1.2/mpi4py-4.1.2.tar.gz"
+  sha256 "56860286dc45f20e8821e93cb06669e30462348bf866f685553fa4b712d58d02"
   license "BSD-3-Clause"
   revision 1
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "90e4d286c7363f44451bef72bf75eb139d55454c35bb240eaf37d49c6649ab0d"
-    sha256 cellar: :any, arm64_sequoia: "efcb605cb7760bdee4873a0c3240e54add78210f1c3282c63a61e0aeb94ea753"
-    sha256 cellar: :any, arm64_sonoma:  "19caf71acbf7f93452f674b1aec4f62144246d4c5cbd5d5d4cbf7e11a7243b2d"
-    sha256 cellar: :any, sonoma:        "6fe3a1ea44cc66cd2ab36531d66848f9f0e363591b14c272864d914c1e9422ba"
-    sha256               arm64_linux:   "badce9774ee0885b972ce95082c2dc904d8f7113baae29231a09a884cabbcad2"
-    sha256               x86_64_linux:  "749d4547c856b8cb35bd70869b15deffef02f4e42f9915792715da5338b3deb8"
+    manifest_sha256 "1ef98031e6197e8dca7de90c3d4b6b40220ee6c5840013b064859e43e7de1ef4"
+    sha256 cellar: :any, arm64_golden_gate: "5eae24fbdbe6296f6312cdc6ea98b48efcc8c8debfaddb7372c51d39e87603e5"
+    sha256 cellar: :any, arm64_tahoe:       "c7a78b2264a41ab9a25d2544a0c7885e23854d6ca35e66e91c4ca6f79eca11c7"
+    sha256 cellar: :any, arm64_sequoia:     "fb53a0590092fc3ed90b1741bd9a319169a9be601342e0c2fb24dce74e3d9419"
+    sha256               arm64_linux:       "f73e78d463cb85eaf75d44e875dc60ef2c3bf810f39fa238aeb510bce3a8e514"
+    sha256               x86_64_linux:      "e1d52797ce0dd7029cc6f82c84f10707fda4577b9d0eb95d6460377830e011c9"
   end
 
   depends_on "open-mpi"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
-  def python3
-    "python3.14"
-  end
+  allow_network_access! [:build, :test]
 
   def install
     system python3, "-m", "pip", "install", *std_pip_args(build_isolation: true), "."

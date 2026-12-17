@@ -1,18 +1,17 @@
 class Qtkeychain < Formula
   desc "Platform-independent Qt API for storing passwords securely"
   homepage "https://github.com/frankosterfeld/qtkeychain"
-  url "https://github.com/frankosterfeld/qtkeychain/archive/refs/tags/0.15.0.tar.gz"
-  sha256 "f4254dc8f0933b06d90672d683eab08ef770acd8336e44dfa030ce041dc2ca22"
+  url "https://github.com/frankosterfeld/qtkeychain/archive/refs/tags/0.18.0.tar.gz"
+  sha256 "837af59f2b950760a73eff81ccae817f7d3051183b447438dc610bb984a41691"
   license "BSD-2-Clause"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "4bac16d3d1b6ea7c7ef54da66872ca0b6eb106be5d8fe9a3b293bec8f28e5612"
-    sha256 cellar: :any,                 arm64_sequoia: "fe4522c0672e68076e5a6caabade89eb43f0842af5d10a2f6b9bffbf1c60918e"
-    sha256 cellar: :any,                 arm64_sonoma:  "8e25450053fa00c0c96a1a458b8a71eb6f01eb2dfff70ae9621106f863b2bbf5"
-    sha256 cellar: :any,                 sonoma:        "94c0e9f2d3d3723769cc8084e3bef5e15f0990844782743a2f6fc501a7fc640c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1802b46a69c8458733001a41570a683c32bbccb682dc8dd9440af5ba774fc84f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6c8606b46a5628d4ac64761e1bd0e5ae118c18267cbae6b9cbd8f2c0e95a26a8"
+    manifest_sha256 "fce034e75756f4b669fabfa769ce05736377b7b49f41b01e77231925f8c0da36"
+    sha256 cellar: :any, arm64_golden_gate: "2a48353eef242e0905926c1932b30129528e1337e4e9230b06af17e843fbaeca"
+    sha256 cellar: :any, arm64_tahoe:       "3809c5025f66848434dc45ae64b869403c03d8305ced079299d71bf3afce78b6"
+    sha256 cellar: :any, arm64_sequoia:     "25ecdc4937b3b4231b7bfc3815ac22153ec8a3550e06413bcb2a5261ca179a40"
+    sha256 cellar: :any, arm64_linux:       "8c225ab9fdc158b65d76ea694f3b81a79ecefb4c270f7a607c8852717a395487"
+    sha256 cellar: :any, x86_64_linux:      "62641dd7cc0d7d4b38ed49c23a1e2e1048ce18ac64daed3bf815df10127c7f23"
   end
 
   depends_on "cmake" => :build
@@ -23,6 +22,8 @@ class Qtkeychain < Formula
     depends_on "glib"
     depends_on "libsecret"
   end
+
+  deny_network_access!
 
   def install
     args = %w[-DBUILD_TRANSLATIONS=OFF -DBUILD_WITH_QT6=ON]
@@ -39,17 +40,17 @@ class Qtkeychain < Formula
         return 0;
       }
     CPP
-    flags = ["-I#{Formula["qtbase"].opt_include}"]
+    flags = ["-I#{formula_opt_include("qtbase")}"]
     flags += if OS.mac?
       [
-        "-F#{Formula["qtbase"].opt_lib}",
+        "-F#{formula_opt_lib("qtbase")}",
         "-framework", "QtCore"
       ]
     else
       [
         "-fPIC",
-        "-L#{Formula["qtbase"].opt_lib}", "-lQt6Core",
-        "-Wl,-rpath,#{Formula["qtbase"].opt_lib}",
+        "-L#{formula_opt_lib("qtbase")}", "-lQt6Core",
+        "-Wl,-rpath,#{formula_opt_lib("qtbase")}",
         "-Wl,-rpath,#{lib}"
       ]
     end

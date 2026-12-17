@@ -1,9 +1,8 @@
 class Vcpkg < Formula
   desc "C++ Library Manager"
   homepage "https://github.com/microsoft/vcpkg"
-  url "https://github.com/microsoft/vcpkg-tool/archive/refs/tags/2025-12-16.tar.gz"
-  version "2025.12.16"
-  sha256 "4f427f25f79d06d01a55498289066ed4fa78410f711a4505801d421171ff123c"
+  url "https://github.com/microsoft/vcpkg-tool/archive/refs/tags/2026-11-30.tar.gz"
+  sha256 "dea8c63a8c1f98c7b5b7518349316cb72401f0364a12be574c930abb6a8afb5f"
   license "MIT"
   head "https://github.com/microsoft/vcpkg-tool.git", branch: "main"
 
@@ -16,19 +15,17 @@ class Vcpkg < Formula
       match = json["tag_name"]&.match(regex)
       next if match.blank?
 
-      match[1].tr("-", ".")
+      match[1]
     end
   end
 
-  no_autobump! because: :incompatible_version_format
-
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6ba16bb8576fa1b09db8952d3c50203568eb62a851dd363c94ed333923d1ae91"
-    sha256 cellar: :any,                 arm64_sequoia: "6a5325c398283c7c8b9680b9d3d2b0485ead35ecbbaffeecd72b542eb8142f52"
-    sha256 cellar: :any,                 arm64_sonoma:  "67aaa7e0a7f8a897a4825d1fd0bc1871fe46766d00422528b063bc20a165bbac"
-    sha256 cellar: :any,                 sonoma:        "76c7f9a208e72b86d4e5c1d25928345c603f1cd12f7ca9cfe8657bd5b1f923dc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7ed0925f1935f0b29a2fb4d3e32b4ffeedcff9de6421642a7d7f75d4c364b8ec"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7f42c8c01a28fd5f6d60c0594a9f9280f5195c2d6909835e04c498beab57af47"
+    manifest_sha256 "749ac29f33c6cc7f1d0cadcf397c4a8b1baa1f9bb5946d1a54ecd3f81a3ae0c9"
+    sha256 cellar: :any, arm64_golden_gate: "5fcd4620632e92eedc4bba46d13562d47bd525bf47ea0fddb36682aaa05b3e63"
+    sha256 cellar: :any, arm64_tahoe:       "ea8575f24852120b6abd9639cb5ce4a9843220a72e4812e55150f39f671ee746"
+    sha256 cellar: :any, arm64_sequoia:     "f19487503957d688d5263cb2b4cad2624cd4e02e461ada42f9d080d25b851b87"
+    sha256 cellar: :any, arm64_linux:       "1adcdc36a096b725e9287d13645d43d9d1f8f99ed84428b2ceb8a6cc3c251de2"
+    sha256 cellar: :any, x86_64_linux:      "3b74db97482bfe3d4b0baa7c33e4ac7d520b266c8cece2b6c129ea1b018a7bac"
   end
 
   depends_on "cmake" => :build
@@ -36,11 +33,9 @@ class Vcpkg < Formula
   depends_on "fmt"
   depends_on "ninja" # This will install its own copy at runtime if one isn't found.
 
-  # upstream pr ref, https://github.com/microsoft/vcpkg-tool/pull/1826
-  patch do
-    url "https://github.com/microsoft/vcpkg-tool/commit/7e5f9b42018d19172e87236783bb0c713f176b7a.patch?full_index=1"
-    sha256 "2537ff975b66809c14790887090daacadcdd213123d6356a891667048c3b32fe"
-  end
+  uses_from_macos "curl"
+
+  deny_network_access!
 
   def install
     # Improve error message when user fails to set `VCPKG_ROOT`.
@@ -48,13 +43,21 @@ class Vcpkg < Formula
               "If you are trying to use a copy of vcpkg that you've built, y",
               "Y"
 
-    system "cmake", "-S", ".", "-B", "build",
-                    "-DVCPKG_DEVELOPMENT_WARNINGS=OFF",
-                    "-DVCPKG_BASE_VERSION=#{version.to_s.tr(".", "-")}",
-                    "-DVCPKG_VERSION=#{version}",
-                    "-DVCPKG_DEPENDENCY_EXTERNAL_FMT=ON",
-                    "-DVCPKG_DEPENDENCY_CMAKERC=ON",
-                    *std_cmake_args
+    # GCC 12 may vectorize SHA code into unsupported `eor3` instructions on
+    # Linux arm64 builders.
+    ENV.append "CXXFLAGS", "-fno-tree-vectorize" if OS.linux? && Hardware::CPU.arm?
+
+    # VCPKG_VERSION is used by upstream for setting the commit hash
+    args = %W[
+      -DVCPKG_DEVELOPMENT_WARNINGS=OFF
+      -DVCPKG_BASE_VERSION=#{version}
+      -DVCPKG_VERSION=#{tap.user}
+      -DVCPKG_LIBCURL_DLSYM=OFF
+      -DVCPKG_DEPENDENCY_EXTERNAL_FMT=ON
+      -DVCPKG_DEPENDENCY_CMAKERC=ON
+    ]
+
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end
@@ -69,6 +72,7 @@ class Vcpkg < Formula
   end
 
   test do
+    assert_match version.to_s, shell_output("#{bin}/vcpkg --version")
     output = shell_output("#{bin}/vcpkg search sqlite 2>&1", 1)
     # DO NOT CHANGE. If the test breaks then the `inreplace` needs fixing.
     # No, really, stop trying to change this.

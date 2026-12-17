@@ -1,41 +1,35 @@
 class PrismCli < Formula
   desc "Set of packages for API mocking and contract testing"
   homepage "https://stoplight.io/open-source/prism"
-  url "https://registry.npmjs.org/@stoplight/prism-cli/-/prism-cli-5.14.2.tgz"
-  sha256 "61a3b45fbb0325b85fbe94baf836588de676c0db91c3b1f191738070c2f7410f"
+  url "https://registry.npmjs.org/@stoplight/prism-cli/-/prism-cli-5.16.0.tgz"
+  sha256 "666ebea18de24d25766c6b0c6f8eaacb0f2fd1e695635d53dd78638c7fe25b89"
   license "Apache-2.0"
-  revision 1
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, all: "7800a83ca6cb47e11df9264d4ff6e06d6ee0a5d5e6cba2456c98198c4f50046a"
+    manifest_sha256 "4e45b6a626c2dfb7c676391dad8ddbef965e01109878e24c4788cf0da3705893"
+    sha256 cellar: :any_skip_relocation, all: "babed443a850d3e503927c4a436c1532e9ba5cfbd18bde500bb1f233ae8f1883"
   end
 
   depends_on "node"
 
-  def install
-    system "npm", "install", *std_npm_args
-    bin.install_symlink libexec.glob("bin/*")
+  allow_network_access! [:build, :test]
 
-    # Backport https://github.com/stoplightio/json-schema-ref-parser/commit/ab6ad5a312672c37fd5936d3cef78fbf0ad85234
-    node_modules = libexec/"lib/node_modules/@stoplight/prism-cli/node_modules"
-    inreplace node_modules/"@stoplight/json-schema-ref-parser/lib/resolvers/http.js",
-      'const { AbortController } = require("node-abort-controller");',
-      ""
+  def install
+    system "npm", "install", *std_npm_args(ignore_scripts: false)
+    bin.install_symlink libexec.glob("bin/*")
   end
 
   test do
     port = free_port
-    pid = spawn bin/"prism", "mock", "--port", port.to_s, "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/refs/tags/3.1.1/examples/v3.0/petstore.yaml"
+    with_test_process(
+      bin/"prism", "mock", "--port", port.to_s,
+      "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/refs/tags/3.1.1/examples/v3.0/petstore.yaml"
+    ) do
+      sleep 10
 
-    sleep 10
-    sleep 15 if OS.mac? && Hardware::CPU.intel?
+      system "curl", "http://127.0.0.1:#{port}/pets"
 
-    system "curl", "http://127.0.0.1:#{port}/pets"
-
-    assert_match version.to_s, shell_output("#{bin}/prism --version")
-  ensure
-    Process.kill("TERM", pid)
-    Process.wait(pid)
+      assert_match version.to_s, shell_output("#{bin}/prism --version")
+    end
   end
 end

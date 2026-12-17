@@ -1,8 +1,8 @@
 class K6 < Formula
   desc "Modern load testing tool, using Go and JavaScript"
   homepage "https://k6.io"
-  url "https://github.com/grafana/k6/archive/refs/tags/v1.7.1.tar.gz"
-  sha256 "e4622e406f3b1b413d9eb80638f0635273a44b12d6975c802fa8e6bb3fa75763"
+  url "https://github.com/grafana/k6/archive/refs/tags/v2.4.0.tar.gz"
+  sha256 "0eb3c64b3debee94d46a19ae895c10de6385b5f4b2a2c24956d49aabc1808bd1"
   license "AGPL-3.0-or-later"
   head "https://github.com/grafana/k6.git", branch: "master"
 
@@ -12,18 +12,24 @@ class K6 < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "62ab7b0eb3a8bccc50bfc0dcacff52a92a0b075eeadb5e8ac91bb4a59489815d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0b317fee79ef341f452740cec29e0c1a59fb2b00ba839fd868fdd6de2459dba2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "240e4a7e5c525cc307f740af98ca6d365b174b224001c3f9cef50aa3496342aa"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f6638788e530e29d701961cf29ded955cb417bd26912418245ebd13ae7ddc681"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2391eb9136ec8aea2b300e8bbc8cac487e1435d371a4b0460c1940679898402a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d074affb6ecb19059f0eacd2a22f71d03b354f8c4d2e78389a8369e6770cd3b4"
+    manifest_sha256 "5ff52fa2b15297dbbcde1cda88c58fe2dda426ce08704d3d69afeb173da6f8e6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "82ccb68823ed6e17fd3ffb7a520429b0fc0210e6882457327eca042960272512"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "869e7fa78d5d9fb284fc87fc3cb0f926cba1b94caefebf3f18bdea2912594c19"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "dfa8c2665a2282ff3589a780fd2278bcb1c8de616bd544a834bccfddcf02d1bd"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0ab256c3d4843662455f9fdcabc5f86bf7f9a4f94c2ccea3522631b7040a5d44"
+    sha256 cellar: :any,                 x86_64_linux:      "71207b1cbccfcf410c4a28839208f6751e7dda36fe649b6be8932de85b62b3a3"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
 
     generate_completions_from_executable(bin/"k6", shell_parameter_format: :cobra)
   end

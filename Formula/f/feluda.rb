@@ -1,8 +1,8 @@
 class Feluda < Formula
   desc "Detect license usage restrictions in your project"
   homepage "https://github.com/anistark/feluda"
-  url "https://github.com/anistark/feluda/archive/refs/tags/v1.12.0.tar.gz"
-  sha256 "c9305dbbd25b35083d0458e60e538d038d0c646738606e9ba1092b84a8c3471c"
+  url "https://github.com/anistark/feluda/archive/refs/tags/v1.18.0.tar.gz"
+  sha256 "c66576852092def1c1fa8161a3fab53a59c6e1ae8242958e6e208bed132c493d"
   license "MIT"
   head "https://github.com/anistark/feluda.git", branch: "main"
 
@@ -15,23 +15,30 @@ class Feluda < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "769cc7fd5adc675de3135dc05b0d98bd546e73d074df254059e0112370bea5c8"
-    sha256 cellar: :any,                 arm64_sequoia: "f5730d3804c63681aa62df7e95ca1faae037b0203cffb6dd0a96e1e67dc79715"
-    sha256 cellar: :any,                 arm64_sonoma:  "0828e022fe411502f7e6a22b2f06e1e6c2ab8091b8fee43520c245ce1cf69499"
-    sha256 cellar: :any,                 sonoma:        "2cc81bb146fda4e4a103797ce3acbd62ab09873f164328095f3b62771e9f1b43"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e7d7c2e37a2734de9e12d011fc29e0a5291253081c880b8256f7cc5da4339856"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "81a4ee5c0855935aebba6cce98214a8aa5cc5128644c492fa1fc6f82368e0b47"
+    manifest_sha256 "5409b6344c211811819e6c9606fc571f8e0da35cbd27c41e536af6f9202d7f3d"
+    sha256 cellar: :any, arm64_golden_gate: "dbe15da30f855a8551317ee53a07674b706ae3f2fb3897c378798d453b66c05c"
+    sha256 cellar: :any, arm64_tahoe:       "d1905151681b909e3d60d720e93fced95036ed852aae4b91b50e7b73b5052048"
+    sha256 cellar: :any, arm64_sequoia:     "0a90d3b7fa0842ad9635cc709f2d2fe0504b578ca4e35b5f50b04b2eaa967b51"
+    sha256 cellar: :any, arm64_linux:       "6e1e2ec5a3f299a49cbf046c3323a766198e30803a81c1656899b5a941e3198e"
+    sha256 cellar: :any, x86_64_linux:      "c9e2ae4cd44845bbada15f67625e0b2c43b2da318ff2405a6e3c18462bea604a"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
     system "cargo", "install", *std_cargo_args
   end
 

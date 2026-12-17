@@ -25,59 +25,10 @@ jobs:
     if: always() && github.repository_owner == 'Homebrew'
     runs-on: ubuntu-slim
     steps:
-      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: event_payload
           path: ${{ github.event_path }}
-
-  check-base-branch:
-    permissions:
-      contents: read
-      issues: write
-      pull-requests: write
-    if: always() && github.repository_owner == 'Homebrew' && github.actor != 'BrewTestBot'
-    runs-on: ubuntu-slim
-    env:
-      PR: ${{ github.event.number }}
-    steps:
-      - name: Check pull request base branch
-        id: base
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          branch="$(
-            gh api \
-              --header 'Accept: application/vnd.github+json' \
-              --header 'X-GitHub-Api-Version: 2022-11-28' \
-              "repos/$GITHUB_REPOSITORY/pulls/$PR" \
-              --jq '.base.ref'
-          )"
-          echo "branch=${branch}" >>"${GITHUB_OUTPUT}"
-
-      - name: Change base branch to `main`
-        id: change
-        if: steps.base.outputs.branch == 'master'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr edit "${PR}" --base main --repo "${GITHUB_REPOSITORY}"
-
-      - name: Post comment
-        if: steps.base.outputs.branch == 'master'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BODY: |-
-            > [!TIP]
-            > This pull request targets the `master` branch. For future pull requests, please target the `main` branch instead.
-        run: gh pr comment "${PR}" --body "${BODY}" --repo "${GITHUB_REPOSITORY}"
-
-      - name: Post failure comment
-        if: failure() && steps.change.conclusion == 'failure'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BODY: |-
-            > [!CAUTION]
-            > Failed to change base branch to `main`. Please edit your pull request manually to target the `main` branch instead of the `master` branch.
-        run: gh pr comment "${PR}" --body "${BODY}" --repo "${GITHUB_REPOSITORY}"
 
   check-bottle-block:
     permissions:
@@ -93,7 +44,7 @@ jobs:
     steps:
       - name: Set up Homebrew
         id: setup-homebrew
-        uses: Homebrew/actions/setup-homebrew@main
+        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
           core: true
           cask: false
@@ -105,7 +56,7 @@ jobs:
         run: brew check-bottle-modification "${PR}"
 
       - name: Post comment
-        if: failure() && steps.bottle-block.conclusion == 'failure'
+        if: failure() && steps.bottle-block.outputs.bottle_modified == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BODY: |-
@@ -126,12 +77,23 @@ jobs:
         if: >
           github.actor != 'BrewTestBot' &&
           !contains(github.event.pull_request.labels.*.name, 'CI-published-bottle-commits')
-        uses: Homebrew/actions/check-commit-format@main
+        uses: Homebrew/actions/check-commit-format@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
-          token: ${{secrets.GITHUB_TOKEN}}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          check_package_commit_format: >-
+            ${{
+              github.actor != 'BrewTestBot' &&
+              !contains(github.event.pull_request.labels.*.name, 'CI-published-bottle-commits')
+            }}
+
+      # Don't label formulae with `deprecate!` or `disable!` dates in future years.
+      - name: Match years up to now
+        id: past-years
+        if: always()
+        run: echo "regex=($(seq -s '|' 2020 "$(date -u +%Y)"))" >>"${GITHUB_OUTPUT}"
 
       - name: Label pull request
-        uses: Homebrew/actions/label-pull-requests@main
+        uses: Homebrew/actions/label-pull-requests@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         if: always()
         with:
           token: ${{secrets.GITHUB_TOKEN}}
@@ -156,39 +118,44 @@ jobs:
               missing_content:
                 - '\n    sha256.* (x86_64|arm64)_linux: +"[a-fA-F0-9]+"\n'
                 - '\n    sha256.* all: +"[a-fA-F0-9]+"\n'
+                - '\n  depends_on macos:'
                 - depends_on :macos
+
+            - label: checksum mismatch
+              path: Formula/.+
+              content: \n  (deprecate|disable)!.*:checksum_mismatch\n
+              keep_if_no_match: true
 
             - label: formula deprecated
               path: Formula/.+
-              content: \n  deprecate!.*\n
+              content: '\n  deprecate! date: "${{ steps.past-years.outputs.regex }}-.*\n'
 
             - label: formula disabled
               path: Formula/.+
-              content: \n  disable!.*\n
+              content: '\n  disable! date: "${{ steps.past-years.outputs.regex }}-.*\n'
+
+            - label: homepage
+              status: modified
+              path: Formula/.+
+              patch_content: \n[-+]  homepage .+\n
+              allow_any_match: true
+
+            - label: license
+              status: modified
+              path: Formula/.+
+              patch_content: \n[-+]  license .+\n
+              allow_any_match: true
 
             - label: legacy
               path: Formula/.+@.+
               except:
                 - Formula/b/bash-completion@2.rb
-                - Formula/i/icu4c@78.rb
-                - Formula/lib/libxml++@5.rb
-                - Formula/o/openssl@3.rb
-                - Formula/p/postgresql@18.rb
-                - Formula/p/python@3.14.rb
-                - Formula/p/python-gdbm@3.14.rb
-                - Formula/p/python-tk@3.14.rb
-
-            - label: missing license
-              path: Formula/.+
-              missing_content: \n  license .+\n
-
-            - label: deprecated license
-              path: Formula/.+
-              content: license .*"(GPL|LGPL|AGPL|GFDL)-[0-9].[0-9][+]?".*
-
-            - label: review no_autobump stanza
-              path: Formula/.+
-              content: 'no_autobump! because: :requires_manual_review'
+                - Formula/i/icu4c@79.rb
+                - Formula/o/openssl@4.rb
+                - Formula/p/postgresql@19.rb
+                - Formula/p/python@3.15.rb
+                - Formula/p/python-gdbm@3.15.rb
+                - Formula/p/python-tk@3.15.rb
 
             - label: boost
               path: Formula/.+
@@ -218,13 +185,19 @@ jobs:
               path: Formula/.+
               content: depends_on "openjdk(@[0-9.]+)?"
 
+            - label: openssl-4-migration
+              path: Formula/.+
+              content: '(depends_on|uses_from_macos) "openssl@4"'
+              patch_content: '(^|\n)-.*(depends_on|uses_from_macos) "openssl@3"'
+              allow_any_match: true
+
             - label: linux-only
               path: Formula/.+
               content: depends_on :linux
 
             - label: macos-only
               path: Formula/.+
-              content: depends_on :macos
+              content: 'depends_on :macos|\n  depends_on macos:'
 
             - label: meson
               path: Formula/.+
@@ -278,110 +251,64 @@ jobs:
             - label: long build
               path: "Formula/.+/(\
                 agda|\
-                apache-pulsar|\
-                aws-sdk-cpp|\
-                cbmc|\
-                cp2k|\
                 deno|\
                 dotnet|\
                 emscripten|\
                 envoy|\
+                foundry|\
+                flang|\
                 gcc|\
                 gdb|\
                 ghc|\
                 graph-tool|\
-                gstreamer|\
                 haskell-language-server|\
+                influxdb|\
                 libtensorflow|\
-                llvm@19|\
                 llvm|\
+                lovable-oj|\
                 mame|\
+                mesheryctl|\
                 metashell|\
-                mlkit|\
-                mpich|\
+                mycli|\
                 node|\
-                octave|\
-                opencascade|\
-                openfast|\
+                opencrabs|\
                 openvino|\
                 pcl|\
                 ponyc|\
-                prowler|\
                 pytorch|\
                 qtwebengine|\
                 root|\
-                rtabmap|\
                 rust|\
-                souffle|\
                 swift|\
                 texlive|\
                 v8|\
-                vtk\
+                vtk|\
+                workerd\
                 )(@[0-9.]+)?.rb"
               keep_if_no_match: true
               allow_any_match: true
 
-            - label: long dependent tests
+            - label: CI-parallel-dependents
               path: "Formula/.+/(\
-                aom|\
-                at-spi2-core|\
-                boost|\
-                brotli|\
-                c-ares|\
                 cabal-install|\
-                cmake|\
-                cryptography|\
-                dav1d|\
+                certifi|\
+                docbook-xsl|\
+                erlang|\
                 freetype|\
-                frei0r|\
-                gcc|\
                 gettext|\
                 ghc|\
                 glib|\
-                gsettings-desktop-schemas|\
-                gtk\\+3|\
-                harfbuzz|\
-                highway|\
-                hwloc|\
-                icu4c|\
-                imath|\
-                jasper|\
-                jpeg-turbo|\
-                jpeg-xl|\
-                libcap|\
-                libgcrypt|\
-                libgpg-error|\
-                libidn2|\
-                libmicrohttpd|\
-                libnghttp2|\
-                libomp|\
-                libpng|\
-                librist|\
-                libtool|\
-                libunistring|\
-                mpfr|\
-                mpg123|\
-                node|\
-                numpy|\
-                openblas|\
+                go|\
+                libx11|\
+                libxml2|\
+                ocaml|\
+                ocaml-findlib|\
                 openjdk|\
-                openjpeg|\
-                openssl@3|\
-                p11-kit|\
-                pango|\
-                pcre2|\
-                python@3.14|\
-                qtbase|\
-                rav1e|\
-                readline|\
+                openssl@4|\
+                pkgconf|\
+                python@3.15|\
                 rust|\
-                sdl2|\
-                shared-mime-info|\
-                sqlite|\
-                suite-sparse|\
-                unbound|\
-                xz|\
-                zstd\
+                zlib-ng-compat\
                 ).rb"
               keep_if_no_match: true
               allow_any_match: true
@@ -392,65 +319,28 @@ jobs:
                     cabal-install|\
                     docbook-xsl|\
                     emscripten|\
-                    erlang|\
                     ocaml|\
                     ocaml-findlib|\
                     ocaml-num|\
-                    openjdk|\
                     pyqt-builder|\
                     rust\
                     )\\.rb"
                 - "Aliases/(\
+                    erlang|\
                     ghc|\
-                    go\
+                    go|\
+                    openjdk\
                     )(@[0-9.]+)?$"
               missing_content: '\n  revision [0-9]+\n'
               keep_if_no_match: true
               allow_any_match: true
 
-            - label: CI-skip-recursive-dependents
-              path: "Formula/.+/(\
-                alsa-lib|\
-                ca-certificates|\
-                certifi|\
-                cmake|\
-                curl|\
-                gettext|\
-                glib|\
-                harfbuzz|\
-                openssl@3|\
-                rust|\
-                sqlite|\
-                systemd|\
-                wayland-protocols\
-                ).rb"
-              keep_if_no_match: true
-              allow_any_match: true
-
             - label: CI-linux-self-hosted
               path: "Formula/.+/(\
-                dart-sdk|\
-                dotnet|\
-                envoy|\
+                graph-tool|\
+                libtensorflow|\
                 qt@5|\
-                qtwebengine|\
-                sui|\
-                teleport|\
-                texlive\
-                ).rb"
-              keep_if_no_match: true
-              allow_any_match: true
-
-            - label: CI-linux-self-hosted-deps
-              path: "Formula/.+/(\
-                glib|\
-                libcap|\
-                libva|\
-                libxml2|\
-                mesa|\
-                openssl@3|\
-                python@3.14|\
-                zlib-ng-compat\
+                qtwebengine\
                 ).rb"
               keep_if_no_match: true
               allow_any_match: true
@@ -473,7 +363,11 @@ jobs:
 
             - label: shell-completion
               path: Formula/.+
-              patch_content: (generate_completions_from_executable|bash_completion|zsh_completion|fish_completion|pwsh_completion)
+              patch_content: '(^|\n)[-+].*(generate_completions_from_executable|bash_completion|zsh_completion|fish_completion|pwsh_completion)'
+
+            - label: missing network sandbox
+              path: Formula/.+
+              missing_content: (allow|deny)_network_access!
 
   # Handle this separately since the `workflows` label affects bottle cache usage
   # and hardens us against cache poisoning attacks.

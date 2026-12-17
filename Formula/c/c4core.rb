@@ -1,22 +1,26 @@
 class C4core < Formula
   desc "C++ utilities"
   homepage "https://github.com/biojppm/c4core"
-  url "https://github.com/biojppm/c4core/releases/download/v0.2.11/c4core-0.2.11-src.tgz"
-  sha256 "151e53a30e4c53085c64d503a80e0ed65c55dd16e5b3b5af76927a54d5d66b90"
+  url "https://github.com/biojppm/c4core/releases/download/v0.6.0/c4core-0.6.0-src.tgz"
+  sha256 "fd0a3e2c39a5985c6699e306ead71e8a73a6ada2577c905734a2a6ba0a61c1b7"
   license all_of: ["MIT", "BSL-1.0"]
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a2c627cad8c31cd9b8d11365ecb60e3f80e3f1053336fb063dc8dd2f022c8d83"
-    sha256 cellar: :any,                 arm64_sequoia: "51924939a118ff3ed2c3316c76a376f63c76ec9cebe15441291e1658d19c7e40"
-    sha256 cellar: :any,                 arm64_sonoma:  "56b62f0230c10cc4e168525a5b088879e3b40b8809b3a1b32fea6b1916817004"
-    sha256 cellar: :any,                 sonoma:        "5a96101b5011083d69265525a95ba1a46479bbe1d51139d76dbda66a0ba76485"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f0b0f901b0c3e1f7465a7feb1596f37f3a642bad98ca18b1285905b8f1120062"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "83dd616cc7b083c7a8df745ab613ebaf72a3c9bd75193350e546345b76d851ed"
+    manifest_sha256 "aa0b83b603a70d1a98e00b6fdf7bc5d183df1b6aaffdbd724175bd01dd12d1d6"
+    sha256 cellar: :any, arm64_golden_gate: "3742f1c853e0f626fc5a3bd6fad698d1ddec47a8195b8f38e01ede4cecab9057"
+    sha256 cellar: :any, arm64_tahoe:       "214516874ec203bbc26aefa4a3d0619deebf919cb7914ef04a5655e8ad918769"
+    sha256 cellar: :any, arm64_sequoia:     "7e1ca65706f1d8e07a95ea9b897c6a93592d84407fd0333e453a8d73f056b622"
+    sha256 cellar: :any, arm64_sonoma:      "86dda2e496dc32b641864e460cbc42ea3694edcc493e0c26a1ff61b9bcb86ac4"
+    sha256 cellar: :any, sonoma:            "b9b589a2523704c42236df1d0df97400cdbc067477247d2bb7522367ea19b8f7"
+    sha256 cellar: :any, arm64_linux:       "4987d9a3cc1551650b8a3ffc4d252f582386815d87f4da38064f1836e75cdd07"
+    sha256 cellar: :any, x86_64_linux:      "5a6877c90df1d27cb401617fca6adcfaa330bb5c6c99dc53e753c9ab12e803c9"
   end
 
   depends_on "cmake" => [:build, :test]
 
   conflicts_with "rapidyaml", because: "both install `c4core` files `include/c4`"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DBUILD_SHARED_LIBS=ON", *std_cmake_args

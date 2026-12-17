@@ -1,8 +1,8 @@
 class Cog < Formula
   desc "Containers for machine learning"
   homepage "https://cog.run/"
-  url "https://github.com/replicate/cog/archive/refs/tags/v0.17.2.tar.gz"
-  sha256 "c0ff6ca2661c58a5134bcb6518e23205873ba0b91232ea854333abb953d268fb"
+  url "https://github.com/replicate/cog/archive/refs/tags/v0.23.1.tar.gz"
+  sha256 "151a973370d6e25c95e039f96b299ea1c838538eb116cba85b3eb7295c9b5a17"
   license "Apache-2.0"
   head "https://github.com/replicate/cog.git", branch: "main"
 
@@ -12,28 +12,28 @@ class Cog < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e65f0af79120cda9af48fa1bc512d51e311aae1a27d41037c4f7f4ea8eef3bb5"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "17176007720d6f98a8c34a4fab42aad4bb43fdfd2f87d469e7139834c78733f1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6089b2d54dd76efc8a15bfd020a1e9cc0bc3d0b41a015cb2fbf9002c66548eaa"
-    sha256 cellar: :any_skip_relocation, sonoma:        "dc4eb8743d995b2754268d7cdcc765c0967eb790cb8b7d0e8d00e9effa9145ef"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0d9a77f70d00ff2d3aef8f95d0ab268f07487df60d0b2eed98d636e83e03f081"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "97e835c7ae028f408631d3964e4bc3c22f1007ea03c7d9c507e3fed555cebaef"
+    manifest_sha256 "ad968c43fb6476f99ec623f43d05338ae378858988822927707c581582e60180"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "203ea08caaf1524d4e93005b0c623e19387f9f28e0962152a1e34d2e2832bd87"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "cb57f8a893226767dd2d900846e960d9d93e050455159174174f4ce5ae1f4a4b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a5fa638a6bd2fd68c5b851022e041681fd5723a35098f41b01026ecb0899239d"
+    sha256 cellar: :any,                 arm64_linux:       "07e86cebebe39c5ee3bdce1f476c5870bd746abecf7ea5aaf39a8452d4ab7423"
+    sha256 cellar: :any,                 x86_64_linux:      "b8917602fa997da0af519bbcda81a44b8428a647b5860d38e2e460df3f263741"
   end
 
   depends_on "go" => :build
-  depends_on "python@3.14" => :build
 
   conflicts_with "cocogitto", "cogapp", because: "both install `cog` binaries"
 
-  def python3
-    "python3.14"
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
   end
 
   def install
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
 
     ldflags = %W[
-      -s -w
       -X github.com/replicate/cog/pkg/global.Version=#{version}
       -X github.com/replicate/cog/pkg/global.Commit=#{tap.user}
       -X github.com/replicate/cog/pkg/global.BuildTime=#{time.iso8601}

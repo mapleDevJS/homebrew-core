@@ -1,42 +1,65 @@
 class Anchor < Formula
   desc "Solana Program Framework"
   homepage "https://anchor-lang.com"
-  url "https://github.com/solana-foundation/anchor/archive/refs/tags/v0.32.1.tar.gz"
-  sha256 "e45fec416a1a13dd20112f3f52855b91180448b3298808d7e42c6cd57ad4ae48"
+  url "https://github.com/otter-sec/anchor/archive/refs/tags/v1.2.2.tar.gz"
+  sha256 "2e4dd35104e003ef09890c35b29b45e1bf66f8f214dc749adbcecae9c0e467e2"
   license "Apache-2.0"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "5c42d288ffcb5ce0e5de2a3e623ace63a6401fefb6d9d0549ea27a6e89ec9f45"
-    sha256 cellar: :any,                 arm64_sequoia: "999f1fb89d761dd51989f1f97fd5a6508fdfc03f2e39aba8e61bee328635f016"
-    sha256 cellar: :any,                 arm64_sonoma:  "3805433758f3398f5490ff2f412063a66ca278c70bd5ee7d7632b32dd278a031"
-    sha256 cellar: :any,                 sonoma:        "f01ce12914e4c50c25a5584320ae4b10a7d5b7522268f81ac248543a5431722d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5caca9952baaa452ab5c21538cf1e388887df6af5f0272872d43b0745347ae5f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c0f0b6dfb3a31ade18458dc13ec92ec5c91a553a1c5785f4c8432e9e153491a5"
+    manifest_sha256 "3db21977a17cee0beaa0be323862d9e27a8a631477db9e1141a9cf7952dd52f4"
+    sha256 arm64_golden_gate: "4f95eea51bf17a81c0d96e7fa277ed22be35f485bd6f4decd4a4c35a4b88e4e8"
+    sha256 arm64_tahoe:       "d73080046f6cfa6f47ebc05dc9f386694647ead7977ded0b228872118c3daeff"
+    sha256 arm64_sequoia:     "4fe59e203357472cf93e8745017c2161282b5116e3804c94d7bfaeb7682d49f8"
+    sha256 arm64_linux:       "3eb818198d3a9234f2d8bfb01135000dedaa8db7505598632e0be0d5240445b5"
+    sha256 x86_64_linux:      "09bb968a6d886515d9cfd5faf7e285ede2bf53cd154bb83f1c67c3993f7ce429"
   end
 
   depends_on "pkgconf" => :build
-  depends_on "rust" => :build
   depends_on "node" => :test
-  depends_on "yarn" => :test
-  depends_on "openssl@3"
+  depends_on "rust"
 
   on_linux do
     depends_on "systemd" # for `libudev`
   end
 
+  allow_network_access! :test
+
+  def anchor_workspace_toml
+    <<~TOML
+      [provider]
+      cluster = "localnet"
+      wallet = "~/.config/solana/id.json"
+
+      [programs.localnet]
+    TOML
+  end
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    # FIXME: "Unknown attribute kind (102) (Producer: 'LLVM21.1.8' Reader: 'LLVM APPLE_1_1600.0.26.6_0')"
+    inreplace "Cargo.toml", "lto = true", "lto = false"
 
-    system "cargo", "install", "--no-default-features", *std_cargo_args(path: "cli")
+    system "cargo", "install", "--no-default-features", *std_cargo_args(path: "cli", features: "solana-v4")
 
+    # TEMPORARY: anchor searches parents for `Anchor.toml` and the Linux sandbox denies listing `/`
+    (buildpath/"Anchor.toml").write anchor_workspace_toml
     generate_completions_from_executable(bin/"anchor", "completions", shells: [:bash, :zsh, :fish, :pwsh])
   end
 
   test do
-    assert_match "anchor-cli #{version}", shell_output("#{bin}/anchor --version")
-    system bin/"anchor", "init", "test_project"
+    assert_match version.to_s, shell_output("#{bin}/anchor --version")
+
+    (testpath/"Anchor.toml").write anchor_workspace_toml
+    (testpath/"Cargo.toml").write <<~TOML
+      [workspace]
+      members = []
+      resolver = "2"
+    TOML
+
+    system bin/"anchor", "init", "--force", "test_project"
     assert_path_exists testpath/"test_project/Cargo.toml"
     assert_path_exists testpath/"test_project/Anchor.toml"
   end

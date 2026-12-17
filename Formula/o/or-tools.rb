@@ -4,8 +4,8 @@ class OrTools < Formula
   url "https://github.com/google/or-tools/archive/refs/tags/v9.15.tar.gz"
   sha256 "6395a00a97ff30af878ee8d7fd5ad0ab1c7844f7219182c6d71acbee1b5f3026"
   license "Apache-2.0"
-  revision 5
-  head "https://github.com/google/or-tools.git", branch: "stable"
+  revision 19
+  head "https://github.com/google/or-tools.git", branch: "main"
 
   livecheck do
     url :stable
@@ -13,12 +13,12 @@ class OrTools < Formula
   end
 
   bottle do
-    sha256               arm64_tahoe:   "3ca962bc3a1acbed540baf02e7bee4eedab22f59850ceb63cec682adddc05a08"
-    sha256               arm64_sequoia: "2f7669f46098357011ee1421f1e2c53a4787969c18821dd3ab4f752fc11befc6"
-    sha256               arm64_sonoma:  "556730c92dc6d6bf00a09b03b46e9b9175bc41b16c3f0916a93e4675585d7233"
-    sha256 cellar: :any, sonoma:        "4be0273cab3072696df85ff60af3e7c9c790f48232b16ae2046a32c631c0e1c6"
-    sha256               arm64_linux:   "0f158b07eaa4f85805de04e14d01c9ec2439506a26d7ea3f916fe1572038ab59"
-    sha256               x86_64_linux:  "812ba4e133a5259b4410e408e07c14f3f464649dca3f1adbf44add7d4907f000"
+    manifest_sha256 "b684772d3c67fab97282a872dbcfeab9edb8d10f3c0d4248e965c3a3d9a160f2"
+    sha256 cellar: :any, arm64_golden_gate: "625f8e17b16274e0753ad570908961c8b363796885f09f17897bf5504f7434f8"
+    sha256 cellar: :any, arm64_tahoe:       "2071736c279cd0c05089497771a11a41372e340e24698f355e8ab6ebf5411292"
+    sha256 cellar: :any, arm64_sequoia:     "de42b75028d97228cbbb579fdb4c30a87a19c8f7ebcfc96c8057c8a029099a2a"
+    sha256               arm64_linux:       "9410f47b7cb1d3478bdcf111ef03f36b4c444df336dcb5d329c480e620f0603d"
+    sha256               x86_64_linux:      "1de2e054a48fea7b2a9bd80868aafa57f8ca3bba0264754109453d49416ec18e"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -35,17 +35,19 @@ class OrTools < Formula
 
   uses_from_macos "bzip2"
 
-  on_macos do
-    depends_on "cgl"
-    depends_on "gmp"
-    depends_on "mpfr"
-    depends_on "openblas"
-    depends_on "osi"
-  end
-
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  # Backport abseil 20260526.0 build fix (absl::SourceLocation ODR conflict).
+  patch do
+    url "https://github.com/google/or-tools/commit/a8c25e646e7b645c462db4be7c62e544b252e8fa.patch?full_index=1"
+    sha256 "1a20aa39165cd978c1274932ab19225540338a228e756be5b28f1b29006b03e3"
+    type :backport
+    resolves "https://github.com/google/or-tools/pull/5180"
+  end
+
+  deny_network_access!
 
   def install
     args = %w[
@@ -55,6 +57,8 @@ class OrTools < Formula
       -DBUILD_EXAMPLES=OFF
       -DUSE_SCIP=ON
     ]
+    args += %w[EXE SHARED].map { |type| "-DCMAKE_#{type}_LINKER_FLAGS=-Wl,-dead_strip_dylibs" } if OS.mac?
+
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"

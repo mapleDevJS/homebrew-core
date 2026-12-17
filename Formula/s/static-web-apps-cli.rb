@@ -1,15 +1,18 @@
 class StaticWebAppsCli < Formula
   desc "SWA CLI serves as a local development tool for Azure Static Web Apps"
   homepage "https://azure.github.io/static-web-apps-cli/"
-  url "https://registry.npmjs.org/@azure/static-web-apps-cli/-/static-web-apps-cli-2.0.8.tgz"
-  sha256 "35b16aae6057ab0a15a083285259b439552c7c1565d0879bf915dc3c0b5282e9"
+  url "https://registry.npmjs.org/@azure/static-web-apps-cli/-/static-web-apps-cli-2.1.0.tgz"
+  sha256 "e1df5e6c83c7e9e23f74dbb2eb21080b01ec012fa7f321e44f29c5c4601a89c7"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "b84b059b27552e7d5ab0ee1f7019c1eca8aa5331c3ec43f986923e10ccc8fd4b"
+    manifest_sha256 "0d6fc9113ff82aef317992467b400a0a681fb02c63a09a0d8214c0e7687d0afa"
+    sha256 cellar: :any_skip_relocation, all: "7414bd2516cd7672dd514d234874d56b8b03ac600b93c61e9e27e4d4909fab51"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

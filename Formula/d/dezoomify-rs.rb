@@ -1,8 +1,8 @@
 class DezoomifyRs < Formula
   desc "Tiled image downloader"
-  homepage "https://github.com/lovasoa/dezoomify-rs"
-  url "https://github.com/lovasoa/dezoomify-rs/archive/refs/tags/v2.15.0.tar.gz"
-  sha256 "539853288768258caac07a559bb7050000e7e0c6e9770227b390c875c26c8ce5"
+  homepage "https://dezoomify-rs.ophir.dev"
+  url "https://github.com/lovasoa/dezoomify-rs/archive/refs/tags/v2.20.0.tar.gz"
+  sha256 "c88920aa1d90eb546b53af8f1c0a497491fa4664d87dd1ee496b217af8923675"
   license "GPL-3.0-only"
   head "https://github.com/lovasoa/dezoomify-rs.git", branch: "master"
 
@@ -15,22 +15,30 @@ class DezoomifyRs < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8be8dcfeec19cf3e8255dfb6b70608f591cfffbdee959919d3d99504558657c8"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "847cc613f3d55a6e7a4240166c77cb3f96361cdd1aae066d00e81810ea71182e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0404ff601c67f74757b3d827fa0eb15e9a2fbedd0916c827b918cc7b1a5164ad"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "347c1182e473e74646a95f9a9351149a33ddb84b3eb446da5602bc1091acb379"
-    sha256 cellar: :any_skip_relocation, sonoma:        "62bdd4173ad1428c4a19515c4a8ae0728c919e2a7e641a08de9e1105ae72e155"
-    sha256 cellar: :any_skip_relocation, ventura:       "0baa5cabf36380e51d8de49217a19b1dbcac4d8699fe15541c098b05d568baeb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f1533e3d5a7eeef4debd69d4a5b54dc8b38b7dbb03055c93b02699b4651a5c33"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a04d863259959bfb3021ba1e553e612e320fb515022081770dad861427ef3907"
+    rebuild 1
+    manifest_sha256 "99d54153134e67dce7050e2734209f3b1a43b6c95b04b04026d705a26f9693e3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "179f2ed66371b6ff9cb9ce85d486da8fea363df71a27d579d423f2bec5923667"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "12d4c54639a279ddecce1ee261cf5332a6ab5502c05732d18e8de29d28ca7be6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b5440984a1efd75c6d8055918470d46ebc4974c6263ca661fd1ccf7fab66662d"
+    sha256 cellar: :any,                 arm64_linux:       "af7f8fa647d4f69dda36180b8f61c55f87127b8f32549c711a4d22a09781f5ed"
+    sha256 cellar: :any,                 x86_64_linux:      "a8944cd48ae08c98eed6b573046448fca162138eb57178726ba6755b844d19c3"
   end
+
+  deprecate! date: "2026-11-22", because: :repo_archived, replacement_formula: "dezoomify-cli"
+  disable! date: "2027-11-22", because: :repo_archived, replacement_formula: "dezoomify-cli"
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "imagemagick" => :test
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
@@ -51,7 +59,7 @@ class DezoomifyRs < Formula
     (testpath/"testtiles_shasum.txt").write <<~EOS
       d0544af94eac6b418af6824554cb6bbbca8b3772261a1eb5fe9d1afb1eab458b  testtile.png
     EOS
-    dezoom_out = shell_output("#{bin}/dezoomify-rs tiles.yaml 2>&1")
+    dezoom_out = shell_output("#{bin}/dezoomify-rs tiles.yaml testtile.png 2>&1")
     assert_match "Image successfully saved", dezoom_out
     image_dimensions = shell_output("identify -format \"%w×%h\\n\" testtile.png").strip
     assert_equal "512×512", image_dimensions

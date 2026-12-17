@@ -1,8 +1,8 @@
 class PostgresqlAT18 < Formula
   desc "Object-relational database system"
   homepage "https://www.postgresql.org/"
-  url "https://ftp.postgresql.org/pub/source/v18.3/postgresql-18.3.tar.bz2"
-  sha256 "d95663fbbf3a80f81a9d98d895266bdcb74ba274bcc04ef6d76630a72dee016f"
+  url "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2"
+  sha256 "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd"
   license "PostgreSQL"
 
   livecheck do
@@ -11,34 +11,36 @@ class PostgresqlAT18 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "581c22f083ae24218d978e0855b5df7649442622c0f4553d5dc0aa5fec0e3c3a"
-    sha256 arm64_sequoia: "d673a799d57ccb106e95487b4ae480721dbbda30732071e9014bc5572420e90b"
-    sha256 arm64_sonoma:  "711c76573500ed2a1d898c1849ebd30c133375a980a612010192a624ff759ba7"
-    sha256 sonoma:        "4183572b950af49fad450c4de3cdd1bbb90d9a7e0eff8bd820126086c0de83b7"
-    sha256 arm64_linux:   "1acb5c6bebfbe288da873de04835cf51cc2e3c335d454d1869b379f636c4e08c"
-    sha256 x86_64_linux:  "044df17562b5237ba19ef9ab4a65656309e8a3a15eaa813a906de47d5572d42a"
+    manifest_sha256 "f5d2d9a655ba1e0550f6e78642b2e1f7e841849adbe48469d336495ed6360ae8"
+    sha256 arm64_golden_gate: "50d1ee512ef7b30ff5faa6f4fd4d76bca286f34bfbab23b0b8a929651e2fff4f"
+    sha256 arm64_tahoe:       "72bb84ae1958f25cfdec65e4add6688429b910bb6553aed7449403bf1b5aca87"
+    sha256 arm64_sequoia:     "676ca37df51e026d0f20ae2f9670c6f3d8065360df0581f7b412385afda276ed"
+    sha256 arm64_linux:       "40652304e464e0cf2969c46658f55a63f2e5db1e82ca6460c52a2a0efdc4544c"
+    sha256 x86_64_linux:      "ce282ca33797ccd7fac6bbb453edb39acacd18dc7a817cc4ad21830feb94f3b7"
   end
 
   keg_only :versioned_formula
 
   # https://www.postgresql.org/support/versioning/
   deprecate! date: "2030-11-14", because: :unsupported
+  disable! date: "2031-11-14", because: :unsupported
 
   depends_on "docbook" => :build
   depends_on "docbook-xsl" => :build
   depends_on "gettext" => :build
   depends_on "pkgconf" => :build
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   # GSSAPI provided by Kerberos.framework crashes when forked.
   # See https://github.com/Homebrew/homebrew-core/issues/47494.
   depends_on "krb5"
   depends_on "lz4"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "readline"
   depends_on "zstd"
 
   uses_from_macos "bison" => :build
   uses_from_macos "flex" => :build
+  uses_from_macos "curl"
   uses_from_macos "libxml2"
   uses_from_macos "libxslt"
   uses_from_macos "openldap"
@@ -54,6 +56,10 @@ class PostgresqlAT18 < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
+  def openssl = dep("openssl").name
+
   def install
     # Modify Makefile to link macOS binaries using Cellar path. Otherwise, binaries are linked
     # using #{HOMEBREW_PREFIX}/lib path set during ./configure, which will cause audit failures
@@ -63,14 +69,16 @@ class PostgresqlAT18 < Formula
     ENV["XML_CATALOG_FILES"] = etc/"xml/catalog"
     ENV.runtime_cpu_detection
     ENV.delete "PKG_CONFIG_LIBDIR"
-    ENV.prepend "LDFLAGS", "-L#{Formula["openssl@3"].opt_lib} -L#{Formula["readline"].opt_lib}"
-    ENV.prepend "CPPFLAGS", "-I#{Formula["openssl@3"].opt_include} -I#{Formula["readline"].opt_include}"
+
+    flag_libs = [openssl, "readline"]
 
     # Fix 'libintl.h' file not found for extensions
     # Update config to fix `error: could not find function 'gss_store_cred_into' required for GSSAPI`
-    if OS.mac?
-      ENV.prepend "LDFLAGS", "-L#{Formula["gettext"].opt_lib} -L#{Formula["krb5"].opt_lib}"
-      ENV.prepend "CPPFLAGS", "-I#{Formula["gettext"].opt_include} -I#{Formula["krb5"].opt_include}"
+    flag_libs += ["gettext", "krb5"] if OS.mac?
+
+    flag_libs.each do |l|
+      ENV.prepend "LDFLAGS", "-L#{formula_opt_lib(l)}"
+      ENV.prepend "CPPFLAGS", "-I#{formula_opt_include(l)}"
     end
 
     args = %W[
@@ -88,6 +96,7 @@ class PostgresqlAT18 < Formula
       --with-lz4
       --with-zstd
       --with-openssl
+      --with-libcurl
       --with-pam
       --with-perl
       --with-uuid=e2fs
@@ -113,37 +122,17 @@ class PostgresqlAT18 < Formula
     inreplace makefile, "-install_name '#{lib}/postgresql/", "-install_name '$(libdir)/"
   end
 
-  def post_install
-    (var/"log").mkpath
-    postgresql_datadir.mkpath
-
+  post_install_steps do
+    mkdir_p "log", base: :var
     # Manually link files from keg to non-conflicting versioned directories in HOMEBREW_PREFIX.
-    %w[include lib share].each do |dir|
-      dst_dir = HOMEBREW_PREFIX/dir/name
-      src_dir = prefix/dir/"postgresql"
-      src_dir.find do |src|
-        dst = dst_dir/src.relative_path_from(src_dir)
-
-        # Retain existing real directories for extensions if directory structure matches
-        next if dst.directory? && !dst.symlink? && src.directory? && !src.symlink?
-
-        rm_r(dst) if dst.exist? || dst.symlink?
-        if src.symlink? || src.file?
-          Find.prune if src.basename.to_s == ".DS_Store"
-          dst.parent.install_symlink src
-        elsif src.directory?
-          dst.mkpath
-        end
-      end
-    end
-
+    # Retain existing real directories for extensions if directory structure matches
+    symlink_tree "include/postgresql", "include/{{formula_name}}"
+    symlink_tree "lib/postgresql", "lib/{{formula_name}}"
+    symlink_tree "share/postgresql", "share/{{formula_name}}"
     # Also link versioned executables
-    bin.each_child { |f| (HOMEBREW_PREFIX/"bin").install_symlink f => "#{f.basename}-#{version.major}" }
-
+    symlink_children "bin", suffix: "-{{version.major}}"
     # Don't initialize database, it clashes when testing other PostgreSQL versions.
-    return if ENV["HOMEBREW_GITHUB_ACTIONS"]
-
-    system bin/"initdb", "--locale=en_US.UTF-8", "-E", "UTF-8", postgresql_datadir unless pg_version_exists?
+    init_data_dir formula_name, using: :postgresql, base: :var
   end
 
   def postgresql_datadir
@@ -154,10 +143,6 @@ class PostgresqlAT18 < Formula
     var/"log/#{name}.log"
   end
 
-  def pg_version_exists?
-    (postgresql_datadir/"PG_VERSION").exist?
-  end
-
   def caveats
     <<~EOS
       This formula has created a default database cluster with:
@@ -165,15 +150,21 @@ class PostgresqlAT18 < Formula
 
       When uninstalling, some dead symlinks are left behind so you may want to run:
         brew cleanup --prune-prefix
+
+      If the service fails to start with a "postmaster.pid" lock file error after
+      an unclean shutdown, and no postgres is running, remove the stale file:
+        rm #{postgresql_datadir}/postmaster.pid
     EOS
   end
 
   service do
     run [opt_bin/"postgres", "-D", f.postgresql_datadir]
     environment_variables LC_ALL: "en_US.UTF-8"
-    keep_alive true
+    # Not `true`: a stale `postmaster.pid` makes `postgres` exit 1, which would restart forever
+    keep_alive crashed: true
     log_path f.postgresql_log_path
     error_log_path f.postgresql_log_path
+    stop_timeout 120
     working_dir HOMEBREW_PREFIX
   end
 
@@ -185,7 +176,8 @@ class PostgresqlAT18 < Formula
       assert_equal "#{HOMEBREW_PREFIX}/lib/#{name}", shell_output("#{pg_config} --pkglibdir").chomp
       assert_equal "#{HOMEBREW_PREFIX}/include/#{name}", shell_output("#{pg_config} --pkgincludedir").chomp
       assert_equal "#{HOMEBREW_PREFIX}/include/#{name}/server", shell_output("#{pg_config} --includedir-server").chomp
-      assert_match "-I#{Formula["gettext"].opt_include}", shell_output("#{pg_config} --cppflags") if OS.mac?
+      assert_match "-I#{formula_opt_include("gettext")}", shell_output("#{pg_config} --cppflags") if OS.mac?
     end
+    assert_path_exists lib/"postgresql/#{shared_library("libpq-oauth-18")}"
   end
 end

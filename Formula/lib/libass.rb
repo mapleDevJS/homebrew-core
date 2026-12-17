@@ -1,20 +1,19 @@
 class Libass < Formula
   desc "Subtitle renderer for the ASS/SSA subtitle format"
   homepage "https://github.com/libass/libass"
-  url "https://github.com/libass/libass/releases/download/0.17.4/libass-0.17.4.tar.xz"
-  sha256 "78f1179b838d025e9c26e8fef33f8092f65611444ffa1bfc0cfac6a33511a05a"
+  url "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz"
+  sha256 "2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc"
   license "ISC"
+  revision 1
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b7b56025da7bfcff9b6d784a2a8179d05f820d9662b67366173c99b3336c3b32"
-    sha256 cellar: :any,                 arm64_sequoia: "d097cb72eb4e70bce4ca584649fa8874e4407da3067d6faa0dcc89013ffe1743"
-    sha256 cellar: :any,                 arm64_sonoma:  "e24acdc3f1045ed1185c18c3aa48b79bc974df9ec00ebebfa6df2efdd457d9a9"
-    sha256 cellar: :any,                 arm64_ventura: "b7b2a447ccc5b838711fdae09c3f01c893ee2e0c81154dcc59efa929280c8550"
-    sha256 cellar: :any,                 sonoma:        "92276181000efe0ae9530213fed782fa369d434085817225c731785c155b582d"
-    sha256 cellar: :any,                 ventura:       "10c35278d132dadf11ff7afb87c0712163dec1bac261cd10906ebe54d9b04c8d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ec085b343bf997b2b0fa3fbdd4fa560c54953f5b6b1cb93ff42ec2fbcb0ce9cc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7521ae0626fddeea2cb88b3d34c1243b9aa26ec7c76fb4e4a05b956f01a507e8"
+    manifest_sha256 "64e5a4837173d133d437355c1632600637b12d87dd14500b2c1bd387ef8861c0"
+    sha256 cellar: :any, arm64_golden_gate: "a066041fedbe188a5330faff55c9e3baac12f5d2ca156b7ae7d4cb1826ed8d84"
+    sha256 cellar: :any, arm64_tahoe:       "29ac9a179908bc0c3d918b0f41fc40f7fbdfbc8819fa774ac85f0620b9281dc3"
+    sha256 cellar: :any, arm64_sequoia:     "b893a0f114554c1b9ea3e046d8102d59c6cf98106936da144835310cab2878f3"
+    sha256 cellar: :any, arm64_linux:       "3bec3705e79ddd9243520f702d071fdc7786e88b7759ca96f99f15bc2cfa5a52"
+    sha256 cellar: :any, x86_64_linux:      "c07f0ce111a608118591aba37efc4c77643f6fe29a8c837efec9c093569f47d2"
   end
 
   head do
@@ -38,6 +37,8 @@ class Libass < Formula
   on_intel do
     depends_on "nasm" => :build
   end
+
+  deny_network_access!
 
   def install
     # libass uses coretext on macOS, fontconfig on Linux

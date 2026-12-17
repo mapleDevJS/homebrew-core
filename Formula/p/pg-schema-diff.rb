@@ -1,24 +1,30 @@
 class PgSchemaDiff < Formula
   desc "Diff Postgres schemas and generating SQL migrations"
   homepage "https://github.com/stripe/pg-schema-diff"
-  url "https://github.com/stripe/pg-schema-diff/archive/refs/tags/v1.0.5.tar.gz"
-  sha256 "203619e794338e15ddc65e6bb5f9de817b881e03518289eb029ef866d3babc52"
+  url "https://github.com/stripe/pg-schema-diff/archive/refs/tags/v1.0.10.tar.gz"
+  sha256 "1ccc9f5993a5d8227c2644741ff9f108143dae4b76e3402913e95b7e8ed8a177"
   license "MIT"
   head "https://github.com/stripe/pg-schema-diff.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ce562e873fafe35ea9c104c0d30366a916b01c315d0a53e7e22a48666babb20d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ce562e873fafe35ea9c104c0d30366a916b01c315d0a53e7e22a48666babb20d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ce562e873fafe35ea9c104c0d30366a916b01c315d0a53e7e22a48666babb20d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a357fe43e6cccb582d451a420d774a5317223d2d583c312e903e94c86a351428"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "eda75ea6c5b0b62c8fdc9ccade5faf1991f217d7cd61d02010d433b862b7af99"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fc47dac60204e4dcd0f0af5db2f253b7d40cd74d29ce27fbe55301250b3dd305"
+    manifest_sha256 "e7a9f3e4df58db04e713360033bdca073ab62bb4e6734342d01f95aa09d00902"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "17f11f2d36d475613b57a6e26f679a584fec0518aa80573d3a8649ed9ef37432"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "17f11f2d36d475613b57a6e26f679a584fec0518aa80573d3a8649ed9ef37432"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "17f11f2d36d475613b57a6e26f679a584fec0518aa80573d3a8649ed9ef37432"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d7fe0f9e7ecdfb88af35bf3c6d680f0ef5186a2dc42f2f3512e438ef2942ca03"
+    sha256 cellar: :any,                 x86_64_linux:      "89278edc08e0e2192224334db4fa6b5d5d2d9f8e4c7dd72acc24113afeb6211c"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/pg-schema-diff"
+    system "go", "build", *std_go_args, "./cmd/pg-schema-diff"
 
     generate_completions_from_executable(bin/"pg-schema-diff", shell_parameter_format: :cobra)
   end

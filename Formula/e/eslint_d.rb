@@ -1,15 +1,18 @@
 class EslintD < Formula
   desc "Speed up eslint to accelerate your development workflow"
   homepage "https://github.com/mantoni/eslint_d.js"
-  url "https://registry.npmjs.org/eslint_d/-/eslint_d-15.0.2.tgz"
-  sha256 "b329300563f43d3bc3ed8b58e7341c85d670f806a719182a029e308966a1c6e3"
+  url "https://registry.npmjs.org/eslint_d/-/eslint_d-15.1.1.tgz"
+  sha256 "41e3aa6e49daa1659e09565870160bd1b30bc63e63bb2c167c7ce06799245fcf"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "de4a449370367f71334ac97392914b3d6c5b3ffae46b323a2f889dbd1ede44ba"
+    manifest_sha256 "9c9cd00d8183c0ad25e473151aa857f6dbf6c089b7489f79186e0af2fd603403"
+    sha256 cellar: :any_skip_relocation, all: "881d6c16fd1e0bc01fe289957491ca752331a20f795ae09b9508a5fca8f4eec8"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

@@ -1,17 +1,17 @@
 class Ovsx < Formula
   desc "Command-line interface for Eclipse Open VSX"
   homepage "https://www.npmjs.com/package/ovsx"
-  url "https://registry.npmjs.org/ovsx/-/ovsx-0.10.10.tgz"
-  sha256 "64458b3b5af09825afe832a8cf7481ac50cb5891e3f7e7d5e4e4b2888abcf89e"
+  url "https://registry.npmjs.org/ovsx/-/ovsx-1.5.0.tgz"
+  sha256 "497bff2acc58b430660b95d7bd0d6c545fff76d0c71f488921f88c5d0e786860"
   license "EPL-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b8033ba156e3c301b09ff3e3cbb41a0e03e65fab85ae05ca4749f9dc3d6446a7"
-    sha256 cellar: :any,                 arm64_sequoia: "8fdda8f3858333dc8368b83e4060f540ad12d466788f1782f4d1bdeaac1a3b71"
-    sha256 cellar: :any,                 arm64_sonoma:  "8fdda8f3858333dc8368b83e4060f540ad12d466788f1782f4d1bdeaac1a3b71"
-    sha256 cellar: :any,                 sonoma:        "13862c478b67ffca985b854f21aa233e18f044e82bae1af25c421f058316b68e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c6d2e14366f106ffe00d782adff60df98f4822e33dbe3a4a7285614279e6714b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e577d56fa8ad541ffbd23aadc3e633d93ab0d37cd62c23c3436bcf8b07f0a96f"
+    manifest_sha256 "5aec048e3dcc0b12067d5777e5340ca9901e086cf28a6617bdb1fbcbd73391a9"
+    sha256 cellar: :any, arm64_golden_gate: "4dd6eab1efb1d6d06d191afa8c6184c280d8fdbaed55401119d7b3ae630c9098"
+    sha256 cellar: :any, arm64_tahoe:       "4dd6eab1efb1d6d06d191afa8c6184c280d8fdbaed55401119d7b3ae630c9098"
+    sha256 cellar: :any, arm64_sequoia:     "4dd6eab1efb1d6d06d191afa8c6184c280d8fdbaed55401119d7b3ae630c9098"
+    sha256 cellar: :any, arm64_linux:       "e4771e895cf8280cc67917b7f7ef5caf98f1b42705378fc35e86609b7aa2640c"
+    sha256 cellar: :any, x86_64_linux:      "e77eea430eb429de73f2147deef0140bc9b4776e6c01342335815239183ebea1"
   end
 
   depends_on "node"

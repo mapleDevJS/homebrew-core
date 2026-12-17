@@ -7,10 +7,13 @@ class Interface99 < Formula
   head "https://github.com/Hirrolot/interface99.git", branch: "master"
 
   bottle do
+    manifest_sha256 "e776d4b6b0c5178c7c234e97f291153cf386d0ca7ab83a4f7f8aca12dbbe0809"
     sha256 cellar: :any_skip_relocation, all: "cdcd1817a2f31b433c04ed591b2f5de07141a3e783de280b0c7431b68dec2556"
   end
 
   depends_on "metalang99"
+
+  deny_network_access!
 
   def install
     include.install "interface99.h"
@@ -59,7 +62,7 @@ class Interface99 < Formula
         printf("%d %d", VCALL(r, perim), VCALL(t, perim));
       }
     C
-    system ENV.cc, "test.c", "-I#{include}", "-I#{Formula["metalang99"].opt_include}", "-o", "test"
+    system ENV.cc, "test.c", "-I#{include}", "-I#{formula_opt_include("metalang99")}", "-o", "test"
     assert_equal "24 60 120 300", shell_output("./test")
   end
 end

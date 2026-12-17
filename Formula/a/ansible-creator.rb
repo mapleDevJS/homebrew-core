@@ -3,21 +3,21 @@ class AnsibleCreator < Formula
 
   desc "CLI tool for scaffolding Ansible Content"
   homepage "https://ansible.readthedocs.io/projects/creator/"
-  url "https://files.pythonhosted.org/packages/d3/45/c3d79c78da7d2c2f45792bd49b7b761acf16510ef46c80bc118d7b960bfc/ansible_creator-26.4.0.tar.gz"
-  sha256 "6c85611c4115d0190551ab633a579879c4ad62ad3e1d58201ac1a8de0e75328b"
+  url "https://files.pythonhosted.org/packages/6f/e8/94dcf7ef40fd25ed5ca8eba7da9016228b7c2ce9a34b55fa11cf28d56682/ansible_creator-26.12.0.tar.gz"
+  sha256 "7fe95779ed08c90a4bdbfe6110a21c52afc21b9af97de0bb2cc6b2bdcc4f191b"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d37eb46b1f2c782619642164216459fb6fce5df6d0607fdfae908db18b454396"
-    sha256 cellar: :any,                 arm64_sequoia: "d69ce5d4a363a05accd4a07e3ea9246762fa903839ea4edf3cfc3494a0f678dc"
-    sha256 cellar: :any,                 arm64_sonoma:  "07e6685b92c17a1904c86e66ae1303f5f260c5022f92efdf0f496d24fdffff94"
-    sha256 cellar: :any,                 sonoma:        "920eee11367557b8d8e0f3deb0705800029e8077bfbe90fcd0fcf7363f47da28"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f182b83e118f34074cc05e2362585c9179de283a4b899c2af5dbffa5422ca506"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a5034503ba4a3b9484d36255bb2f6d518c7ef3db2bd18f895ec212fa6f178f31"
+    manifest_sha256 "8ed38fc74723e54b3331e8fc476bd1d4ef5c099f223a36d16522d8fa42cdec9e"
+    sha256 cellar: :any, arm64_golden_gate: "a06c56830f4e80a897592dcc5d0b5133a86407e5e94685ed49a54522d6258041"
+    sha256 cellar: :any, arm64_tahoe:       "ae1aaa9fb50b059bea890db1bf239667e3a136d139b746ce78b37f29a1078162"
+    sha256 cellar: :any, arm64_sequoia:     "ac9bd31506abb9d5abc31043d7447f01c97a306677a2df6c1e4e031b459c9211"
+    sha256 cellar: :any, arm64_linux:       "f3a848ecb0e62147a92cb49a17f8052db59b35e982432d761c4ca7fd24dfdd36"
+    sha256 cellar: :any, x86_64_linux:      "fc35c88b1bbc5d62b51ff8c608e907253e6784d31f1b4cd6899fa0b1d0541a19"
   end
 
   depends_on "libyaml"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   resource "jinja2" do
     url "https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz"
@@ -25,14 +25,16 @@ class AnsibleCreator < Formula
   end
 
   resource "markupsafe" do
-    url "https://files.pythonhosted.org/packages/7e/99/7690b6d4034fffd95959cbe0c02de8deb3098cc577c67bb6a24fe5d7caa7/markupsafe-3.0.3.tar.gz"
-    sha256 "722695808f4b6457b320fdc131280796bdceb04ab50fe1795cd540799ebe1698"
+    url "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz"
+    sha256 "2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6"
   end
 
   resource "pyyaml" do
-    url "https://files.pythonhosted.org/packages/05/8e/961c0007c59b8dd7729d542c61a4d537767a59645b82a0b521206e1e25c2/pyyaml-6.0.3.tar.gz"
-    sha256 "d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f"
+    url "https://files.pythonhosted.org/packages/76/b8/c0b780928e2fb1c87e9e375818c6f121da2398b071012d1747be300b83f4/pyyaml-6.0.4.tar.gz"
+    sha256 "e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

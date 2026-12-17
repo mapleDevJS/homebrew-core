@@ -1,23 +1,29 @@
 class Qo < Formula
   desc "Interactive minimalist TUI to query JSON, CSV, and TSV using SQL"
   homepage "https://github.com/kiki-ki/go-qo"
-  url "https://github.com/kiki-ki/go-qo/archive/refs/tags/v0.4.0.tar.gz"
-  sha256 "f22567f902c464080951f0a9e3e1fe758b81e9ac3a71be31296f0af32e9aece9"
+  url "https://github.com/kiki-ki/go-qo/archive/refs/tags/v0.5.3.tar.gz"
+  sha256 "4a62d20427f961997e03ee04d7241ed951d38b4428f81158ff02a1d42872f482"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b74cb13657af152c2124a88e1786898fb2ccee8679247438d77413a3675c71e5"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b74cb13657af152c2124a88e1786898fb2ccee8679247438d77413a3675c71e5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b74cb13657af152c2124a88e1786898fb2ccee8679247438d77413a3675c71e5"
-    sha256 cellar: :any_skip_relocation, sonoma:        "fadadfb9732e9fc0a8d534309ff007ac69bce8fee2acfe2208aeb6196a8ffd13"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "73e86ac4e58cf868455b9553ae098c1cf4020a72211c2fca14cd7e57bb71680e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9fdd3f0cb6c5377ae7eebd5deaad43a0970a4320ef4391c9e7219c43f127bd03"
+    manifest_sha256 "0a40f7b33ceb18b3142e85b631be769be84a3b87f4beea9ac0710d01989d90da"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7b717759ed9502ce00c3aa0b6f24f96beda1e76521cf4b1791263a25087a8e32"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7b717759ed9502ce00c3aa0b6f24f96beda1e76521cf4b1791263a25087a8e32"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7b717759ed9502ce00c3aa0b6f24f96beda1e76521cf4b1791263a25087a8e32"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "972cb595cfebcc65134cf56eb0684ed5400eea85c2a20b5330c220a1bbbc727e"
+    sha256 cellar: :any,                 x86_64_linux:      "5135e96b501c43e9aba7cd196ff6845750adc042061d57787ccb10c390423d15"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/qo"
+    system "go", "build", *std_go_args, "./cmd/qo"
   end
 
   test do

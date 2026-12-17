@@ -1,27 +1,38 @@
 class Rink < Formula
   desc "Unit conversion tool and library written in rust"
   homepage "https://rinkcalc.app/about"
-  url "https://github.com/tiffany352/rink-rs/archive/refs/tags/v0.8.0.tar.gz"
-  sha256 "40048e84c2b606e50bf05dec2813acedeb48066cd48537d0dea453a72d000d60"
+  url "https://github.com/tiffany352/rink-rs/archive/refs/tags/v0.9.0.tar.gz"
+  sha256 "53f466f4043e0396bedbfdc916aac25cb23c3021137c846d57249678f42fb745"
   license all_of: ["MPL-2.0", "GPL-3.0-or-later"]
 
   bottle do
     rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "df19bb6db1b7a86bb97c95d46bde65c6fa3b5087113dad4998fe445bcee51f74"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "73b42e1a62e5bb245650df4a4e786eb42e1da18ec24e86fed7846c597b26989a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a6a115a75d540395c9fc6a685efd1563707d6b180836b23085a44a2b5805495c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9234380040a1d54dc20603d586e77fd048230161aa5e01277b1df37d4bf8dbc4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "15bd40dc2af1906f79d681d5d5ff2088f415e818d219dd2c1afc4156fb931ba9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1e35ad2886b530ae14cf1e7f1189783a19dde7fe5c67b252265c3ab6afbc6791"
+    manifest_sha256 "6cd72d3f2dfae281967cf534c351e20f1988fbd974bb51986d5f86cee14ef6a6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9e985d83c66f57da6a0aaf73c17edd73e26a8f853f50f5f3eae80902b1361b02"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "24817050850c9a65be6a4b25840c4f4298b69f3937c9bcc02c93111fd257681b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a5dcb189aea4b2546735789169e0d4ada2fe938ee90a92cf83bc43255b353b2e"
+    sha256 cellar: :any,                 arm64_linux:       "593e9cd5014a250efeb238ec96980b1f66db5c57790ac0178363641143e43fad"
+    sha256 cellar: :any,                 x86_64_linux:      "d609fb49f477517f6a368d7979402a48210e5e9abc6aeb02a57ece3658ee7972"
   end
 
   depends_on "asciidoctor" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
 
+  uses_from_macos "curl"
+
   on_linux do
-    depends_on "openssl@3"
-    depends_on "zlib-ng-compat"
+    depends_on "openssl@4" => :build
+    depends_on "zlib-ng-compat" => :build
+  end
+
+  # Update to openssl 0.10.78 and openssl-sys 0.9.114 for minimum needed to use OpenSSL 4
+  patch :DATA
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
@@ -43,3 +54,33 @@ class Rink < Formula
     assert_match "2.54 centi meter (length)", output
   end
 end
+
+__END__
+diff --git a/Cargo.lock b/Cargo.lock
+index e73c79b..6396e0f 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1425,9 +1425,9 @@ checksum = "3fdb12b2476b595f9358c5161aa467c2438859caa136dec86c26fdd2efe17b92"
+ 
+ [[package]]
+ name = "openssl"
+-version = "0.10.73"
++version = "0.10.78"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8505734d46c8ab1e19a1dce3aef597ad87dcb4c37e7188231769bd6bd51cebf8"
++checksum = "f38c4372413cdaaf3cc79dd92d29d7d9f5ab09b51b10dded508fb90bb70b9222"
+ dependencies = [
+  "bitflags 2.5.0",
+  "cfg-if 1.0.0",
+@@ -1457,9 +1457,9 @@ checksum = "ff011a302c396a5197692431fc1948019154afc178baf7d8e37367442a4601cf"
+ 
+ [[package]]
+ name = "openssl-sys"
+-version = "0.9.109"
++version = "0.9.114"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "90096e2e47630d78b7d1c20952dc621f957103f8bc2c8359ec81290d75238571"
++checksum = "13ce1245cd07fcc4cfdb438f7507b0c7e4f3849a69fd84d52374c66d83741bb6"
+ dependencies = [
+  "cc",
+  "libc",

@@ -1,21 +1,27 @@
 class Dysk < Formula
   desc "Linux utility to get information on filesystems, like df but better"
   homepage "https://dystroy.org/dysk/"
-  url "https://github.com/Canop/dysk/archive/refs/tags/v3.6.0b.tar.gz"
-  sha256 "59125412523853348218ff57eb1f58f31158e88dc172949d1007b4adbc7a4e61"
+  url "https://github.com/Canop/dysk/archive/refs/tags/v3.8.2.tar.gz"
+  sha256 "3e82c5d1624bf30a8c71e56f879d7e1af85c1a0a957d7a47ffa1194dbc281ea3"
   license "MIT"
   head "https://github.com/Canop/dysk.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "22e9f515113fb818883c5023d022fdb56803f68566c994bebe084bb54d5752c6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "91fac06f26f5bf802e027f17686b90c21bbdeeeb8614606667fb2f855078cc5c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a02043bf7301466a8620243d8ab87dc876f2220da74fd353185a7a44f5b2bcbb"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a67b8e9d077a9c901a4c01647437c4d98bbf0e7d76478c689832cb41777d63f1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b39cb0b4f3622c660a99e1b1d0ee07932019a6c1f159cb04a06b0bd775d1be9f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "85e6ac0e35f6bf433039d96489fdb439b0eee416d72b1f74947b6fcd0c57ce64"
+    manifest_sha256 "cf584102e9e47409eb511dbed0c1e01bfcb1f1f96b219e34602688d639714fde"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "83e82aa6ab4373826caf36c691bdcbe8fd022211be5be2fc9a0ade35a0933877"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e104444d8211287af92577f4363743677cd37cee24a7fea044fb35fa559d56fc"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ed174398c2fee4ed7eac2d33f06d33efbb124b963209f350cc0251e28c8ca3d7"
+    sha256 cellar: :any,                 arm64_linux:       "f8b9f0afa271d1c7b725f5da5972d5f6ea5438c4c48b25a2d6a2f7b808dd2139"
+    sha256 cellar: :any,                 x86_64_linux:      "383e2296c3cf179a2e4feda492b3c8f52b4796f56d39289ef9cf8f4f4a8f7026"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

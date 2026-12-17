@@ -1,28 +1,29 @@
 class Qpdf < Formula
   desc "Tools for and transforming and inspecting PDF files"
-  homepage "https://github.com/qpdf/qpdf"
-  url "https://github.com/qpdf/qpdf/releases/download/v12.3.2/qpdf-12.3.2.tar.gz"
-  sha256 "6cba2f9f2cd887d905faeb99e0e51a307b217920d1bbf3e9cfbb2e8178a2deda"
+  homepage "https://qpdf.sourceforge.io/"
+  url "https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3.tar.gz"
+  sha256 "c65364f01a47bdbbe3347288fcb47974138192b780827ef815fc677429733563"
   license "Apache-2.0"
   compatibility_version 1
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "e1c5478e15efb7eccf35f0e1464ea0384d4afcd8c6d8347de2dd1ef3cdbd48da"
-    sha256 cellar: :any,                 arm64_sequoia: "ef43a7ee011cdc0f8401a11392270f07c6c1de49dfbcdc516c53a218fd576402"
-    sha256 cellar: :any,                 arm64_sonoma:  "18e956371a6fdc8607834ef6cb7424aac6e925ab72b5621a5517bb1926b66019"
-    sha256 cellar: :any,                 sonoma:        "ae97ea43f6d048aeb39bb4ef894305a6c5181bfc1436e415073add0c0ac93b3f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "017679e381a1b0179fead06203c3fceb0123d239c5443840a2e62e6327d3f38a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "257890275f350e66b25c6cdd5769713d038c41890d4710c644cffc1eb5cc6d66"
+    manifest_sha256 "55f4fd9ad2cba87a9edf30b31edf1a570f84d3c50c67df583674f1e5cea42d7b"
+    sha256 cellar: :any, arm64_golden_gate: "74ed1d40ee3c1bc20ea4c4653af5fc5fc89b98f12afd7dca1d6326d93596e2b7"
+    sha256 cellar: :any, arm64_tahoe:       "979ec94e0f909d843024b8eee79643769f52b4d217cf763e5326b4c502161230"
+    sha256 cellar: :any, arm64_sequoia:     "32f6aa9b5527a7e585d4e82081e8d07806ce14ac618b825bdabdbedd4e11f03a"
+    sha256 cellar: :any, arm64_linux:       "96e917a0784213e6d1a1e63cd28bf72a26536ba07115e3a48211149ece6f50aa"
+    sha256 cellar: :any, x86_64_linux:      "5307f47c9cc51711099fcb2301f0f373863147971300cfdca089c380c065be7f"
   end
 
   depends_on "cmake" => :build
   depends_on "jpeg-turbo"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build",

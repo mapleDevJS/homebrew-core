@@ -1,24 +1,31 @@
 class Neocmakelsp < Formula
   desc "Another cmake lsp"
   homepage "https://neocmakelsp.github.io/"
-  url "https://github.com/neocmakelsp/neocmakelsp/archive/refs/tags/v0.10.1.tar.gz"
-  sha256 "58f4338fef0012858aeec961873948f37e9bc0167d68ae4cc1b5f458e4206610"
+  url "https://github.com/neocmakelsp/neocmakelsp/archive/refs/tags/v0.12.0.tar.gz"
+  sha256 "4852cb598c984e920c9e3a36dd23804c2515b778c14ebdfc9b8a85407402e569"
   license "MIT"
   head "https://github.com/neocmakelsp/neocmakelsp.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c544f2061827743f5a311fdd509fe9c081d38ffd8e6acbafa56e338401454083"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "731cabc9b0aae6929052f5c5b655a35ffdf0a80e1d9c75f0ec0bf843917ff988"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b146c9a71d86d30711c487af3cd23677a5cada25d6600dd3abf66a06bbb8e706"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7f1dddc53e6bfeec58d003ca8c445f88a36b9c930bd60c768543ef42970a6cb2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0dba8a1267530a24c25649c9bc172fbf22bed10759b7ed9364e84bce71374fc1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5b156d995bdf417593fd9327f812130d8a353de01993023229d814f8b2b3ccef"
+    manifest_sha256 "03e22a12a22130deeacd326c8e60b5242e1fefe04cac769be70f23c687bffa01"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "961a9e9b5b845388cb9756fba960ac51c3fa86b80e77d17b87a97032ca36fc76"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2bc2cb500ba3ac3d237bcae1ce0b30cfad343ff36bd6c60f71b75e9cc9585b2a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f012bae5cb932655e22581ad5981e6b4bb15f60880ffd86106e64b9198d2c1d2"
+    sha256 cellar: :any,                 arm64_linux:       "19d2df917ea97e5202b2411106e2fe91c851053ab1f5bbd52fc71b6c83c857f7"
+    sha256 cellar: :any,                 x86_64_linux:      "def8f3c8d57c84cae13ced69a33bde01acad65797f1810c6a345474cbf7f40ff"
   end
 
   depends_on "rust" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     system "cargo", "install", *std_cargo_args
+    generate_completions_from_executable(bin/"neocmakelsp", shell_parameter_format: :clap)
   end
 
   test do

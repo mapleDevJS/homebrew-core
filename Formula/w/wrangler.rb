@@ -1,59 +1,60 @@
 class Wrangler < Formula
-  desc "Refactoring tool for Erlang with emacs and Eclipse integration"
-  homepage "https://refactoringtools.github.io/docs/wrangler/"
-  license all_of: ["BSD-3-Clause", "ErlPL-1.1", "GPL-2.0-or-later", "GPL-3.0-or-later"]
-  revision 5
-  head "https://github.com/RefactoringTools/wrangler.git", branch: "master"
-
-  stable do
-    url "https://github.com/RefactoringTools/wrangler/archive/refs/tags/wrangler1.2.tar.gz"
-    sha256 "a6a87ad0513b95bf208c660d112b77ae1951266b7b4b60d8a2a6da7159310b87"
-
-    # upstream commit "Fix -spec's to compile in Erlang/OTP 19"
-    patch do
-      url "https://github.com/RefactoringTools/wrangler/commit/d81b888fd200dda17d341ec457d6786ef912b25d.patch?full_index=1"
-      sha256 "b7911206315c32ee08fc89776015cf5b26c97b6cb4f6eff0b73dcf2d583cfe31"
-    end
-
-    # upstream commit "fixes to make wrangler compile with R21"
-    patch do
-      url "https://github.com/RefactoringTools/wrangler/commit/1149d6150eb92dcfefb91445179e7566952e184f.patch?full_index=1"
-      sha256 "e84cba2ead98f47a16d9bb50182bbf3edf3ea27afefa36b78adc5afdf4aeabd5"
-    end
-
-    # upstream commit "Update to work with newest OTP"
-    patch do
-      url "https://github.com/RefactoringTools/wrangler/commit/d3d84879b4269759b26d009013edc5bcff49a1af.patch?full_index=1"
-      sha256 "cc37f3042433d2c862f4cd4caa0d5a6b0716bdcb8f4840098ba1b46bca52f24b"
-    end
-  end
+  desc "CLI tool for Cloudflare Workers"
+  homepage "https://developers.cloudflare.com/workers/"
+  url "https://registry.npmjs.org/wrangler/-/wrangler-4.174.0.tgz"
+  sha256 "c2f7264015a103b2ad212a44b3af9374a2c9a8bc211090514e0544403447fc74"
+  license any_of: ["Apache-2.0", "MIT"]
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4765b14d43dcbbd7362daed20ef277ee4f07e2d7a1c44abe9c3a87ba9eb61440"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "104fedfdf25f93ef4f3c304d79c9b98f99f0e40b5dee425374b98cf70d355995"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "1bd08eb2e81427427c19961ea491968529f2a9a083329effc81763d75cb53978"
-    sha256 cellar: :any_skip_relocation, sonoma:        "123c4474665a332b371cf4e1b0277ab632424d7d2a3ca5a78dc23a27aa2387c9"
-    sha256 cellar: :any_skip_relocation, ventura:       "23bcf0e9f30302473b550eb90ab8ac96d4b1f5afd51a1da33ccd0902cca4e044"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "272b96bf2e4ef8cfb303bc93246b839f18557c3633584c509353f952ae4de13c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "309087fe8204a4c9ba1a954a159e81c5a89f6538f228068b27c36b8de4f1f97f"
+    manifest_sha256 "51b94b64a9e6e78610a60c576b19acef68a391139e37c3a10da0293e4c629600"
+    sha256 cellar: :any, arm64_golden_gate: "813a5ce123a80b107ccee1cbad1eff79452824fd4ea3ce5a4453c52e3d2d08f2"
+    sha256 cellar: :any, arm64_tahoe:       "813a5ce123a80b107ccee1cbad1eff79452824fd4ea3ce5a4453c52e3d2d08f2"
+    sha256 cellar: :any, arm64_sequoia:     "813a5ce123a80b107ccee1cbad1eff79452824fd4ea3ce5a4453c52e3d2d08f2"
+    sha256 cellar: :any, arm64_linux:       "053e1378d6455827bf1c99416878bb815b176b1409db0e0d76d9faba94b3a89a"
+    sha256 cellar: :any, x86_64_linux:      "90376f4a1ee2b4d3142514373bbccb6e449b75a3b55c9c7f445c30d1c3b45920"
   end
 
-  disable! date: "2025-07-01", because: :unmaintained
+  depends_on "node"
+  depends_on "workerd"
 
-  depends_on "erlang@24"
+  # The test runs a Worker through `workerd` on localhost.
+  allow_network_access! [:build, :test]
 
   def install
-    # Work around failure from GCC 10+ using default of `-fno-common`
-    # suffix_tree.o:(.bss+0x10): multiple definition of `ST_ERROR'; main.o:(.bss+0x0): first defined here
-    ENV.append_to_cflags "-fcommon" if OS.linux?
+    system "npm", "install", *std_npm_args
+    bin.install_symlink Dir["#{libexec}/bin/wrangler*"]
 
-    system "./configure", "--prefix=#{prefix}"
-    system "make"
-    system "make", "install"
+    node_modules = libexec/"lib/node_modules/wrangler/node_modules"
+    deuniversalize_machos node_modules/"fsevents/fsevents.node" if OS.mac?
+
+    # Use Homebrew's `workerd` instead of the prebuilt one from npm
+    node_modules.glob("@cloudflare/workerd-*/bin/workerd").each do |workerd|
+      ln_sf (formula_opt_bin("workerd")/"workerd").relative_path_from(workerd.dirname), workerd
+    end
+
+    generate_completions_from_executable(bin/"wrangler", "complete", shells: [:bash, :zsh, :fish, :pwsh])
   end
 
   test do
-    suffixtree = Dir.glob("#{lib}/erlang/*/*/*/suffixtree").shift
-    assert_predicate Pathname.new(suffixtree), :executable?, "suffixtree must be executable"
+    assert_match version.to_s, shell_output("#{bin}/wrangler -v")
+    assert_match "Required Worker name missing", shell_output("#{bin}/wrangler secret list 2>&1", 1)
+
+    (testpath/"index.js").write <<~JS
+      export default {
+        async fetch() {
+          return new Response("Hello from wrangler!");
+        }
+      };
+    JS
+    # Without a compatibility date `wrangler dev` uses its default, which `workerd` must support.
+    port = free_port
+    pid = spawn bin/"wrangler", "dev", "index.js", "--ip", "127.0.0.1", "--port", port.to_s
+    begin
+      assert_equal "Hello from wrangler!", shell_output("curl --silent --retry 15 --retry-connrefused " \
+                                                        "--retry-delay 1 http://127.0.0.1:#{port}")
+    ensure
+      Process.kill("TERM", pid)
+      Process.wait(pid)
+    end
   end
 end

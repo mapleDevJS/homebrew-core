@@ -1,25 +1,24 @@
 class Orientdb < Formula
   desc "Graph database"
-  homepage "https://github.com/orientechnologies/orientdb/"
-  url "https://search.maven.org/remotecontent?filepath=com/orientechnologies/orientdb-community/3.2.51/orientdb-community-3.2.51.zip"
-  sha256 "2d22a6e3c095a9b19c5d4c2a58dd90e0118998fe57441e93c25c23a865fb9dfa"
+  homepage "https://orientdb.dev"
+  url "https://search.maven.org/remotecontent?filepath=com/orientechnologies/orientdb-community/3.2.58/orientdb-community-3.2.58.zip"
+  sha256 "1be8bb574ea2ad54e9f2bed378445178a9be5f921f5292d3a4aadc7f5d667b39"
   license "Apache-2.0"
 
-  # The GitHub release description contains links to files on Maven.
   livecheck do
-    url :homepage
-    regex(/orientdb-community[._-]v?(\d+(?:\.\d+)+)\.zip/i)
-    strategy :github_latest do |json, regex|
-      json["body"]&.scan(regex)&.map { |match| match[0] }
-    end
+    url "https://orientdb.dev/downloads/"
+    regex(/href=.*?orientdb-community[._-]v?(\d+(?:\.\d+)+)\.zip/i)
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "a3b7d9fa2bd883ff0b3554aded829ec2f2aae3cfd528a3e8dc29ae326f18fc86"
+    manifest_sha256 "fd0adcd6c4688218103fdc98a69f900d11e887722f0209243db92a5789341ece"
+    sha256 cellar: :any_skip_relocation, all: "749f7b824f1298e03cdcf19412d05226e70c2562d9f67a1f7aefd39721b60059"
   end
 
   depends_on "maven" => :build
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     rm_r(Dir["bin/*.bat"])
@@ -28,10 +27,10 @@ class Orientdb < Formula
     libexec.install Dir["*"]
 
     inreplace "#{libexec}/config/orientdb-server-config.xml", "</properties>",
-       <<~EOS
+       <<~XML
          <entry name="server.database.path" value="#{var}/db/orientdb" />
          </properties>
-       EOS
+       XML
     inreplace "#{libexec}/config/orientdb-server-log.properties", "../log", "#{var}/log/orientdb"
     inreplace "#{libexec}/bin/orientdb.sh", "../log", "#{var}/log/orientdb"
     inreplace "#{libexec}/bin/server.sh", "ORIENTDB_PID=$ORIENTDB_HOME/bin", "ORIENTDB_PID=#{var}/run/orientdb"
@@ -40,25 +39,34 @@ class Orientdb < Formula
     inreplace "#{libexec}/bin/orientdb.sh", 'su $ORIENTDB_USER -c "cd \"$ORIENTDB_DIR/bin\";', ""
     inreplace "#{libexec}/bin/orientdb.sh", '&"', "&"
 
-    (bin/"orientdb").write_env_script "#{libexec}/bin/orientdb.sh", JAVA_HOME: Formula["openjdk"].opt_prefix
-    (bin/"orientdb-console").write_env_script "#{libexec}/bin/console.sh", JAVA_HOME: Formula["openjdk"].opt_prefix
-    (bin/"orientdb-gremlin").write_env_script "#{libexec}/bin/gremlin.sh", JAVA_HOME: Formula["openjdk"].opt_prefix
-  end
+    (bin/"orientdb").write_env_script "#{libexec}/bin/orientdb.sh", JAVA_HOME: formula_opt_prefix("openjdk")
+    (bin/"orientdb-console").write_env_script "#{libexec}/bin/console.sh", JAVA_HOME: formula_opt_prefix("openjdk")
+    (bin/"orientdb-gremlin").write_env_script "#{libexec}/bin/gremlin.sh", JAVA_HOME: formula_opt_prefix("openjdk")
 
-  def post_install
+    (libexec/"post-install").write <<~SH
+      #!/bin/sh
+      set -e
+      orientdb="#{opt_bin}/orientdb"
+      cleanup() { ORIENTDB_ROOT_PASSWORD=orientdb "$orientdb" stop; }
+      trap cleanup EXIT
+      ORIENTDB_ROOT_PASSWORD=orientdb "$orientdb" stop
+      sleep 3
+      ORIENTDB_ROOT_PASSWORD=orientdb "$orientdb" start
+      sleep 3
+      trap - EXIT
+      cleanup
+    SH
+    chmod 0755, libexec/"post-install"
+
     (var/"db/orientdb").mkpath
     (var/"run/orientdb").mkpath
     (var/"log/orientdb").mkpath
-    touch "#{var}/log/orientdb/orientdb.err"
-    touch "#{var}/log/orientdb/orientdb.log"
+  end
 
-    ENV["ORIENTDB_ROOT_PASSWORD"] = "orientdb"
-    system bin/"orientdb", "stop"
-    sleep 3
-    system bin/"orientdb", "start"
-    sleep 3
-  ensure
-    system bin/"orientdb", "stop"
+  post_install_steps do
+    touch "{{var}}/log/orientdb/orientdb.err"
+    touch "{{var}}/log/orientdb/orientdb.log"
+    run "post-install", base: :libexec
   end
 
   def caveats

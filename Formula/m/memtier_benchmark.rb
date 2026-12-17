@@ -1,20 +1,21 @@
 class MemtierBenchmark < Formula
   desc "Redis and Memcache traffic generation and benchmarking tool"
-  homepage "https://github.com/RedisLabs/memtier_benchmark"
-  url "https://github.com/RedisLabs/memtier_benchmark/archive/refs/tags/2.3.0.tar.gz"
-  sha256 "4c3238e28e63b524e6adf31e3c306af911597c5a73da4957b1dd2498d6ae7c74"
+  homepage "https://github.com/redis/memtier_benchmark"
+  url "https://github.com/redis/memtier_benchmark/archive/refs/tags/2.6.2.tar.gz"
+  sha256 "61c1f380a398740e99efe0dea14fb4d9c36b2d39cecda7794d9b24530d43f9b0"
+  # https://github.com/redis/memtier_benchmark/blob/master/debian/copyright
   license all_of: [
-    "GPL-2.0-only",
-    any_of: ["CC0-1.0", "BSD-2-Clause"], # deps/hdr_histogram
+    "GPL-2.0-or-later" => { with: "cryptsetup-OpenSSL-exception" },
+    any_of: ["CC0-1.0", "BSD-2-Clause"], # deps/hdr_histogram/LICENSE.txt
   ]
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "03525566fd7229ce01fd67ff0f8e5f44686563f9d065e05c212010decc6f2fb9"
-    sha256 cellar: :any,                 arm64_sequoia: "270f791eb49387c8c24917606965e4023eea61c0fc9a7442ea22453f6cbcbdc2"
-    sha256 cellar: :any,                 arm64_sonoma:  "ad69ba4c724efdcdc3e9d2af571550ea7d387a61077e846e72007c68550110d1"
-    sha256 cellar: :any,                 sonoma:        "fd75571a0a7dd119f69ca7db02c881511337fe810ff8243a94910158c47a9390"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4aba9d3e7070b0c3199a54c31fad19a81ea81b882e3af20c97e82dc98a682537"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f24d6e70b892c9be1fbdf314fb1489228e0be3a2e9091ff713892f599ff988cf"
+    manifest_sha256 "f000d27fd0dbd4061f82ddfde11503731fc76cac64060b4df7a8e4775ac6e328"
+    sha256 cellar: :any, arm64_golden_gate: "c8dfc31a8b8fb738e15f008b06dcd41a8148fae6a6b5d150dfc8688f737b44de"
+    sha256 cellar: :any, arm64_tahoe:       "17bc11778aba5911433d83d0d8352b3fc6d15a2b88dda3d7cabd271b753c2635"
+    sha256 cellar: :any, arm64_sequoia:     "422d4423b569e126093abf14d5e434688c84be88dab69e633a3dadd23a092ac5"
+    sha256 cellar: :any, arm64_linux:       "59c434d5695c4b5fa8e1ca29cf428bf217c9a429118aab397dda352ca8bff76c"
+    sha256 cellar: :any, x86_64_linux:      "89adead37cfdc054d114d958e25d5b5486b04236d6b7f9d750cf2b9ffb49bc46"
   end
 
   depends_on "autoconf" => :build
@@ -22,11 +23,13 @@ class MemtierBenchmark < Formula
   depends_on "libtool" => :build
   depends_on "pkgconf" => :build
   depends_on "libevent"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  allow_network_access! :test
 
   def install
     system "autoreconf", "--force", "--install", "--verbose"
@@ -37,6 +40,6 @@ class MemtierBenchmark < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/memtier_benchmark --version")
-    assert_match "ALL STATS", shell_output("#{bin}/memtier_benchmark -c 1 -t 1")
+    assert_match "ALL STATS", shell_output("#{bin}/memtier_benchmark -c 1 -t 1", 1)
   end
 end

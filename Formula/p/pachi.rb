@@ -1,51 +1,180 @@
 class Pachi < Formula
   desc "Software for the Board Game of Go/Weiqi/Baduk"
   homepage "https://pachi.or.cz/"
-  url "https://github.com/pasky/pachi/archive/refs/tags/pachi-12.84.tar.gz"
-  sha256 "5ced9ffd9fdb0ee4cdb24ad341abbcb7df0ab8a7f244932b7dd3bfa0ff6180ba"
-  license "GPL-2.0-only"
+  url "https://github.com/pasky/pachi/archive/refs/tags/pachi-12.90-homebrew.tar.gz"
+  sha256 "786e111a9e2eaf3801ceeebc6f9ae4c21b15c7807992c4894993973b3a5e19cb"
+  license all_of: [
+    "GPL-2.0-only",
+    "BSD-2-Clause", # `caffe`
+  ]
+  revision 7
   head "https://github.com/pasky/pachi.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:    "3fc9dffa9c09610c0e425d534cfbffbf06ab07ad152c54772d36f7961ce6be33"
-    sha256 arm64_sequoia:  "fd4a7a487d1c0d4c7597970a99008f0def56e08ae402d1d63832b0b5d41f2823"
-    sha256 arm64_sonoma:   "57b6e6f43f52e5ef856feccee3a1a828872a90fb45a9e72149147ef8aa1e129d"
-    sha256 arm64_ventura:  "59b6a51156dc47e96991c92ce1fdd8060a4b9f2789f53ac515d9b08b8f117941"
-    sha256 arm64_monterey: "cba618e09fd5920a22b9e96b44aff7daaf2c1de834cc9b30dc1d13e9b3ce9498"
-    sha256 sonoma:         "08420848a56934b074a7044ceb0acc38c49c169a0d784b4b5bdf0af3431ba73c"
-    sha256 ventura:        "4f2ff8e1819b0982ae09db3be0935c36e38c809795d4b45776076e9a15e0c1d2"
-    sha256 monterey:       "8d0c1b96f212172117f2f44d2880d906d043c0601d8a7b1dd4dc796cf8ddc57d"
-    sha256 arm64_linux:    "4b29e4d8ee8bf2f28f3aefbcd40f7c3042c14cb9398df6781006ada3e2e7ed51"
-    sha256 x86_64_linux:   "eb13f42af4891d563b870f8840182c9b6f99f76dfd7afcfeaf9c1cbf8bff4790"
+    manifest_sha256 "0dbba34f0f62591ed1057b1757f2afed27ba9d266f90f818bfb9b62a6692e179"
+    sha256 arm64_golden_gate: "6d74ddf7b29e1f319a98405d6ed1b9622e4f8a313453d3ec95120ff620214b97"
+    sha256 arm64_tahoe:       "41161ee1beacdfe654207dc2ab7383cdb20f7ee36a5fb866a2a01fa0d648af4e"
+    sha256 arm64_sequoia:     "8b619ff7252670e6b56751282005f6a2755dad4f600ea83ebcbac0e0666d03c6"
+    sha256 arm64_linux:       "a32671a52291e5db56ea42a76e9bc60c38fbce2788a72d090868b8e061fd8f38"
+    sha256 x86_64_linux:      "cc9dde7b7712c744b3b2946fb5146a0c35566d36c3d79b6224d4855351c8fd63"
   end
 
-  resource "datafiles" do
-    url "https://github.com/pasky/pachi/releases/download/pachi-12.84/pachi-12.84-linux-static.zip", using: :nounzip
-    sha256 "c9b080a93468cb4eacfb6cb43ccd3c6ca2caacc784b02ebe5ec7ba3e4e071922"
+  depends_on "cmake" => :build
+  depends_on "ninja" => :build
+  depends_on "wget" => :build
+  depends_on "abseil" # For caffe
+  depends_on "boost" # For caffe
+  depends_on "gflags" # For caffe
+  depends_on "glog" # For caffe
+  depends_on "hdf5" # For caffe
+  depends_on "katago"
+  depends_on "openblas" # For caffe
+  depends_on "protobuf" # For caffe
+
+  resource "caffe" do
+    url "https://github.com/BVLC/caffe/archive/refs/tags/1.0.tar.gz"
+    sha256 "71d3c9eb8a183150f965a465824d01fe82826c22505f7aa314f700ace03fa77f"
+
+    # Modern-toolchain fixes: drop header-only boost::system, update
+    # SetTotalBytesLimit for protobuf 3.6+, replace std::random_shuffle.
+    patch do
+      file "Patches/pachi/caffe-modern-toolchain.patch"
+      type :unofficial
+    end
   end
+
+  resource "detlef54" do
+    url "https://github.com/pasky/pachi/releases/download/pachi_networks/detlef54.zip"
+    sha256 "a165a7a1b8ab4b023297c63b845eb603127ec18148bfb69fe540443575b339df"
+  end
+
+  resource "opening.dat" do
+    url "https://github.com/pasky/pachi/releases/download/pachi-10.00-satsugen/opening.dat.zip"
+    sha256 "b973410173b8b45528b1c8ecf3cb7f903c01ac8f549bccbb636a663d89063db6"
+  end
+
+  # Fix glog LogSeverity cast, portable rpath.
+  patch :DATA
+
+  deny_network_access!
 
   def install
-    ENV["MAC"] = "1" if OS.mac?
-    ENV["GENERIC"] = "1"
-    ENV["DOUBLE_FLOATING"] = "1"
+    caffe_prefix = libexec/"caffe"
 
-    # https://github.com/pasky/pachi/issues/78
+    resource("caffe").stage do
+      # Caffe's legacy protobuf discovery drops protobuf's transitive Abseil targets.
+      inreplace "cmake/ProtoBuf.cmake" do |s|
+        s.sub! "find_package( Protobuf REQUIRED )",
+               "find_package( Protobuf REQUIRED )\nfind_package(absl CONFIG REQUIRED)"
+        s.sub! "list(APPEND Caffe_LINKER_LIBS PUBLIC ${PROTOBUF_LIBRARIES})",
+               "list(APPEND Caffe_LINKER_LIBS PUBLIC ${PROTOBUF_LIBRARIES} " \
+               "absl::absl_check absl::absl_log)"
+      end
+
+      # Abseil (via protobuf) is not on Caffe's default include path.
+      ENV.append_to_cflags "-I#{formula_opt_include("abseil")}"
+
+      # Caffe's legacy FindGlog doesn't propagate modern glog's compile
+      # definitions, leaving GLOG_EXPORT undefined in <glog/flags.h>.
+      ENV.append_to_cflags "-DGLOG_USE_GLOG_EXPORT -DGLOG_USE_GFLAGS"
+
+      # Silence warnings-as-errors from pre-C++14 code on modern Clang.
+      ENV.append_to_cflags "-Wno-error -Wno-deprecated-declarations -Wno-unused-but-set-variable"
+
+      args = %w[
+        -DCPU_ONLY=ON
+        -DBUILD_SHARED_LIBS=ON
+        -DBUILD_python=OFF
+        -DBUILD_python_layer=OFF
+        -DBUILD_matlab=OFF
+        -DBUILD_docs=OFF
+        -DUSE_OPENCV=OFF
+        -DUSE_LMDB=OFF
+        -DUSE_LEVELDB=OFF
+        -DUSE_NCCL=OFF
+        -DBLAS=open
+      ]
+      # Abseil needs C++17 (std::is_same_v, `if constexpr`).
+      args << "-DCMAKE_CXX_STANDARD=17"
+      # CMake 4 dropped cmake_minimum_required(2.8.7) compatibility.
+      args << "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+
+      system "cmake", "-S", ".", "-B", "build", *std_cmake_args(install_prefix: caffe_prefix), *args
+      system "cmake", "--build", "build", "--target", "caffe"
+      # Install only what pachi links against; `cmake --install` would fail
+      # on a non-existent tools/caffe target.
+      (caffe_prefix/"lib").install Dir["build/lib/libcaffe*"]
+      (caffe_prefix/"include").install "include/caffe"
+      (caffe_prefix/"include/caffe").install "build/include/caffe/proto"
+    end
+
+    resource("detlef54").stage do
+      buildpath.install "detlef54.prototxt", "detlef54.trained"
+    end
+
+    resource("opening.dat").stage(buildpath)
+
+    katago_model = "g170e-b20c256x2-s5303129600-d1228401921.bin.gz" # from resource of katago formula
+
     inreplace "Makefile" do |s|
+      # Release tarballs lack build.h.git, so short-circuit the git-metadata rule
+      # Issue ref: https://github.com/pasky/pachi/issues/78
       if build.stable?
         s.gsub! "build.h: build.h.git", "build.h:"
         s.gsub! "@cp build.h.git", "echo '#define PACHI_GIT_BRANCH \"\"\\n#define PACHI_GIT_HASH \"\"' >>"
       end
-      s.change_make_var! "DCNN", "0"
+
       s.change_make_var! "PREFIX", prefix
+
+      s.gsub! "BUILD_KATAGO=1", "BUILD_KATAGO=0"
+      s.gsub! "$(KATAGO_MODEL_PATH)", "" # Don't install own model, use katago model
+      s.change_make_var! "KATAGO_BINARY", "katago"
+      s.change_make_var! "KATAGO_MODEL", katago_model
     end
 
-    # Manually extract data files from Linux build, which is actually a zip file
-    system "unzip", "-oj", resource("datafiles").cached_download, "*/*", "-x", "*/*/*", "-d", buildpath
+    ENV["MAC"] = "1" if OS.mac?
+    ENV["GENERIC"] = "1"
+    ENV["DOUBLE_FLOATING"] = "1"
+    ENV["CAFFE_PREFIX"] = caffe_prefix.to_s
+
     system "make"
+    system "make", "datafiles"
     system "make", "install"
+
+    # Use opt path to keep the model without revision, not revision when katago is updated.
+    ln_s Formula["katago"].opt_pkgshare/katago_model, share/"pachi-go/#{katago_model}"
   end
 
   test do
-    assert_match(/^= [A-T][0-9]+$/, pipe_output(bin/"pachi", "genmove b\n", 0))
+    output = pipe_output("#{bin}/pachi -t =500 2>&1", "genmove b\nquit\n", 0)
+    assert_match "External engine: KataGo version #{Formula["katago"].version}", output
+    assert_match "Loading joseki fixes", output
+    assert_match(/^= [A-T][0-9]+$/, output.lines.find { |line| line.start_with?("= ") })
+
+    # Verify dcnn support is compiled
+    assert_match "detlef", shell_output("#{bin}/pachi --list-dcnn")
   end
 end
+
+__END__
+--- a/dcnn/caffe.cpp
++++ b/dcnn/caffe.cpp
+@@ -34,7 +34,7 @@
+ {
+ 	google::InitGoogleLogging(argv[0]);
+ 	google::LogToStderr();
+-	google::SetStderrLogging(google::NUM_SEVERITIES - 1);
++	google::SetStderrLogging(static_cast<google::LogSeverity>(google::NUM_SEVERITIES - 1));
+ }
+
+ bool
+--- a/Makefile
++++ b/Makefile
+@@ -268,7 +268,7 @@
+ endif
+
+ ifdef CAFFE_PREFIX
+-	LDFLAGS  += -L$(CAFFE_PREFIX)/lib -Wl,-rpath=$(CAFFE_PREFIX)/lib
++	LDFLAGS  += -L$(CAFFE_PREFIX)/lib -Wl,-rpath,$(CAFFE_PREFIX)/lib
+ 	CXXFLAGS += -I$(CAFFE_PREFIX)/include
+ endif

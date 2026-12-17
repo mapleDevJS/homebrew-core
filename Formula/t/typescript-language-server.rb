@@ -1,22 +1,25 @@
 class TypescriptLanguageServer < Formula
   desc "Language Server Protocol implementation for TypeScript wrapping tsserver"
   homepage "https://github.com/typescript-language-server/typescript-language-server"
-  url "https://registry.npmjs.org/typescript-language-server/-/typescript-language-server-5.1.3.tgz"
-  sha256 "d2c9caee7fe712144adcc9439d85f2a2751a5c10efc21e63f6ac2ccc337d310c"
+  url "https://registry.npmjs.org/typescript-language-server/-/typescript-language-server-6.1.0.tgz"
+  sha256 "7e32f3958f4ce9f6e5d7169dd091602456896d2768a62a32b5abc62ea51767b0"
   license all_of: ["MIT", "Apache-2.0"]
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "f54c2455ee01697826248c2c801ec8d4bdbb7a38a0aa0a06dd8f021be327e1d6"
+    manifest_sha256 "5b8854779713b04d33b9945bd7ef840d29f275e724913ecb194c2dcfb09ef684"
+    sha256 cellar: :any_skip_relocation, all: "4cfa66be35975fde5b1266d0daeb38093d71e931f98a7de647d490f4d973ab80"
   end
 
   depends_on "node"
   depends_on "typescript"
 
+  deny_network_access!
+
   def install
     system "npm", "install", *std_npm_args
 
     node_modules = libexec/"lib/node_modules"
-    typescript = Formula["typescript"].opt_libexec/"lib/node_modules/typescript"
+    typescript = formula_opt_libexec("typescript")/"lib/node_modules/typescript"
     ln_sf typescript.relative_path_from(node_modules), node_modules
 
     bin.install_symlink libexec.glob("bin/*")

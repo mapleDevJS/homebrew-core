@@ -1,14 +1,15 @@
 class Openblas64 < Formula
   desc "Optimized BLAS library"
   homepage "https://www.openblas.net/"
-  url "https://github.com/OpenMathLib/OpenBLAS/archive/refs/tags/v0.3.32.tar.gz"
-  sha256 "f8a1138e01fddca9e4c29f9684fd570ba39dedc9ca76055e1425d5d4b1a4a766"
+  url "https://github.com/OpenMathLib/OpenBLAS/archive/refs/tags/v0.3.34.tar.gz"
+  sha256 "cd7e129868320cc2d033afa920e31202dfe0b8066a5b66661900ccc0f197dfed"
   # The main license is BSD-3-Clause. Additionally,
   # 1. OpenBLAS is based on GotoBLAS2 so some code is under original BSD-2-Clause-Views
   # 2. lapack-netlib/ is a bundled LAPACK so it is BSD-3-Clause-Open-MPI
   # 3. interface/{gemmt.c,sbgemmt.c} is BSD-2-Clause
   # 4. relapack/ is MIT but license is omitted as it is not enabled
   license all_of: ["BSD-3-Clause", "BSD-2-Clause-Views", "BSD-3-Clause-Open-MPI", "BSD-2-Clause"]
+  compatibility_version 1
   head "https://github.com/OpenMathLib/OpenBLAS.git", branch: "develop"
 
   livecheck do
@@ -17,12 +18,14 @@ class Openblas64 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "5acb4cea96994e55e9485dc75494398c3e928d08d586f98f5bf7ccf604327d64"
-    sha256 cellar: :any,                 arm64_sequoia: "8a168bbfc03cbc101843845ceaf0cdf68ff4eb18b824f2b9d1b48f57cbd6126d"
-    sha256 cellar: :any,                 arm64_sonoma:  "aca0f04d8af5abd8076216c26e31fe16b9a34c7f3d94c181d487d18f43b522b7"
-    sha256 cellar: :any,                 sonoma:        "b61af378c53c392121709c2ab7034761b54a52f48c30a5d4225ed7012ae02663"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "dd57eab8523eb94a61e9f7962fb28ab4e8af621761697400b68661640bfc70ee"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ed51f7495fbeae1a7d16529f5b11eae3d6e602100308218b1cda678310dacfbb"
+    manifest_sha256 "657e344951fc5a66111fd7eab005cc0df52d6aa5e4f6be5385447aaad18ae6fa"
+    sha256 cellar: :any, arm64_golden_gate: "ce137451c1aa26661a1206cc39b1a03ee041578218eb54debf2a289aa6233493"
+    sha256 cellar: :any, arm64_tahoe:       "ad0701a4ae17e4d0cb2b44b353c98c277d0eff01ce172ff4382d97832e3e0ca6"
+    sha256 cellar: :any, arm64_sequoia:     "cf29492c76448a831a2ffea618c20a1c494dc49dc878c586f1cc3c8c0816092a"
+    sha256 cellar: :any, arm64_sonoma:      "18b40eb1afd95de1725b6363ccd405aac39eafea29f4384986a4ec60cdc31476"
+    sha256 cellar: :any, sonoma:            "3876e6eeb58dd487117e9216d9754f2f22033ff8ca8d43c42d005f08f83e519d"
+    sha256 cellar: :any, arm64_linux:       "ed1d54ddb12f375390ca80ecfe683775b9e85a1e3c2701ae37c136a0043dde6b"
+    sha256 cellar: :any, x86_64_linux:      "7fa3bfcdc68988db2ed5a1accb4f615afcf52817432732a0c5ce578e0e73cc2d"
   end
 
   keg_only "the headers conflict with `openblas`"
@@ -31,6 +34,8 @@ class Openblas64 < Formula
   depends_on "pkgconf" => :test
   depends_on "gcc" # for gfortran
   fails_with :clang
+
+  deny_network_access!
 
   def install
     ENV.runtime_cpu_detection

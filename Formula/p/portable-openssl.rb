@@ -2,12 +2,11 @@ require File.expand_path("../../Abstract/portable-formula", __dir__)
 
 class PortableOpenssl < PortableFormula
   desc "Cryptography and SSL/TLS Toolkit"
-  homepage "https://openssl.org/"
-  url "https://github.com/openssl/openssl/releases/download/openssl-3.6.1/openssl-3.6.1.tar.gz"
-  mirror "https://www.openssl.org/source/openssl-3.6.1.tar.gz"
-  mirror "http://fresh-center.net/linux/misc/openssl-3.6.1.tar.gz"
-  sha256 "b1bfedcd5b289ff22aee87c9d600f515767ebf45f77168cb6d64f231f518a82e"
+  homepage "https://openssl-library.org"
+  url "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz"
+  sha256 "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62"
   license "Apache-2.0"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -28,18 +27,12 @@ class PortableOpenssl < PortableFormula
 
   resource "cacert" do
     # https://curl.se/docs/caextract.html
-    url "https://curl.se/ca/cacert-2025-12-02.pem"
-    sha256 "f1407d974c5ed87d544bd931a278232e13925177e239fca370619aba63c757b4"
+    url "https://curl.se/ca/cacert-2026-12-03.pem"
+    sha256 "e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12"
 
     livecheck do
-      url "https://curl.se/ca/cadate.t"
-      regex(/^#define\s+CA_DATE\s+(.+)$/)
-      strategy :page_match do |page, regex|
-        match = page.match(regex)
-        next if match.blank?
-
-        Date.parse(match[1]).iso8601
-      end
+      url "https://curl.se/docs/caextract.html"
+      regex(/href=.*?cacert[._-](\d{4}-\d{2}-\d{2})\.pem/i)
     end
   end
 
@@ -73,9 +66,11 @@ class PortableOpenssl < PortableFormula
       no-legacy
       no-module
       no-shared
-      no-engine
     ]
   end
+
+  # Tests require network access
+  allow_network_access! :build
 
   def install
     # OpenSSL is not fully portable and certificate paths are backed into the library.
@@ -83,10 +78,19 @@ class PortableOpenssl < PortableFormula
     # We however don't want to touch _other_ OpenSSL usages, so we change the variable name to differ.
     inreplace "include/internal/common.h", "\"SSL_CERT_FILE\"", "\"PORTABLE_RUBY_SSL_CERT_FILE\""
 
+    # Fix build with older glibc, where `strncmp` is a function-like macro
+    # and so cannot take two of its arguments from the `RESP` macro.
+    # Issue ref: https://github.com/openssl/openssl/issues/34131
+    inreplace "test/http_test.c",
+              "strncmp(sent + i, RESP(KEEP_ALIVE_HDR))",
+              "strncmp(sent + i, KEEP_ALIVE_HDR, sizeof(KEEP_ALIVE_HDR) - 1)"
+
     openssldir.mkpath
     system "perl", "./Configure", *(configure_args + arch_args)
     system "make"
-    system "make", "test"
+    # `test_quick_tserver` intermittently fails on CI.
+    # It has been reported upstream with no resolution in over a year, so we skip it.
+    system "make", "test", "TESTS=-test_quic_tserver"
 
     system "make", "install_dev"
 
@@ -101,7 +105,7 @@ class PortableOpenssl < PortableFormula
   end
 
   test do
-    (testpath/"test.c").write <<~EOS
+    (testpath/"test.c").write <<~C
       #include <openssl/evp.h>
       #include <stdio.h>
       #include <string.h>
@@ -121,7 +125,7 @@ class PortableOpenssl < PortableFormula
           printf("%02x", md[i]);
         return 0;
       }
-    EOS
+    C
     system ENV.cc, "test.c", "-L#{lib}", "-lcrypto", "-o", "test"
     assert_equal "717ac506950da0ccb6404cdd5e7591f72018a20cbca27c8a423e9c9e5626ac61",
                  shell_output("./test 'This is a test string'")

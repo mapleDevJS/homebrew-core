@@ -2,29 +2,31 @@ class Teku < Formula
   desc "Java Implementation of the Ethereum 2.0 Beacon Chain"
   homepage "https://docs.teku.consensys.net/"
   url "https://github.com/ConsenSys/teku.git",
-      tag:      "26.4.0",
-      revision: "c5add450714feaf941dc666ab7bb35ad544e56fd"
+      tag:      "26.12.0",
+      revision: "8b55f25bfb50983ba949e70881c0f7eaae4d3ddc"
   license "Apache-2.0"
   head "https://github.com/ConsenSys/teku.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ffd8afb5660a42d31c79a06659f7a63e9e40298e7f9607b49c557ca66ae16752"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ffd8afb5660a42d31c79a06659f7a63e9e40298e7f9607b49c557ca66ae16752"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ffd8afb5660a42d31c79a06659f7a63e9e40298e7f9607b49c557ca66ae16752"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ffd8afb5660a42d31c79a06659f7a63e9e40298e7f9607b49c557ca66ae16752"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1f3cd3bfcd0468bccd927dce2310a62544bd22d6785e9e8e3a05149f27363e6d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1f3cd3bfcd0468bccd927dce2310a62544bd22d6785e9e8e3a05149f27363e6d"
+    manifest_sha256 "535eb34f23afac5ae137479a7b8aa472cd6e4d3ecb3ed06f2ef320e12b77ad23"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b6ffb4e424a89ce39b524c45616c3171ddf4566d54d4813d83b3174650df88be"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b6ffb4e424a89ce39b524c45616c3171ddf4566d54d4813d83b3174650df88be"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b6ffb4e424a89ce39b524c45616c3171ddf4566d54d4813d83b3174650df88be"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "effe98f20dddc20be495d9511dadfb3fc34f3480278b20ebe4fbdcf5a1902896"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "effe98f20dddc20be495d9511dadfb3fc34f3480278b20ebe4fbdcf5a1902896"
   end
 
-  depends_on "gradle@8" => :build
-  depends_on "openjdk"
+  depends_on "gradle" => :build
+  depends_on "openjdk@25"
+
+  allow_network_access! [:build, :test]
 
   def install
-    system "gradle", "installDist"
+    ENV["JAVA_HOME"] = Language::Java.java_home("25")
 
+    system "gradle", "installDist", "--no-daemon"
     libexec.install Dir["build/install/teku/*"]
-
-    (bin/"teku").write_env_script libexec/"bin/teku", Language::Java.overridable_java_home_env
+    (bin/"teku").write_env_script libexec/"bin/teku", Language::Java.overridable_java_home_env("25")
   end
 
   test do

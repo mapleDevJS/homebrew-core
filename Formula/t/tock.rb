@@ -1,28 +1,33 @@
 class Tock < Formula
   desc "Powerful time tracking tool for the command-line"
   homepage "https://github.com/kriuchkov/tock"
-  url "https://github.com/kriuchkov/tock/archive/refs/tags/v1.8.2.tar.gz"
-  sha256 "99d6292d12bda04dbcb43d35455ba56e233cac1921792ff68a4ca3b9bfe9734c"
+  url "https://github.com/kriuchkov/tock/archive/refs/tags/v2.5.0.tar.gz"
+  sha256 "e1bcdf6cc2a1b642b6acc3084902ab33cc32334f7bd20207f2ef0dc06ae94586"
   license "GPL-3.0-or-later"
   head "https://github.com/kriuchkov/tock.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "470fc91bb5bdd2433a81ce86dab5e80c6baa7aed38a5ca7571cc604ed03a338c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "35744982d8be71ea9ac60968ed078e1428a2d368aabc2f8992eab3cf4c587105"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ce21abdf0ae42ad61f63afdf56c6edfb0646ee867139a4ff2882bb1777752f96"
-    sha256 cellar: :any_skip_relocation, sonoma:        "adc8d98aa6eb06ad164175c4344b38d02109dbd924965f4b33f93a6151c75b30"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a98d637d05893dce6b6351fce0a48186d077d75bea9376d271ac70e3b8d7b38e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "637b0c07e0efd641b27658d4db517bf0eafaffe43c2c1147b3ec343d31a579a9"
+    manifest_sha256 "67cfaabcb0d63d150e63ef2058eb480840926deac53f629da13b435e95248546"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "221b7a774affdeb83d48d9764682510cb263352c10b510ffd54a9362104ba4be"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8fb4f04413e5fe7ef9dece8ec53cbdfbf417e4abfc1e594765626a3e982b26c0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "dacf74c3cde7240790338a27a3c4b86756e926f7d8e9f5584012226d25ede002"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "3cd7eba92ef846229117c6e7d1eef685b935c90e13bc37b7a42a5d184b071ba0"
+    sha256 cellar: :any,                 x86_64_linux:      "60c13d6e0defd365e51d58ab4fd5d8db7f9f8ebaad073a1bcc8db89f584b5fe6"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
-      -X github.com/kriuchkov/tock/internal/adapters/cli.version=#{version}
-      -X github.com/kriuchkov/tock/internal/adapters/cli.commit=#{tap.user}
-      -X github.com/kriuchkov/tock/internal/adapters/cli.date=#{Date.today}
+      -X github.com/kriuchkov/tock/internal/app/commands.version=#{version}
+      -X github.com/kriuchkov/tock/internal/app/commands.commit=#{tap.user}
+      -X github.com/kriuchkov/tock/internal/app/commands.date=#{Date.today}
     ]
 
     system "go", "build", *std_go_args(ldflags:), "./cmd/tock"

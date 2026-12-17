@@ -1,16 +1,19 @@
 class Quill < Formula
   desc "C++17 Asynchronous Low Latency Logging Library"
   homepage "https://github.com/odygrd/quill"
-  url "https://github.com/odygrd/quill/archive/refs/tags/v11.1.0.tar.gz"
-  sha256 "a4c41068ec51979e1c6d95ae9ab6efc09e654b9815dcb7a1b58b7a430a5cbd13"
+  url "https://github.com/odygrd/quill/archive/refs/tags/v14.1.0.tar.gz"
+  sha256 "a3a429515db4735aa1b01e61ca7be8c22050e79e338f7470522c1806ef62eff6"
   license "MIT"
   head "https://github.com/odygrd/quill.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "b20098cf797026237d0c6e2480a45ec2a52dd4201b54c468e1d5102b822ece79"
+    manifest_sha256 "0849e44b2e418352c94aec50a9f31669f4aab09d165d5282cd0458b40471a366"
+    sha256 cellar: :any_skip_relocation, all: "055cd0d3641a90939a238d11a9afce5085bd67be4c952a040f01dfd1e20515b2"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

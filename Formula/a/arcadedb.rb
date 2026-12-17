@@ -1,22 +1,30 @@
 class Arcadedb < Formula
   desc "Multi-Model DBMS: Graph, Document, Key/Value, Search, Time Series, Vector"
   homepage "https://arcadedb.com"
-  url "https://github.com/ArcadeData/arcadedb/releases/download/26.3.2/arcadedb-26.3.2.tar.gz"
-  sha256 "315cf1644eff3e1ab993ebde735f2121e1377997a92341fd589235d84cefb50f"
+  url "https://github.com/ArcadeData/arcadedb/releases/download/26.12.1/arcadedb-26.12.1.tar.gz"
+  sha256 "a755f6d0ae52a6566eca9d71c25d5e00ace36d064a2420a02d43515b016842d2"
   license "Apache-2.0"
 
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "e2320d1b68a9215172c88e95c4092dcb90de5f3d53f99d51e55c41248c75632e"
+    manifest_sha256 "f21878588fb0528978c826ab4e896a1c3e8dc1676575f744967d654b6c39725b"
+    sha256 cellar: :any_skip_relocation, all: "2b0b4c7cbeb921ba4e8f39f5be1449071a2505c9dbc9ab291a811fa8dfe808eb"
   end
 
   depends_on "openjdk"
+
+  allow_network_access! :test
 
   def install
     rm Dir["bin/*.bat"]
     libexec.install Dir["*"]
 
     env = {
-      JAVA_HOME:                 Formula["openjdk"].opt_prefix,
+      JAVA_HOME:                 formula_opt_prefix("openjdk"),
       ARCADEDB_HOME:             libexec,
       ARCADEDB_SERVER_ROOT_PATH: var/"arcadedb",
     }
@@ -26,13 +34,24 @@ class Arcadedb < Formula
     (var/"arcadedb/databases").mkpath
     (var/"arcadedb/backups").mkpath
     (var/"arcadedb/config").mkpath
-    (var/"log/arcadedb").mkpath
   end
 
-  def post_install
-    %w[arcadedb-log.properties server-groups.json gremlin-server.yaml gremlin-server.groovy].each do |f|
-      target = var/"arcadedb/config"/f
-      cp libexec/"config"/f, target unless target.exist?
+  post_install_steps do
+    unless_path_exists "arcadedb/config/arcadedb-log.properties", base: :var do
+      copy "config/arcadedb-log.properties", "arcadedb/config/arcadedb-log.properties",
+           source_base: :libexec, target_base: :var
+    end
+    unless_path_exists "arcadedb/config/server-groups.json", base: :var do
+      copy "config/server-groups.json", "arcadedb/config/server-groups.json",
+           source_base: :libexec, target_base: :var
+    end
+    unless_path_exists "arcadedb/config/gremlin-server.yaml", base: :var do
+      copy "config/gremlin-server.yaml", "arcadedb/config/gremlin-server.yaml",
+           source_base: :libexec, target_base: :var
+    end
+    unless_path_exists "arcadedb/config/gremlin-server.groovy", base: :var do
+      copy "config/gremlin-server.groovy", "arcadedb/config/gremlin-server.groovy",
+           source_base: :libexec, target_base: :var
     end
   end
 

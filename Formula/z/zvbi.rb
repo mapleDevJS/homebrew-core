@@ -1,26 +1,32 @@
 class Zvbi < Formula
   desc "Vertical Blanking Interval (VBI) decoding library"
   homepage "https://github.com/zapping-vbi/zvbi"
-  url "https://github.com/zapping-vbi/zvbi/archive/refs/tags/v0.2.44.tar.gz"
-  sha256 "bca620ab670328ad732d161e4ce8d9d9fc832533cb7440e98c50e112b805ac5e"
+  url "https://github.com/zapping-vbi/zvbi/archive/refs/tags/v0.2.46.tar.gz"
+  sha256 "817a26118e2654155ee761cd39414885986a4315fdb6617af5314090ddfffd10"
   license "GPL-2.0-or-later"
   head "https://github.com/zapping-vbi/zvbi.git", branch: "main"
 
   bottle do
-    sha256 arm64_tahoe:   "f7803981991063b4265a50a8b870311edc8afafe9362c7334f768f8b6322b27f"
-    sha256 arm64_sequoia: "a8be8e1c10d76737f9b54ecfb5871b2e0598f76dabaae15b41f8e0c2cd6393b5"
-    sha256 arm64_sonoma:  "67ede4426aa1d02ed9563d16ec686d245ed8eec54efba20ed24af2470f1c2078"
-    sha256 sonoma:        "337e382234bbce4a697bfb11013c522d303ff922f953dfff0d03817c6a933168"
-    sha256 arm64_linux:   "a1d79ee36f8a7b4611c73d5bbe9e2d7bd9572bd4f3763a51fc894c32d4c4b37a"
-    sha256 x86_64_linux:  "f5ee604a80ba6c9d1d36d125953b4ca446d7d250cd5fe0797af9dae285e642a4"
+    manifest_sha256 "8fe7c011bd76d6d8df3b7f8486c91fd1b46b5c65d57f31f5297e9e3c66e545aa"
+    sha256 arm64_golden_gate: "155d876fb904681a9a95ab7072c341ae82a0425320078664fe6e95726b21799f"
+    sha256 arm64_tahoe:       "d2bec4ffa3e7835411ec1661dd92ddedacb5b49b2b4aa3537657ff00507d90fb"
+    sha256 arm64_sequoia:     "dd3f630afe948a740915195ef9836aee07893cf1a4e21a8f34939eb372b65697"
+    sha256 arm64_linux:       "63772cf6df5e65fb32d0f3682b924ac4cc28f54f6a6034fd8e8ffa8c6b274a2a"
+    sha256 x86_64_linux:      "055ae4e06020a7103ee3bdcb28a70839900f746516c51f7b0b67c2b0f33bee8f"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
+  depends_on "gettext" => :build
   depends_on "libtool" => :build
   depends_on "pkgconf" => :build
-  depends_on "gettext"
   depends_on "libpng"
+
+  on_macos do
+    depends_on "gettext"
+  end
+
+  deny_network_access!
 
   def install
     system "./autogen.sh"
@@ -29,7 +35,7 @@ class Zvbi < Formula
   end
 
   test do
-    (testpath/"test.c").write <<~EOS
+    (testpath/"test.c").write <<~C
       #include <libzvbi.h>
       #include <stdio.h>
 
@@ -46,7 +52,7 @@ class Zvbi < Formula
         vbi_decoder_delete(dec);
         return 0;
       }
-    EOS
+    C
     system ENV.cc, "test.c", "-L#{lib}", "-lzvbi", "-I#{include}", "-o", "test"
     assert_match version.to_s, shell_output("./test")
   end

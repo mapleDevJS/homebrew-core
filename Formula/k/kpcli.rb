@@ -4,7 +4,7 @@ class Kpcli < Formula
   url "https://downloads.sourceforge.net/project/kpcli/kpcli-4.1.3.pl"
   sha256 "c91363e4e07f3521a867f68db602c95b53dc167e4366ee7ff254252b4176c62f"
   license any_of: ["Artistic-1.0-Perl", "GPL-1.0-or-later"]
-  revision 1
+  revision 3
 
   livecheck do
     url :stable
@@ -12,14 +12,12 @@ class Kpcli < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1e53483c46df116c1f9d3a05b932dcd09e5bd1656a3144c0bc83ad210cbb6edd"
-    sha256 cellar: :any,                 arm64_sequoia: "5b1aee92cd03c609b34d0fcd86f97d9ea38696136efeb3e6811c466c929b838b"
-    sha256 cellar: :any,                 arm64_sonoma:  "bf459126cdac64c3193c977998618a49dfa4a6556cfab7781c423894940ada71"
-    sha256 cellar: :any,                 tahoe:         "0a2d315fe00606775c74d73b3ceeff9ad88f5fc29011987417c73951ef4450c4"
-    sha256 cellar: :any,                 sequoia:       "ec63a3956eab847eb1e6678bbef3161b901e3ecc845fbdf4a600b96c8731bbeb"
-    sha256 cellar: :any,                 sonoma:        "f2a646079c617087d3e1b9479297de6022039ff3040f06b1fa65dc34748b7905"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fe8641b4a34aabded3af096c3b1456b6e6c2dce601b3f749d9785e10fcf84466"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "113958b15f87cf17ecbbf2e458da972e19e41dd07247c321441496b3230efc58"
+    manifest_sha256 "2c458ad2fba60c19ad4c00e88dd2265e24720e11250ce12b24783605e551e8f9"
+    sha256 cellar: :any, arm64_golden_gate: "e1c9015e6bae196f284393624e2cbab15f1dde99bd052f290ab30042ed7e8954"
+    sha256 cellar: :any, arm64_tahoe:       "ef1bdb8f3ce84f2ad240d1f35b01078f10335681bb997a29723cbbc62248a3f4"
+    sha256 cellar: :any, arm64_sequoia:     "d97d19bdd97f231d2fe2843fab67760583fb97a39bfc8c3d4530ace29eecaf34"
+    sha256 cellar: :any, arm64_linux:       "a0e600b5481b43071d2e156898ed6840f1776268ae63cd12f3404ca3f99025f0"
+    sha256 cellar: :any, x86_64_linux:      "85c7bfb89f3a3f9e61025cd117f6bdeefd9d952b6fa1e0316b689514e8764f08"
   end
 
   depends_on "readline"
@@ -93,6 +91,12 @@ class Kpcli < Formula
     sha256 "ca6e8d7ce7471c2be54e1009f64c367d7ee233a2894cacf52ebe6f53b04e81e5"
   end
 
+  # Catch the macOS clipboard driver dying at import (no pasteboard server) in the optional-module loader
+  # TODO: report upstream at https://sourceforge.net/p/kpcli/patches/ and add `resolves`
+  patch :DATA
+
+  deny_network_access!
+
   def install
     ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"
     ENV.prepend_path "PERL5LIB", libexec/"lib"
@@ -116,8 +120,8 @@ class Kpcli < Formula
       ENV.refurbish_args
 
       system "perl", "Makefile.PL", "INSTALL_BASE=#{libexec}",
-                     "--includedir=#{Formula["readline"].opt_include}",
-                     "--libdir=#{Formula["readline"].opt_lib}"
+                     "--includedir=#{formula_opt_include("readline")}",
+                     "--libdir=#{formula_opt_lib("readline")}"
       system "make", "install"
     end
 
@@ -130,3 +134,17 @@ class Kpcli < Formula
     system bin/"kpcli", "--help"
   end
 end
+
+__END__
+--- a/kpcli-4.1.3.pl
++++ b/kpcli-4.1.3.pl
+@@ -8853,7 +8853,8 @@
+   my $eval_result = eval("require $module; 1;");
+   if (! defined($eval_result)) { $eval_result = 0; }
+   if ($eval_result == 1 && is_loaded($module)) {
+-    my $import_result = $module->import(@{$rImportList});
++    my $import_result = eval { $module->import(@{$rImportList}); 1 }
++      or do { warn $@; $rOPTIONAL_PM->{$module}->{loaded} = 0; return 0 };
+     $rOPTIONAL_PM->{$module}->{loaded} = 1;
+     return 1;
+   } else {

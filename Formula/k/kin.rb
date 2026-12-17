@@ -3,22 +3,25 @@ class Kin < Formula
 
   desc "Sane PBXProj files"
   homepage "https://github.com/Serchinastico/Kin"
-  url "https://files.pythonhosted.org/packages/71/8c/f3916cf3cbc3785ebca47506d50e3b586516f58331832682035a4e23f18c/kin-2.1.14.tar.gz"
-  sha256 "de2c22863a2a5e6eedbe88dc351b913b7666b16528020e6178a72f1e85e1b2d9"
+  url "https://files.pythonhosted.org/packages/14/9e/f8b5cbc9e647bbc06f14927fdd16d7dbbc33e3194f7150198dd44c66ae8a/kin-2.1.16.tar.gz"
+  sha256 "35f571875a470d92632657116e78e0f28a2b25796f0bb2bc2497609ca7b960ab"
   license "Apache-2.0"
   head "https://github.com/Serchinastico/Kin.git", branch: "main"
 
   bottle do
     rebuild 1
-    sha256 cellar: :any_skip_relocation, all: "a8a5be63c8cd244537431fb248dafd7d566aca1ab83dfd7d65e7ce6c62b76675"
+    manifest_sha256 "175da0e5cd9548130643bbfe6cafcdc314bfa34568304ff6dec0743d9ca5f520"
+    sha256 cellar: :any_skip_relocation, all: "7205f562207cb046de9f1029c956a689d815f35401472060e8f5bb438f45c5e3"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   resource "antlr4-python3-runtime" do
     url "https://files.pythonhosted.org/packages/b6/00/7f1cab9b44518ca225a03f4493ac9294aab5935a7a28486ba91a20ea29cf/antlr4-python3-runtime-4.13.1.tar.gz"
     sha256 "3cd282f5ea7cfb841537fe01f143350fdb1c0b1ce7981443a2fa8513fddb6d1a"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

@@ -1,19 +1,19 @@
 class Ccache < Formula
   desc "Object-file caching compiler wrapper"
   homepage "https://ccache.dev/"
-  url "https://github.com/ccache/ccache/releases/download/v4.13.2/ccache-4.13.2.tar.xz"
-  sha256 "4a0d835f1b3fd7e2ac58a511718bbc902532941f377f7990a3d33b5cf8733ba6"
+  url "https://github.com/ccache/ccache/releases/download/v4.14.4/ccache-4.14.4.tar.xz"
+  sha256 "0f07db5da857f9aec867069799f643c8c44f11318521bfcaeb5633159f57310b"
   license "GPL-3.0-or-later"
   compatibility_version 1
   head "https://github.com/ccache/ccache.git", branch: "master"
 
   bottle do
-    sha256               arm64_tahoe:   "6cd46d9e3746ec91b40a1713d295ebc604f06d70082c7cb3e413361e871658c9"
-    sha256               arm64_sequoia: "527e89fb6b8f56fbc89c4d969187439501ceb4db255d52ddd6a0a7abafe50776"
-    sha256               arm64_sonoma:  "e4bb258f68de9440f7eef5022eaad8288e9067a916c6bd5baf42273129d28cf5"
-    sha256 cellar: :any, sonoma:        "815f349b137a52797c6de35df2463ae6636e32491036fb438c2bb41a29ba3a22"
-    sha256               arm64_linux:   "28fba73de04c8c85308564bbd0434e4f425a20b5756ccd7d9ca15329512ec449"
-    sha256               x86_64_linux:  "a95c6269b794ce865269d3b34a7e05a6023ce8aaeacb9c241e1617cd3476444c"
+    manifest_sha256 "313b09d708150ffc57d530c89bdd267b9060995a291da774665026b38fabe868"
+    sha256 arm64_golden_gate: "f87d11d3d6e12f817739950d64fbb366690cc0c72d8a30785c262738ec80863b"
+    sha256 arm64_tahoe:       "1e9b4a2b41881827e3a98e7144855e30c394c4ce69a2a8fdc7faf9b3799a79cf"
+    sha256 arm64_sequoia:     "2d3345d96b2730af19dd493a5dd5bf02900a4739c00cc1c8059e8a5331485c19"
+    sha256 arm64_linux:       "64c496e7730b44a5e13229b0c0198c9a695b6801b928bf1ed120839d7fe3e34e"
+    sha256 x86_64_linux:      "a0e362a7444b9aecacdbcbb65ffe3e76c2e87f2562e34a6fa1bf7aaeabcbe903"
   end
 
   depends_on "asciidoctor" => :build
@@ -23,13 +23,44 @@ class Ccache < Formula
   depends_on "pkgconf" => :build
   depends_on "span-lite" => :build
   depends_on "tl-expected" => :build
+
   depends_on "blake3"
   depends_on "fmt"
   depends_on "hiredis"
+  depends_on "openssl@4"
   depends_on "xxhash"
   depends_on "zstd"
 
+  on_macos do
+    depends_on "llvm" => :build if DevelopmentTools.clang_build_version <= 1400
+  end
+
+  on_linux do
+    depends_on "elfutils" => :build
+    depends_on "zlib-ng-compat"
+  end
+
+  fails_with :clang do
+    build 1400
+    cause "Requires C++20"
+  end
+
+  # Workaround to allow running tests with Xcode 27 / LLVM 23 after
+  # https://github.com/swiftlang/llvm-project/commit/1e4f2519930f8756f49865096636954a33334217
+  # https://github.com/llvm/llvm-project/commit/aba18cf1cc65d5333940c4299251d986f66dee9a
+  patch do
+    on_macos do
+      file "Patches/ccache/fix-tests-xcode27.diff"
+      type :unofficial
+    end
+  end
+
+  deny_network_access!
+
   def install
+    # Homebrew-specific workaround due to macOS sandbox blocking Unix socket in /tmp
+    inreplace "test/CMakeLists.txt", "addtest(remote_helper)", "# \\0" if OS.mac?
+
     system "cmake", "-S", ".", "-B", "build",
                     "-DCMAKE_INSTALL_SYSCONFDIR=#{etc}",
                     "-DENABLE_IPO=TRUE",
@@ -43,8 +74,11 @@ class Ccache < Formula
     # (especially with IPO enabled), adds negligible time to the build process, and we don't actually test
     # this formula properly in the test block since doing so would be too complicated.
     # See https://github.com/Homebrew/homebrew-core/pull/83900#issuecomment-90624064
+    #
+    # The profiling tests can't merge Apple clang's profiles with `llvm`'s `llvm-profdata`, so hide it.
+    ENV.remove "PATH", "#{formula_opt_bin("llvm")}:" if OS.mac? && DevelopmentTools.clang_build_version <= 1400
     with_env(CC: DevelopmentTools.locate(DevelopmentTools.default_compiler)) do
-      system "ctest", "-j#{ENV.make_jobs}", "--test-dir", "build"
+      system "ctest", "-j#{ENV.make_jobs}", "--test-dir", "build", "--rerun-failed", "--output-on-failure"
     end
 
     system "cmake", "--install", "build"
@@ -118,10 +152,8 @@ class Ccache < Formula
     input_text = testpath.glob("test.o.*.ccache-input-text").first.read
     assert_match File.basename(ENV.cc), input_text
     assert_match "test.c", input_text
-    # TODO: `--hash-file` and `ccache-input-text` does not match for now, needs to check it can be matched again.
-    # ref: https://github.com/ccache/ccache/pull/1672
-    # assert_match file_hash, input_text
-    assert_match "5af3d23skapbcgbs975geemfqv6r6utsu", input_text
+    assert_match "### sourcecode hash", input_text
+    assert_match file_hash, input_text
 
     # The format of the log file seems to differ on Linux.
     # It's not clear how to make the assertion below work for it.

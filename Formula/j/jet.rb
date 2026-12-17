@@ -1,24 +1,30 @@
 class Jet < Formula
   desc "Type safe SQL builder with code generation and auto query result data mapping"
   homepage "https://github.com/go-jet/jet"
-  url "https://github.com/go-jet/jet/archive/refs/tags/v2.14.1.tar.gz"
-  sha256 "d08ad03aac750cccb82d5decc57e0f7040aa866f3b1028079a052726875632cc"
+  url "https://github.com/go-jet/jet/archive/refs/tags/v2.16.1.tar.gz"
+  sha256 "b718fe71acf9f87a5e8c464b8b1ff611a48984d3b77e6a838db14e6014ef9bed"
   license "Apache-2.0"
   head "https://github.com/go-jet/jet.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e9e5b2da17f204428bd9e47d751750a47bedbb73e4934991cf6ce37a9d448ef0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3e137024ad8955f0364c4e738b53bbf49835fb20cd9ee0de764661461bc140a2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e1599211d902478a5bffc4b89d2cd564fb55fc77b052cba0d08d64e5e99856a7"
-    sha256 cellar: :any_skip_relocation, sonoma:        "22deb92d0d620fe7075681c0e4b1582e07778679199b066b94a883796a3a6e2a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1b568589a19ca662efa63dfb64bca31b92b22442b2aff7009d88bf073e56b38f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "629d53e3b9234713aba15fd7e572cc1298aee75a4fc0545fbcf255349e15190e"
+    manifest_sha256 "fd1c7e4f7c70be9513b5bbb5f1326d72d4dc5b71139789a8c777cd2074de0990"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1a3b6de3f1297dc0ab77585cab6e64417f026c3dbd87ad447530342626e66a75"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b3f66ef2a1a3b980dbbea32bb425ec64059e0a3e2b6c50cb26827570ab9557ce"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b6b566288257f9231ffba2f053b2afbce12a21280cf93b98932528a677da6937"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "279928d50cf48947f49f871cf41c11fe6e7fc9b1fa2199f25b8d678ce8335238"
+    sha256 cellar: :any,                 x86_64_linux:      "ce6600352e1cfe63e5b51ce739b8e692b7e8c419b960604d5e526f96c8627d17"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/jet"
+    system "go", "build", *std_go_args, "./cmd/jet"
   end
 
   test do

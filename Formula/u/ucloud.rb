@@ -1,25 +1,30 @@
 class Ucloud < Formula
   desc "Official tool for managing UCloud services"
   homepage "https://www.ucloud.cn"
-  url "https://github.com/ucloud/ucloud-cli/archive/refs/tags/v0.3.0.tar.gz"
-  sha256 "4b70919ce47d14fe92496be1686ac2264a23a5f898cba5faff1bcc0f38363686"
+  url "https://github.com/ucloud/ucloud-cli/archive/refs/tags/v0.3.11.tar.gz"
+  sha256 "9dd905eeb073ae5724a97949ddf4efc3c4d77d8a5fc1df89812f6d5553582220"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5957d48f407072d115c3cad17b814e36e44083d12f88b7453db1b6ecc7589cdc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "bad072862ba359124e3ed02553063f25772337376aafe978c3fc6633f1c3be14"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bad072862ba359124e3ed02553063f25772337376aafe978c3fc6633f1c3be14"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "bad072862ba359124e3ed02553063f25772337376aafe978c3fc6633f1c3be14"
-    sha256 cellar: :any_skip_relocation, sonoma:        "aa91bbe59f176048fa024ca08093692f67fcd8c815ef0288d00a8e631254d272"
-    sha256 cellar: :any_skip_relocation, ventura:       "aa91bbe59f176048fa024ca08093692f67fcd8c815ef0288d00a8e631254d272"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "feb403aaf56c604a31e3f49b6c7d05807b0c9ce4924ca4cad5f9cf9d8d41607b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8461b7142d140881f42abb9c283555dd751565fd50d33072c344ed3e6b02602f"
+    manifest_sha256 "f6619ea7b57b914792124acdae4e56de5ebb809a986d52880ab12d72d5bbf7e2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1ac13e5d807d4b6bee7bb6c06efb3becf5edd019129f371a8a957cc45bb81ef0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1ac13e5d807d4b6bee7bb6c06efb3becf5edd019129f371a8a957cc45bb81ef0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1ac13e5d807d4b6bee7bb6c06efb3becf5edd019129f371a8a957cc45bb81ef0"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e32e8613b47d4f1da14c0389f2c454b1597d34b781760954a52a5dc314dc34b2"
+    sha256 cellar: :any,                 x86_64_linux:      "db3a597098412459e42590a7769a3a1afb07fe7dfd0eeadbe97e8d7e4c4f5637"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "-mod=vendor"
+    ldflags = "-X github.com/ucloud/ucloud-cli/cmd/internal/version.Version=#{version}"
+    system "go", "build", *std_go_args(ldflags:)
   end
 
   test do

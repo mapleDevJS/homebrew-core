@@ -1,30 +1,27 @@
 class Freerdp < Formula
   desc "X11 implementation of the Remote Desktop Protocol (RDP)"
   homepage "https://www.freerdp.com/"
-  url "https://github.com/FreeRDP/FreeRDP/archive/refs/tags/3.24.2.tar.gz"
-  sha256 "dcb46af2a4296c796c83de610613002ac5a89a3f4ed18122f889d65611cf473e"
+  url "https://github.com/FreeRDP/FreeRDP/archive/refs/tags/3.34.2.tar.gz"
+  sha256 "257b0a89562166adc3e752a2425a4e26dead741f2eaed8afefb741c8f631d187"
   license "Apache-2.0"
+  head "https://github.com/FreeRDP/FreeRDP.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "8988afd6e8828a4ff1454fde1173021c72af4d88324f95565c65703f66656175"
-    sha256 arm64_sequoia: "f59417b1763936b3e7c379485014f9e03bfad054fd074848238c5b6e88f8bb02"
-    sha256 arm64_sonoma:  "cc6d9fae72f71b53b178090eb853dfad0a95b20e342f602108cf44ce15f44052"
-    sha256 sonoma:        "68da11845defe13f6045888f773921bb49be3a29fc2ab05f98c9ddecc3298b28"
-    sha256 arm64_linux:   "65c24a6b100d92017dbb72ba5b1fedb5117a21790e57631ed270a9de5367eaeb"
-    sha256 x86_64_linux:  "eac5e3e505caa38107c8d0874853d513bdd2fd13673644c0b53f8c16e2c80dfe"
-  end
-
-  head do
-    url "https://github.com/FreeRDP/FreeRDP.git", branch: "master"
-    depends_on xcode: :build
+    manifest_sha256 "fd777e4c4d6c75edfb3edfd494c304b98bef2383453d937263490896f515d66c"
+    sha256 arm64_golden_gate: "c2673122751f17bf0ec91e0a30c531a84be60244044803206d526d1f3eba3511"
+    sha256 arm64_tahoe:       "3fef3487d84c8b0edc9cbffbc5aef1a67d98d48ebf306f8152e1d497169dab32"
+    sha256 arm64_sequoia:     "fe7cb22419eb27d842cc13e5ec6330cdd3509a54efa5cc08ea2e00d4b4f895cb"
+    sha256 arm64_linux:       "8d6b8fcf846e8eac97f609d67936b8061a7a393ba19d07c88343a51f660cfd7b"
+    sha256 x86_64_linux:      "bc4b3639b83083c26a2c74bee7df1e9d5c2a719ac74e8ce8e8a332f80cf1cf68"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
-  depends_on "cjson"
   depends_on "ffmpeg"
   depends_on "jansson"
   depends_on "jpeg-turbo"
+  depends_on "libcbor"
+  depends_on "libfido2"
   depends_on "libusb"
   depends_on "libx11"
   depends_on "libxcursor"
@@ -35,8 +32,7 @@ class Freerdp < Formula
   depends_on "libxrandr"
   depends_on "libxrender"
   depends_on "libxv"
-  depends_on "openssl@3"
-  depends_on "pkcs11-helper"
+  depends_on "openssl@4"
   depends_on "sdl3"
   depends_on "sdl3_ttf"
   depends_on "uriparser"
@@ -46,13 +42,16 @@ class Freerdp < Formula
   on_linux do
     depends_on "alsa-lib"
     depends_on "glib"
-    depends_on "icu4c@78"
+    depends_on "icu4c@79"
     depends_on "krb5"
     depends_on "libfuse"
+    depends_on "pulseaudio"
     depends_on "systemd"
     depends_on "wayland"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     args = %W[
@@ -65,16 +64,8 @@ class Freerdp < Formula
       -DWITH_CLIENT_SDL=ON
       -DWITH_CLIENT_SDL2=OFF
       -DWITH_CLIENT_SDL3=ON
+      -DCHANNEL_RDPEWA=ON
     ]
-
-    # Native macOS client and server implementations are unmaintained and use APIs that are obsolete on Sequoia.
-    # Ref: https://github.com/FreeRDP/FreeRDP/issues/10558
-    if OS.mac? && MacOS.version >= :sequoia
-      # As a workaround, force X11 shadow server implementation. Can use -DWITH_SHADOW=OFF if it doesn't work
-      inreplace "server/shadow/CMakeLists.txt", "add_subdirectory(Mac)", "add_subdirectory(X11)"
-
-      args += ["-DWITH_CLIENT_MAC=OFF", "-DWITH_PLATFORM_SERVER=OFF"]
-    end
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"

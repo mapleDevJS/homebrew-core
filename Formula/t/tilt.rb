@@ -2,35 +2,39 @@ class Tilt < Formula
   desc "Define your dev environment as code. For microservice apps on Kubernetes"
   homepage "https://tilt.dev/"
   url "https://github.com/tilt-dev/tilt.git",
-      tag:      "v0.37.0",
-      revision: "3b46fa9b81adbeb078239a99d71fb170d0afbc19"
+      tag:      "v0.38.0",
+      revision: "56d5c6be58a630cee75c8ab96429b280e3b00aa4"
   license "Apache-2.0"
   head "https://github.com/tilt-dev/tilt.git", branch: "master"
 
   no_autobump! because: :bumped_by_upstream
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ef146e2f979d75f61e910f9b76856b681d0d87d78a80bf044a8492e7a85ad96e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b9ac705ad17e10524bd64e9066e695a4c54d83ef49d52e8e46147a5da51d24d7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a6cc0a759a05aec252ed3a83796df835c7102bc66ea30ce1260e870889b96992"
-    sha256 cellar: :any_skip_relocation, sonoma:        "c93acf8f6661b9be137a1a53c45a269087bff398e922d9c2df9dd31d96868fe0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c9aab03206d8e7ab80b6ce88f4ea19eb10d695927eaa33510cc76c38dc143366"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e6e8dd9ec0fec8f5dba50cb4a3102558ae939bd572f4275d6896175f981bb4ea"
+    manifest_sha256 "caf46d4afee2a6c0d814ac8650d6a1a36f78c9a56d42d661973c7572f406c21d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0002de66572d0b5883193314c30382adf9808db6ebcf15cfbc23363a41e42b8b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "74382fbf7396a8a08257dd144c9e380f9ee0a8b74604a26eaa8d0da7c7084409"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "068a703995bac27751f84961ffcbaeecd25544f0ee7310e00a5ef0bfe4b486f2"
+    sha256 cellar: :any,                 arm64_linux:       "1c37f43c30cea57de3602d7cd7ba583c5706d85b7a7eacf7e7d708f18ea60675"
+    sha256 cellar: :any,                 x86_64_linux:      "8eda1111fadbea9ecce552f43fc5deae988377527ab2c57b698726b74bd3a861"
   end
 
+  depends_on "corepack" => :build # for newer yarn
   depends_on "go" => :build
   depends_on "node" => :build
-  depends_on "yarn" => :build
+
+  deny_network_access!
+
+  def fetch
+    ENV["COREPACK_ENABLE_DOWNLOAD_PROMPT"] = "0"
+
+    # Go dependencies are vendored, so only the frontend assets need
+    # downloading; bundling them downloads yarn and npm packages.
+    system "make", "build-js"
+  end
 
   def install
-    # bundling the frontend assets first will allow them to be embedded into
-    # the final build
-    system "yarn", "config", "set", "ignore-engines", "true" # allow our newer node
-    system "make", "build-js"
-
     ENV["CGO_ENABLED"] = "1"
     ldflags = %W[
-      -s -w
       -X main.version=#{version}
       -X main.commit=#{Utils.git_head}
       -X main.date=#{time.iso8601}

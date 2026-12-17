@@ -1,8 +1,8 @@
 class Kops < Formula
   desc "Production Grade K8s Installation, Upgrades, and Management"
   homepage "https://kops.sigs.k8s.io/"
-  url "https://github.com/kubernetes/kops/archive/refs/tags/v1.35.0.tar.gz"
-  sha256 "5e56223f84faab70e90f654538de64935344bad2469fb5f315dfda4c90b7a8f9"
+  url "https://github.com/kubernetes/kops/archive/refs/tags/v1.37.0.tar.gz"
+  sha256 "3e393baa5e8461429cca56118f4dd2c371735d7750429bf7792d4e83bb8feb93"
   license "Apache-2.0"
   head "https://github.com/kubernetes/kops.git", branch: "master"
 
@@ -12,19 +12,21 @@ class Kops < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "19ba422e92d00fbbacfca1a20bbf1e8ce6af816d3c316f734583171f8c90a0d5"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2778bce8aac4298e60795ab7f0129571bbf0b7eacad78d4fbd5c9f4c3690674a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "99f66da26cd99f62d4d06067cd47013840676e7c3f90eaf588ea3023e597daa3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "dba416a7a189f69b385af669b6f841c2d821cd63fdea9c61b9947afe94530e47"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ccfec1a3febd113863db084e76d2f1d73b0ac3cd5fce863ca393c0e864bb63e5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d29bcc358013598b07e442a99c92b39f22c1fdddb7fff3cdb6a9597799db5818"
+    manifest_sha256 "78cd97092cac7f8edd15113263b6892ffcc076dc2c4eff697e0d8bbab2e924fc"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "59f2d411bece11898d7e6b3de3cb6f7ff700a812092115de9f8a0ef917941243"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "bff25d1a1bd1cdadf615009f0b960b3cad8ab2150a8b612f84fa88330cb2ae59"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "de9e2d5d71a8c18f7b93aa89dca40849e02bacb83e1508b52519d85e64a900cd"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "541e3d6000f7432e508f2ca36b8352bab14581169dca533b050fbba12f149325"
+    sha256 cellar: :any,                 x86_64_linux:      "5aa7257fd4ee9ce90b26694fdf54ee2d7d4634a8732a37595f8b5ae4e438d10a"
   end
 
   depends_on "go" => :build
   depends_on "kubernetes-cli"
 
+  deny_network_access!
+
   def install
-    ldflags = "-s -w -X k8s.io/kops.Version=#{version}"
+    ldflags = "-X k8s.io/kops.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:), "k8s.io/kops/cmd/kops"
 
     generate_completions_from_executable(bin/"kops", shell_parameter_format: :cobra)

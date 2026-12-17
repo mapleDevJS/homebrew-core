@@ -1,49 +1,33 @@
 class Cpdf < Formula
   desc "PDF Command-line Tools"
   homepage "https://github.com/johnwhitington/cpdf-source"
-  url "https://github.com/johnwhitington/cpdf-source/archive/refs/tags/v2.9.tar.gz"
-  sha256 "944e2e578fc9653ccf09df4cf0c0b60beb3fb702ddd5b76640624d7324ae3cdb"
+  url "https://github.com/johnwhitington/cpdf-source/archive/refs/tags/v2.9.4.tar.gz"
+  sha256 "36a218cc5c2117b02d7315855c028f65dcca4f40befa9e65685bdeeeaa577424"
   license "AGPL-3.0-only"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4decfc5e1b18bf1cc8d7d3ae01308c08f9ccb89f681ba7b529e68f9a773e9e95"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2f0f7da1259f83e9a2ffd56ad5b893a83221a1a93cd338b70ef16eb175f3c4a4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cb2824a1b3ed8389a6b6b71c64a6786b108080eedfb218662d3365867a6cb660"
-    sha256 cellar: :any_skip_relocation, sonoma:        "280d6ec4fe43c9889b7f7e4f5c7c8749eddec1e8886c4a190004020ca50a89c1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4935bd4039c9e7c9ea54eaab59500fcd382d3cda01ba8f54909aeac271e90e2c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f19a3b6a5a202f4d93511fb785dc4f462e2492b19cc70f4f45710d9f8e458b5d"
+    manifest_sha256 "f851eae9fcefd55092eed86903f811021a1acd8c60f23c3fc25dde1b5b0c23b9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "858bc3b61755407f5331e27a95f393db5a4c1cc334b33f4a5452752d7a322ca7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "871c626dceb7083b8cb9b6532258fd87b5d59ea3b20f00e32ae736f1dc4eef8b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4a338208368e7ba82e3581141beb9a86ececfb66557a2b108b3f6349208894c7"
+    sha256 cellar: :any,                 arm64_linux:       "f5192eb06c427a36dbdb5336927a5549b28efa6ddf50d9a9a2178668f64e0072"
+    sha256 cellar: :any,                 x86_64_linux:      "97b928f54df6b051e9051b6b0f79ee2258580ebe899381d2c43954825b7f3a6e"
   end
 
+  depends_on "camlpdf" => :build
+  depends_on "ocaml" => :build
   depends_on "ocaml-findlib" => :build
-  depends_on "camlpdf"
-  depends_on "ocaml"
+
+  deny_network_access!
 
   def install
     # For OCamlmakefile
     ENV.deparallelize
 
-    # Work around for https://github.com/Homebrew/homebrew-test-bot/issues/805
-    if ENV["HOMEBREW_GITHUB_ACTIONS"] && !(Formula["ocaml-findlib"].etc/"findlib.conf").exist?
-      ENV["OCAMLFIND_CONF"] = Formula["ocaml-findlib"].opt_libexec/"findlib.conf"
-    end
-
-    ENV["OCAMLFIND_DESTDIR"] = lib/"ocaml"
-
-    (lib/"ocaml").mkpath
-    cp Formula["ocaml"].opt_lib/"ocaml/Makefile.config", lib/"ocaml"
-
-    # install in #{lib}/ocaml not #{HOMEBREW_PREFIX}/lib/ocaml
-    inreplace lib/"ocaml/Makefile.config" do |s|
-      s.change_make_var! "prefix", prefix
-    end
-
-    system "make"
-    (lib/"ocaml/stublibs").mkpath # `make install` assumes this directory exists
-    system "make", "install", "STDLIBDIR=#{lib}/ocaml"
-
-    rm lib/"ocaml/Makefile.config" # avoid conflict with ocaml
+    system "make", "native-code"
 
     bin.install "cpdf"
+    man1.install "cpdf.1"
   end
 
   test do

@@ -1,10 +1,12 @@
 class Librealsense < Formula
   desc "Intel RealSense D400 series and SR300 capture"
-  homepage "https://github.com/IntelRealSense/librealsense"
-  url "https://github.com/IntelRealSense/librealsense/archive/refs/tags/v2.57.7.tar.gz"
-  sha256 "02eae8aa49d52d39ea5483836116fee2596e1146254274db6b76d7a62092d9e8"
+  homepage "https://github.com/realsenseai/librealsense"
+  url "https://github.com/realsenseai/librealsense/archive/refs/tags/v2.59.2.tar.gz"
+  sha256 "a41a1533795c582ea12ba652ac6fe7cb97eed08fe9c91ba4fefed5bc044bc88c"
   license "Apache-2.0"
-  head "https://github.com/IntelRealSense/librealsense.git", branch: "master"
+  revision 1
+  compatibility_version 2
+  head "https://github.com/realsenseai/librealsense.git", branch: "master"
 
   livecheck do
     url :stable
@@ -12,36 +14,55 @@ class Librealsense < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ba740c06638228e96a74553a83e9ab3b861ed5dce1c869befeabc0c05b956f18"
-    sha256 cellar: :any,                 arm64_sequoia: "8f9b88eb42c685a7d1cbd615263c8bd22fd7aa2869090bf6c1ed407b4b6b9fc1"
-    sha256 cellar: :any,                 arm64_sonoma:  "219961d51d65f252e6f436ae6b6ee6005083d1ea1686b3774416fb6e968c3ddc"
-    sha256 cellar: :any,                 sonoma:        "7fb045dc094cae4e538727955c725c950257b39ab721f856914b791d306c17dd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cc6cb411e5b83e2546f995da168cc081c5ad7dedaa1431a928520853b1019e4e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b894ff145cb546fa7904714bf115039ad373397e081d6e23daa07480c13837c1"
+    manifest_sha256 "da02a9212e4a957c6ea4bca7d40525c0dba85d0f0d10a01865eaa305322fd69b"
+    sha256 cellar: :any, arm64_golden_gate: "a6ff40e0ab5bc1fe4efc13afa08a5ab8d43aa488487bf656a4c65618bba3e2ac"
+    sha256 cellar: :any, arm64_tahoe:       "27402679e911de27899a3643b3a7c96d98a62a31832571423d86303b6af35d4f"
+    sha256 cellar: :any, arm64_sequoia:     "9b63d4c8a4da48c187c02ac0cac498af0892f803cc805aec179683da292c93e3"
+    sha256 cellar: :any, arm64_linux:       "f2fcd91c0d0a1c6902421b11762342db70f7c2d16e7ffdf2ea76594991702a7d"
+    sha256 cellar: :any, x86_64_linux:      "8bde07365aaa099b1241047f3baf40cedaeabd9441b10e7c2d1353decf7cdfe9"
   end
 
   depends_on "cmake" => :build
+  depends_on "nlohmann-json" => :build
   depends_on "pkgconf" => :build
   depends_on "glfw"
   depends_on "libusb"
+  depends_on "lz4"
 
   on_linux do
     depends_on "mesa"
     depends_on "mesa-glu"
-    depends_on "openssl@3"
     depends_on "systemd"
   end
 
-  def install
-    ENV["OPENSSL_ROOT_DIR"] = Formula["openssl@3"].prefix if OS.linux?
+  resource "fastcdr" do
+    url "https://github.com/eProsima/Fast-CDR/archive/refs/tags/v1.0.25.tar.gz"
+    sha256 "57c39a86aa852a7fd5c496bc6e18ffe097b8402fac070e2c3ecb601d804cc15d"
 
+    livecheck do
+      url "https://raw.githubusercontent.com/realsenseai/librealsense/refs/tags/v#{LATEST_VERSION}/CMake/external_fastcdr.cmake"
+      regex(/--branch v?(\d+(?:\.\d+)+)/i)
+    end
+  end
+
+  deny_network_access!
+
+  def install
+    (buildpath/"build/third-party/fastcdr").install resource("fastcdr")
+
+    # Disable rosbag2 which requires bundled copies of libdeflate, sqlite and yaml-cpp
     args = %W[
-      -DENABLE_CCACHE=OFF
+      -DBUILD_ROSBAG2=OFF
       -DBUILD_WITH_OPENMP=OFF
       -DCMAKE_CXX_STANDARD=17
       -DCMAKE_INSTALL_RPATH=#{rpath}
+      -DCHECK_FOR_UPDATES=OFF
+      -DENABLE_AI_ASSISTANT=OFF
+      -DENABLE_CCACHE=OFF
+      -DENABLE_STATS=OFF
+      -DUSE_EXTERNAL_LZ4=ON
+      -DUSE_EXTERNAL_NLOHMANN_JSON=ON
     ]
-    args << "-DCHECK_FOR_UPDATES=false" if OS.linux?
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"

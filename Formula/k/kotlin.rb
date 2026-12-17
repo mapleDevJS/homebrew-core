@@ -1,9 +1,10 @@
 class Kotlin < Formula
   desc "Statically typed programming language for the JVM"
   homepage "https://kotlinlang.org/"
-  url "https://github.com/JetBrains/kotlin/releases/download/v2.3.20/kotlin-compiler-2.3.20.zip"
-  sha256 "222ba516cdc4052ce0be9d2ec6adf3c5c64fc53156d7dd91d1f5317809431b98"
+  url "https://github.com/JetBrains/kotlin/releases/download/v2.5.0/kotlin-compiler-2.5.0.zip"
+  sha256 "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27"
   license "Apache-2.0"
+  compatibility_version 1
 
   # Upstream maintains multiple major/minor versions and the "latest" release
   # may be for a lower version, so we have to check multiple releases to
@@ -14,12 +15,13 @@ class Kotlin < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "95a583fc4eebb634545b1ab4d04d94dbb0372c05b12c31c60a05454b7099ecee"
+    manifest_sha256 "dd88527ea24cef8d3744f2e3ead45df0d425e3d49cda3834e8286d0ffa41e8e3"
+    sha256 cellar: :any_skip_relocation, all: "33abb03f1d993d6a5584f2f0b83a7ccac7189adcb07707b7d5e499a2f083b329"
   end
 
   depends_on "openjdk"
 
-  conflicts_with cask: "kotlin-native"
+  deny_network_access!
 
   def install
     libexec.install "bin", "build.txt", "lib"

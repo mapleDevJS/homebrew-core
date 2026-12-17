@@ -2,10 +2,10 @@ class Kubie < Formula
   desc "Much more powerful alternative to kubectx and kubens"
   # Original homepage `https://blog.sbstp.ca/introducing-kubie` is down.
   homepage "https://sbstp.ca"
-  url "https://github.com/sbstp/kubie/archive/refs/tags/v0.27.0.tar.gz"
-  sha256 "e39dc338df5c446fac1ca0380404bdeaf5049143eb5bfa597f684f42b13a00cd"
+  url "https://github.com/kubie-org/kubie/archive/refs/tags/v0.28.1.tar.gz"
+  sha256 "f278c64826cd26fe2731e77afc15799c85c79347d32d62a472d49637c32ed792"
   license "Zlib"
-  head "https://github.com/sbstp/kubie.git", branch: "master"
+  head "https://github.com/kubie-org/kubie.git", branch: "master"
 
   livecheck do
     url :stable
@@ -13,16 +13,23 @@ class Kubie < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4bf373f5a257004e1553d0593e27ea6a28d9b4c34a668325a6d30fe31b528c01"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "86dd04c9d52d2fdd408e3957ad3a2404815396b701062cd33477544cb44a3a4b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "50f21d5468eda77d4b3c5772dbbfcb65665acfa471f1af7585b63cb0b23fc636"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9d72c2fc78a91d92e861ffcf39219da0c2547ca0c07e276dfbdb4b3312cadb30"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "398f89da440d7630e4e588289404e54929c425cb146e72a6eacb5d6e2cd11039"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4960b4f584fa4f77acf08d5e458cc6560692047d629fc689d1d0f8d61d64a5c1"
+    manifest_sha256 "6bb85c5d44682075285087a9c7f8c29502277a9f5cefb844093b98291830b4b7"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7220d51fdd72c7459d981e8fe3249acdb02a2ccac329f94a53e757e4599df2ac"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "13dc174ea662393453963713fed28d32bb896de9219427c77b42993cd118fa4d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f034ae22e3e5804328d6c09bee1c5a6142f90a26b38cceb58bd0911d2776fa61"
+    sha256 cellar: :any,                 arm64_linux:       "b24849943a84f50fa7cd490b425831421a1a1b283490b16f241e088390a50786"
+    sha256 cellar: :any,                 x86_64_linux:      "148f01d6b0a1360e483939dc5e34fc41efff7d6fcc747dbcf24e37661322b9bb"
   end
 
   depends_on "rust" => :build
   depends_on "kubernetes-cli" => :test
+
+  # The test connects to a local Kubernetes endpoint.
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

@@ -1,15 +1,14 @@
 class Qtlanguageserver < Formula
   desc "Implementation of the Language Server Protocol and JSON-RPC"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtlanguageserver-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtlanguageserver-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtlanguageserver-everywhere-src-6.11.0.tar.xz"
-  sha256 "1bc8e443f561f9086d40943e7bd685e9536c4658b3df770d30cf4733b7f405bf"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtlanguageserver-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtlanguageserver-everywhere-src-6.12.1.tar.xz"
+  sha256 "4e9315a05fb9ef7c8e33d1077b11ea40a364947a8a77768bb4dab58a189ea7e7"
   license all_of: [
     { any_of: ["LGPL-3.0-only", "GPL-2.0-only", "GPL-3.0-only"] },
     "BSD-3-Clause", # *.cmake
   ]
-  compatibility_version 1
+  compatibility_version 2
   head "https://code.qt.io/qt/qtlanguageserver.git", branch: "dev"
 
   livecheck do
@@ -17,18 +16,20 @@ class Qtlanguageserver < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cc92baa54e6b03eadb2014fad7edfb009a3e5a0c96684a0af950635c02203782"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "92d320321d2d9747c1fae672b50b54d236b81305a68d458ba9c3c8290878c599"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "34e31e3e6933b4650fc8f3b5c1bfb9a9bc4c968675ac72287ef8dea725d12ee2"
-    sha256 cellar: :any_skip_relocation, sonoma:        "dab033911ef4100a886851f91d8ecf2ea0b02b7e30a131dcfa4f1e35f2a29ec0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b9c913cb8a7a0690426edc55760c518b943f8adce10bc4bcde6898e472d89f6b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "88ebec5416237eb722ef566a6c9a9f19da3b1f637e71cabec05ddc04c10d0c2e"
+    manifest_sha256 "e1e38678e0913618d38a631a22200a30744fe29961493c017f8e45f3e97f5301"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "cb409c8dd14caea12a8c107b578278fec79a05a01f003feee6174aa57e9ffaa7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "33a26ddd7af0212ad9704b7d2d63e78f5c00522ea3aaaf5806a107903a61ca85"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c027f8a7867017a8163d59975a0653a977743c8c418a72ef1f4951d8c31f8558"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f3705f23ca5633c6da587e6a20f8a7bf3a354e08b53df5c0df92d71bd8c83eb9"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "831bbba7564f2da729bbc4e8755dc6a0d11d51ede1d67f17380076be985453d5"
   end
 
   depends_on "cmake" => [:build, :test]
   depends_on "ninja" => :build
 
   depends_on "qtbase"
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -89,7 +90,7 @@ class Qtlanguageserver < Formula
 
     ENV.delete "CPATH" if OS.mac?
     mkdir "qmake" do
-      system Formula["qtbase"].bin/"qmake", testpath/"test.pro"
+      system formula_opt_bin("qtbase")/"qmake", testpath/"test.pro"
       system "make"
       system "./test"
     end

@@ -1,21 +1,27 @@
 class Sdns < Formula
   desc "Privacy important, fast, recursive dns resolver server with dnssec support"
   homepage "https://sdns.dev/"
-  url "https://github.com/semihalev/sdns/archive/refs/tags/v1.6.1.tar.gz"
-  sha256 "51f8bb52e8651d5c557133391f811a37a0d4679e2758c89dc90100dcfa8314c5"
+  url "https://github.com/semihalev/sdns/archive/refs/tags/v1.9.2.tar.gz"
+  sha256 "12e04c7d8e7e7511e3f89a33df32687cff1d33d39f9065244fe78a3f08b7032c"
   license "MIT"
   head "https://github.com/semihalev/sdns.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bf922789a11b285d105a4336f11057654f91b1770b5cfe7c963abbdd7c0bf304"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6c0eaf35e1cc6c935b5336a617cdba0115767bb5d32dfeea587de3c52f5929f7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "4e777855d03802cb35b06b0817defe16967ece59413f8d444d625491a352761d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "549b928df80acc8c457706f5437fd43192d8efe20948c971e9057231a27c1539"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "39b7338d089d0f02217b80e24d40df74b216eb9fa23a15272ca6d38d5158aed6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8ef3c077c3a3ad44941049282a7190e4818896b7fcc8485c82264aba08f1b432"
+    manifest_sha256 "17d087a39e503a3689e162979056c26bf869b9f5cf8cd44ded83a02ef725d880"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3b199faeb4979cbfd3e635719cbf0cdb2cc777d4a84fad212797621b41a2a157"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9745ea56bd53e1f97e20d86dbaedd71bb0c5cfed3f2ea9d1e974203438b0591a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "530505d885f60b9dfd0b6a913c6efd415e6e76d3e7e00e0d9a9af85ba6cfe2cf"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "6580b8261aadb80074267fbb8b6123e5fc7ced52b5eb8d32ce5e02c0a1a9dce2"
+    sha256 cellar: :any,                 x86_64_linux:      "d303c0a7f6d11c7b51702d1cdad4593ee6c29b911fc75961560e2ae44c105303"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "make", "build"
@@ -32,8 +38,9 @@ class Sdns < Formula
   end
 
   test do
-    spawn bin/"sdns", "--config", testpath/"sdns.conf"
-    sleep 2
+    require "open3"
+    stdout, = Open3.capture3(bin/"sdns", "--config", testpath/"sdns.conf", "--test")
+    assert_match "Default config file generated", stdout
     assert_path_exists testpath/"sdns.conf"
   end
 end

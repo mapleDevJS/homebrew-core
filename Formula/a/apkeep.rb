@@ -1,8 +1,8 @@
 class Apkeep < Formula
   desc "Command-line tool for downloading APK files from various sources"
   homepage "https://github.com/EFForg/apkeep"
-  url "https://github.com/EFForg/apkeep/archive/refs/tags/0.18.0.tar.gz"
-  sha256 "627f2382c3c849cbf872c512cf5f7293d31714b630afdf531ec8a9263bea207e"
+  url "https://github.com/EFForg/apkeep/archive/refs/tags/1.1.0.tar.gz"
+  sha256 "20407a9420cb2a47a8801d744a8ebeefff5d0cc62c5a956445724fb5cde5897c"
   license "MIT"
   head "https://github.com/EFForg/apkeep.git", branch: "master"
 
@@ -12,19 +12,25 @@ class Apkeep < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fd7187795c6c4dd436f98a4c58a3128f711053df8c15185c75ca232221ae9f9d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7f1741e4a1fc3a84ffa1ca7dd123c51fdec72afdcdb5a68d02f7b434be3ea4d7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f7255a509e2350733e8811febb6dc61ac26825a597129cfbb67e91f555175046"
-    sha256 cellar: :any_skip_relocation, sonoma:        "62cd9e4b38fb8c9ed221c3e2e1ab1d2a50e29ea82a9e029f55e27abcfc330f6f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "feff4312a01787dd43c63e1b073f4881296cd9d0a339b0c9c7708b2040caf438"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "85dc722f1671de059f697ba93b8eabcaebfdbf89b36b9ce43d4063b1503bfcbb"
+    manifest_sha256 "babf3ad9cc342834232a8b6e811014ee93d7f86006705300134d1b5c2abbea2d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "301d1aebc359ffb42f003690fe42eb7e93406c8a0d922df177bee496da40d4ef"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4567991fb169f4cb484aa8fa1dcea36532113517c272ad325c8692b4a2c348f8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6f0c9690ab19d1e2704227fcb502fad07d04bfde5ae3e8a79022418320882286"
+    sha256 cellar: :any,                 arm64_linux:       "37938e8da3d68a42277fc77f07251570a9121a87dd998b6f897c3107de425445"
+    sha256 cellar: :any,                 x86_64_linux:      "a83b06e6c76217d2fb782910123235986a3cf89f5fe625f659f99b41b9f36a55"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
@@ -35,7 +41,8 @@ class Apkeep < Formula
     assert_match version.to_s, shell_output("#{bin}/apkeep --version")
 
     # hello world apk, https://play.google.com/store/apps/details?id=dev.egl.com.holamundo&hl=en_US
-    system bin/"apkeep", "--app", "dev.egl.com.holamundo", testpath
+    system bin/"apkeep", "--download-source", "apk-pure", "--options", "acknowledge_dangers=true",
+           "--app", "dev.egl.com.holamundo", testpath
     assert_path_exists "dev.egl.com.holamundo.xapk"
   end
 end

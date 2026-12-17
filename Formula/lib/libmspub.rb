@@ -1,10 +1,9 @@
 class Libmspub < Formula
   desc "Interpret and import Microsoft Publisher content"
   homepage "https://wiki.documentfoundation.org/DLP/Libraries/libmspub"
-  url "https://dev-www.libreoffice.org/src/libmspub/libmspub-0.1.4.tar.xz"
-  sha256 "ef36c1a1aabb2ba3b0bedaaafe717bf4480be2ba8de6f3894be5fd3702b013ba"
+  url "https://dev-www.libreoffice.org/src/libmspub/libmspub-0.1.6.tar.xz"
+  sha256 "408eb742b172a0ccbd128a0ff6402eee495839cd905198ce2b3f2607bba617f4"
   license "MPL-2.0"
-  revision 19
 
   livecheck do
     url "https://dev-www.libreoffice.org/src/"
@@ -12,19 +11,18 @@ class Libmspub < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "5cecb8db1dca13e86f7b8a41e9270f34e37485235327f3cca023975fb2ce630c"
-    sha256 cellar: :any,                 arm64_sequoia: "4d212ebced14322c8c144697985552a703826c17d511d168b9ffc780ece1d421"
-    sha256 cellar: :any,                 arm64_sonoma:  "164c06f73c3cba7a6c97282455db62a070f69a2dccb0ccf694788e8e452a155f"
-    sha256 cellar: :any,                 sonoma:        "dc435295289043990c51abaca7c3030409065cd293202dcb0e4d38a426e3dc04"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b15fe31563699e7f8021c51965fcd4785e18399a29a933465f68fc1f73d35b3c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fdc0c07625d05b05a48378cda67ba1d66ea6e549c2489b386d104594381a5f5e"
+    manifest_sha256 "fb7138c99a10697101019b15121033a8aad5b9184a6452f39ae723b0d65431db"
+    sha256 cellar: :any, arm64_golden_gate: "c3174720121f8245c480cbf4080dbe920d193475c782a2a4d39b3a739113e0b5"
+    sha256 cellar: :any, arm64_tahoe:       "47dde38d071be4b4b72042259950a961724c6a40222d0d5785b23e67a3e7e15e"
+    sha256 cellar: :any, arm64_sequoia:     "07afd3addc982da7d55bd3de982171df04c128397ef4bbd8d7b0917ac924af0b"
+    sha256 cellar: :any, arm64_linux:       "f65052a5b96b8c5435a119596f36b00049c8c8701a9acf843d7802c42d5e9bed"
+    sha256 cellar: :any, x86_64_linux:      "b4c87e6f83025c6da81b0556b454e4039391de29e0520f8b1093ba083797d09b"
   end
 
   depends_on "boost" => :build
   depends_on "libwpg" => :build
   depends_on "pkgconf" => :build
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "librevenge"
   depends_on "libwpd"
 
@@ -36,12 +34,13 @@ class Libmspub < Formula
     patch :DATA
   end
 
+  deny_network_access!
+
   def install
     # icu4c 75+ needs C++17 and icu4c 76+ needs icu-uc
     # TODO: Fix upstream
-    icu4c = deps.find { |dep| dep.name.match?(/^icu4c(@\d+)?$/) }
-                .to_formula
-    ENV["ICU_LIBS"] = "-L#{icu4c.opt_lib} -licui18n -licuuc"
+    icu4c_lib = dep("icu4c").opt_lib
+    ENV["ICU_LIBS"] = "-L#{icu4c_lib} -licui18n -licuuc"
     ENV.append "CXXFLAGS", "-std=gnu++17"
 
     system "./configure", "--disable-silent-rules",
@@ -64,9 +63,9 @@ class Libmspub < Formula
       }
     CPP
     system ENV.cxx, "test.cpp", "-o", "test", "-lrevenge-stream-0.0",
-                    "-I#{Formula["librevenge"].include}/librevenge-0.0",
+                    "-I#{formula_opt_include("librevenge")}/librevenge-0.0",
                     "-lmspub-0.1", "-I#{include}/libmspub-0.1",
-                    "-L#{lib}", "-L#{Formula["librevenge"].lib}"
+                    "-L#{lib}", "-L#{formula_opt_lib("librevenge")}"
     system "./test"
   end
 end

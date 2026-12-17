@@ -1,18 +1,18 @@
 class Httm < Formula
   desc "Interactive, file-level Time Machine-like tool for ZFS/btrfs"
   homepage "https://github.com/kimono-koans/httm"
-  url "https://github.com/kimono-koans/httm/archive/refs/tags/0.49.9.tar.gz"
-  sha256 "c9d24d296942569408fe5a625a0fbb8d833ffd7d43d56532396d7dfad3033f80"
+  url "https://github.com/kimono-koans/httm/archive/refs/tags/0.51.1.tar.gz"
+  sha256 "4c7e8947d41478f6f995046987614a1903e35766fe8a1a8e0847de7a7b805b24"
   license "MPL-2.0"
   head "https://github.com/kimono-koans/httm.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "08a10782768d68b15eef56e3818fe93920c79c1730388c641d2b9a52c417d407"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "116dd30cbeef177bae5dd044704bddc865e614a85bb1ac0ebf5e8541a3381faf"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c641ecc94b07cfa7a42b19bea9333d152f05ab7fe4ccbd0729ffb7f31f989417"
-    sha256 cellar: :any_skip_relocation, sonoma:        "24eab643a38917fa113c2f2936ae34545ae6a177052beff6c228b2a91d371172"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "755cb3101755824614938e4163569c460a63f7e742e06dec7941f88ac1a390ba"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e4e254e917848d604518a8a4a7302b331e938a31944755f95ff2afa2114b75dc"
+    manifest_sha256 "b6b40085e98f31e52628e8dc0d74e783b9c50b3275f5d2de9f810b3c6300041a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e3d65f41ccaaf9d42e59bb8411426f38615db96752cbb674e6219ba507b3e88e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f093959bdae23e8ecee8df9b8bd3c5998dce40740d53b8c8a30b01df85fe3c49"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f3a761da79e41be6c9f49ab7d7afc9f8cab9570bb6344618fe1694fbeceb8fb4"
+    sha256 cellar: :any,                 arm64_linux:       "fb72b77786d49a55b94596b8a2ba7c03046554ddba1c98b6255af046493cfde2"
+    sha256 cellar: :any,                 x86_64_linux:      "4600d73a9dd8a9b781666b487c3f8f0bb56b235a742d1028de45b123326547c9"
   end
 
   depends_on "rust" => :build
@@ -22,6 +22,12 @@ class Httm < Formula
   end
 
   conflicts_with "nicotine-plus", because: "both install `nicotine` binaries"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(features: ["xattrs", "acls"])
@@ -34,9 +40,11 @@ class Httm < Formula
   end
 
   test do
+    assert_match version.to_s, shell_output("#{bin}/httm --version")
+
     touch testpath/"foo"
-    assert_equal "ERROR: httm could not find any valid datasets on the system.",
-      shell_output("#{bin}/httm #{testpath}/foo 2>&1", 1).strip
-    assert_equal "httm #{version}", shell_output("#{bin}/httm --version").strip
+    output = shell_output("#{bin}/httm #{testpath}/foo 2>&1", 1)
+    assert_match "WARN: httm could not identify any proximate dataset", output
+    assert_match "ERROR: Requested paths do not currently exist", output
   end
 end

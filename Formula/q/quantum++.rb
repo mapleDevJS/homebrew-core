@@ -1,18 +1,21 @@
 class Quantumxx < Formula
   desc "Modern C++ quantum computing library"
-  homepage "https://github.com/softwareQinc/qpp"
-  url "https://github.com/softwareQinc/qpp/archive/refs/tags/v7.0.3.tar.gz"
-  sha256 "aecf8a56fa88bb68f53bc593f28150faa0a6e96207b0ab1d5022d0bd0b53a419"
+  homepage "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0208073"
+  url "https://github.com/softwareQinc/qpp/archive/refs/tags/v8.0.0.tar.gz"
+  sha256 "fd58258fd9c15554713f43fad25ed2676f59a8c0df7fe7996c22d45ae3cb3eb2"
   license "MIT"
   head "https://github.com/softwareQinc/qpp.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "3945ee9bbfaf5da8a42c01330615bb3aad9268ab5fe3c6e9f5330c8e0e8e9b96"
+    manifest_sha256 "caefd9734c4bc2dfcfd3b2e5a4ebbe84d069481435c073bd4bb46329775389f9"
+    sha256 cellar: :any_skip_relocation, all: "0750d36e8676217a618b4f2ab85bb5a2f04a44cb88c7aa2243f8a11c807eeac9"
   end
 
   depends_on "cmake" => [:build, :test]
   depends_on "eigen"
   depends_on "pybind11"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

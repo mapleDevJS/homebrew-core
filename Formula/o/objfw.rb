@@ -1,8 +1,8 @@
 class Objfw < Formula
   desc "Portable, lightweight framework for the Objective-C language"
   homepage "https://objfw.nil.im/"
-  url "https://objfw.nil.im/downloads/objfw-1.5.1.tar.gz"
-  sha256 "fde83565ad1c6aaea2713770ede8f47f1b1e464c9251dde4801e1c614930cdf6"
+  url "https://objfw.nil.im/downloads/objfw-1.5.7.tar.gz"
+  sha256 "e637c32731dc07396b812c4019f34d1417a3f7aa39d450b7f27c9bcdc23b3e12"
   license "LGPL-3.0-only"
   head "https://git.nil.im/ObjFW/ObjFW.git", branch: "main"
 
@@ -12,26 +12,26 @@ class Objfw < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "4aca22fe35b66db1f2c0b8808520780e46b6a17cf9238262f4c7d8c2aba55396"
-    sha256 arm64_sequoia: "8d6a02fb7c647068536cdcc7ac56ee53b945e9e0ae1ac1f01002ec75edfcb7d7"
-    sha256 arm64_sonoma:  "10bbac85b100f0fe4f24ff5ec41cb7c339418a131269a3ce7896f5c3dc3a6b04"
-    sha256 sonoma:        "38797298bcdd01e52e7926cdf6523c49ab24ff36eefc72f3523be211ac32ae2a"
-    sha256 arm64_linux:   "132fde952366c5234483410e288bcc77b99c2d1fdf0e35e679372f4fe1e39004"
-    sha256 x86_64_linux:  "a68440b6b1f6e5b9aea52a4beb2a5a732e6e9c33c4a7035d4a2d4f26d7b9ad6e"
+    rebuild 1
+    manifest_sha256 "6a3f36de9545204cbaebfb5a21e302c70de9cf6e4a10a6fc16e832f0183efb10"
+    sha256 arm64_golden_gate: "582e436d5ca560d556602a93cdf250a14aeff4b367c2619c4dee381ee2d6bbbb"
+    sha256 arm64_tahoe:       "10b176023682f5111607d0e3c9f7bb0fbf6d7b662835ba0747abd53e4c1afda0"
+    sha256 arm64_sequoia:     "06bed702a19c019baead09d2b29b9a7049d00cb6907239c3f2ba3d158b1d63b2"
+    sha256 arm64_linux:       "73803cebaac8ffee2c5d65206dba8a1cae5c450f62e48dcf73ab2d240c787ba7"
+    sha256 x86_64_linux:      "52d1fd8eace8f3ea3b0654ad97084ab04e3774885160509a92718ded789752fa"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
-  on_linux do
-    depends_on "llvm"
-    depends_on "zlib-ng-compat"
-  end
+  uses_from_macos "llvm" => :no_linkage
 
   fails_with :gcc
 
   patch :DATA
+
+  deny_network_access!
 
   def install
     ENV.clang if OS.linux?

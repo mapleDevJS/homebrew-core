@@ -1,9 +1,9 @@
 class Mkvtoolnix < Formula
   desc "Matroska media files manipulation tools"
   homepage "https://mkvtoolnix.download/"
-  url "https://mkvtoolnix.download/sources/mkvtoolnix-97.0.tar.xz"
-  mirror "https://fossies.org/linux/misc/mkvtoolnix-97.0.tar.xz"
-  sha256 "5d43bf66e011ff5af09516a2dba2fb717b1631791a3a7498fcf74849a86929d3"
+  url "https://mkvtoolnix.download/sources/mkvtoolnix-104.0.tar.xz"
+  mirror "https://fossies.org/linux/misc/mkvtoolnix-104.0.tar.xz"
+  sha256 "8f07b39d6cea1aad029f253e0e6e6a54c0e0f3ba91bfc3b2157915630d48a62b"
   license "GPL-2.0-or-later"
   compatibility_version 1
 
@@ -13,17 +13,17 @@ class Mkvtoolnix < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any, arm64_tahoe:   "931bca75c5e9e75a4de2c8c8a7aafcaaf09b82dbf3510b2a3b5f30531a6143a3"
-    sha256 cellar: :any, arm64_sequoia: "d34b76af529bb7cb82edbb656cde7c8fb1ac1fc148cc014a3f9d9250a7b25eb8"
-    sha256 cellar: :any, arm64_sonoma:  "b9ced3dc51e9ea65d6cb9ced9f2a82112e65790f9149f23d1d66f0eebc038325"
-    sha256 cellar: :any, sonoma:        "4398e1b2789590bd093273eb94a1f447bdc2de4958346e6c907310bc49490854"
-    sha256               arm64_linux:   "78073ffc9cd1eb2e3aa674d6d6aaf6596593d550f7c5bd109a73bc0ec5197457"
-    sha256               x86_64_linux:  "11cf9351d97011ce359a70304cbe942ed4a2b786526b6f537e86a252ec1eb51f"
+    manifest_sha256 "3bf67725e92cac466417619cdd2aa22f67baf882f1f9d98bfbfb6a2764c196fa"
+    sha256 cellar: :any, arm64_golden_gate: "ea821b71369fee9a9998aafddd5ea40d880fcd30785effd5483b647fd85b67b6"
+    sha256 cellar: :any, arm64_tahoe:       "c77489e8a4c7f14b0605fd63a6027447c9ea9f320596905e78b08d19a04f88c6"
+    sha256 cellar: :any, arm64_sequoia:     "9a8119d0aacce247a2a7329477c270eb5dc8f8d521e05f2890c865df49db732a"
+    sha256               arm64_linux:       "387914e1da192c76d4026c015462e3dbaa131f08502e96b9f1cd1b4ff67ecee6"
+    sha256               x86_64_linux:      "e370490eaff1b0d05376a170367306a35c9109254faf4ab2590345fe417609be"
   end
 
   head do
     url "https://codeberg.org/mbunkus/mkvtoolnix.git", branch: "main"
+
     depends_on "autoconf" => :build
     depends_on "automake" => :build
     depends_on "libtool" => :build
@@ -56,7 +56,7 @@ class Mkvtoolnix < Formula
     depends_on "zlib-ng-compat"
   end
 
-  conflicts_with cask: "mkvtoolnix-app"
+  deny_network_access!
 
   def install
     # Remove bundled libraries
@@ -69,16 +69,16 @@ class Mkvtoolnix < Formula
     extra_includes = ""
     extra_libs = ""
     features.each do |feature|
-      extra_includes << "#{Formula[feature].opt_include};"
-      extra_libs << "#{Formula[feature].opt_lib};"
+      extra_includes << "#{formula_opt_include(feature)};"
+      extra_libs << "#{formula_opt_lib(feature)};"
     end
-    extra_includes << "#{Formula["utf8cpp"].opt_include}/utf8cpp;"
+    extra_includes << "#{formula_opt_include("utf8cpp")}/utf8cpp;"
     extra_includes.chop!
     extra_libs.chop!
 
     system "./autogen.sh" if build.head?
-    system "./configure", "--with-boost=#{Formula["boost"].opt_prefix}",
-                          "--with-docbook-xsl-root=#{Formula["docbook-xsl"].opt_prefix}/docbook-xsl",
+    system "./configure", "--with-boost=#{formula_opt_prefix("boost")}",
+                          "--with-docbook-xsl-root=#{formula_opt_prefix("docbook-xsl")}/docbook-xsl",
                           "--with-extra-includes=#{extra_includes}",
                           "--with-extra-libs=#{extra_libs}",
                           "--disable-gui",

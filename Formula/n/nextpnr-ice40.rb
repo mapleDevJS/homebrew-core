@@ -1,18 +1,19 @@
 class NextpnrIce40 < Formula
   desc "Portable FPGA place and route tool for Lattice iCE40"
   homepage "https://github.com/YosysHQ/nextpnr"
-  url "https://github.com/YosysHQ/nextpnr/archive/refs/tags/nextpnr-0.10.tar.gz"
-  sha256 "374393094cdf7b2aae415cebf0994840b4a355bb95e89c683ef19f95f0b14dc2"
+  url "https://github.com/YosysHQ/nextpnr/archive/refs/tags/nextpnr-0.11.1.tar.gz"
+  sha256 "2af682d94abf3f3e116f2fad36dc7db314fa93bfbb185e63619f2ec4f5fe40dc"
   license "ISC"
+  revision 2
   head "https://github.com/YosysHQ/nextpnr.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f8d35ebf37436515566c1d2dd1bb0a87e9fb11815d1729ed3d0b7a7fb46d56d8"
-    sha256 cellar: :any,                 arm64_sequoia: "7d29a823778a62e5316b2a60301e256f9c351ba19c3f2e52b0b3b8932c37ded3"
-    sha256 cellar: :any,                 arm64_sonoma:  "db90d1891b3bb2a427704793460190973b4a4f9ee9a93f0c5c702ec1026e2e96"
-    sha256 cellar: :any,                 sonoma:        "4842370686c14ab5cfd921120c8f1bd8f9773103420d58acc65afce1c89785a5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e274bb3f988d996725a644c6461e3a6d0d4e90328cdafdda635141e0774f542f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2cefe1fa9d3b1b178e88c74eb073512487d5f0874c72c13b7ea0452dce528dd7"
+    manifest_sha256 "8f7f02fff1089613c9e48994e2cf543deeafa10c9f843780f6c243ccc0a02737"
+    sha256 cellar: :any, arm64_golden_gate: "d97901ecf10487fd92f7f34a193e1e0698499ca040003f9841ce676d42bc5f7a"
+    sha256 cellar: :any, arm64_tahoe:       "7f02efbd0f4bc7f93ffe34d0c640b59fc0cf942de0831832e39a880f6fe11e11"
+    sha256 cellar: :any, arm64_sequoia:     "3b43f3393502055f80869b1f9a4da0dfd12ea09e26dcfc334e03ed3eddf79ab0"
+    sha256 cellar: :any, arm64_linux:       "84f4dc9f9b0703b535b08fbd277702e0ae7528521bfb0f749df49bcaff0c844a"
+    sha256 cellar: :any, x86_64_linux:      "1d081f85065dc8535c8e9fb85ee16b99a2cc6f04be83d4ad4aaaa3daa9906fc7"
   end
 
   depends_on "cmake" => :build
@@ -20,7 +21,9 @@ class NextpnrIce40 < Formula
   depends_on "boost"
   depends_on "eigen"
   depends_on "icestorm"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
+
+  deny_network_access!
 
   def install
     icestorm = Formula["icestorm"]
@@ -36,8 +39,8 @@ class NextpnrIce40 < Formula
   end
 
   test do
-    yosys = Formula["yosys"].opt_bin/"yosys"
-    icepack = Formula["icestorm"].opt_bin/"icepack"
+    yosys = formula_opt_bin("yosys")/"yosys"
+    icepack = formula_opt_bin("icestorm")/"icepack"
     cp_r (pkgshare/"examples/blinky").children, testpath
     system yosys, "blinky.ys"
     system bin/"nextpnr-ice40", "--hx1k", "--package", "tq144", "--json", "blinky.json",

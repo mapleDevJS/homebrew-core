@@ -1,10 +1,9 @@
 class LinuxHeadersAT515 < Formula
   desc "Header files of the Linux kernel"
   homepage "https://kernel.org/"
-  url "https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.15.202.tar.gz"
-  sha256 "7459799f7138c67817f587225d453647b2219f5371d0b610823a5fcecbc496d8"
-  license "GPL-2.0-only"
-  revision 1
+  url "https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.15.227.tar.gz"
+  sha256 "57f3c4f643d5205da0dcc831807f91dc3fbe77366edf90bb397f54537b01e00f"
+  license "GPL-2.0-only" => { with: "Linux-syscall-note" }
   compatibility_version 1
 
   livecheck do
@@ -13,13 +12,20 @@ class LinuxHeadersAT515 < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "6cbf863563b2e3c05b2ca1be1e7ef340286d50333ff00a9d7657da75efd39bd9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "f0b371a097922a88d08903513193bdad78f25d03d8ecf6cd195e921d8ba6a3f7"
+    manifest_sha256 "784a3ab0c178e9d5887f3c36d269b6f7406e43e32cee315f581a7d309a629ef5"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "dbc4cdba62b85604942481875815155c4c8c07e0d760028ec44ed82ef6a38f59"
+    sha256 cellar: :any_skip_relocation, x86_64_linux: "1072391c5797bcc2ce62fb8151e58370135286cebfab097c841382f017c54dda"
   end
 
   keg_only :versioned_formula
 
+  # Projected EOL of Dec 2026 and not used by any Homebrew glibc
+  deprecate! date: "2026-12-31", because: :unmaintained
+  disable! date: "2027-12-31", because: :unmaintained
+
   depends_on :linux
+
+  deny_network_access!
 
   def install
     system "make", "headers"

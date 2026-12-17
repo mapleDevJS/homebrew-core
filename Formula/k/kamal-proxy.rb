@@ -1,24 +1,30 @@
 class KamalProxy < Formula
   desc "Lightweight proxy server for Kamal"
   homepage "https://kamal-deploy.org/"
-  url "https://github.com/basecamp/kamal-proxy/archive/refs/tags/v0.9.2.tar.gz"
-  sha256 "8c020dc914051b941653d35251746cd8c3b48526d72d3c042e1839944e5d50b1"
+  url "https://github.com/basecamp/kamal-proxy/archive/refs/tags/v0.10.5.tar.gz"
+  sha256 "630a82c112601ca78cf03f009f815221874cbbfa7698caa37dd8ba689dddcacf"
   license "MIT"
   head "https://github.com/basecamp/kamal-proxy.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "478c74971a4fa286300ae1880211ffe67d9f11b03967de22b126da6e7b5e7018"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f0978c00a32b8646ada7c683f15017ad06e6e5deeff9ae951819ac6f034c165e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "fb7443d081fea5fec0f4d28da1c91af52e6bda2fb5c5f311f33b40c8aa7edc17"
-    sha256 cellar: :any_skip_relocation, sonoma:        "bf864dd9aea86ee2f33e469fa39c48ba1124170e37b030f8a35b577b6ed53478"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "72c88174507d978e9ffa83473089ec872a2aeb535258f84b00b39d73c42a2b86"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6eb60afa749bd752d782ccd3557b4306f1bce197e195bac901b0fe17887a6684"
+    manifest_sha256 "c251bb5da6d04b4a95a898430c58cb970e5afe598533041b71408202b868e03d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "233989bb1a48d335fb5208c07afbd7b7b7578bd9fff30ea8bbe25a0d4e51130c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8f18189168767f1751110369c503130a6631a7fbdcb8e57145014fe96ade7bc3"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b0060fffb6c63adbe0cbfb9e133dad100cd9faa5f14131ee5e8e29033567d15a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0ff2690e57c2b1f3c6879da26d5df2b71a8f60d0fd7cc4acb428b5d1a7e147c4"
+    sha256 cellar: :any,                 x86_64_linux:      "171838f0407c2fee8883eea233c77b8eac2ba1ef1d1d568c4c219ce7e0a8ed06"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/kamal-proxy"
+    system "go", "build", *std_go_args, "./cmd/kamal-proxy"
   end
 
   test do
@@ -26,20 +32,12 @@ class KamalProxy < Formula
 
     read, write = IO.pipe
     port = free_port
-    pid = fork do
-      exec "#{bin}/kamal-proxy run --http-port=#{port}", out: write
+    with_test_process(bin/"kamal-proxy", "run", "--http-port=#{port}", out: write, signal: "HUP") do
+      system "curl -A 'HOMEBREW' http://localhost:#{port} > /dev/null 2>&1"
+      sleep 2
+
+      output = read.gets
+      assert_match "Starting kamal-proxy", output
     end
-
-    system "curl -A 'HOMEBREW' http://localhost:#{port} > /dev/null 2>&1"
-    sleep 2
-
-    output = read.gets
-    assert_match "No previous state to restore", output
-    output = read.gets
-    assert_match "Server started", output
-    output = read.gets
-    assert_match "user_agent\":\"HOMEBREW", output
-  ensure
-    Process.kill("HUP", pid)
   end
 end

@@ -1,16 +1,19 @@
 class Distrobox < Formula
   desc "Use any Linux distribution inside your terminal"
-  homepage "https://distrobox.privatedns.org/"
-  url "https://github.com/89luca89/distrobox/archive/refs/tags/1.8.2.4.tar.gz"
-  sha256 "83eab6ba893dce56f0523a70ebfcf2a78f7785637a6895255777ef1b72d4eb89"
+  homepage "https://distrobox.it/"
+  url "https://github.com/89luca89/distrobox/archive/refs/tags/1.8.2.6.tar.gz"
+  sha256 "693c85f44720f9c2be8691141eaa1dc2773ee37e63ae02fff8b838dcf54c413e"
   license "GPL-3.0-only"
   head "https://github.com/89luca89/distrobox.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "a1814a43984eef9eddffc4160bfb83deb20dc575403bbe8e04aa3a46560da3a4"
+    manifest_sha256 "442923a801883a4c55f2c1aa76f68adafd20d1d31be51ad0a609939bb22e4e8d"
+    sha256 cellar: :any_skip_relocation, all: "47c1745517891cff236b37ed263c774b7a30c871946a32987065f3486c9b44ae"
   end
 
   depends_on :linux
+
+  deny_network_access!
 
   def install
     system "./install", "--prefix", prefix

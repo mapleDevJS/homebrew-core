@@ -1,9 +1,12 @@
 class Keychain < Formula
+  include Language::Python::Virtualenv
+
   desc "User-friendly front-end to ssh-agent(1)"
   homepage "https://www.funtoo.org/Keychain"
-  url "https://github.com/danielrobbins/keychain/archive/refs/tags/2.9.8.tar.gz"
-  sha256 "a747ffbaf60ebd52c26a51cc6a98c30906023efe7c171a273a3ef683405a6281"
-  license "GPL-2.0-only"
+  url "https://github.com/danielrobbins/keychain/archive/refs/tags/3.0.11.tar.gz"
+  sha256 "e5db14dd44caab2b479c00a7b3e2ce801d7ef6577a8bbf4f5295cd238da86115"
+  license "GPL-3.0-only"
+  head "https://github.com/danielrobbins/keychain.git", branch: "master"
 
   livecheck do
     url :stable
@@ -11,13 +14,18 @@ class Keychain < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "d8fb562a700633877515b8d3cdcf54794b9e153028279bd6c0596cc1e5b64404"
+    manifest_sha256 "893417b27ff68d0b66fc0cb47239d97dcd2d0ba737eb09b749b3549f873aaed7"
+    sha256 cellar: :any_skip_relocation, all: "2bb96d48ab302f94dc2b0c945583d50ba259f693d4523712b6f8aedc63561b0a"
   end
 
+  depends_on "python-setuptools" => :build
+  depends_on "python@3.15"
+
+  deny_network_access!
+
   def install
-    system "make"
-    bin.install "keychain"
-    man1.install "keychain.1"
+    venv = virtualenv_create(libexec, python3)
+    venv.pip_install_and_link(buildpath, build_isolation: false)
   end
 
   test do

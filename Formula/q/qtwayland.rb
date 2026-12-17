@@ -1,10 +1,9 @@
 class Qtwayland < Formula
   desc "Wayland platform plugin and QtWaylandCompositor API"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtwayland-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtwayland-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtwayland-everywhere-src-6.11.0.tar.xz"
-  sha256 "e710e6e760f92922b86e4dd68f6bbe94ef6510919519d1b0068e874b5ad84d37"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtwayland-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtwayland-everywhere-src-6.12.1.tar.xz"
+  sha256 "226cafcfd3b8c009f178d157d0772f902f6ee693ee39d219aba50eef0473c143"
   license all_of: [
     "GPL-3.0-only", # WaylandCompositor
     { any_of: ["LGPL-3.0-only", "GPL-2.0-only", "GPL-3.0-only"] }, # WaylandClient
@@ -14,6 +13,7 @@ class Qtwayland < Formula
     "LGPL-2.1-or-later", # src/3rdparty/protocol/appmenu/
     "MIT",               # src/3rdparty/protocol/
   ]
+  compatibility_version 1
   head "https://code.qt.io/qt/qtwayland.git", branch: "dev"
 
   livecheck do
@@ -21,8 +21,9 @@ class Qtwayland < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "f8fb0f841454cd060f8fb449b38fc88e2911de6c7c444dff7cbfafca0b6e2d6f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "b204aede43af23e5e7724c54894ea0d94f1c7182ba281f959a3679c8fa995159"
+    manifest_sha256 "20cb3943959de862ae5b2fc2d2e7bf3d5b204ce3c335fd519449eef62f0cf019"
+    sha256 cellar: :any, arm64_linux:  "e025e86c70c0b2d4063084ae3f26b05b8fe0efb60d91af542aa44fc2c7186a36"
+    sha256 cellar: :any, x86_64_linux: "0e6d00a5cb7a9e788a480811f2406d803ccca8e7330bf1a3cea655601563895e"
   end
 
   depends_on "cmake" => :build
@@ -36,6 +37,8 @@ class Qtwayland < Formula
   depends_on "qtdeclarative"
   depends_on "qtsvg"
   depends_on "wayland"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-G", "Ninja",
@@ -92,6 +95,6 @@ class Qtwayland < Formula
     ENV["LC_ALL"] = "en_US.UTF-8"
     ENV["QT_QPA_PLATFORM"] = "minimal"
     ENV["XDG_RUNTIME_DIR"] = testpath
-    system Formula["qtdeclarative"].bin/"qml", "test.qml"
+    system formula_opt_bin("qtdeclarative")/"qml", "test.qml"
   end
 end

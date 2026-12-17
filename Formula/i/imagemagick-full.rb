@@ -1,23 +1,24 @@
 class ImagemagickFull < Formula
   desc "Tools and libraries to manipulate images in many formats"
-  homepage "https://imagemagick.org/index.php"
-  url "https://imagemagick.org/archive/releases/ImageMagick-7.1.2-18.tar.xz"
-  sha256 "abb85df40f06fddf17d031629c7ad2778a55d478a8bff80d55ffee75c90a3982"
+  homepage "https://imagemagick.org"
+  url "https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-38/ImageMagick-7.1.2-38.tar.xz"
+  sha256 "5e0a1e8bee1cf891e543e79c14e2f5debd44a40fe6badf6ae4471fdb20581038"
   license "ImageMagick"
   head "https://github.com/ImageMagick/ImageMagick.git", branch: "main"
 
   livecheck do
-    url "https://imagemagick.org/archive/"
-    regex(/href=.*?ImageMagick[._-]v?(\d+(?:\.\d+)+-\d+)\.t/i)
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+-\d+)$/i)
+    strategy :github_releases
   end
 
   bottle do
-    sha256 arm64_tahoe:   "5cdd956ba0821e1e18e255aec63b73d12bdaf6abe82168c017f370ae277e25cf"
-    sha256 arm64_sequoia: "ca9f49704692179be90521a088631058836b7ffbc887d735418a1736d7ec7d08"
-    sha256 arm64_sonoma:  "2a3bef01bd0e31e7b1990a282919579b6d2aaf32afca48d362229fea31832c71"
-    sha256 sonoma:        "2759c70a547d0e0a2c3bce73045a6fb10fd3c1a0e5d226c60009852e9c4b32bc"
-    sha256 arm64_linux:   "4eca09f52655066d217e0072c70195bfc25fa45022d1a98f05b9de016ae7845f"
-    sha256 x86_64_linux:  "8f2af334f01f4d1743fdf6e2b9ef89c1210c8358f1cad246684ebcd61a7a9ec3"
+    manifest_sha256 "f9ef474f80e4e92bbb6afe12950a945c1c9b4fb119c03ee0a69931ebdab2651c"
+    sha256 arm64_golden_gate: "f4dd9940f7a596d8358c93736efe52835c0c24e78ebc8850608fc562527172f4"
+    sha256 arm64_tahoe:       "d67a1c8ec96883e843155098da6ef539e63b95c3b5539ce8505b7e4be569b8b5"
+    sha256 arm64_sequoia:     "ed07527760f586aff94e01e9ae95f3f707c0f13e9ad27ae354904ab29194b3ac"
+    sha256 arm64_linux:       "f66614f04efbb4d759968e270a0f41a701fe318a18a77c5c4c16d11520087a52"
+    sha256 x86_64_linux:      "8b284c400d472b32fa0e115aa12df798e33b6cd72376fef72352b7a02dcd7ca3"
   end
 
   keg_only :versioned_formula
@@ -44,6 +45,7 @@ class ImagemagickFull < Formula
   depends_on "openjpeg"
   depends_on "webp"
   depends_on "xz"
+  depends_on "zstd"
 
   uses_from_macos "bzip2"
   uses_from_macos "libxml2"
@@ -63,9 +65,11 @@ class ImagemagickFull < Formula
 
   skip_clean :la
 
+  deny_network_access!
+
   def install
     # Avoid references to shim
-    inreplace Dir["**/*-config.in"], "@PKG_CONFIG@", Formula["pkg-config"].opt_bin/"pkg-config"
+    inreplace Dir["**/*-config.in"], "@PKG_CONFIG@", formula_opt_bin("pkg-config")/"pkg-config"
     # versioned stuff in main tree is pointless for us
     inreplace "configure", "${PACKAGE_NAME}-${PACKAGE_BASE_VERSION}", "${PACKAGE_NAME}"
 

@@ -1,21 +1,26 @@
 class CloudformationGuard < Formula
   desc "Checks CloudFormation templates for compliance using a declarative syntax"
   homepage "https://github.com/aws-cloudformation/cloudformation-guard"
-  url "https://github.com/aws-cloudformation/cloudformation-guard/archive/refs/tags/3.2.0.tar.gz"
-  sha256 "55327efeaf1b022815e92437a546157b00caa3017d70a20b33ba1e7ca2181c54"
+  url "https://github.com/aws-cloudformation/cloudformation-guard/archive/refs/tags/3.4.0.tar.gz"
+  sha256 "bf81fdf32225778195af11202290ac0a71072f85abe902be47d20b3db49f8da8"
   license "Apache-2.0"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f9fb34acc786d34e3fea5a65f1247b839c12fe80b8094d2345aef10f38e25be2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b05179631ee4c2966763c043bc0ea9ea613434605753e02ae121ba7a64ff4db2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5e9bd81d7cdd41cadc72b376f4d56f3ad6372261fcc3ed3c2cbfb9a63af584c4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e5fbcfe68ca3437637d3026d161ddec4fc92067285c42a8acacf17159851f590"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2e7f63073241eb277f8e9a250989af79c15519fe89cdbacf2a05e6a1b2ebd745"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d52af0ecca251ad205a93a59fbdbffe71f6d1eb72aa2f7be69fb27ed04559a16"
+    manifest_sha256 "bba03c19f22793b9c8a7976fba6ab8ca39f1960f6afe9e0206ddcc57b8882173"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3ef8170d96069cb28b78d7917bc43212c362c52d9f938fafd785bf8718d33daa"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "26241f0afca799bfb64d7ad59c65e8fb3c900ee1e1e5d73380972be61276d385"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "668569ba13b78f05582aaebc5295e65142985b73b4b5a123c528adb6dd1cc591"
+    sha256 cellar: :any,                 arm64_linux:       "5e6d7ff18a72d2100c9d5ee3a6969c7a02eadbea09cf1bb1d3b34336d5d9a813"
+    sha256 cellar: :any,                 x86_64_linux:      "673e5b68677f5d916664156d4db414d2959b2aadec7f483d5dc129cdd90cb547"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "guard")

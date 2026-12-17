@@ -1,24 +1,31 @@
 class Subfinder < Formula
   desc "Subdomain discovery tool"
-  homepage "https://github.com/projectdiscovery/subfinder"
-  url "https://github.com/projectdiscovery/subfinder/archive/refs/tags/v2.13.0.tar.gz"
-  sha256 "7519b9f6722ef768280cc102da13c10e54e068661a85ec9400e78b8639f378c6"
+  homepage "https://projectdiscovery.io"
+  url "https://github.com/projectdiscovery/subfinder/archive/refs/tags/v2.17.0.tar.gz"
+  sha256 "f9fffdfac6b9668eb8497e661a6ccd24cf83a0f459a41902ad0a782e63b39a2b"
   license "MIT"
   head "https://github.com/projectdiscovery/subfinder.git", branch: "dev"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "131a695ba52f36cdbbb2693d6f0d978c7d5d19d9bccfc152179b9fdf181d370c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b6dedf3d925b33b743650d35dba5ca96724ab4dc20965f490b648b4a3d418b5c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5449fcedb186fd7c89c765c064bce02cb3180a8da4616c9747f5cfcee6707017"
-    sha256 cellar: :any_skip_relocation, sonoma:        "68e1299ab6a0b0b0bbcc25fd89289af209a95d636d560e10e9d84d864b8114e1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c236e5c31cd3fc49248f17e8f10ed70c0ea2dab4822251b7704185b5abac6bb8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "026df80d9996f9b0021b659c22a4b6eb84292f989c7dc3dc68ab2bba49e48338"
+    manifest_sha256 "52a95563fe971d27a08fd8bb27439a1e14ffbf22ea93d6b8d3c00d083d257cec"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a4756202a9368f5dddaf42f745805abf4aeb518114d04995dacb000b869611d1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "64c7eaaff7b8189c5d902f902a46a11fb34863422596d3cf97738b8ce2f02038"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cdfe1219db008f349083ea0dd9137270aa420fbbc67ac7bf3c74f78482e0afc0"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "024d4395e47a92a8c137edfdad1d0dd6219a3aa37f3879a0ee3c6a275b01887a"
+    sha256 cellar: :any,                 x86_64_linux:      "c24d5c7cb5a6a93b321f0c97581cca30e4ef27b49dd879b3021a14de263726cf"
   end
 
   depends_on "go" => :build
 
+  # `test do` block performs DNS enumeration
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/subfinder"
+    system "go", "build", *std_go_args, "./cmd/subfinder"
   end
 
   test do

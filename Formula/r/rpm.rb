@@ -1,53 +1,41 @@
 class Rpm < Formula
   desc "Standard unix software packaging tool"
   homepage "https://rpm.org/"
+  # Using GitHub tarball rather than ftp.osuosl.org to support autobump
+  url "https://github.com/rpm-software-management/rpm/releases/download/rpm-6.1.1-release/rpm-6.1.1.tar.bz2"
+  sha256 "9ae1074c9a2888d616b40ddbaa1477683914b76d05a02e9671f59b3e09b844ad"
   license all_of: [
-    "GPL-2.0-only",
+    "GPL-2.0-or-later",
     "LGPL-2.0-or-later", # rpm-sequoia
   ]
-  revision 1
   version_scheme 1
   compatibility_version 1
   head "https://github.com/rpm-software-management/rpm.git", branch: "master"
 
-  stable do
-    # Using GitHub tarball rather than ftp.osuosl.org to support autobump
-    url "https://github.com/rpm-software-management/rpm/releases/download/rpm-4.20.1-release/rpm-4.20.1.tar.bz2"
-    sha256 "52647e12638364533ab671cbc8e485c96f9f08889d93fe0ed104a6632661124f"
-
-    # Backport commit needed to fix handling of -fhardened
-    patch do
-      url "https://github.com/rpm-software-management/rpm/commit/e1d7046ba6662eac9e5e7638e484eb792afa36cc.patch?full_index=1"
-      sha256 "ae5358bb8d2b4f1d1a80463adf6b4fa3f28872efad3f9157e822f9318876ad9c"
-    end
-  end
-
   livecheck do
     url "https://rpm.org/releases/"
-    regex(/RPM\s+v?(\d+(?:\.\d+)+)/i)
+    regex(/RPM\s+v?(\d+(?:\.\d+)+)(?=<)/i)
   end
 
   bottle do
-    sha256 arm64_tahoe:   "9c214ce074bddb955970b60106ebc155f0783a04e2af65080268ccecf7bd499b"
-    sha256 arm64_sequoia: "ec075b7ef916195ac245a831715ca4305641d607f5c82e9f81b437aa20d5ab8e"
-    sha256 arm64_sonoma:  "cc9845e73233b057da077d3504d8f5a19fcedffdac8a38965246b6c162030b49"
-    sha256 sonoma:        "862e0efee8b4876888c728c3921168cc1cb8ae74d4a787ef81278cd96d873e71"
-    sha256 arm64_linux:   "c8a0598905a3f1eb1c6ca3ea74e9e1313434a6055b9a45ff7c2500facfed373b"
-    sha256 x86_64_linux:  "936bb8258a1b95397a71270123f6298891fab5b9829c80447721693aa7e45a56"
+    manifest_sha256 "a7d99c6c18ca64d67fca43e929479e1280335f2c8c7b1eda86324848ee99a7c8"
+    sha256 arm64_golden_gate: "b8875b03a3d4c187efe3ab7be10e6c155965286442c230ffe784bb7d75b9aafd"
+    sha256 arm64_tahoe:       "af0241cb8261363be996ca5a651c709943a5b298186c04e66df88c44cb46d6b7"
+    sha256 arm64_sequoia:     "b8e7af9b0895eb4a2ed6440fe953dcde3f0cc7e16ac111eee907afc797593ee3"
+    sha256 arm64_linux:       "b04fb032f76930f05e753a44f1807cc6d04f7ef4fbe23471b1915b0d5c7023af"
+    sha256 x86_64_linux:      "a630cb7fe4b5f58b4c97033bb23d1b8a9ea0316cf2e18eee24f804128c6acdbd"
   end
 
   depends_on "cmake" => :build
   depends_on "gettext" => :build
-  depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
   depends_on "rust" => :build # for rpm-sequoia
+  depends_on "scdoc" => :build
 
-  depends_on "gmp"
   depends_on "libarchive"
   depends_on "libmagic"
   depends_on "lua"
-  # See https://github.com/rpm-software-management/rpm/issues/2222 for details.
-  depends_on macos: :ventura
-  depends_on "nettle" # for rpm-sequoia
+  depends_on "openssl@4" # for rpm-sequoia
   depends_on "pkgconf"
   depends_on "popt"
   depends_on "readline"
@@ -55,15 +43,17 @@ class Rpm < Formula
   depends_on "xz"
   depends_on "zstd"
 
+  uses_from_macos "llvm" => :build # for libclang
   uses_from_macos "bzip2"
 
   on_macos do
     depends_on "gettext"
     depends_on "libomp"
+    # See https://github.com/rpm-software-management/rpm/issues/2222 for details.
+    depends_on macos: :ventura
   end
 
   on_linux do
-    depends_on "llvm@21" => :build # LLVM 22 fails for nettle-sys
     depends_on "elfutils"
     depends_on "zlib-ng-compat"
   end
@@ -71,36 +61,35 @@ class Rpm < Formula
   conflicts_with "rpm2cpio", because: "both install `rpm2cpio` binaries"
 
   resource "rpm-sequoia" do
-    url "https://github.com/rpm-software-management/rpm-sequoia/archive/refs/tags/v1.8.0.tar.gz"
-    sha256 "a34de2923f07b2610de82baa42f664850a4caedc23c35b39df315d94cb5dc751"
+    url "https://github.com/rpm-software-management/rpm-sequoia/archive/refs/tags/v1.10.3.tar.gz"
+    sha256 "64de2578534e2d46079050ba79d4c1a462d7aa2cde01e619ecf99b7084e58044"
 
     livecheck do
       url :url
     end
   end
 
-  # Apply nixpkgs patch to work around build failure on macOS
-  # Issue ref: https://github.com/rpm-software-management/rpm/issues/3688
+  # Construct rpmstrPool with new so its std::shared_mutex is initialized on macOS
   patch do
-    on_macos do
-      url "https://raw.githubusercontent.com/NixOS/nixpkgs/3d52077f5a6331c12eeb7b6a0723b49bea10d6fe/pkgs/tools/package-management/rpm/sighandler_t-macos.patch"
-      sha256 "701ffe03d546484aac57789f3489c86842945ad7fb6f2cd854b099c4efa0f4e5"
-    end
-  end
-
-  def python3
-    "python3.14"
+    url "https://github.com/rpm-software-management/rpm/commit/5f2726246de792aac980867833b3357376145818.patch?full_index=1"
+    sha256 "f25cf0f3e7cf26dd5c4d25684d37d6a190d4afa8b463a37ce0e0bf09f52ad4c0"
+    type :unofficial
+    resolves "https://github.com/rpm-software-management/rpm/pull/4291"
   end
 
   def install
+    # Ensure that the `openssl` crate picks up the intended library.
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
+
     resource("rpm-sequoia").stage do |r|
       with_env(PREFIX: prefix) do
-        build_args = ["build", "--release"] # there is no `cargo install`-able components
-        system "cargo", *build_args, *std_cargo_args.reject { |arg| arg["--root"] || arg["--path"] }
+        cargo_args = std_cargo_args(features: "crypto-openssl").reject { |arg| arg["--root"] || arg["--path"] }
+        system "cargo", "build", "--lib", "--no-default-features", "--release", *cargo_args
       end
       # Rename the library to match versioned soname
-      versioned_lib = shared_library("librpm_sequoia", OS.mac? ? r.version.to_s : r.version.major.to_s)
+      versioned_lib = shared_library("librpm_sequoia", r.version.to_s)
       lib.install "target/release/#{shared_library("librpm_sequoia")}" => versioned_lib
+      lib.install_symlink versioned_lib => shared_library("librpm_sequoia", r.version.major.to_s)
       lib.install_symlink versioned_lib => shared_library("librpm_sequoia")
       (lib/"pkgconfig").install "target/release/rpm-sequoia.pc"
       ENV.append_path "PKG_CONFIG_PATH", lib/"pkgconfig"
@@ -113,7 +102,7 @@ class Rpm < Formula
 
     # ensure that pkg-config binary is found for dep generators
     inreplace "scripts/pkgconfigdeps.sh",
-              "/usr/bin/pkg-config", Formula["pkgconf"].opt_bin/"pkg-config"
+              "/usr/bin/pkg-config", formula_opt_bin("pkgconf")/"pkg-config"
 
     # work around Homebrew's prefix scheme which sets Python3_SITEARCH outside of prefix
     site_packages = prefix/Language::Python.site_packages(python3)
@@ -139,11 +128,13 @@ class Rpm < Formula
     system "cmake", "-S", ".", "-B", "_build", *args, *std_cmake_args
     system "cmake", "--build", "_build"
     system "cmake", "--install", "_build"
+    (var/"lib/rpm").mkpath
   end
 
-  def post_install
-    (var/"lib/rpm").mkpath
-    safe_system bin/"rpmdb", "--initdb" unless (var/"lib/rpm/rpmdb.sqlite").exist?
+  post_install_steps do
+    unless_path_exists "lib/rpm/rpmdb.sqlite", base: :var do
+      run "rpmdb", args: ["--initdb"], base: :bin
+    end
   end
 
   test do
@@ -161,7 +152,7 @@ class Rpm < Formula
       (testpath/"rpmbuild/#{dir}").mkpath
     end
     specfile = testpath/"rpmbuild/SPECS/test.spec"
-    specfile.write <<~EOS
+    specfile.write <<~SPEC
       Summary:   Test package
       Name:      test
       Version:   1.0
@@ -186,19 +177,19 @@ class Rpm < Formula
 
       %changelog
 
-    EOS
+    SPEC
     system bin/"rpmbuild", "-ba", specfile
     assert_path_exists testpath/"rpmbuild/SRPMS/test-1.0-1.src.rpm"
     assert_path_exists testpath/"rpmbuild/RPMS/noarch/test-1.0-1.noarch.rpm"
 
     info = shell_output("#{bin}/rpm --query --package -i #{testpath}/rpmbuild/RPMS/noarch/test-1.0-1.noarch.rpm")
-    assert_match "Name        : test", info
-    assert_match "Version     : 1.0", info
-    assert_match "Release     : 1", info
-    assert_match "Architecture: noarch", info
-    assert_match "Group       : Development/Tools", info
-    assert_match "License     : Public Domain", info
-    assert_match "Source RPM  : test-1.0-1.src.rpm", info
+    assert_match "Name         : test", info
+    assert_match "Version      : 1.0", info
+    assert_match "Release      : 1", info
+    assert_match "Architecture : noarch", info
+    assert_match "Group        : Development/Tools", info
+    assert_match "License      : Public Domain", info
+    assert_match "Source RPM   : test-1.0-1.src.rpm", info
     assert_match "Trivial test package", info
 
     files = shell_output("#{bin}/rpm --query --list --package #{testpath}/rpmbuild/RPMS/noarch/test-1.0-1.noarch.rpm")

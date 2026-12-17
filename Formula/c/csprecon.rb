@@ -1,24 +1,30 @@
 class Csprecon < Formula
   desc "Discover new target domains using Content Security Policy"
-  homepage "https://github.com/edoardottt/csprecon"
-  url "https://github.com/edoardottt/csprecon/archive/refs/tags/v0.4.4.tar.gz"
-  sha256 "86fb95ccf78a032c4ec47b5c70d859936824e69a05b18170a5b5db67c88a93da"
+  homepage "https://edoardottt.com/"
+  url "https://github.com/edoardottt/csprecon/archive/refs/tags/v0.5.0.tar.gz"
+  sha256 "d5ac261e9afa4a5d84bcacf8583fbbe9e7ced73b4de9f40558b6e046d7e1f258"
   license "MIT"
   head "https://github.com/edoardottt/csprecon.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1cf5b0f0c6f93c46ba5faf23b29677d27a9cf7727e639377821e8aec271a5eab"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1cf5b0f0c6f93c46ba5faf23b29677d27a9cf7727e639377821e8aec271a5eab"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1cf5b0f0c6f93c46ba5faf23b29677d27a9cf7727e639377821e8aec271a5eab"
-    sha256 cellar: :any_skip_relocation, sonoma:        "21554ef36d3abe33dd097e32f64809945f5df86c15341159ad00565ca16ed4c0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a08e84e385a9c23b63357950732e05d2f364e8cf3f4fe236470efba0dc0fb684"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "795f035cbf4f75e1a8f9200171587198b5644889f925ae14e41c814738da7670"
+    manifest_sha256 "470f98d2f4b8afac54d638715100942f80bc680d30158b2b609f77f048cb02af"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9f4bbd561d08266d3e7bacfbc8ade81aa238217d2c40eef108acf4ccc8aa5e44"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "abaadc597e0e78a010594e72ec35f6881f365247e3171cc03b880672cde2a08d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "15d3b4918b2e69a607ae6368ab81e9745db0da85a7ea986204424995ee9a2b76"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "feaa83e3128522214ce6baf0c59208bc6065b1264e569264d212f70636539ae5"
+    sha256 cellar: :any,                 x86_64_linux:      "893cae38a997822d46b1a1243a68e4ca9f699d04e21d94f435f3ccb5be87c3ae"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/csprecon"
+    system "go", "build", *std_go_args, "./cmd/csprecon"
   end
 
   test do

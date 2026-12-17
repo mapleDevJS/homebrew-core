@@ -1,8 +1,8 @@
 class Mariadb < Formula
   desc "Drop-in replacement for MySQL"
   homepage "https://mariadb.org/"
-  url "https://archive.mariadb.org/mariadb-12.2.2/source/mariadb-12.2.2.tar.gz"
-  sha256 "fe82fe2e9af98dfcad8c0266a283ca349b78fd46989fff0d5e1ffca644b514bd"
+  url "https://archive.mariadb.org/mariadb-13.1.2/source/mariadb-13.1.2.tar.gz"
+  sha256 "097bf3b7692ebbe8106a854af4ada1f4ecb0759c93ebd946b536fe9ef78eaa7a"
   license "GPL-2.0-only"
 
   livecheck do
@@ -17,12 +17,12 @@ class Mariadb < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "afd8da476bffb54b670b9b630dc8f2b46b14c45dd05ea47a50ac11092fbb8225"
-    sha256 arm64_sequoia: "c2bdee8a6ed64c1d7667f6060533d9ee51d9f4d71142be03a792345a020e743c"
-    sha256 arm64_sonoma:  "046cff026c0843cdfd7a915ec1d40bdccf896b0ac4abf0a7aa72e5ea28e14d89"
-    sha256 sonoma:        "4f563d056354a707d9203b0a1ba4ba1e5a2a08e62e98942b96701a8c04da4bc0"
-    sha256 arm64_linux:   "1978c21f25f9c9e07bdd508aca50c634d74d4eeab4be0d476eca8076080d2ab6"
-    sha256 x86_64_linux:  "4b544b69ed751e1104317e09323ffbebf1edb2de4bc1d800c39da84ad79a8b65"
+    manifest_sha256 "21663cf4d184d3e50398e608d8b0dbd675f56f92e30b72751705b6b8ad30f9e0"
+    sha256 arm64_golden_gate: "104b0fbc4de0e23f942b487dc7b42e574ed91032f94dc1db87f4b516a0fb1d99"
+    sha256 arm64_tahoe:       "8b31e117671db68de7d93ed506b300a137c48e1f39b86f1e2307611fae29ef7b"
+    sha256 arm64_sequoia:     "207a32bd1c042a11dfa6eff856d2b7fd0122edd59557517995b89dbe32903a6d"
+    sha256 arm64_linux:       "4bce72f2400622a8bea4c5f0cad9fad263b5a39dc9b4b9038ee64bb109073070"
+    sha256 x86_64_linux:      "69c28a1193e9491de175de423899f3980d07b82b1f311525461b008b00641a1c"
   end
 
   depends_on "bison" => :build
@@ -32,7 +32,7 @@ class Mariadb < Formula
   depends_on "groonga"
   depends_on "lz4"
   depends_on "lzo"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "xz"
   depends_on "zstd"
@@ -54,6 +54,18 @@ class Mariadb < Formula
   end
 
   conflicts_with "mysql", "percona-server", because: "mariadb, mysql, and percona install the same binaries"
+
+  # Apply open PR to fix issue when using OpenSSL 4. This has been applied by
+  # Debian Forky / Ubuntu Stonking since Aug/Sep 2026. MariaDB may end up merging
+  # https://github.com/MariaDB/server/pull/5652 instead but it doesn't cleanly apply.
+  patch do
+    url "https://github.com/MariaDB/server/commit/5ca4ab639ad5f99d74f794b54ba1b4d6182ec2a9.patch?full_index=1"
+    sha256 "a0cc83631f63368457f8880626a18bb791409dfe02a672989b94b205c2cefaef"
+    type :unofficial
+    resolves "https://github.com/MariaDB/server/pull/5029"
+  end
+
+  allow_network_access! :test
 
   def install
     ENV.runtime_cpu_detection
@@ -146,18 +158,10 @@ class Mariadb < Formula
     etc.install "my.cnf"
   end
 
-  def post_install
+  post_install_steps do
     # Make sure the var/mysql directory exists
-    (var/"mysql").mkpath
-
     # Don't initialize database, it clashes when testing other MySQL-like implementations.
-    return if ENV["HOMEBREW_GITHUB_ACTIONS"]
-
-    unless File.exist? "#{var}/mysql/mysql/user.frm"
-      ENV["TMPDIR"] = nil
-      system bin/"mysql_install_db", "--verbose", "--user=#{ENV["USER"]}",
-        "--basedir=#{prefix}", "--datadir=#{var}/mysql", "--tmpdir=/tmp"
-    end
+    init_data_dir "mysql", using: :mariadb, base: :var
   end
 
   def caveats

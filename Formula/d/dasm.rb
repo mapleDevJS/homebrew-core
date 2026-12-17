@@ -1,26 +1,21 @@
 class Dasm < Formula
   desc "Macro assembler with support for several 8-bit microprocessors"
   homepage "https://dasm-assembler.github.io/"
-  url "https://github.com/dasm-assembler/dasm/archive/refs/tags/2.20.14.1.tar.gz"
-  sha256 "ec71ffd10eeaa70bf7587ee0d79a92cd3f0a017c0d6d793e37d10359ceea663a"
+  url "https://github.com/dasm-assembler/dasm/archive/refs/tags/v2.20.18.tar.gz"
+  sha256 "6cae2ff107c7447d601366f75a1dad86504deff7fe4c0181c145dbc83e249aaf"
   license "GPL-2.0-or-later"
   version_scheme 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:    "1f614d82306309db519d1ec6ab82849fa699b8a688a1d22ca8ae02342178697b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia:  "018a5c5e7494685ffa0c9f40846072fff6ba4508efc1b07bd1d45235e02a4eff"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:   "4d556e6302cb3fa636be29a938b48905d5685697dc0875a7f9e469ab4e1307f5"
-    sha256 cellar: :any_skip_relocation, arm64_ventura:  "58360e2858c11aa4bcfefad632932d52bdf5fa38bbe3914f555a9ec515ac7278"
-    sha256 cellar: :any_skip_relocation, arm64_monterey: "60b9a619d4394ab4079ce4f909549c604aabfd32f1a3ecd96b8e7c30c1cfb823"
-    sha256 cellar: :any_skip_relocation, arm64_big_sur:  "edc22129ec5a851546aa675a89dc4e6895eac68428914d806cfc03a4bb119eeb"
-    sha256 cellar: :any_skip_relocation, sonoma:         "5f0b00c2325e27d6b47e040d6ccacacef637757f4d0d92dfce6303f133264f8e"
-    sha256 cellar: :any_skip_relocation, ventura:        "4a267314f9ad2a37150c159fabbaea9620311f61c5b9ac60007e369d8709db9e"
-    sha256 cellar: :any_skip_relocation, monterey:       "39de6472c8ffb52fbeaff1d112b4961b3d0912bbd1777f35db5f7fab46955fe7"
-    sha256 cellar: :any_skip_relocation, big_sur:        "0de7ec1bbb50537c46364d86188b6ef07c2e6d6efeee6b013be29eab793290d3"
-    sha256 cellar: :any_skip_relocation, catalina:       "354cf4953e70e7518fc7ee0b0861a0be21fa80770a60d18a2c0ea0d31deb979d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "8448f39661a2328dc9579d23cdf837c9dd28ee9d449c446e58f0d8a19b4592b8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "255217da42c9f1a4b35791323593c0107306e2090fcc69b471d5afb193de7355"
+    manifest_sha256 "4de13c27b29a4ee8e698f13f50203c7a3cdc072dceffdf7f80deb2a76515d248"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "611cebf8b3746e4151bceabb6277e6869f063b568befa7ddc7db1b386111861d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "131783feaefc2e3ad6f5528895640b78e9de7d824a9d9a383288791c7bebcfb8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ccd388fa7ab9a514c2ec04eb7799791e9ef627da59cab3ebb41f8f39c767297c"
+    sha256 cellar: :any,                 arm64_linux:       "6ae9be783ac1ed6abef2dedf0fb04d31ff51686b7c13b5827f1916853010e33b"
+    sha256 cellar: :any,                 x86_64_linux:      "154f8ae7147d1d5cadb79c70b0dcf10c154385ef23cbba036317998d5163dac5"
   end
+
+  deny_network_access!
 
   def install
     system "make"

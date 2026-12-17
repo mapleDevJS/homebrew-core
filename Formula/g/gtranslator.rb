@@ -1,17 +1,17 @@
 class Gtranslator < Formula
   desc "GNOME gettext PO file editor"
   homepage "https://wiki.gnome.org/Design/Apps/Translator"
-  url "https://download.gnome.org/sources/gtranslator/50/gtranslator-50.0.tar.xz"
-  sha256 "857b51c78f54df42418ff6fa9e62b8554df7f021cb12338c1fc0d85b99c918ef"
+  url "https://download.gnome.org/sources/gtranslator/51/gtranslator-51.0.tar.xz"
+  sha256 "2dc283b4e36624064bdc85e657eb4de1eb01feba62a1b0eb3b2221fc6c02c75a"
   license "GPL-3.0-or-later"
 
   bottle do
-    sha256 arm64_tahoe:   "8b3109a1729b655d93d1633ac69ad4400eec4df32265c44ffdc690d6f60e6bad"
-    sha256 arm64_sequoia: "d3852d2a411fcf522fbb2b726666e792a0f9df79f9c1360583054e7ecf872b1c"
-    sha256 arm64_sonoma:  "bb1248e9810dcfd4621c357697f45ad77fe7bd054a05dd1eb89f51b76512ae4c"
-    sha256 sonoma:        "562065e41ea4d65419ddfef02430f0a3e69817e7b01e236cf1e98a51ca95e611"
-    sha256 arm64_linux:   "64f3b299245f9a3dbaaf10a33f0912c821e7c7c77bc6db909fbc9d9a72db873e"
-    sha256 x86_64_linux:  "96a0880c5627f73fc47cff866a6f173f0e966d760bbec15d14e036ced0bbfb58"
+    manifest_sha256 "2ac716f80108cb16f4edcd6d1044637cae478f62dcf6a429dd4c37f767889b61"
+    sha256 arm64_golden_gate: "a6d399223174174830bfdaca7969447dd822866305bf17fb84172aac2473da18"
+    sha256 arm64_tahoe:       "a31efb66e77100c660097fdc464a80b0d2a0290cd66ccfab0ae57595ad874556"
+    sha256 arm64_sequoia:     "0b835e5c0d0860ac633eccc8701a8e60bf2b5a2b0dbbf4e4c0aae5e7226758cc"
+    sha256 arm64_linux:       "9076c79c59afa58c4974b1b15c92f01dc3a9faf0a7fd44060dccf893b539b2f1"
+    sha256 x86_64_linux:      "6e8efdf23856e98e2eb0bc2c502086aa218544ec70142a16c4e88c080b2020bb"
   end
 
   depends_on "desktop-file-utils" => :build # for update-desktop-database
@@ -22,7 +22,7 @@ class Gtranslator < Formula
 
   depends_on "adwaita-icon-theme" => :no_linkage
   depends_on "cairo"
-  depends_on "gettext"
+  depends_on "gettext" # needs libgettextpo
   depends_on "glib"
   depends_on "gtk4"
   depends_on "gtksourceview5"
@@ -35,18 +35,23 @@ class Gtranslator < Formula
 
   uses_from_macos "libxml2"
 
+  deny_network_access!
+
   def install
     # stop meson_post_install.py from doing what needs to be done in the post_install step
     ENV["DESTDIR"] = "/"
+
+    # Fix to ERROR: None of values ['gnu23'] are supported by the C compiler
+    inreplace "meson.build", "c_std=gnu23", "c_std=gnu2x"
 
     system "meson", "setup", "build", *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system "#{Formula["glib"].opt_bin}/glib-compile-schemas", "#{HOMEBREW_PREFIX}/share/glib-2.0/schemas"
-    system "#{Formula["gtk4"].opt_bin}/gtk4-update-icon-cache", "-f", "-t", "#{HOMEBREW_PREFIX}/share/icons/hicolor"
+  post_install_steps do
+    compile_gsettings_schemas
+    update_gtk_icon_cache
   end
 
   test do

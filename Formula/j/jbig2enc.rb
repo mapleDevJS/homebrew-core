@@ -1,25 +1,27 @@
 class Jbig2enc < Formula
   desc "JBIG2 encoder (for monochrome documents)"
   homepage "https://github.com/agl/jbig2enc"
-  url "https://github.com/agl/jbig2enc/archive/refs/tags/0.30.tar.gz"
-  sha256 "4468442f666edc2cc4d38b11cde2123071a94edc3b403ebe60eb20ea3b2cc67b"
+  url "https://github.com/agl/jbig2enc/archive/refs/tags/0.32.tar.gz"
+  sha256 "5b3b1c48617e5b1608f916a78038ea867a2c9eb20c2ff34a78a48a243f655c2a"
   license "Apache-2.0"
+  compatibility_version 1
   head "https://github.com/agl/jbig2enc.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e4cac7beea1281386d93c5a6a086df2f628165c1b61829c2c1607715ae5e892a"
-    sha256 cellar: :any,                 arm64_sequoia: "c3277ead02053270075af72039bcd3f2e2d712fddda586284f9b5b00a6ea672f"
-    sha256 cellar: :any,                 arm64_sonoma:  "bde53a1f5b1257541002a926ab14fcfefe91b3408df67eb9dbc2e27584d6b596"
-    sha256 cellar: :any,                 arm64_ventura: "3e12cce5a16f9427104fa24c1b8665d8d0cc58b22b77d2d1b7d74ef4dbba5d46"
-    sha256 cellar: :any,                 sonoma:        "73b88ab1c2f8c17beda9109e62935813bce19ce84970b935ef810715c48d21f6"
-    sha256 cellar: :any,                 ventura:       "988b1d72ea105c139b59ba60e4cd00beac878f647f1594d2657340878acb135b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b8f1cda60e433c0a9e450ebac66c1cd12646f57a5fe691969870a45f96c21352"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "11281bffe9b33acf9e62c446ae9af7332b4154a87d9d58f3ba15b9d550198d93"
+    manifest_sha256 "bc6dbe32eb44de4d3ad5e38d7b020182b875a579419a57cded3c955f15de1a7e"
+    sha256 cellar: :any, arm64_golden_gate: "de1fc3035b341db7402aec6a478180c5c1a12434c78727575e0fd62aec4bfba5"
+    sha256 cellar: :any, arm64_tahoe:       "9fd3c0c264b30f2a02ab8b89ac8e684ab515cd44e88cb14f679c99d25c092354"
+    sha256 cellar: :any, arm64_sequoia:     "2c317add0084e4ea90899553bd9fd59ae0fed098471da10fc94c8b01bae45973"
+    sha256 cellar: :any, arm64_sonoma:      "961556bab15d1a444bcafbd269ec257cbce72a7af3895e3fd42f728ef8b4d8d3"
+    sha256 cellar: :any, sonoma:            "b6a585484142a139e3f4098e73b93b3f47582906ee13e1c14c1c36fb86ec3d52"
+    sha256 cellar: :any, arm64_linux:       "b9a2c69947b0a64fe0345887b7a1f0cc28839cb3b2eb20dd3b8936e444a8b748"
+    sha256 cellar: :any, x86_64_linux:      "a8268db37b8aa99d56d32848d58420d851728275a699b0ef7520035c79d45f8b"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "libtool" => :build
+  depends_on "pkgconf" => :build
 
   depends_on "leptonica"
 
@@ -30,6 +32,8 @@ class Jbig2enc < Formula
     depends_on "libtiff"
     depends_on "webp"
   end
+
+  deny_network_access!
 
   def install
     system "./autogen.sh"

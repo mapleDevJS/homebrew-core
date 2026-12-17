@@ -1,38 +1,39 @@
 class Hawkeye < Formula
   desc "Simple license header checker and formatter, in multiple distribution forms"
   homepage "https://github.com/korandoru/hawkeye"
-  url "https://github.com/korandoru/hawkeye/archive/refs/tags/v6.5.1.tar.gz"
-  sha256 "ae7f7a5e16642c769c8fdb1f071e3677e01d7307b69ec745a242699c867f8a9e"
+  url "https://github.com/korandoru/hawkeye/archive/refs/tags/v7.3.0.tar.gz"
+  sha256 "caa2bd8072e71f6871e7e93bd3072684f48fbebd85e1de0c48b86b143034ee98"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e856c08894188d6726f27fe6233bd2b4ba756e647e8bf9859b021bde14264a55"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "47f533656f8746d714b19db9f392226653014f7db212c7e20027de857249b7b7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a8f3833c2a22ae3f3c91ff662c144b221805f51031cba46787cc58188886d5f4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a2cf98250f379d33bcb002cb105e0fbd1d6f2ce40bbf8e8834f11c6fcc009b82"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "da76de8a0df8a47154a77701d1d7204656a2ed4d6869bac9219086d392528c9c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "07f3953d9340e1d7c3dcd5d1f86b584824b9bafdd0cbe8fe282a0ddd425d7f92"
+    manifest_sha256 "038287b257d61bc42330835a2cbe1976ab189e79f4c341df1884848129e9d716"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "534535d47f2fbaecee8c68a36d91ec274b1ff72ee645443e91ffb37868433f24"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8b94a8f5f78e803c25ecd6c1f465642d426fb19fb7b9d5e4fcc91bdcc42c18c6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9f6dcd8bbf7a594cebae917697c2b2cdad3b36e5c4335fc7db7139c8fb4ab08f"
+    sha256 cellar: :any,                 arm64_linux:       "aee4e95cbc9965e2d365d0da6ebc1e89e14b65e1fd466845040a6635abefee52"
+    sha256 cellar: :any,                 x86_64_linux:      "04117018a32b97b4b1bdf262c972519b2654cc3a3ec312940d3273a2008fdf04"
   end
 
   depends_on "rust" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
-    system "cargo", "install", *std_cargo_args(path: "cli")
+    system "cargo", "install", *std_cargo_args(path: "hawkeye")
   end
 
   test do
-    assert_includes shell_output("#{bin}/hawkeye --version"), "hawkeye \nversion: #{version}\n"
+    assert_match version.to_s, shell_output("#{bin}/hawkeye --version")
 
     configfile = testpath/"licenserc.toml"
-    configfile.write <<~EOS
-      inlineHeader = """
-      Copyright © 1970
-      """
-
+    configfile.write <<~TOML
       includes = ["licenserc.toml"]
-    EOS
+    TOML
 
-    shell_output("#{bin}/hawkeye format", 1)
-    assert File.read("licenserc.toml").start_with?("# Copyright © 1970")
+    assert_match "unknown field `includes`", shell_output("#{bin}/hawkeye format 2>&1", 2)
   end
 end

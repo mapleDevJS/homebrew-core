@@ -1,26 +1,34 @@
 class Sops < Formula
   desc "Editor of encrypted files"
   homepage "https://getsops.io/"
-  url "https://github.com/getsops/sops/archive/refs/tags/v3.12.2.tar.gz"
-  sha256 "24b1f23a677535d1e06b63f8b4f7793d4f325b86c5454724fac90f5e73903e26"
+  url "https://github.com/getsops/sops/archive/refs/tags/v3.13.3.tar.gz"
+  sha256 "49811c5ed80f6b4d4e98cef98e3f7378406aa692fd773dfb72ad1b4dfb940448"
   license "MPL-2.0"
   head "https://github.com/getsops/sops.git", branch: "main"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9b09a92006fe701494f378f8a58faf1c3dfae6932b1ab217725a1728542b8bd4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "9b09a92006fe701494f378f8a58faf1c3dfae6932b1ab217725a1728542b8bd4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9b09a92006fe701494f378f8a58faf1c3dfae6932b1ab217725a1728542b8bd4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d86665bedc9eb0c2deac9d82c532b0c9155339aef946dbe99b2b210ea227a916"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "04c65a6452f9fe980b379c9aedb1db807c03050f17f492b52f1b4d28b68880dd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d076dd279b45587a24becd3b54a0b9974621ef89e3fa7ee880f253cc0994f0f9"
+    manifest_sha256 "87d41ed3d02fb94d525dfedae7935db8a207f5196e82edd16fa1a902b18f17b8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "23c1c93aee914c3b6aa7431f7f8fcd58ddea579e0588bbd4844750cd7de98b8d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "baeff34ec84e339c8b1e3d930e53243a417c897b73773c47f73d68db43c5448a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "baeff34ec84e339c8b1e3d930e53243a417c897b73773c47f73d68db43c5448a"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "baeff34ec84e339c8b1e3d930e53243a417c897b73773c47f73d68db43c5448a"
+    sha256 cellar: :any_skip_relocation, sonoma:            "b0b6a117d057d0a8c69e126da14594df56dc8539c8a4ff1e45c306dca0483e92"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1bba36aab53ddd2c9e404422eb921a018eb6945db8511ccd791208cb276f8ce0"
+    sha256 cellar: :any,                 x86_64_linux:      "f913f6bb7b4a05f36e8b7080c4f8279ae8cbd23a772f1324cf5b93e322449c85"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/getsops/sops/v3/version.Version=#{version}"
+    ldflags = "-X github.com/getsops/sops/v3/version.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:), "./cmd/sops"
+
     pkgshare.install "example.yaml"
 
     generate_completions_from_executable(bin/"sops", shell_parameter_format: :cobra, shells: [:bash, :zsh])
@@ -29,7 +37,7 @@ class Sops < Formula
   test do
     assert_match version.to_s, shell_output("#{bin}/sops --version")
 
-    assert_match "Recovery failed because no master key was able to decrypt the file.",
-      shell_output("#{bin}/sops #{pkgshare}/example.yaml 2>&1", 128)
+    expected = "Recovery failed because no master key was able to decrypt the file."
+    assert_match expected, shell_output("#{bin}/sops #{pkgshare}/example.yaml 2>&1", 128)
   end
 end

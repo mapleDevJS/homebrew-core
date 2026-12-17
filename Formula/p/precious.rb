@@ -1,21 +1,27 @@
 class Precious < Formula
   desc "One code quality tool to rule them all"
   homepage "https://github.com/houseabsolute/precious"
-  url "https://github.com/houseabsolute/precious/archive/refs/tags/v0.10.2.tar.gz"
-  sha256 "41ad60c386754ca5ad23742d086de4ae6034d3b64e9fd80062c93ccbe2454366"
+  url "https://github.com/houseabsolute/precious/archive/refs/tags/v1.0.0.tar.gz"
+  sha256 "2de1f5ed8d9013065577d51e6ec3762e6cb1db7aff20e0495f312416728e2e07"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/houseabsolute/precious.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e353b6b071a2685bb336b928f349f4972fe1ae6e191fd29de0222e3d2974e87d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a70c12c9bd50dcf82fddbcf749512798e2507db11f2bb8d461b362746c89d7fb"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2f5bde820805239a60f4d653592d1c8194fb6124afab1132687446874a361ac3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "3a2aa357c9f34be8cbad09f3f63c4eb558fe15a051e9eb113484cbfcf869ac40"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "61f748963bb1c21c9a8051fedc3838fa6928356ced612b6a9c3c285d2c4ecb1e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d3bc673c7e646c2bc0950e6d3e02ae8603e2b0c8f92d529a048a66d0a4761222"
+    manifest_sha256 "b83ea011c6f4bc6f7d580dd40096edcafa155d27c32f50a9759fabeef5145dd2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "cd6e560afd5e11c758cd3cc323561a3a1e02c1f990f0104a30a5e9deb4c3d295"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ef04cc653f7eab5a37320e3ba3e5fcfd5e09853e4fb86108d7f45703a8fac3fe"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "33b70577af36c3374977ed222df01eb4c46594011cac74159d86a98f7d0a36dc"
+    sha256 cellar: :any,                 arm64_linux:       "c26c92450445f44739f7764582d8f451b3bc1cb4a2681be9cf49dbb7128569d1"
+    sha256 cellar: :any,                 x86_64_linux:      "bdc0bc51fcc1b7cfa3aa72bdbed3e023942bab48e0f26e6fe4028ece23679344"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args
@@ -24,7 +30,9 @@ class Precious < Formula
   test do
     assert_match version.to_s, shell_output("#{bin}/precious --version")
 
+    (testpath/"test.rs").write "fn main() {}\n"
     system bin/"precious", "config", "init", "--auto"
     assert_path_exists testpath/"precious.toml"
+    assert_match "rustfmt", (testpath/"precious.toml").read
   end
 end

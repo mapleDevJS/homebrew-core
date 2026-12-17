@@ -1,17 +1,20 @@
 class ZshHistoryEnquirer < Formula
   desc "Zsh plugin that enhances history search interaction"
   homepage "https://zsh-history-enquirer.zthxxx.me"
-  url "https://registry.npmjs.org/zsh-history-enquirer/-/zsh-history-enquirer-1.3.1.tgz"
-  sha256 "dab146c955f167089bbe8f24a79b4a6cabe4c9ce2b8b246eb9fca27eca2bc4ae"
+  url "https://registry.npmjs.org/zsh-history-enquirer/-/zsh-history-enquirer-1.3.2.tgz"
+  sha256 "eb5fc111b9122974e086f625ba6b46accb8e06ee7cad9519b0f2daec098f7ff1"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "c61e96873b75859cd6d6a9a634df6f432914b96b893b739a14f8579a637ca81f"
+    manifest_sha256 "48f57d61f1988e1645770c3c182bf33123af109e13407e9dae295110b0907f02"
+    sha256 cellar: :any_skip_relocation, all: "60dedf5a5d359d96f5bdb7ce3bfbf3e87c145b95082781a364e39437b17fea86"
   end
 
   depends_on "node"
 
   uses_from_macos "zsh"
+
+  deny_network_access!
 
   def install
     system "npm", "install", *std_npm_args
@@ -28,7 +31,34 @@ class ZshHistoryEnquirer < Formula
   end
 
   test do
-    zsh_command = "autoload -U history_enquire; where history_enquire"
-    assert_match "history_enquire", shell_output("zsh -ic '#{zsh_command}'")
+    (testpath/".zsh_history").write <<~EOS
+      echo homebrew
+      ls -la
+      git status
+    EOS
+    ENV["HISTFILE"] = testpath/".zsh_history"
+    output_log = testpath/"output.log"
+
+    require "pty"
+    require "expect"
+    require "io/console"
+
+    PTY.spawn(bin/"zsh-history-enquirer", "brew", [:out, :err] => output_log.to_s) do |r, w, pid|
+      r.winsize = [24, 80]
+      # first `node` launch on CI macOS VMs can take over 20s
+      refute_nil r.expect(/\e\[6n/, 60), "expected cursor position query"
+      w.write "\e[1;1R"
+      refute_nil r.expect("echo homebrew", 10), "expected the filtered history"
+      w.write "\r"
+      begin
+        r.read
+      rescue Errno::EIO
+        # GNU/Linux raises EIO when read is done on closed pty
+      end
+    ensure
+      Process.kill "KILL", pid
+      Process.wait pid
+    end
+    assert_equal "echo homebrew\n", output_log.read
   end
 end

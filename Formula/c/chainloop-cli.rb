@@ -1,8 +1,8 @@
 class ChainloopCli < Formula
   desc "CLI for interacting with Chainloop"
   homepage "https://docs.chainloop.dev"
-  url "https://github.com/chainloop-dev/chainloop/archive/refs/tags/v1.89.7.tar.gz"
-  sha256 "73042828d60aa2ba01c66cd7a3e793fc89b88328b9b7d6efdadbc5412c40605e"
+  url "https://github.com/chainloop-dev/chainloop/archive/refs/tags/v1.142.1.tar.gz"
+  sha256 "d5df90b7f4dca2f1852776a07fdd7213ffbae1ddd39918f906228a92f25c4ed4"
   license "Apache-2.0"
   head "https://github.com/chainloop-dev/chainloop.git", branch: "main"
 
@@ -12,19 +12,24 @@ class ChainloopCli < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "29b8d306c945ce6efc511cefb30c9d3efc3830173a21f7dd15c28e8ab200fe9f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "501d7d470bc1f498be28c24e68b33f066fa209dff274e2dbf6844876a0a82607"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9cada12bd9a668adf3ae7c0f39a496635b0133ca9faa585734b5b89a70f2385e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "34858c61da8adcce509844b56ef887d03bca5b0dfaa9ece560cec39dcb82e045"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "71e79ee8c957b5258407f8e53d29e7d9bdb83ce4bcc313a914ed09cdcd44bb2e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ee943e2f1a3a4913f904957e3fab38a82b2e42a711b9fef05098ee00c7a42d18"
+    manifest_sha256 "b42d200f635f11155d70e6e8ee24c0fcc47d0275ce40e3e46715c292b8d2be57"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "595a5b962ea9260e82ce6a4faff548d17256e995e89fde32bb70b6124c476811"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "595a5b962ea9260e82ce6a4faff548d17256e995e89fde32bb70b6124c476811"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "595a5b962ea9260e82ce6a4faff548d17256e995e89fde32bb70b6124c476811"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "c0f085df700817be61be74e7aa23e9964a2020eecf9cb0c073c08e340900dbd7"
+    sha256 cellar: :any,                 x86_64_linux:      "7a4f96d40ef5bb08f404368799be10235280ddc3257e333c45cf4031de749622"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/chainloop-dev/chainloop/app/cli/cmd.Version=#{version}
     ]
     system "go", "build", *std_go_args(ldflags:, output: bin/"chainloop"), "./app/cli"

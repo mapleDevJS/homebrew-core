@@ -1,8 +1,8 @@
 class Certigo < Formula
   desc "Utility to examine and validate certificates in a variety of formats"
   homepage "https://github.com/square/certigo"
-  url "https://github.com/square/certigo/archive/refs/tags/v1.17.1.tar.gz"
-  sha256 "4ac183d25d89246519cce0c7d3ed3e3be261ac72f4ed3b15b9e0690c91778ed4"
+  url "https://github.com/square/certigo/archive/refs/tags/v1.18.2.tar.gz"
+  sha256 "4beda5fff4fe99c6f69c7a5484cb92b9b10a209f1730ad593b4cd7b060a6ee27"
   license "Apache-2.0"
   head "https://github.com/square/certigo.git", branch: "master"
 
@@ -12,17 +12,23 @@ class Certigo < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f8ac461d690d136c9732b38b3aed77b6ee45044facc3bff02c8c1ab10c9da38d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "178bf6b7f2d571b80251d754e9d1103940ece8b33cb89660973bbae84d0e376c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2e8007c62003b39a369bb73c7768c22d92b66ff8615ea03218db7cd7b513ee25"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "90657fc29a0515bac14c9386da4f44941322a733c99d39553cb70679246e561a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "af2deb051e563fb696a4d9eabbb2b048264d0039502f3b06497d374031205e9a"
-    sha256 cellar: :any_skip_relocation, ventura:       "0d9f5fa9aa9d3f134bb7fc49847e3527f5d3cdc256b8a6aefe6f004e183e6693"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4386ccf3e4676d87da7bf027d5eadc56eb40bf7fe9bfd000643b442a14235b9f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c6cd101ccf0fc12278a68a8c7de6fb9d0f24b7230bc9a4b81a5f5e642cc8f245"
+    manifest_sha256 "bf274bab3471679d181f6f5b78a6d67cf067bbccb47934bc8d5dd723f10f47b0"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "66e418225d8c827889ac59638663843652fef1e1c48b7946c3dfdde27026a937"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ed417bb2fc43a4919012b7c622bed90fafa8374c9e6a2c2b08126e9be7d3930a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "af42a80a591f440ef0cdf3c94c8e09d2d1ac0478836d688c817fe3d288178968"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d362715b9e75e69a9f997c74b5c2fb6aa5961842638529bcf0db725e275d8fb9"
+    sha256 cellar: :any,                 x86_64_linux:      "25d966542eeab79fe5c94e21e41d53cadc2be17324a8ed319bb390150684eca1"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    # `./build` uses a GOPATH inside the source tree, and with it its module cache
+    ENV["GOPATH"] = buildpath/"gopath"
+    system "go", "mod", "download"
+  end
 
   def install
     system "./build"

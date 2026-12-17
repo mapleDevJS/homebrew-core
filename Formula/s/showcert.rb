@@ -6,22 +6,19 @@ class Showcert < Formula
   url "https://files.pythonhosted.org/packages/32/d1/2728789232c766247375f98cb9d224f1db4070c5ed836468dc8c7c1359e8/showcert-0.4.16.tar.gz"
   sha256 "ae4ccd86b2fc6c5e4701be4c2b08b499966de1312bccbc58496fec69f1e1fcfc"
   license "MIT"
-  revision 1
+  revision 2
   head "https://github.com/yaroslaff/showcert.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1bf593201512f8c1783c9f15b6219e067e3044d3939c306af77ff742b6fb63d6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1bf593201512f8c1783c9f15b6219e067e3044d3939c306af77ff742b6fb63d6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1bf593201512f8c1783c9f15b6219e067e3044d3939c306af77ff742b6fb63d6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "877bdc676f26bdaafce37aa0d6952d89312b2cd84178af6fe4f0c1110507691b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "260fabaa9d1ae27b5283b9f799c3df7d605480265d0e4ff728765e775562932a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "260fabaa9d1ae27b5283b9f799c3df7d605480265d0e4ff728765e775562932a"
+    rebuild 2
+    manifest_sha256 "b82e58d318e879b4971d1d730298a8423f62979781cae22af6f5416c8f7e7728"
+    sha256 cellar: :any_skip_relocation, all: "7795613d06188f3ca5580d076b4a8531ad72af9ff9ee55c6b05f575502a73310"
   end
 
   depends_on "certifi" => :no_linkage
   depends_on "cryptography" => :no_linkage
   depends_on "libmagic" => :no_linkage
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   pypi_packages exclude_packages: %w[certifi cryptography]
 
@@ -31,8 +28,8 @@ class Showcert < Formula
   end
 
   resource "pyopenssl" do
-    url "https://files.pythonhosted.org/packages/8e/11/a62e1d33b373da2b2c2cd9eb508147871c80f12b1cacde3c5d314922afdd/pyopenssl-26.0.0.tar.gz"
-    sha256 "f293934e52936f2e3413b89c6ce36df66a0b34ae1ea3a053b8c5020ff2f513fc"
+    url "https://files.pythonhosted.org/packages/3f/e8/7325d258199b159eb2c03fe32107533e2832e70e63f4fb88a6aa00023201/pyopenssl-26.4.0.tar.gz"
+    sha256 "28dfcce0162b9211413e26dfbfdf1d24317fbeba18fc93c12400a1856b2a0bc7"
   end
 
   resource "python-magic" do
@@ -40,8 +37,13 @@ class Showcert < Formula
     sha256 "c1ba14b08e4a5f5c31a302b7721239695b2f0f058d125bd5ce1ee36b9d9d3c3b"
   end
 
+  allow_network_access! [:build, :test]
+
   def install
-    virtualenv_install_with_resources
+    venv = virtualenv_install_with_resources
+
+    # Build an `:all` bottle
+    inreplace venv.site_packages/"magic/loader.py", "/opt/homebrew", HOMEBREW_PREFIX
   end
 
   test do

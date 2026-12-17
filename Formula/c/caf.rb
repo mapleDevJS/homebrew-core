@@ -2,24 +2,24 @@ class Caf < Formula
   # Renamed from libccpa
   desc "Implementation of the Actor Model for C++"
   homepage "https://www.actor-framework.org/"
-  url "https://github.com/actor-framework/actor-framework/archive/refs/tags/1.1.0.tar.gz"
-  sha256 "9febd85d3a4f50dac760592043028a36bea62bba50c3ee2fc1eace954dd8ae27"
+  url "https://github.com/actor-framework/actor-framework/archive/refs/tags/1.2.0.tar.gz"
+  sha256 "2e4c5e2f02e0a2cfda0b011b26cf61b436ef206bea0cce235f5ee55e3d6327fb"
   license "BSD-3-Clause"
   head "https://github.com/actor-framework/actor-framework.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "faa09c3ddebe8332936b1cc01028494b75a7b80763b045256840983be78f3785"
-    sha256 cellar: :any,                 arm64_sequoia: "7678c03ac5833969bc5ef720b398e774d1e3156d268d34ce9d95349e7f885823"
-    sha256 cellar: :any,                 arm64_sonoma:  "34839f1a22902b556f3ece25edc7e1b3123768f17ed76f2a0e5a24ae0f13110b"
-    sha256 cellar: :any,                 arm64_ventura: "c2b9cac897daf44e7c17dcf6b52790a4ed3b74d36a96b61f1794bf3077be02df"
-    sha256 cellar: :any,                 sonoma:        "aa3ca3370d07b8ed67d9e319eccf4412e8b7cd8a654eadd8df8fbf1f2c2feff3"
-    sha256 cellar: :any,                 ventura:       "967061c8c7b2f3b6adc948623502333c7d680616a6fe21941374aba7f836ae01"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "980f1e6bf7b3462f90c1251a2fc22ca9cdee8f81e1ae631fd34cdd48469aad7c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "18dd86732ab832bc6b035af48f3fcc8d05c6ec4dca5ec068d09f43fc3b724335"
+    manifest_sha256 "bc85b848e27923370e7df2c4558d6fcb87ab9dd8a8fbb3f79411e976fe80e20e"
+    sha256 cellar: :any, arm64_golden_gate: "b66ac1ea69dc7ced6e3e58552c38041c8398e3bb283f6a29155afece3e755db7"
+    sha256 cellar: :any, arm64_tahoe:       "c60f46aa757ac231b3e43c7a215e0678db8053ab2ef1e34fea168e7a327b1580"
+    sha256 cellar: :any, arm64_sequoia:     "a63573dba3ca05be8b524081f41b1691c52a4cc968bd8a4027f6e35b499d2e20"
+    sha256 cellar: :any, arm64_linux:       "c84ba5286471211d1e6a2052b26b10c982fc3b61959b21b77c79cc35f542331f"
+    sha256 cellar: :any, x86_64_linux:      "52a2d94ee7e4f9ad55abcbf45a37c81e2381d06d3b7f18bebd53447d71cfa7c6"
   end
 
   depends_on "cmake" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  deny_network_access!
 
   def install
     tools = pkgshare/"tools"

@@ -1,81 +1,44 @@
 class Geckodriver < Formula
   desc "WebDriver <-> Marionette proxy"
-  homepage "https://github.com/mozilla/geckodriver"
+  homepage "https://firefox-source-docs.mozilla.org/testing/geckodriver/"
+  url "https://github.com/mozilla/geckodriver/archive/refs/tags/v0.37.1.tar.gz"
+  sha256 "57ee05afde1696bb094481150eebd93bf08af180292ab8368165cfb5f003788b"
   license "MPL-2.0"
   head "https://hg.mozilla.org/mozilla-central/", using: :hg
 
-  stable do
-    # Get the hg_revision for stable releases from
-    # https://searchfox.org/mozilla-central/source/testing/geckodriver/CHANGES.md
-    # Get long hash via `https://hg.mozilla.org/mozilla-central/rev/<commit-short-hash>`
-    hg_revision = "a3d508507022919429308d9c2d9cace99ff2be56"
-    url "https://hg.mozilla.org/mozilla-central/archive/#{hg_revision}.zip/testing/geckodriver/"
-    version "0.36.0"
-    sha256 "26e6ed2233d88172b30728c21f84a2019c01617bb25c6235f852003835416d99"
-
-    resource "webdriver" do
-      url "https://hg.mozilla.org/mozilla-central/archive/#{hg_revision}.zip/testing/webdriver/"
-      sha256 "3a1096be515b962162bbce9ea6b827392b05f46eab5fcbf76fbb168312e80010"
-    end
-
-    resource "mozbase" do
-      url "https://hg.mozilla.org/mozilla-central/archive/#{hg_revision}.zip/testing/mozbase/rust/"
-      sha256 "d2f5dc10c4a31178180fe8b23b89beedaab104d2c43cde648e3bb14059df57a1"
-    end
-
-    resource "Cargo.lock" do
-      url "https://hg.mozilla.org/mozilla-central/raw-file/#{hg_revision}/Cargo.lock"
-      sha256 "8d382f3cba00193eb32d7ef90e8b57003ca4fa9d254864253682c90cf0e53ad0"
-    end
-  end
-
-  livecheck do
-    url :homepage
-    regex(/^v?(\d+(?:\.\d+)+)$/i)
-  end
-
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ef35a96f86a562d2e4ce13a0bc898e5ae48512877091f31a1dc54b3c3da3d9e5"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "83fdf6d88e97169dbd88d75a957b29e8cddcc943b0f414fe67317dec60cdcbb1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "353120aefe38373b6018daf45a1d9b66fd0ac1ccbc24f25c68837dcaf255e8d7"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "7f02fff09b38ba190b4eb51ea41e7a9cffe8251d1891d6fa4fe2a11cfcdab356"
-    sha256 cellar: :any_skip_relocation, sonoma:        "de49fdc83e656b413608cfb40bc59425df4a3538d3e53162cb2b8a55466f219e"
-    sha256 cellar: :any_skip_relocation, ventura:       "ba081200e60b48da1e935fb572fd28c7583cd070806b86fbb409ac5a9fb704f1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "caea91cd4156e7b148c5328f5a0590cfc0fac5819a8baca8a80938cab96f28a2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fa9e1b98be14b7ab9af9a7c1ee458ddc55045f11666e5fe8edcf7c59156fd1d3"
+    manifest_sha256 "a9ec42f054675aa465cc17c991c0f30bcd78256a9df95a51a79c27f3ce03a792"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f152989af65a6b97a2c0f9676673746a9ddddb732d1ae1ab39184464cebd8372"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c80513e266eed2909d701cf89e5ace3a30521bfb3642da7a42a61e7f73dc2bfd"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d1baf9559ae4cce4f9153659c328c6537c6afc5edf785038dbc3803a516040fa"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "e79c794aed820ead34113855b30eb3e14d2ff299af219ecee07f7aafd8181586"
+    sha256 cellar: :any_skip_relocation, sonoma:            "f8a73fd8291ca436ca001e0546dbb25053b0f3c59324e6088305ca4974ef63fd"
+    sha256 cellar: :any,                 arm64_linux:       "928d11b364ba7573893c64f30f1386cb306260d279fef1adbac83c0c63b9ef94"
+    sha256 cellar: :any,                 x86_64_linux:      "2a451dacce6b51284e34018a87e328002b43baef23c9f9dc7f1cc4737b3fd6af"
   end
 
   depends_on "rust" => :build
 
-  uses_from_macos "unzip"
+  # Test binds and drives a local geckodriver server
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
-    if build.stable?
-      # we need to do this, because all archives are containing a top level testing directory
-      %w[webdriver mozbase].each do |r|
-        (buildpath/"staging").install resource(r)
-        mv buildpath/"staging/testing"/r, buildpath/"testing"
-        rm_r(buildpath/"staging/testing")
-      end
-      rm_r(buildpath/"staging")
-      (buildpath/"testing/geckodriver").install resource("Cargo.lock")
-    end
-
-    cd "testing/geckodriver" do
-      system "cargo", "install", *std_cargo_args
-    end
+    cd "testing/geckodriver" if build.head?
+    system "cargo", "install", *std_cargo_args
     bin.install_symlink bin/"geckodriver" => "wires"
   end
 
   test do
     test_port = free_port
-    pid = spawn bin/"geckodriver", "--port", test_port.to_s
-    sleep 2
+    with_test_process(bin/"geckodriver", "--port", test_port.to_s) do
+      sleep 2
 
-    # A functional test requires Firefox so we just make sure HTTP GET has a response
-    assert_equal "HTTP method not allowed", shell_output("curl -s http://localhost:#{test_port}/session")
-  ensure
-    Process.kill "TERM", pid
-    Process.wait pid
+      # A functional test requires Firefox so we just make sure HTTP GET has a response
+      assert_equal "HTTP method not allowed", shell_output("curl -s http://localhost:#{test_port}/session")
+    end
   end
 end

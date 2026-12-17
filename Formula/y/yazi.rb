@@ -1,8 +1,8 @@
 class Yazi < Formula
   desc "Blazing fast terminal file manager written in Rust, based on async I/O"
-  homepage "https://github.com/sxyazi/yazi"
-  url "https://github.com/sxyazi/yazi/archive/refs/tags/v26.1.22.tar.gz"
-  sha256 "83b8a1bf166bfcb54b44b966fa3f34afa7c55584bf81d29275a1cdd99d1c9c4c"
+  homepage "https://yazi-rs.github.io"
+  url "https://github.com/sxyazi/yazi/archive/refs/tags/v26.9.1.tar.gz"
+  sha256 "66857f1b670469daf258edd0bb2ea51d9ad3e2cab4eea9684028c80059fd6862"
   license "MIT"
   head "https://github.com/sxyazi/yazi.git", branch: "main"
 
@@ -15,15 +15,22 @@ class Yazi < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d7e4ea45ad895897d8dbc4374f466a78a45bb4a7f467d71a645c3e54ec07f90e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f2c5d64a2a83e767edf23e79cdaf21e6e855032121a1b496b5140a41d25db4b6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c44c4c10cadd7c6bb5326021b9c3adc04a63ed850564610b58fd2eec87a51bf2"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b5daa085c0f82527a4f85dc665ba6bce8995a34ea1a6c956f8f168d9161771ac"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "47032423c94301f997014f3c0a21388a8c87eecc3fee608e35e359566ea4e6fa"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c1916a132cbb38f43ae3b346df0dda81e2bf2b3a14928122f2088f55d14a0a7e"
+    manifest_sha256 "80579e295b33c712bcd397b076efbccd3d5e027ff0040b3ebea14bd279356880"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "67237c64fca1f36bce0820b8a23d6fc8e777282aab39574cac47f05cbbded607"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "76799ac47d8b4241630c66113d180dd5583ad71b4bec16f064e9799bec7ec57e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e5a5a2ca56ef283bf4ae969214c57899db22a676a9cf0471c3649eed375e2b42"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "71fdd1049f3bfa6c23a5ea521c0a688b29119b9b73bfb6c199797b0dc8114d56"
+    sha256 cellar: :any,                 arm64_linux:       "53cbe7ca6aa579b260dfc4ebd495ffa8d69534fc233abdf08b6af6e538d24bfb"
+    sha256 cellar: :any,                 x86_64_linux:      "d4dd65419e6717043914ea0467b68cb8a10e400419b242c05ecb899a3d1557d7"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     ENV["VERGEN_GIT_SHA"] = tap.user
@@ -42,6 +49,6 @@ class Yazi < Formula
 
   test do
     # yazi is a GUI application
-    assert_match "Yazi #{version}", shell_output("#{bin}/yazi --version").strip
+    assert_match version.to_s, shell_output("#{bin}/yazi --version").strip
   end
 end

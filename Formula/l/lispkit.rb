@@ -1,22 +1,28 @@
 class Lispkit < Formula
   desc "Scheme framework for extension and scripting languages on macOS and iOS"
   homepage "https://lisppad.app"
-  url "https://github.com/objecthub/swift-lispkit/archive/refs/tags/2.6.0.tar.gz"
-  sha256 "33ce9c6c4bd99e91308ec2a92c3850f6d63d373b8be2ec71d7e5b329fc6e394a"
+  url "https://github.com/objecthub/swift-lispkit/archive/refs/tags/2.7.0.tar.gz"
+  sha256 "7ca8cd4639e6246884beaa2ca6e13746df6395b7bfe49b0de537fe57167a1dda"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "aed3fe5511491779f67507c14838f405e2d4b6d3a38df203f4fa8966065c2ea7"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "bd42539ccef65523343d04437fa164e3cec899ec0e5cd44adcc9f1c3baed0615"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ff174228531270ed810d4919b43e87ab9e65486133ab55ba784f23d44c929e4c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e623e98acd76353cb32327f37cc63c10bc8a7fd7f764cd71c2a8376e98158197"
+    manifest_sha256 "0919471126ce4d0d392be597e78c7af6f276e20d756722bdfce8322a07947f2d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "208691b3a4a2938f07823686593dec6ba7b303cad19e5a154cf7af7a8d6b70b3"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "53b20620a0a9a248a3276bff432cf09e3289404aab6e9afa2dd70b136268ecc4"
   end
 
-  depends_on xcode: ["14.0", :build]
-  depends_on :macos
+  # FoundationModels `Transcript.Attachment.data` is new in the macOS 27.2 SDK
+  depends_on xcode: ["27.2", :build]
+  depends_on macos: :tahoe # Xcode 27.2 requires macOS 26.6+
+
+  deny_network_access!
+
+  def fetch
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
 
   def install
-    system "swift", "build", "--disable-sandbox", "-c", "release"
+    system "swift", "build", *std_swift_args
     libexec.install ".build/release/LispKitRepl"
     pkgshare.install Dir["Sources/LispKit/Resources/*"]
     (bin/"lispkit").write <<~BASH

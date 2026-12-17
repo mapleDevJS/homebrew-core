@@ -1,8 +1,8 @@
 class Openblas < Formula
   desc "Optimized BLAS library"
   homepage "https://www.openblas.net/"
-  url "https://github.com/OpenMathLib/OpenBLAS/archive/refs/tags/v0.3.32.tar.gz"
-  sha256 "f8a1138e01fddca9e4c29f9684fd570ba39dedc9ca76055e1425d5d4b1a4a766"
+  url "https://github.com/OpenMathLib/OpenBLAS/archive/refs/tags/v0.3.34.tar.gz"
+  sha256 "cd7e129868320cc2d033afa920e31202dfe0b8066a5b66661900ccc0f197dfed"
   # The main license is BSD-3-Clause. Additionally,
   # 1. OpenBLAS is based on GotoBLAS2 so some code is under original BSD-2-Clause-Views
   # 2. lapack-netlib/ is a bundled LAPACK so it is BSD-3-Clause-Open-MPI
@@ -18,12 +18,14 @@ class Openblas < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "29eb2c60bfb1f91c2dac337388d129eace6c2524719596ec147049341c4b41b7"
-    sha256 cellar: :any,                 arm64_sequoia: "df3b3824787ae0c7ec29dd7c2c296be806b32288c9e473af5a53c3bb05df5f46"
-    sha256 cellar: :any,                 arm64_sonoma:  "e101655759fa93327500c3957a20b92786b0723bf3100473cc552652b03bb39a"
-    sha256 cellar: :any,                 sonoma:        "f9c7ab040f30722b194ffce84f60d76440b2483f2d758af4d75bf67cc4685aa7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b209d541ac5ebe6b380514a4d27fdb9400ff1a11b85cb0d396b70a6dd0af0691"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8750692a5e3a4e469c028c1edb2ac050ae42f66ddcc86d0a8c81443362eec67c"
+    manifest_sha256 "09d52935d46cb962e7934ea57852e0af7c46600b02ab34d01b3036d91e5b3aae"
+    sha256 cellar: :any, arm64_golden_gate: "57ca1d8f79b9ea6745405c10cc0eb3fcb74c31c1f1ad6fd8bfc326302cb45a65"
+    sha256 cellar: :any, arm64_tahoe:       "8cc0a53629065fb114b2e9514d03c661764ef6b40607a273267e86d5086253f7"
+    sha256 cellar: :any, arm64_sequoia:     "779aa71127f0c6ce10db5f68a0a00fbeccb9146c4a2889d0f423d538fb9d4f60"
+    sha256 cellar: :any, arm64_sonoma:      "ef33d12414f3620418459bbe9899642a0664f7199daca8a3e762ed1423796618"
+    sha256 cellar: :any, sonoma:            "bcd874fc9ec787f6196278aded086a6100424af3b8def4105d9aaf479604087b"
+    sha256 cellar: :any, arm64_linux:       "f6041cf31f7603cb7c67c61e3cf8418a2640f05e88ee00596efef5c805d344aa"
+    sha256 cellar: :any, x86_64_linux:      "e144980ce9ba119e05b4683cda44ac25e6ac01e5cdb550fc9ae404959ce0522c"
   end
 
   keg_only :shadowed_by_macos, "macOS provides BLAS in Accelerate.framework"
@@ -35,18 +37,20 @@ class Openblas < Formula
     depends_on "libomp"
   end
 
+  deny_network_access!
+
   def install
     # Workaround to use Apple Clang, GCC gfortran and link to `libomp`. We do not
     # want to link GCC's libgomp as it will cause dependents to mix multiple OpenMP:
     # https://cpufun.substack.com/p/is-mixing-openmp-runtimes-safe
     if ENV.compiler == :clang
       inreplace "Makefile.install" do |s|
-        s.gsub! ":= -fopenmp", ":= -I#{Formula["libomp"].opt_include} -Xpreprocessor -fopenmp"
-        s.gsub! "+= -lgomp", "+= -L#{Formula["libomp"].opt_lib} -lomp"
+        s.gsub! ":= -fopenmp", ":= -I#{formula_opt_include("libomp")} -Xpreprocessor -fopenmp"
+        s.gsub! "+= -lgomp", "+= -L#{formula_opt_lib("libomp")} -lomp"
       end
       inreplace "Makefile.system" do |s|
         s.gsub! "+= -fopenmp", "+= -Xpreprocessor -fopenmp"
-        s.gsub! "+= -lgfortran", "+= -L#{Formula["gcc"].opt_lib}/gcc/current -lgfortran"
+        s.gsub! "+= -lgfortran", "+= -L#{formula_opt_lib("gcc")}/gcc/current -lgfortran"
       end
     end
 
@@ -85,8 +89,8 @@ class Openblas < Formula
   test do
     if OS.mac?
       require "utils/linkage"
-      libgomp = Formula["gcc"].opt_lib/"gcc/current/libgomp.dylib"
-      libomp = Formula["libomp"].opt_lib/"libomp.dylib"
+      libgomp = formula_opt_lib("gcc")/"gcc/current/libgomp.dylib"
+      libomp = formula_opt_lib("libomp")/"libomp.dylib"
       refute Utils.binary_linked_to_library?(lib/"libopenblas.dylib", libgomp), "Unwanted linkage to libgomp!"
       assert Utils.binary_linked_to_library?(lib/"libopenblas.dylib", libomp), "Missing linkage to libomp!"
     end

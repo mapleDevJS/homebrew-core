@@ -5,12 +5,8 @@ class ZigAT014 < Formula
   sha256 "237f8abcc8c3fd68c70c66cdbf63dce4fb5ad4a2e6225ac925e3d5b4c388f203"
   license "MIT"
 
-  livecheck do
-    url "https://ziglang.org/download/"
-    regex(/href=.*?zig[._-]v?(0\.14(?:\.\d+)+)\.t/i)
-  end
-
   bottle do
+    manifest_sha256 "17555ab4c28d53c8f3d87803cd9233b79f8fdf0000e78e5c6d4e4ed628971aa5"
     sha256 cellar: :any,                 arm64_tahoe:   "ed459b4f22e43748e723704ba25ed2019707082ecc27fffb9b2772c7ec8a6d56"
     sha256 cellar: :any,                 arm64_sequoia: "03851d2d9118608f887d97b3674d5a8929699855c73fa7bcf6f6dc7c72fdf70b"
     sha256 cellar: :any,                 arm64_sonoma:  "01f5813d555a56abab6d5076bfc93048b7c792336d9839513df1ccef355644d9"
@@ -26,14 +22,14 @@ class ZigAT014 < Formula
   # Unsupported since Zig 0.15 was released on 2025-08-19, but we are
   # giving an extra 1 year for dependents to migrate to newer Zig
   deprecate! date: "2026-08-19", because: :unsupported
-  # disable! date: "2027-02-19", because: :unsupported
+  disable! date: "2027-08-19", because: :unsupported
 
   depends_on "cmake" => :build
   depends_on "lld@19"
   depends_on "llvm@19"
-  depends_on macos: :big_sur # https://github.com/ziglang/zig/issues/13313
 
   on_macos do
+    depends_on maximum_macos: [:sequoia, :build]
     depends_on "zstd"
   end
 
@@ -42,7 +38,12 @@ class ZigAT014 < Formula
 
   # Fix linkage with libc++.
   # https://github.com/ziglang/zig/pull/23264
-  patch :DATA
+  patch do
+    file "Patches/zig/0.14.patch"
+    type :unofficial
+  end
+
+  deny_network_access!
 
   def install
     # Workaround for https://github.com/Homebrew/homebrew-core/pull/141453#discussion_r1320821081.
@@ -53,14 +54,8 @@ class ZigAT014 < Formula
                                                       .join(" ")
     end
 
-    cpu = case ENV.effective_arch # See `zig targets`.
-    when :arm_vortex_tempest then "apple_m1"
-    when :armv8 then "xgene1" # Closest to `-march=armv8-a`
-    else ENV.effective_arch
-    end
-
     args = ["-DZIG_SHARED_LLVM=ON"]
-    args << "-DZIG_TARGET_MCPU=#{cpu}" if build.bottle?
+    args << "-DZIG_TARGET_MCPU=#{Hardware.zig_cpu(ENV.effective_arch)}" if build.bottle?
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
@@ -90,7 +85,8 @@ class ZigAT014 < Formula
           assert_match(/\b#{arch.tr("_", "-")}\b/, file_output)
         else
           assert_match(/\bMach-O\b/, file_output)
-          expected_arch = (arch == "aarch64") ? "arm64" : arch
+          expected_arch = arch
+          expected_arch = "arm64" if arch == "aarch64"
           assert_match(/\b#{expected_arch}\b/, file_output)
         end
       end
@@ -121,38 +117,3 @@ class ZigAT014 < Formula
     assert Utils.binary_linked_to_library?(bin/"zig", library), "No linkage with #{library}!"
   end
 end
-
-__END__
-From 8f9216e7d10970c21fcda9e8fe6af91a7e0f7db9 Mon Sep 17 00:00:00 2001
-From: Michael Dusan <michael.dusan@gmail.com>
-Date: Mon, 10 Mar 2025 17:32:00 -0400
-Subject: [PATCH] macos stage3: add link support for system libc++
-
-- activates when -DZIG_SHARED_LLVM=ON
-- activates when llvm_config is used and --shared-mode is shared
-- otherwise vendored libc++ is used
-
-closes #23189
----
- build.zig | 8 +++++++-
- 1 file changed, 7 insertions(+), 1 deletion(-)
-
-diff --git a/build.zig b/build.zig
-index 15762f0ae881..ea729f408f74 100644
---- a/build.zig
-+++ b/build.zig
-@@ -782,7 +782,13 @@ fn addCmakeCfgOptionsToExe(
-                 mod.linkSystemLibrary("unwind", .{});
-             },
-             .ios, .macos, .watchos, .tvos, .visionos => {
--                mod.link_libcpp = true;
-+                if (static or !std.zig.system.darwin.isSdkInstalled(b.allocator)) {
-+                    mod.link_libcpp = true;
-+                } else {
-+                    const sdk = std.zig.system.darwin.getSdk(b.allocator, b.graph.host.result) orelse return error.SdkDetectFailed;
-+                    const @"libc++" = b.pathJoin(&.{ sdk, "usr/lib/libc++.tbd" });
-+                    exe.root_module.addObjectFile(.{ .cwd_relative = @"libc++" });
-+                }
-             },
-             .windows => {
-                 if (target.abi != .msvc) mod.link_libcpp = true;

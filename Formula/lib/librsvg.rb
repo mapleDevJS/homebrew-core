@@ -1,10 +1,11 @@
 class Librsvg < Formula
   desc "Library to render SVG files using Cairo"
   homepage "https://wiki.gnome.org/Projects/LibRsvg"
-  url "https://download.gnome.org/sources/librsvg/2.62/librsvg-2.62.1.tar.xz"
-  sha256 "b41ca84206242fddd826a2bf76348d7cdf52c1050cbfa060b866e81a252145c3"
+  url "https://download.gnome.org/sources/librsvg/2.63/librsvg-2.63.5.tar.xz"
+  sha256 "66c5f04477d5a7b12da2d14fc7d7f4773b43ad3db77746d97d5d4c53c9858b2d"
   license "LGPL-2.1-or-later"
   compatibility_version 1
+  head "https://gitlab.gnome.org/GNOME/librsvg.git", branch: "main"
 
   # librsvg doesn't use GNOME's "even-numbered minor is stable" version scheme.
   # This regex matches any version that doesn't have a 90+ patch version, as
@@ -15,12 +16,12 @@ class Librsvg < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "7532d56c2c35d24a3e13264af18c49a7d9b042a0feede287f574da6669ea65dc"
-    sha256 cellar: :any, arm64_sequoia: "b583b66c2c805bf74e43f23e3e66c4073f4e2f79cffb4193834079ced2c33722"
-    sha256 cellar: :any, arm64_sonoma:  "6a15537baa0fb17632f1e22cb6d73cf572a6471defafd9a0f698cd35ce2efe7a"
-    sha256 cellar: :any, sonoma:        "fe6563a48a7497b0f6c3de9893a706eee66aaf56caf5d8f210cb86ba969058c6"
-    sha256               arm64_linux:   "b4b5f87317621070fdf900fec9cd851af4125661d952a4b9b3cc79c1ce467647"
-    sha256               x86_64_linux:  "0d2a8df4fc29bd1e9a112c51fba149246b19ff6c23d0c7abfa92d472c5164655"
+    manifest_sha256 "36f75e8740cb83909aa2353e4927f76d8b44ad4d3c8b978b31c586fc52010bbb"
+    sha256 cellar: :any, arm64_golden_gate: "e382db3a9f20903575ca1631583a430c76fdf85294c886e453985f69c4023324"
+    sha256 cellar: :any, arm64_tahoe:       "ecb88f33c2e88536dc8d980655270c42826df05273271a844c9ab866b6d86bd1"
+    sha256 cellar: :any, arm64_sequoia:     "56650ad19a086d9a6d4a6e0f5fb9ef08fe88de46832a48a4321a1b1a9ac6d3ec"
+    sha256 cellar: :any, arm64_linux:       "3870d808fc226f491285a7930789f0513c488a80d20c06d9133fc834c3d812d8"
+    sha256 cellar: :any, x86_64_linux:      "a898179652518e6f4837a40ff92daa24fa312b5f393fc67bd6309456d8222277"
   end
 
   depends_on "cargo-c" => :build
@@ -44,10 +45,22 @@ class Librsvg < Formula
     depends_on "libpng"
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
+    gdk_pixbuf_moduledir = formula_opt_lib("gdk-pixbuf").glob("gdk-pixbuf-*/*/loaders").fetch(0)
+    gdk_pixbuf_moduledir = prefix/gdk_pixbuf_moduledir.relative_path_from(formula_opt_prefix("gdk-pixbuf"))
+
     # Set `RPATH` since `cargo-c` doesn't seem to.
-    rpath_flags = [rpath, rpath(source: lib/"gdk-pixbuf-2.0/2.10.0/loaders")].map { |rp| "-rpath,#{rp}" }
+    rpath_flags = [rpath, rpath(source: gdk_pixbuf_moduledir)].map { |rp| "-rpath,#{rp}" }
     ENV.append_to_rustflags "--codegen link-args=-Wl,#{rpath_flags.join(",")}" if OS.mac?
+
+    # Stop meson from dropping `HOMEBREW_PREFIX/lib` from the library `RPATH`
+    ENV.append "LDFLAGS", "-Wl,-rpath,#{HOMEBREW_PREFIX}/lib" if OS.linux?
 
     # disable updating gdk-pixbuf cache, we will do this manually in post_install
     # https://github.com/Homebrew/homebrew/issues/40833
@@ -62,18 +75,14 @@ class Librsvg < Formula
 
     # Workaround until https://gitlab.gnome.org/GNOME/librsvg/-/merge_requests/1049
     if OS.mac?
-      gdk_pixbuf_moduledir = lib.glob("gdk-pixbuf-*/*/loaders").first
       gdk_pixbuf_modules = gdk_pixbuf_moduledir.glob("*.dylib")
       odie "Try removing .so symlink workaround!" if gdk_pixbuf_modules.empty?
-      gdk_pixbuf_moduledir.install_symlink gdk_pixbuf_modules.to_h { |m| [m, m.sub_ext(".so").basename] }
+      gdk_pixbuf_moduledir.install_symlink gdk_pixbuf_modules.to_h { |m| [m, m.sub_ext(".so").basename.to_s] }
     end
   end
 
-  def post_install
-    # librsvg is not aware GDK_PIXBUF_MODULEDIR must be set
-    # set GDK_PIXBUF_MODULEDIR and update loader cache
-    ENV["GDK_PIXBUF_MODULEDIR"] = "#{HOMEBREW_PREFIX}/lib/gdk-pixbuf-2.0/2.10.0/loaders"
-    system "#{Formula["gdk-pixbuf"].opt_bin}/gdk-pixbuf-query-loaders", "--update-cache"
+  post_install_steps do
+    update_gdk_pixbuf_loaders_cache
   end
 
   test do

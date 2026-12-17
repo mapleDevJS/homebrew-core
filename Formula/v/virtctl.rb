@@ -1,8 +1,8 @@
 class Virtctl < Formula
   desc "Allows for using more advanced kubevirt features"
   homepage "https://kubevirt.io/"
-  url "https://github.com/kubevirt/kubevirt/archive/refs/tags/v1.8.1.tar.gz"
-  sha256 "93049ef39ed557ea7d38b5ff14948405540b44c94dc8b3ba1b377e5dd57c2f02"
+  url "https://github.com/kubevirt/kubevirt/archive/refs/tags/v1.10.0.tar.gz"
+  sha256 "46727930fcf14b3985f072369e79de1c1e61d0b9d2b52e5905e0f172f814fe5c"
   license "Apache-2.0"
   head "https://github.com/kubevirt/kubevirt.git", branch: "main"
 
@@ -15,18 +15,24 @@ class Virtctl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "043e7012a62df2f7b20b004f67b1119ac2eacef1c170d3cf750301b77c791db4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a1ca1e29b38cb6e1cac8bfc5eebb5bcd429fad956cd828d1947a3895aa4596cb"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e996603adbf046a287f9494010b19cf8255afaab6e1b061d764ef0df11dca045"
-    sha256 cellar: :any_skip_relocation, sonoma:        "021ec53de625a9a187decb1fb607e7190305ccbba200e5697a539ecf0d0f2c66"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "79764ca0c4782562d2277afbc0c0d9c303e8e63f2e63c80a515b4fff70163808"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8c746eb8a173e9c57045885db269e8a81eb31095383a42b29d1a8669900e6ad2"
+    manifest_sha256 "25ba76a094eeb5c5755cf6493f758acedda66105644624f593ffb4d63ea6343a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f49513422a200108079f8c307368ed6ed55cb56d9faa8ce1582b80a02964b9d3"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "23960112fbd3a58e6c9f44d6631935257468df2921e048bf950cbbbb7c2f6110"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b857df2db1875d42fb0aa96413a306f46af664b097459b3c5cf73a98652d0a9b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ad7bffed32d39d7979af3500b2cf3a43cda699a1e09f3190843b922d3af07922"
+    sha256 cellar: :any,                 x86_64_linux:      "ebc979032a2014a47065d2bb98c8011c44ceee375904d8d1487ab3c072e59cdb"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X kubevirt.io/client-go/version.gitVersion=#{version}"
+    ldflags = "-X kubevirt.io/client-go/version.gitVersion=#{version}"
     system "go", "build", *std_go_args(ldflags:), "./cmd/virtctl"
 
     generate_completions_from_executable(bin/"virtctl", shell_parameter_format: :cobra)

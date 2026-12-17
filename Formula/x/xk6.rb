@@ -1,8 +1,8 @@
 class Xk6 < Formula
   desc "Build k6 with extensions"
   homepage "https://k6.io"
-  url "https://github.com/grafana/xk6/archive/refs/tags/v1.3.7.tar.gz"
-  sha256 "351d123473f6f67e054493c43cff41aa37eb792b80c8cf8625ff1057cafb5373"
+  url "https://github.com/grafana/xk6/releases/download/v1.5.1/xk6_1.5.1_source.tar.gz"
+  sha256 "e36fe66e7c74da3143086d443373ae0199105a10cf54e7e9d05fab70f45a904e"
   license "Apache-2.0"
   head "https://github.com/grafana/xk6.git", branch: "master"
 
@@ -12,20 +12,26 @@ class Xk6 < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "acf58905e286e6651c996d8d1ba7bb51cc0005c8ef831c471a3aaf9a81c38a92"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "acf58905e286e6651c996d8d1ba7bb51cc0005c8ef831c471a3aaf9a81c38a92"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "acf58905e286e6651c996d8d1ba7bb51cc0005c8ef831c471a3aaf9a81c38a92"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5a7a3131e3436ddc0f8415bfc7cd993108e57319a3232f3fcccf1b4f33d10471"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "98a6db087e4499c556883dce18d33519d5528e2b9a890447e44f68de0261f5e6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "96f804b8603ff5d1bd2ab7cb5d8e3ad9b0f583c06d19715d49a762569cd8135b"
+    manifest_sha256 "b99b06a19ceb5408cbedd52473898507d07dfd4f7244d2b8603168e48d680ed6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7b44182fb5efaeecaf0f4361a828d522fc74a25275676525d2c5e9dd9afde3b4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7b44182fb5efaeecaf0f4361a828d522fc74a25275676525d2c5e9dd9afde3b4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7b44182fb5efaeecaf0f4361a828d522fc74a25275676525d2c5e9dd9afde3b4"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f83a0d07591e3f393312611351f9c73bb39e4c5abd5eef0a83550add1a751afd"
+    sha256 cellar: :any,                 x86_64_linux:      "2c892dcf2a7b2afb45ccf92a2bf3f53d0b9cbeef43ac1ef76865987d9c55425f"
   end
 
   depends_on "go"
   depends_on "gosec"
   depends_on "govulncheck"
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X go.k6.io/xk6/internal/cmd.version=#{version}")
+    system "go", "build", *std_go_args(ldflags: "-X go.k6.io/xk6/internal/cmd.version=#{version}")
   end
 
   test do

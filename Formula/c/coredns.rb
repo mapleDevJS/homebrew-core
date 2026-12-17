@@ -1,8 +1,8 @@
 class Coredns < Formula
   desc "DNS server that chains plugins"
   homepage "https://coredns.io/"
-  url "https://github.com/coredns/coredns/archive/refs/tags/v1.14.2.tar.gz"
-  sha256 "ab933ed4f04de3cf377d0ecc8399fa1a6613cecdd7a1c40d90eb0a7471463fdb"
+  url "https://github.com/coredns/coredns/archive/refs/tags/v1.15.0.tar.gz"
+  sha256 "6631fd1d6daccb6eea5a31f31cf8295080aa43c9d0683ff6680b19224c4c2d57"
   license "Apache-2.0"
   head "https://github.com/coredns/coredns.git", branch: "master"
 
@@ -12,12 +12,12 @@ class Coredns < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1da7753a8f94320d1bbb065365ad1a02a0d890094d04cb209f784512434feccb"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a135e219fcc27a9f3b7b5e8b98f269c8bd9b6e1a0ed4d7c7d01b31ff934fb2c5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6f738dd87a4b4384b78bbe0a5e10d0b11a4cfa1a9e33fa98fb622f863281d904"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0a0a0142119856959a89f535bf3e7b6d0664f46b19120c3b9a3374e991bb4792"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b1097610915972b932b1157db5a15c5cd3807cd979f6811d247d6f373e46c4f7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ed0ac795fba0748a088b65d6068b59eb21ad045cc14b3af2b363ee5330eef655"
+    manifest_sha256 "71a98faf80793cd387eb71393cb13a7603c70f88be5a553726a8bade82b403fb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c8e4bd66b79e8f188fb086b8ebf9c3234e5329d993d4b4bf47783be70041bea6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a5019532c93e79477fa9da63d3714ccfe9a9f4ae5b6aba59d4ec15fed2fb9238"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e1d55df729ab7b4fd3ecf8ece54f739796e125be0394f6b37e05426fe11a3804"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "11e485391c02ba86174fa3c351bdeba5ca83c91863d48ef1cec442f8d722bb1d"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "3f0c351cf726c40adf15907b69d435b4ec903012fa002455c62dbb9a0b5c3143"
   end
 
   depends_on "go" => :build
@@ -26,8 +26,14 @@ class Coredns < Formula
     depends_on "bind" => :test # for `dig`
   end
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "make"
+    system "make", "GOTOOLCHAIN=local"
     bin.install "coredns"
   end
 
@@ -42,9 +48,10 @@ class Coredns < Formula
 
   test do
     port = free_port
-    spawn bin/"coredns", "-dns.port=#{port}"
-    sleep(2)
-    output = shell_output("dig @127.0.0.1 -p #{port} example.com.")
-    assert_match(/example\.com\.\t\t0\tIN\tA\t127\.0\.0\.1\n/, output)
+    with_test_process(bin/"coredns", "-dns.port=#{port}") do
+      sleep(2)
+      output = shell_output("dig @127.0.0.1 -p #{port} example.com.")
+      assert_match(/example\.com\.\t\t0\tIN\tA\t127\.0\.0\.1\n/, output)
+    end
   end
 end

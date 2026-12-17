@@ -1,8 +1,8 @@
 class PythonGdbmAT314 < Formula
   desc "Python interface to gdbm"
   homepage "https://www.python.org/"
-  url "https://www.python.org/ftp/python/3.14.3/Python-3.14.3.tgz"
-  sha256 "d7fe130d0501ae047ca318fa92aa642603ab6f217901015a1df6ce650d5470cd"
+  url "https://www.python.org/ftp/python/3.14.11/Python-3.14.11.tgz"
+  sha256 "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4"
   license "Python-2.0"
 
   livecheck do
@@ -10,48 +10,61 @@ class PythonGdbmAT314 < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "69e7e5faf2ce879d0c29a5d28716f94c2c4301fc1eb0012bffb58e5b44249d2b"
-    sha256 cellar: :any, arm64_sequoia: "ef64a5b1aeccecb3262930bab62a30061e514008e490aabd0beb22da453a3335"
-    sha256 cellar: :any, arm64_sonoma:  "3e0fa3b7b807ef03abaa60ab316c50e0255702b0fdc64e446c508e66a6cd3781"
-    sha256 cellar: :any, sonoma:        "88f4034267c9fd249fb3180145e5946b9e4ea7c739b71a0a2c97c8921c18e340"
-    sha256               arm64_linux:   "0037e048b183aedd3436c771a1f4c80841617c080d93c78f449281359445cea4"
-    sha256               x86_64_linux:  "251e611096b158aaf897d49c73aa87b8b71a6ec354003c1fbaf19e2e4f2e4ed2"
+    manifest_sha256 "c365ac879b4afa5db0aa275b1922e05ead57431f0c1f4f356497ffb4546eb486"
+    sha256 cellar: :any, arm64_golden_gate: "7a7dbae62589762a14925d3c1996de2341bba9b4c39432ac3f7e4335d4815c39"
+    sha256 cellar: :any, arm64_tahoe:       "a1dc03ad8de5440475a620737e9b4728b61f7f34c140a1ea5c928e3a691eea4e"
+    sha256 cellar: :any, arm64_sequoia:     "2fa61106e2b7c6aef89c06fd2ed252a35519b6c6e8649dfe2dd233455cd6efcd"
+    sha256               arm64_linux:       "c40011b03d9e0d0c907ea8acb1fba7c5de5325fe662444068f8d462c355ef827"
+    sha256               x86_64_linux:      "635f72cce52b5d8a75a186da9a83f0aa648890be8f26c8beed464063f5d2eee5"
   end
 
+  # https://devguide.python.org/versions/#versions
+  deprecate! date: "2030-11-01", because: :deprecated_upstream
+  disable! date: "2031-11-01", because: :deprecated_upstream
+
+  depends_on "python-setuptools" => :build
   depends_on "gdbm"
   depends_on "python@3.14"
 
-  def python3
-    "python3.14"
-  end
+  deny_network_access!
 
   def install
     xy = Language::Python.major_minor_version python3
     python_include = if OS.mac?
       Formula["python@#{xy}"].opt_frameworks/"Python.framework/Versions/#{xy}/include/python#{xy}"
     else
-      Formula["python@#{xy}"].opt_include/"python#{xy}"
+      formula_opt_include("python@#{xy}")/"python#{xy}"
     end
 
-    cd "Modules" do
-      (Pathname.pwd/"setup.py").write <<~PYTHON
-        from setuptools import setup, Extension
+    (buildpath/"Modules/pyproject.toml").write <<~TOML
+      [project]
+      name = "gdbm"
+      version = "#{version}"
+      description = "#{desc}"
 
-        setup(name="gdbm",
-              description="#{desc}",
-              version="#{version}",
-              ext_modules = [
-                Extension("_gdbm", ["_gdbmmodule.c"],
-                          include_dirs=["#{Formula["gdbm"].opt_include}", "#{python_include}/internal"],
-                          libraries=["gdbm"],
-                          library_dirs=["#{Formula["gdbm"].opt_lib}"])
-              ]
-        )
-      PYTHON
-      system python3, "-m", "pip", "install", *std_pip_args(prefix: false, build_isolation: true),
-                                              "--target=#{libexec}", "."
-      rm_r libexec.glob("*.dist-info")
-    end
+      [tool.setuptools]
+      packages = []
+
+      [[tool.setuptools.ext-modules]]
+      name = "_gdbm"
+      sources = ["_gdbmmodule.c"]
+      include-dirs = ["#{formula_opt_include("gdbm")}", "#{python_include}/internal"]
+      libraries = ["gdbm"]
+      library-dirs = ["#{formula_opt_lib("gdbm")}"]
+    TOML
+
+    (buildpath/"Modules/pyproject.toml").append_lines <<~TOML if OS.linux?
+      [[tool.setuptools.ext-modules]]
+      name = "_dbm"
+      sources = ["_dbmmodule.c"]
+      include-dirs = ["#{formula_opt_include("gdbm")}", "#{python_include}/internal"]
+      libraries = ["gdbm_compat"]
+      library-dirs = ["#{formula_opt_lib("gdbm")}"]
+      extra-compile-args = ["-DUSE_GDBM_COMPAT", "-DHAVE_GDBM_DASH_NDBM_H"]
+    TOML
+
+    system python3, "-m", "pip", "install", *std_pip_args(prefix: false), "--target=#{libexec}", "./Modules"
+    rm_r libexec.glob("*.dist-info")
   end
 
   test do
@@ -65,5 +78,19 @@ class PythonGdbmAT314 < Formula
       with dbm.gnu.open("#{testdb}", "r") as db:
         assert db["testkey"] == b"testvalue"
     PYTHON
+
+    return unless OS.linux?
+
+    (testpath/"dbm_test.py").write <<~PYTHON
+      import dbm
+
+      with dbm.ndbm.open("test", "c") as db:
+        db[b"foo \\xbd"] = b"bar \\xbd"
+      with dbm.ndbm.open("test", "r") as db:
+        assert list(db.keys()) == [b"foo \\xbd"]
+        assert b"foo \\xbd" in db
+        assert db[b"foo \\xbd"] == b"bar \\xbd"
+    PYTHON
+    system python3, "dbm_test.py"
   end
 end

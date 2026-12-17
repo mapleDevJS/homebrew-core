@@ -1,18 +1,18 @@
 class Dav1d < Formula
   desc "AV1 decoder targeted to be small and fast"
   homepage "https://code.videolan.org/videolan/dav1d"
-  url "https://code.videolan.org/videolan/dav1d/-/archive/1.5.3/dav1d-1.5.3.tar.bz2"
-  sha256 "e099f53253f6c247580c554d53a13f1040638f2066edc3c740e4c2f15174ce22"
+  url "https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.bz2"
+  sha256 "afc5378daba30eafd11d7b4f0ec863270d7b175f38393a2e1e0ff76f3a45c8b9"
   license "BSD-2-Clause"
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "cda8a6b7d3184cb2a083b8629ae5f9b00f8e04b36da71d8f56f149cbdeebfdbf"
-    sha256 cellar: :any,                 arm64_sequoia: "9502a86f722756284734b724206d21783a0863406462abf8d43fe52d5232bad5"
-    sha256 cellar: :any,                 arm64_sonoma:  "fe0db93877e6734a127c1cb8dd98293d2016b830fd2ec36fb8985e36e92d7611"
-    sha256 cellar: :any,                 sonoma:        "8697d509b54358c4ad2b8a370841ee5244431d2d85c2883bb7624f60c59ec7b6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "89f1cacc3d5d6de20cd85b098e0abed0eaf552dbda07cb3715cf06decf5c1fcc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b8dae4c806758642d9e2dc6d064b0f62dd7b692c951c2bba171394ac94e69a8d"
+    manifest_sha256 "48c8ad95a194dc6dcc026b7eb263b8f937edd43a332d34bb49fff78b2f293445"
+    sha256 cellar: :any, arm64_golden_gate: "824ec3f105944cdd7093689462715263a67e77c5ba1b40b9f89ad519389c5232"
+    sha256 cellar: :any, arm64_tahoe:       "b6d59d5f336a5f3b053e5e4de4aecd17c0d6c2a6e38e116fa5803241f7af1019"
+    sha256 cellar: :any, arm64_sequoia:     "fb6c682102acf636d05f80ce535e9dbc3963d3940051c27fb1c51dd526b4a125"
+    sha256 cellar: :any, arm64_linux:       "fb752ed4ff2fe2d608d38728bdc341e8162a86a071915ea24eacb3da6b7e16cf"
+    sha256 cellar: :any, x86_64_linux:      "04635411a388d6c4570fd0d0276520b18f407fc023100829d8b4f82a7cd72b24"
   end
 
   depends_on "meson" => :build
@@ -22,6 +22,13 @@ class Dav1d < Formula
     depends_on "nasm" => :build
   end
 
+  resource "homebrew-00000000.ivf", :test do
+    url "https://code.videolan.org/videolan/dav1d-test-data/raw/1.1.0/8-bit/data/00000000.ivf"
+    sha256 "52b4351f9bc8a876c8f3c9afc403d9e90f319c1882bfe44667d41c8c6f5486f3"
+  end
+
+  deny_network_access!
+
   def install
     system "meson", "setup", "build", *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
@@ -29,11 +36,6 @@ class Dav1d < Formula
   end
 
   test do
-    resource "homebrew-00000000.ivf" do
-      url "https://code.videolan.org/videolan/dav1d-test-data/raw/1.1.0/8-bit/data/00000000.ivf"
-      sha256 "52b4351f9bc8a876c8f3c9afc403d9e90f319c1882bfe44667d41c8c6f5486f3"
-    end
-
     testpath.install resource("homebrew-00000000.ivf")
     system bin/"dav1d", "-i", testpath/"00000000.ivf", "-o", testpath/"00000000.md5"
 

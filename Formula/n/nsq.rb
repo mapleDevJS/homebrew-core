@@ -7,21 +7,27 @@ class Nsq < Formula
   head "https://github.com/nsqio/nsq.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5a22f058697307ea3179db86098d939c2a0bab28729af92fc2237fa9ec46b843"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "164a08f1fe7e3007fddbb6f4111ed19863d08888501a00a7b0328234801636f7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f1248437269d3aa06758ad5e02fb3fd13bf6ab46f7296b39c80bf9cf02cb1cf6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "353cac603cccbd9e62920f680f8328b17cc02baa391a3665b03345bc90edb1e5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c88ffbec2368aae0d432ebb3cb2b7dbe08b654bbc0d86f842a0034b9afa9a74e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a5066cbc44a03c78e4604cd45f34ba5eefadc51e876f61a7af5814ccc095096d"
+    rebuild 2
+    manifest_sha256 "76c2eaf7666a7d8cf5541d4d244d984089f398f881b2a3a7d758605ff9cd91b9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "27e1330bc2728771b3338dd05503e94b845e739623ad29c235ec1b757a143858"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "174c639dceac725941538d1b137001671ffdda041952e3f656d15e34d8655a8e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3f5d80fef901dbc92e4f9b37f37da27917e47f3d5447ee6cdfbffd4580fec614"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "c928cf0c92aa4db6375e103c4180aa405584bb0c97fcf0557a05ca37f7700b72"
+    sha256 cellar: :any_skip_relocation, sonoma:            "ad8054ad2253e25507210a0ba8790ca64726c5bd70c9b31334f0c72037d3425e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d33d9581089fdc927316c560b2c48425a9350bd46a8d2ba8f177310f5f108968"
+    sha256 cellar: :any,                 x86_64_linux:      "b71120783261906d3cc8d386856616cbe17f172d5155c7a5ff59c90ac8454f87"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     system "make", "DESTDIR=#{prefix}", "PREFIX=", "install"
-    (var/"log").mkpath
-    (var/"nsq").mkpath
   end
 
   service do
@@ -33,29 +39,23 @@ class Nsq < Formula
   end
 
   test do
-    lookupd = spawn bin/"nsqlookupd"
-    sleep 2
-    d = spawn bin/"nsqd", "--lookupd-tcp-address=127.0.0.1:4160"
-    sleep 2
-    admin = spawn bin/"nsqadmin", "--lookupd-http-address=127.0.0.1:4161"
-    sleep 2
-    to_file = spawn bin/"nsq_to_file", "--lookupd-http-address=127.0.0.1:4161",
-                                       "--output-dir=#{testpath}",
-                                       "--topic=test"
-    sleep 2
-    system "curl", "-d", "hello", "http://127.0.0.1:4151/pub?topic=test"
-    sleep 2
-    dat = File.read(Dir["*.dat"].first)
-    assert_match "test", dat
-    assert_match version.to_s, dat
-  ensure
-    Process.kill(15, lookupd)
-    Process.kill(15, d)
-    Process.kill(15, admin)
-    Process.kill(15, to_file)
-    Process.wait lookupd
-    Process.wait d
-    Process.wait admin
-    Process.wait to_file
+    with_test_process(bin/"nsqlookupd") do
+      sleep 2
+      with_test_process(bin/"nsqd", "--lookupd-tcp-address=127.0.0.1:4160") do
+        sleep 2
+        with_test_process(bin/"nsqadmin", "--lookupd-http-address=127.0.0.1:4161") do
+          sleep 2
+          with_test_process(bin/"nsq_to_file", "--lookupd-http-address=127.0.0.1:4161",
+                            "--output-dir=#{testpath}", "--topic=test") do
+            sleep 2
+            system "curl", "-d", "hello", "http://127.0.0.1:4151/pub?topic=test"
+            sleep 2
+            dat = File.read(Dir["*.dat"].first)
+            assert_match "test", dat
+            assert_match version.to_s, dat
+          end
+        end
+      end
+    end
   end
 end

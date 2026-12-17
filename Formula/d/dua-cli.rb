@@ -1,23 +1,36 @@
 class DuaCli < Formula
   desc "View disk space usage and delete unwanted data, fast"
   homepage "https://lib.rs/crates/dua-cli"
-  url "https://github.com/Byron/dua-cli/archive/refs/tags/v2.34.0.tar.gz"
-  sha256 "eaa924f50efb425302c124f170644e95a08f8dad1f627b86f50d033ca5feb0c1"
+  url "https://github.com/Byron/dua-cli/archive/refs/tags/v3.2.0.tar.gz"
+  sha256 "d7ad7bb2c70ce81ec4758e1076c27a33fce0ceaf3cc03278f821572cd2763c34"
   license "MIT"
 
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "aca8d61ff41e16b5708e4a7a4daf73f369db05fd86734d49ddef87214f12cf62"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "68ca0ea1daea555fef6fde7a1471d8770ba37d9df55af523b36e8fa02cb14db2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7f5cf8aa21369c808764be57be86cfa9153fe5b9029dd8ecf3fc30b8c30268b4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "167298ee7d3642fad5baa3023b1692f02e5e904290c9ea20eb73a744e65ddf1d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4d57e7759ee1184d42909506150937e0f040def676813144e56e800db16a213e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0f043a8e2a70d5deaac4544c9ec784f6f47e79f0be891681b1fdb26fc341417f"
+    manifest_sha256 "f4c8c9193de93adaa1c821da20e4ff1502d386c2026ab14ef816969338858abd"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "fb8955568d1ba1dd3199e89a51bd80ba652fb5f961922778bb3b82b9ab2439d7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "277071c9dd2fa39e4689f26a5d115f5965f59b3f3adc9d2d1f92d29aec40eb13"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9bad92d38eab2af52989c5eb26316bd60f877e71a7ce478b9e2d6f60f458a9c1"
+    sha256 cellar: :any,                 arm64_linux:       "1e209b95257950c075287241fb40f87f8eb9995eb0f1aeb5bc9e2079b0fd67c2"
+    sha256 cellar: :any,                 x86_64_linux:      "fb6f5e110ef827929e35438c98fc48df809e3ef6b238cf8a0df10df37ef8ba2e"
   end
 
   depends_on "rust" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     system "cargo", "install", *std_cargo_args
+
+    generate_completions_from_executable(bin/"dua", "completions", shells: [:bash, :zsh, :fish, :pwsh])
   end
 
   test do
@@ -26,9 +39,9 @@ class DuaCli < Formula
     (testpath/"file.txt").write("01")
 
     expected = %r{
-      \e\[32m\s*0\s*B\e\[39m\ #{testpath}/empty.txt\n
-      \e\[32m\s*2\s*B\e\[39m\ #{testpath}/file.txt\n
-      \e\[32m\s*2\s*B\e\[39m\ total\n
+      \s*0\s*B\s*#{testpath}/empty.txt\n
+      \s*2\s*B\s*#{testpath}/file.txt\n
+      \s*2\s*B\s*total\n
     }x
     assert_match expected, shell_output("#{bin}/dua -A #{testpath}/*.txt")
   end

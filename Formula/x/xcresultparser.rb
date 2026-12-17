@@ -1,23 +1,31 @@
 class Xcresultparser < Formula
   desc "Parse binary .xcresult bundles from Xcode builds and test runs"
   homepage "https://github.com/a7ex/xcresultparser"
-  url "https://github.com/a7ex/xcresultparser/archive/refs/tags/2.0.1.tar.gz"
-  sha256 "cd479e6770abf4c390d01ebca7d4727db79d00244351b5adbb2aab2e4d247d01"
+  url "https://github.com/a7ex/xcresultparser/archive/refs/tags/3.0.0.tar.gz"
+  sha256 "bd68629dddbbd71da01be69266bed0987eac973d1f2b497349282fa89b7b96c3"
   license "MIT"
   head "https://github.com/a7ex/xcresultparser.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b1114f7ff74791d9d9695dadd5edc80bc200f1bd4b88d01b6d7df7dfb5f56f97"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7daba68fc5581a285cc58537b7677ce2aaa5e8300e56e8e915833792f694177e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "85b0814f00ee3b4f6f6b04020728c3d824a3dac6df63f8a21de3359fc2d7ef74"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8e79f5144e2ec62e20b521b941444384720c3fa5bc88d0d38a58006e03064e9f"
+    manifest_sha256 "87547e1bf8f7973c343986b40a2faf58e57ddf33438a655a14548abdd644f2b5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "99b7df49ee3b582e1b3266a33050615f6e11d1cbc96a7d04f462cb2e45daa342"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "bae2567a29616506108afb55136cbf7fbcd16d3578d15a6297aac13811f4bc6e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b554b904b42e42b01509fb770131375a4829edb54ae84b1656b044fc076a1f91"
   end
 
   depends_on xcode: ["15.0", :build]
   depends_on :macos
 
+  deny_network_access!
+
+  def fetch
+    # SwiftPM tries to apply its own sandbox, which cannot nest inside the
+    # build sandbox; Homebrew's sandbox still confines the whole process.
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
+
   def install
-    system "swift", "build", "--disable-sandbox", "--configuration", "release"
+    system "swift", "build", *std_swift_args
     bin.install ".build/release/xcresultparser"
     pkgshare.install "Tests/XcresultparserTests/TestAssets/test.xcresult"
     generate_completions_from_executable(bin/"xcresultparser", "--generate-completion-script")

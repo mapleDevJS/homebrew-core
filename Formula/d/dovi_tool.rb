@@ -1,9 +1,10 @@
 class DoviTool < Formula
   desc "CLI tool for Dolby Vision metadata on video streams"
   homepage "https://github.com/quietvoid/dovi_tool/"
-  url "https://github.com/quietvoid/dovi_tool/archive/refs/tags/2.3.1.tar.gz"
-  sha256 "090888c35da017e290614b70108653ea975034c23b48ddd459538a1a6e4cc05a"
+  url "https://github.com/quietvoid/dovi_tool/archive/refs/tags/2.3.4.tar.gz"
+  sha256 "15b5cb68b3598e51ca968316443c9fb9597b6230e9d692cb4e641d54505a97ec"
   license "MIT"
+  compatibility_version 1
   head "https://github.com/quietvoid/dovi_tool.git", branch: "main"
 
   livecheck do
@@ -12,13 +13,13 @@ class DoviTool < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "4fe6538417109e21ad4f85ac51d122561c7422367924a76b001c757f4da239f3"
-    sha256 cellar: :any,                 arm64_sequoia: "627d237f20823e9808125da935ee82b276525efb00e513a1da9608c384014fdd"
-    sha256 cellar: :any,                 arm64_sonoma:  "33fd11db3b81785613f4ef467e416650efad1b9f2b902466530623bf6bea66b3"
-    sha256 cellar: :any,                 sonoma:        "ba6d602037df67196a73a5d2f9e2839976e3b0587bba61d7769783231957c432"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c791123617f40517602bd82e316ab8eb4045e146dc01291ebdc50dd58f76b88e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bb370cab1028ed749676dbde706c1b2bfaf58f5057cef5edaf31e4b2d1b3c5ab"
+    manifest_sha256 "d427da514ed7e9f3e112d3b8498b49213d208775c43dc53d1f91baa73489aa0b"
+    sha256 cellar: :any, arm64_golden_gate: "a2187370de11d987d11b0fbdea569f83235458327707c573c82d36d58274f0cc"
+    sha256 cellar: :any, arm64_tahoe:       "b267ed3e0c71c3238d2bc2f6ff21a8f386a1fcbddb0bbe1e57b64d2b51d8cadf"
+    sha256 cellar: :any, arm64_sequoia:     "85000a231b6b50d62f70305c66597a7a3631f3fe433848592a9a53536952ec2d"
+    sha256 cellar: :any, arm64_sonoma:      "2107ac0e245aeac9b63d5fd93109bed5754d45151a77e906b83d970e4e009a24"
+    sha256 cellar: :any, arm64_linux:       "f81cdea66cc1f8c368ae591769fbafeb4438cc36518a8b8020e426547827f0f1"
+    sha256 cellar: :any, x86_64_linux:      "3527a4301886aa03bf1ff55d0cb6fdf03869d63cd90357731c6e596b58732674"
   end
 
   depends_on "cargo-c" => :build
@@ -28,6 +29,18 @@ class DoviTool < Formula
   on_linux do
     depends_on "fontconfig"
     depends_on "freetype"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+    system "cargo", "metadata", "--locked", "--format-version=1"
+
+    cd "dolby_vision" do
+      system "cargo", "fetch", *std_cargo_fetch_args
+      system "cargo", "metadata", "--locked", "--format-version=1"
+    end
   end
 
   def install

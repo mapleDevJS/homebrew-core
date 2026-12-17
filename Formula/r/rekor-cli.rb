@@ -1,8 +1,8 @@
 class RekorCli < Formula
   desc "CLI for interacting with Rekor"
   homepage "https://docs.sigstore.dev/logging/overview/"
-  url "https://github.com/sigstore/rekor/archive/refs/tags/v1.5.1.tar.gz"
-  sha256 "3b6e0c202ed4e387a095852e680b6503d46d7a26ce8060daf223fe6657450983"
+  url "https://github.com/sigstore/rekor/archive/refs/tags/v1.6.6.tar.gz"
+  sha256 "6a4931034536de0a4e4a246e09fde55640e8fefec91e1faf64945ea6891c2794"
   license "Apache-2.0"
 
   livecheck do
@@ -11,19 +11,24 @@ class RekorCli < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c3015d97b694bd2a14db852c57c9d53a029e77f29b45125d906d3d9fb3715c58"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c3015d97b694bd2a14db852c57c9d53a029e77f29b45125d906d3d9fb3715c58"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c3015d97b694bd2a14db852c57c9d53a029e77f29b45125d906d3d9fb3715c58"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8f356be3d43bf51680eaa4aeb76b6ecffd90b0c3db969dd1260c1a7420c9a0b8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "69b766112dae48f1c329b5550617a7192e2e0514aa752c8818d14c69e981fb29"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a3767a5534fe576d29b472e5b59053b3d833e3dd400fc6bf72bffe5b5a0a0941"
+    manifest_sha256 "4e9f79e8d9d0bb4a8475ef59b33968e3f8def96a73edfaec9bf781ee78d2ace6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "86e3656bd870324e9aa2a360f89be0f1a30735cc3438edad4458c8444d7574fd"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "497c19572aa46dc336c016677ddc03a7a8e672112e92eb8fce80a34e08dabd93"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9a6eb29328e6e3fa97f07b3513ff5664fbcf67e42b4578007dd5c5a1a98a9769"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "21d3532ce87f37d8cb6cf0ab2f941348e1b7c5cfad3cdcf9c5a2648554b8f824"
+    sha256 cellar: :any,                 x86_64_linux:      "5a945b55f11092f681866b71e12f8512ad436abf47b4ea8787987168d864ca05"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X sigs.k8s.io/release-utils/version.gitVersion=#{version}
       -X sigs.k8s.io/release-utils/version.gitCommit=#{tap.user}
       -X sigs.k8s.io/release-utils/version.gitTreeState=#{tap.user}

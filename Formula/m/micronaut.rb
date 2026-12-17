@@ -1,8 +1,8 @@
 class Micronaut < Formula
   desc "Modern JVM-based framework for building modular microservices"
   homepage "https://micronaut.io/"
-  url "https://github.com/micronaut-projects/micronaut-starter/archive/refs/tags/v4.10.11.tar.gz"
-  sha256 "c5f4187cb9c2407127a3fda64680ff50d073d5f39cacb9d7a6e04689423b7328"
+  url "https://github.com/micronaut-projects/micronaut-starter/archive/refs/tags/v5.2.9.tar.gz"
+  sha256 "66e3d124c4ded70514285056ce8b27f4321db920e37457f22bd8692cb5526b73"
   license "Apache-2.0"
 
   livecheck do
@@ -11,27 +11,28 @@ class Micronaut < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e3b792834f2447ad6b28be5309a44d10588e838dcc9a55bdca5fb4621183eca5"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7af2f10db338e870014153c6ce44abbc24d4a75e815a24b5acfb6beca0d28901"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e3fa5709d5619527b6c21eb531c54db8f139a40b44446654b9c5ebcea3664801"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d6ca1dd13a4866dec3e7a829546eaa809e2031bcf2469521962100fc022082d1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c19a6bf437ef4e0707a9cfa61bf68f4c52edea916f5febcb0848bbd80c7d5827"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b08eece94522458a6a4e6be11c4c312b7c4d67a799e29a376906e61051f9f720"
+    manifest_sha256 "d95a405d6df0c819d2ca72a31897a553e33a29d4d3c2d46afff3371772527ff1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4d21f9e465d6668626c192b3bfb0386a25accf4f268fc5fcbeaf03bf1578a628"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4d21f9e465d6668626c192b3bfb0386a25accf4f268fc5fcbeaf03bf1578a628"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4d21f9e465d6668626c192b3bfb0386a25accf4f268fc5fcbeaf03bf1578a628"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "7e5819453ec68c8a0ffc706fb2ab3d794e6a139de96be763cd1e46f40712af63"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "7e5819453ec68c8a0ffc706fb2ab3d794e6a139de96be763cd1e46f40712af63"
   end
 
-  # Issue ref: https://github.com/micronaut-projects/micronaut-starter/issues/2848
-  depends_on "gradle@8" => :build
-  depends_on "openjdk@21"
+  depends_on "gradle" => :build
+  depends_on "openjdk@25"
+
+  allow_network_access! :build
 
   def install
-    ENV["JAVA_HOME"] = Language::Java.java_home("21")
+    ENV["JAVA_HOME"] = Language::Java.java_home("25")
     system "gradle", "micronaut-cli:assemble", "--exclude-task", "test", "--no-daemon"
 
     libexec.install "starter-cli/build/exploded/lib"
     (libexec/"bin").install "starter-cli/build/exploded/bin/mn"
 
     bash_completion.install "starter-cli/build/exploded/bin/mn_completion" => "mn"
-    (bin/"mn").write_env_script libexec/"bin/mn", Language::Java.overridable_java_home_env("21")
+    (bin/"mn").write_env_script libexec/"bin/mn", Language::Java.overridable_java_home_env("25")
   end
 
   test do

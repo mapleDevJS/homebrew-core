@@ -1,10 +1,10 @@
 class Libical < Formula
   desc "Implementation of iCalendar protocols and data formats"
   homepage "https://libical.github.io/libical/"
-  url "https://github.com/libical/libical/releases/download/v3.0.20/libical-3.0.20.tar.gz"
-  sha256 "e73de92f5a6ce84c1b00306446b290a2b08cdf0a80988eca0a2c9d5c3510b4c2"
+  url "https://github.com/libical/libical/releases/download/v4.0.9/libical-4.0.9.tar.gz"
+  sha256 "7f3769bc420694630b81bd0a49a7031efabaca78d6b797afd276ab8f045b1e58"
   license any_of: ["LGPL-2.1-or-later", "MPL-2.0"]
-  revision 3
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -12,18 +12,19 @@ class Libical < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "9947b3e026805b69dd932ff37e8f5b038f33d55042783f01320805aa0eaf2525"
-    sha256 cellar: :any,                 arm64_sequoia: "8a95d52f3fae76f4252b74adafd4e82a2512a0c78c4a1cbe9b83ea215143e513"
-    sha256 cellar: :any,                 arm64_sonoma:  "5592f102e7a4da49d6de58655e2ea3b8998aaef51bf74c5f524a4694cc612f98"
-    sha256 cellar: :any,                 sonoma:        "8cc7a1bc62d20db855e43f0c2c42cccb9cc17e2c14fe4bc2779ce40e410df32d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e3662c9b1e5cf9c1f2824266ef71cebcc93dde2cef195477c1238f968353516f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e5cc9dc2fa2fe2deca5871429fc5f2023a9ca677f23d9680804652514a03edb2"
+    manifest_sha256 "09497b92c89276840ef9ba67f52842f57b7e3d185e993d44d90ab544fdef7f7a"
+    sha256 cellar: :any, arm64_golden_gate: "5607a71ad2f46c010ca2a4cb546fd8d08e0f33136b601ac6073c7c363105882e"
+    sha256 cellar: :any, arm64_tahoe:       "8ff6bd2f15462885aea5c975d1d3bd6a6e1f46b6084d81bb861e0cfcc4339d1f"
+    sha256 cellar: :any, arm64_sequoia:     "7aeb4d0bea445cac14877f108abaed9f0e23a274e093b7d24be388d152bbe3da"
+    sha256 cellar: :any, arm64_linux:       "e958db055c11fbd9dd35d671b2cc79ceef8f0229d37aedd39b171124a6330df4"
+    sha256 cellar: :any, x86_64_linux:      "d88f5db665b6847657cb749fb65abfd76675c63bb7357f54a35105ac418e96d1"
   end
 
   depends_on "cmake" => :build
+  depends_on "gobject-introspection" => :build
   depends_on "pkgconf" => :build
   depends_on "glib"
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
 
   uses_from_macos "libxml2"
 
@@ -31,16 +32,14 @@ class Libical < Formula
     depends_on "gettext"
   end
 
-  on_linux do
-    depends_on "berkeley-db@5"
-  end
+  deny_network_access!
 
   def install
     args = %W[
-      -DBDB_LIBRARY=BDB_LIBRARY-NOTFOUND
-      -DENABLE_GTK_DOC=OFF
-      -DSHARED_ONLY=ON
+      -DCMAKE_DISABLE_FIND_PACKAGE_BerkeleyDB=ON
       -DCMAKE_INSTALL_RPATH=#{rpath}
+      -DLIBICAL_GLIB_BUILD_DOCS=OFF
+      -DLIBICAL_JAVA_BINDINGS=OFF
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
@@ -59,8 +58,8 @@ class Libical < Formula
     C
 
     system ENV.cc, "test.c", "-o", "test", "-L#{lib}", "-lical-glib",
-                   "-I#{Formula["glib"].opt_include}/glib-2.0",
-                   "-I#{Formula["glib"].opt_lib}/glib-2.0/include"
+                   "-I#{formula_opt_include("glib")}/glib-2.0",
+                   "-I#{formula_opt_lib("glib")}/glib-2.0/include"
     system "./test"
   end
 end

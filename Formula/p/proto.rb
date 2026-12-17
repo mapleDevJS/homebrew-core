@@ -1,8 +1,8 @@
 class Proto < Formula
   desc "Pluggable multi-language version manager"
   homepage "https://moonrepo.dev/proto"
-  url "https://github.com/moonrepo/proto/archive/refs/tags/v0.55.4.tar.gz"
-  sha256 "229ab227f6cbf41863ef95ccb16939e783a37a684135aeab1fe882f38aed1fa6"
+  url "https://github.com/moonrepo/proto/archive/refs/tags/v0.65.0.tar.gz"
+  sha256 "d1dfd8d311090166850e59fdbab08f53b39c0b240b860c490def639376863db4"
   license "MIT"
   head "https://github.com/moonrepo/proto.git", branch: "master"
 
@@ -12,12 +12,12 @@ class Proto < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "0f632fbe42dd356c43f7619292d96f4cec791896cf53508aacc020eb48c6fa41"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c95450e3999e6a742ecd2dd42cffe84cabd9f70f703c4a3e7ff848bd25002f1d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "471615787730d1925b3be91842565975f4e665bc2a7afdae2fd2b8982d1e85df"
-    sha256 cellar: :any_skip_relocation, sonoma:        "02347d8a1383e5530f6cada88ccf0834ef63711b0cc1ede0a606434bed133af5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "475e1cfedf277a649cc0162ab5791897fd0db43f177c8a1e8035398ee014e4b8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "008b51c4471f14187437a312ef0f8bffaff9894bb2fce22acd818c6db72b5bb0"
+    manifest_sha256 "a074fbb5fae61d77ef523cd782658eb0ea4b4749082b1ed41b14eece98a97032"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "03042f2fbbb3f0c38a06d3e4136dc9132e7ff0e4bcfeadbca326e1113cc2dd4a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b4c1682064e1662200dbf2e5c1743499495ac05b48dcee56b36e6499185242ec"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "505cc61076d3dd4acf4c79a7ae3aa311669d02424161c69b4e99645d0f204624"
+    sha256 cellar: :any,                 arm64_linux:       "b9fdd0109bf20ae2873c7bef2d92eb1af1611219bf66de46ed4ab849d90c8321"
+    sha256 cellar: :any,                 x86_64_linux:      "6db515174b24716eea8a95d9112ef610cbd6fe4a601aa6ad176434916d89ae43"
   end
 
   depends_on "pkgconf" => :build
@@ -26,11 +26,18 @@ class Proto < Formula
   uses_from_macos "bzip2"
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
     depends_on "xz"
   end
 
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix if OS.linux?
     system "cargo", "install", *std_cargo_args(path: "crates/cli")
     generate_completions_from_executable(bin/"proto", "completions", "--shell")
 
@@ -55,13 +62,14 @@ class Proto < Formula
   end
 
   test do
-    system bin/"proto", "install", "node", "19.0.1"
+    node_version = "24.15.0"
+    system bin/"proto", "install", "node", node_version
     node = shell_output("#{bin}/proto bin node").chomp
-    assert_match "19.0.1", shell_output("#{node} --version")
+    assert_match node_version, shell_output("#{node} --version")
 
-    path = testpath/"test.js"
-    path.write "console.log('hello');"
-    output = shell_output("#{testpath}/.proto/shims/node #{path}").strip
-    assert_equal "hello", output
+    (testpath/"test.js").write <<~JS
+      console.log('hello');
+    JS
+    assert_equal "hello", shell_output("#{node} #{testpath}/test.js").chomp
   end
 end

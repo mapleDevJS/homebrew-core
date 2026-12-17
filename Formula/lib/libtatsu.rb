@@ -1,20 +1,19 @@
 class Libtatsu < Formula
   desc "Library handling the communication with Apple's Tatsu Signing Server (TSS)"
   homepage "https://libimobiledevice.org/"
-  url "https://github.com/libimobiledevice/libtatsu/releases/download/1.0.5/libtatsu-1.0.5.tar.bz2"
-  sha256 "536fa228b14f156258e801a7f4d25a3a9dd91bb936bf6344e23171403c57e440"
+  url "https://github.com/libimobiledevice/libtatsu/releases/download/1.1.1/libtatsu-1.1.1.tar.bz2"
+  sha256 "18f471f131c1d55ccc02fa09565d870030c6ce92f737b89fe1b3849941ebb303"
   license "LGPL-2.1-or-later"
+  compatibility_version 1
   head "https://github.com/libimobiledevice/libtatsu.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "4733e91bdb7fdcd93e030fc7a36174bfb8bc4f4e489270a47a5d5d70d0d9376c"
-    sha256 cellar: :any,                 arm64_sequoia: "e729a89bd9fba8be9355e7c4dd4dfc89cb039f6c063ffcd1adb102d3dfec75d5"
-    sha256 cellar: :any,                 arm64_sonoma:  "efb9b3d41f8e825551a9047fd46788477ee53b3fa40f1c032bb74297be7ca21b"
-    sha256 cellar: :any,                 arm64_ventura: "6324074e98eef39e5bccff4ed8dccd26cd28279d6cfeeb907e48ef8770bdc5bc"
-    sha256 cellar: :any,                 sonoma:        "3c64e4c3dec2b31b5d9a228073f08997d2efa813fe6ec431eba870112995fa08"
-    sha256 cellar: :any,                 ventura:       "73f65e3ab29de1deaa39d6784e9003867ba43205e91cede4847239f118bd7ebb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "be22c10c322aac3a41282d50b06cd6c8d3add347ba1f9978a3fc43da5418a753"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6e616827b2db64dfa913646990030b20db78dc3cddd6e56a801eb82658ae6b07"
+    manifest_sha256 "468bddefd3aa8ed4105efe648a5bf49713084b5799644fc59e71ffd09a790be9"
+    sha256 cellar: :any, arm64_golden_gate: "b98c6d0a8be78ef52e8960b7d696dff98e45018e54f9551e7a237307b77dce6d"
+    sha256 cellar: :any, arm64_tahoe:       "eeb81f1250a7a1da79ea72e6511a37637a1e1bd1d0848ce0fd62819152f5fe3a"
+    sha256 cellar: :any, arm64_sequoia:     "5a56f78092905876385d4b32a91fae011e288fb6de414551af905f33ffaa4792"
+    sha256 cellar: :any, arm64_linux:       "8734e918eb67b666b3216424a424f2b68d413419b0fbfdc71397005c8ca28b7b"
+    sha256 cellar: :any, x86_64_linux:      "a31b28255dfa9d816b95c1a6ce0edd04a00a248cf3d685002a5a55a94041aba2"
   end
 
   depends_on "autoconf" => :build
@@ -24,6 +23,8 @@ class Libtatsu < Formula
   depends_on "libplist"
 
   uses_from_macos "curl"
+
+  deny_network_access!
 
   def install
     configure = build.head? ? "./autogen.sh" : "./configure"

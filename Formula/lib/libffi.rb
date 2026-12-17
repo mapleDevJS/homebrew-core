@@ -1,8 +1,8 @@
 class Libffi < Formula
   desc "Portable Foreign Function Interface library"
   homepage "https://sourceware.org/libffi/"
-  url "https://github.com/libffi/libffi/releases/download/v3.5.2/libffi-3.5.2.tar.gz"
-  sha256 "f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc"
+  url "https://github.com/libffi/libffi/releases/download/v3.8.3/libffi-3.8.3.tar.gz"
+  sha256 "ec4eced49619165c5a18a66b00a0a501250e74eb1b0e7b6547c8beabf95a98e2"
   license "MIT"
   compatibility_version 1
 
@@ -12,14 +12,12 @@ class Libffi < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "564ce412bbf20deb184e488fe9b1cbf94b5c770965e48567c829a5f580141a95"
-    sha256 cellar: :any,                 arm64_sequoia: "e53361765ab81aa4bbead3bf1821678d4fb34b68355fe42f43032c7b99cf7224"
-    sha256 cellar: :any,                 arm64_sonoma:  "b7080567d415b510513d3d83db312e530fd1b13d49cb9831fc5a67b9c531d0a3"
-    sha256 cellar: :any,                 arm64_ventura: "a6eee79d333e8773beb401cb710a4ab26380c2e14d7f90583b92ac87328c6ab4"
-    sha256 cellar: :any,                 sonoma:        "4d9e57a4b8bb66b3dd966a931b0be8e916b2587bec5886b8af519dcafe276b13"
-    sha256 cellar: :any,                 ventura:       "4b53c8b6527e22e65de26598797eb3ec2402c152295a34b5e31149e9376a0e02"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "85cdf235032a05637b9b30c3deb0d14c7673a3aefe97fed3c6d781c159d89a9a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "55b77eb2bb125870f6e1ec41e4717f0bc7c7fe294e41b59aaef006be6bdf60bd"
+    manifest_sha256 "b17b762d75ce9a4254d89ee9aa373f365c0ac575a6b835362f5af889675f893f"
+    sha256 cellar: :any, arm64_golden_gate: "4204300c0da4b37f954dae5b9758a9ed130669d03c9dfbca6ff9326e0fee22eb"
+    sha256 cellar: :any, arm64_tahoe:       "6d7501c8356dd3d2adbe7415e76c62a8a17b164d9a865a3e4012f91694c0b6a4"
+    sha256 cellar: :any, arm64_sequoia:     "431e90ee6a5321dbfe5ef4080a95cde6d2dbfa848799a35c0f1ccff2a2f5242e"
+    sha256 cellar: :any, arm64_linux:       "ac2a53bbc849d1f1cb290e335294dcc1fe3c643070d31d202de51fd65dadf367"
+    sha256 cellar: :any, x86_64_linux:      "9d07d36474c86dff6294f97117eca1af4d8bc97cdf4e9480a7f8f0e8cca6a39c"
   end
 
   head do
@@ -30,6 +28,8 @@ class Libffi < Formula
   end
 
   keg_only :provided_by_macos
+
+  deny_network_access!
 
   def install
     system "./autogen.sh" if build.head?

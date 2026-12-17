@@ -16,12 +16,15 @@ class Libgweather < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "ac0399364b4299b04ae70b9be4364d5e7ccd08e23f5cc841adceea96cbea463a"
-    sha256 arm64_sequoia: "0d6fd8e92f625d3e6baa9ef99627e19b4504ccbb4ad5f5d887d21d6a24772146"
-    sha256 arm64_sonoma:  "d968d586e39ceb5a9ca8e7c1ecd047ac36c7abdd06ec415739f053786f502bc7"
-    sha256 sonoma:        "df230a6fe7d85a3860238afa322703f616e1d7b5d873c20a7ad32c5927315f6e"
-    sha256 arm64_linux:   "6ae4d2326fbcf68ad6b4902dc7315ad87a551a1c4ac0fc2de9487eb40b63cff6"
-    sha256 x86_64_linux:  "b6b4dcb96c53ab71fb3c243a7ed9e804c074a86061cb6e277f4e0228e656cef6"
+    rebuild 1
+    manifest_sha256 "6b164b76c569faa581940c8471f11ab24b087e4b25b08bac071f63645ae348a8"
+    sha256 arm64_golden_gate: "b2c105c7e3054a6fda863e2173788dd8fe275f59567b8d692607a219c128a646"
+    sha256 arm64_tahoe:       "9fd00f76cad9cad7c3458915abfd3c74822a820d0f742bd06136590ec3eb6f37"
+    sha256 arm64_sequoia:     "d782557928860afcaede44976c28aaa2cbd1395cd309a1b9d277f7e1477f8991"
+    sha256 arm64_sonoma:      "35aa98175b736e757aae5d496c4ab55c987fb59fe318e35b9717b2d2fe26ca77"
+    sha256 sonoma:            "39143bc46d845f310f70ec476c76282f8f242cf41aa7625fc4ba8d043e89fbc8"
+    sha256 arm64_linux:       "d519c7073bef541b39bc8c07db8e5880621b7beb770859f5a68ba4d9a6ac9e33"
+    sha256 x86_64_linux:      "4c4db1d9ff76e7ec17e4c8d5b6694da60ee7d4634aecf1e175036e5f76585f4e"
   end
 
   depends_on "gettext" => :build
@@ -30,7 +33,7 @@ class Libgweather < Formula
   depends_on "ninja" => :build
   depends_on "pkgconf" => [:build, :test]
   depends_on "pygobject3" => :build
-  depends_on "python@3.14" => :build
+  depends_on "python@3.15" => :build
 
   depends_on "geocode-glib"
   depends_on "glib"
@@ -49,6 +52,8 @@ class Libgweather < Formula
     sha256 "6fac60bd832782bf65f8e2d47e9a33de79a1c5bae9dacdd0e414bf465b3b52a2"
   end
 
+  deny_network_access!
+
   def install
     resource("gweather-locations").stage do
       system "meson", "setup", "build", *std_meson_args
@@ -63,8 +68,8 @@ class Libgweather < Formula
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system "#{Formula["glib"].opt_bin}/glib-compile-schemas", "#{HOMEBREW_PREFIX}/share/glib-2.0/schemas"
+  post_install_steps do
+    compile_gsettings_schemas
   end
 
   test do
@@ -78,7 +83,7 @@ class Libgweather < Formula
         return 0;
       }
     C
-    ENV.prepend_path "PKG_CONFIG_PATH", Formula["icu4c"].opt_lib/"pkgconfig" if OS.mac?
+    ENV.prepend_path "PKG_CONFIG_PATH", formula_opt_lib("icu4c")/"pkgconfig" if OS.mac?
     flags = shell_output("pkgconf --cflags --libs gweather4").chomp.split
     system ENV.cc, "-DGWEATHER_I_KNOW_THIS_IS_UNSTABLE=1", "test.c", "-o", "test", *flags
     system "./test"

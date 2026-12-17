@@ -1,26 +1,30 @@
 class ImagemagickAT6 < Formula
   desc "Tools and libraries to manipulate images in many formats"
   homepage "https://legacy.imagemagick.org/"
-  url "https://imagemagick.org/archive/releases/ImageMagick-6.9.13-43.tar.xz"
-  sha256 "6fcd60539e788a9d51c5a5e59be51e6090cdbcf443b968560d632b4e2c42075c"
+  url "https://github.com/ImageMagick/ImageMagick6/releases/download/6.9.13-63/ImageMagick-6.9.13-63.tar.xz"
+  sha256 "c2decfd5a246c43b74a43adbc52f01109101455bbec9004858f61d015b52d100"
   license "ImageMagick"
   head "https://github.com/imagemagick/imagemagick6.git", branch: "main"
 
   livecheck do
-    url "https://imagemagick.org/archive/"
-    regex(/href=.*?ImageMagick[._-]v?(6(?:[.-]\d+)+)\.t/i)
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+-\d+)$/i)
+    strategy :github_releases
   end
 
   bottle do
-    sha256 arm64_tahoe:   "e5214de794ff085cb5499dcbf2a58b9e314c62e454606d6e729d2ee0b79cc84a"
-    sha256 arm64_sequoia: "a3ac94106509adb3948e255c1da52024bdc8a96be7f7788f3081ef901301d190"
-    sha256 arm64_sonoma:  "fc8c3863891d5bbeca3e33dbc9509bdaca5130dafcbe4cc1d143744bccf2aa5a"
-    sha256 sonoma:        "7a02909aa670ec63b75a01a67740d602e8c271cabdf62e003fbb3b1603ed11a2"
-    sha256 arm64_linux:   "427e9e5541ecb99a59d2f4f8dc6a33c8c30478987ba000727df71a12cb6b11ff"
-    sha256 x86_64_linux:  "251602f97ca80775e885ee905b40b961bb93dcc034de1d3371040a6a22860a65"
+    manifest_sha256 "bc97d1f727fc533a766a980ce8a3911419ffe7e07400226852528ff968c7a3af"
+    sha256 arm64_golden_gate: "bee73f1c6d877a1a74bcfd2e06a04c53a34bc47a2d735d8647a8c3b3ebb7701e"
+    sha256 arm64_tahoe:       "4e6033e6d9aa14705ba261223d01be83805f59af4cf82a83b633a6fd0dea2a5b"
+    sha256 arm64_sequoia:     "7f6184eca0d5c45d6bd322af858fdbac868b60220835594c5653687d83630005"
+    sha256 arm64_linux:       "44c6a3a75d4a3431cf57c5029699792c64133f17f91953ba7b00dde454c27786"
+    sha256 x86_64_linux:      "ff0f946d32ff5ae611cfff9f28126df5cace60b00591546813c980bcc82b806b"
   end
 
   keg_only :versioned_formula
+
+  deprecate! date: "2026-05-01", because: "is end of life and only receives security updates"
+  disable! date: "2029-04-01", because: :repo_archived, replacement_formula: "imagemagick"
 
   depends_on "pkgconf" => :build
 
@@ -44,9 +48,11 @@ class ImagemagickAT6 < Formula
 
   skip_clean :la
 
+  deny_network_access!
+
   def install
     # Avoid references to shim
-    inreplace Dir["**/*-config.in"], "@PKG_CONFIG@", Formula["pkg-config"].opt_bin/"pkg-config"
+    inreplace Dir["**/*-config.in"], "@PKG_CONFIG@", formula_opt_bin("pkg-config")/"pkg-config"
     # versioned stuff in main tree is pointless for us
     inreplace "configure", "${PACKAGE_NAME}-${PACKAGE_BASE_VERSION}", "${PACKAGE_NAME}"
 

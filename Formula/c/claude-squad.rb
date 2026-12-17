@@ -1,24 +1,32 @@
 class ClaudeSquad < Formula
   desc "Manage multiple AI agents like Claude Code, Aider and Codex in your terminal"
   homepage "https://smtg-ai.github.io/claude-squad/"
-  url "https://github.com/smtg-ai/claude-squad/archive/refs/tags/v1.0.17.tar.gz"
-  sha256 "e93da50a14e671b0177403a253c707fe96137f282a1bd01a470bb7b01ce7d5c8"
+  url "https://github.com/smtg-ai/claude-squad/archive/refs/tags/v1.0.20.tar.gz"
+  sha256 "1926816df3b9c9bd0455761beeb6b55fdd5f15e4b5dc47d0eb4f5315e4cb28a7"
   license "AGPL-3.0-only"
   head "https://github.com/smtg-ai/claude-squad.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "90cbd80b298afd441defb1da944303155f57dea72037c2573d4d95efea900108"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "90cbd80b298afd441defb1da944303155f57dea72037c2573d4d95efea900108"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "90cbd80b298afd441defb1da944303155f57dea72037c2573d4d95efea900108"
-    sha256 cellar: :any_skip_relocation, sonoma:        "3f3fed37e3eb6ef5f69b8511d9fae39a2239ffb0a82dd97165ebb2de3283c284"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "09e3a84b9e1a183efcdce56f611d4855eea586486bed0c09993faecd55f97d1d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "23d1907017fa5c54fb5e660975965960ebb7cb268a7c3cd5304f4ea4099ea365"
+    manifest_sha256 "7b7479d537ecd4d5d447b3f9487101e70b616620db293f9e7d107bf0c830696d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "064efb573ff3695fe312c6a3356cefdb903097fcf3a0d25d333c082abd5a23ba"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "37922f7be81e49e073fe85f21b62b73761faff988e3f9f9d2fae196021e02080"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "37922f7be81e49e073fe85f21b62b73761faff988e3f9f9d2fae196021e02080"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "37922f7be81e49e073fe85f21b62b73761faff988e3f9f9d2fae196021e02080"
+    sha256 cellar: :any_skip_relocation, sonoma:            "2f308f419e9668c535b34c859cddf1dac4b387d99113acc1c7660527ef27e9e1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2a01f8d511668dfbfdda8bef2f1668f3deb0e53c85177ad05fe86f50854b48a1"
+    sha256 cellar: :any,                 x86_64_linux:      "70f148d75469becb2620681708c23b3d8bcfcfcc42782909edb3010a0e81ac6b"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
     generate_completions_from_executable(bin/"claude-squad", shell_parameter_format: :cobra)
   end
 

@@ -1,8 +1,8 @@
 class Flashrom < Formula
   desc "Identify, read, write, verify, and erase flash chips"
   homepage "https://flashrom.org/"
-  url "https://download.flashrom.org/releases/flashrom-v1.7.0.tar.xz"
-  sha256 "4328ace9833f7efe7c334bdd73482cde8286819826cc00149e83fba96bf3ab4f"
+  url "https://download.flashrom.org/releases/flashrom-v1.8.0.tar.xz"
+  sha256 "654c9c61745c250cd3b5ccd0e56fc43ee76980f92a5e078420420639d66975a2"
   license "GPL-2.0-or-later"
   head "https://review.coreboot.org/flashrom.git", branch: "main"
 
@@ -12,12 +12,13 @@ class Flashrom < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "bddf59497d339e94335a78dcd020f39c2abeb6ab6743d2879425af065cc09cf1"
-    sha256 cellar: :any, arm64_sequoia: "7f44705e5537d6294a8b740c64f5f4ca9ea348d67ebb39e1da7f9bb1ac311568"
-    sha256 cellar: :any, arm64_sonoma:  "a675503867c985d6ff3599597a692283c47009ba672d1b0267e8ea58c7101c84"
-    sha256 cellar: :any, sonoma:        "7fff618fcbcc53469b5ccb96826f2db688098ef222a0afc55ecf2970dc5f6e8f"
-    sha256               arm64_linux:   "fa19b35b685c9ce8e2ba999ee52869440da81e6abe9271c843503548e9cfc85d"
-    sha256               x86_64_linux:  "8746313816786192056a06b6f94cb8aa0111984edca71343560e72af081669c0"
+    rebuild 1
+    manifest_sha256 "0049c61de34914ead094be782489a0e52aa0b03ad75db2b51abb30428b95a405"
+    sha256 cellar: :any, arm64_golden_gate: "0f3053314f9403e0c2717a333f62f5431ddc888a425ec0dab9636f0e63feccd5"
+    sha256 cellar: :any, arm64_tahoe:       "de92cfb1a0a58ded94110328febd98a9452de05d1f9e81c4027342103a1e24ca"
+    sha256 cellar: :any, arm64_sequoia:     "8738abe3c4deebf1835d30044570b4a8b1d93fff25d3dda72f7f7219f0dd3c82"
+    sha256 cellar: :any, arm64_linux:       "e0559039e6668b96c5f799f1c0696977f5dd71b785cb0d913ba95183bb5bc21f"
+    sha256 cellar: :any, x86_64_linux:      "498c5f46e5c462cb4b50ccc2abbbf1d28580af0642133c4a370b85b6ab81dde0"
   end
 
   depends_on "meson" => :build
@@ -25,13 +26,16 @@ class Flashrom < Formula
   depends_on "pkgconf" => :build
 
   depends_on "libftdi"
+  depends_on "libjaylink"
   depends_on "libusb"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   resource "DirectHW" do
     url "https://github.com/PureDarwin/DirectHW/archive/refs/tags/DirectHW-1.tar.gz"
     sha256 "14cc45a1a2c1a543717b1de0892c196534137db177413b9b85bedbe15cbe4563"
   end
+
+  deny_network_access!
 
   def install
     ENV["CONFIG_RAYER_SPI"] = "no"

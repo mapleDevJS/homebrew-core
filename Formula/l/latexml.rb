@@ -1,25 +1,28 @@
 class Latexml < Formula
   desc "LaTeX to XML/HTML/MathML Converter"
-  homepage "https://dlmf.nist.gov/LaTeXML/"
-  url "https://dlmf.nist.gov/LaTeXML/releases/LaTeXML-0.8.8.tar.gz"
+  homepage "https://math.nist.gov/~BMiller/LaTeXML/"
+  url "https://math.nist.gov/~BMiller/LaTeXML/releases/LaTeXML-0.8.8.tar.gz"
   sha256 "7d2bbe2ce252baf86ba3f388cd0dec3aa4838f49d612b9ec7cc4ff88105badcc"
   license :public_domain
-  revision 3
+  revision 5
   head "https://github.com/brucemiller/LaTeXML.git", branch: "master"
 
   livecheck do
-    url "https://dlmf.nist.gov/LaTeXML/get.html"
+    url "https://math.nist.gov/~BMiller/LaTeXML/get.html"
     regex(/href=.*?LaTeXML[._-]v?(\d+(?:\.\d+)+)\.t/i)
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "057d23d0e132bd293cc5bd6d7edfbd1948f217f78e10c6a165c80162d0062eac"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "057d23d0e132bd293cc5bd6d7edfbd1948f217f78e10c6a165c80162d0062eac"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "057d23d0e132bd293cc5bd6d7edfbd1948f217f78e10c6a165c80162d0062eac"
-    sha256 cellar: :any_skip_relocation, sonoma:        "346ae87bee5846e6061da231725ff8d36536f4f54573f35ee45fc2a9d550ab00"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3edef95e5de01faea89df58067032b97f35a39167a0088b2e57b5b0f7d20cc3f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "66cf9a55bdf9f5a78849620c3a3e02d3c4a903b08d0a7bbd6b57c66768fe1716"
+    manifest_sha256 "6ff11a6e206aa7ec7a5ffe3d5b1e6be46417d15146ba0da5b4f8c37f71c896ca"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "12f0304c8e58922801f6fae85b6e49e72135de0c7d9f3362f56418fdd230cff4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9222ed944436856fad1cc09132750dab310869c12cf33261eb252549736d3ed6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9222ed944436856fad1cc09132750dab310869c12cf33261eb252549736d3ed6"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "9222ed944436856fad1cc09132750dab310869c12cf33261eb252549736d3ed6"
+    sha256 cellar: :any_skip_relocation, tahoe:             "2c024c449ab5817e646e0bc2636c312c6b20abc485bf3d5c26306be1d6ffb092"
+    sha256 cellar: :any_skip_relocation, sequoia:           "2c024c449ab5817e646e0bc2636c312c6b20abc485bf3d5c26306be1d6ffb092"
+    sha256 cellar: :any_skip_relocation, sonoma:            "2c024c449ab5817e646e0bc2636c312c6b20abc485bf3d5c26306be1d6ffb092"
+    sha256 cellar: :any,                 arm64_linux:       "f4bd09b5e12fdeb58f92fbd55e75c4578ef66a0404b31af3732af4d3647a9162"
+    sha256 cellar: :any,                 x86_64_linux:      "9f5c79d66291deb2f7892dabad96d6d7b58c4a9d55b4e9ce640f91669b5007bb"
   end
 
   depends_on "pkgconf" => :build
@@ -202,6 +205,15 @@ class Latexml < Formula
     end
   end
 
+  on_linux do
+    depends_on "berkeley-db@5"
+
+    resource "DB_File" do
+      url "https://cpan.metacpan.org/authors/id/P/PM/PMQS/DB_File-1.860.tar.gz"
+      sha256 "cbe5e90b0e40e0d566f505789b73196e93c56709f660ca316af50662260749a0"
+    end
+  end
+
   resource "Image::Size" do
     url "https://cpan.metacpan.org/authors/id/R/RJ/RJRAY/Image-Size-3.300.tar.gz"
     sha256 "53c9b1f86531cde060ee63709d1fda73cabc0cf2d581d29b22b014781b9f026b"
@@ -216,6 +228,8 @@ class Latexml < Formula
     url "https://cpan.metacpan.org/authors/id/M/MA/MAREKR/Pod-Parser-1.67.tar.gz"
     sha256 "5deccbf55d750ce65588cd211c1a03fa1ef3aaa15d1ac2b8d85383a42c1427ea"
   end
+
+  deny_network_access!
 
   def perl_build(install_base)
     system "perl", "Makefile.PL", "INSTALL_BASE=#{install_base}"

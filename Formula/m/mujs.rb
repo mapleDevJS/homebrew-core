@@ -1,10 +1,10 @@
 class Mujs < Formula
   desc "Embeddable Javascript interpreter"
   homepage "https://www.mujs.com/"
-  url "https://mujs.com/downloads/mujs-1.3.9.tar.gz"
-  sha256 "956d5a20dd4efe5aa58673558787b9e2539255f9bf62585e90e1921fa040d89d"
+  url "https://mujs.com/downloads/mujs-1.3.11.tar.gz"
+  sha256 "456a395769daf110a30f9bf6f793044261e261481d5dca33b63cdc8714774ca4"
   license "ISC"
-  compatibility_version 1
+  compatibility_version 3
   head "https://codeberg.org/ccxvii/mujs.git", branch: "master"
 
   livecheck do
@@ -13,12 +13,12 @@ class Mujs < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "2814b3eab41c69484ac739e66bfeaf6bb2f61b7df974c5866e3934844d8acc0b"
-    sha256 cellar: :any,                 arm64_sequoia: "0b8f0ef456a43755bc65a729760c2033f581db40b9843ac3247ef6aa79a2ddf5"
-    sha256 cellar: :any,                 arm64_sonoma:  "710aff8637dab71ffa1b013c9fe7108d7a14e644a252728674b82fe4d5dc62fb"
-    sha256 cellar: :any,                 sonoma:        "d3658e31032b05342d35990a7a4829922ddf5e40bfecd8c39669003bc50b154f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "62a937838c05b66d72f159d3bbd0a5f16a9b4132de069cbb07a2f75a610ce202"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6d65afabe2832997c8b0bac97b58f05a429b4404f726c089476fef68130df1da"
+    manifest_sha256 "18b4fc74e0641889c552f2fcdd6e1613343b76bcf1714f0dfd77fc1d207563e9"
+    sha256 cellar: :any, arm64_golden_gate: "d15dfccde9045998d8a69ea2b2152730bd294247c16d89dd5c6dfd24e2d06456"
+    sha256 cellar: :any, arm64_tahoe:       "462a216d223d3cf43356216410830a2618ed18dbe8f0149e2dac38a78a5ea75e"
+    sha256 cellar: :any, arm64_sequoia:     "aa9870c50c9719b443e085dc8391d133971b66702d69752f1ecb48e71355e640"
+    sha256 cellar: :any, arm64_linux:       "fc50211df9a4f49b04c73e31f42f1e4ea151f1783eaf48c1a91f9460fadf699a"
+    sha256 cellar: :any, x86_64_linux:      "dc894b17f3a27cb24596ed159807989ef7fd75ecfb9982024d38a8a512728f39"
   end
 
   depends_on "pkgconf" => :test
@@ -27,11 +27,15 @@ class Mujs < Formula
     depends_on "readline"
   end
 
-  # update build for `utfdata.h`, upstream pr ref, https://github.com/ccxvii/mujs/pull/203
+  # update build for `utfdata.h`
   patch do
     url "https://github.com/ccxvii/mujs/commit/e21c6bfdce374e19800f2455f45828a90fce39da.patch?full_index=1"
     sha256 "e10de8b9c3a62ffe121b61fe60b67ba8faa68eaace9a3b17a13f46a2cc795a11"
+    type :unofficial
+    resolves "https://github.com/ccxvii/mujs/pull/203"
   end
+
+  deny_network_access!
 
   def install
     system "make", "prefix=#{prefix}", "release"

@@ -1,9 +1,10 @@
 class Ecl < Formula
   desc "Embeddable Common Lisp"
   homepage "https://ecl.common-lisp.dev"
-  url "https://ecl.common-lisp.dev/static/files/release/ecl-24.5.10.tgz"
-  sha256 "e4ea65bb1861e0e495386bfa8bc673bd014e96d3cf9d91e9038f91435cbe622b"
+  url "https://ecl.common-lisp.dev/static/files/release/ecl-26.5.5.tgz"
+  sha256 "a01a5bcda8c5b73e59dda3494fd13e5fec5db6aa1dad782c3cc3bb57f1633435"
   license "LGPL-2.1-or-later"
+  compatibility_version 1
   head "https://gitlab.com/embeddable-common-lisp/ecl.git", branch: "develop"
 
   livecheck do
@@ -12,22 +13,42 @@ class Ecl < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:    "792a14c129f90bf2d9394da6c7af284e69548a20f0928b9623b36d3aa7261545"
-    sha256 arm64_sequoia:  "04a0ce4228cb34b3dc85b14755a96f61c698d9a3b35c3459d6f228a0e87fe5df"
-    sha256 arm64_sonoma:   "f511628793d569db33a5d91a96a052eff9a7bcc922717941c7e5dd3a08a32d34"
-    sha256 arm64_ventura:  "6e4978801eb0b6cf26e5bccd502ce82e5b4c5ba7213aedd23fd39ee6e639d3e7"
-    sha256 arm64_monterey: "38a0407a7998ec9218775d7eeafec3703cbbe823298383bee875b32113f23fae"
-    sha256 sonoma:         "2a29cff3a5684dc0171d182ca98308ffd5f16336500b03e3352c40f699bd999e"
-    sha256 ventura:        "538afbf26399d650b672ddd2013103ac4faacea950ec92531afc00bb8a6fd583"
-    sha256 monterey:       "95e261506d9cbb74e121eb52f281c516012d971d0b88887b9116b74a82144e8e"
-    sha256 arm64_linux:    "5693dbc0e01cdaf463ca0ab804fb0454b9739d7c53b64fb421f2c4422e41fec2"
-    sha256 x86_64_linux:   "fcc4ecc3ffdf65a6d96712a835d80711d804f643139208fe49ea029296a0a1dc"
+    rebuild 3
+    manifest_sha256 "246053ae3afd4e03131d259fc260ea3566977cca2ce93fabe64aa0ee8596b7f3"
+    sha256 arm64_golden_gate: "02473510f53c47386f3226cc0685e36efb8e96e85a5ffda110fbe8ca2505491b"
+    sha256 arm64_tahoe:       "79f4778027f26a5ed162a672840d50acd347aeaa73ebb94d66cbd072f048e060"
+    sha256 arm64_sequoia:     "dbc7411cb1d7d85e211fbfcb1ac245fb077312b194394ef5b7879a389a3a4d3b"
+    sha256 arm64_sonoma:      "29b32f9bf4fc09206f8e3b08ded8b0bdb08167963a80ff3330077db4a8a2d952"
+    sha256 sonoma:            "b8f6d1d2b0eedb0cb27e8adc1847bcd0e27c32e59e22a0e5b1807b205bdd4c9d"
+    sha256 arm64_linux:       "583cab74ee2c1a7b85a1c10b67228e39d66447cc160c6d8c38867ba31f5608b5"
+    sha256 x86_64_linux:      "6ffe0230d65fc695a539c69fc98d11edd4e71425bba8f9db50ff3aa64f530fff"
   end
 
   depends_on "texinfo" => :build # Apple's is too old
   depends_on "bdw-gc"
   depends_on "gmp"
+
   uses_from_macos "libffi"
+
+  # does not build on macOS 14
+  on_macos do
+    on_intel do
+      depends_on "llvm" => :build if DevelopmentTools.clang_build_version <= 1600
+
+      fails_with :clang do
+        build 1600
+        cause "Unhandled lisp initialization error"
+      end
+    end
+  end
+
+  patch do
+    url "https://gitlab.com/embeddable-common-lisp/ecl/-/commit/59de50b52380132d44bfa05f573544cba0a8c65f.diff"
+    sha256 "553982804178fbcc3111474e8ca5319c689141e74c151f3feb6fec78f93ae640"
+    type :backport
+  end
+
+  deny_network_access!
 
   def install
     ENV.deparallelize
@@ -35,15 +56,17 @@ class Ecl < Formula
     libffi_prefix = if OS.mac?
       MacOS.sdk_path
     else
-      Formula["libffi"].opt_prefix
+      formula_opt_prefix("libffi")
     end
-    system "./configure", "--prefix=#{prefix}",
-                          "--enable-threads=yes",
+    system "./configure", "--enable-threads=yes",
                           "--enable-boehm=system",
                           "--enable-gmp=system",
-                          "--with-gmp-prefix=#{Formula["gmp"].opt_prefix}",
+                          "--with-gmp-prefix=#{formula_opt_prefix("gmp")}",
                           "--with-libffi-prefix=#{libffi_prefix}",
-                          "--with-libgc-prefix=#{Formula["bdw-gc"].opt_prefix}"
+                          "--with-libgc-prefix=#{formula_opt_prefix("bdw-gc")}",
+                          "--with-extra-files=#{buildpath}/src/util/side-modules.lsp",
+                          *std_configure_args
+    ENV["ECL_SIDE_MODULES_PATH"] = "#{HOMEBREW_PREFIX}/lib/ecl-#{version}"
     system "make"
     system "make", "install"
   end

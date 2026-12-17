@@ -1,8 +1,8 @@
 class VulkanExtensionlayer < Formula
   desc "Layer providing Vulkan features when native support is unavailable"
   homepage "https://github.com/KhronosGroup/Vulkan-ExtensionLayer"
-  url "https://github.com/KhronosGroup/Vulkan-ExtensionLayer/archive/refs/tags/vulkan-sdk-1.4.341.0.tar.gz"
-  sha256 "9845b8c85099fab61efe932372be7af374532df0f1135ab25604f2363e35d864"
+  url "https://github.com/KhronosGroup/Vulkan-ExtensionLayer/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz"
+  sha256 "7795b9299e9ac2ae1f3cffbb3eecde8b5153b41a9fa7cb445eee866d13fc9a0c"
   license "Apache-2.0"
   head "https://github.com/KhronosGroup/Vulkan-ExtensionLayer.git", branch: "main"
 
@@ -12,12 +12,12 @@ class VulkanExtensionlayer < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4801ab6a83086e66d75089be132850327fa89f4f55c46dbb7e21274693e46729"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d46919da53997b8c4befea6ed8780cdbfbb9f26f26ca62e66da279c2a6b69708"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c4188718d9db9fb20c9938caa8bbd53d846dfe6a355bfb4609647559bd076d3e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b81c95c4c366c34a3d662768bc8ae9be4d97b5ec78ef965372e4b2bc195da41d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "69541c5a33d57b3c1c041eda50aea03450d16c3ec6b53e941c99d29759add85a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ef211ce2ce607aa1f852ff1b06c60522f89f518c75274ef516e2776b0fb4090c"
+    manifest_sha256 "885d7b08eb2daa9962b5dd11b9db3de7e21bc69b890e586b55bc559b8ff2e201"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d519fe9b2fefd8d7b9898c3f8c6a66e76ef91723af1fb0573fdfb7f96a18cdd2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d09061de10fb5c0fb1895186ba834aacdaeded1b2acd67fe2f6a9dfcb9fecfca"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "43add39da38f0b95b1ec4a4196a4613ea0d40fb0aef42fe646957f8899ce7172"
+    sha256 cellar: :any,                 arm64_linux:       "8618a5997b73cef8c74ff9e73d011d346636d0daccc6547c05796d118cb1dc42"
+    sha256 cellar: :any,                 x86_64_linux:      "87c29c1dcef5b5572c3fb4388735999948a69ce6143fe726cbb9af98d60679f2"
   end
 
   depends_on "cmake" => :build
@@ -37,10 +37,12 @@ class VulkanExtensionlayer < Formula
     depends_on "wayland" => :build
   end
 
+  deny_network_access!
+
   def install
     system "cmake", "-S", ".", "-B", "build",
                     "-DBUILD_TESTS=OFF",
-                    "-DCMAKE_INSTALL_RPATH=#{rpath(target: Formula["vulkan-loader"].opt_lib)}",
+                    "-DCMAKE_INSTALL_RPATH=#{rpath(target: formula_opt_lib("vulkan-loader"))}",
                     "-DGLSLANG_INSTALL_DIR=#{Formula["glslang"].prefix}",
                     "-DSPIRV_HEADERS_INSTALL_DIR=#{Formula["spirv-headers"].prefix}",
                     "-DSPIRV_TOOLS_INSTALL_DIR=#{Formula["spirv-tools"].prefix}",

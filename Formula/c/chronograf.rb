@@ -1,53 +1,44 @@
 class Chronograf < Formula
   desc "Open source monitoring and visualization UI for the TICK stack"
   homepage "https://docs.influxdata.com/chronograf/latest/"
-  url "https://github.com/influxdata/chronograf/archive/refs/tags/1.10.9.tar.gz"
-  sha256 "15c7cc80cc5e1e2d6ef33bffce1b6a26729f45b80453714f424eec03974f7e14"
+  url "https://github.com/influxdata/chronograf/archive/refs/tags/1.11.9.tar.gz"
+  sha256 "780b87c448bd7be9cd99344257ebb7df2351a1b0e4cee77812eb9a6cc6e5a9c7"
   license "AGPL-3.0-or-later"
   head "https://github.com/influxdata/chronograf.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "91cd22b2b6b8793e72f37916d451fe1fd7c89cab46bce1de95c6d27045fe84f8"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "8d9eb5a49b5d262d5ca7fd0558a59f0b96e403d4f5bf9a71436fbdd15d3573fa"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "76a9fa0bad678e7e38c7bad9ca6dc3479f9102376eb3b6aacd39d57bbef2d484"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b205bc5e83253166087d3895ba61466bbb6d0a30a96be3a041907bf03b0a8fcf"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "154313920e25dc36c56c26aa567af0753f3092949f7d6b4a497e671808deea56"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3e5b01f1a9c61c9acbae2b41a803c5e7cd7c471cab324ae399fcbaf3c895741d"
+    manifest_sha256 "5114ebbaff8f395841115dada8ad65721e861ba04c28ac3441510aec93219b96"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7bb96919434757304dd8fc9c2daa30d371e5ca96197ed368af659b17f0870604"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "75e80c4c6f406d4f12d170310f4eb6c629154b45de557900e0246d0961277ce8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d3b0a33ca91e2947cbcfb6ff9fa154b883f7a732cd5a64f7a448c2dc04746246"
+    sha256 cellar: :any,                 arm64_linux:       "f889c8f2370f1b62f88646fefd5a3581f8002ae024a8a503e4ad88e554d7ab8f"
+    sha256 cellar: :any,                 x86_64_linux:      "73300793d007264c2dedbf9b359433d6b32b14f4a520d8b1158603e627680a0e"
   end
 
   depends_on "go" => :build
-  # Avoid C++20 from Node 23+ until "@parcel/watcher >= 2.2.0" for "node-addon-api >= 4"
-  # Issue ref: https://github.com/nodejs/node-addon-api/issues/1007
-  depends_on "node@22" => :build
-  depends_on "python-setuptools" => :build
+  depends_on "node" => :build
+  depends_on "pkg-config-wrapper" => :build
+  depends_on "pkgconf" => :build
+  depends_on "rust" => :build
   depends_on "yarn" => :build
   depends_on "influxdb"
   depends_on "kapacitor"
 
+  on_macos do
+    depends_on "llvm" => :build
+  end
+
   def install
-    # Check if workarounds can be removed
-    if build.stable?
-      yarn_lock = File.read("yarn.lock")
-
-      # distutils usage removed in https://github.com/nodejs/node-gyp/commit/707927cd579205ef2b4b17e61c1cce24c056b452
-      node_gyp_version = Version.new(yarn_lock[%r{/node-gyp[._-]v?(\d+(?:\.\d+)+)\.t}i, 1])
-      odie "Remove `python-setuptools` dependency!" if node_gyp_version >= 10
-
-      # node 22 (V8 12) fix in https://github.com/nodejs/nan/commit/1b630ddb3412cde35b64513662b440f9fd71e1ff
-      nan_version = Version.new(yarn_lock[%r{/nan[._-]v?(\d+(?:\.\d+)+)\.t}i, 1])
-      odie "Remove `nan` resolution workaround!" if nan_version >= "2.19.0"
-    end
-
-    # Workaround to build with newer node until `nan` dependency is updated
-    # https://github.com/influxdata/chronograf/issues/6040
-    package_json = JSON.parse(File.read("package.json"))
-    (package_json["resolutions"] ||= {})["nan"] = "2.23.0"
-    File.write("package.json", JSON.pretty_generate(package_json))
-
+    ENV["PKG_CONFIG"] = formula_opt_bin("pkg-config-wrapper")/"pkg-config-wrapper"
+    ENV["OBJCOPY"] = formula_opt_bin("llvm")/"llvm-objcopy" if OS.mac?
+    ENV["CGO_ENABLED"] = "1" if OS.linux?
     ENV["npm_config_build_from_source"] = "true"
-    ENV.deparallelize
-    system "make"
-    bin.install "chronograf"
+
+    system "yarn", "--cwd=ui", "install"
+    system "yarn", "--cwd=ui", "build", "--no-cache"
+
+    system "go", "build", *std_go_args(ldflags: :goreleaser), "./cmd/chronograf"
+    system "go", "build", *std_go_args(ldflags: :goreleaser, output: bin/"chronoctl"), "./cmd/chronoctl"
   end
 
   service do
@@ -59,14 +50,12 @@ class Chronograf < Formula
   end
 
   test do
+    assert_match version.to_s, shell_output("#{bin}/chronograf --version")
+
     port = free_port
-    pid = spawn bin/"chronograf", "--port=#{port}"
-    sleep 10
-    output = shell_output("curl -s 0.0.0.0:#{port}/chronograf/v1/")
-    sleep 1
-    assert_match "/chronograf/v1/layouts", output
-  ensure
-    Process.kill("SIGTERM", pid)
-    Process.wait(pid)
+    with_test_process(bin/"chronograf", "--port=#{port}") do
+      output = shell_output("curl -s --retry 5 --retry-connrefused 0.0.0.0:#{port}/chronograf/v1/")
+      assert_match "/chronograf/v1/layouts", output
+    end
   end
 end

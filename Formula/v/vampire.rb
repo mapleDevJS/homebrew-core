@@ -1,8 +1,8 @@
 class Vampire < Formula
   desc "High-performance theorem prover"
   homepage "https://vprover.github.io/"
-  url "https://github.com/vprover/vampire/releases/download/v5.0.1/vampire.tar.gz"
-  sha256 "3d991c914e9f400641d8b2e4362065c218c0ecb08079b96b0da1714aa6842520"
+  url "https://github.com/vprover/vampire/releases/download/v5.1.2/vampire.tar.gz"
+  sha256 "b90c97f24af05689b78218788bc8a5438016b340ca725c78b1c5e97aa9f0ec5d"
   license "BSD-3-Clause"
 
   livecheck do
@@ -11,12 +11,12 @@ class Vampire < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f7ddec00fee445a0e1bfd5caca53a28e4a30e41fcb0cdfe4e9c5497bfc78f70d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0cd98ea75f19465e88f05a2da929d1758c71989744ed1035d58413ca5a0a16d0"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bedd8ba34e0e8e1f5752b14cd7c812787f3e3cec5f2b2b7a74d6e17cced04fba"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e6b03fb0f7a8a6461626d8548a762fe7ae49d5c42792a47758cf2ccf45e7e333"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "41ade77fd28eef439c3133270c8f8f99ee598266d5b83243ebbe79f99b62632d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5c71ff5f94b3d9cfb3a346e2c0c85c3b16ec51a378f8b201fccd45657d4ee104"
+    manifest_sha256 "b906413dc15f1b869e850813bf1d2658cc637de0bb7318a94dd2f615f634fd1b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a13da61c979eb8683edc6a9463872332c817634e651e2f275f1467e986555d19"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2e8295fb3b8ddf45cb792430856c5c555125d31a43f2ecd131d89b0b8ab536d7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9a2961eca77e5de741318d99970a2ecbb3672d2077eb91c6a9310ab728dd27e4"
+    sha256 cellar: :any,                 arm64_linux:       "741aa65ddf115d2333acb42942caf86dd9e94a053955000050b38554d62df293"
+    sha256 cellar: :any,                 x86_64_linux:      "a1ac00dcd0909c7c63c98b383a78d22b73808756a3d3e042e0278d6228fa29d3"
   end
 
   depends_on "cmake" => :build
@@ -29,6 +29,8 @@ class Vampire < Formula
     build 1600
     cause "Clang 16.0.0 crashes due to a parser bug"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

@@ -1,9 +1,9 @@
 class Got < Formula
   desc "Version control system"
-  homepage "https://gameoftrees.org/"
-  url "https://gameoftrees.org/releases/portable/got-portable-0.123.tar.gz"
-  mirror "https://pkg.freebsd.org/ports-distfiles/got-portable-0.123.tar.gz"
-  sha256 "53ae795f03e2ee4f4696bf85768a9a7d64a473f20622fcc8508fa246cc288526"
+  homepage "https://gameoftrees.org/", browsed: "2026-10-17"
+  url "https://gameoftrees.org/releases/portable/got-portable-0.132.tar.gz"
+  mirror "https://pkg.freebsd.org/ports-distfiles/got-portable-0.132.tar.gz"
+  sha256 "9bfe84fb354062f4e16dd38b6ce7644cb20317bcdd3b6bbc8dfe39a3c8ed5014"
   license "ISC"
 
   # Since GitHub runners are not able to access the homepage, our Linux build
@@ -16,12 +16,12 @@ class Got < Formula
   no_autobump! because: "GitHub runners are not abile to access the homepage or livecheck URL"
 
   bottle do
-    sha256 arm64_tahoe:   "42153eec1c0cdd6a97f3fcfa9844379169310d69662f573e3bc3620391ac1f79"
-    sha256 arm64_sequoia: "94acc8884c6e8843c24552969c5e4ee95be069e215500317b6ed942413d7e080"
-    sha256 arm64_sonoma:  "82666d475d8b4434acfa4ad6323e4ee4d5e1c8de1fe1a7a907d53eb0f37b4d3f"
-    sha256 sonoma:        "0e1653964d8b02c503ddda3faa78fa9a0751533497cab54528618526f01babb0"
-    sha256 arm64_linux:   "b7be5020527e8afca69dfd0de84519588af0f3004dea3aa6d79fa9271ff61d61"
-    sha256 x86_64_linux:  "8d5f523e7be43f222443c7e5ca66aa51434480c8329f1665db9bde32db061b78"
+    manifest_sha256 "0eaabe944ff29a0bdf8584751054184d5630e462aea94b84862a83589c8e42b3"
+    sha256 arm64_golden_gate: "fc3598ff344d73c92c037d3c4d2c301e13bddea11a694972c6a5c86decc29724"
+    sha256 arm64_tahoe:       "862c647b63e07dffb9f8d2d17e0a0746f6ff3a64f9c4647d4790c2bd44ca58bc"
+    sha256 arm64_sequoia:     "393f72f5605d09f73c853d2cf0cb41fe9d3793d7faf215a9a351eb4509dd745c"
+    sha256 arm64_linux:       "90198ea6cd0d63729b94c12ca8234a04b841cb6935a1a0ed43f75a43222fbb3e"
+    sha256 x86_64_linux:      "ecfb9a44b46a19fc5b61bf0dc7499b8df509e8b674eea69a30f325fa277f2333"
   end
 
   depends_on "bison" => :build
@@ -29,7 +29,7 @@ class Got < Formula
   depends_on "libevent"
   depends_on "libretls"
   depends_on "ncurses"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "libbsd"
@@ -38,9 +38,14 @@ class Got < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    ENV["LIBTLS_CFLAGS"] = "-I#{Formula["libretls"].opt_include}"
-    ENV["LIBTLS_LIBS"] = "-L#{Formula["libretls"].opt_lib} -ltls"
+    # `configure` hardcodes Homebrew's `openssl@3` paths on macOS
+    inreplace "configure", "openssl@3", "openssl@4"
+
+    ENV["LIBTLS_CFLAGS"] = "-I#{formula_opt_include("libretls")}"
+    ENV["LIBTLS_LIBS"] = "-L#{formula_opt_lib("libretls")} -ltls"
     system "./configure", "--disable-silent-rules", *std_configure_args
     system "make", "install"
   end

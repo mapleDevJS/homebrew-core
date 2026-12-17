@@ -1,8 +1,8 @@
 class Lft < Formula
   desc "Layer Four Traceroute (LFT), an advanced traceroute tool"
   homepage "https://pwhois.org/lft/"
-  url "https://pwhois.org/dl/index.who?file=lft-3.94.tar.gz"
-  sha256 "30f0231077a52a354a2863f27b941cf4652a475a5e0684dab335a575b3b191a8"
+  url "https://pwhois.org/dl/index.who?file=lft-4.03.tar.gz"
+  sha256 "d84aff0c2baf57a5c5b21fb3b228eed0ac0e12e5a676b3b3be13e34770b91d17"
   license "VOSTROM"
 
   livecheck do
@@ -11,27 +11,29 @@ class Lft < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "256322de9c6c640d565711c2a4bff7c5c8af090cc723800e436e27a97357d1ce"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b58ccb2c3137e46244853c90ae46c256c38472c98186978235aba87d0f051ed4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "af1a30f95a3b81d95dc0cade3a0a664095aab7cbb8213fd7d9f6f05e87607ed6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "eb6d21a29eb7e069c258f8274cb28bfce32c797265fc8f5ca3626017f5a87e65"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6d11e5a0864bacac1afab1f673604fc311ed3e2ddb764009518dd2b336e28cbf"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f9899bd9a5a8e82eecdfb101cbd165d50354f08c579785448b2fffdf22d5f411"
+    manifest_sha256 "3596c809b358c7fec8858e87d763f950eae0477f333fa32bc58ea561503e4f59"
+    sha256 cellar: :any, arm64_golden_gate: "c5dd47b4eef51708b3d47b69f48d6688942d2ba1b983fffbd65f97e8e058b51c"
+    sha256 cellar: :any, arm64_tahoe:       "ae55e4195d44275df1000b94d37ecdd26d1d90891d4c2f0bcb34001957b47ef2"
+    sha256 cellar: :any, arm64_sequoia:     "b8ac2a1d5a00bd891f4f2030677112387d54629c3fb6d9b7d6fd37355069d08f"
+    sha256 cellar: :any, arm64_linux:       "db2e4c4a97e705eef6ca4e0dd970097392b1f5551c70d48cef4b321440e09ef3"
+    sha256 cellar: :any, x86_64_linux:      "eb17964795c83ef8c8c58d464da9a07ed6ec9f925b05142363841d948dd5e57b"
   end
+
+  depends_on "pkgconf" => :build
+  depends_on "c-ares"
+  depends_on "ncurses"
 
   uses_from_macos "libpcap"
 
-  def install
-    args = []
-    # Help old config scripts identify arm64 linux
-    args << "--build=aarch64-unknown-linux-gnu" if OS.linux? && Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
+  allow_network_access! :test
 
-    system "./configure", *args, *std_configure_args
+  def install
+    system "./configure", *std_configure_args
     system "make", "install"
   end
 
   test do
-    expected = "LFT: Failed to activate capture on device"
-    assert_match expected, shell_output("#{bin}/lft -S -d 443 brew.sh 2>&1")
+    output = shell_output("#{bin}/lft -S -d 443 brew.sh 2>&1", 1)
+    assert_match(/LFT: (insufficient privileges|Failed to activate capture on device)/, output)
   end
 end

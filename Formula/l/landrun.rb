@@ -1,20 +1,27 @@
 class Landrun < Formula
   desc "Lightweight, secure sandbox for running Linux processes using Landlock LSM"
   homepage "https://github.com/Zouuup/landrun"
-  url "https://github.com/Zouuup/landrun/archive/refs/tags/v0.1.15.tar.gz"
-  sha256 "61bc92e1b808e1d4443b69a62498b74d5730a997703a70e6879486d95ea53aad"
+  url "https://github.com/Zouuup/landrun/archive/refs/tags/v0.2.0.tar.gz"
+  sha256 "1ec505759bd83084af595d20e8296731c9fc94e7225c711c927fdd72984df256"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "bd1fe9ee50db6b17e5b6d698951ca85eeb7e635d7aaa9de60e3ca6bf03a5e051"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "c390166baa601f71d8dc11c07ec0b3e1780ed5573b9fe35ebaed59046fcfc259"
+    manifest_sha256 "e4164d5bb044b35bc811e262ec9d51423e28d79cad6545a6696a82b2ae8a27f1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "b215d2a1e29f83981816d4c89c93dcdf929ed871f2c9bccf256954759c50179c"
+    sha256 cellar: :any,                 x86_64_linux: "d873f13b8f0ac301014cfc2b51296e4cb063cfdbfa9c16f85b30a0cc5b5b8b86"
   end
 
   depends_on "go" => :build
   depends_on :linux
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/landrun"
+    system "go", "build", *std_go_args, "./cmd/landrun"
   end
 
   test do

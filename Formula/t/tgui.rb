@@ -1,8 +1,8 @@
 class Tgui < Formula
   desc "GUI library for use with sfml"
   homepage "https://tgui.eu"
-  url "https://github.com/texus/TGUI/archive/refs/tags/v1.12.0.tar.gz"
-  sha256 "dcfb87fd2684a90fd443630ef4ca7003bfcc39a8f0efab3584a4086f10b8edf5"
+  url "https://github.com/texus/TGUI/archive/refs/tags/v1.13.0.tar.gz"
+  sha256 "6e6000b5b130d6ddf73d593ff62cdd6f5c2045a1f8ffacb10262aedcb7ea7465"
   license "Zlib"
 
   livecheck do
@@ -11,18 +11,23 @@ class Tgui < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "98ec10e665478f0699adcfaa95a62b9624cbd7d403294302ae438dd0e5ce5a99"
-    sha256 cellar: :any,                 arm64_sequoia: "0e9b6dec3b5797bf32cfabd25b9517a302dd888cf4b9a0b8389b50c97f443103"
-    sha256 cellar: :any,                 arm64_sonoma:  "bbc51df5968fc602fb34750b5c57e983f1430a64f16f45b8430ca706b92f3ab7"
-    sha256 cellar: :any,                 sonoma:        "a49e7cf99000621cb9ff3a9a6b374abddd9f97cde29832545c41c97fd8e4e588"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6d47f965e59c666e4b00ab940f04f0bceb3a98641018a7e194d47605cece0939"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e5ef4bcabc24339dd42e54cc960a57ee498336a930b2b8aa54c626aaf6450080"
+    rebuild 1
+    manifest_sha256 "ac4028b519662c5d1358ee8d9840863c77d737fbdba61d9df9c66b7efa561b90"
+    sha256 cellar: :any, arm64_golden_gate: "dc21459f599692bc5af688bff211f25c18b2643375cba0fb19ee6dfe45ff3cfd"
+    sha256 cellar: :any, arm64_tahoe:       "5baf47c3dae461e0cb08d37d049c432deabc74480efd9b59d79ca2726f3e573a"
+    sha256 cellar: :any, arm64_sequoia:     "e306726a4cb13fad0b3e1c57bf7d26bd8b67e02e4dc0907616e2e39d80954ed2"
+    sha256 cellar: :any, arm64_linux:       "5df2dee299a11cdb0b3bac9efe114da27b68b7a5fd59b5b368486da8ce01560e"
+    sha256 cellar: :any, x86_64_linux:      "e8c59dd195dc02a9f3ba1c45f425155120101b97115cbd1dfdbbd44fd9f457fd"
   end
 
   depends_on "cmake" => :build
   depends_on "sfml"
 
+  deny_network_access!
+
   def install
+    # `gui-builder` is installed into pkgshare, so it needs its own rpath to lib
+    builder_rpath = rpath(source: pkgshare/"gui-builder")
     args = %W[
       -DTGUI_MISC_INSTALL_PREFIX=#{pkgshare}
       -DTGUI_BACKEND=SFML_GRAPHICS
@@ -30,7 +35,7 @@ class Tgui < Formula
       -DTGUI_BUILD_EXAMPLES=TRUE
       -DTGUI_BUILD_GUI_BUILDER=TRUE
       -DTGUI_BUILD_TESTS=FALSE
-      -DCMAKE_INSTALL_RPATH=#{rpath}
+      -DCMAKE_INSTALL_RPATH=#{rpath};#{builder_rpath}
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
@@ -39,6 +44,7 @@ class Tgui < Formula
   end
 
   test do
+    # Opening a window crashes in the `brew test` sandbox, so only build the SFML backend example
     (testpath/"test.cpp").write <<~CPP
       #include <TGUI/TGUI.hpp>
       #include <TGUI/Backend/SFML-Graphics.hpp>
@@ -54,15 +60,26 @@ class Tgui < Formula
       }
     CPP
 
-    system ENV.cxx, "test.cpp", "-std=c++17", "-I#{include}", "-I#{Formula["sfml"].opt_include}",
-      "-L#{lib}", "-L#{Formula["sfml"].opt_lib}",
+    system ENV.cxx, "test.cpp", "-std=c++17", "-I#{include}", "-I#{formula_opt_include("sfml")}",
+      "-L#{lib}", "-L#{formula_opt_lib("sfml")}",
       "-ltgui", "-lsfml-graphics", "-lsfml-system", "-lsfml-window",
       "-o", "test"
 
-    if OS.linux? && ENV["HOMEBREW_GITHUB_ACTIONS"]
-      assert_match "Failed to open X11 display", shell_output("./test 2>&1", 134)
-    else
-      system "./test"
-    end
+    (testpath/"headless.cpp").write <<~CPP
+      #include <TGUI/Base64.hpp>
+      #include <TGUI/Color.hpp>
+      #include <cstdint>
+      #include <iostream>
+      int main()
+      {
+        const tgui::Color color{"#FF8000"};
+        const std::uint8_t data[] = {'H', 'o', 'm', 'e', 'b', 'r', 'e', 'w'};
+        std::cout << static_cast<int>(color.getGreen()) << " " << tgui::base64Encode(data, sizeof(data)) << std::endl;
+        return 0;
+      }
+    CPP
+
+    system ENV.cxx, "headless.cpp", "-std=c++17", "-I#{include}", "-L#{lib}", "-ltgui", "-o", "headless"
+    assert_equal "128 SG9tZWJyZXc=", shell_output("./headless").chomp
   end
 end

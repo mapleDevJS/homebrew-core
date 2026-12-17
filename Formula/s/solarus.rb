@@ -2,8 +2,8 @@ class Solarus < Formula
   desc "Action-RPG game engine"
   homepage "https://www.solarus-games.org/"
   url "https://gitlab.com/solarus-games/solarus.git",
-      tag:      "v2.0.3",
-      revision: "d5e170be67a0119d73a502988e91bffcf04c3e06"
+      tag:      "v2.1.4",
+      revision: "29437e8a98263b1c9c2b742c39894a8eb6a2c200"
   license "GPL-3.0-or-later"
   compatibility_version 1
 
@@ -13,12 +13,13 @@ class Solarus < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "4fd142b272d98d79ac590c1723f8719583d14288491f7293de89bdc2f1117883"
-    sha256                               arm64_sequoia: "8d5cb7264269abe15846627ed30fdd162fb4d768b88cd92f0f56d3faa6c5ea7a"
-    sha256                               arm64_sonoma:  "d669556017aba8337727e74ba0af5846bfddcabc06ba56e011b83f4548984d2d"
-    sha256                               sonoma:        "a88bc9b75edb70e32c2eeeb8406222e7d228fa5c1cbf9c41707de427b2a88449"
-    sha256                               arm64_linux:   "eea3bd59dce92c3d7186f3657fc3f0483f2ea7710d1463faa2d46c184a20df5a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "21cb7e8faea567a0e086e689d070f2faabb7a8cc61008e9a73add92df30e09b3"
+    manifest_sha256 "8a88ed07d55ac35c0b8f209973b2b1f8a967b7997c4542e79f3fa5a151053189"
+    sha256               arm64_golden_gate: "e12c6b7fee97bb3cf9d461cff5b8640d4ff2f5fca027730b01a78f1dbae232cc"
+    sha256               arm64_tahoe:       "1e8bd6f576c087d18c85dcd04a55423fa95d3dfa846b6d9311331b05f09d2983"
+    sha256               arm64_sequoia:     "599a192269446b6ce0e392b90ff05017d8fb0a403e0fc9ce0f09075e29d25007"
+    sha256               arm64_sonoma:      "904bd50a929085bdb11ebfcd7cb805a9f43be43cfb8875107b75925989943c69"
+    sha256               arm64_linux:       "c4badd41b0328f4737f7e20fc3c74f946d58e8d663301f40956c60c57e29c89c"
+    sha256 cellar: :any, x86_64_linux:      "94e23528ca5a411cdeb47695c23b74b1db8a9b39def7c3a5b1f47b3dc3982d60"
   end
 
   depends_on "cmake" => :build
@@ -31,7 +32,7 @@ class Solarus < Formula
   # https://gitlab.com/solarus-games/solarus/-/blob/dev/cmake/modules/FindOpenAL.cmake?ref_type=heads#L38
   depends_on "openal-soft"
   depends_on "physfs"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "sdl2_image"
   depends_on "sdl2_ttf"
 
@@ -39,16 +40,18 @@ class Solarus < Formula
     depends_on "mesa"
   end
 
+  deny_network_access!
+
   def install
     system "cmake", "-S", ".", "-B", "build",
                     "-DCMAKE_INSTALL_RPATH=#{rpath}",
                     "-DSOLARUS_ARCH=#{Hardware::CPU.arch}",
                     "-DSOLARUS_GUI=OFF",
                     "-DSOLARUS_TESTS=OFF",
-                    "-DVORBISFILE_INCLUDE_DIR=#{Formula["libvorbis"].opt_include}",
-                    "-DOGG_INCLUDE_DIR=#{Formula["libogg"].opt_include}",
-                    "-DGLM_INCLUDE_DIR=#{Formula["glm"].opt_include}",
-                    "-DPHYSFS_INCLUDE_DIR=#{Formula["physfs"].opt_include}",
+                    "-DVORBISFILE_INCLUDE_DIR=#{formula_opt_include("libvorbis")}",
+                    "-DOGG_INCLUDE_DIR=#{formula_opt_include("libogg")}",
+                    "-DGLM_INCLUDE_DIR=#{formula_opt_include("glm")}",
+                    "-DPHYSFS_INCLUDE_DIR=#{formula_opt_include("physfs")}",
                     *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"

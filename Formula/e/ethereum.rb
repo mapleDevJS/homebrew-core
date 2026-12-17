@@ -1,8 +1,8 @@
 class Ethereum < Formula
   desc "Official Go implementation of the Ethereum protocol"
   homepage "https://geth.ethereum.org/"
-  url "https://github.com/ethereum/go-ethereum/archive/refs/tags/v1.17.2.tar.gz"
-  sha256 "cdbfcf0eb282849d0ffce21e1cffd82b51a1d08c27421d7fa86dccf65b76b523"
+  url "https://github.com/ethereum/go-ethereum/archive/refs/tags/v1.17.11.tar.gz"
+  sha256 "01e6eca1495911838b4af64ba99facfa0245206d5c4e61425c5189178ad53610"
   license "LGPL-3.0-or-later"
   head "https://github.com/ethereum/go-ethereum.git", branch: "master"
 
@@ -12,15 +12,21 @@ class Ethereum < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "35462d8b06f3324d53fa07164fe5d392040a132a677ef8adcd6ddfb778ffb14f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a9e983e699554ec0f9bdd278f2af225fbb5c418f51ef50c7c1bf01a259f4687b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8fe2e43fdd8b540391045d8ddc11fb7ff489b31f91ceaf4572176780d07adf39"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e6641e6c3ac2306b5111105115ebde62a97f6c9b04403feb2e559596fa455a7f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2386fd1a732f38dc432f3dc906287b2dca33184a26f690a0cda3b411c148c6eb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8a2704d0a56ee295a403cfcda557c75e2ebe8e4a2e738a2e19538b6fb62597da"
+    manifest_sha256 "8ecabf5eb0596d9099ac3897624f75d0d2cfb566e48db8ad51a996f87254cc4f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "60108ce4e59a30a035b5bb7441671d336833bb5bed97d1db1fae1ac9608a7c1e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e5adbbfea4ef790a83403dfcac57c43832a80fd8d18a4e35d2ac98a9e85938b3"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e3370bbe71c7a636a7925e7871056a33e9d2ccabe54c6a9223b74d5837a99b4e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f8238db8efbac63cb9824b2c171fcfe5ce1daced2f45b444acb3643f3d782298"
+    sha256 cellar: :any,                 x86_64_linux:      "b513a3cc5ac40d1c50adab054fcf856c4f52abec727b44dbdae788db75d5b663"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     # Force superenv to use -O0 to fix "cgo-dwarf-inference:2:8: error:
@@ -29,7 +35,6 @@ class Ethereum < Formula
     ENV.O0 if OS.linux?
 
     ldflags = %W[
-      -s -w
       -X github.com/ethereum/go-ethereum/internal/build/env.GitCommitFlag=#{tap.user}
       -X github.com/ethereum/go-ethereum/internal/build/env.GitTagFlag=v#{version}
       -X github.com/ethereum/go-ethereum/internal/build/env.BuildnumFlag=#{tap.user}

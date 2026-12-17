@@ -1,40 +1,29 @@
 class Metabase < Formula
   desc "Business intelligence report server"
   homepage "https://www.metabase.com/"
-  url "https://downloads.metabase.com/v0.59.5/metabase.jar"
-  sha256 "079388041a778a396c3504c3147994c7495a50c7d19ddce42da3bdd45cd656de"
+  url "https://downloads.metabase.com/v0.66.1/metabase.jar"
+  sha256 "3d33bba70c521c04cee8b3f8618e796eb60b60cd3e84d9e4d573c03c8f65cdee"
   license "AGPL-3.0-only"
 
   # The first-party download page only provides an unversioned link to the
   # latest OSS jar file. We check the "latest" GitHub release, as the release
   # body text contains a versioned link to the OSS jar file.
   livecheck do
-    url :head
+    url "https://github.com/metabase/metabase.git"
     strategy :github_latest
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "b70317eb2667f0ccd6b08c9f359020b7e51fbcb28b80e37c46ea7451a21b94dd"
-  end
-
-  head do
-    url "https://github.com/metabase/metabase.git", branch: "master"
-
-    depends_on "leiningen" => :build
-    depends_on "node" => :build
-    depends_on "yarn" => :build
+    manifest_sha256 "310723cad7e30a17cc1d27bc9ad6983986ecd3fe656cd53def3e513473f12edc"
+    sha256 cellar: :any_skip_relocation, all: "44d79510df2bc23baa5fe930c6db0758ede141a1da7ea9eab544d60e95ef6e14"
   end
 
   depends_on "openjdk"
 
-  def install
-    if build.head?
-      system "./bin/build"
-      libexec.install "target/uberjar/metabase.jar"
-    else
-      libexec.install "metabase.jar"
-    end
+  deny_network_access!
 
+  def install
+    libexec.install "metabase.jar"
     bin.write_jar_script libexec/"metabase.jar", "metabase"
   end
 

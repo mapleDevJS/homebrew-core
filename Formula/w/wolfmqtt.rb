@@ -1,24 +1,26 @@
 class Wolfmqtt < Formula
   desc "Small, fast, portable MQTT client C implementation"
-  homepage "https://github.com/wolfSSL/wolfMQTT"
-  url "https://github.com/wolfSSL/wolfMQTT/archive/refs/tags/v2.0.0.tar.gz"
-  sha256 "ddbf656e491ada58e04ee6cde1d783463675d7b134b5dd59ce451ce1daa5b0f5"
+  homepage "https://www.wolfssl.com"
+  url "https://github.com/wolfSSL/wolfMQTT/archive/refs/tags/v2.2.0.tar.gz"
+  sha256 "e6b940d5da7bf3fa05ce07d8a2b7ea8604d524b7633fef51159d895cc3b3a1c4"
   license "GPL-3.0-or-later"
   head "https://github.com/wolfSSL/wolfMQTT.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "fff3eba4a8f27e7499aea5e907056a0b426a7fb37e4b6a42e6d973706afc6707"
-    sha256 cellar: :any,                 arm64_sequoia: "ea2baa494710479d90c4f5b53ba98f827f54ab77be899aac2b894a0d7361d601"
-    sha256 cellar: :any,                 arm64_sonoma:  "0547bb45ff40f0ad99677a9bb38227f07fa09216b1a169f856cf6fc6ac6d1d5b"
-    sha256 cellar: :any,                 sonoma:        "759b90e07d98503c6419d7bee4aeda2b4bf86b3fe62f30b592c67f7c6e76ad6a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7c8e3ac7fc1f23a804746f1fd156b682603af2112efabb520548c937c909b09b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5a6a06c4d763ac4a9191e805f4f14418fa151c85138f636991b7dca032a1d5a4"
+    manifest_sha256 "4768534872bbf7708c27f0e4ef87496c55b47f74039c1e32fc3510d4c6b6eba2"
+    sha256 cellar: :any, arm64_golden_gate: "4b40bafb5f54f7098e46dd06b265ffd5a622db91ab7ac7de8cdbf91b0d81a9af"
+    sha256 cellar: :any, arm64_tahoe:       "e20283e43a6f81cbeb787b025b1981a33383ea14ffa6e97a7f962dd58af5486e"
+    sha256 cellar: :any, arm64_sequoia:     "514ea3e89d2e5634547b123e6187112cbb3a4918f1d62d779360cd3fec3a2a91"
+    sha256 cellar: :any, arm64_linux:       "32e2aa6dde49876552220f02542e449a321b25bd9858ef22206bd9e7f784d0a4"
+    sha256 cellar: :any, x86_64_linux:      "90e23f5fc913b247be043b5ffb83ca05bcc8a9c9aab8e800fc38e5c6fa2fe2ff"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "libtool" => :build
   depends_on "wolfssl"
+
+  deny_network_access!
 
   def install
     args = %W[

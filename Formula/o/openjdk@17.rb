@@ -1,8 +1,8 @@
 class OpenjdkAT17 < Formula
   desc "Development kit for the Java programming language"
   homepage "https://openjdk.org/"
-  url "https://github.com/openjdk/jdk17u/archive/refs/tags/jdk-17.0.18-ga.tar.gz"
-  sha256 "15c4fbd1d69254d362c24e82f4e9ab7ed69c8ebc7daf996500210698c944230a"
+  url "https://github.com/openjdk/jdk17u/archive/refs/tags/jdk-17.0.21.1-ga.tar.gz"
+  sha256 "e25ed894ac1c20173e52435d56bc3d44030e7a468a9fd12d184a097e3ebde752"
   license "GPL-2.0-only" => { with: "Classpath-exception-2.0" }
   compatibility_version 1
 
@@ -12,20 +12,21 @@ class OpenjdkAT17 < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any, arm64_tahoe:   "e9ad612f9cd77e4625a0ea2f435836a53c7daa3dfc096e8b7cc8e1692f90523f"
-    sha256 cellar: :any, arm64_sequoia: "7a58416a3a4e307102994dd5707a237b2b63f6572700efbd41987340ffaacbd3"
-    sha256 cellar: :any, arm64_sonoma:  "cd8eb3dde743ab124f119484c6d7ba654a6da4728e86ade88da865c95353794d"
-    sha256 cellar: :any, sonoma:        "7c16fef9be614cc6034a5fae5f63f3c9ca46463888722ce37fab0eb2c6fa8467"
-    sha256               arm64_linux:   "70f0f1b67c3bb57dd855c0cfd7818e4c9f3a4cdaf8b91e7b8d9a77af1936de2d"
-    sha256               x86_64_linux:  "a4705f945ae748f1a17d6217ec78e4c2addc0959c4842847641941d155a20361"
+    manifest_sha256 "ae3de3eab377c990f64e7b0c860af22400545dea0a2cb49f9a1e8220c9dc374f"
+    sha256 cellar: :any, arm64_golden_gate: "943949234557d6fae3c2b534140f17301fdd002fc6bc4f84f53bf86d18a95d23"
+    sha256 cellar: :any, arm64_tahoe:       "29f6c323156ee1794dd038467dea7f715e23e9a5b80d0ba1e19166671b54b91f"
+    sha256 cellar: :any, arm64_sequoia:     "a59f3b66995c0f4bbcc1883398f189a1d8b5ba28233873ab8d119475f16f2458"
+    sha256               arm64_linux:       "dff859679ac5998fa9290b5df36d98f5e71b9a1fbd57219c1bdc93fce69e0473"
+    sha256               x86_64_linux:      "dc7f553824c13c55c41e1a15c80235e53635a5e68bfbb59748745ebb92604a85"
   end
 
   keg_only :versioned_formula
 
+  deprecate! date: "2027-09-30", because: :unmaintained
+  disable! date: "2029-09-30", because: :unmaintained
+
   depends_on "autoconf" => :build
   depends_on "pkgconf" => :build
-  depends_on xcode: :build # for metal
 
   depends_on "freetype"
   depends_on "giflib"
@@ -34,19 +35,23 @@ class OpenjdkAT17 < Formula
   depends_on "libpng"
   depends_on "little-cms2"
 
-  uses_from_macos "cups"
-  uses_from_macos "unzip"
-  uses_from_macos "zip"
+  uses_from_macos "unzip" => :build
+  uses_from_macos "zip" => :build
+  uses_from_macos "cups" => :no_linkage
+
+  on_macos do
+    depends_on xcode: :build # for metal
+  end
 
   on_linux do
+    depends_on "libxt" => :build
     depends_on "alsa-lib"
-    depends_on "fontconfig"
+    depends_on "fontconfig" => :no_linkage
     depends_on "libx11"
     depends_on "libxext"
     depends_on "libxi"
-    depends_on "libxrandr"
+    depends_on "libxrandr" => :no_linkage
     depends_on "libxrender"
-    depends_on "libxt"
     depends_on "libxtst"
     depends_on "zlib-ng-compat"
   end
@@ -74,6 +79,9 @@ class OpenjdkAT17 < Formula
       end
     end
   end
+
+  # uses local ports during build process
+  allow_network_access! :build
 
   def install
     boot_jdk = buildpath/"boot-jdk"
@@ -114,8 +122,8 @@ class OpenjdkAT17 < Formula
 
       %W[
         --enable-dtrace
-        --with-freetype-include=#{Formula["freetype"].opt_include}
-        --with-freetype-lib=#{Formula["freetype"].opt_lib}
+        --with-freetype-include=#{formula_opt_include("freetype")}
+        --with-freetype-lib=#{formula_opt_lib("freetype")}
         --with-sysroot=#{MacOS.sdk_path}
       ]
     else
@@ -127,10 +135,6 @@ class OpenjdkAT17 < Formula
       ]
     end
     args << "--with-extra-ldflags=#{ldflags.join(" ")}"
-
-    if DevelopmentTools.clang_build_version == 1600 && MacOS::Xcode.version < "16.2"
-      args << "--with-extra-cflags=-mllvm -enable-constraint-elimination=0"
-    end
 
     system "bash", "configure", *args
 

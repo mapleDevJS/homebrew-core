@@ -1,24 +1,30 @@
 class Favirecon < Formula
   desc "Uses favicon.ico to improve the target recon phase"
-  homepage "https://github.com/edoardottt/favirecon"
-  url "https://github.com/edoardottt/favirecon/archive/refs/tags/v1.0.3.tar.gz"
-  sha256 "5cbf98b2874f1335ecac948be3fdef328cd3ab1b04706c761b79bbf8207bf19a"
+  homepage "https://edoardottt.com/"
+  url "https://github.com/edoardottt/favirecon/archive/refs/tags/v1.1.0.tar.gz"
+  sha256 "3cc64b241fc357cda44ea11ffbe036fbf7160049d0011c45a9963746e6e27bfb"
   license "MIT"
   head "https://github.com/edoardottt/favirecon.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "97f00e3f6d3b3c9f06c626d58807def207b9926b209e3a5f94369595dea2eb4c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "97f00e3f6d3b3c9f06c626d58807def207b9926b209e3a5f94369595dea2eb4c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "97f00e3f6d3b3c9f06c626d58807def207b9926b209e3a5f94369595dea2eb4c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7557971886c2b8a8da6acb77e6a37bf1377e171ef29dce82ce0d4d5d2b876fde"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "abb76be2261c77be7059bdda23ae2c8931eeec41bf4fe0ab804eb3636e2b22a1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4e382dce2daa6de20426e44010adc1205f1de8bffbaa08a8874d1d00b9e5e08a"
+    manifest_sha256 "cc3b79132932cd6c88a66e583f7b2188aaa80b324cdc6fc30b84d0aa104bec4c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a7d964296facadee66d77981d61d08016323fcbbd99b7eef7df8677c0b66ff83"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5d9e6bd5dd74046d6224310df7849af0ea20e56ebbcb3d1eddb3d1f6d0240cfa"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "56fd1bc13371aa525d2544287d70b7d1287bb4de9abe35e5d8e505082a695a05"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "04549a65cf2918e31464d907dde355c2e17881cf2437ca14fdc06b6939adf5d4"
+    sha256 cellar: :any,                 x86_64_linux:      "2e303a7873868856e1c6126187fc6531562e98d9c80cf85d9290d23cff07bcc4"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/favirecon"
+    system "go", "build", *std_go_args, "./cmd/favirecon"
   end
 
   test do

@@ -1,41 +1,37 @@
 class AgentBrowser < Formula
   desc "Browser automation CLI for AI agents"
   homepage "https://agent-browser.dev/"
-  url "https://registry.npmjs.org/agent-browser/-/agent-browser-0.24.0.tgz"
-  sha256 "3f864472952d109b2508b52f6859ff7a0733e0892ba7c11ebf90f0c9224abb4c"
+  url "https://github.com/vercel-labs/agent-browser/archive/refs/tags/v0.45.1.tar.gz"
+  sha256 "3933d62c5cd4795e50100ece43b8bfd996e97a1f5e00911b2ba2ff7bb6ae872f"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cdddf2727388e7e572bfb0a385987a560dcee8e2564cbaa9b448b0dbed851524"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cdddf2727388e7e572bfb0a385987a560dcee8e2564cbaa9b448b0dbed851524"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cdddf2727388e7e572bfb0a385987a560dcee8e2564cbaa9b448b0dbed851524"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a3a30817c0a154e298980a8af71bd9f69e4cefceb84b3514067c5cb82946cd85"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "84df39269d2813727c5806bd1f126152645d1ead4e3f27ddd3ca83a9defbf9dc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c8d827e311f47811c38bb75a55423a181f7e82a9a0d5513e8f85ec8090fd1b1d"
+    manifest_sha256 "0a8b140d2d4031e249e36c02b67ba746c43adb6c897ffbd2d376249a6c8dbc4d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c30389b6a3f5d1ace743ea237f613ea370482460b7ec4805c68a22a4b7071349"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "152c0497ca59e08001f504bfd9b745fabc859219a5f5b1f888f34fd702691fac"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "64be01c1d4b60387ad659e1b98715dc79d8010393b0ab41b912f2b92ecaa4792"
+    sha256 cellar: :any,                 arm64_linux:       "5a35e0fef3dbb6d4a284a8d2f111b8796c45b550f2e048d2d3482f0fc838c081"
+    sha256 cellar: :any,                 x86_64_linux:      "7b14e321fb64dc9b817e4add5a40dbcd51fe694aa4e93bcce3dceb89021e1d3c"
   end
 
+  depends_on "pnpm@11" => :build
+  depends_on "rust" => :build
   depends_on "node"
 
+  allow_network_access! :build
+
   def install
-    system "npm", "install", *std_npm_args
-    bin.install_symlink libexec.glob("bin/*")
+    # Build the dashboard before Cargo embeds it in the native CLI.
+    system "pnpm", "install", "--frozen-lockfile", "--filter", "dashboard", "--ignore-scripts"
+    # Homebrew places HOME inside the workspace, so Next needs an explicit root.
+    inreplace "packages/dashboard/next.config.ts", '  output: "export",',
+              "  output: \"export\",\n  turbopack: { root: #{buildpath.to_s.inspect} },"
+    system "pnpm", "run", "build:dashboard"
 
-    # Remove non-native platform binaries and make native binary executable
-    node_modules = libexec/"lib/node_modules/agent-browser"
-    os = OS.kernel_name.downcase
-    arch = Hardware::CPU.intel? ? "x64" : "arm64"
-    (node_modules/"bin").glob("agent-browser-*").each do |f|
-      if f.basename.to_s == "agent-browser-#{os}-#{arch}"
-        f.chmod 0755
-      else
-        rm f
-      end
-    end
-
-    # Remove non-native prebuilds from dependencies
-    node_modules.glob("node_modules/*/prebuilds/*").each do |prebuild_dir|
-      rm_r(prebuild_dir) if prebuild_dir.basename.to_s != "#{os}-#{arch}"
-    end
+    # Install the source-built CLI instead of npm's prebuilt platform packages.
+    system "cargo", "install", *std_cargo_args(path: "cli", root: libexec)
+    libexec.install "skills", "skill-data"
+    bin.install_symlink libexec/"bin/agent-browser"
   end
 
   def caveats
@@ -48,11 +44,14 @@ class AgentBrowser < Formula
   test do
     assert_match version.to_s, shell_output("#{bin}/agent-browser --version")
 
-    # Verify session list subcommand works without a browser daemon
-    assert_match "No active sessions", shell_output("#{bin}/agent-browser session list")
+    sessions = JSON.parse(shell_output("#{bin}/agent-browser --json session list"))
+    assert_equal true, sessions["success"]
+    assert_empty sessions.dig("data", "sessions")
 
-    # Verify CLI validates commands and rejects unknown ones
-    output = shell_output("#{bin}/agent-browser nonexistentcommand 2>&1", 1)
-    assert_match "Unknown command", output
+    skill = JSON.parse(shell_output("#{bin}/agent-browser --json skills get core"))
+    assert_equal true, skill["success"]
+    assert_equal "core", skill["data"].first["name"]
+
+    shell_output("#{bin}/agent-browser nonexistentcommand 2>&1", 1)
   end
 end

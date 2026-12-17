@@ -1,9 +1,10 @@
 class Bluez < Formula
   desc "Bluetooth protocol stack for Linux"
-  homepage "https://www.bluez.org"
-  url "https://mirrors.edge.kernel.org/pub/linux/bluetooth/bluez-5.86.tar.xz"
-  sha256 "99f144540c6070591e4c53bcb977eb42664c62b7b36cb35a29cf72ded339621d"
+  homepage "https://bluez.github.io/"
+  url "https://mirrors.edge.kernel.org/pub/linux/bluetooth/bluez-5.88.tar.xz"
+  sha256 "6952c39eb5f8b0ee712cc50ab3bcff03be17c410dd97ca640f4849d9a1653ba3"
   license "GPL-2.0-or-later"
+  compatibility_version 1
 
   livecheck do
     url "https://mirrors.edge.kernel.org/pub/linux/bluetooth/"
@@ -11,8 +12,9 @@ class Bluez < Formula
   end
 
   bottle do
-    sha256 arm64_linux:  "75d23317eadf590b4b45a76966106adae232125433566c95775615e9b7b5d785"
-    sha256 x86_64_linux: "5d7e0351068a6edd6921f781e6825778085eaf3fec9d55f841741b679ba0df4c"
+    manifest_sha256 "02fe4c147481ab7c2d2017f4c9ee03bdd79c7e17a84955a4d9f7a120644a8611"
+    sha256 arm64_linux:  "54fdbacf7930a20975c41ce119a969071801d5f33202d04ade461e708c319242"
+    sha256 x86_64_linux: "22858468eb405d2383160ffa7ac54fe02cb92542ebd6ac1ba532235e2436e709"
   end
 
   head do
@@ -31,9 +33,21 @@ class Bluez < Formula
   depends_on "readline"
   depends_on "systemd" # for libudev
 
+  allow_network_access! :test
+
   def install
+    # libical 4 split vCard helpers into libicalvcal; obexd needs it linked.
+    ENV.append "LIBS", "-licalvcal"
+
     system "autoreconf", "--force", "--install", "--verbose" if build.head?
-    system "./configure", "--disable-testing", "--disable-manpages", "--enable-library", *std_configure_args
+    # D-Bus and systemd unit dirs default to the read-only dep kegs; use our own prefix
+    system "./configure", "--disable-testing", "--disable-manpages", "--enable-library",
+           "--with-dbusconfdir=#{share}",
+           "--with-dbussystembusdir=#{share}/dbus-1/system-services",
+           "--with-dbussessionbusdir=#{share}/dbus-1/services",
+           "--with-systemdsystemunitdir=#{lib}/systemd/system",
+           "--with-systemduserunitdir=#{lib}/systemd/user",
+           *std_configure_args
     system "make"
     system "make", "install"
   end

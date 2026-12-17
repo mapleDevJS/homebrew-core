@@ -1,21 +1,23 @@
 class Llhttp < Formula
   desc "Port of http_parser to llparse"
   homepage "https://llhttp.org/"
-  url "https://github.com/nodejs/llhttp/archive/refs/tags/release/v9.3.1.tar.gz"
-  sha256 "c14a93f287d3dbd6580d08af968294f8bcc61e1e1e3c34301549d00f3cf09365"
+  url "https://github.com/nodejs/llhttp/archive/refs/tags/release/v9.5.0.tar.gz"
+  sha256 "956d68fbe263eecd774aadc4e8880fdb380526f712745ab4ee1402d251a3b362"
   license "MIT"
-  compatibility_version 1
+  compatibility_version 3
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "35c5eb5a905ba0729cf2af32593498a8c62f289941e141c46836335b8e428a20"
-    sha256 cellar: :any,                 arm64_sequoia: "5dce7dc5e8c5cea5bd819da5b4df5b8c07a88414cd26fed46c4800084007f39a"
-    sha256 cellar: :any,                 arm64_sonoma:  "e5ec03abe69e8861845736d9c02392c0228dd14f2a972084d0f4d8e0d67cea3b"
-    sha256 cellar: :any,                 sonoma:        "7a68099f251edee5ec013af565622c06569b7d46f66175edc04768230b71a7cc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c0ff9594e5ab4ef4bb38860f7a42ab5c27a1a774791ab08ceaed4268e8c0a4bc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9758338dfa51d0eb47445d9a279a7e0525c3fd3a8aa4f2e4c9b2ffd48224023a"
+    manifest_sha256 "7b53577c8d15dd9ebf661eb8fc229a7dc73a23909146570bb5d29ba971d3346c"
+    sha256 cellar: :any, arm64_golden_gate: "77e551b9c6d2506b8561ccebc9696d4fe9cb08250e7803a51b691c756dd2dc0d"
+    sha256 cellar: :any, arm64_tahoe:       "277e4e455358ad8c08826041e5a79b708463aedee6b8940beb618bd5180d4e21"
+    sha256 cellar: :any, arm64_sequoia:     "e70a5938fecbc0d0f7a99cfae9b1f568790290a36373bb1dd003ba9cd92a26bd"
+    sha256 cellar: :any, arm64_linux:       "84e95a1f3363e83d05c0b28aebd33761de77b8de986f05447845bf87556ed368"
+    sha256 cellar: :any, x86_64_linux:      "c44241a755eb2d561d375b5d4f7ecfda7007ccd500688b7967eced1811d2ee71"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

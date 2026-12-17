@@ -1,8 +1,8 @@
 class Flowpipe < Formula
   desc "Cloud scripting engine"
   homepage "https://flowpipe.io"
-  url "https://github.com/turbot/flowpipe/archive/refs/tags/v1.2.0.tar.gz"
-  sha256 "21f1f6b0bd484547d94b9bd6db005812968c4c0784fa2228f7cff0da56ccd95e"
+  url "https://github.com/turbot/flowpipe/archive/refs/tags/v1.2.4.tar.gz"
+  sha256 "7a73d678bcf32c3694ce01916f9154c07f189705338d9194b5e47a2858fa52df"
   license "AGPL-3.0-only"
   head "https://github.com/turbot/flowpipe.git", branch: "develop"
 
@@ -15,40 +15,43 @@ class Flowpipe < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7604b029f8a4a0ea48f26274cfbc550d258fcd446e2bfc6288f86716132ac550"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6a7e66c5eea1ec50206654c7267d750139ebdf99614e9afedc76164f2f208699"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "eb9fcddc36e7294e7f84333f3c4b4e1b00626eb6ab33362c2311f6ed0d0a9259"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "de5f50ff8048be290b36092fcd890b85b672a4286183a2a1cb0771cf60c0412d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ff20f9941e5e7b7effef9e3f0d122f060893429c9c933ec3721c145fe7342bae"
-    sha256 cellar: :any_skip_relocation, ventura:       "cd4417405a3224f626a5ce80074bbed8735b31a8f2d56467692d7dc6bac3d4b2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6c75b403dc102e00429d8ac05a925d72253e373947ff608db5a8bd3e005a10f3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2c9b2da386e4f32aa027f6f91451644838b1d69eb5cbd3e6d5424b2c9dba229f"
+    manifest_sha256 "80a90fb5a1e00a621027e456ddc92e84b9d49f52f89171b3c35571b5ae4f6ed9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a32ee434dcf9b4b6c83f7c15ae659baf8ea65d5f8be8d3294b2ff5117d9e9ac3"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "70bc6f8f2afa61fed554fe1bdd2e0efb9ba4fdca432611e137f86b39e3353dad"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "bba8cb3add69179292bd283a3cfd9a7e46b4bb9f76a63c2b3bb6f1534d03ddd4"
+    sha256 cellar: :any,                 arm64_linux:       "ae5891e2ab186b0d29bff4ecfbbf732f9b4a16be548ecc9681e6d5cbfadf2119"
+    sha256 cellar: :any,                 x86_64_linux:      "bd6e9080c0183600e96c5464810c826a792b81849cb926aec81bcdfd62e371d6"
   end
 
   depends_on "corepack" => :build
   depends_on "go" => :build
   depends_on "node" => :build
 
-  def install
+  deny_network_access!
+
+  def fetch
     ENV["COREPACK_ENABLE_DOWNLOAD_PROMPT"] = "0"
 
     system "corepack", "enable", "--install-directory", buildpath
-
     cd "ui/form" do
-      system Formula["corepack"].opt_bin/"corepack", "enable", "--install-directory", buildpath
       system buildpath/"yarn", "install", "--immutable"
+    end
+    system "go", "mod", "download"
+  end
+
+  def install
+    cd "ui/form" do
       system buildpath/"yarn", "build"
     end
 
     # Workaround to avoid patchelf corruption when cgo is required (for go-sqlite3)
-    if OS.linux? && Hardware::CPU.arch == :arm64
+    if OS.linux? && Hardware::CPU.arm64?
       ENV["CGO_ENABLED"] = "1"
       ENV["GO_EXTLINK_ENABLED"] = "1"
       ENV.append "GOFLAGS", "-buildmode=pie"
     end
 
     ldflags = %W[
-      -s -w
       -X main.version=#{version}
       -X version.buildTime=#{time.iso8601}
       -X version.commit=#{tap.user}

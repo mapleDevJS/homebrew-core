@@ -1,38 +1,29 @@
 class Qttools < Formula
   desc "Facilitate the design, development, testing and deployment of applications"
   homepage "https://www.qt.io/"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qttools-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qttools-everywhere-src-6.12.1.tar.xz"
+  sha256 "0d3d1a7eba32d1477f36211fb527c2c75f60cb10f3ddc41fdb804fd94147b640"
   license all_of: [
     { any_of: ["LGPL-3.0-only", "GPL-2.0-only", "GPL-3.0-only"] },
     { "GPL-3.0-only" => { with: "Qt-GPL-exception-1.0" } },
     "BSD-3-Clause", # *.cmake
     "BSL-1.0", # bundled catch2
   ]
+  compatibility_version 2
   head "https://code.qt.io/qt/qttools.git", branch: "dev"
-
-  stable do
-    url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qttools-everywhere-src-6.11.0.tar.xz"
-    mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qttools-everywhere-src-6.11.0.tar.xz"
-    mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qttools-everywhere-src-6.11.0.tar.xz"
-    sha256 "cfb1993d7a10848965b01b9cf33a54b8a4ba4e5e3a6d28d59483e73f10d9fc76"
-
-    # Backport fix for build on Linux
-    patch do
-      url "https://github.com/qt/qttools/commit/b676278a24eb880eeeed35bbf203a76950a9ab4e.patch?full_index=1"
-      sha256 "36740336b401055ca1699787921d474377ec65f0b041351141b158b9ced7ef42"
-    end
-  end
 
   livecheck do
     formula "qtbase"
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "5b3ee786cbbf7658bb7f05948cd1de2b4960eb53595300d14122176936e61804"
-    sha256 cellar: :any,                 arm64_sequoia: "126874e85aea16f5575789c26f8839ec16abd5f04068b8f7f29e148cf2fa10e6"
-    sha256 cellar: :any,                 arm64_sonoma:  "cefeb06754d600aa8261d833c558376b6fe50c8f55fd55b30dada84118fb185e"
-    sha256 cellar: :any,                 sonoma:        "5d1e0ac718622920bb272077801dab8a66d73bd89633a11c8917c83df6d0b530"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "13382e4130bf7785832ec6ae457776463d6a8df4bcc94a04ebae046a7d16be2a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d1e493634c013a310f2370e823d4a0c5b93564fb704d7e2292d1c246d52471d3"
+    manifest_sha256 "6908f13ad089e498781bae099a000cae18a55f839ccfdcc3d8bd326203454484"
+    sha256 cellar: :any, arm64_golden_gate: "96b5153572e587d9955dd95747bcbf9a0b128b001d2e54b0aa82294ace399fa5"
+    sha256 cellar: :any, arm64_tahoe:       "bca9b2a7c13603d4d1bddaa7dc55e1434623e3288133dcb1082ec0289df27299"
+    sha256 cellar: :any, arm64_sequoia:     "d2365946dff985660a0a2648f71b8a2f0589bfd905858186eaf9c2c78af9c87e"
+    sha256 cellar: :any, arm64_linux:       "bc91dd337b8aab6dce68b0c2a189db1efa7aa99172ba6f52fd2fca8f33110cf6"
+    sha256 cellar: :any, x86_64_linux:      "f8e84a04244854b73a0f722a5b429bda060f5adfaa99ee2bdd31d4cf4b753f1e"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -47,6 +38,10 @@ class Qttools < Formula
   on_macos do
     depends_on "gumbo-parser"
   end
+
+  conflicts_with "qt@5", because: "both link conflicting binaries"
+
+  deny_network_access!
 
   def install
     rm_r("src/assistant/qlitehtml/src/3rdparty/litehtml")
@@ -112,11 +107,14 @@ class Qttools < Formula
     XML
 
     ENV["LC_ALL"] = "en_US.UTF-8"
-    system "cmake", "."
-    system "cmake", "--build", ".", "--target", "update_translations"
+    system "cmake", "-S", ".", "-B", "build"
+    system "cmake", "--build", "build", "--target", "update_translations"
     inreplace "hellotr_la.ts", '<translation type="unfinished"></translation>',
                                "<translation>Orbis, te saluto!</translation>"
-    system "cmake", "--build", "."
-    assert_equal "Orbis, te saluto!", shell_output("./hellotr")
+    system "cmake", "--build", "build"
+    # `QTranslator` resolves the relative catalog name against the working directory
+    cd "build" do
+      assert_equal "Orbis, te saluto!", shell_output("./hellotr")
+    end
   end
 end

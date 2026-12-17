@@ -1,9 +1,9 @@
 class PopplerQt5 < Formula
   desc "PDF rendering library (based on the xpdf-3.0 code base)"
   homepage "https://poppler.freedesktop.org/"
-  url "https://poppler.freedesktop.org/poppler-26.04.0.tar.xz"
-  sha256 "b0955163114af96bc0106f68cb24daf973a629462453d8b82775f81b0d4e0693"
-  license "GPL-2.0-only"
+  url "https://poppler.freedesktop.org/poppler-26.12.0.tar.xz"
+  sha256 "1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024"
+  license any_of: ["GPL-2.0-only", "GPL-3.0-only"] # see README-XPDF
   compatibility_version 1
   head "https://gitlab.freedesktop.org/poppler/poppler.git", branch: "master"
 
@@ -12,28 +12,31 @@ class PopplerQt5 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "e2763814ac3f6f8f9e950c616a09d7867a44b533e24cc118cbc392abde4e5c9a"
-    sha256 arm64_sequoia: "425c8bde7817499b81df604aca37606aa4923d33f3e282e9d1d7362075e6599b"
-    sha256 arm64_sonoma:  "bc56ec9117fe7a148b7a23f25147933f5d70661a36fda3b87cc4e1970aec887a"
-    sha256 sonoma:        "b954b3818170a7b473dfba0c9529b5420bbce348b3452c410fe45972749445bd"
-    sha256 arm64_linux:   "b698cc6d2060243767d6cf3bff29f0f945167b959a80fac35ca7dcc5997b2c9d"
-    sha256 x86_64_linux:  "488f73e17a164570643971b67dd14a44b77cbb245f007ff088086e58920ddb0d"
+    manifest_sha256 "9b24dff355e1579b6996fcbf7ab031a8a5c67393a891914cec570973b97e4e57"
+    sha256 arm64_golden_gate: "eb5c9bb7524754642e3c1358662c2977bb67a5c8cba9eb749c90c3cf6f585d08"
+    sha256 arm64_tahoe:       "0ec4bfb1770667ec1f16f9d02d7d2fa0419e5eca73953dafcc45076de53bf045"
+    sha256 arm64_sequoia:     "9dcb0f493aa2995442fb1630bcda69b19f7a7facd39c758728fa706cb7beb283"
+    sha256 arm64_linux:       "cd371785aed8cdf73758794db1ccadeb2bd1d697e3990dd64d9b90733d13e02a"
+    sha256 x86_64_linux:      "7ce21994e054df9ab500caf55cdb90f3e0e4e661d68a31cb3bf5d0ff6582755e"
   end
 
   keg_only "it conflicts with poppler"
 
   deprecate! date: "2026-05-19", because: "is for end-of-life Qt 5"
+  disable! date: "2027-05-19", because: "is for end-of-life Qt 5"
 
   depends_on "cmake" => :build
   depends_on "gettext" => :build
   depends_on "gobject-introspection" => :build
   depends_on "pkgconf" => :build
 
+  depends_on "brotli"
   depends_on "cairo"
   depends_on "fontconfig"
   depends_on "freetype"
   depends_on "glib"
   depends_on "gpgmepp"
+  depends_on "harfbuzz"
   depends_on "jpeg-turbo"
   depends_on "libpng"
   depends_on "libtiff"
@@ -49,7 +52,6 @@ class PopplerQt5 < Formula
   on_macos do
     depends_on "gettext"
     depends_on "gpgme"
-    depends_on "libassuan"
   end
 
   on_linux do
@@ -66,11 +68,12 @@ class PopplerQt5 < Formula
     end
   end
 
+  deny_network_access!
+
   def install
     args = std_cmake_args + %W[
       -DBUILD_GTK_TESTS=OFF
       -DENABLE_BOOST=OFF
-      -DENABLE_CMS=lcms2
       -DENABLE_GLIB=ON
       -DENABLE_QT5=ON
       -DENABLE_QT6=OFF
@@ -88,6 +91,9 @@ class PopplerQt5 < Formula
     lib.install "build_static/libpoppler.a"
     lib.install "build_static/cpp/libpoppler-cpp.a"
     lib.install "build_static/glib/libpoppler-glib.a"
+
+    # Add extra metafiles for licensing information
+    prefix.install "COPYING3", "README-XPDF"
 
     resource("font-data").stage do
       system "make", "install", "prefix=#{prefix}"

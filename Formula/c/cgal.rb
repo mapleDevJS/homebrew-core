@@ -1,8 +1,8 @@
 class Cgal < Formula
   desc "Computational Geometry Algorithms Library"
   homepage "https://www.cgal.org/"
-  url "https://github.com/CGAL/cgal/releases/download/v6.1.1/CGAL-6.1.1.tar.xz"
-  sha256 "52506935f70e247ed2777e3c65f20e86f79208c2a2d0e180ae7475daf11c96ef"
+  url "https://github.com/CGAL/cgal/releases/download/v6.2.1/CGAL-6.2.1.tar.xz"
+  sha256 "b6be77c60765a8456335de991eeaf6ffec55256984e4a9ecc6a97c37bbfe85bf"
   license "GPL-3.0-or-later"
   compatibility_version 1
 
@@ -12,19 +12,26 @@ class Cgal < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "95647d7bbb34bb7cdfe965cfc7d0224faec548a2b044fcf73aa2d815c856cd51"
+    rebuild 1
+    manifest_sha256 "5491563015223e90bcf9a7f542fb3ff031d85440790f16c975c328860940c165"
+    sha256 cellar: :any_skip_relocation, all: "97a7d85633400637d8c0f286c19fa3ec23aaef7ee399156fef803638f15549dc"
   end
 
   depends_on "cmake" => [:build, :test]
   depends_on "qtbase" => :test
-  depends_on "boost"
-  depends_on "eigen"
-  depends_on "gmp"
-  depends_on "mpfr"
+  depends_on "boost" => :no_linkage
+  depends_on "eigen" => :no_linkage
+  depends_on "gmp" => :no_linkage
+  depends_on "mpfr" => :no_linkage
 
-  on_linux do
-    depends_on "openssl@3"
+  patch :p2 do
+    url "https://github.com/CGAL/cgal/commit/70f296ef508d49de62421f165d817f176f9bacfc.patch?full_index=1"
+    sha256 "8acac29df243a2cb6ccd6848b8238fe8b697c1266aaad5310a3255914a041e84"
+    type :backport
+    resolves "https://github.com/CGAL/cgal/pull/9584"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

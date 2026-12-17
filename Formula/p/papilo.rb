@@ -1,19 +1,19 @@
 class Papilo < Formula
   desc "Parallel Presolve for Integer and Linear Optimization"
-  homepage "https://www.scipopt.org"
-  url "https://github.com/scipopt/papilo/archive/refs/tags/v3.0.0.tar.gz"
-  sha256 "04e2437c41404782fa31cd74a881b475d75a6e692e4c88a24bf48cf5d263a93d"
+  homepage "https://www.scipopt.org", browsed: "2026-09-18"
+  url "https://github.com/scipopt/papilo/archive/refs/tags/v3.0.2.tar.gz"
+  sha256 "3ab6e4a41667aa1edc87697dfcc0dc7d517d047d4366abafd8858d22e02d4f2f"
   license "Apache-2.0"
-  revision 1
   version_scheme 1
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a1320db9618673e5c386ff01e51a8d1149ea4256af5a0ebd29e40d583a1fa1fc"
-    sha256 cellar: :any,                 arm64_sequoia: "60279a34e0bdab3bfd3674e68de9f31f5e04e98a63bf63e39eaa24f202aa9358"
-    sha256 cellar: :any,                 arm64_sonoma:  "a638a90a98930cfcd500412536f5053fa20673338a689c51f97dc1734a73ab1f"
-    sha256 cellar: :any,                 sonoma:        "ff305549fa0ed755929a6a1e867c17f701edad2a3c1b28237fd00ad135b95208"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "822a814fb78d09c5a3754d8e4bf93f03c545c334ecead90c6c1ad84fb4df1c4c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2eded04a5c86ade186af3e87771793527b9cb31375d536ccdab75825be04207b"
+    manifest_sha256 "692d219ac4c37e89cf3b3730ca3c76721d99fded3051568531e88335a419ff08"
+    sha256 cellar: :any, arm64_golden_gate: "a3e22125aa7ff189326a169b6ac70a82130b4b8aa3de46383e26d0227edcaa36"
+    sha256 cellar: :any, arm64_tahoe:       "2798c40754021e04cb150aca412baec0ec1f0624e6e8cf5974bbc032b085a74e"
+    sha256 cellar: :any, arm64_sequoia:     "eacc1cf1dcf01558291455e6c546015d3253db1d90adfe466e3347e4fa495039"
+    sha256 cellar: :any, arm64_linux:       "bfa51c5035c86ac267a8a6e3dc39a9af1bc9401103fa8bba29b95f569d2b4127"
+    sha256 cellar: :any, x86_64_linux:      "4910a46ab4a09132dff9da5d0d73a6a1435de77f3451fb43b8d16efd123ee678"
   end
 
   depends_on "cmake" => :build
@@ -22,6 +22,8 @@ class Papilo < Formula
   depends_on "gmp"
   depends_on "openblas"
   depends_on "tbb"
+
+  deny_network_access!
 
   def install
     cmake_args = %w[

@@ -1,9 +1,10 @@
 class Composer < Formula
   desc "Dependency Manager for PHP"
   homepage "https://getcomposer.org/"
-  url "https://getcomposer.org/download/2.9.5/composer.phar"
-  sha256 "c86ce603fe836bf0861a38c93ac566c8f1e69ac44b2445d9b7a6a17ea2e9972a"
+  url "https://getcomposer.org/download/2.11.4/composer.phar"
+  sha256 "564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de"
   license "MIT"
+  compatibility_version 1
 
   livecheck do
     url "https://getcomposer.org/download/"
@@ -11,22 +12,22 @@ class Composer < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9d4d080ee7c7a4668d4d1744bcb9db0f68297d1504fef0dbf3ebf6bc9f90ac9c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "9d4d080ee7c7a4668d4d1744bcb9db0f68297d1504fef0dbf3ebf6bc9f90ac9c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9d4d080ee7c7a4668d4d1744bcb9db0f68297d1504fef0dbf3ebf6bc9f90ac9c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "fa34806e3de45f4fc0f1d53168021264d97a70558708a21f8a588abe0f204d12"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fa34806e3de45f4fc0f1d53168021264d97a70558708a21f8a588abe0f204d12"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fa34806e3de45f4fc0f1d53168021264d97a70558708a21f8a588abe0f204d12"
+    manifest_sha256 "556e026c6c7066ef684f995a3a83bd64c074552dbf0084e1e6ee30d8504482bb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c4db4f6b0c271b39c4ff487c9b8993215ecb8cc2e7073233c42790dce2825550"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c4db4f6b0c271b39c4ff487c9b8993215ecb8cc2e7073233c42790dce2825550"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c4db4f6b0c271b39c4ff487c9b8993215ecb8cc2e7073233c42790dce2825550"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "339e7ea275c625b4c2e07ea08ed4b8e34e5abc61ef01f3467406ed9ad595d734"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "339e7ea275c625b4c2e07ea08ed4b8e34e5abc61ef01f3467406ed9ad595d734"
   end
 
   depends_on "php"
 
-  # Keg-relocation breaks the formula when it replaces `/usr/local` with a non-default prefix
+  # Keg-relocation breaks the formula when it replaces the prefix with a non-default value
   on_macos do
-    on_intel do
-      pour_bottle? only_if: :default_prefix
-    end
+    pour_bottle? only_if: :default_prefix
   end
+
+  allow_network_access! :test
 
   def install
     bin.install "composer.phar" => "composer"

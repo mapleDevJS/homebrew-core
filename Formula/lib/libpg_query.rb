@@ -1,21 +1,30 @@
 class LibpgQuery < Formula
   desc "C library for accessing the PostgreSQL parser outside of the server environment"
   homepage "https://github.com/pganalyze/libpg_query"
-  url "https://github.com/pganalyze/libpg_query/archive/refs/tags/17-6.2.2.tar.gz"
-  version "17-6.2.2"
-  sha256 "e68962c18dbf5890821511be6c5c42261170bf8bfd51a82ea9176069f3d0df8b"
+  url "https://github.com/pganalyze/libpg_query/archive/refs/tags/18.1.0.tar.gz"
+  sha256 "2d3486cf6a9d3955b53e66235db39d62b54216c820cd392ab66dc842c5b1316d"
   license all_of: ["BSD-3-Clause", "PostgreSQL"]
+  compatibility_version 2
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e9bdc5200f8cc312f042c1344a0095630089c3dd7b8eabc2d838f04bf0dc42ef"
-    sha256 cellar: :any,                 arm64_sequoia: "dc9128ec138bed2e6fc21cc14090e71e9a9ef081f482926d3dc199df4256e4dc"
-    sha256 cellar: :any,                 arm64_sonoma:  "47d822f4b8e0ecf1d9fc8213b74515cb1988bc2200c43dc4009b732c669624ff"
-    sha256 cellar: :any,                 sonoma:        "3e6a4c87bebc0c023c2fb67271d5818c3106d34722b168f6a76ed907926c3217"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "30578cfe44c07ca93be284e150ca765e9f5a09e3a22fd5b51a3d4111c8ee357a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ccab7e14472565d73b8d728fa9cb202d20516f673727920dc2ad56c513e35a71"
+    manifest_sha256 "9b24653a0ea8a84d1e283d245aab949e2f84b2dd4d57fa031ff00f0371c58932"
+    sha256 cellar: :any, arm64_golden_gate: "6f0b6079051efd7269309edf8ce2e78753114d910e9d32ea30fab1bb7a44e8ac"
+    sha256 cellar: :any, arm64_tahoe:       "b2f8e2ad27549f4fb8c4bcbdc4fe2da63a30277b42b5fb0dc774b6e55cc3986c"
+    sha256 cellar: :any, arm64_sequoia:     "a4d6331474f417f6044e55a0c391761ad621f7f2d81ae876b225175af5ca94ec"
+    sha256 cellar: :any, arm64_linux:       "b4ac51d9a9448eb56be75bb15403b60569f6f268d7a8baf1107577ab06a120c7"
+    sha256 cellar: :any, x86_64_linux:      "9f8b94d7361d655d9154e36a47ff3f6957494e8ae4cb674b62110fd5d6cd0853"
   end
 
+  deny_network_access!
+
   def install
+    # Turn off strlcpy(), it is working only if glibc 2.38+ on Linux.
+    if OS.linux?
+      inreplace "src/postgres/include/pg_config.h",
+                "#define HAVE_DECL_STRLCPY 1",
+                "#define HAVE_DECL_STRLCPY 0"
+    end
+
     system "make"
     system "make", "install", "prefix=#{prefix}"
     include.install "postgres_deparse.h"

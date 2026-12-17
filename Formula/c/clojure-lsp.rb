@@ -1,9 +1,9 @@
 class ClojureLsp < Formula
   desc "Language Server (LSP) for Clojure"
-  homepage "https://github.com/clojure-lsp/clojure-lsp"
-  url "https://github.com/clojure-lsp/clojure-lsp/releases/download/2026.02.20-16.08.58/clojure-lsp-standalone.jar"
-  version "2026.02.20-16.08.58"
-  sha256 "b1213f048453e4235cd994b72f048c2ef40354a2cc94cd412212aaea3a17ddcf"
+  homepage "https://clojure-lsp.io"
+  url "https://github.com/clojure-lsp/clojure-lsp/releases/download/2026.10.15-11.42.38/clojure-lsp-standalone.jar"
+  version "2026.10.15-11.42.38"
+  sha256 "b6d4d54b1b53beaf771b791f8d9f8cfea6bb613ae0df337089e6d738718e179b"
   license "MIT"
   version_scheme 1
   head "https://github.com/clojure-lsp/clojure-lsp.git", branch: "master"
@@ -14,10 +14,13 @@ class ClojureLsp < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "a7e5aff42ef389944eba07cc31c144418eff69797743d9b43babe4cd2539e3ed"
+    manifest_sha256 "dc6cb6c5df5318917ea3cd799fdcd0db37b7feab874d9d7453fc8bbb95f6f528"
+    sha256 cellar: :any_skip_relocation, all: "b46a4eebabbadf8190dd4cda4f22b81ce9d36d2da1d0878daa4560e354b510d9"
   end
 
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     libexec.install "clojure-lsp-standalone.jar"

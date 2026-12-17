@@ -4,19 +4,20 @@ class Votca < Formula
   url "https://github.com/votca/votca/archive/refs/tags/v2026.tar.gz"
   sha256 "bf5827e93aecdfd040131ef8427f49efac4ea87d30882c2eb83fea16a054fbc8"
   license "Apache-2.0"
+  revision 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "48327d11d3107d70c65c5e1bd1dd2e1e5209d6179e8c0df0f623ec22e29ad1a1"
-    sha256 cellar: :any,                 arm64_sequoia: "2675954a5c9193d1cc46283914b8312ca4173edd4e34773cc14c3dd75ec9e2ad"
-    sha256 cellar: :any,                 arm64_sonoma:  "7de2373e697dc6c25eb3c04c8c6b877a4172a423ecc67f3106abaa44cda216bf"
-    sha256 cellar: :any,                 sonoma:        "53575de7b3f4627b382f0201874d3da6edc2f295a9151124c8b7553aa87ced39"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a7d9729f829ec9735fceffe634453a2eb822ff5e12f5638a76595fa30b71da07"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "298b74dbe679bfbe6fcd723cff91d57588e1812abf73665b5b8379b0d3e0473c"
+    rebuild 1
+    manifest_sha256 "fa84568034b5fdb29fbcf0815e0da159866a0c4d9909fc021b2419e41602982e"
+    sha256 cellar: :any, arm64_golden_gate: "8843069deb25ea8cbb65f1bd99f8e8528f4fd71a421aef90d0ca0ab872677e18"
+    sha256 cellar: :any, arm64_tahoe:       "f264b49374e4e87cf2ee83d9dc9b7c83558da3de7376d6e3a26f834240efa98e"
+    sha256 cellar: :any, arm64_sequoia:     "e2bd52073625eae2a3900b6228909ab1a165d7b0536faaf282277ad789f7bac9"
+    sha256 cellar: :any, arm64_linux:       "9bc7d4f514f657d4188e9abcc350e96870060bac14d7561893d4851164eb0209"
+    sha256 cellar: :any, x86_64_linux:      "f8b83cffcc8124261fc5c82df40412950f87d1f8766d542c2ff063d81abc89d9"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
-  depends_on "python@3.14" => :build
   depends_on "boost"
   depends_on "eigen" => :no_linkage
   depends_on "fftw"
@@ -26,11 +27,14 @@ class Votca < Formula
   depends_on "libint"
   depends_on "libxc"
 
+  uses_from_macos "python" => :build
   uses_from_macos "expat"
 
   on_macos do
     depends_on "libomp"
   end
+
+  deny_network_access!
 
   def install
     args = [

@@ -1,26 +1,32 @@
 class ForgejoCli < Formula
   desc "CLI tool for interacting with Forgejo"
   homepage "https://codeberg.org/forgejo-contrib/forgejo-cli"
-  url "https://codeberg.org/forgejo-contrib/forgejo-cli/archive/v0.4.1.tar.gz"
-  sha256 "8f6a93c5f97e45308aead0154d4ec53e672ca90ab0809db543cde6be8078729e"
+  url "https://static.crates.io/crates/forgejo-cli/forgejo-cli-0.7.0.crate"
+  sha256 "a5c2eb931ed0c208ee432601850968158fbb1963a57313192db881e082060c46"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://codeberg.org/forgejo-contrib/forgejo-cli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ecea1142d8a21c109d66da88aa7c591d240e40dd6ba3d5727ddb1031b1be4e02"
-    sha256 cellar: :any,                 arm64_sequoia: "7f5a2d7e6eecfad0a8e0efb319aa0a72c854ba18012817b5c77d5f621d9650b7"
-    sha256 cellar: :any,                 arm64_sonoma:  "e01394831fa782d2cd8c26cc11fad03523d002ef14ff43a0112580ad7f909d04"
-    sha256 cellar: :any,                 sonoma:        "9b9b4b63125dda6e7165dd95e59099c27fce621560c812ac959b6a7e9d3d3f4c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2595dda3beee936b2de15b5b0469ec103526349234c8301c51f6d8ca694bd21e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "983394df6100e0c3c26a2b3283f95c5bff1ffd199a3f53837d11eebb4746fcb8"
+    manifest_sha256 "ec13113ee59aaf7d72b6eaebc0a1852662f14ab96cc395eebcd86ad5ba3d6bb1"
+    sha256 cellar: :any, arm64_golden_gate: "3020dc89ba5936253fd1f99e907cce48ee6162afb7642ff40534dc3fc96525c2"
+    sha256 cellar: :any, arm64_tahoe:       "9b2f0e4fc3154f3ab676a6c2c1aa77a76a0adbf382f97eaebd8f0d6719f80bf0"
+    sha256 cellar: :any, arm64_sequoia:     "9b58e439afaf3d683beb4b4c8555d4f6abc96bd200aadd03ad3adc0b2788dda8"
+    sha256 cellar: :any, arm64_linux:       "a4d5178dbceababe1a25bd6322f1d236edb5b60ec7c63646e5e1eef899e29209"
+    sha256 cellar: :any, x86_64_linux:      "e27d590e5a4b8d077ba572fcf92e644b0253e9aab90c1fac1637a837da757ae1"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "zlib-ng-compat"
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

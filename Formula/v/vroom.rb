@@ -7,30 +7,27 @@ class Vroom < Formula
   license "BSD-2-Clause"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b8b5b8201eb2a208ccf15450bc41fe368b6370b99f396b42fe8ca86b243ac6b7"
-    sha256 cellar: :any,                 arm64_sequoia: "4ef7a45d8ddb7fa202817b2abe984bd735c8af3e72ecda4a616ffa750c440def"
-    sha256 cellar: :any,                 arm64_sonoma:  "167932e93c1bbb4bac127ab8cbbbe3e5ef540ed38c24bac411afecaac39a6fce"
-    sha256 cellar: :any,                 sonoma:        "368891c8f744c684cb6a247453d24c00669a4ee2f74087dd83f33b77ede9e46c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d4843c6585ed3a4f3577343def96dbb5b642310a295c44960bafaeafd7d7909f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cdf83b02f2274b91d4cda4ab204050768833b00a8db87b3f85744742e271bf20"
+    rebuild 2
+    manifest_sha256 "93d31db66df71d5782ec33307f022585616af38ced7deda9ea6237ba3dd3e346"
+    sha256 cellar: :any, arm64_golden_gate: "70bb9f8f81057e5809842a2b9e713504ec779dbc04aaf6978cb7e1661b19245a"
+    sha256 cellar: :any, arm64_tahoe:       "65665effda41316eca56f3cc55ea85b6a77f82bac89217361e6f160b0e026308"
+    sha256 cellar: :any, arm64_sequoia:     "563ae010f0c39f498a37e323c08688adf02f33d8db8e74bd961d18db9a241168"
+    sha256 cellar: :any, arm64_linux:       "806d645470b907cc7123c38535d92c3e4735fb38933c8217b8ceccc5a82437a9"
+    sha256 cellar: :any, x86_64_linux:      "4ca927919c1330981dcb36606ab2df039dc9b0284e3d140ee424d31b76e134af"
   end
 
   depends_on "asio" => :build
   depends_on "cxxopts" => :build
   depends_on "pkgconf" => :build
   depends_on "rapidjson" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_macos do
     depends_on "llvm" => :build if DevelopmentTools.clang_build_version <= 1699
   end
 
   on_sequoia do
-    depends_on xcode: ["26.0", :build] if DevelopmentTools.clang_build_version >= 1700
-  end
-
-  on_linux do
-    depends_on "gcc" # TODO: remove and rebuild bottle on Ubuntu 24.04
+    depends_on xcode: ["26.0", :build] if DevelopmentTools.clang_build_version >= 1700 # for std::jthreads
   end
 
   fails_with :clang do
@@ -48,15 +45,19 @@ class Vroom < Formula
   patch do
     url "https://github.com/VROOM-Project/vroom/commit/3bd437aa5951040593d535336a3d7cf86b6ac405.patch?full_index=1"
     sha256 "f9681c0d96265435e3b15477ec9471116159716a2a868b33e4d46eb1009cd1dd"
+    type :backport
+    resolves "https://github.com/VROOM-Project/vroom/pull/1333"
   end
+
+  deny_network_access!
 
   def install
     # Use brewed dependencies instead of vendored dependencies
     cd "include" do
       rm_r(["cxxopts", "rapidjson"])
       mkdir_p "cxxopts"
-      ln_s Formula["cxxopts"].opt_include, "cxxopts/include"
-      ln_s Formula["rapidjson"].opt_include, "rapidjson"
+      ln_s formula_opt_include("cxxopts"), "cxxopts/include"
+      ln_s formula_opt_include("rapidjson"), "rapidjson"
     end
 
     files = %w[

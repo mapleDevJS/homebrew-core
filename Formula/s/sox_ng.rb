@@ -1,9 +1,10 @@
 class SoxNg < Formula
   desc "Sound eXchange NG"
   homepage "https://codeberg.org/sox_ng/sox_ng"
-  url "https://codeberg.org/sox_ng/sox_ng/releases/download/sox_ng-14.7.1.1/sox_ng-14.7.1.1.tar.gz"
-  sha256 "88720ce6c7701cb2c4e55f5437d6a5a2b2670a628240b0aeea63597a20ee92a0"
+  url "https://codeberg.org/sox_ng/sox_ng/releases/download/sox_ng-14.9.0.1/sox_ng-14.9.0.1.tar.gz"
+  sha256 "0e17171b4a4963f431419c234ea81612bb4c5d2d44d934954abc0e4498d8863b"
   license "GPL-2.0-only"
+  compatibility_version 1
   head "https://codeberg.org/sox_ng/sox_ng.git", branch: "main"
 
   livecheck do
@@ -12,12 +13,12 @@ class SoxNg < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d80db1ad9fc0f6a376f8f71c7273715519086cd404e49f60497c5f6ffe267572"
-    sha256 cellar: :any,                 arm64_sequoia: "a32ef07b233a4ae5f0e2b9866f7d7e00815bac19d2702ef2cea44aa6b38c668f"
-    sha256 cellar: :any,                 arm64_sonoma:  "710ed999426b1fce3090551fa85ef441c758e2e183e5808c8267e573bdb625df"
-    sha256 cellar: :any,                 sonoma:        "af3e19bf6cbcd0f874f0db9cefb664b7f4a189d414b56d8d17e1749c7435c05c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ecb02f4bb523f6450d1f1f14f39f89581a9a737b0d450f3919fceb1492d95e15"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b4892dc34a0afd77547aeefb3debdb46fb181742d55b620a1907d9e749ad6e33"
+    manifest_sha256 "5220e08bf1150eddb868b8e4cf7e1d2c5dd19ebe5b78df14dda57dbc32098d76"
+    sha256 cellar: :any, arm64_golden_gate: "cb2ca76a951f380bc4ae711cb4f9ce60ac729ab1a2e15db57db6c4679183b149"
+    sha256 cellar: :any, arm64_tahoe:       "fa3a99a096142e1a6283f3313a96d7c4908d6ecaf8d18d93d828721532685eb6"
+    sha256 cellar: :any, arm64_sequoia:     "43dc0f9b2c19fa335ad28a3e66d59c3e869e508a7c43a583dbaadea4fea069fa"
+    sha256 cellar: :any, arm64_linux:       "f9631eef0bf3ed994011199ac4dca0a7f10a209e8a98e0955ce164c2653b2651"
+    sha256 cellar: :any, x86_64_linux:      "3532121ae767f95b49939226f0fd6ea271f36e32582537de104690b7a18c6987"
   end
 
   depends_on "pkgconf" => :build
@@ -41,6 +42,8 @@ class SoxNg < Formula
   end
 
   conflicts_with "sox", because: "both install `play`, `rec`, `sox`, `soxi` binaries"
+
+  deny_network_access!
 
   def install
     args = %w[--enable-replace]

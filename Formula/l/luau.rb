@@ -1,8 +1,8 @@
 class Luau < Formula
   desc "Fast, safe, gradually typed embeddable scripting language derived from Lua"
   homepage "https://luau.org"
-  url "https://github.com/luau-lang/luau/archive/refs/tags/0.715.tar.gz"
-  sha256 "e2d376447f125ee96c91e46adfee5bcd5760d59f75a4c70967aca2d5e649e352"
+  url "https://github.com/luau-lang/luau/archive/refs/tags/0.750.tar.gz"
+  sha256 "a9606cd79527923a1c9fb05678e81bee8fa4b3acc7e15085b965ebfbec2bf99c"
   license "MIT"
   version_scheme 1
   head "https://github.com/luau-lang/luau.git", branch: "master"
@@ -13,15 +13,17 @@ class Luau < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "71a3315eb01b589cefce19da18f034f53488f8e48549644d0d26fb1e16f09f75"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "08bc81482eb5984a6ca3015f98c46b097ca980a84f02832a3bb867b13251246d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5ac7bf2d0277fe0e9dfcc511d75c8a76d1089d270124ec3633048ca3f8409ef6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4184411c97f82fdc8fa8bce6605a7fd0e26bd8b8966b2202b9fff0eece617d08"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b14a89d873f77d5a0e0e3d95ba53c9eb5db4fd51ffb5b3fe46ae6938cc8c31e3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "dadd2647aae1622b0849cc744bd9cd0cb852e478d2d0adef9f2df28336d290a5"
+    manifest_sha256 "8cf2d844df31def03f81143a74ad171d91b1988844e075a99099b8b92a20e596"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8639cad14375db2c406a2559c7e5b2d13128120aadca78bc87d7267780b8523f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0cd6b9ed690e58a1a8efdc3f3107e7ba92762fb8fd73589e87c4394ec90cdcf7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d7e19a87d2acbe5f2b0f67db3f18f6786fe4b93597299fd48b7de1f04bffe232"
+    sha256 cellar: :any,                 arm64_linux:       "2abe20f8de27bc9714fe7a1ad16caef7dfedc04db6f25eac049765cb4e3f8110"
+    sha256 cellar: :any,                 x86_64_linux:      "379b6aa6813799423a87e15724038a403b5a8f42711a9adcb724b07d8431a1f0"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DLUAU_BUILD_TESTS=OFF", *std_cmake_args

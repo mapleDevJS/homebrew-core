@@ -1,8 +1,8 @@
 class Chicken < Formula
   desc "Compiler for the Scheme programming language"
   homepage "https://www.call-cc.org/"
-  url "https://code.call-cc.org/releases/5.4.0/chicken-5.4.0.tar.gz"
-  sha256 "3c5d4aa61c1167bf6d9bf9eaf891da7630ba9f5f3c15bf09515a7039bfcdec5f"
+  url "https://code.call-cc.org/releases/6.1.0/chicken-6.1.0.tar.gz"
+  sha256 "c6aee9a5374102ba318e0cfae62ded5e1825346577137952d7fb15b3094d49d8"
   license "BSD-3-Clause"
   head "https://code.call-cc.org/git/chicken-core.git", branch: "master"
 
@@ -12,28 +12,27 @@ class Chicken < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:    "1385cbc267e0063638f30daade9a4b1ddd0561c99f50f6bc0eb4c429fd8344b6"
-    sha256 arm64_sequoia:  "3154b68c1bdb7f409b86ecdba7f00d3b0042f616dfca65b72a53aeabd51e52b3"
-    sha256 arm64_sonoma:   "937abf3f4f1b9c2c8fe12d091fe009e47be5c293db051314f37044c6ea18e58f"
-    sha256 arm64_ventura:  "14359300f7a220a4b7756217f35ff22dd678c36bce8f24366d2f450cee37df81"
-    sha256 arm64_monterey: "eeef1d3351f9ce6633fc224ad133b68af57ab1f57c224d756a877629018b3c0b"
-    sha256 sonoma:         "4fb9fc2a51936c8219769352d50a5dc71a1a70437709a489e94125adb86c643c"
-    sha256 ventura:        "c61f762a256633c5f9940a33d53c43204fe25e7e08283d30ed07f80b29753ea6"
-    sha256 monterey:       "2772973cddc536ee5432553792f1bbc58812943ce2c51a0313db2dddaccae735"
-    sha256 arm64_linux:    "1f5eb88a7eee5c47a26bd91ce9c9fd9c34a5dfcf8973f78e7294fb7897cfe07d"
-    sha256 x86_64_linux:   "1091828584dfe4b0eaf42f4dac05b789f9933f2888cdccd56536363e3e107868"
+    manifest_sha256 "d27a411a9620e5f3b14ab94b2461761be5b926fe20fb247348c1aa692de3f619"
+    sha256 arm64_golden_gate: "0be5053995955c0b6cf1758ecc3235be6aa31e00e35650f30f9153c80fafb958"
+    sha256 arm64_tahoe:       "b0c4a636b36039f80d5fed3507de11fea9259807e90868168d68621576d43ae9"
+    sha256 arm64_sequoia:     "e35d8a7e579f006257e4b10932c19034e9b1629b23a923ae9fcb3682d522f72f"
+    sha256 arm64_linux:       "3747d49517df2252d3b0d8d6e094283477e5a3361bcb117083b8db7533773860"
+    sha256 x86_64_linux:      "046ed1ca1a2c3134b600e12488c76afc1cfa229aa4f137e81c7fcf6630bd250c"
   end
 
   conflicts_with "mono", because: "both install `csc`, `csi` binaries"
 
+  deny_network_access!
+
   def install
     ENV.deparallelize
 
+    target_arch = Hardware::CPU.arch.to_s.tr("_", "-")
     args = %W[
       PREFIX=#{prefix}
       C_COMPILER=#{ENV.cc}
       LIBRARIAN=ar
-      ARCH=#{Hardware::CPU.arch.to_s.tr("_", "-")}
+      ARCH=#{target_arch}
       LINKER_OPTIONS=-Wl,-rpath,#{rpath},-rpath,#{HOMEBREW_PREFIX}/lib
     ]
 

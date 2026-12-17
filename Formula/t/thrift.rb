@@ -1,29 +1,20 @@
 class Thrift < Formula
   desc "Framework for scalable cross-language services development"
   homepage "https://thrift.apache.org/"
+  url "https://www.apache.org/dyn/closer.lua?path=thrift/0.25.0/thrift-0.25.0.tar.gz"
+  mirror "https://archive.apache.org/dist/thrift/0.25.0/thrift-0.25.0.tar.gz"
+  sha256 "66da4707214c54c94bac082103dc67adaf9e08925662700f269170a7b534b214"
   license "Apache-2.0"
   revision 1
-  compatibility_version 1
-
-  stable do
-    url "https://www.apache.org/dyn/closer.lua?path=thrift/0.22.0/thrift-0.22.0.tar.gz"
-    mirror "https://archive.apache.org/dist/thrift/0.22.0/thrift-0.22.0.tar.gz"
-    sha256 "794a0e455787960d9f27ab92c38e34da27e8deeda7a5db0e59dc64a00df8a1e5"
-
-    # Fix -flat_namespace being used on Big Sur and later.
-    patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/libtool/configure-big_sur.diff"
-      sha256 "35acd6aebc19843f1a2b3a63e880baceb0f5278ab1ace661e57a502d9d78c93c"
-    end
-  end
+  compatibility_version 4
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "4bb047f3d74c5a11f20e5bd50a79ad89745ae9684b5f90529ee76928af6ade36"
-    sha256 cellar: :any,                 arm64_sequoia: "57789905a11fba3cc15bdf565b3ae5cb433ead8bca0cb8303f020d185b4ef642"
-    sha256 cellar: :any,                 arm64_sonoma:  "cdf09a38f15d2f72ab1a9edc47a5af5e613f448c66b43d47259c5716553e3993"
-    sha256 cellar: :any,                 sonoma:        "96a2cc6d24ea0a82e431f87befb21766da37630a685dcefb0274bf8c939f5c0a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "33dca7c0cac36c3b2c72df78a56c732dfc9705750a12b504b6e98ce4d9341b7f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9206127d5d2652d0803c870a06daf8ca6d24b4d12676b39bad2f767c18479453"
+    manifest_sha256 "f5ec16476d84c0dea38b5259fa5c5b206dab4be35efd1bfb77602a481f4f5b60"
+    sha256 cellar: :any, arm64_golden_gate: "e422a22ab3b0c6ab53ba603582a9d525680b2d108c97aab79105a8b60e69e364"
+    sha256 cellar: :any, arm64_tahoe:       "5fed3e2ce1c22f05597ac1f816553ab1c5a56aacf90a6b63b43ab88dfaf94176"
+    sha256 cellar: :any, arm64_sequoia:     "0b31de9285cc9bea55943b39d95f061bc1c691ad4d756ef371d3103a1c183558"
+    sha256 cellar: :any, arm64_linux:       "058cfa35038ce96bb3da141594199be5134c89ecdd9fd004ead76d17515fc529"
+    sha256 cellar: :any, x86_64_linux:      "47aba750ae2b682d73a52bb6c6d24c39e97db14e454f4d09a7f84db91532a54b"
   end
 
   head do
@@ -37,21 +28,26 @@ class Thrift < Formula
 
   depends_on "bison" => :build
   depends_on "boost" => [:build, :test]
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
+  conflicts_with "fbthrift", because: "both install `thrift` binaries"
+
+  deny_network_access!
+
   def install
     system "./bootstrap.sh" unless build.stable?
 
+    openssl_prefix = dep("openssl").opt_prefix
     args = %W[
       --disable-debug
       --disable-tests
       --prefix=#{prefix}
       --libdir=#{lib}
-      --with-openssl=#{Formula["openssl@3"].opt_prefix}
+      --with-openssl=#{openssl_prefix}
       --without-java
       --without-kotlin
       --without-python
@@ -95,7 +91,7 @@ class Thrift < Formula
 
     system bin/"thrift", "-r", "--gen", "cpp", "test.thrift"
 
-    system ENV.cxx, "-std=c++11", "gen-cpp/MultiplicationService.cpp",
+    system ENV.cxx, "gen-cpp/MultiplicationService.cpp",
       "gen-cpp/MultiplicationService_server.skeleton.cpp",
       "-I#{include}/include",
       "-L#{lib}", "-lthrift"

@@ -1,21 +1,28 @@
 class Containerd < Formula
   desc "Open and reliable container runtime"
   homepage "https://containerd.io"
-  url "https://github.com/containerd/containerd/archive/refs/tags/v2.2.2.tar.gz"
-  sha256 "d6e8e6424c544cdab9b51cae320c3a9aa5590e8e1ffbd1f862eb395fd8c5bc28"
+  url "https://github.com/containerd/containerd/archive/refs/tags/v2.4.3.tar.gz"
+  sha256 "8358a8a09b482f86dd16398503ec76841bb8ea9bc6facc3322d83a55fbd6dac4"
   license "Apache-2.0"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "977da814d036ead085a554b6de264c172f9600d598708addb546be3516bd036c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "44d1a3af087a7e5c3f450787cca257480f7eb4bafa3e19006988ae90ac251485"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9c4ba8dd3c76e2e4df4cf99a7a1adfdf7ccc0503694e412c729d4d8572a00bb0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a1b7fb1d21ad480e491a3fc771010888ea3d6d9b6585b7b2dae02993f4fe5d47"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "24f7e968a69b5192d188220a2d0065eee32d6b4a7b1ab1fce8596777f93c3739"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0c595c679fc7e78c60124f095d143222b99a433c409330e1d6512b3691e20a5d"
+    manifest_sha256 "aaa148ddc90441246609c4d21071081a03970892d35e69af61d384b20ccb19e7"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "472a8189b78e2c49380955c687145595c4b5d92bbde20529ae794526c89b5f31"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2d508bc74a76d8739d9bb9b4d6cfe04399d2e77c62c266beaa0f3b8e3669fd85"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "72bbdf6d8b27dd8dce5b3bd556e11961ff1a78655796b6297f504499b3a67d6b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ca9230db970d5669c3e7fe959be253a41c0dbd94f1e1ae4fd8e439271debd2db"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "d218742d30f9d3218099fc24446fc9aabb670cf5e3bb919e8c9e751a15b81644"
   end
 
   depends_on "go" => :build
   depends_on "go-md2man" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     args =["PREFIX=#{prefix}", "VERSION=#{version}", "REVISION="]

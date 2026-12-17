@@ -1,38 +1,33 @@
 class Libtensorflow < Formula
   desc "C interface for Google's OS library for Machine Intelligence"
   homepage "https://www.tensorflow.org/"
-  url "https://github.com/tensorflow/tensorflow/archive/refs/tags/v2.20.0.tar.gz"
-  sha256 "a640d1f97be316a09301dfc9347e3d929ad4d9a2336e3ca23c32c93b0ff7e5d0"
+  url "https://github.com/tensorflow/tensorflow/archive/refs/tags/v2.22.0.tar.gz"
+  sha256 "9e46fa040ad7f960555679515b189ba2b342fd4c96517c952eee490b0eb52a91"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8a15daed2bb63f7178d5ae590a2f6790b24a8339c47f95fcb6e47e1a5837866d"
-    sha256 cellar: :any,                 arm64_sequoia: "655650a749f31f659213bba3147b8fccd0f3c15f81380e753f41958b41d9fa9f"
-    sha256 cellar: :any,                 arm64_sonoma:  "0aa1ef478705d4a5e1148482bc2f0cee12d1448e1fde9a2146349b5988f8a989"
-    sha256 cellar: :any,                 sonoma:        "f6a05fbd2c75dcda4be2adf38a1da8a20cce45a7f87bb48c57ddb7101391db50"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8307fca51801bf44da97554ca97a0e574ea5838d7e91bc05f45c5f2ed6b88c4e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "be3f850fea6e58fce4a67eaa74ff884239e8180433eda0ef228eadf696f86739"
+    manifest_sha256 "6262a46553dc5c106cc9a54e540db57fca95db3736021c328230e8edd097f8fa"
+    sha256 cellar: :any,                 arm64_golden_gate: "f20a55d9ad5fbb34e518a0bd0b55c91d54ca3a83a9313594374a4f81a4ba815a"
+    sha256 cellar: :any,                 arm64_tahoe:       "1b432633397faa24461ff841a3266383d41386cbd68f8ddb0e348ae62722cdff"
+    sha256 cellar: :any,                 arm64_sequoia:     "f158637cda7f3ecafe705cbf0e24c10678b2500c0ff7d0c6d14fc9c7d669f24e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "adb572d3795e1564e364585d49ff3ad91a5272d8e13e6fce625f5f11fd7d2717"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "6b522d5763cd1f47cfb05ac0d498cc6b4fce1e88ed10d8fd5d91fa93353ae733"
   end
 
-  depends_on "bazelisk" => :build
+  depends_on "bazel@7" => :build # TODO: `bazel@8` in 2.23 - https://github.com/tensorflow/tensorflow/pull/129584
   depends_on "numpy" => :build
-  depends_on "python@3.13" => :build # Python 3.14 support: https://github.com/tensorflow/tensorflow/issues/102890
+  depends_on "python@3.14" => :build
 
   on_macos do
     depends_on "gnu-getopt" => :build
   end
 
-  def install
-    # Workaround to build on Tahoe by using newer apple_support with following commit:
-    # https://github.com/bazelbuild/apple_support/commit/44c43c715aa58d16dc713ec0daa0a4373c39245a
-    # Issue ref: https://github.com/tensorflow/tensorflow/issues/100434
-    inreplace "tensorflow/workspace2.bzl" do |s|
-      s.gsub! "/1.18.1/apple_support.1.18.1.tar.gz", "/1.19.0/apple_support.1.19.0.tar.gz"
-      s.gsub! '"d71b02d6df0500f43279e22400db6680024c1c439115c57a9a82e9effe199d7b"',
-              '"dca96682317cc7112e6fae87332e13a8fefbc232354c2939b11b3e06c09e5949"'
-    end
+  resource "homebrew-test-model", :test do
+    url "https://github.com/tensorflow/models/raw/v1.13.0/samples/languages/java/training/model/graph.pb"
+    sha256 "147fab50ddc945972818516418942157de5e7053d4b67e7fca0b0ada16733ecb"
+  end
 
-    python3 = "python3.13"
+  def install
     optflag = ENV["HOMEBREW_OPTFLAGS"].presence
     optflag ||= if Hardware::CPU.arm? && OS.mac?
       "-mcpu=apple-m1"
@@ -40,27 +35,19 @@ class Libtensorflow < Formula
       "-march=native"
     end
     ENV["CC_OPT_FLAGS"] = optflag
-    ENV["PYTHON_BIN_PATH"] = which(python3)
-    ENV["TF_IGNORE_MAX_BAZEL_VERSION"] = "1"
-    ENV["TF_NEED_JEMALLOC"] = "1"
-    ENV["TF_NEED_GCP"] = "0"
-    ENV["TF_NEED_HDFS"] = "0"
-    ENV["TF_ENABLE_XLA"] = "0"
+    ENV["PYTHON_BIN_PATH"] = python3
     ENV["USE_DEFAULT_PYTHON_LIB_PATH"] = "1"
-    ENV["TF_NEED_OPENCL"] = "0"
     ENV["TF_NEED_CUDA"] = "0"
-    ENV["TF_NEED_MKL"] = "0"
-    ENV["TF_NEED_VERBS"] = "0"
     ENV["TF_NEED_MPI"] = "0"
-    ENV["TF_NEED_S3"] = "1"
-    ENV["TF_NEED_GDR"] = "0"
-    ENV["TF_NEED_KAFKA"] = "0"
-    ENV["TF_NEED_OPENCL_SYCL"] = "0"
     ENV["TF_NEED_ROCM"] = "0"
     ENV["TF_NEED_CLANG"] = "0" if OS.linux?
     ENV["TF_DOWNLOAD_CLANG"] = "0"
     ENV["TF_SET_ANDROID_WORKSPACE"] = "0"
     ENV["TF_CONFIGURE_IOS"] = "0"
+
+    # Build with brew Bazel rather than Bazelisk downloading it
+    rm ".bazelversion"
+
     system "./configure"
 
     # Bazel clears environment variables which breaks superenv shims.
@@ -77,6 +64,10 @@ class Libtensorflow < Formula
       --repo_env=USE_PYWRAP_RULES=
       --repo_env=ML_WHEEL_TYPE=release
     ]
+    # Bazel's Apple toolchain passes an explicit `-target` whose macOS version defaults
+    # to the SDK version, so bottles would carry the builder's SDK as their minimum OS.
+    # Pin it so LC_BUILD_VERSION matches the macOS the bottle is built for.
+    bazel_args << "--macos_minimum_os=#{MacOS.version}" if OS.mac?
     # //tensorflow/tools/lib_package:libtensorflow target was removed in 2.20.0.
     # For now, the deps used by original target still exist so use those to build.
     # https://github.com/tensorflow/tensorflow/commit/724f36e00941ad3abf3c32209adc2ee186602b70
@@ -91,7 +82,7 @@ class Libtensorflow < Formula
       //tensorflow/tools/graph_transforms:summarize_graph
       //tensorflow/tools/graph_transforms:transform_graph
     ] + libtensorflow_deps.map { |dep| "//tensorflow/tools/lib_package:#{dep}" }
-    system Formula["bazelisk"].opt_bin/"bazelisk", "build", *bazel_args, *targets
+    system "bazel", "build", *bazel_args, *targets
 
     bin.install %w[
       bazel-bin/tensorflow/tools/benchmark/benchmark_model
@@ -102,17 +93,12 @@ class Libtensorflow < Formula
       system "tar", "-C", prefix, "-xf", "bazel-bin/tensorflow/tools/lib_package/#{dep}.tar"
     end
 
-    ENV.prepend_path "PATH", Formula["gnu-getopt"].opt_prefix/"bin" if OS.mac?
+    ENV.prepend_path "PATH", formula_opt_prefix("gnu-getopt")/"bin" if OS.mac?
     system "tensorflow/c/generate-pc.sh", "--prefix", opt_prefix, "--version", version.to_s
     (lib/"pkgconfig").install "tensorflow.pc"
   end
 
   test do
-    resource "homebrew-test-model" do
-      url "https://github.com/tensorflow/models/raw/v1.13.0/samples/languages/java/training/model/graph.pb"
-      sha256 "147fab50ddc945972818516418942157de5e7053d4b67e7fca0b0ada16733ecb"
-    end
-
     (testpath/"test.c").write <<~C
       #include <stdio.h>
       #include <tensorflow/c/c_api.h>

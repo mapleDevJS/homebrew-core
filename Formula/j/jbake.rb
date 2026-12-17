@@ -6,16 +6,19 @@ class Jbake < Formula
   license "MIT"
 
   bottle do
+    manifest_sha256 "3e3c41238845157dc551f73354c87eb545efcbb3ffc90ffee52d9e7f1be4bbb7"
     sha256 cellar: :any_skip_relocation, all: "ef25972c89cab47c6cd977ca550134d0ad630af0eac2a479295d6a07b72c3fca"
   end
 
   depends_on "openjdk"
 
+  deny_network_access!
+
   def install
     rm(Dir["bin/*.bat"])
     libexec.install Dir["*"]
     bin.install libexec/"bin/jbake"
-    bin.env_script_all_files libexec/"bin", JAVA_HOME: Formula["openjdk"].opt_prefix
+    bin.env_script_all_files libexec/"bin", JAVA_HOME: formula_opt_prefix("openjdk")
   end
 
   test do

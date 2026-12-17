@@ -1,23 +1,23 @@
 class MysqlConnectorCxx < Formula
   desc "MySQL database connector for C++ applications"
   homepage "https://github.com/mysql/mysql-connector-cpp"
-  url "https://cdn.mysql.com/Downloads/Connector-C++/mysql-connector-c++-9.6.0-src.tar.gz"
-  sha256 "b25a9a139855da9713c863b5a64c7f10c52eded76b2c04a2fb2deb9aab456b3d"
+  url "https://cdn.mysql.com/Downloads/Connector-C++/mysql-connector-c++-26.10.0-src.tar.gz"
+  sha256 "25d83a76164da29592b4e029c6e771cd05139453be2f8fc206cc7c73d19fa9b2"
   license "GPL-2.0-only" => { with: "Universal-FOSS-exception-1.0" }
 
   livecheck do
-    url "https://dev.mysql.com/downloads/connector/cpp/?tpl=files&os=src"
+    url "https://dev.mysql.com/downloads/connector/cpp/?tpl=files&os=src",
+        user_agent: :browser
     regex(/href=.*?mysql-connector-c%2B%2B[._-]v?(\d+(?:\.\d+)+)[._-]src\.t/i)
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "25a5e5655a23a9b4ca1c8942e51f7d48b526666c14ba27911a7f568692f853a6"
-    sha256 cellar: :any,                 arm64_sequoia: "276ae190eae1888565b428290ab05f882f21b9aaa23ce0ec75d075621b22a639"
-    sha256 cellar: :any,                 arm64_sonoma:  "56c758e115c4b0df9d79ca51f1100f9b1b8dd572ebb4352acb6f470c8e06c6d3"
-    sha256 cellar: :any,                 sonoma:        "e4f93817027db4e59c1a48323f74f41c3d3624fdbf1ceb49b3549ad74531c503"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "95f03df5bf0630b4819866f36a6d1cd811f7a72f465bba1a8a361ccc5e5e7fa0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "414bfc26006113beacde84911a23ebf239871df6df0ca8050c36382cb2b3d46f"
+    manifest_sha256 "96aee9c5b706cff16db4b193d19b02296e043f33f957659047ec946eca4b51d7"
+    sha256 cellar: :any, arm64_golden_gate: "3e0e6658995b94c714164677ea4f698d02b0234b5623ba7e33ae65921c4f8f6e"
+    sha256 cellar: :any, arm64_tahoe:       "17bffea0ae2c87a8ac512f377d795c13272cf3c0c630fee44f03e880bbd42952"
+    sha256 cellar: :any, arm64_sequoia:     "f8a0f6c03be9d1aa6da11bc1e3a8810cbc6ace9e52501c9062288981b46913bb"
+    sha256 cellar: :any, arm64_linux:       "cd8270917b88028c42c66fb7d9e6f836685f1bb2c1ca3b2bd02fc1737d4b1d2f"
+    sha256 cellar: :any, x86_64_linux:      "21766b9eeae2f3b0518fe70991cf9aa549ffdeb1e79e7e6667f1147240490422"
   end
 
   depends_on "cmake" => :build
@@ -29,6 +29,8 @@ class MysqlConnectorCxx < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  allow_network_access! :test
 
   def install
     ENV["CMAKE_POLICY_VERSION_MINIMUM"] = "3.5"

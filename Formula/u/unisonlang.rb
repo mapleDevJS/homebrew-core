@@ -4,12 +4,12 @@ class Unisonlang < Formula
   license "MIT"
 
   stable do
-    url "https://github.com/unisonweb/unison/archive/refs/tags/release/1.1.1.tar.gz"
-    sha256 "8d7c59bcc0cf68e79f01e85df1a1d8b7c4ce6dd377c787d22af47468b3dcb870"
+    url "https://github.com/unisonweb/unison/archive/refs/tags/release/2.0.2.tar.gz"
+    sha256 "b8ee1754ccaafd67d7d069edd536ad9d64cfae24a85b4c38b04d116c11b78dc9"
 
     resource "local-ui" do
-      url "https://github.com/unisonweb/unison-local-ui/archive/refs/tags/release/1.1.1.tar.gz"
-      sha256 "81fcf13873d65e3fc95b69e0e1241c12c30d49c9a2f9a125ed75d55a450fa116"
+      url "https://github.com/unisonweb/unison-local-ui/archive/refs/tags/release/2.0.2.tar.gz"
+      sha256 "7eae3d82cd5a8508015848f85e0bb1576e652d84b56e988fbf93a6f43decfb04"
 
       livecheck do
         formula :parent
@@ -23,12 +23,12 @@ class Unisonlang < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "13c48be759782c4825e0ed69637220c00e0f17442893abecb96ba5833647d60a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "30e1adf291125750939b66512e06765a438574ec3112195977c060199635a24e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "faed6027b097526132d57915eef0d8969a2f77a1e69c32d86267507fce355859"
-    sha256 cellar: :any_skip_relocation, sonoma:        "c843ceeb47a15ad4c5a2c9682bd98acda719006b8593399e27f2b79e32c4b9e9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1071525f32dc9eedbb6ee6169d94cc2cc09d5326895b3d8847f0d1d4f413b9eb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cdf175afcc0ecb46a8155e72b10affe231ce7b6d986d35907b26f2736fe072f9"
+    manifest_sha256 "7fa73e4a847eb1ee97efd201a25445fac9311342b2ee624cdab8b43b2e474b23"
+    sha256               arm64_golden_gate: "13bc88d12b7511ae21e9c6cda39a9e46677ea02bfd0057a40ce0550b5de5f215"
+    sha256               arm64_tahoe:       "7f79f66856886d951ca5c8518164c6627a89b3231190cc70b3fd8b5f55841ddf"
+    sha256               arm64_sequoia:     "d5dea5c3babfc5d1797969c2704031af04cd879cb5d24732114388cee731ca01"
+    sha256 cellar: :any, arm64_linux:       "6c39e8aa727507e44999c69185dae1c03579a91aaac3efe9a4079fe2e7fe97e0"
+    sha256 cellar: :any, x86_64_linux:      "f15a0bc0834b1fd573dd7b80a285cd0891657d4aa9555048084d1e03313b4a4b"
   end
 
   head do
@@ -44,6 +44,9 @@ class Unisonlang < Formula
   depends_on "ghc@9.10" => :build
   depends_on "haskell-stack" => :build
   depends_on "node" => :build
+  depends_on "pkgconf" => :build
+  depends_on "libyaml"
+  depends_on "sqlite" # macOS sqlite lacks `sqlite3_enable_load_extension` used by `direct-sqlite`
 
   uses_from_macos "python" => :build
   uses_from_macos "xz" => :build
@@ -51,6 +54,10 @@ class Unisonlang < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  # Trying to fetch packages with `stack build --dry-run --prefetch` fails
+  # Issue ref: https://github.com/commercialhaskell/stack/issues/5435
+  allow_network_access! [:build, :test]
 
   def install
     odie "local-ui resource needs to be updated" if build.stable? && version != resource("local-ui").version
@@ -62,17 +69,21 @@ class Unisonlang < Formula
     resource("local-ui").stage do
       ENV["npm_config_ignore_scripts"] = "elm,elm-format"
 
+      # Loosen the elm-version range to compatible versions as we are not using npm installed copy.
+      inreplace "elm.json", /"elm-version": "[0-9.]+"/, "\"elm-version\": \"#{Formula["elm"].version}\""
+
       system "npm", "install", *std_npm_args(prefix: false)
       # Install missing peer dependencies
       system "npm", "install", *std_npm_args(prefix: false), "favicons"
 
       # Wire the real binaries into node_modules
-      ln_sf Formula["elm"].opt_bin/"elm", "node_modules/elm/bin/elm"
-      ln_sf Formula["elm-format"].opt_bin/"elm-format", "node_modules/elm-format/bin/elm-format"
+      ln_sf formula_opt_bin("elm")/"elm", "node_modules/elm/bin/elm"
+      ln_sf formula_opt_bin("elm-format")/"elm-format", "node_modules/elm-format/bin/elm-format"
 
       # HACK: Flaky command occasionally stalls build indefinitely so we force fail
       # if that occurs. Problem seems to happening while running `elm-json install`.
       # Issue ref: https://github.com/zwilias/elm-json/issues/50
+      require "timeout"
       Timeout.timeout(300) do
         system "npm", "run", "ui-core-install"
       end
@@ -83,17 +94,30 @@ class Unisonlang < Formula
 
     stack_args = %W[
       -v
-      --system-ghc
+      --flag=direct-sqlite:systemlib
+      --flag=libyaml:system-libyaml
+      --flag=persistent-sqlite:systemlib
+      --flag=persistent-sqlite:use-pkgconfig
+      --jobs=#{jobs}
+      --local-bin-path=#{prefix}
       --no-install-ghc
       --skip-ghc-check
-      --copy-bins
-      --local-bin-path=#{buildpath}
+      --system-ghc
     ]
+    # `ghc@9.10`'s `rts` puts the SDK `usr/lib` on the library path, so search Homebrew `sqlite` first
+    stack_args << "--extra-lib-dirs=#{formula_opt_lib("sqlite")}" if OS.mac?
+    if OS.linux?
+      stack_args << "--ghc-options=-pie"
 
-    system "stack", "-j#{jobs}", "build", *stack_args
+      # Using global configuration to apply options to all dependencies
+      Pathname("#{Dir.home}/.stack/config.yaml").write <<~YAML
+        ghc-options:
+          "$everything": -split-sections -fPIC -fexternal-dynamic-refs
+      YAML
+    end
 
-    prefix.install "unison" => "ucm"
-    bin.install_symlink prefix/"ucm"
+    system "stack", "install", *stack_args
+    bin.install_symlink prefix/"unison" => "ucm"
   end
 
   test do

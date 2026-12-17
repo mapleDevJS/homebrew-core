@@ -1,23 +1,29 @@
 class Micasa < Formula
   desc "TUI for tracking home projects, maintenance schedules, appliances and quotes"
   homepage "https://micasa.dev"
-  url "https://github.com/cpcloud/micasa/archive/refs/tags/v2.4.0.tar.gz"
-  sha256 "8baeaf5a155a02356a8fc60e1f0bf2cdec7fede328dc04590b42acd1dec5f1fb"
+  url "https://github.com/micasa-dev/micasa/archive/refs/tags/v2.8.2.tar.gz"
+  sha256 "147295292b73c6e94d1b4e139e54bf9b7f8dbee18932528c4f3959e6389a6cf4"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2618463e67d1d5fb847ad9471c005e4a685655ff649f291647156f0580eb64b2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2618463e67d1d5fb847ad9471c005e4a685655ff649f291647156f0580eb64b2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2618463e67d1d5fb847ad9471c005e4a685655ff649f291647156f0580eb64b2"
-    sha256 cellar: :any_skip_relocation, sonoma:        "89069d36c3519b6da1e3fecae37bf856e4b94b20e3697af92ad57aed36a0f73f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5ee20247f4aa7053a10d5d6212feb2c4dadf793d233722addce9548d5fdc88a4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3e23328f11e66265f53785bf4f19547a2481de867f6ecf2862c4a6c121cbf605"
+    manifest_sha256 "0bdc91c7850aaeacde6914a86456b4b3f048838a88a434b3a24ebbdaecd0c8b4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3afb0919e7cb736e73bc0b0c40ca38d865a5fb771de0e068cdd50a10c67018f6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3afb0919e7cb736e73bc0b0c40ca38d865a5fb771de0e068cdd50a10c67018f6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3afb0919e7cb736e73bc0b0c40ca38d865a5fb771de0e068cdd50a10c67018f6"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "45d153d07ca9d96ca2b8f88599b68af2f7ddab98b4c33d89dcdda0cdf3749afc"
+    sha256 cellar: :any,                 x86_64_linux:      "8aa14c3b3cd9727d68eba4a0cce33297b34b20c6ec99012e07f2a5cea5145ac9"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.version=#{version}"), "./cmd/micasa"
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}"), "./cmd/micasa"
   end
 
   test do

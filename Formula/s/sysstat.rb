@@ -1,21 +1,25 @@
 class Sysstat < Formula
   desc "Performance monitoring tools for Linux"
   homepage "https://sysstat.github.io/"
-  url "https://github.com/sysstat/sysstat/archive/refs/tags/v12.7.9.tar.gz"
-  sha256 "e48fc69401135dc08d2cd4ff58dbdbfce9b7485f76fc9049d97848e313c08dda"
+  url "https://github.com/sysstat/sysstat/archive/refs/tags/v12.8.1.tar.gz"
+  sha256 "d118a925f53633dbb7cbbefa1ea6a0cdcb1d961ee45617fa2179aa4119c33a40"
   license "GPL-2.0-or-later"
   head "https://github.com/sysstat/sysstat.git", branch: "master"
 
   bottle do
-    sha256 arm64_linux:  "3043eefebf552d698f327d67e02fd1c5e712dc098dca13504977101a02965d58"
-    sha256 x86_64_linux: "78ff08b5505015157b91169a5363cbbdaa455c7c1dcafedb1c79e58305b25dc3"
+    manifest_sha256 "8d79c8bcae9551ad96c1eac7877f5e29cef8e497d23af73813331a32882def02"
+    sha256 arm64_linux:  "a57bf29f699848fa2520b8246c3d9b0cd725a8c3f3dd4ae2ef50fe09fe727de5"
+    sha256 x86_64_linux: "558167ac35a8b5a4b5bbddad619a94dda00565317ff755c9878bf70bbaece9cf"
   end
 
   depends_on :linux
 
+  deny_network_access!
+
   def install
     system "./configure",
            "--disable-file-attr", # Fix install: cannot change ownership
+           "--disable-automated-sar-reporting",
            "--prefix=#{prefix}",
            "conf_dir=#{etc}/sysconfig",
            "sa_dir=#{var}/log/sa"

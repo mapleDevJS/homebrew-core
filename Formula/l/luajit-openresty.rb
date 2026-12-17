@@ -1,8 +1,8 @@
 class LuajitOpenresty < Formula
   desc "OpenResty's Branch of LuaJIT 2"
   homepage "https://github.com/openresty/luajit2"
-  url "https://github.com/openresty/luajit2/archive/refs/tags/v2.1-20260311.tar.gz"
-  sha256 "f569cebc66544bc9da29ac0ac661488fd8fa2d111389d00d4a50064e64ad1a2a"
+  url "https://github.com/openresty/luajit2/archive/refs/tags/v2.1-20261117.tar.gz"
+  sha256 "dcc413a1bef46447cbd9172a38c02618c2bb9cb6b193c91d28ae197a347b693c"
   license "MIT"
   version_scheme 1
   head "https://github.com/openresty/luajit2.git", branch: "v2.1-agentzh"
@@ -19,15 +19,17 @@ class LuajitOpenresty < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "3ca1853d56986a7f2ec9fa821a33831cf5cbe7cfdeef401c706f3afa84b6c22d"
-    sha256 cellar: :any,                 arm64_sequoia: "c3d143a22a517d661e3846b20c58812a3125b6bdb209809db074eccc9fcab1c1"
-    sha256 cellar: :any,                 arm64_sonoma:  "573fb5ee3f831bc6cb8790d9c33d0b077ba61d3f55025e82f6adc094b9f2bdef"
-    sha256 cellar: :any,                 sonoma:        "1e8dd01437ea4479acc0b47524a036fb769a6a888a311faceb45c84bfdebcb56"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f9771a364722a98384107ffc8f5f7d49c06975a411e7e8bd7c69416704a00de5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bcdc0260775fa08e74aa9fd0fa33dd7a8009442089bb64d81e61bc8837ccc8d4"
+    manifest_sha256 "4ebb620a9c6e27ff13072bc09bf791817a1ca104f20d3b0cfbfea693d86a1bac"
+    sha256 cellar: :any, arm64_golden_gate: "5de1185e282e573f23301f9cdb249a2fdc194800ac5f8b0605aee0bcea2fcca3"
+    sha256 cellar: :any, arm64_tahoe:       "a0b017e289d01787dc4d9d07c9d3c17cd7e2ee216dfa80010cbd7e297d25e3b9"
+    sha256 cellar: :any, arm64_sequoia:     "b45304d97de0007179df914b4aac8da58432c063f508e30b62a1cb2165a5db0e"
+    sha256 cellar: :any, arm64_linux:       "a59a51edfa88c53ddebd0fbc62981afcacbd2ae2fcb9d1b1304039f67be56f95"
+    sha256 cellar: :any, x86_64_linux:      "0ee8417abb4fe75bcf8f018faed5ed3fb8d3e376a191ef1520dd903bdb2f2a00"
   end
 
   keg_only "it conflicts with the LuaJIT formula"
+
+  deny_network_access!
 
   def install
     # 1 - Override the hardcoded gcc.
@@ -72,10 +74,10 @@ class LuajitOpenresty < Formula
   end
 
   test do
-    system bin/"luajit", "-e", <<~EOS
+    system bin/"luajit", "-e", <<~LUA
       local ffi = require("ffi")
       ffi.cdef("int printf(const char *fmt, ...);")
       ffi.C.printf("Hello %s!\\n", "#{ENV["USER"]}")
-    EOS
+    LUA
   end
 end

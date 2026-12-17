@@ -1,27 +1,30 @@
 class Gator < Formula
   desc "CLI Utility for Open Policy Agent Gatekeeper"
   homepage "https://open-policy-agent.github.io/gatekeeper/"
-  url "https://github.com/open-policy-agent/gatekeeper/archive/refs/tags/v3.22.0.tar.gz"
-  sha256 "6c6d08272ade01794ab68fb77c40eda8a1b33b27c03c71db08000343ebda2642"
+  url "https://github.com/open-policy-agent/gatekeeper/archive/refs/tags/v3.24.0.tar.gz"
+  sha256 "94307777681a5e1fade92bea282aa2431996cb11b98240117a25187000f9053b"
   license "Apache-2.0"
   head "https://github.com/open-policy-agent/gatekeeper.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "aad5fd734ddbe37a706e8b7f15874bee17cb7530266865608188c0cd91e3eb7d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d409c0b75bbb8071113c070f69475272c6bea36791ded736eea0184ca147fb2f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0edc2dd9a3c3eb0771f3911aff10f5914f538dd62df6c58ff9d4fe12378076e9"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ed9136975505ccf1cf40cb05b073682b03159e8a6344f3f4edb19486511a475f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7b55e89f9e10cadf216c093d40bf25909b6e3bf2947c4c36f34aae9a9671b6bd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "568a0a339387b73d3d593d5305798b105801c7f1bf9ffc0e0d13ab27b4d8dd4e"
+    manifest_sha256 "2132a801507a21273ab5211c93955edc342bc7712878a6f9cdfa3c740986638d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "fe4a609539f45433138659bb6921404340aa29b197bcfaece5d9f895baf0faca"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f1dc5aa82f994524a07813395b2b2b280bb9aa6816ed3c55f0c2abf5853e9d85"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5a3d42b3be437e03d675826807eb5c0602b8dda6d431d736f792a7e819fdded1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "21cc6bc5f40c336a935ba2a5edc12323fa2e8587f3ea60751260f8a12cb9fc33"
+    sha256 cellar: :any,                 x86_64_linux:      "3d361673ed30a9de5313cec7fdf85c3a8145f078cbdcc8420b147ef900f8cae4"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X github.com/open-policy-agent/gatekeeper/v3/pkg/version.Version=#{version}
-    ]
+    ldflags = %W[-X github.com/open-policy-agent/gatekeeper/v3/pkg/version.Version=#{version}]
     system "go", "build", *std_go_args(ldflags:), "./cmd/gator"
 
     generate_completions_from_executable(bin/"gator", shell_parameter_format: :cobra)

@@ -1,8 +1,8 @@
 class Yaz < Formula
   desc "Toolkit for Z39.50/SRW/SRU clients/servers"
   homepage "https://www.indexdata.com/resources/software/yaz/"
-  url "https://ftp.indexdata.com/pub/yaz/yaz-5.37.0.tar.gz"
-  sha256 "9257feb06e2fdbbfceb7d040c139fa13957c4d1ebba6aa293a6dd13cab2225ce"
+  url "https://ftp.indexdata.com/pub/yaz/yaz-5.39.0.tar.gz"
+  sha256 "d87cc0e44d1bdbecc7c21105cc566a8477655a5eeeff79cbf58302c2d8c9426f"
   license "BSD-3-Clause"
   compatibility_version 1
 
@@ -14,13 +14,12 @@ class Yaz < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "e84af7fa65a9d066d920995d1085730cc268015b81760645942a7d48e5caacbe"
-    sha256 cellar: :any,                 arm64_sequoia: "95d1d99ca885bc62dd088899b2cbd3dae10ed6209977f8c633ceec2fb2752502"
-    sha256 cellar: :any,                 arm64_sonoma:  "5ca87c1e4c66f74a5952f37a61933ba05f15994936dbb5d40a1742f5c0c99dc7"
-    sha256                               sonoma:        "91b37a0873a49236f37a54afc1b1993d146261488cd7f42ac42ce07ad36275b8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "51a62fb7b1544676244df79fded10bee005162e0967ef0a29db7916b005ae142"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5991097df1bb45e139e42c2fe9939020a283010e2cff59e8673381de966d4edf"
+    manifest_sha256 "cfdb2bf460fa1cd01d968aa8cd2654d7618d7ba046c92e2acea1dca573cde58b"
+    sha256 cellar: :any, arm64_golden_gate: "fb95776d4e01e4756e48e892198bbd8d6f0bf3eda8c5e53e25ea00ade86aca87"
+    sha256 cellar: :any, arm64_tahoe:       "611097195f6d9da4069f7ce20267147d24b13d031d3de2db8ce4f7b66199531c"
+    sha256 cellar: :any, arm64_sequoia:     "a74ab5a73c9bd3020407948bf04401244e7d4262d7db1a6655a07cface67f954"
+    sha256 cellar: :any, arm64_linux:       "639cb8fa41c713ff8fbc75c29f9345c2d20927fafb0704a169abbafb8100e3d7"
+    sha256 cellar: :any, x86_64_linux:      "90e952b1ec471e1cb15ad9263994bc6cc62225833b356217b4db90927feb5dfd"
   end
 
   head do
@@ -35,8 +34,9 @@ class Yaz < Formula
   end
 
   depends_on "pkgconf" => :build
+  depends_on "snowball" => :build
   depends_on "gnutls"
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
 
   uses_from_macos "libxml2"
   uses_from_macos "libxslt"
@@ -45,15 +45,16 @@ class Yaz < Formula
     depends_on "readline" # Possible opportunistic linkage. TODO: Check if this can be removed.
   end
 
+  deny_network_access!
+
   def install
     if build.head?
       ENV["XML_CATALOG_FILES"] = etc/"xml/catalog"
       system "./buildconf.sh"
     end
-    icu4c = deps.find { |dep| dep.name.match?(/^icu4c(@\d+)?$/) }
-                .to_formula
+    icu4c_prefix = dep("icu4c").opt_prefix
     system "./configure", "--with-gnutls",
-                          "--with-icu=#{icu4c.opt_prefix}",
+                          "--with-icu=#{icu4c_prefix}",
                           "--with-xml2",
                           "--with-xslt",
                           *std_configure_args

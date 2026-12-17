@@ -1,20 +1,10 @@
 class Augeas < Formula
   desc "Configuration editing tool and API"
   homepage "https://augeas.net/"
+  url "https://github.com/hercules-team/augeas/releases/download/release-1.15.0/augeas-1.15.0.tar.gz"
+  sha256 "95b2b5c4c10c964024c694d6349024e8033dcfa1aaba88884ea09394908d30ff"
   license "LGPL-2.1-or-later"
-  revision 1
-
-  stable do
-    url "https://github.com/hercules-team/augeas/releases/download/release-1.14.1/augeas-1.14.1.tar.gz"
-    sha256 "368bfdd782e4b9c7163baadd621359c82b162734864b667051ff6bcb57b9edff"
-
-    # Fixes `implicit-function-declaration` error
-    # Remove when merged and released
-    patch do
-      url "https://github.com/hercules-team/augeas/commit/26d297825000dd2cdc45d0fa6bf68dcc14b08d7d.patch?full_index=1"
-      sha256 "6bed3c3201eabb1849cbc729d42e33a3692069a06d298ce3f4a8bce7cdbf9f0e"
-    end
-  end
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -23,12 +13,12 @@ class Augeas < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "a08a4025060f11bc910787a5d6b162574eade8ff34e7356993a350ddb1e8513e"
-    sha256 arm64_sequoia: "61ecffdbb3274cba9dadd7dd5ec7228ee5f295657770e51bdd373e10c218649e"
-    sha256 arm64_sonoma:  "0a7c0baf3f14c5d22153f4305a6e0a5bed461ea772531e9a241c730e404b49d4"
-    sha256 sonoma:        "c1783548eb059f6683082c9bafa82feb42e14db5f6898fb226491ab280f37cdd"
-    sha256 arm64_linux:   "df6d3bc86b8c810bd1f1584d6487e119dcf4815e64460ce66785ee6c8e040993"
-    sha256 x86_64_linux:  "1cc2e3a0712c76dd52bf5d15b7c816464539de6d400f6a12e30f8474eda0d87e"
+    manifest_sha256 "2d4c39dbffb99f1f0334dab97060fc6adc34bab242aa7ea3150231ec8ff99117"
+    sha256 arm64_golden_gate: "0d180f1a93cd2464603c0a730f8fd51376b91c7b7dca6dadb1727192c451c9f4"
+    sha256 arm64_tahoe:       "61dd4691f30717bdd7c167ae9bc8a0cd891abd6d154d02703999d5c81d7d7024"
+    sha256 arm64_sequoia:     "65f7b5c7977745dcda2563cf3a1b9ef4b0caaf38029e07f7dcde94fb65e39e18"
+    sha256 arm64_linux:       "a57543ee977b53fe019057aca40d5cf70002f48d8ab6f0ada3fdf4afbeee2eba"
+    sha256 x86_64_linux:      "ed14d3c8408f27d6da184b662b33c5cdf3c95e82937f1a181f12fd96f8fc4b5b"
   end
 
   head do
@@ -45,8 +35,10 @@ class Augeas < Formula
 
   uses_from_macos "libxml2"
 
+  deny_network_access!
+
   def install
-    ENV.append "LDFLAGS", "-L#{Formula["readline"].opt_lib}"
+    ENV.append "LDFLAGS", "-L#{formula_opt_lib("readline")}"
 
     configure = build.head? ? "./autogen.sh" : "./configure"
     system configure, *std_configure_args
@@ -67,16 +59,14 @@ class Augeas < Formula
       192.168.0.1 brew.sh test
     EOS
 
-    expected_augtool_output = <<~EOS
+    assert_equal <<~EOS, shell_output("#{bin}/augtool --root #{testpath} 'print /files/etc/hosts/1'")
       /files/etc/hosts/1
       /files/etc/hosts/1/ipaddr = "192.168.0.1"
       /files/etc/hosts/1/canonical = "brew.sh"
       /files/etc/hosts/1/alias = "test"
     EOS
-    assert_equal expected_augtool_output,
-                 shell_output("#{bin}/augtool --root #{testpath} 'print /files/etc/hosts/1'")
 
-    expected_augprint_output = <<~EOS
+    assert_equal <<~EOS, shell_output("#{bin}/augprint --lens=hosts --target=/etc/hosts #{testpath}/etc/hosts")
       setm /augeas/load/*[incl='/etc/hosts' and label() != 'hosts']/excl '/etc/hosts'
       transform hosts incl /etc/hosts
       load-file /etc/hosts
@@ -84,7 +74,5 @@ class Augeas < Formula
       set /files/etc/hosts/seq::*[ipaddr='192.168.0.1']/canonical 'brew.sh'
       set /files/etc/hosts/seq::*[ipaddr='192.168.0.1']/alias 'test'
     EOS
-    assert_equal expected_augprint_output,
-                 shell_output("#{bin}/augprint --lens=hosts --target=/etc/hosts #{testpath}/etc/hosts")
   end
 end

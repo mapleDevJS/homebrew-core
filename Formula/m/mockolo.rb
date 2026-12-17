@@ -1,30 +1,36 @@
 class Mockolo < Formula
   desc "Efficient Mock Generator for Swift"
   homepage "https://github.com/uber/mockolo"
-  url "https://github.com/uber/mockolo/archive/refs/tags/2.6.1.tar.gz"
-  sha256 "e7243c1213dc9788c9eec866ca7e5dfe7b95c296febc54e33e5c9d4c28646e3a"
+  url "https://github.com/uber/mockolo/archive/refs/tags/2.7.0.tar.gz"
+  sha256 "43b8dba76938b4d86df0e3e40be46211a2ea1616a17e87553248dd27e7cec045"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "28f3f5299d6478185c5b35f37da6c7a1d791fe766a66c030f7441ebd4fe956a9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "970c2257774bc38af7d45af809e9016192b2a7d614714c38cb3e2ed1460c9b88"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f025430350422f46f9a5d69ad45db63fced53a75946b3c39f52ac921ee2176ac"
-    sha256 cellar: :any_skip_relocation, sonoma:        "37cdff273a121d5eed2ff46e35bab50a99a4b4f1e4446bfe077253c4d6dfa56c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "395a7a051e016e562ac590dda6319bb80340180c394f698e0e1968d91cec680d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3a6599308c17e1c5794ba4cd502e2219df61c146d3d4b2d9eced84046e7bfdb1"
+    manifest_sha256 "773cb6f87fe370b14c089caf675877761d27d82ca10993b1860020a466bfd1fe"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7c2a52cf72ef0ad4e787b564358e27f925fb2db6201b2facf765766176a32c54"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9d8670e2a919766ae8a3c047aacda18bbb77bbf6b9609073cbbc9c659372ab7b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7c9b24b30ebfd69eab92c1b7250c4e31c16730e615c1529448119a0ec8751781"
+    sha256 cellar: :any,                 arm64_linux:       "2a198131e0f6e738c750d91b3e9ed9bc70937087986005241d3e57724589732e"
+    sha256 cellar: :any,                 x86_64_linux:      "8ec480bff40b0a277261adbc438f4c621809d713a849fff248538217e50510b2"
   end
-
-  depends_on xcode: ["15.3", :build]
 
   uses_from_macos "swift" => :build
 
+  on_macos do
+    depends_on xcode: ["15.3", :build]
+  end
+
+  deny_network_access!
+
+  def fetch
+    # SwiftPM tries to apply its own sandbox, which cannot nest inside the
+    # build sandbox; Homebrew's sandbox still confines the whole process.
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
+
   def install
-    args = if OS.mac?
-      ["--disable-sandbox"]
-    else
-      ["--static-swift-stdlib"]
-    end
-    system "swift", "build", *args, "-c", "release", "--product", "mockolo"
+    inreplace "Sources/Mockolo/Version.swift", "development", version.to_s
+    system "swift", "build", "--product", "mockolo", *std_swift_args
     bin.install ".build/release/mockolo"
     generate_completions_from_executable(bin/"mockolo", "--generate-completion-script")
   end
@@ -63,6 +69,6 @@ class Mockolo < Formula
         }
       }
     SWIFT
-    assert_equal output, shell_output("cat #{testpath/"GeneratedMocks.swift"}").gsub(/\s+/, "").strip
+    assert_equal output, shell_output("cat #{testpath}/GeneratedMocks.swift").gsub(/\s+/, "").strip
   end
 end

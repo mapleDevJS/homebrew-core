@@ -1,18 +1,18 @@
 class Kew < Formula
   desc "Command-line music player"
   homepage "https://github.com/ravachol/kew"
-  url "https://github.com/ravachol/kew/archive/refs/tags/v3.7.3.tar.gz"
-  sha256 "d00c4e00d989cb21b5de60b5bf21fe51e92c3f069c364cbcaec781ec8f38fc49"
-  license "GPL-2.0-only"
+  url "https://github.com/ravachol/kew/archive/refs/tags/v4.4.5.tar.gz"
+  sha256 "c7f4e0a7b0936ba950b6859e7825cd8cd6b204f1a1650ace4d4aeba93ce842c0"
+  license "GPL-2.0-or-later"
   head "https://github.com/ravachol/kew.git", branch: "main"
 
   bottle do
-    sha256 arm64_tahoe:   "4fc345414fe92160c9f41e989a916dfa0264aba3735a2693912b5f8731b92a4b"
-    sha256 arm64_sequoia: "09a4a0960121549ca718915ee7adc7c76d623b1185d61279413458dee5039be1"
-    sha256 arm64_sonoma:  "582a0f8a5d2fe154ae92588c9e1d6208333f34ca46f1d7550f670ebab031c44e"
-    sha256 sonoma:        "989390516013f40dadd4de3364bec028c1d739446d3e727f2d24f0ff7cb5577c"
-    sha256 arm64_linux:   "03e018f7bdb1c61ce3bf8a64be2039395d1b305837d0cdfe290769970b33e70c"
-    sha256 x86_64_linux:  "5a055a3d471c84dd7c0a02186e35be79b9851d606a42bb58d65a2f9bfcb434d8"
+    manifest_sha256 "a5e30bf543e1508e9fd8c93a2471e7400595dada3841bd139c6af59938c48785"
+    sha256 arm64_golden_gate: "7ee395e73e65f682ceb3d288163302e0166f8e5a42f54a6911a8ff29d4911c4e"
+    sha256 arm64_tahoe:       "c18697a03cb1fdc1d3b7b943242c475496a5f278560e62bdf11c86d6de5a0f6b"
+    sha256 arm64_sequoia:     "c0da99082ae2ec63b9b1c29f4297e3c0b5c8d31d9323d104fae55a4b39ca1b66"
+    sha256 arm64_linux:       "4ab2d72c4b8bb6ba3d89dc87d16c498e8ecac622c9ac6f1c03c2da22d83ad45e"
+    sha256 x86_64_linux:      "67f1bee75b8b9e8e568d6d3b97a0cec971f8b73db02676afb11491be38add2eb"
   end
 
   depends_on "pkgconf" => :build
@@ -37,6 +37,8 @@ class Kew < Formula
     depends_on "libnotify"
   end
 
+  deny_network_access!
+
   def install
     system "make", "install", "PREFIX=#{prefix}", "LANGDIRPREFIX=#{prefix}"
     man1.install "docs/kew.1"
@@ -44,14 +46,26 @@ class Kew < Formula
 
   test do
     ENV["XDG_CONFIG_HOME"] = testpath/".config"
+    ENV["XDG_STATE_HOME"] = testpath/".local/state"
 
     (testpath/".config/kew").mkpath
+    (testpath/".local/state").mkpath
     (testpath/".config/kew/kewrc").write ""
 
     system bin/"kew", "path", testpath
 
-    output = shell_output("#{bin}/kew song")
-    assert_match "No Music found.\nPlease make sure the path is set correctly", output
+    # `kew` puts the terminal in raw mode, so it needs to own a PTY to avoid `SIGTTOU`
+    output = ""
+    PTY.spawn(bin/"kew", "song") do |r, _w, _pid|
+      r.winsize = [40, 120]
+      begin
+        r.each_line { |line| output += line }
+      rescue Errno::EIO
+        # GNU/Linux raises EIO when read is done on closed pty
+      end
+    end
+    assert_match "No Music found.", output
+    assert_match "Please make sure the path is set correctly", output
 
     assert_match version.to_s, shell_output("#{bin}/kew --version")
   end

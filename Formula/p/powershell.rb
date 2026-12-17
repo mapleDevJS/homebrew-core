@@ -2,10 +2,9 @@ class Powershell < Formula
   desc "Command-line shell and scripting language"
   homepage "https://github.com/PowerShell/PowerShell"
   url "https://github.com/PowerShell/PowerShell.git",
-      tag:      "v7.6.0",
-      revision: "767990ba06f8579d69f99eec46057541374aa892"
+      tag:      "v7.7.1",
+      revision: "abbce1456961d285e94183bc2e0a243a5cf3fa79"
   license "MIT"
-  revision 1
 
   livecheck do
     url :stable
@@ -13,24 +12,21 @@ class Powershell < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "9e164ecea7a8319f50bdb63f940553c3225f5b4fdb721705451ff1c1c3e9ed54"
-    sha256 cellar: :any,                 arm64_sequoia: "4db31779851843df9958c3bd84b49ac5a8f92a9b90cee8f1739cf3acbb6d3f2f"
-    sha256 cellar: :any,                 arm64_sonoma:  "033c71c388fbbb54f390f70c89230930f3bb6bd2936286ffa2f37340776a2a2a"
-    sha256 cellar: :any,                 sonoma:        "57e179c0bd8c2565a279edca93152578e0aac3a3bd52673a8eb6de8cd6ef82e8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "597e50330a560c00e8cae859e9b661d75ecf3d9b5b1dfb4129915f40ab094019"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e3ef9b43d72327b1d67625e1e83a7d59f26352d8321a9a84ab38e8f6f062cc4a"
+    manifest_sha256 "920e058766608b5bb5b4958ff6eeef996f5c278f54c35e64f499a22996db1148"
+    sha256 cellar: :any, arm64_golden_gate: "852c08d0d8156d9c800b2114c24cb0c83944b0918a560a0b04e4b2791d5367b6"
+    sha256 cellar: :any, arm64_tahoe:       "e47fbe82973dfc1a0c54b927ac9376280c3f563c2b6f4f9e183cedec419bc688"
+    sha256 cellar: :any, arm64_sequoia:     "dad0a09c431f2fdc6d8ae0f511aec8b0a0660b5caa14049af455b7dc7d260ed3"
+    sha256 cellar: :any, arm64_linux:       "25b869be7b40eb8d5ccf489845d0f4c6d714a89232985aa5d0c55b65bec4e867"
+    sha256 cellar: :any, x86_64_linux:      "6e7602908e52296af1b4881fcbe849494510cb14a64e18f01d55a27ed9a0e09f"
   end
 
   depends_on "dotnet"
 
-  on_linux do
-    depends_on "openssl@3"
-  end
-
   def install
-    dotnet = Formula["dotnet"]
+    dotnet = dep("dotnet").to_formula
     ENV["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"
     ENV["DOTNET_CLI_HOME"] = buildpath
+    ENV["XDG_RUNTIME_DIR"] = buildpath
     ENV["NUGET_PACKAGES"] = buildpath/".nuget/packages"
     ENV["DOTNET_ROOT"] = dotnet.opt_libexec
     inreplace "global.json", /"version": "\d.*"/, "\"version\": \"#{dotnet.version}\""
@@ -44,6 +40,7 @@ class Powershell < Formula
       --disable-build-servers
       --use-current-runtime
       --nologo
+      --property:WarningsNotAsErrors=NU1903
     ]
     dotnet_publish_flags = %W[
       --disable-build-servers
@@ -57,6 +54,7 @@ class Powershell < Formula
       --property:ErrorOnDuplicatePublishOutputFiles=false
       --property:IsWindows=false
       --property:ReleaseTag=#{version}
+      --property:WarningsNotAsErrors=NU1903
     ]
     dotnet_run_flags = %W[
       --framework #{target_framework}
@@ -75,6 +73,7 @@ class Powershell < Formula
       -t:_GetDependencies
       -property:DesignTimeBuild=true;_DependencyFile=#{buildpath}/src/TypeCatalogGen/#{inc_file}
       -nologo
+      -p:WarningsNotAsErrors=NU1903
     ]
     target_file = buildpath/"src/Microsoft.PowerShell.SDK/obj/Microsoft.PowerShell.SDK.csproj.TypeCatalog.targets"
     target_file.dirname.mkpath
@@ -109,8 +108,8 @@ class Powershell < Formula
     module_copy_script = buildpath/"homebrew-copy-psgallery-modules.ps1"
     module_copy_script.write <<~PS1
       $ErrorActionPreference = 'Stop'
-      Import-Module '#{buildpath/"build.psm1"}' -Force
-      Copy-PSGalleryModules -CsProjPath '#{buildpath/"src/Modules/PSGalleryModules.csproj"}' -Destination '#{publish_path/"Modules"}' -Force
+      Import-Module '#{buildpath}/build.psm1' -Force
+      Copy-PSGalleryModules -CsProjPath '#{buildpath}/src/Modules/PSGalleryModules.csproj' -Destination '#{publish_path}/Modules' -Force
     PS1
 
     # Hardcode the environment object as we dont have brew command. See https://github.com/PowerShell/PowerShell/blob/v7.5.4/build.psm1#L124-L224
@@ -125,37 +124,36 @@ class Powershell < Formula
     inreplace "build.psm1", /^\$environment = Get-EnvironmentInformation$/, mock_environment.chomp
     system publish_path/"pwsh", "-NoLogo", "-NoProfile", "-File", module_copy_script
 
-    clear_native_dependencies(publish_path, runtime, dotnet)
-
-    libexec.install publish_path.glob("*")
-
-    ref_pack_path = (dotnet.opt_libexec/"packs/Microsoft.NETCore.App.Ref").children.select(&:directory?)
-                    .max_by { |path| Version.new(path.basename.to_s) }
-    (libexec/"ref").install_symlink (ref_pack_path/"ref/#{target_framework}/").glob("*")
-
-    (bin/"pwsh").write_env_script libexec/"pwsh",
-                                  DOTNET_ROOT: "${DOTNET_ROOT:-#{dotnet.opt_libexec}}"
-
-    man1.install buildpath/"assets/manpage/pwsh.1"
-    deuniversalize_machos libexec/"libpsl-native.dylib" if OS.mac?
-  end
-
-  # See https://github.com/PowerShell/PowerShell/blob/v7.5.4/build.psm1#L3804
-  def clear_native_dependencies(publish_path, runtime, dotnet)
+    # See https://github.com/PowerShell/PowerShell/blob/v7.5.4/build.psm1#L3804
     diasym_suffix = runtime.end_with?("-x64") ? "amd64" : "arm64"
     diasym_file = "microsoft.diasymreader.native.#{diasym_suffix}.dll"
     deps_path = publish_path/"pwsh.deps.json"
-    deps = JSON.parse(deps_path.read)
+    deps_json = JSON.parse(deps_path.read)
     target = ".NETCoreApp,Version=v#{dotnet.version.major_minor}/#{runtime}"
 
     # Find the runtime pack for the specified target framework
-    pack = deps.dig("targets", target)&.keys&.find { |k| k.start_with?("runtimepack.Microsoft.NETCore.App.Runtime") }
-    deps.dig("targets", target, pack, "native")&.delete(diasym_file)
+    pack = deps_json.dig("targets", target)&.keys&.find do |k|
+      k.start_with?("runtimepack.Microsoft.NETCore.App.Runtime")
+    end
+    deps_json.dig("targets", target, pack, "native")&.delete(diasym_file)
 
     # Replace place the dependency file with the clean one
     rm deps_path
-    deps_path.write(JSON.pretty_generate(deps))
+    deps_path.write(JSON.pretty_generate(deps_json))
     rm publish_path/diasym_file, force: true
+
+    libexec.install publish_path.glob("*")
+
+    (libexec/"ref").mkpath
+
+    ln_s dotnet.opt_libexec.glob("packs/Microsoft.NETCore.App.Ref/*/ref/#{target_framework}").first.glob("*"),
+         libexec/"ref"
+
+    (bin/"pwsh").write_env_script libexec/"pwsh",
+                                  DOTNET_ROOT: dotnet.opt_libexec
+
+    man1.install buildpath/"assets/manpage/pwsh.1"
+    deuniversalize_machos libexec/"libpsl-native.dylib" if OS.mac?
   end
 
   test do
@@ -186,7 +184,8 @@ class Powershell < Formula
     module_output = shell_output("#{bin}/pwsh -NoLogo -NoProfile -c '#{module_cmd}' 2>&1")
 
     # If this produces an error try compiling powershell from source and increment revision
-    refute_match(/InternalWebProxy/, module_output)
+    refute_match(/InternalWebProxy/, module_output,
+                                     "Probably newer .NET runtime version than last build. Try recompiling")
     module_output = module_output.lines.last.chomp
     assert_equal "True", module_output
   end

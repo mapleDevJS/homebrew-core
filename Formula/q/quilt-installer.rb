@@ -1,8 +1,8 @@
 class QuiltInstaller < Formula
   desc "Installer for Quilt for the vanilla launcher"
   homepage "https://quiltmc.org/"
-  url "https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-installer/0.12.1/quilt-installer-0.12.1.jar"
-  sha256 "8b716edc692a2fa1fb78dbc2f432643be1bc6c867e5605f36f691f44257120ca"
+  url "https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-installer/0.15.1/quilt-installer-0.15.1.jar"
+  sha256 "0a229138caa1b87fd8f5622038410696f98bb85871a279640e7002404c4d0dc2"
   license "Apache-2.0"
 
   livecheck do
@@ -11,10 +11,19 @@ class QuiltInstaller < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "c2c3e3aa829bedf8617e2a6159dd32b8f80177f6ad1035e9a5fc51bef91330ab"
+    manifest_sha256 "4f3a78f5006fbe03830fd15d65ac24426073da0ee6cdc9688dc5e05d039ae99d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3cc681665b9bbed4a1bcf55df4c2187a8527434acd6e74b4a354268d1d0a429a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "edbaaae42ff29fe6640cdf3952215015b4eb909a9789e3f8917b3ca92c4953c7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "edbaaae42ff29fe6640cdf3952215015b4eb909a9789e3f8917b3ca92c4953c7"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "edbaaae42ff29fe6640cdf3952215015b4eb909a9789e3f8917b3ca92c4953c7"
+    sha256 cellar: :any_skip_relocation, sonoma:            "edbaaae42ff29fe6640cdf3952215015b4eb909a9789e3f8917b3ca92c4953c7"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "75cd784b7fea2fd41979dd91da1a7b807c9009081bfa9486764aab4db1338278"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "eb873d72440be9e7ec451595ff70636543882581fc95f95daccd0f41aa196ccc"
   end
 
   depends_on "openjdk"
+
+  allow_network_access! :test
 
   def install
     libexec.install "quilt-installer-#{version}.jar"

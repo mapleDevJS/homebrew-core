@@ -1,26 +1,32 @@
 class RolesanywhereCredentialHelper < Formula
   desc "Manages getting temporary security credentials from IAM Roles Anywhere"
   homepage "https://github.com/aws/rolesanywhere-credential-helper"
-  url "https://github.com/aws/rolesanywhere-credential-helper/archive/refs/tags/v1.8.0.tar.gz"
-  sha256 "72426ea946ee5d9b3373694f297f682e0fcea4a7a2b621b38745ad4a846a2fbb"
+  url "https://github.com/aws/rolesanywhere-credential-helper/archive/refs/tags/v1.8.7.tar.gz"
+  sha256 "4b8f70649f5ba78059a13286531d78b5290e297e48f7b49ce87ebc4e18f443f6"
   license "Apache-2.0"
   head "https://github.com/aws/rolesanywhere-credential-helper.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cbb006a85644c33bb9879c3a1ac9d3724e8b403ca6c4c85e3be5e8a631a03557"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c34f9e701dbcca9dd97d5d272f3de216e583d0ca5777210799b079f7a0cfb687"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5858e31d710e764e7e39fe6852516eca58a2803bc744e5ead0ef26116dbd106f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "37074db148a53769a7df6587ed9147ac6d5a285313f917e10cbe2e47b5353b9e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "487f876518b5e4f2c528a5e67454a1d73e4701fd456cb6ad95e051572c7c924a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ee7f67ecbb8ee1de18e43cbbdc5d084028cceeb642251455c1364f4f99d67ca5"
+    manifest_sha256 "5d68059725b9b7ec9d4ca286f177b4c18883f8d5eec4ee3aca98f63397f066a9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1328a76a488708db2b5df2f1590f7fa3e51ea1d72d50898e1db4f517f56a552d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "50893790da51f51b6328e0e337bd1ca1fcbe962673682f88c6ecbd28719253f7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d26958d6d9ec083905c2b93c0ee7777b9b3631529a78ff1f53025f7411957947"
+    sha256 cellar: :any,                 arm64_linux:       "f0919a17d0464ad23586f700aaa37febf7cf9000654caa10d6348e4efda1f5d3"
+    sha256 cellar: :any,                 x86_64_linux:      "d630272a6d5bae584e313d0ae7de731619a3ee632fd6c6cfbbdc3decf37a3c32"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
 
-    ldflags = "-s -w -X github.com/aws/rolesanywhere-credential-helper/cmd.Version=#{version}"
+    ldflags = "-X github.com/aws/rolesanywhere-credential-helper/cmd.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:, output: bin/"aws_signing_helper")
 
     generate_completions_from_executable(bin/"aws_signing_helper", shell_parameter_format: :cobra)

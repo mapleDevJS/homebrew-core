@@ -1,8 +1,8 @@
 class DosboxX < Formula
   desc "DOSBox with accurate emulation and wide testing"
   homepage "https://dosbox-x.com/"
-  url "https://github.com/joncampbell123/dosbox-x/archive/refs/tags/dosbox-x-v2026.03.29.tar.gz"
-  sha256 "c244c1910444a0ad886d9bae05cc72b3ef036e340d5e2fc33edf364c0dce344e"
+  url "https://github.com/joncampbell123/dosbox-x/archive/refs/tags/dosbox-x-v2026.12.01.tar.gz"
+  sha256 "992444184a171980e7d9b729a6446bacd1ad42003f0314c18587c1fabf6007fe"
   license "GPL-2.0-or-later"
   version_scheme 1
   head "https://github.com/joncampbell123/dosbox-x.git", branch: "master"
@@ -19,28 +19,29 @@ class DosboxX < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "abfe3c35d1a3a979b7ffba33d3935bfdd2d9f7d66d99d584bba15146cdb00826"
-    sha256                               arm64_sequoia: "25910f23fb9886b8d53eef621d04e1bba16ffca3208539909535c59e8b4acd04"
-    sha256                               arm64_sonoma:  "ee50d893c8d2a91fd4bf2499839907f5c44a4593a62b8adefee498031fd67f81"
-    sha256                               sonoma:        "adf6f26f58dda10a72fbe863da1d020e8f5324a11cbd2d38c2d969cfa366ec4c"
-    sha256                               arm64_linux:   "8f1a3554eb1c1f31fde14c65d85c47e799edd76633d3070c796117a3af5aa657"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d40415deaa37d47ce17b189af832bbf90902e9486891157219bc0a354325ebdd"
+    manifest_sha256 "827cff970746efffd6c8b26c9f27c4dd2c26b4f3e824452e359ef82ae38e37c2"
+    sha256 arm64_golden_gate: "4595157f27990d7bb07ebe572446d0d4e5a3647e52e319aa832164f040174022"
+    sha256 arm64_tahoe:       "524d22a845bd9d192f78d28ebf61b8b662d9ad7f3e2b05f4e545b5c3a11532db"
+    sha256 arm64_sequoia:     "51a680aa1b62b9ad820c5578eb33a16cb73783f7c9a5ffc743a8eaff280ee60b"
+    sha256 arm64_linux:       "c414c0c4e0adac34a1a580bfd3d01fa483294a9fb776a00ea4dfc0abe1acd5c9"
+    sha256 x86_64_linux:      "70f2bca0b6e238779fbca26f69cce11b93b9e78d9647363d86620e2e4419c9fb"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "pkgconf" => :build
 
-  depends_on xcode: :build # For metal
   depends_on "fluid-synth"
   depends_on "freetype"
   depends_on "libpng"
   depends_on "libslirp"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
+  depends_on "sdl2_net"
 
   uses_from_macos "ncurses"
 
   on_macos do
+    depends_on xcode: :build # For metal
     depends_on "gettext"
     depends_on "glib"
   end
@@ -52,9 +53,9 @@ class DosboxX < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    ENV.cxx11
+  deny_network_access!
 
+  def install
     # Set `LDFLAGS` to link against the Metal and QuartzCore frameworks on macOS Ventura and later
     # during ./configure to detect the Metal framework
     ENV.append "LDFLAGS", "-framework Metal -framework QuartzCore" if OS.mac? && MacOS.version >= :ventura

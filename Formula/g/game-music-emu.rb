@@ -1,20 +1,19 @@
 class GameMusicEmu < Formula
   desc "Videogame music file emulator collection"
   homepage "https://github.com/libgme/game-music-emu"
-  url "https://github.com/libgme/game-music-emu/archive/refs/tags/0.6.4.tar.gz"
-  sha256 "f2360feb5a32ace226c583df4faf6eff74145c81264aaea11e17a1af2f6f101a"
+  url "https://github.com/libgme/game-music-emu/archive/refs/tags/0.6.6.tar.gz"
+  sha256 "26cc300d0259b694fa228502a51e5cda9c9897d6a82389fb93ce7a261511708d"
   license one_of: ["LGPL-2.1-or-later", "GPL-2.0-or-later"]
-  revision 1
   compatibility_version 1
   head "https://github.com/libgme/game-music-emu.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8cad7f27befc7e783d32d9d69167f02612e161f6821af168960442067e93c3f6"
-    sha256 cellar: :any,                 arm64_sequoia: "0cc376bae52b30b1e0c72a44b69cb0a04e36da4378bb774f660a401f38adf2d8"
-    sha256 cellar: :any,                 arm64_sonoma:  "5f744556ffa8af626454d406f7139ced8a46c1e6a8cb50789c8848a47626e5a8"
-    sha256 cellar: :any,                 sonoma:        "8c403e2dbd363c1b5b72a24ebf8e7f994608a6657468b22ef7d3dc738935c214"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "81c70c227ec71617513c94601116e8c1a40ccda60ac92c7785366814669042f9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ffc28bb91c6ca56f35eed5acc08c84808d8f54864952268c15b514e43f3c5960"
+    manifest_sha256 "edc52010b51280c48f6054458e7e4fc0f0a64bd5c053c467c94da390f5f4dc44"
+    sha256 cellar: :any, arm64_golden_gate: "a0763683cdf9358817319602a361950762b4681190d85dbba4f6aa2684ce42d0"
+    sha256 cellar: :any, arm64_tahoe:       "36945554c58a358b3ecbbfd68c9a37933340dd724e123776e44942de9c65eaa0"
+    sha256 cellar: :any, arm64_sequoia:     "76c969c1cc16c0d3dd387c9111c840abc4b0afff5c6dcf36bbb8c551ba8162a9"
+    sha256 cellar: :any, arm64_linux:       "dd340c6e6f2abf334c0ddb0e7b55e0904cee033d1a477c313c4dba993411b4a6"
+    sha256 cellar: :any, x86_64_linux:      "e726df372bad376138ed3992c5b1e204358c353217ea6721d41170415fe4fb23"
   end
 
   depends_on "cmake" => :build
@@ -22,6 +21,8 @@ class GameMusicEmu < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DENABLE_UBSAN=OFF", *std_cmake_args

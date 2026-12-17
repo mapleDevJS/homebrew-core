@@ -1,9 +1,9 @@
 class Mac < Formula
   desc "Monkey's Audio lossless codec"
   homepage "https://www.monkeysaudio.com"
-  url "https://monkeysaudio.com/files/MAC_1262_SDK.zip"
-  version "12.62"
-  sha256 "9e15fb5360651ed7f8ea30de538f6ace9a01dd773ebbe887a4ae9fe4b7545f6d"
+  url "https://monkeysaudio.com/files/MAC_1361_SDK.zip"
+  version "13.61"
+  sha256 "b733abc63555d5ae1cc70075a07d2ab1bd6527a6093c820382f82dd6a9dbd10c"
   license "BSD-3-Clause"
 
   livecheck do
@@ -14,15 +14,17 @@ class Mac < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1fd310eba306022ee798380bf35a540dacd18bba523314de29225805880b8c5e"
-    sha256 cellar: :any,                 arm64_sequoia: "0464c7c6b7e1fcd5a329e6b41147df93825e4dba2bd100518eb399e38eaa3717"
-    sha256 cellar: :any,                 arm64_sonoma:  "a3c7280403613bb3fc272b2a7c2e7b7b41e2bf8d7f7eb910216bb186da0d1606"
-    sha256 cellar: :any,                 sonoma:        "07e932491e8bbf8349f1b768c8cabc87595ddda50102aa5485bf7291baecd7ce"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "14282f288dbc9041d449d359833838e08b21ea5c41b3ff8528576a8e38493edb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "373ef5870c5f91d41ab1e591258333f0b03180e1a4582a44095c5f4e70d3c5a6"
+    manifest_sha256 "7f9af467a0920cded5e175e02969c2bad0f15880db4b4fb393f049bc1005e187"
+    sha256 cellar: :any, arm64_golden_gate: "089ba8d73e5888092ec7f5de91f3cdb75d1c257a3ed54822545d7f041380f4b7"
+    sha256 cellar: :any, arm64_tahoe:       "ccff58c44ebf161948b74c5d9a03a8b16de43838519db2efae16b62cf129fa25"
+    sha256 cellar: :any, arm64_sequoia:     "21f04eeb4ced68d65642f53b1bf25c1f48e15c995c4bb13ebbdfc3eac45ec2dd"
+    sha256 cellar: :any, arm64_linux:       "cde2eae463cd1477d3ad554e27efe692e99f9ed0841f730a8e72d1b73fb6776e"
+    sha256 cellar: :any, x86_64_linux:      "b2e4524db42e2f8b57eea00dda41032fadd60f3410df93a98f9123672ed1408f"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DCMAKE_INSTALL_RPATH=#{rpath}", *std_cmake_args

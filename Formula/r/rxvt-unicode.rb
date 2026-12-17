@@ -1,10 +1,9 @@
 class RxvtUnicode < Formula
   desc "Rxvt fork with Unicode support"
   homepage "https://software.schmorp.de/pkg/rxvt-unicode.html"
-  url "https://dist.schmorp.de/rxvt-unicode/rxvt-unicode-9.31.tar.bz2"
-  sha256 "aaa13fcbc149fe0f3f391f933279580f74a96fd312d6ed06b8ff03c2d46672e8"
+  url "https://dist.schmorp.de/rxvt-unicode/rxvt-unicode-9.32.tar.bz2"
+  sha256 "2f81c16bffb16f97c4633032e08a7ef08c000f81eb05853e950febc6c33328dd"
   license "GPL-3.0-only"
-  revision 3
 
   livecheck do
     url "https://dist.schmorp.de/rxvt-unicode/"
@@ -12,12 +11,12 @@ class RxvtUnicode < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "56d89c32e8e8c8f37ef87d5dace2009efe51caf13d1d6abb0e61ddf0b68d19a6"
-    sha256 arm64_sequoia: "3f1ae6eddce0ba96eefc0b6f984069486e235904b5ff77565d755e7654e92198"
-    sha256 arm64_sonoma:  "87ec60045728d140a90b33b37ad993e22c6cd2c6fc4169fdc63bd37083801ece"
-    sha256 sonoma:        "fc19a29b28b86e958b45e230e2175aaf179f82ac474ee97faa231cfff8d9d462"
-    sha256 arm64_linux:   "3f6b580d76d9d4ba15350626b72a10d86f6d2a87a1c4cdfead5589db7a9a8f21"
-    sha256 x86_64_linux:  "d88dcb3ff493d615da34287043c772da7ccecb0bf3d2ee2b6f63d0230d83e987"
+    manifest_sha256 "14c2a76a12e2867a61c698c762bee5b868a1250a2ffdd265134310af6ca3757b"
+    sha256 arm64_golden_gate: "95c9f33b6c07894afe1c840447f8f9ef823b78cab62daf16c9c36997dc89faa1"
+    sha256 arm64_tahoe:       "f01e13ec624a599fec75704162cc3aca71a2c9f178614479d23f337949a0015b"
+    sha256 arm64_sequoia:     "1bca4e20ce69c4bdc1f42fc9a288802358b1f764fb0e381dd96c71c582d6ff74"
+    sha256 arm64_linux:       "5fa2f714fd0900e8981eaeca2808c86aee37f8e49c65e1280ebfbb3c3b1f0694"
+    sha256 x86_64_linux:      "d83b8e7dc5b2541564707159d1c7e81891623939887d53a7926799936f81bd77"
   end
 
   depends_on "cmake" => :build
@@ -45,9 +44,11 @@ class RxvtUnicode < Formula
   # Patches 1 and 2 remove -arch flags for compiling perl support
   # Patch 3 fixes `make install` target on case-insensitive filesystems
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/rxvt-unicode/9.22.patch"
-    sha256 "a266a5776b67420eb24c707674f866cf80a6146aaef6d309721b6ab1edb8c9bb"
+    file "Patches/rxvt-unicode/9.22.patch"
+    type :unofficial
   end
+
+  deny_network_access!
 
   def install
     ENV.cxx11
@@ -78,7 +79,6 @@ class RxvtUnicode < Formula
     ENV["RXVT_SOCKET"] = testpath/"urxvtd-test"
     daemon = spawn bin/"urxvtd"
     sleep 5
-    sleep 10 if OS.mac? && Hardware::CPU.intel?
     system bin/"urxvtc", "-k"
     Process.wait daemon
   end

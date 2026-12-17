@@ -1,8 +1,8 @@
 class Lgogdownloader < Formula
   desc "Unofficial downloader for GOG.com games"
   homepage "https://sites.google.com/site/gogdownloader/"
-  url "https://github.com/Sude-/lgogdownloader/releases/download/v3.18/lgogdownloader-3.18.tar.gz"
-  sha256 "1974f09cb0e0cdfed536937335488548addd92e5c654f4229ac22594a22f8ae0"
+  url "https://github.com/Sude-/lgogdownloader/releases/download/v3.21/lgogdownloader-3.21.tar.gz"
+  sha256 "1d02d5a0491915bc645a91706b73224a6bc65670b5bceda77956c295177da6df"
   license "WTFPL"
   revision 1
   head "https://github.com/Sude-/lgogdownloader.git", branch: "master"
@@ -13,19 +13,18 @@ class Lgogdownloader < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "42e874eee147a72ce96a7326b5d3dae82cec90156e5c10d7f204c69f1a2842a3"
-    sha256 cellar: :any,                 arm64_sequoia: "b4b305ec16cafc2a94813472c8e8f63c0e2a199787f809bc0179bd29e98aba54"
-    sha256 cellar: :any,                 arm64_sonoma:  "f951ba8180d50c679a0ba14c0674d873e90a7d30208ffc348b97b9a30ed9f8c1"
-    sha256 cellar: :any,                 sonoma:        "4242df1de313063ff369a3da546a6d8f9933d152a1e6a26c2d2a80c6fd343313"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6b3caac3f84d42ebe9c273bfab66f15d8899f405f9d273b7be318f96e430d5b0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "dbe52df8fafbe4ded3f94210ac2014de0cb41197a98d2da988ed1638b724be24"
+    manifest_sha256 "196b1175ebd86b89922a334828b5027231f0c8a3b09a0ae0133b745bae1ac8ef"
+    sha256 cellar: :any, arm64_golden_gate: "c8e72d0fa6d02ca9974679511e777dc4e6c5d8fecd586057be00a92e5cab65ed"
+    sha256 cellar: :any, arm64_tahoe:       "44b94829fdbff94a2ffb314a795c24baaed2de66e8cdf893d20f4762b70d6185"
+    sha256 cellar: :any, arm64_sequoia:     "0d3e63d80b3e28194d44ad1da44d2d062ee7be83a5777ad47900a9d1bda1e029"
+    sha256 cellar: :any, arm64_linux:       "060ed2e99b9a12881500b33568e393e1d05ed3ef5f0ce9247785b5e3e1bc6612"
+    sha256 cellar: :any, x86_64_linux:      "7c80a75d5dd10bbcca86d8eda448c01c4aba12af9defc4febec495aeb53d43b0"
   end
 
   depends_on "cmake" => :build
   depends_on "help2man" => :build
   depends_on "pkgconf" => :build
   depends_on "boost"
-  depends_on "htmlcxx"
   depends_on "jsoncpp"
   depends_on "rhash"
   depends_on "tidy-html5"
@@ -33,10 +32,12 @@ class Lgogdownloader < Formula
 
   uses_from_macos "curl"
 
+  allow_network_access! :test
+
   def install
     args = %W[
-      -DJSONCPP_INCLUDE_DIR=#{Formula["jsoncpp"].opt_include}
-      -DBoost_INCLUDE_DIR=#{Formula["boost"].opt_include}
+      -DJSONCPP_INCLUDE_DIR=#{formula_opt_include("jsoncpp")}
+      -DBoost_INCLUDE_DIR=#{formula_opt_include("boost")}
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args

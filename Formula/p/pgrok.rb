@@ -1,8 +1,8 @@
 class Pgrok < Formula
   desc "Poor man's ngrok, multi-tenant HTTP/TCP reverse tunnel solution"
   homepage "https://github.com/pgrok/pgrok"
-  url "https://github.com/pgrok/pgrok/archive/refs/tags/v1.5.0.tar.gz"
-  sha256 "e0dac3df791e9727c850a18874c7888544b548345b27a1a94914fcfc10f05e9c"
+  url "https://github.com/pgrok/pgrok/archive/refs/tags/v1.8.0.tar.gz"
+  sha256 "16756e5b7c7e1a02e8deed679dd3c01807aa323457a2d72e943829c2cfe799c7"
   license "MIT"
 
   livecheck do
@@ -11,25 +11,24 @@ class Pgrok < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cf15fcb2cdcc2f5be2f04781be608941f86663e90d3ee1ff48d970281263aa8c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cf15fcb2cdcc2f5be2f04781be608941f86663e90d3ee1ff48d970281263aa8c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cf15fcb2cdcc2f5be2f04781be608941f86663e90d3ee1ff48d970281263aa8c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "68efbbd93c7aae98d6cc6a0c15f8cd4dce013eac925aa8d482eb2276e878ad32"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "419e8c45a8430f1b6c793a8e7ad3e5dff7d539e3ff19b6abb8ffacdaca86fb45"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2e303842681daf112dc720aaa3d091096b5e5cb0bd6771a42ad9d84ea631487e"
+    manifest_sha256 "b299b02c1aed54bb2ce0e071b60b5dc93538fbb6dbe130a7865ae52e5294bf36"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1aab6b97ced5de92663e6ed40de7e7e7f145328d03353fd7e4f2aa12a2e33e7a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1aab6b97ced5de92663e6ed40de7e7e7f145328d03353fd7e4f2aa12a2e33e7a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1aab6b97ced5de92663e6ed40de7e7e7f145328d03353fd7e4f2aa12a2e33e7a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0297f3dc0b17bfad599adc2a7b594faf20cb5599294d41b397ee44f609bd850c"
+    sha256 cellar: :any,                 x86_64_linux:      "7e50799447900a343eb4bc2d17cd3f718dc6540f5b5c18816cfcf5352a86a7d9"
   end
 
   depends_on "go" => :build
 
-  def install
-    ldflags = %W[
-      -s -w
-      -X main.version=#{version}
-      -X main.commit=#{tap.user}
-      -X main.date=#{time.iso8601}
-    ]
+  deny_network_access!
 
-    system "go", "build", *std_go_args(ldflags:), "./pgrok/cli"
+  def fetch
+    system "go", "mod", "download"
+  end
+
+  def install
+    system "go", "build", *std_go_args(ldflags: :goreleaser), "./pgrok/cli"
 
     etc.install "pgrok.example.yml"
   end

@@ -1,48 +1,43 @@
 class OpensslAT30 < Formula
   desc "Cryptography and SSL/TLS Toolkit"
   homepage "https://openssl-library.org"
-  url "https://github.com/openssl/openssl/releases/download/openssl-3.0.19/openssl-3.0.19.tar.gz"
-  sha256 "fa5a4143b8aae18be53ef2f3caf29a2e0747430b8bc74d32d88335b94ab63072"
+  url "https://github.com/openssl/openssl/releases/download/openssl-3.0.22/openssl-3.0.22.tar.gz"
+  sha256 "67ebca7e50d17383028045486653492195b83db95f8558709701bb47b5c1ef81"
   license "Apache-2.0"
 
-  livecheck do
-    url "https://openssl-library.org/source/"
-    regex(/href=.*?openssl[._-]v?(3\.0(?:\.\d+)+)\.t/i)
-  end
-
   bottle do
-    sha256 arm64_tahoe:   "9619d2fb3b6919841f21b2cb093ef88109985755dcb84ea6498a0930ad49684a"
-    sha256 arm64_sequoia: "32fb5993fed07584ba005b8d639d7b632e517af3f6cc1a40d02295f4e924fbef"
-    sha256 arm64_sonoma:  "4a27401ee1913548c813f4449257ab3775590abdba2147f1e4f0b41b0022da33"
-    sha256 sonoma:        "1e9402edf1c94163731358634f313fb0daac05a22e612ae94f16878afcd0cde7"
-    sha256 arm64_linux:   "0b944da57f0fe0cba86f617ce0d570876dc5cf5925f58ae3b2a5844e6ceb41a6"
-    sha256 x86_64_linux:  "4be61c87690ed707e71ee39dfe6147d02bc9d598760b93807cc46b8785a0463a"
+    manifest_sha256 "db67c2584463cd82ea866332abb721eda7e2e567d672c66d7818555af7d90cf4"
+    sha256 arm64_golden_gate: "3eb68288be3381f503aa67a95a34713544b8fc287fbeba77bd66f0115d7cd1a6"
+    sha256 arm64_tahoe:       "2295775ec80d44056c25fa40fb496b049d7579dd6e69c0c1d7c65b282a37a789"
+    sha256 arm64_sequoia:     "3b8c7748950692dc5930477ee965a0f53fabf84f83ba7ba8a04429fa41f90bdf"
+    sha256 arm64_sonoma:      "18b0435f1ee2b796ea7592bfdff3e7004635e47dd9cbe361ff755019128c8b44"
+    sha256 sonoma:            "872b20405acbc4cef17778de11e73ada6ba7c4ed8bd3ba7ede90c7baac9cc46d"
+    sha256 arm64_linux:       "9e1d18ced0339168f34d80834cfd6c083cef7d9870ea5d557b5a9b5fce2e9934"
+    sha256 x86_64_linux:      "9382880bfe8dadb10570708c1dbc24ef91d18d956fa0116defb257e0855591c5"
   end
 
   keg_only :versioned_formula
 
   # See: https://www.openssl.org/policies/releasestrat.html
   deprecate! date: "2026-09-07", because: :unsupported
+  disable! date: "2027-03-07", because: :unsupported
 
-  depends_on "ca-certificates"
+  depends_on "ca-certificates" => :no_linkage
 
   on_linux do
     resource "Test::Harness" do
       url "https://cpan.metacpan.org/authors/id/L/LE/LEONT/Test-Harness-3.52.tar.gz"
-      mirror "http://cpan.metacpan.org/authors/id/L/LE/LEONT/Test-Harness-3.52.tar.gz"
       sha256 "8fe65cfc0261ed3c8a4395f0524286f5719669fe305f9b03b16cf3684d62cd70"
     end
 
     resource "Test::More" do
-      url "https://cpan.metacpan.org/authors/id/E/EX/EXODIST/Test-Simple-1.302219.tar.gz"
-      mirror "http://cpan.metacpan.org/authors/id/E/EX/EXODIST/Test-Simple-1.302219.tar.gz"
-      sha256 "420600911230de768427f6646758d89b6c07977b565e5b40118e5b8440dbb30b"
+      url "https://cpan.metacpan.org/authors/id/E/EX/EXODIST/Test-Simple-1.302224.tar.gz"
+      sha256 "6c366b8ab03553976dd1813940770b60bdb4396e7bbae8c263baa6e96ec52fd7"
     end
 
     resource "ExtUtils::MakeMaker" do
-      url "https://cpan.metacpan.org/authors/id/B/BI/BINGOS/ExtUtils-MakeMaker-7.76.tar.gz"
-      mirror "http://cpan.metacpan.org/authors/id/B/BI/BINGOS/ExtUtils-MakeMaker-7.76.tar.gz"
-      sha256 "30bcfd75fec4d512e9081c792f7cb590009d9de2fe285ffa8eec1be35a5ae7ca"
+      url "https://cpan.metacpan.org/authors/id/B/BI/BINGOS/ExtUtils-MakeMaker-7.78.tar.gz"
+      sha256 "43b33c20f8d82dba7cc48f8cd702f8fc9811e9d07880886dfd31b7077bd4a3a6"
     end
   end
 
@@ -81,13 +76,10 @@ class OpensslAT30 < Formula
       end
     end
 
-    # This could interfere with how we expect OpenSSL to build.
-    ENV.delete("OPENSSL_LOCAL_CONFIG_DIR")
-
     # This ensures where Homebrew's Perl is needed the Cellar path isn't
     # hardcoded into OpenSSL's scripts, causing them to break every Perl update.
     # Whilst our env points to opt_bin, by default OpenSSL resolves the symlink.
-    ENV["PERL"] = Formula["perl"].opt_bin/"perl" if which("perl") == Formula["perl"].opt_bin/"perl"
+    ENV["PERL"] = formula_opt_bin("perl")/"perl" if which("perl") == formula_opt_bin("perl")/"perl"
 
     arch_args = []
     if OS.mac?
@@ -108,13 +100,10 @@ class OpensslAT30 < Formula
     touch %w[certs private].map { |subdir| openssldir/subdir/".keepme" }
   end
 
-  def openssldir
-    etc/"openssl@3.0"
-  end
+  def openssldir = pkgetc
 
-  def post_install
-    rm(openssldir/"cert.pem") if (openssldir/"cert.pem").exist?
-    openssldir.install_symlink Formula["ca-certificates"].pkgetc/"cert.pem"
+  post_install_steps do
+    symlink "{{etc}}/ca-certificates/cert.pem", "{{pkgetc}}/cert.pem", overwrite: true
   end
 
   def caveats

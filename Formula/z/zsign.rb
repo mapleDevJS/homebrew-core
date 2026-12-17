@@ -1,33 +1,33 @@
 class Zsign < Formula
   desc "Cross-platform codesigning tool for iOS apps"
   homepage "https://github.com/zhlynn/zsign"
-  url "https://github.com/zhlynn/zsign/archive/refs/tags/v1.0.1.tar.gz"
-  sha256 "3ea97b5ff96b5e115757dfca969378c38682507282d30e2a4583b2a2264e65e7"
+  url "https://github.com/zhlynn/zsign/archive/refs/tags/v1.1.3.tar.gz"
+  sha256 "a18493f399208dde3293efd753642cdda05e0506c3b05270ad6eb893d0a061af"
   license "MIT"
   head "https://github.com/zhlynn/zsign.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "69b6cbea96b12a6e42af80650fb3e2b99f1c812cd74b203c354da210b48e77c0"
-    sha256 cellar: :any,                 arm64_sequoia: "66764ca15e0684eaa8eca50d29ba7e9ef4223b6f8be90c886b299c0fe539d35d"
-    sha256 cellar: :any,                 arm64_sonoma:  "1607d3b1ecb6288d2bb0695125ff2b69629211cf57655b8066d9130df97165cd"
-    sha256 cellar: :any,                 sonoma:        "2a3a5c6a5924f543f1c8b1dd80bf5f4d768777b4d0911523dff74dc287fd4f6e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "02cbc54a073b163e0d9adf396bfd028e0568ff415e45d0aa20a01c81645e66d4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a0aa7130b30d71609c5c84078e77e86cd510f146cbf51f2435e85f40f670ecf7"
+    manifest_sha256 "f1a89a45209e31ac741cf4b71626df47579fc377dc5b9f38d2ff20c2cc73763e"
+    sha256 cellar: :any, arm64_golden_gate: "18ec5a9df3e4010e28dcab846759b35960abc7fb1ab171568b6f9b036d3d9579"
+    sha256 cellar: :any, arm64_tahoe:       "0e779315821e2b7baa10144d8145393dbb0ec13ef248576d895322e2c08cb29f"
+    sha256 cellar: :any, arm64_sequoia:     "cefcee73206f34c7b07f1c5943c06022f43d9c32fe6781445a3cf643f03427d4"
+    sha256 cellar: :any, arm64_linux:       "b0366af68e249cdda4eead77ce69143fc999e957b5d073bfaa989b64f3b57708"
+    sha256 cellar: :any, x86_64_linux:      "811d835b6a4ca12324404742edb8cf71c7aafbc24d1af8acc9bdf1cec8f4d19a"
   end
 
   depends_on "pkgconf" => :build
   depends_on "minizip-ng"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
-  # Use minizip-ng in Linux Makefile, upstream PR: https://github.com/zhlynn/zsign/pull/386
-  patch do
-    url "https://github.com/zhlynn/zsign/commit/d4c32a6c877a62cf4b0b39dcefcd37e898f940b8.patch?full_index=1"
-    sha256 "0d7e25f328016f2b5d21f67db07d300a0ff928a1d9aba213e8b9336b10013905"
+  on_linux do
+    depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     build_dir = OS.mac? ? "build/macos" : "build/linux"
-    system "make", "-C", build_dir, "CXX=#{ENV.cxx}"
+    system "make", "-C", build_dir, "CXX=#{ENV.cxx}", "VERSION=#{version}", "SYSTEM_MINIZIP=ng"
     bin.install "bin/zsign"
   end
 

@@ -1,10 +1,10 @@
 class JpegXl < Formula
   desc "New file format for still image compression"
   homepage "https://jpeg.org/jpegxl/index.html"
-  url "https://github.com/libjxl/libjxl/archive/refs/tags/v0.11.2.tar.gz"
-  sha256 "ab38928f7f6248e2a98cc184956021acb927b16a0dee71b4d260dc040a4320ea"
+  url "https://github.com/libjxl/libjxl/archive/refs/tags/v0.13.0.tar.gz"
+  sha256 "24d18c9af2d1f5a17730b3f8d3f70a5c16e5ac303f5d9d5fe9dc00cf7ca82af2"
   license "BSD-3-Clause"
-  compatibility_version 1
+  compatibility_version 3
 
   livecheck do
     url :stable
@@ -12,18 +12,17 @@ class JpegXl < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "964f9e0ed13c844e1fb2675008a6b0dfe247dce7765951052031c67f6ffd39de"
-    sha256 cellar: :any,                 arm64_sequoia: "2236d40860aec925d6147e5b4f1a962d3a4d664e77aa7eb34773fe4fca70917f"
-    sha256 cellar: :any,                 arm64_sonoma:  "3c55d4e64f4287188f3289178528f67573d2df7b12f6f78732cb35df13c09bc2"
-    sha256 cellar: :any,                 sonoma:        "8e44a6091c85772b58897b35ff3a3ab2f4b0441c53f5b0051baa5a45dca058be"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1d92c9a8b9c80a3c3d9a0ecf042510f867913df111846cfff843f77ee6719cb2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "529152dc60c01bd380e99aa66798857db83932ddb45cfd908447ec1e7fe8d1fb"
+    manifest_sha256 "b48551bb9cc8a4f8c49b81004ef0ccaa0cb8d3737f89c8d9a032373e5d9202bd"
+    sha256 cellar: :any, arm64_golden_gate: "599b27d853dba6c1f0a16b18e195e33140f470376e4e224d86c2d72e49b2bb54"
+    sha256 cellar: :any, arm64_tahoe:       "138aa37344d6ed5690616ece9a901a88d5ebd8871e083771692e6b00d1e631d5"
+    sha256 cellar: :any, arm64_sequoia:     "e11d2fe169633d3d6a5efeb8fc3ceb253eb310c48af5c1dad619556ad5f400d8"
+    sha256 cellar: :any, arm64_linux:       "82803c5517888c437de43ebc04f5ddc6fb8b3ce36b4f799cf0583af211c0fbae"
+    sha256 cellar: :any, x86_64_linux:      "5284759405feca44f4971bb81848fc0c19b4e034a4748950039d02eb00bf277f"
   end
 
   depends_on "asciidoc" => :build
   depends_on "cmake" => :build
   depends_on "docbook-xsl" => :build
-  depends_on "doxygen" => :build
   depends_on "pkgconf" => [:build, :test]
   depends_on "sphinx-doc" => :build
   depends_on "webp" => :build
@@ -42,15 +41,17 @@ class JpegXl < Formula
   # These resources are versioned according to the script supplied with jpeg-xl to download the dependencies:
   # https://github.com/libjxl/libjxl/tree/v#{version}/third_party
   resource "sjpeg" do
-    url "https://github.com/webmproject/sjpeg/archive/94e0df6d0f8b44228de5be0ff35efb9f946a13c9.tar.gz"
-    version "94e0df6d0f8b44228de5be0ff35efb9f946a13c9"
-    sha256 "ac94917fe745a674eabf1e044f23ec55cd5a548c9869c06ec4b19da14ee0227d"
+    url "https://github.com/webmproject/sjpeg/archive/dd4d9857c58a25713711a46d37385ad23ca2177e.tar.gz"
+    version "dd4d9857c58a25713711a46d37385ad23ca2177e"
+    sha256 "94ee1d632b32ed9a1487afde078705fdf5772e8f1f54d80e7cb283b8f0ef8a95"
 
     livecheck do
       url "https://raw.githubusercontent.com/libjxl/libjxl/refs/tags/v#{LATEST_VERSION}/deps.sh"
       regex(/THIRD_PARTY_SJPEG="(\h+)"/i)
     end
   end
+
+  deny_network_access!
 
   def install
     ENV.append_path "XML_CATALOG_FILES", etc/"xml/catalog"
@@ -60,6 +61,7 @@ class JpegXl < Formula
                     "-DJPEGXL_FORCE_SYSTEM_LCMS2=ON",
                     "-DJPEGXL_FORCE_SYSTEM_HWY=ON",
                     "-DJPEGXL_ENABLE_DEVTOOLS=ON",
+                    "-DJPEGXL_ENABLE_DOXYGEN=OFF",
                     "-DJPEGXL_ENABLE_MANPAGES=ON",
                     "-DJPEGXL_ENABLE_JNI=OFF",
                     "-DJPEGXL_ENABLE_JPEGLI=OFF",

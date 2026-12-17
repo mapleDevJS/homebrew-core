@@ -1,27 +1,37 @@
 class Sftpgo < Formula
   desc "Fully featured SFTP server with optional HTTP/S, FTP/S and WebDAV support"
   homepage "https://sftpgo.com/"
-  url "https://github.com/drakkan/sftpgo/releases/download/v2.7.1/sftpgo_v2.7.1_src_with_deps.tar.xz"
-  sha256 "64b2826af512eb8ce8cd880ce4b9a23897b45515130ea8cc4490fd70a80c812a"
+  url "https://github.com/drakkan/sftpgo/releases/download/v2.8.0/sftpgo_v2.8.0_src_with_deps.tar.xz"
+  sha256 "413835f3e5b5f3b8ef86b6c0ae9cbc5a8127e5ed12d1fdad5e6bd5a7e8b8ace3"
   license "AGPL-3.0-only"
 
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
   bottle do
-    sha256 arm64_tahoe:   "8d98f362b37df0acbc523923af4320a1136d57ca77aa2d2526b6a7d178a0924d"
-    sha256 arm64_sequoia: "f3005d2c28d349a00f91f615faec71913878e7f8dfc9aaf97011ce289f72b517"
-    sha256 arm64_sonoma:  "ce185af9a987c655ba3e0f8daf67eb4dad9a05ad02c65a7897453a60ca923163"
-    sha256 sonoma:        "05a3572d8e94c070455946552f955ead37d9467df9cf750763f7a6504b1b417b"
-    sha256 arm64_linux:   "85f878fb4ecf7de332ca588309015ced3dd1bf582a6631aecaaf5ebf9c7cf15d"
-    sha256 x86_64_linux:  "c1e16106a7dd7e094b43a4974faa49f481a3efb88701e801e973d8951bd5b489"
+    manifest_sha256 "fbebcf1803c60eef6ab66f3a68d0d30fc313973ce5c25afd476939608e03a9a3"
+    sha256 arm64_golden_gate: "60e55e6af6d7430109f288eee29310214637c771446bb8cac1b6252f63abb3bf"
+    sha256 arm64_tahoe:       "dc472f6f576a01ab436041527d020a03ab2a9d319bd6f2fa7c9be41dc67a9610"
+    sha256 arm64_sequoia:     "3cabcbd9da9052901b4c8c637a1385fda9ad2df5ef28a7f55d6efd3ef492780f"
+    sha256 arm64_linux:       "21d965613b705008a90ed776775f4adab5672cbde72c7f2c19d9c4e29b3b7a7f"
+    sha256 x86_64_linux:      "2f9c506ad6704e5d89794a0ae390237f7438e2e51c572e0334d4b507e6e18583"
   end
 
   depends_on "go" => :build
+
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
 
     git_sha = (buildpath/"VERSION.txt").read.lines.second.strip
     ldflags = %W[
-      -s -w
       -X github.com/drakkan/sftpgo/v2/internal/util.additionalSharedDataSearchPath=#{opt_pkgshare}
       -X github.com/drakkan/sftpgo/v2/internal/version.commit=#{git_sha}
       -X github.com/drakkan/sftpgo/v2/internal/version.date=#{time.iso8601}
@@ -41,7 +51,6 @@ class Sftpgo < Formula
 
     pkgetc.install "sftpgo.json"
     pkgshare.install "static", "templates", "openapi"
-    (var/"sftpgo").mkpath
     (var/"sftpgo/env.d").mkpath
   end
 
@@ -75,13 +84,10 @@ class Sftpgo < Formula
     ENV["SFTPGO_SFTPD__BINDINGS__0__ADDRESS"] = "127.0.0.1"
     ENV["SFTPGO_SFTPD__HOST_KEYS"] = "#{testpath}/id_ecdsa,#{testpath}/id_ed25519"
     ENV["SFTPGO_LOG_FILE_PATH"] = ""
-    pid = spawn bin/"sftpgo", "serve", "--config-file", "#{pkgetc}/sftpgo.json"
-
-    sleep 5
-    assert_match expected_output, shell_output("curl -s 127.0.0.1:#{http_port}/healthz")
-    system "ssh-keyscan", "-p", sftp_port.to_s, "127.0.0.1"
-  ensure
-    Process.kill("TERM", pid)
-    Process.wait(pid)
+    with_test_process(bin/"sftpgo", "serve", "--config-file", "#{pkgetc}/sftpgo.json") do
+      sleep 5
+      assert_match expected_output, shell_output("curl -s 127.0.0.1:#{http_port}/healthz")
+      system "ssh-keyscan", "-p", sftp_port.to_s, "127.0.0.1"
+    end
   end
 end

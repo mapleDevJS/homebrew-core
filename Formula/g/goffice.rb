@@ -1,17 +1,18 @@
 class Goffice < Formula
   desc "Gnumeric spreadsheet program"
   homepage "https://gitlab.gnome.org/GNOME/goffice"
-  url "https://download.gnome.org/sources/goffice/0.10/goffice-0.10.60.tar.xz"
-  sha256 "01154338cbffac172fc53338ebb9d527c821ffc21985a2ccfa84923ee6b761c5"
+  url "https://download.gnome.org/sources/goffice/0.10/goffice-0.10.62.tar.xz"
+  sha256 "500eaff50628faa75adb3cd560236a4db498d9e7c52c036b78fa9a57f21805b3"
   license any_of: ["GPL-3.0-only", "GPL-2.0-only"]
+  compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "bac138cd3f363ebd627fc6de468106df6fe5e5c55b64b4846e0fe66267077714"
-    sha256 arm64_sequoia: "29a23473fe4bc6e6c758ac2ea46637e1f54b1f438ec60948960ac843046caeab"
-    sha256 arm64_sonoma:  "9e5c6d2f0128c5f23c3b924840ccd91248cbe8ca1e90b3d5ce5b7f79a3099e2f"
-    sha256 sonoma:        "80f44565bc28f967973d4288c75b8d7752be8c3fc65a849dfcd425b11bc5e903"
-    sha256 arm64_linux:   "9f1421d8076912d40ba9aaefaa93dca043041500352231f354eef946299ad742"
-    sha256 x86_64_linux:  "4e6f8ab8d12f8d7b7b0cbdadafd7bd5f0404c63d7d4e67d4bd4fd7f16055c672"
+    manifest_sha256 "71425818262f77b59aae0762b9ff2f606b9a8fad6c2aabf74009d87be9451716"
+    sha256 arm64_golden_gate: "2e4c85c395fc38bc6b0f159b4a0a3660957aa9112148b8f9e59d2a85c8f33531"
+    sha256 arm64_tahoe:       "ef735f1e58f015529fa308870f9c882a2b0bfdcbfa83867672a7407ee414a4c4"
+    sha256 arm64_sequoia:     "d107599cfa733f29c98e60daac6e810223a5e38174f95517da6e6caadab476b3"
+    sha256 arm64_linux:       "0d6a83cf84818a7b386f6385b713a9c58daf0fe7144a46d405b7eabc7f9b6c36"
+    sha256 x86_64_linux:      "207f1dc802b02ff9e93046fbf8dfeccdc2d9bdf195b89c957be1e3463fb709fc"
   end
 
   head do
@@ -48,6 +49,8 @@ class Goffice < Formula
   on_linux do
     depends_on "perl-xml-parser" => :build
   end
+
+  deny_network_access!
 
   def install
     configure = build.head? ? "./autogen.sh" : "./configure"

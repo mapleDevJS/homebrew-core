@@ -1,8 +1,8 @@
 class Scw < Formula
   desc "Command-line Interface for Scaleway"
   homepage "https://www.scaleway.com/en/cli/"
-  url "https://github.com/scaleway/scaleway-cli/archive/refs/tags/v2.54.0.tar.gz"
-  sha256 "ae7c0fa5512dfc0ccb9ad7223cc6a92bae40df1a4d58ed6816097715e7759a9f"
+  url "https://github.com/scaleway/scaleway-cli/archive/refs/tags/v2.68.0.tar.gz"
+  sha256 "ea7596d99884fc0b08859c6d60217f5f99242deb45dddecbc6402d5ab3e4fe20"
   license "Apache-2.0"
 
   livecheck do
@@ -11,18 +11,24 @@ class Scw < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b843f3d982444b3f65674513267722546ec38fb101c466e558703d4f7feed225"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b831f530a182191db742157a5edcb5c7ad1662dbbaa5e98842710bc8755b2883"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c6aee4d5a30ca8700d4584a5d052b747dc47201124691a0b47347b8a520fd5ed"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e64fe4581ba72579942bd15a1b29f213f68efc9dbc16cd18777a0b2f3eb028bc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3795e7d1c4c05b566fa767be1396beb9f3fc229b55de985b448265a8392946d1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f901beed38461bc77e10e456a0aa54c1ca6a112bb8a94b71db5059f1cfbbdbfa"
+    manifest_sha256 "d489518cf7de4adf360873b1052650400d6b4cd3e190ae18170e48741aca0b11"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "04115104be53ed56d842ffef2bc9d1f6bd2102b0394bcf855b027fd2825b3cd4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "dc79d2eca01643126df80ffaa5f531b7d8a2d4e91fb98f946c5d92a7a5857304"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e89b55d32e9a6111cb2e0c92afba8ec549a7fd1788e1aedb29d11c5b61af7338"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "66f5dd2a61c9dfb9d62f24a97921df4e94dffb7be87e3b2e117fcfd17a278a5c"
+    sha256 cellar: :any,                 x86_64_linux:      "411eec50ca2ee91cf2dd6c468fe9d232ae0d79817bcf3626d5f13a5a422b9671"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.Version=#{version}"), "./cmd/scw"
+    system "go", "build", *std_go_args(ldflags: "-X main.Version=#{version}"), "./cmd/scw"
 
     generate_completions_from_executable(bin/"scw", "autocomplete", "script", shell_parameter_format: :none)
   end

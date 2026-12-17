@@ -1,18 +1,18 @@
 class GoLibrespot < Formula
   desc "Spotify client"
   homepage "https://github.com/devgianlu/go-librespot"
-  url "https://github.com/devgianlu/go-librespot/archive/refs/tags/v0.7.1.tar.gz"
-  sha256 "25595b6dc1a4e030df74a2ca8ec9206052958b138f7453e75a0bb7233577df94"
+  url "https://github.com/devgianlu/go-librespot/archive/refs/tags/v0.10.8.tar.gz"
+  sha256 "aca6152722d8ee218466f41b9d4436f62fb25b42a86a4170cce41ccb5071ed96"
   license "GPL-3.0-only"
   head "https://github.com/devgianlu/go-librespot.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "16b97c3c124cf7017cda09378810639238d52295dd623c0fd4ffd37f5d56f781"
-    sha256 cellar: :any,                 arm64_sequoia: "de2b905f2f6d2c1a456791254c8d4c377a3d552c98448ee9fc293a21202205f5"
-    sha256 cellar: :any,                 arm64_sonoma:  "0d5a5a962592a46e38d8653d1d6dacd6b38147ce429773df1905b07836a0f47b"
-    sha256 cellar: :any,                 sonoma:        "1fe1dc4546772e9c55f71b26eecd8914e3f7492bae1804f36b049042abb986a3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5bab75619906a8ef10a661a03f4599dd5351c6c7ab3ca5fde2ebbbfe2e2b7f71"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a4917c7564cc077bbe491d407957c123d8035c4db508fa0fa79f936f6d8ffdc2"
+    manifest_sha256 "d63e533fe66ad3e4bb3e6593e41527de61e90b1529be45e6390d74fa8cfac0cb"
+    sha256 cellar: :any, arm64_golden_gate: "230dbe68d96af73b23e30e7ad74db8fd1176212c8abc437a61d1e08c716d0f50"
+    sha256 cellar: :any, arm64_tahoe:       "7009860dfde39edf2c069e97a9e33252a07de89874a5848a0c4981a8856a9c92"
+    sha256 cellar: :any, arm64_sequoia:     "7b2153d1b892ba7868e301e1877470a5eaf65df3b9772ad03436aa34d93aebc2"
+    sha256 cellar: :any, arm64_linux:       "b506e769ffd177d4b97c626d497f27e9121d139f5115807729f3f9adeea7fc66"
+    sha256 cellar: :any, x86_64_linux:      "548e392a36aad022c6389098f56b6c4604ae275a3686b197e32f5b38e6785caa"
   end
 
   depends_on "go" => :build
@@ -20,22 +20,25 @@ class GoLibrespot < Formula
   depends_on "flac"
   depends_on "libogg"
   depends_on "libvorbis"
+  depends_on "mpg123"
 
   on_linux do
     depends_on "alsa-lib"
   end
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
 
-    ldflags = %W[
-      -s -w
-      -X github.com/devgianlu/go-librespot.version=#{version}
-    ]
+    ldflags = %W[-X github.com/devgianlu/go-librespot.version=#{version}]
     ldflags << "-X github.com/devgianlu/go-librespot.commit=#{Utils.git_short_head(length: 8)}" if build.head?
 
     system "go", "build", *std_go_args(output: bin/"go-librespot", ldflags:), "./cmd/daemon"
-    (var/"log").mkpath
 
     # On macOS, create a minimal config that selects the correct backend.
     return unless OS.mac?

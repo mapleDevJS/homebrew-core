@@ -4,8 +4,8 @@
 class Mu < Formula
   desc "Tool for searching e-mail messages stored in the maildir-format"
   homepage "https://www.djcbsoftware.nl/code/mu/"
-  url "https://github.com/djcb/mu/releases/download/v1.14.0/mu-1.14.0.tar.xz"
-  sha256 "c5d338ee81664c29d18de757017942b14d01fe313d6fea82f8b7c66c6fd4354a"
+  url "https://github.com/djcb/mu/releases/download/v1.14.4/mu-1.14.4.tar.xz"
+  sha256 "3714ea0d1e4811bd2c160cc2e222dc00723485df9756e2d90f2bb66e90f894f7"
   license "GPL-3.0-or-later"
   head "https://github.com/djcb/mu.git", branch: "master"
 
@@ -18,14 +18,16 @@ class Mu < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "25ba167fd8092dafc7f4f7cbc5363d62602e46a0182ddfa67c2378a6e825bef6"
-    sha256 cellar: :any, arm64_sequoia: "46223fdb671533083bc863ac1ddd62394494ec02b089fcdf9ddf00525d46f4ed"
-    sha256 cellar: :any, arm64_sonoma:  "613ee156f85937789c665e21018205ee35109cd654a70323cb4c4b71dfed951a"
-    sha256 cellar: :any, sonoma:        "204a9d55f95d494a17921385202ef109acf17d7d6989aa5997397224c3a8a3c0"
-    sha256               arm64_linux:   "6426519de6db9a938c944fdaf363fcaa7864c6632551b00c8b28e8b0094dc450"
-    sha256               x86_64_linux:  "3ffb8f35c036c173b2b28fa1ceb569ac1f3bd552696b6c98a221d67cd91d8f18"
+    manifest_sha256 "9a8c2b8ce19fccfb3490050a54cb0abbed2a4ec72e2f83889d02402d31595606"
+    sha256 arm64_golden_gate: "81457d8a83e505445fe5f6d253f376e31c70620027b3289331a9b88e4e12b7e8"
+    sha256 arm64_tahoe:       "e01e887be6b15aacb1c693902926645e672a890d7876ed1236d1c8c76084e5d2"
+    sha256 arm64_sequoia:     "8e2496099cf4e129b35e529e82fb8fd1100aa0d9cd3779b2fc53cd1ed99425d5"
+    sha256 arm64_linux:       "dce42a315d16d1b41023fd88361ea68d45a125c67ba483733042ee5ff67c5092"
+    sha256 x86_64_linux:      "8c5ddd60097a65134b7535c178f7c3ceb56ed7719d9b0e52e5d68e2152b7952e"
   end
 
+  depends_on "cli11" => :build
+  depends_on "cmake" => :build
   depends_on "emacs" => :build
   depends_on "libgpg-error" => :build
   depends_on "libtool" => :build
@@ -33,17 +35,34 @@ class Mu < Formula
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
   depends_on "texinfo" => :build
-  depends_on "gettext"
+  depends_on "fmt"
   depends_on "glib"
   depends_on "gmime"
+  depends_on "guile"
+  depends_on "tl-expected"
   depends_on "xapian"
 
+  on_macos do
+    depends_on "llvm" => :build if DevelopmentTools.clang_build_version <= 1600
+    depends_on "gettext"
+  end
+
   conflicts_with "mu-repo", because: "both install `mu` binaries"
+
+  fails_with :clang do
+    build 1600
+    cause "needs std::views::join, missing from the macOS 14 SDK's libc++"
+  end
+
+  deny_network_access!
 
   def install
     system "meson", "setup", "build", "-Dlispdir=#{elisp}", *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
+
+    zsh_completion.install "mu/completion/mu-completion.zsh" => "_mu"
+    bash_completion.install "mu/completion/mu-completion.bash" => "mu"
   end
 
   # Regression test for:
@@ -51,7 +70,7 @@ class Mu < Formula
   # https://github.com/djcb/mu/issues/380
   # https://github.com/djcb/mu/issues/332
   test do
-    mkdir (testpath/"cur")
+    (testpath/"cur").mkpath
 
     (testpath/"cur/1234567890.11111_1.host1!2,S").write <<~EOS
       From: "Road Runner" <fasterthanyou@example.com>

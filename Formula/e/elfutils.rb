@@ -1,10 +1,13 @@
 class Elfutils < Formula
   desc "Libraries and utilities for handling ELF objects"
   homepage "https://fedorahosted.org/elfutils/"
-  url "https://sourceware.org/elfutils/ftp/0.194/elfutils-0.194.tar.bz2"
-  sha256 "09e2ff033d39baa8b388a2d7fbc5390bfde99ae3b7c67c7daaf7433fbcf0f01e"
-  license all_of: ["GPL-2.0-or-later", "GPL-3.0-or-later", "LGPL-2.0-only"]
-  revision 1
+  url "https://sourceware.org/elfutils/ftp/0.197/elfutils-0.197.tar.bz2"
+  sha256 "1fdf525f22dcf796d99a99ba3ea00a1f7b1ae5421bc62e8443a708920b99b904"
+  license all_of: [
+    "GPL-3.0-or-later", # programs
+    { any_of: ["GPL-2.0-or-later", "LGPL-3.0-or-later"] }, # libraries
+    "GFDL-1.3-no-invariants-or-later", # eu-readelf.1
+  ]
   compatibility_version 1
 
   livecheck do
@@ -13,8 +16,9 @@ class Elfutils < Formula
   end
 
   bottle do
-    sha256 arm64_linux:  "1ca43cc8af9766635f9484f007cd79152c35ddaf434e44eb8eaf79b7ca8682a3"
-    sha256 x86_64_linux: "4f5ee54efe423d3ac486aa5372af4ca8debf2e2626ef16d480e4c79f1681b2de"
+    manifest_sha256 "46b24b901607698b5452526c77ec18dece49dbd26dd35eb262c8386bb708071d"
+    sha256 arm64_linux:  "016cf02a099a01e3bd164512c49cc98de5e4c7d8b810bd184d5f2ef814d63848"
+    sha256 x86_64_linux: "8d8590853f50dc056092afa497854439954ae8c768c1330450a553f702f492ae"
   end
 
   depends_on "m4" => :build
@@ -25,12 +29,13 @@ class Elfutils < Formula
   depends_on "zlib-ng-compat"
   depends_on "zstd"
 
+  deny_network_access!
+
   def install
     args = %w[
       --disable-silent-rules
       --disable-libdebuginfod
       --disable-debuginfod
-      --program-prefix=elfutils-
       --with-bzlib
       --with-lzma
       --with-zlib
@@ -42,6 +47,6 @@ class Elfutils < Formula
   end
 
   test do
-    assert_match "elf_kind", shell_output("#{bin}/elfutils-nm #{bin}/elfutils-nm")
+    assert_match "elf_kind", shell_output("#{bin}/eu-nm #{bin}/eu-nm")
   end
 end

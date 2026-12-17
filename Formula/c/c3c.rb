@@ -1,8 +1,8 @@
 class C3c < Formula
   desc "Compiler for the C3 language"
-  homepage "https://github.com/c3lang/c3c"
-  url "https://github.com/c3lang/c3c/archive/refs/tags/v0.7.11.tar.gz"
-  sha256 "2d5fd6b0757549062af5162516b4715bf9af693de683cc9d8b1e81306432278b"
+  homepage "https://c3-lang.org"
+  url "https://github.com/c3lang/c3c/archive/refs/tags/v0.8.7.tar.gz"
+  sha256 "c64184b324f956ebe9f5d0dc0bd508cf18f2053dec41fd4f0fb822efa872b4a3"
   license "LGPL-3.0-only"
   head "https://github.com/c3lang/c3c.git", branch: "master"
 
@@ -15,36 +15,39 @@ class C3c < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "c9474c09936af323ffe8079d408f58b005f4285fa719e463e2d4c388376d212f"
-    sha256 cellar: :any,                 arm64_sequoia: "a4533e634978fa827e8f8aa1811ebb146c106a191f4bb901cabb0c1421965757"
-    sha256 cellar: :any,                 arm64_sonoma:  "0ce8022328b926ccd7c30178ee811418b929bda1bc9a0d5b4196720dd8fc5eba"
-    sha256 cellar: :any,                 sonoma:        "90501205402d067e4bd39f3602b10a9f281946c166121430b48d150f2c7395d2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a5a770911ac6c9694cdf6655eda29a81b3e83b9f7b697058cdc55c330e4fe523"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f47851237779fa5383e7b4fc2f868b1b4680e7b716f02802e9d9b2888566930e"
+    manifest_sha256 "6583f4274533fd2636c03f3527c87fd19d7c0a2a99a1821016c664d9f2824a5d"
+    sha256 cellar: :any, arm64_golden_gate: "3ae3a74f098eb31f0cf9187136d16a2132378de220e8b92881bd914f0dc75391"
+    sha256 cellar: :any, arm64_tahoe:       "63cece109b800dad71aa29571434cdea1ebc9ff5cc1bb12b0fd4ff278a36b37f"
+    sha256 cellar: :any, arm64_sequoia:     "ab6fef246133ad176ffd042bb32cb8a78fb8004caefbce350232ff426edd2f16"
+    sha256 cellar: :any, arm64_linux:       "633e277fd9e40efdc38253633caa8fcff670b2799821ea99d031038eeb607316"
+    sha256 cellar: :any, x86_64_linux:      "714c938bca984ad24734276d374a447d3414d5bb7cd78b2415f003196d45450c"
   end
 
   depends_on "cmake" => :build
-  depends_on "lld@21"
-  depends_on "llvm@21"
+  depends_on "lld"
+  depends_on "llvm"
 
   uses_from_macos "curl"
 
+  deny_network_access!
+
   def install
-    lld = Formula["lld@21"]
-    llvm = Formula["llvm@21"]
+    lld = Formula["lld"]
+    llvm = Formula["llvm"]
 
     args = [
       "-DC3_LINK_DYNAMIC=ON",
       "-DC3_USE_MIMALLOC=OFF",
       "-DC3_USE_TB=OFF",
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-      "-DLLVM=#{llvm.opt_lib/shared_library("libLLVM")}",
-      "-DLLD_COFF=#{lld.opt_lib/shared_library("liblldCOFF")}",
-      "-DLLD_COMMON=#{lld.opt_lib/shared_library("liblldCommon")}",
-      "-DLLD_ELF=#{lld.opt_lib/shared_library("liblldELF")}",
-      "-DLLD_MACHO=#{lld.opt_lib/shared_library("liblldMachO")}",
-      "-DLLD_MINGW=#{lld.opt_lib/shared_library("liblldMinGW")}",
-      "-DLLD_WASM=#{lld.opt_lib/shared_library("liblldWasm")}",
+      "-DLLVM_DIR=#{llvm.opt_lib}/cmake/llvm",
+      "-DLLVM=#{llvm.opt_lib}/#{shared_library("libLLVM")}",
+      "-DLLD_COFF=#{lld.opt_lib}/#{shared_library("liblldCOFF")}",
+      "-DLLD_COMMON=#{lld.opt_lib}/#{shared_library("liblldCommon")}",
+      "-DLLD_ELF=#{lld.opt_lib}/#{shared_library("liblldELF")}",
+      "-DLLD_MACHO=#{lld.opt_lib}/#{shared_library("liblldMachO")}",
+      "-DLLD_MINGW=#{lld.opt_lib}/#{shared_library("liblldMinGW")}",
+      "-DLLD_WASM=#{lld.opt_lib}/#{shared_library("liblldWasm")}",
     ]
     args << "-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON" if OS.linux?
 
@@ -63,7 +66,7 @@ class C3c < Formula
   end
 
   test do
-    (testpath/"test.c3").write <<~EOS
+    (testpath/"test.c3").write <<~C3
       module hello_world;
       import std::io;
 
@@ -71,7 +74,7 @@ class C3c < Formula
       {
         io::printn("Hello, world!");
       }
-    EOS
+    C3
     system bin/"c3c", "compile", "test.c3", "-o", "test"
     assert_match "Hello, world!", shell_output("#{testpath}/test")
   end

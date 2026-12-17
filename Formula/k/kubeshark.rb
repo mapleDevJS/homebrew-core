@@ -1,8 +1,8 @@
 class Kubeshark < Formula
   desc "API Traffic Analyzer providing real-time visibility into Kubernetes network"
   homepage "https://kubeshark.com"
-  url "https://github.com/kubeshark/kubeshark/archive/refs/tags/v53.2.0.tar.gz"
-  sha256 "8d7e17587d674ca1d504cc3aa27a3148cd10f2133c605ed0a82b5e1ec8f835a9"
+  url "https://github.com/kubeshark/kubeshark/archive/refs/tags/v53.6.0.tar.gz"
+  sha256 "b613c35a7c955b681e8517d9608c5ef28f429f72632020a4241df1428c7444c8"
   license "Apache-2.0"
   head "https://github.com/kubeshark/kubeshark.git", branch: "master"
 
@@ -15,19 +15,24 @@ class Kubeshark < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8c13c4f66f5d37f6f342f567675ccee27dc09c0df354d11c56cd51a955e64990"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4cb3db6c612f932d2f26a08358544dc0b7bb3ceeaaa60cbd0cfe75fd4a26470a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c2f58fb32d56800f79bac69f05518ee611a414cb5f2284fb9b4e31d64a810515"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e6474b327df02254cbacaccf1c9ca8c453211dee9f237e1a243768ccb3a7c5bc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "62f0a6653cde3a181b32abcf57941bcda613e468cb3cbc87bec06e1a2ce6ac1b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5fbeb5dcde9797196dfedbcfe28eb3d66fb7594932d4b76ddea42533a9476f31"
+    manifest_sha256 "14dc33aae1ddaa8d7e8d5bdfdb00ef566a0480a159c867669e8ffc1dbf26d780"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5868c967311e7989ca6b8dc837dbf766936be4c1d3c97e5834ba9c86bcfe474c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3650fd082d8d4ce6d12f50d11ff23eda6e28b4a1401a8c85850688d1135819b6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2ccc1203f3b3a18e2985c67da13f76ed7addbde1f5e18d03e489105d34262fdb"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f512b8f6ce987083895aff48cb71d1f63a6ccefbe76c4b27845805330a3dec36"
+    sha256 cellar: :any,                 x86_64_linux:      "95dc8de170d1112a46be6dfb4ad011ca02c75f1ec2a1367a9cd5b8971602c95f"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X "github.com/kubeshark/kubeshark/misc.Platform=#{OS.kernel_name}_#{Hardware::CPU.arch}"
       -X "github.com/kubeshark/kubeshark/misc.BuildTimestamp=#{time}"
       -X "github.com/kubeshark/kubeshark/misc.Ver=v#{version}"

@@ -10,6 +10,7 @@ class Pidof < Formula
 
   bottle do
     rebuild 2
+    manifest_sha256 "647281b53cf2ea945fe5c48207bad948159f8d1d9ca6f19e5258406afb95b0a9"
     sha256 cellar: :any_skip_relocation, arm64_tahoe:    "a4a39bf5d7afe77664897dcd7eb1eb696554d932724b266fd0ff54b8f9a7602b"
     sha256 cellar: :any_skip_relocation, arm64_sequoia:  "4ec5871a736544b3d218e48cb3883ae457aa097eb0b9a37e666d069d00080fb4"
     sha256 cellar: :any_skip_relocation, arm64_sonoma:   "b066475e9ddce61ef79c68b32e46f173c2c8c685a7269f30fb966efc137bccd8"
@@ -20,7 +21,6 @@ class Pidof < Formula
     sha256 cellar: :any_skip_relocation, ventura:        "0accd2ab3d57c68efa55bd50dfc7c5343ce1da7f6c9e76d534a6d6a234209973"
     sha256 cellar: :any_skip_relocation, monterey:       "1509f0473f6860e3836d43ed83f594982c3e4aa4af5b2a6be3f69ee55e1f74d1"
     sha256 cellar: :any_skip_relocation, big_sur:        "c3a5a73563d4ca6e329d293423f19639e98151ec72505fb926b00eab067cac55"
-    sha256 cellar: :any_skip_relocation, catalina:       "634f42559aaa0582a6700c268737ba7cb7ec3bdadf2f3aa37c5a846604759459"
   end
 
   # `nightproductions.net` is no longer accessible
@@ -29,6 +29,8 @@ class Pidof < Formula
 
   # Hard dependency on sys/proc.h, which isn't available on Linux
   depends_on :macos
+
+  allow_network_access! [:build, :test]
 
   def install
     # Fix "error: call to undeclared function 'strcasestr'" and "error: call to undeclared function 'kill'"

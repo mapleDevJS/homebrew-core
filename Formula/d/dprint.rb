@@ -1,23 +1,30 @@
 class Dprint < Formula
   desc "Pluggable and configurable code formatting platform written in Rust"
   homepage "https://dprint.dev/"
-  url "https://github.com/dprint/dprint/archive/refs/tags/0.53.2.tar.gz"
-  sha256 "1566f8ff30ba93b2826edc01488723971b05dd2928391ced4a1413c4e84cddbe"
+  url "https://github.com/dprint/dprint/archive/refs/tags/0.67.1.tar.gz"
+  sha256 "65e13184be346ae3ee55044842c286dd6c9fb97df892fcd64113479307e9b69d"
   license "MIT"
   head "https://github.com/dprint/dprint.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d263f49867bb80c45ae1487e7cf0bfd809a2bd4ef8c9f3a9fe14c34ed936805c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d9f6718a518739108f62b3a31e44397458b3ca79f11baabfd9bc891ebf41bdbb"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f6407b2f0343d36f7e29fb2bba02393a44ea40b96a350cebe868d953eb765933"
-    sha256 cellar: :any_skip_relocation, sonoma:        "eb78a069bbbf51b37632a7ecc000c12dec8d40fe1d6f7dffd2c41341533d4697"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c810f317087214d3b67bccb6754d9d04194d37d06d52e91194a2517f33275849"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f6d78913400d2f01ec0eb8a0676a369449e91424fb8ec784a9db35d483d794c3"
+    manifest_sha256 "5fcde9d2ba5fb00b90de894497464192529ffce2754aa75d19982078ba02f0c5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "27bc5d978bc80b6d1151ccc5a9b1c1dd234392c488477698ffd33ef11d9be6f5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ac1a613c2a210a38c72c1f9e3e166e54d88ec61c17efb340995be8dca439bada"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "dacec44d8057a09b53aeb45b1ee0ce7c1535a181be2a6439d2701cc5000e07cc"
+    sha256 cellar: :any,                 arm64_linux:       "4f023b76beb1cec2dd63edb62f6f73dd723c885a8c547e124c61cde65956fbf2"
+    sha256 cellar: :any,                 x86_64_linux:      "4c53866988b0051a7b12e606bd54d5b60b61552194212a7a9d6a484fcace74df"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "xz" # required for lzma support
+
+  # Test downloads dprint formatter plugins
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     ENV.append_to_rustflags "-C link-arg=-Wl,-undefined,dynamic_lookup" if OS.mac?

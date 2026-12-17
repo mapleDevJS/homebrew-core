@@ -1,8 +1,8 @@
 class Azcopy < Formula
   desc "Azure Storage data transfer utility"
   homepage "https://github.com/Azure/azure-storage-azcopy"
-  url "https://github.com/Azure/azure-storage-azcopy/archive/refs/tags/v10.32.2.tar.gz"
-  sha256 "83ece86f70b36492670e8ac08ecd7a2f9419713a34e1f347c05e58f16ddb2df3"
+  url "https://github.com/Azure/azure-storage-azcopy/archive/refs/tags/v10.34.3.tar.gz"
+  sha256 "b524e619102a789b8d575006a45601ffdf52f937026fde88aedd799539399025"
   license "MIT"
   head "https://github.com/Azure/azure-storage-azcopy.git", branch: "main"
 
@@ -12,18 +12,24 @@ class Azcopy < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "296ae293c65b15cb7390aec99f0d1db93b171659812f04123dae6554810c1aee"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "88e8bcde409f30b0a158c816c7d57ca7d7e952f4b3e4f334a880483defe28d4a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "945d9cac55f36cc62fbcaf1ff408a69b72abd92631f17b8738df624f39235b70"
-    sha256 cellar: :any_skip_relocation, sonoma:        "30f2c01346bc661efced343bd81e311d70ff91b70c6de93968f7c7a3da0cb979"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bdd46b134c2baa5b8d376a4e44f47353eec0e14d31328c66ce77cd4c84812f4b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3313cc0a75b5effddb92efe1c0ec078f65c18b59a3c853834cd89958b4e9f5a9"
+    manifest_sha256 "dbccddc96bdfff1f1aa3a62d0a97ae01b5367799971a4c63d049857ba5a7145d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "af489e6e9e7580683e32000e1962eb1f498ab6bbaaf05ded778e9983437bf90d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ec0dbe76fa42bfff86b887a8dfadb311277effe2b4908a102b6acba88ff05d0b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4d50cea492c98f26b00ece8aa9230fcf665d0eff36e1dc7bf8ca630a7f01ce87"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "03be519f0cc33a2e4c5e30b658980b8d8587b4bc80791ea9903f71ab3a771d82"
+    sha256 cellar: :any,                 x86_64_linux:      "34a4bb58e1cd903aaffbf6dc76504f772ea084168d3a9e9ec4b4068cee5cfeb9"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
 
     generate_completions_from_executable(bin/"azcopy", shell_parameter_format: :cobra)
   end

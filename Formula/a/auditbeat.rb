@@ -2,22 +2,28 @@ class Auditbeat < Formula
   desc "Lightweight Shipper for Audit Data"
   homepage "https://www.elastic.co/beats/auditbeat"
   url "https://github.com/elastic/beats.git",
-      tag:      "v9.3.2",
-      revision: "45ad74566fce5c8c6f1df8a6b90cfa76310cfcfb"
+      tag:      "v9.6.0",
+      revision: "65c673ed2474c0d30a862712d7d5289c0f169e9a"
   license "Apache-2.0"
   head "https://github.com/elastic/beats.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7209445caa7149fbbbd902bb7cf1940ed49739e3deab21ac2cfad90dad07f5da"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "452b9869f55ffb18c515142950ffdff78c6e4883a6cfd0f983b2f1a993e9a03f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "597d523a38ef0037fd68262c4127e9c7795669ee7a022e26c7da770f5bddb998"
-    sha256 cellar: :any_skip_relocation, sonoma:        "2d4c66b5bf70e11761622cd6a45e0897bf0659198613d89813d28ebf273fc0e3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b46016a5e3b5b3e534e5e04c5d10952157ec1fad416054f224dc3a944afcfcad"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a4089ac6feec06514fd5779485b992c1bfbb64048244336618d6a9a66810d8c7"
+    manifest_sha256 "0b9ce61b16a207488514cffdd49b324dd9b84aab5c57170c89c2aa269c12950d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "79710f647a603f5f1b54a9ffd1c8003c1ac5ceb88f8cc524aa07392c91096149"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "da47d5880adacf54ed9b0e476bbc385a559d8191b4bff2382a02c82d29bdb0e6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "778d4f565a3df3efa47ce025b6582ac8530cd10c857710598483108cc1281b87"
+    sha256 cellar: :any,                 arm64_linux:       "ca6ee4389e772fe084fd613c238f2d8ca29286220ecd66ca58f713f58577b4be"
+    sha256 cellar: :any,                 x86_64_linux:      "87802c19e33f3183b3433a6649c0bedc53d5f1682767f898089db12bdad982ff"
   end
 
   depends_on "go" => :build
   depends_on "mage" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
@@ -72,18 +78,15 @@ class Auditbeat < Formula
         filename: auditbeat
     YAML
 
-    pid = spawn bin/"auditbeat", "--path.config", testpath/"config", "--path.data", testpath/"data"
-    sleep 5
-    touch testpath/"files/touch"
-    sleep 10
-    sleep 20 if OS.mac? && Hardware::CPU.intel?
+    with_test_process(bin/"auditbeat", "--path.config", testpath/"config", "--path.data", testpath/"data") do
+      sleep 5
+      touch testpath/"files/touch"
+      sleep 10
 
-    assert_path_exists testpath/"data/beat.db"
+      assert_path_exists testpath/"data/beat.db"
 
-    output = JSON.parse((testpath/"data/meta.json").read)
-    assert_includes output, "first_start"
-  ensure
-    Process.kill("TERM", pid)
-    Process.wait(pid)
+      output = JSON.parse((testpath/"data/meta.json").read)
+      assert_includes output, "first_start"
+    end
   end
 end

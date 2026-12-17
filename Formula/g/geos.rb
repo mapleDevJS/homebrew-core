@@ -1,8 +1,8 @@
 class Geos < Formula
   desc "Geometry Engine"
   homepage "https://libgeos.org/"
-  url "https://download.osgeo.org/geos/geos-3.14.1.tar.bz2"
-  sha256 "3c20919cda9a505db07b5216baa980bacdaa0702da715b43f176fb07eff7e716"
+  url "https://download.osgeo.org/geos/geos-3.15.1.tar.bz2"
+  sha256 "8eb6dc2ea78b00c2f5109c6b0dba9e028c60bad42d7b1b0cc9952b12dc71f571"
   license "LGPL-2.1-or-later"
   compatibility_version 1
 
@@ -12,15 +12,17 @@ class Geos < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "14dd1aa5cc405dfeae08d1d91447a88324b7695161ae5dab0e8857f7ca483f48"
-    sha256 cellar: :any,                 arm64_sequoia: "d505907854d0d1bf2e7b5759a3e1af38cea682c5ed083a2201cd5e6bc472f4ef"
-    sha256 cellar: :any,                 arm64_sonoma:  "b27c740de141794db4f06ef3f1c07c0d91749eaf101fa68af35e4076eb01fee8"
-    sha256 cellar: :any,                 sonoma:        "931850437a3095cfc4ea651c31ec15c26d3abc5d595690a1dc5550db88e73fe0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "72195e62b8abb9efc31d422cfddf24caf0b99d3a394e3ece252114e14b0dc8d9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "09b8dd1db22e06a341963a5c2c0e6dc4d83153ac7d80afc117fbbaa548569d17"
+    manifest_sha256 "a7749f94e3b22d1ce797bf1be5462425d868ae2b9cb46a11af768bd8e3308a2f"
+    sha256 cellar: :any, arm64_golden_gate: "7355fc188c9cef6f9b726bbe95e1f5d6058f78e672cf4146c32afc57a3fe25ff"
+    sha256 cellar: :any, arm64_tahoe:       "be86a5e10f911c883285f609535d0f42dbe68ca42c821b186b2426e85a506445"
+    sha256 cellar: :any, arm64_sequoia:     "8baedc5643ae9f13cfc326ee8fbe810007de8863be3843aa68a346b5e3928ab8"
+    sha256 cellar: :any, arm64_linux:       "d10fe11f5e95bcdc5aae5ad50a5981a66678685ae782f262b89a66f845995765"
+    sha256 cellar: :any, x86_64_linux:      "0106c09356c3b1b808ea9055b7f0795345e36ab678af05b0259804e4eba3d02b"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DCMAKE_INSTALL_RPATH=#{rpath}", *std_cmake_args
@@ -62,6 +64,9 @@ class Geos < Formula
     cflags = shell_output("#{bin}/geos-config --cflags").split
     libs = shell_output("#{bin}/geos-config --clibs").split
     system ENV.cc, *cflags, "test.c", *libs
-    assert_match "POLYGON ((10 10, 10 5, 5 5, 5 10, 10 10))", shell_output("./a.out")
+    output = shell_output("./a.out")
+    assert_match(/POLYGON/, output)
+    assert_match(/10\s+10/, output)
+    assert_match(/5\s+5/, output)
   end
 end

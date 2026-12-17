@@ -1,35 +1,52 @@
 class Zellij < Formula
   desc "Pluggable terminal workspace, with terminal multiplexer as the base feature"
   homepage "https://zellij.dev"
-  url "https://github.com/zellij-org/zellij/archive/refs/tags/v0.44.0.tar.gz"
-  sha256 "be413dc49d7bff1be6502a1998664b015b77ad55636d72e0497cfc66d4a4cdf6"
+  url "https://github.com/zellij-org/zellij/archive/refs/tags/v0.46.1.tar.gz"
+  sha256 "f512621f3f54970ba46fc736e0f6581a438db9da1e5c3a8b69b314296f938a80"
   license "MIT"
   head "https://github.com/zellij-org/zellij.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3cbcca3b96b2fd6921131b268c6eda24d65ba0c8bedfccb3a46ef75b807fe6b3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ba199471fcabfc05ac8ba91846dd6d2104cd15889ed499a18f33ff066fa1a368"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8a837f3eb4f66086c0e8ec8abd82f4820c4afa7e8fc8a18477467e391e362dc6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "cc7144e7bd3e50f4e03ae6336bcb4e7ecc533c1caf93e74695eb37837dd3c65e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a1f48f98f3159d6091eb7fc3c40bf912956feb3f1adf74fdea6e8f801ddacf1d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1028ca00d14f72d262c84724cb3627e67908cefc25ccb0e9897c4269183b54e0"
+    manifest_sha256 "da9e74987f339262b3c619e668517d2eec80b428b64c5ffbc944fc3a4990ae59"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "669a0f13a411e37c041d881bd0b9c539d0d0c3dd39a31adb3c7d60e45c1ebb0f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d4425d2be6ac9bfd1d430ac66206c8ac2dc07279bd75a64b5e599a243051ca20"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ca96161d925e132f3e319dc73d787a32f00ccb1846262ad209d0607a885b250e"
+    sha256 cellar: :any,                 arm64_linux:       "18cd60e697c4748430ff30a4de1fc81f0945a8e9694ed336d6081979c897b580"
+    sha256 cellar: :any,                 x86_64_linux:      "45ba5683f68de058135dd3e2d18cf05a55ac98b90e54e7130a21498f2f9f1f5f"
   end
 
   depends_on "rust" => :build
-  depends_on "openssl@3"
+
+  uses_from_macos "curl"
 
   on_linux do
-    depends_on "zlib-ng-compat"
+    depends_on "openssl@4" => :build
+    depends_on "pkgconf" => :build
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
     # Ensure that the `openssl` crate picks up the intended library.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix if OS.linux?
 
-    system "cargo", "install", *std_cargo_args
+    # Remove vendored_curl from default features
+    features = %w[plugins_from_target web_server_capability terminal]
+    system "cargo", "install", "--no-default-features", *std_cargo_args(features:)
 
     generate_completions_from_executable(bin/"zellij", "setup", "--generate-completion")
+  end
+
+  service do
+    run [opt_bin/"zellij", "web"]
+    keep_alive true
+    environment_variables PATH: std_service_path_env
+    log_path var/"log/zellij.log"
+    error_log_path var/"log/zellij.log"
   end
 
   test do

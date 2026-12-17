@@ -1,8 +1,8 @@
 class Tlsx < Formula
   desc "Fast and configurable TLS grabber focused on TLS based data collection"
   homepage "https://github.com/projectdiscovery/tlsx"
-  url "https://github.com/projectdiscovery/tlsx/archive/refs/tags/v1.2.2.tar.gz"
-  sha256 "f8f978b036b97b212ab4b954ba4a533adcb0425123d9dd8a4cde2d4948776628"
+  url "https://github.com/projectdiscovery/tlsx/archive/refs/tags/v1.5.0.tar.gz"
+  sha256 "09d4a82829fe4de008d7fe66fdc48ec9a1e1f9650e360c51c0579198e091c252"
   license "MIT"
   head "https://github.com/projectdiscovery/tlsx.git", branch: "main"
 
@@ -12,18 +12,24 @@ class Tlsx < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4291b474496c88a848df107ed0e5c0a20917d5858dcbead2d3e6a4fe8086bb7d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "9090bd262bd6ea5cc921a3f0b6894649c6ac4d96afacb7407f13f80ea83de322"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b74859eafbc1d675e52f0ab5d15ba20370741306449e4c52c28dcb4ce44ca201"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4e3064fce8c98ee4e79d663757f408facbd3e2f254cc0354bbb95fbad9a445b0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ef98c1b39e5e5d2ada900b78e14b53f153e78fc051722b3a6268022577c0b694"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6a134a2f3c2d08aab972728abea7f6ff18392d77d730e6bc57c2ed3c2fbc5c1d"
+    manifest_sha256 "e6d50fcbc7976a0881c6f2fad9a986c7165e0f934550d2ee8749b5ffe2c7773a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c8078aded2246d2052853710297fd599595f0685c19d96b31a5e2ab4ac680d96"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d9a1205e20b4d070752ba14cc6f1fa1a557b545de61eb7ab94c7477a4913709f"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "bd20c6d8ea43c53363e1e8a8463c9962d9cf3fca3399f68964fae7e154b54b68"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "4c5bf4cffaf6875b895cc9629a51f3e482c6f7db3a20a046b82b9ce00ed519b9"
+    sha256 cellar: :any,                 x86_64_linux:      "af813a1dd149745aeebaf4dd113db073fcb84570ebbdcab815fd571d31ce2100"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/tlsx"
+    system "go", "build", *std_go_args, "./cmd/tlsx"
   end
 
   test do

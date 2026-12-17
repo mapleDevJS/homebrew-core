@@ -1,21 +1,28 @@
 class StaticWebServer < Formula
   desc "High-performance and asynchronous web server for static files-serving"
   homepage "https://static-web-server.net"
-  url "https://github.com/static-web-server/static-web-server/archive/refs/tags/v2.42.0.tar.gz"
-  sha256 "7ef8ad8f22c4655979771d0e269aaf8232617b815fd5528342ecfc7061ecacb8"
+  url "https://github.com/static-web-server/static-web-server/archive/refs/tags/v2.44.4.tar.gz"
+  sha256 "69b3532a808a6c06b0c0c83a17f0b810cc6a74c1da8d1ab3c3012399ccc424c6"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/static-web-server/static-web-server.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "594677fdf478948ce8261391896c7b312d390799924d1b594224787fef2a899f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5bb1a0088eb9ac3ba9b51bdbed850bb934d1822f68cc787afb55975106e711f0"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8d8a8336bcfd04fd0f2eaa67b5ce84e2d7aa6336e9276efc65f7e3573c502b78"
-    sha256 cellar: :any_skip_relocation, sonoma:        "fdd9af0e70135e91dc17060fdbe8576405f9b3a796d133bce733e41deca62b4a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "be4e4cae5cf5af104d658dcbccb42ae251b76fea007a899b0a4e71d60aef132f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1a47bb0c0590b3e99e185407e7cda710f6b057f7ac66cd106c3c2804e678b2e9"
+    manifest_sha256 "c15689b9a9322cfa1654f55b73efeed462720fb6ffdd06c56668c2afba907091"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "71708b844c175c23f2a401e88fc65356605892dbe1ae6ecd652fdad3d1f2e383"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b2080e30e25bf42488942064b880a944a61ac897669f2e2bb7270af8112bcf3b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f419ad52f3cdbffdd4b13fe64622d3734b9cd134167d92ecb1a7c7f14da1fc14"
+    sha256 cellar: :any,                 arm64_linux:       "4a4eb38f49caae10d20e5c3188ed0c99b0e114ae9091ea1204528bfe248a25ac"
+    sha256 cellar: :any,                 x86_64_linux:      "e2cd684b64b366fa3708572acdd74a393227ceb8fce16f5bc87f70c56822cdd7"
   end
 
   depends_on "rust" => :build
+
+  # `test do` block runs a local HTTP server.
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args
@@ -38,15 +45,11 @@ class StaticWebServer < Formula
     HTML
 
     port = free_port
-    pid = spawn bin/"static-web-server", "--port", port.to_s, "--root", testpath.to_s
-    sleep 2
+    with_test_process(bin/"static-web-server", "--port", port.to_s, "--root", testpath.to_s) do
+      sleep 2
 
-    begin
       response = shell_output("curl -s http://127.0.0.1:#{port}")
       assert_match "Hello, Homebrew!", response
-    ensure
-      Process.kill("TERM", pid)
-      Process.wait(pid)
     end
   end
 end

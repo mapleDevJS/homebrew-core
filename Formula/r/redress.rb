@@ -1,8 +1,8 @@
 class Redress < Formula
   desc "Tool for analyzing stripped Go binaries compiled with the Go compiler"
   homepage "https://github.com/goretk/redress"
-  url "https://github.com/goretk/redress/archive/refs/tags/v1.2.60.tar.gz"
-  sha256 "7dee98bf85a12172b7cadc56da9070b22cfdd921742e4249acb0d26517e2f16d"
+  url "https://github.com/goretk/redress/archive/refs/tags/v1.2.108.tar.gz"
+  sha256 "132dc2b292c45e090c6182e0fba4ca086c74315733a694107b455122cecc590b"
   license "AGPL-3.0-only"
   head "https://github.com/goretk/redress.git", branch: "develop"
 
@@ -12,22 +12,27 @@ class Redress < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4c7744f55291ee60ed93aea0b61c8db5cc475e97e122b6dfd2e77dba4b9fbf5f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7d627355872eba81f4a544d5d8348e6cd3ea81bcd45158a2d7bb8470282edbb4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b1ba9b36fd1b80779ff9dc989eb6c13cb718413f4b0e73059788e8e9f13b4dce"
-    sha256 cellar: :any_skip_relocation, sonoma:        "200d7a654d06ca19b34cacd20e6689090798aecc45b1c91108b5bcc5463960a9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d5c474f66748f7ee8f513db2e35f8c26f3b06a9335a072053bc573b171f0c6a6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "640cb30738a52a93b3e3f85300272a7f67f262f77248cc05eb304b80262238cd"
+    manifest_sha256 "4697a0a2673eb70ef888b1cb14cbe5e5ff11310f9cb94b9bd83045ab515bb48d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "411ee330d6b672ad4d2802595dba80cd1d0abff5ca75ec12d54a1f79ca3a18cc"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8a403eb2c552cd27613723bb1590b18e3bae9242f8eae48c5da681ba63870163"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "39bc28c33e0d18b54ab3970f9de46f4ecc2cbae78ac0eaac037fe8d7a4ecc757"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "5c6e206d9fd4accb6e710faac82f2d22a1d9b4bdca0a108a42b698c5436aa870"
+    sha256 cellar: :any,                 x86_64_linux:      "24b8a4b552ed912d84ec06255653945da709a71ddeb01d75e5d6f5cdfd34f5a0"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     # https://github.com/goretk/redress/blob/develop/Makefile#L11-L14
     gore_version = File.read(buildpath/"go.mod").scan(%r{goretk/gore v(\S+)}).flatten.first
 
     ldflags = %W[
-      -s -w
       -X main.redressVersion=#{version}
       -X main.goreVersion=#{gore_version}
       -X main.compilerVersion=#{Formula["go"].version}

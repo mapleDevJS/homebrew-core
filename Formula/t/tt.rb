@@ -1,8 +1,8 @@
 class Tt < Formula
   desc "Command-line utility to manage Tarantool applications"
   homepage "https://github.com/tarantool/tt"
-  url "https://github.com/tarantool/tt/releases/download/v2.12.0/tt-2.12.0-complete.tar.gz"
-  sha256 "6f1faff3b915dfa218da3604e9fb64bcefd0458f4bd481e185466c9fd2fffd29"
+  url "https://github.com/tarantool/tt/releases/download/v3.0.0/tt-3.0.0-complete.tar.gz"
+  sha256 "a25384b76951b3bb235b0d3bdd61dc4b77b26e633fac02187189128f6b30a47f"
   license "BSD-2-Clause"
 
   # There can be a notable gap between when a version is tagged and a
@@ -14,12 +14,12 @@ class Tt < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d53aa207f7ca4a6e51f9f820693f38fe9b2c4b8d69dedb74aff1d5cf02f05ebe"
-    sha256 cellar: :any,                 arm64_sequoia: "c09ddafbc0b5a59a8f4b05c194d1a5d2f84ff105aff379ead80025aaa76fcde1"
-    sha256 cellar: :any,                 arm64_sonoma:  "9b81d4af15274939f3b3b7a7a2c4f13222d6c824f28149817ced0e87b6ec3dea"
-    sha256 cellar: :any,                 sonoma:        "fdc2c8401579792eaa291bd25fb650053c3af2ebf5f402b361e2e7aad06049b9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b2746cbecabd336b05302fb3d97b583cc96d874b4c0891818dbd293107df3025"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "159de42264f042cbffb7032e01c7427c5d6f81361d929b811e9fd139404cfbc8"
+    manifest_sha256 "fdf0dc0a80b5d4c348ff60aa1d20dd6f5f19ab36cd15d7d29e0d3ec38985b1a4"
+    sha256 cellar: :any, arm64_golden_gate: "9694f67967680ecebea4000714480e10475a3054d37493c4d8a81354d36c326a"
+    sha256 cellar: :any, arm64_tahoe:       "bfc268d707eeae7e744409fc0bfdfdf65b70789ff87bde2fca9c04f01f03223a"
+    sha256 cellar: :any, arm64_sequoia:     "6b5b38605df471764581df34a1ccdbb1aea7e2aa69375606d4736a7d04c3dfcc"
+    sha256 cellar: :any, arm64_linux:       "fad548c6da74858fd3d07dda709801bbfedd2ba848245d707598caf00d67091b"
+    sha256 cellar: :any, x86_64_linux:      "99e751d523efde9ca9517ab93ee71a83fb7baf9791cc51b2ea872856cf50c0b1"
   end
 
   depends_on "go" => :build
@@ -31,22 +31,25 @@ class Tt < Formula
   uses_from_macos "unzip"
   uses_from_macos "zip"
 
-  on_macos do
-    depends_on "bash-completion"
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
   end
 
   def install
-    ENV["TT_CLI_BUILD_SSL"] = "shared"
+    ENV["TT_CLI_BUILD_SSL"] = "openssl"
     system "mage", "build"
     bin.install "tt"
-    (etc/"tarantool").install "package/tt.yaml.default" => "tt.yaml"
 
+    # Avoid bash completion being manually sourced due to
+    # https://docs.brew.sh/Shell-Completion#bash
     generate_completions_from_executable(bin/"tt", "completion")
+    (share/"bash-completion/completions").install bash_completion.children
   end
 
   test do
-    system bin/"tt", "init"
-    system bin/"tt", "create", "cartridge", "--name", "cartridge_app", "-f", "--non-interactive", "-d", testpath
-    assert_path_exists testpath/"cartridge_app/init.lua"
+    system bin/"tt", "create", "single_instance", "--name", "test_app", "-f", "--non-interactive", "-d", testpath
+    assert_path_exists testpath/"test_app/init.lua"
   end
 end

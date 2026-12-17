@@ -1,11 +1,10 @@
 class Lld < Formula
   desc "LLVM Project Linker"
   homepage "https://lld.llvm.org/"
-  url "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.2/llvm-project-22.1.2.src.tar.xz"
-  sha256 "62f2f13ff25b1bb28ea507888e858212d19aafb65e8e72b4a65ee0629ec4ae0c"
-  # The LLVM Project is under the Apache License v2.0 with LLVM Exceptions
+  url "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/llvm-project-23.1.7.src.tar.xz"
+  sha256 "dad1251bcc0b96000c6dc68097b571b7de9794cb77c30c0adbd35d297de6923c"
   license "Apache-2.0" => { with: "LLVM-exception" }
-  compatibility_version 1
+  compatibility_version 2
   head "https://github.com/llvm/llvm-project.git", branch: "main"
 
   livecheck do
@@ -13,12 +12,12 @@ class Lld < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "dd3df12653fa74d51fb5b7540d1a9cfed4397df3b94744a871082a0a02249cb5"
-    sha256 cellar: :any,                 arm64_sequoia: "636b1ba9740b182923a16fbcc8353d95f7b2a201099d0d54be1b0996985c7d07"
-    sha256 cellar: :any,                 arm64_sonoma:  "02d1cc04f295f0f01e7d59d1895b9a3564587df5335239618b21a16bddaab0b0"
-    sha256 cellar: :any,                 sonoma:        "4929cfeb3909fd5aaec011a677e8205d958aaa6abe2f6b3cac1a6959c366677a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c3f297468de7bb216d3949e15b1382e850cf67e204f23cf643b19c19288031cd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "41c7a9314cbadb9062c1804fc9b0dadee377635dbfa68016747661ce783884fe"
+    manifest_sha256 "5d18d3d94cc6bd7becfeee47f285ff288d14170781a83b37c736358d019400ec"
+    sha256 cellar: :any, arm64_golden_gate: "c94ec247585904a896acf825fcc12bf58a22f0f628a8af0680c01a9fd1dfeeec"
+    sha256 cellar: :any, arm64_tahoe:       "e4ea9414f5016fa815661cdedc81f248c53718342842f41f32ae64cf47fcce9d"
+    sha256 cellar: :any, arm64_sequoia:     "e3583b85234f2f099ca2664ed32b45cecb90babd4de86d9512aced43b3ac0d91"
+    sha256 cellar: :any, arm64_linux:       "fccf24023fc79fb7272311e7456235b43aa11d3447b9d64cdbe41707cfe48b9c"
+    sha256 cellar: :any, x86_64_linux:      "76e12aaeb885aa4c3640a07826cfa62084c09ad48d3315dcd5963f443014e9f6"
   end
 
   depends_on "cmake" => :build
@@ -33,11 +32,12 @@ class Lld < Formula
   link_overwrite "bin/lld", "bin/ld64.lld", "bin/ld.lld", "bin/lld-link", "bin/wasm-ld"
   link_overwrite "include/lld/*", "lib/cmake/lld/*"
 
+  deny_network_access!
+
   def install
     system "cmake", "-S", "lld", "-B", "build",
                     "-DBUILD_SHARED_LIBS=ON",
                     "-DCMAKE_INSTALL_RPATH=#{rpath}",
-                    "-DLLD_BUILT_STANDALONE=ON",
                     "-DLLD_VENDOR=#{tap&.user}",
                     "-DLLVM_ENABLE_LTO=ON",
                     "-DLLVM_INCLUDE_TESTS=OFF",
@@ -45,9 +45,13 @@ class Lld < Formula
                     *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
+
+    man1.install Utils::Gzip.compress("lld/docs/ld.lld.1")
   end
 
   test do
+    assert_match version.major_minor_patch.to_s, shell_output("#{bin}/wasm-ld --version")
+
     (testpath/"bin/lld").write <<~BASH
       #!/bin/bash
       exit 1

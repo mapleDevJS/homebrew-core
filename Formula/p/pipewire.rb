@@ -1,13 +1,14 @@
 class Pipewire < Formula
   desc "Server and user space API to deal with multimedia pipelines"
   homepage "https://pipewire.org"
-  url "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.2/pipewire-1.6.2.tar.gz"
-  sha256 "2014c187fccdd6d245585be4eda7dabd781dcddd921604c40ab015bba6cb042d"
+  url "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz"
+  sha256 "73dd5d5c7e67993d33de0930df5189bd5cb8883d8e3c81ab7866b1370f029eb3"
   license all_of: [
     "MIT",
     "GPL-2.0-only",      # libjackserver.so
     "LGPL-2.1-or-later", # libspa-alsa.so
   ]
+  compatibility_version 1
   head "https://gitlab.freedesktop.org/pipewire/pipewire.git", branch: "master"
 
   # We restrict matching to versions with an even-numbered minor version number,
@@ -19,9 +20,9 @@ class Pipewire < Formula
   end
 
   bottle do
-    rebuild 3
-    sha256 arm64_linux:  "572d431263ce7c0eabb028b14b223ede107c4b4cb0c57636211233cb2e9579e2"
-    sha256 x86_64_linux: "b720368f7ef595d040cd68d8ae3631933fcca03ea1b06e51ee791042c7202159"
+    manifest_sha256 "469d97bbe15ebc065f38784caa28597eb35af96793c44a3e09b0472d79367921"
+    sha256 arm64_linux:  "cc383a4e3e151ad5844be9ad095a22c508e3ca75b36fc5f09ec2e10e88fd9cb8"
+    sha256 x86_64_linux: "c9fea09d24edb3a836a7f88c2557414970825924ebf79768740cb6d6b9a7e14a"
   end
 
   depends_on "meson" => :build
@@ -34,11 +35,13 @@ class Pipewire < Formula
   depends_on "libsndfile"
   depends_on :linux
   depends_on "ncurses"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "opus"
   depends_on "pulseaudio"
   depends_on "readline"
   depends_on "systemd"
+
+  deny_network_access!
 
   def install
     args = %W[

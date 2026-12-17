@@ -1,8 +1,8 @@
 class VulkanValidationlayers < Formula
   desc "Vulkan layers that enable developers to verify correct use of the Vulkan API"
   homepage "https://github.com/KhronosGroup/Vulkan-ValidationLayers"
-  url "https://github.com/KhronosGroup/Vulkan-ValidationLayers/archive/refs/tags/vulkan-sdk-1.4.341.0.tar.gz"
-  sha256 "7f521490495e43561f70fe8b6317fd5cc13d4083413f1abf891f50cbabe12238"
+  url "https://github.com/KhronosGroup/Vulkan-ValidationLayers/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz"
+  sha256 "36720627913a591ae8ffc0f24b3c04f98af65242c9b7215d1944a85ff5b70e00"
   license "Apache-2.0"
   head "https://github.com/KhronosGroup/Vulkan-ValidationLayers.git", branch: "main"
 
@@ -12,12 +12,12 @@ class VulkanValidationlayers < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d587e63d697495df391155967d4961abefcc7fbae00f7b0cffbf316ef6267982"
-    sha256 cellar: :any,                 arm64_sequoia: "6baf1e04b1ea523cf9323ff6390fb6a7f378033eb49397333b72e1606c9529ad"
-    sha256 cellar: :any,                 arm64_sonoma:  "996d26ac91beaf678f51862a470aa8ea0dc594e84c3d3895f6125aabe3fc0d82"
-    sha256 cellar: :any,                 sonoma:        "c46930e660bc6ce4ae5604c60f9789af631483bd43f948eca3389ee9a893b650"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "53f930a8eabb0c0e813813f2ff9f4ca33a61c6f8e1fd6a30b39346e79e3e22b8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "caf1177297cec627adeba9594320e093f6838173dc8862f982d59ee5a85f6cda"
+    manifest_sha256 "c8dda1663aab83519bf42c93a9425ede202db52e61d18d7569696c53e3639caf"
+    sha256 cellar: :any, arm64_golden_gate: "497a4f1542ce1b8bf7a0dace44ef3655f898bc59af3299ee6b7e218f20233d52"
+    sha256 cellar: :any, arm64_tahoe:       "32f049cddf7dbc010cde36684577bb4b3f59d021067481945ecde208bcc9d242"
+    sha256 cellar: :any, arm64_sequoia:     "a67c7fbd06a68d43f8d8462fb621a0ae0b2a26f66bd356eaf3467cc35b720ee6"
+    sha256 cellar: :any, arm64_linux:       "8246dd9c29042281d7f680319a23a6c81d34a640c2e395466b2aa15407147166"
+    sha256 cellar: :any, x86_64_linux:      "b9a6f704a6e8c387d99d4391ca40ec5b81781f1a059663db087bfdfffbf13148"
   end
 
   depends_on "cmake" => :build
@@ -39,16 +39,19 @@ class VulkanValidationlayers < Formula
     depends_on "wayland" => :build
   end
 
+  deny_network_access!
+
   def install
     args = [
       "-DGLSLANG_INSTALL_DIR=#{Formula["glslang"].prefix}",
-      "-DSPIRV_HEADERS_INSTALL_DIR=#{Formula["spirv-headers"].opt_prefix}",
-      "-DSPIRV_TOOLS_INSTALL_DIR=#{Formula["spirv-tools"].opt_prefix}",
+      "-DSPIRV_HEADERS_INSTALL_DIR=#{formula_opt_prefix("spirv-headers")}",
+      "-DSPIRV_TOOLS_INSTALL_DIR=#{formula_opt_prefix("spirv-tools")}",
       "-DVULKAN_HEADERS_INSTALL_DIR=#{Formula["vulkan-headers"].prefix}",
       "-DVULKAN_UTILITY_LIBRARIES_INSTALL_DIR=#{Formula["vulkan-utility-libraries"].prefix}",
-      "-DCMAKE_INSTALL_RPATH=#{rpath(target: Formula["vulkan-loader"].opt_lib)}",
+      "-DCMAKE_INSTALL_RPATH=#{rpath(target: formula_opt_lib("vulkan-loader"))}",
       "-DBUILD_TESTS=OFF",
       "-DUSE_ROBIN_HOOD_HASHING=OFF",
+      "-DUPDATE_DEPS=OFF",
     ]
     if OS.linux?
       args += [

@@ -1,8 +1,8 @@
 class IpinfoCli < Formula
   desc "Official CLI for the IPinfo IP Address API"
   homepage "https://ipinfo.io/"
-  url "https://github.com/ipinfo/cli/archive/refs/tags/ipinfo-3.3.1.tar.gz"
-  sha256 "b3acdfdfdebe64b34c7a1aa80de25fd7178a51105e588ad0d205870ca9d15cfb"
+  url "https://github.com/ipinfo/cli/archive/refs/tags/ipinfo-3.3.4.tar.gz"
+  sha256 "1cb2eeec72224d527a78e787ab51639d2fcefb21915e10842e66ec4acb699148"
   license "Apache-2.0"
   head "https://github.com/ipinfo/cli.git", branch: "master"
 
@@ -12,18 +12,19 @@ class IpinfoCli < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "629bce3608145a3bad1850c24b09617d223f4307e432b256cafb35a7f1d68bb1"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "49f5aa2b1f8995258d1afa217a73e990cd054775b09fe062d3e663dd8aa03c2e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "004f55184d0983e4ba071aa51c46eb7f2b421cbb424b88b9a315683aba9e6b71"
-    sha256 cellar: :any_skip_relocation, sonoma:        "3909846e5be7d305fd8b3861957c719fee0a1490950f57bcb499ac6d5e4031da"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "239dcc822e7759a8ae57a8df5bf91218e6ab59b5789e64b93bf5be59451e4be7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6d357ca2a3418da8d4f16edeca092f2e10a9e30ccd71992f5aeaf5d320773c0c"
+    manifest_sha256 "efdcb1d4f9f94907e47e01223dbea2de1368de799565838c41dc5d98865940ff"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "997776d2a075b800bedadb7f30b11105d140b35da80a8f798ff7d61940d780e9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5ecfb071b20462f6047533b2ba3362eb149c429490c258969531f4d9aeae5465"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e27c413463d04d20cc00a1292b13c7f556dae3d3c4c5d130e6cf9551b7586041"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "01f803952e26050acae7b18aa6870884740cd4a2b586273a76f21110936dc754"
+    sha256 cellar: :any,                 x86_64_linux:      "6138a40bee5081e696f17b0f9a73769b6f45d9b00b948021bfe6089e090e027f"
   end
 
   depends_on "go" => :build
 
   conflicts_with "ipinfo", because: "ipinfo and ipinfo-cli install the same binaries"
+
+  deny_network_access!
 
   def install
     system "./ipinfo/build.sh"

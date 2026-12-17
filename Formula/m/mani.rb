@@ -1,25 +1,30 @@
 class Mani < Formula
   desc "CLI tool to help you manage repositories"
   homepage "https://manicli.com"
-  url "https://github.com/alajmo/mani/archive/refs/tags/v0.32.0.tar.gz"
-  sha256 "63151cc156130b335b1f844c6e88049670647c44d4a42516510a9fd70edff9b0"
+  url "https://github.com/alajmo/mani/archive/refs/tags/v0.35.1.tar.gz"
+  sha256 "0530a2a00cd2aa67e6e7c248dee3d029c2a7669a1fc2bd6a935d32b62f914094"
   license "MIT"
   head "https://github.com/alajmo/mani.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4fd99addf4ca0ecc539b7b2e55ed95cca0e0c9aea8f7edb7814d2ed964a51602"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4fd99addf4ca0ecc539b7b2e55ed95cca0e0c9aea8f7edb7814d2ed964a51602"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "4fd99addf4ca0ecc539b7b2e55ed95cca0e0c9aea8f7edb7814d2ed964a51602"
-    sha256 cellar: :any_skip_relocation, sonoma:        "27be6de31d5b65fc29273df8968b5bb60d9a3979ad2d4f490576d824310a38b7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d0ba27a8d4b80afc88021e279a24bc1c5684611e3d920d20eba9a8101dcafd45"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ae938083622d72bb131aa2210a0568e0a5a2a60527469e41080866040f85cce1"
+    manifest_sha256 "941ac6dba58b9b01bbe1d7e24ddc7aa165e290d9275fc86267b4c9f6d13f4a04"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "56ab2084ba79da9952af61c2b54a47ebc32e25208b5db53e5c5fab3fef8aee02"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "56ab2084ba79da9952af61c2b54a47ebc32e25208b5db53e5c5fab3fef8aee02"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "56ab2084ba79da9952af61c2b54a47ebc32e25208b5db53e5c5fab3fef8aee02"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "69cecd558330eac9eaa3258681ee5db2ab5b453f28d7cc02d23918136ddb7793"
+    sha256 cellar: :any,                 x86_64_linux:      "6602c184beaded96e08cc0212080ad1d6d5a67a064b6c4573349eb2c84a3a163"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/alajmo/mani/cmd.version=#{version}
       -X github.com/alajmo/mani/core/tui.version=#{version}
       -X github.com/alajmo/mani/cmd.commit=#{tap.user}

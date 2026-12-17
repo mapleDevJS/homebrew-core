@@ -4,14 +4,16 @@ class Menhir < Formula
   url "https://gitlab.inria.fr/fpottier/menhir/-/archive/20260209/menhir-20260209.tar.bz2"
   sha256 "06f6e571aadd7d66cc3da808052d9a65f8be96fe27e0ad7e57bbbf8c20f4a832"
   license "GPL-3.0-or-later"
+  revision 3
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1862c8df45f52dc404b17fe9273be393cd9a95915f2d286f27f9319fb0e3371a"
-    sha256 cellar: :any,                 arm64_sequoia: "173d3774f8c1497230e9be8850443ac0783e36d9b84aa565f4bf5d1e8faab5f4"
-    sha256 cellar: :any,                 arm64_sonoma:  "255ee4bfbeaa8d28092704f8d068877943b7d379e6e5fc5a2eec84b98724cdbe"
-    sha256 cellar: :any,                 sonoma:        "8c7615312513871d4cf19ea6a1a5148992432b1df6118a11258503ebe63cf8f4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9fc0ee0e90cd8e7e838c1264e6e75f5b65f037c70252f9cd406157a61f2d6db5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6b30a760335b79a8b54de203a47de4e1e66d93bf96551cb00ec1ddc234fd25d3"
+    manifest_sha256 "0060da7d12bdd3675869a3cd04486aad5f80130e00370b2ea57c0b8fbf9c38cd"
+    sha256 cellar: :any, arm64_golden_gate: "546e1cd4ba8a7893da26fec78ce33d2eaefad4b3118b5fc841d544e61d8ade54"
+    sha256 cellar: :any, arm64_tahoe:       "78e2e65727781c9c4e63ab1b3d31810f6439dcdd8027e9eb75827ca7f5a7629a"
+    sha256 cellar: :any, arm64_sequoia:     "6ff99714f26c7c8dfa9202d955855b7498435c9c7695ddc944ec399bf6796ef8"
+    sha256 cellar: :any, arm64_linux:       "da010085a0f23f548ba035d9d764eb52e645baced3eca9b25f53e6bd9034f5e0"
+    sha256 cellar: :any, x86_64_linux:      "2df00f7cee4cb6d2b3357c8a679292485de187925865429247daa53ded6c4a53"
   end
 
   depends_on "dune" => :build
@@ -19,7 +21,8 @@ class Menhir < Formula
   depends_on "ocaml"
 
   def install
-    system "dune", "build", "@install"
+    # Use the release profile like opam so `menhirLib` matches copies bundled by other formulae
+    system "dune", "build", "--release", "@install"
     system "dune", "install", "--prefix=#{prefix}", "--mandir=#{man}"
   end
 

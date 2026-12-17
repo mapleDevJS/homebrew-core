@@ -1,22 +1,28 @@
 class GitCliff < Formula
   desc "Highly customizable changelog generator"
   homepage "https://git-cliff.org/"
-  url "https://github.com/orhun/git-cliff/archive/refs/tags/v2.12.0.tar.gz"
-  sha256 "2a55fd44467dfb6b0a0a494328af2b664775f938367603e1f0441f66c7146732"
+  url "https://github.com/orhun/git-cliff/archive/refs/tags/v2.14.2.tar.gz"
+  sha256 "fbbb1f8ade8e9affeaacd632bedc94ac898fb726516f2f5a86d1bfba947635f4"
   license all_of: ["Apache-2.0", "MIT"]
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d8ff71f07e4ca5d7e5c1a1d0e40272a261be049d7e433872c1ebb03d281cf4f2"
-    sha256 cellar: :any,                 arm64_sequoia: "a4b743b1bb268c652d6d449828ab3fa58100164a4de8983a80ab15d5a497cc6f"
-    sha256 cellar: :any,                 arm64_sonoma:  "117a0e83dac2503c680e2d94ccf54b329a302b9bbc7c3182a25a0fd5c12d0df0"
-    sha256 cellar: :any,                 sonoma:        "191f40af9fe03bbfd35c4309f994821a0fe51e3698dae4f9a21ef1074aabbe5f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "016b1f59ad4750b2623bf567d5affe869de4da94f6bc8ab2d9ac1f1119081cd6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b4f4d9d3c654f43227a90669f4ae00114b8b06ef49e076a6af17a9f6ab65aa09"
+    manifest_sha256 "1438744d18ac03c4e5a88d6e3301a2a09073e0fff3b962ae551515e0d8851f9b"
+    sha256 cellar: :any, arm64_golden_gate: "69fe771ba746247b913c4ed681cfe1ccba1f5025ddbf22b49832436c0c48f7a3"
+    sha256 cellar: :any, arm64_tahoe:       "87cb3ecf594fcb3d633860459dae6d4ab4951d1cdd2bd2978fdb58099f9022a5"
+    sha256 cellar: :any, arm64_sequoia:     "f02241c6a9253453eaf643ce75f4af6b53f6f3fd7b3483a3643a5520108396d0"
+    sha256 cellar: :any, arm64_linux:       "6baddeabcdac191f5f9f01e8f6c0330ad120be102dff6652ce76b5777af11338"
+    sha256 cellar: :any, x86_64_linux:      "4e9cf54718d4d615e0ad2c4a47a2066aa5b8ed338a72518811279cf9f9a841bb"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "libgit2"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     ENV["LIBGIT2_NO_VENDOR"] = "1"
@@ -48,16 +54,16 @@ class GitCliff < Formula
     system "git", "add", "cliff.toml"
     system "git", "commit", "-m", "chore: initial commit"
 
-    assert_equal <<~EOS, shell_output("git cliff")
+    assert_equal <<~MARKDOWN, shell_output("git cliff")
       ## [unreleased]
 
       ### ⚙️ Miscellaneous Tasks
 
       - Initial commit
-    EOS
+    MARKDOWN
 
     require "utils/linkage"
-    library = Formula["libgit2"].opt_lib/shared_library("libgit2")
+    library = formula_opt_lib("libgit2")/shared_library("libgit2")
     assert Utils.binary_linked_to_library?(bin/"git-cliff", library),
            "No linkage with #{library.basename}! Cargo is likely using a vendored version."
   end

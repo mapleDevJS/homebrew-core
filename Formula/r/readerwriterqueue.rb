@@ -6,10 +6,13 @@ class Readerwriterqueue < Formula
   license all_of: ["BSD-2-Clause", "Zlib"]
 
   bottle do
+    manifest_sha256 "b256d590991421d234a985b2a8f5b581e5ab5f8b6badfe9f386e57d8dfc4671c"
     sha256 cellar: :any_skip_relocation, all: "907ae19ab677f362e0f4e54395b94da1703ef246bcc6083787fd4de3f0fb33a2"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args
@@ -18,7 +21,7 @@ class Readerwriterqueue < Formula
   end
 
   test do
-    (testpath/"test.cpp").write <<~EOS
+    (testpath/"test.cpp").write <<~CPP
       #include <cassert>
       #include <iostream>
       #include <readerwriterqueue/readerwriterqueue.h>
@@ -44,7 +47,7 @@ class Readerwriterqueue < Formula
 
         std::cout << "OK" << std::endl;
       }
-    EOS
+    CPP
 
     system ENV.cxx, "-I#{include}", "test.cpp", "-o", "test"
     assert_equal "OK\n", shell_output(testpath/"test")

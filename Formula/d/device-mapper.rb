@@ -1,10 +1,11 @@
 class DeviceMapper < Formula
   desc "Userspace library and tools for logical volume management"
   homepage "https://sourceware.org/dm"
-  url "https://sourceware.org/pub/lvm2/releases/LVM2.2.03.39.tgz"
-  version "2.03.39"
-  sha256 "54753b7d82a8ffdcc29d9f2c7ff523048a30cc0094048db129496ead1804f482"
+  url "https://sourceware.org/pub/lvm2/releases/LVM2.2.03.44.tgz"
+  version "2.03.44"
+  sha256 "42f829927d2d459f5733fcdb38a5bf2455a8b84072193092450a9c69d6596eca"
   license "LGPL-2.1-only"
+  compatibility_version 1
   head "https://gitlab.com/lvmteam/lvm2.git", branch: "main"
 
   livecheck do
@@ -13,13 +14,16 @@ class DeviceMapper < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "9e1ff31f933f73da3d5b1a2ff37764f7b4ac98d7a5425638f936798c64be7102"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "4f287937a1d39b248e7977b1b89bd1a134d8a88426ca1243f081705a7d8273b8"
+    manifest_sha256 "42f4c98f015228c60f95ef0d2e1ae1db95b5f95948df25a323a09743b3899f53"
+    sha256 cellar: :any, arm64_linux:  "43d427ddbb0f61c455d415a79415705d850489807d241e163b2528d0d251bc43"
+    sha256 cellar: :any, x86_64_linux: "eba39145ebad82fc636e6f765b5bf62b9bf6b81595d9a7a3857ed4e4c95cd318"
   end
 
   depends_on "pkgconf" => :build
   depends_on "libaio"
   depends_on :linux
+
+  deny_network_access!
 
   def install
     # https://github.com/NixOS/nixpkgs/pull/52597

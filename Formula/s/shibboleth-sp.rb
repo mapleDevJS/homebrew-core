@@ -1,8 +1,8 @@
 class ShibbolethSp < Formula
   desc "Shibboleth 2 Service Provider daemon"
   homepage "https://wiki.shibboleth.net/confluence/display/SHIB2"
-  url "https://shibboleth.net/downloads/service-provider/3.5.2/shibboleth-sp-3.5.2.tar.bz2"
-  sha256 "c4e92c11e56adaa5ea480aba1d78c5f30fbd5d1badb4a13bdd85684bd801298a"
+  url "https://shibboleth.net/downloads/service-provider/3.6.1/shibboleth-sp-3.6.1.tar.bz2"
+  sha256 "e5d1095194e4059b4a941fb59f78a0f94624c9273639fd6a04854f0381dc2714"
   license "Apache-2.0"
 
   livecheck do
@@ -11,29 +11,37 @@ class ShibbolethSp < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "339c9579747a7ea9f59bcf07d27e54060929ab44549922d266e4e39f1a015f51"
-    sha256 arm64_sequoia: "27e58347d47a561d0a05981c4c718340656ea783813436fc6fd99d5a421a03e9"
-    sha256 arm64_sonoma:  "6a0f175f759d499075c499c22879f98495e2fcc5d65c7a7bc341be2924505a3c"
-    sha256 sonoma:        "2f8d41cf20b047da3c6a5bc7c0cdf50eebc400d57781a4fb91b9bf2470df0c87"
-    sha256 arm64_linux:   "b7f78e39e8dfb3f8b065dfba2012cc49d103fe314fdd1d987bb891363a19eb8f"
-    sha256 x86_64_linux:  "b1ef8dbde97fc0158660d63a17852d64b24ff246bf4fb59bb880e6a4d35e1837"
+    manifest_sha256 "c39ae33cc7e25616e8e4a5b165f57f8c0bf673e85237b353b87d75f53863df99"
+    sha256 arm64_golden_gate: "627edc5ffb14ff1ed7fb40ddabb89dd3bd738e906100f324dc9d1bd29d7b14ce"
+    sha256 arm64_tahoe:       "01c638d28bd5fd7c4fe767d08c632388725e08135e45d8961a53fb2abd45619e"
+    sha256 arm64_sequoia:     "c2f7d467ddafde78822df11df5d5bd96dbe8bed1988780bf9eacfe0299ca7f7e"
+    sha256 arm64_linux:       "c01a94ac46504987e5a702c614c7c22436d16a300c033770c018ff19545773ab"
+    sha256 x86_64_linux:      "5522fc097662d52bbb1714946e30652fdfe29b44211bdfb52227f0a1fa68c3df"
   end
 
   depends_on "pkgconf" => :build
 
   depends_on "apr"
   depends_on "apr-util"
-  depends_on "boost"
+  depends_on "boost" => :no_linkage
   depends_on "httpd"
   depends_on "log4shib"
   depends_on "opensaml"
-  depends_on "openssl@3"
   depends_on "unixodbc"
   depends_on "xerces-c"
   depends_on "xml-security-c"
   depends_on "xml-tooling-c"
 
   uses_from_macos "krb5"
+
+  # Apply FreeBSD patch to fix build with Clang 19
+  patch :p0 do
+    url "https://raw.githubusercontent.com/freebsd/freebsd-ports/319b9c0cd3556550f107a1b4d8f083b0eba665b9/security/shibboleth-sp/files/patch-shibsp_util_IPRange.cpp"
+    sha256 "fb1585b6e2e2ff44bf4460dcf6388d9657804f3938c1ead728864482d7537f06"
+    type :unofficial
+  end
+
+  deny_network_access!
 
   def install
     ENV.cxx11
@@ -42,10 +50,10 @@ class ShibbolethSp < Formula
       --disable-silent-rules
       --localstatedir=#{var}
       --sysconfdir=#{etc}
-      --with-xmltooling=#{Formula["xml-tooling-c"].opt_prefix}
-      --with-saml=#{Formula["opensaml"].opt_prefix}
+      --with-xmltooling=#{formula_opt_prefix("xml-tooling-c")}
+      --with-saml=#{formula_opt_prefix("opensaml")}
       --enable-apache-24
-      --with-apxs24=#{Formula["httpd"].opt_bin}/apxs
+      --with-apxs24=#{formula_opt_bin("httpd")}/apxs
       DYLD_LIBRARY_PATH=#{lib}
     ]
 

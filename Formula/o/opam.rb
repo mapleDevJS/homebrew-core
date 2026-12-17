@@ -1,9 +1,10 @@
 class Opam < Formula
   desc "OCaml package manager"
   homepage "https://opam.ocaml.org"
-  url "https://github.com/ocaml/opam/releases/download/2.5.0/opam-full-2.5.0.tar.gz"
-  sha256 "25fb98f962c4227c1261e142afc68a416778e6e819600bd5ee3ec4a18ae1e238"
+  url "https://github.com/ocaml/opam/releases/download/2.6.1/opam-full-2.6.1.tar.gz"
+  sha256 "ebbaffa4192e69d612d2c1a5fc5a15b32730322d7e34bc4456ad4076bb987007"
   license "LGPL-2.1-only"
+  compatibility_version 1
   head "https://github.com/ocaml/opam.git", branch: "master"
 
   # Upstream sometimes publishes tarballs with a version suffix (e.g. 2.2.0-2)
@@ -22,18 +23,20 @@ class Opam < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "49fa1631fb9dc7f680166f185f095d1eeedd84f30c34a363b9a57a86b286ab91"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a499ecffcda3cbd6264b6d110e54d632544fae0d80ef106d81e9328ca0bbc9be"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "13e3540dd831e33ecb61be42da177cd9a7cd815f2e2fe90cf3ddbd38dfaf2dfb"
-    sha256 cellar: :any_skip_relocation, sonoma:        "aebc9646975f09d68083d69eddf58221fa8e0bb221958b67fecbb6b9ce95e8fb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "71866a75c2a3f2c6f87927e7d74b059d8f49d792a03968364583df919adec39d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0fc029045abb424f08f33f54b9bf6a48e6ffad9bce02f05c4e3e93a5093146b4"
+    manifest_sha256 "237cb33482a1ce66b5901f707c33933799d7139d14174e88a161da157b67691e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "65aef9939bb8a7d25547e9d5997c6c02026e6bcec2e85b39560a690a64ebd8c9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "82d27fc543dfa4ba9c8724432511b325198626d1f314e4915e2d129d24598116"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d0588e2f9616926a171ba59287de00181b3a65aed3e5d185e97fa50ba26c7444"
+    sha256 cellar: :any,                 arm64_linux:       "dba1c12e1d41519f1e5ca1254a577959b7b802803ebd2c2391c2e93416ca26dc"
+    sha256 cellar: :any,                 x86_64_linux:      "81d90ec454f53c9dee1efb34af235bb1cb81659e4c7cfdcbd4b96cace23e1fcc"
   end
 
   depends_on "ocaml" => [:build, :test]
   depends_on "rsync" # macOS's openrsync won't work (see https://github.com/ocaml/opam/issues/6628)
 
   uses_from_macos "unzip"
+
+  allow_network_access! :test
 
   def install
     ENV.deparallelize

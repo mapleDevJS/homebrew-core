@@ -2,21 +2,28 @@ class Skaffold < Formula
   desc "Easy and Repeatable Kubernetes Development"
   homepage "https://skaffold.dev/"
   url "https://github.com/GoogleContainerTools/skaffold.git",
-      tag:      "v2.18.2",
-      revision: "5a5ac63055798309350c4f129387081627013230"
+      tag:      "v2.26.0",
+      revision: "49887556a799369da5721cb7e2149de6a7f1cfb3"
   license "Apache-2.0"
+  compatibility_version 1
   head "https://github.com/GoogleContainerTools/skaffold.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "60c8639723c02cbf79b1d094b30ffe5aabf81ab84f40ce7c48cec86f333130e0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "774706ec623ae891b51520c6a7f041b9489adba0b1937ac3138b0983f74741f7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ce12c48c203ada5d6d6ba06546cac464df786d7a3bc39c54d709a35303e561ef"
-    sha256 cellar: :any_skip_relocation, sonoma:        "09c3a513ac0cd3c46598162dace286e13ef0bb830a4ff0f33fc06ee47caa1d85"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0556ad470a8cbc86ac648325be8641021c1b49f08ba305cb58fd07bee5e2a7e8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b99f37d7db73170428a83120ac6bc95e0d58e90048f3e7a11f79313ba83da357"
+    manifest_sha256 "5a6d40479e56df9f2d6092fd8ead550b0a470e81df6716b84c84153123e6dba6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4b4a2d76d3ff617759febeecd1a970f535b77ad2ba75126d40fba48b5b5567d8"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "897756c6e1d2150d9346fbdd1c6cc604d38f6ec90611db77f4dada0c94252d6d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ee432b261fe3a00c3dda529e74862bb0b8b05366f418421bfbf657dadba3608e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "5adac8849bc6cd0ce3eeddebb7a6a995bf421ca2bb3e5dad79887ef38e25b26f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "b684a02cdc75adbe94452d543231343169a83bd33e21dd5d04a2d1b00f9dd5ca"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "make"

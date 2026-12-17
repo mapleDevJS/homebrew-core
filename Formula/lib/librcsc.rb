@@ -1,18 +1,18 @@
 class Librcsc < Formula
   desc "RoboCup Soccer Simulator library"
   homepage "https://github.com/helios-base/librcsc"
-  url "https://github.com/helios-base/librcsc/archive/refs/tags/rc2024.tar.gz"
-  sha256 "81a3f86c9727420178dd936deb2994d764c7cd4888a2150627812ab1b813531b"
+  url "https://github.com/helios-base/librcsc/archive/refs/tags/rc2026.tar.gz"
+  sha256 "876d2903eace3f46be3a91b184ccce96a7885c73903c0e73d52cf0df3d79b9d5"
   license "LGPL-3.0-or-later"
   revision 6
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "58bba310c7abcb9a65a3193bc1b9b2cf93ec27c7b5291dcfa17f1d8b4d0e3a46"
-    sha256 cellar: :any,                 arm64_sequoia: "a88635fe96fcd19aeb4ca66fbb6b3f92303ac151129b7b76cea00af23e02c271"
-    sha256 cellar: :any,                 arm64_sonoma:  "ef3a0f46cfc44eb09becdf11483aff810ab565236d3931a72960a9e72507e633"
-    sha256 cellar: :any,                 sonoma:        "2ce74234bcc5bb8cbfa54308536f440a94823aeb4e9b33a459f5585d204e903b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "50815b0242db98f4ec164f83332898aa7524da22e974ad69371c1be7cf31e0ef"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b9aba2e1ff156cea48ad4e8d3999c060e07a2ae6c5457bc49fc93d97e50bd4ed"
+    manifest_sha256 "2ecef7c5931b352369496ad3e2ddae0252e104d9d71862c8fe66dd6ec0ce238b"
+    sha256 cellar: :any, arm64_golden_gate: "267c9721235e12d364a89db988427b4ba44f8208bc404e4ed0522e59099aa447"
+    sha256 cellar: :any, arm64_tahoe:       "647631d44233aa446aac2ed991216979b6de8f8515a679d05b406880efca2e49"
+    sha256 cellar: :any, arm64_sequoia:     "981723d5792338988d4e1f5c9f62d24937712a073b8057b305bc0f7db01c437f"
+    sha256 cellar: :any, arm64_linux:       "8f9082c2e669ad0dfd2bae738e65eb37048432efa81b1a7277f5635676c730e3"
+    sha256 cellar: :any, x86_64_linux:      "07bf694f4f52584049d63de8dcad61a6108649c7daa939dc5542ec34f14d0305"
   end
 
   depends_on "autoconf" => :build
@@ -26,15 +26,10 @@ class Librcsc < Formula
     depends_on "zlib-ng-compat"
   end
 
-  # Add missing header to fix build on Monterey
-  # Issue ref: https://github.com/helios-base/librcsc/issues/88
-  patch do
-    url "https://github.com/helios-base/librcsc/commit/3361f89cf9bb99239a7483783b86de1648d5f359.patch?full_index=1"
-    sha256 "cd9df87f8f8dd0c7e3dd0a0bf325b9dd66f8ba9e42cb0e6fab230872dc5ce243"
-  end
-
   # Unbundle simdjson
   patch :DATA
+
+  deny_network_access!
 
   def install
     # Remove bundled nlohmann-json and simdjson
@@ -49,7 +44,7 @@ class Librcsc < Formula
 
     system "./bootstrap"
     system "./configure", "--disable-silent-rules",
-                          "--with-boost=#{Formula["boost"].opt_prefix}",
+                          "--with-boost=#{formula_opt_prefix("boost")}",
                           *boost_workaround,
                           *std_configure_args
     system "make", "install"

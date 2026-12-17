@@ -1,10 +1,10 @@
 class LittleCms2 < Formula
   desc "Color management engine supporting ICC profiles"
   homepage "https://www.littlecms.com/"
-  # Ensure release is announced at https://www.littlecms.com/categories/releases/
-  # (or https://www.littlecms.com/blog/)
-  url "https://downloads.sourceforge.net/project/lcms/lcms/2.18/lcms2-2.18.tar.gz"
-  sha256 "ee67be3566f459362c1ee094fde2c159d33fa0390aa4ed5f5af676f9e5004347"
+  # Ensure release is announced at https://sourceforge.net/p/lcms/mailman/lcms-user/
+  # Ref: https://github.com/mm2/Little-CMS/issues/569#issuecomment-4414911319
+  url "https://downloads.sourceforge.net/project/lcms/lcms/2.20/lcms2-2.20.tar.gz"
+  sha256 "18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9"
   license "MIT"
   version_scheme 1
   compatibility_version 1
@@ -19,16 +19,18 @@ class LittleCms2 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ea51fe72839acbeb85a14cbc5f758fcfd6c10704bf301511b67b80d1eb437e25"
-    sha256 cellar: :any,                 arm64_sequoia: "ef0bc9dde8d758c481c8ef9f7ac032776f0c67de87b2bc453e0bdbb037914cba"
-    sha256 cellar: :any,                 arm64_sonoma:  "a3b6b7e04b11587086a64a17b6c8880cf20bab9d92d00cad8f6d71cc0d347289"
-    sha256 cellar: :any,                 sonoma:        "b4c863e6eb564449490359a59c6fbfa8b72e305f6f81bb81c17eb24c21388a19"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "58e39623413e57b7ae9a3a34aad0aebce5564264f3af4b3388570860d04b54be"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f004716c38223986c27a7f6b545f169616d6ee060d3b652b5f936a28d9725ae6"
+    manifest_sha256 "8f5e81e545dd398b7adcd0ebd38efdf9977638798e18bb706a56042b46419c5a"
+    sha256 cellar: :any, arm64_golden_gate: "95b216343a5dce73473576b9ac02283944cf293b0817b48be2d8c19ba78b4cc9"
+    sha256 cellar: :any, arm64_tahoe:       "c434b974c1afdc696c5475a743081cda752c842a7645eed54235b874df2b8175"
+    sha256 cellar: :any, arm64_sequoia:     "e04ebf2fc43c8ea39680a2255da8b6a7060ee38e5e1f159c8182c6344dd4c679"
+    sha256 cellar: :any, arm64_linux:       "40bdf93dd4ade58a731077ee1d75e4962c0b60814270e3dd5722bf7d69eba422"
+    sha256 cellar: :any, x86_64_linux:      "32f90320c436dae548b670e659b7108d3a8d508e833d79a77614e9ecd669ce08"
   end
 
   depends_on "jpeg-turbo"
   depends_on "libtiff"
+
+  deny_network_access!
 
   def install
     system "./configure", *std_configure_args

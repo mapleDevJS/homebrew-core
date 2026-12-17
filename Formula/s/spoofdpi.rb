@@ -1,8 +1,8 @@
 class Spoofdpi < Formula
   desc "Simple and fast anti-censorship tool written in Go"
-  homepage "https://spoofdpi.xvzc.dev"
-  url "https://github.com/xvzc/SpoofDPI/releases/download/v1.3.1/spoofdpi-1.3.1.tar.gz"
-  sha256 "124f4848c2b095538618071700780b506930d033e8a32ae9ba9b606ad66dd6b5"
+  homepage "https://spoofdpi.dev"
+  url "https://github.com/xvzc/SpoofDPI/releases/download/v1.8.2/spoofdpi-1.8.2.tar.gz"
+  sha256 "a548fcd6c803f1ad42fd6573502e68c8d66519612aa7a860f7d162ccb85f605f"
   license "Apache-2.0"
   head "https://github.com/xvzc/SpoofDPI.git", branch: "main"
 
@@ -15,15 +15,21 @@ class Spoofdpi < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "28123e574ccf48335c2d4c560a50592a2fd042a59d75d6fb817da0a4da444d94"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "72740fa322cfc0a1b51fddc770b4d7bcdd8685bee883714a08b8ceb7be85b794"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7e682f4b826303fa488859b011a970733876213948ea5702a37123f28f9858a0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "14f0baf3ae84b12f86f95af9b9752da9a4321e8fcc9ac71f48f57e24682ce4c0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "590d319b328c80b32d0ca618771da5b59a1c5150b578e85ca79dd7661ba96c79"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fd95cd2e5aa033a36b22511f336ffe541a8f4ab81dc69d3d307abde6ae2d3cd9"
+    manifest_sha256 "996954ef5e89b35949d8f63749785d0dcd086d0d1adc705bd288f4a989c65181"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2715071d0bd0d75bd11045653e700653fca3580e96c2d2c9e53755da98b82a15"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "774d52c683316acf338d4b9a1cf586236c2b27efd04b23c57a6b7c543d32b43c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5f3bd46f7061c30c415ab77bdeb2abb568eb5e03df5345af7ab4770b936a3abf"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "c1e442c8471b65eee758db345738396233c2dc70636b4a2b505c54384bd50e60"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "b2606c6508a7ae365d4862539179c04f5a90f7574fd796ac3d112c61c013823d"
   end
 
   depends_on "go" => :build
+
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     # Disable CGO for Linux builds
@@ -31,7 +37,6 @@ class Spoofdpi < Formula
 
     # Prepare linker flags to inject version information
     ldflags = %W[
-      -s -w
       -X main.version=#{version}
       -X main.commit=#{File.read("COMMIT")}
       -X main.build=homebrew
@@ -52,7 +57,13 @@ class Spoofdpi < Formula
     assert_match version.to_s, shell_output("#{bin}/spoofdpi -v")
 
     port = free_port
-    pid = spawn bin/"spoofdpi", "--listen-addr", "127.0.0.1:#{port}"
+    pid = if OS.mac?
+      spawn bin/"spoofdpi", "--listen-addr", "127.0.0.1:#{port}"
+    else
+      require "pty"
+      PTY.spawn(bin/"spoofdpi", "--listen-addr", "127.0.0.1:#{port}").last
+    end
+
     begin
       sleep 3
       # "nothing" is an invalid option, but curl will process it

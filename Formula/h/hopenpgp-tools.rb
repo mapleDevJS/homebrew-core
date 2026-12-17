@@ -1,27 +1,25 @@
 class HopenpgpTools < Formula
   desc "Command-line tools for OpenPGP-related operations"
   homepage "https://hackage.haskell.org/package/hopenpgp-tools"
-  # TODO: Check if `ixset-typed` resource can be dropped
-  url "https://hackage.haskell.org/package/hopenpgp-tools-0.23.11/hopenpgp-tools-0.23.11.tar.gz"
-  sha256 "2a056bd320caafe0f7ac3c95d56819f9fef02ddafe11b59802ea5a678d88a54f"
+  url "https://hackage.haskell.org/package/hopenpgp-tools-0.26.5/hopenpgp-tools-0.26.5.tar.gz"
+  sha256 "6847925f837bdf77cc2627478ffe2c02d6a2d35e08916eef9f9ef283cc8d54e6"
   license "AGPL-3.0-or-later"
-  head "https://salsa.debian.org/clint/hOpenPGP.git", branch: "master"
+  head "https://salsa.debian.org/clint/hOpenPGP.git", branch: "main"
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any,                 arm64_tahoe:   "6e1b1eccc7a834a587e44a3d72443034942527f06b6b871a9c44698c1cb21e58"
-    sha256 cellar: :any,                 arm64_sequoia: "1cd126b1a338333e61bc6d5ff086511af4470c9a05764d5250417469a15669d4"
-    sha256 cellar: :any,                 arm64_sonoma:  "089e8a318331d55e8dae0760ae8df764ca9e252c59dd1640f6f9b10ba56ce219"
-    sha256 cellar: :any,                 sonoma:        "4556fef4e991d2e8dd07835f16b92f18d8c8151c1fb9043fa903a7ce0acc90c9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "10da1dd06cad90211489d231be6b4ddec80304bea1e57aa342c9c4cd2258fc91"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a783536238023b381f195e111f0430f9d7931bea24fd9d31849675e00c29f639"
+    manifest_sha256 "c4c94e8314ad9c33d21791a672620de257aa432d5ee2ea53b813ac324254ce35"
+    sha256 cellar: :any, arm64_golden_gate: "bd03cb05d6540422ea22aa7f63004a657673add6040f45c9e560c27a420e0b80"
+    sha256 cellar: :any, arm64_tahoe:       "03386ebb55a9ac9f85e13a25eb2c1e0d1ff0cf9fa6b71fe6da2b4d973aa3f19f"
+    sha256 cellar: :any, arm64_sequoia:     "43256d4bb4d746086867a4e8c8c19919be7ac31a9fece6e11b060cedd22e4ea6"
+    sha256 cellar: :any, arm64_linux:       "7da37e4c64296e9745d1e8a151222c476b93da799237dd8f61aae14d036b1930"
+    sha256 cellar: :any, x86_64_linux:      "aaa54d48fc125a57f4798cc68de61c9ac38741949369bd601283fd83461a0563"
   end
 
   depends_on "cabal-install" => :build
   depends_on "ghc" => :build
   depends_on "pkgconf" => :build
-  depends_on "gnupg" => :test
   depends_on "gmp"
+  depends_on "libyaml"
   depends_on "nettle"
 
   uses_from_macos "libffi"
@@ -30,67 +28,48 @@ class HopenpgpTools < Formula
     depends_on "zlib-ng-compat"
   end
 
-  # TODO: Remove resource once new release ixset-typed release is available
-  resource "ixset-typed" do
-    url "https://hackage.haskell.org/package/ixset-typed-0.5.1.0/ixset-typed-0.5.1.0.tar.gz"
-    sha256 "08b7b4870d737b524a8575529ee1901b0d8e39ff72298a6b231f8719b5a8790c"
+  # TODO: remove resource after once haskell-nettle supports Nettle 4
+  # https://github.com/stbuehler/haskell-nettle/issues/12
+  resource "nettle" do
+    url "https://hackage.haskell.org/package/nettle-0.3.1.1/nettle-0.3.1.1.tar.gz"
+    sha256 "d548552c257ad0c64ddec7d4605456b0d0a672ca95eb6a3f761e19c6815acb42"
 
-    # Backport https://github.com/well-typed/ixset-typed/pull/23
+    # Apply Arch Linux patch until upstream supports Nettle 4
     patch do
-      url "https://github.com/well-typed/ixset-typed/commit/460901368dcb452d352a17bcd4b8f60200a6fa71.patch?full_index=1"
-      sha256 "e284534df9ff14f49dad95a6745137c36c7a6335e896201c577d709794882e4c"
+      url "https://gitlab.archlinux.org/archlinux/packaging/packages/haskell-nettle/-/raw/aeed8e35267fb46cb17b137ecb12d2d34caefdb2/nettle-4.patch"
+      sha256 "7de52534a84bff5f6893ac9267d268990ab2532d73016fa8dc31ef9169cc2c08"
+      type :unofficial
     end
-    # Backport https://github.com/well-typed/ixset-typed/commit/1ee029539a77b0c7d854660707c9daa957d6fb11
-    patch :DATA
+  end
+
+  deny_network_access!
+
+  def fetch
+    # Workaround to use newer GHC
+    rm "cabal.project" if build.head?
+    (buildpath/"cabal.project").write "packages: . vendor/*/*.cabal"
+    (buildpath/"vendor/nettle").install resource("nettle")
+
+    # Allow-newer is a workaround for GHC 9.14, https://github.com/fumieval/data-functor-logistic/pull/5
+    system "cabal", "v2-configure", "--allow-newer=base,transformers-compat",
+                                    "--constraint=libyaml +system-libyaml"
+    system "cabal", "v2-update"
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
   end
 
   def install
-    # Workaround to use newer GHC
-    (buildpath/"cabal.project.local").write "packages: . ixset-typed/"
-    (buildpath/"ixset-typed").install resource("ixset-typed")
-
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell", "--constraint=aeson>=2.2", "--constraint=errors>=2"]
-
-    system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args
+    system "cabal", "v2-install", *std_cabal_v2_args
   end
 
   test do
-    (testpath/"batch.gpg").write <<~GPG
-      Key-Type: RSA
-      Key-Length: 2048
-      Subkey-Type: RSA
-      Subkey-Length: 2048
-      Name-Real: Testing
-      Name-Email: testing@foo.bar
-      Expire-Date: 1d
-      %no-protection
-      %commit
-    GPG
-
-    gpg = Formula["gnupg"].opt_bin/"gpg"
-    begin
-      system gpg, "--batch", "--gen-key", "batch.gpg"
-      output = pipe_output("#{bin}/hokey lint", shell_output("#{gpg} --export Testing"), 0)
-      assert_match "Testing <testing@foo.bar>", output
-    ensure
-      system "#{gpg}conf", "--kill", "gpg-agent"
-    end
+    message = "Hello world"
+    testing_key = shell_output("#{bin}/hop generate-key --profile=rfc4880 'Testing <testing@foo.bar>'")
+    testing_cert = pipe_output("#{bin}/hop extract-cert", testing_key, 0)
+    (testpath/"testing.key").write testing_key
+    (testpath/"testing.cert").write testing_cert
+    (testpath/"test.txt.asc").write pipe_output("#{bin}/hop sign --as=text testing.key", message, 0)
+    pipe_output("#{bin}/hop verify test.txt.asc testing.cert", message, 0)
+    output = pipe_output("#{bin}/hokey lint", pipe_output("#{bin}/hop dearmor", testing_cert, 0), 0)
+    assert_match "Testing <testing@foo.bar>", output
   end
 end
-
-__END__
-diff --git a/ixset-typed.cabal b/ixset-typed.cabal
-index 888d8a7..e42b86b 100644
---- a/ixset-typed.cabal
-+++ b/ixset-typed.cabal
-@@ -38,7 +38,7 @@ library
-                      deepseq          >= 1.3 && < 2,
-                      safecopy         >= 0.8 && < 0.11,
-                      syb              >= 0.4 && < 1,
--                     template-haskell >= 2.8 && < 2.23
-+                     template-haskell >= 2.8 && < 2.24
- 
-   hs-source-dirs:    src
-   exposed-modules:

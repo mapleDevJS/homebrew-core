@@ -2,20 +2,18 @@ class GradleProfiler < Formula
   desc "Profiling and benchmarking tool for Gradle builds"
   homepage "https://github.com/gradle/gradle-profiler/"
   # TODO: Check if we can use `openjdk` 25+ when bumping the version.
-  url "https://search.maven.org/remotecontent?filepath=org/gradle/profiler/gradle-profiler/0.24.0/gradle-profiler-0.24.0.zip"
-  sha256 "74f39882a444d6d5616d35b3e9197f7423cd252f63f339bd3e01f662573b319c"
+  url "https://github.com/gradle/gradle-profiler/releases/download/v0.26.0/gradle-profiler-0.26.0.zip"
+  sha256 "c573cdaffac8ecfa60cdd0624274511f46cbdde77fbba39ce35eae0fae7c9877"
   license "Apache-2.0"
 
-  livecheck do
-    url "https://search.maven.org/remotecontent?filepath=org/gradle/profiler/gradle-profiler/maven-metadata.xml"
-    regex(%r{<version>\s*v?(\d+(?:\.\d+)+)\s*</version>}i)
-  end
-
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "9eccb3ad86ebd582a98c770f366937ccee0193382d0adf0be7d06188beff9a44"
+    manifest_sha256 "b141f07da796c528e0960d77b4b62f4a98d9f8acef93559d4862e6ce40aefe2a"
+    sha256 cellar: :any_skip_relocation, all: "64753f4f208d98dfc417288c873dff761271e9e9ab1f6179c1241756453163ce"
   end
 
   depends_on "openjdk@21"
+
+  allow_network_access! :test
 
   def install
     rm(Dir["bin/*.bat"])

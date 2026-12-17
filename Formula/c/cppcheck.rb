@@ -1,10 +1,10 @@
 class Cppcheck < Formula
   desc "Static analysis of C and C++ code"
   homepage "https://sourceforge.net/projects/cppcheck/"
-  url "https://github.com/danmar/cppcheck/archive/refs/tags/2.20.0.tar.gz"
-  sha256 "7be7992439339017edb551d8e7d2315f9bb57c402da50c2cee9cd0e2724600a1"
+  url "https://github.com/cppcheck-opensource/cppcheck/archive/refs/tags/2.23.0.tar.gz"
+  sha256 "ea25fe22db2b8570f8a08b38ffd1d669ef08428a84e64a22089e5a9c5a1d17b6"
   license "GPL-3.0-or-later"
-  head "https://github.com/danmar/cppcheck.git", branch: "main"
+  head "https://github.com/cppcheck-opensource/cppcheck.git", branch: "main"
 
   # There can be a notable gap between when a version is tagged and a
   # corresponding release is created, so we check the "latest" release instead
@@ -15,23 +15,21 @@ class Cppcheck < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "518523694d41423a85550fde51b3599dbe612a3489961b0b9103780b336bec2d"
-    sha256 arm64_sequoia: "54a03bd83c1b09be713a064c801a01be591d17727ed71549aacb7d6d7d29e7c8"
-    sha256 arm64_sonoma:  "9d4984fcc1648cccfafc5ad24678ccd4c31637696190d54debb32df35af39ec8"
-    sha256 sonoma:        "a87f5f73792a9c8b76daeb39c3327f6fb0ca2fa851edff328d67eba555cfc46d"
-    sha256 arm64_linux:   "a3811cd45325bb8d14fe93f42f2c7753c3f31415f4878e39d570d00b4f2e123c"
-    sha256 x86_64_linux:  "164b387841e454ba37f7521c9034fc6543221577e1a4df17a23f142410fb30cd"
+    manifest_sha256 "8e4a164ce2ea986e141e661b07340b15cdf9f3f594d8b45094ee208e253f4590"
+    sha256 arm64_golden_gate: "29570d00f466b57cbc408b70626d007d4992bdd27c0abf597a54d4d784760c26"
+    sha256 arm64_tahoe:       "ef4415b55f7c1bb3f1a432f8133961a36281b9aaa4a8ad336187d38800b54a84"
+    sha256 arm64_sequoia:     "ccc500410f1723277dd634ea924df740a4463858f6d626807a1a27dc247bd310"
+    sha256 arm64_linux:       "94c6c0aacdc59ceb17ad070bc2fdd2342c1bc4935b9eadefb5aac2a5fa64e08c"
+    sha256 x86_64_linux:      "05edd95ed28d52a1e390ae277f0295eaa6925d67554bf5f924baf0b7fb9638f1"
   end
 
   depends_on "cmake" => :build
-  depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
   depends_on "tinyxml2"
 
   uses_from_macos "libxml2" => :build
 
-  def python3
-    which("python3.14")
-  end
+  deny_network_access!
 
   def install
     ENV.deparallelize
@@ -40,7 +38,7 @@ class Cppcheck < Formula
     # Feature can be re-enabled if upstream adds support for std::regex[^2] or `pcre2`.
     #
     # [^1]: https://salsa.debian.org/reichel/cppcheck/-/commit/82df7e7d2aaa717eb594d69861f10d2e4d383ad7
-    # [^2]: https://github.com/danmar/cppcheck/pull/7893
+    # [^2]: https://github.com/cppcheck-opensource/cppcheck/pull/7893
     args = %W[
       -DHAVE_RULES=OFF
       -DUSE_BUNDLED_TINYXML2=OFF
@@ -106,7 +104,7 @@ class Cppcheck < Formula
 
     sample_addon_file = testpath/"sampleaddon.py"
     sample_addon_file.write <<~PYTHON
-      #!/usr/bin/env #{python3}
+      #!/usr/bin/env #{python3.basename}
       """A simple test addon for #{name}, prints function names and token count"""
       import sys
       from importlib import machinery, util

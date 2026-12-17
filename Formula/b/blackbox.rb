@@ -13,6 +13,7 @@ class Blackbox < Formula
 
   bottle do
     rebuild 2
+    manifest_sha256 "a96685eab37cc67bafd066583438c1b397b21049996501f5fa5decda24726388"
     sha256 cellar: :any_skip_relocation, all: "878400e4eed8cba1adc57d86a4b2672e1e4c95bd0928b4f121b0afb849073374"
   end
 
@@ -21,6 +22,8 @@ class Blackbox < Formula
   disable! date: "2026-12-09", because: :repo_archived
 
   depends_on "gnupg"
+
+  deny_network_access!
 
   def install
     libexec.install Dir["bin/*"]
@@ -40,14 +43,14 @@ class Blackbox < Formula
       %commit
     EOS
     begin
-      system Formula["gnupg"].opt_bin/"gpg", "--batch", "--gen-key", "batch.gpg"
+      system formula_opt_bin("gnupg")/"gpg", "--batch", "--gen-key", "batch.gpg"
       system "git", "init"
       system bin/"blackbox_initialize", "yes"
       add_created_key = shell_output("#{bin}/blackbox_addadmin Testing 2>&1")
       assert_match "<testing@foo.bar>", add_created_key
     ensure
-      system Formula["gnupg"].opt_bin/"gpgconf", "--kill", "gpg-agent"
-      system Formula["gnupg"].opt_bin/"gpgconf", "--homedir", "keyrings/live",
+      system formula_opt_bin("gnupg")/"gpgconf", "--kill", "gpg-agent"
+      system formula_opt_bin("gnupg")/"gpgconf", "--homedir", "keyrings/live",
                                                  "--kill", "gpg-agent"
     end
   end

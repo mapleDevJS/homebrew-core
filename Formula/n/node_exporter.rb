@@ -1,8 +1,8 @@
 class NodeExporter < Formula
   desc "Prometheus exporter for machine metrics"
   homepage "https://prometheus.io/"
-  url "https://github.com/prometheus/node_exporter/archive/refs/tags/v1.11.0.tar.gz"
-  sha256 "17728be6a733072e4e3f60b0cdd4821d99a483d737e0f84f4db7f23599ebe137"
+  url "https://github.com/prometheus/node_exporter/archive/refs/tags/v1.13.1.tar.gz"
+  sha256 "329f02a71a0bb007e7e700f12ff724b019415730fb60bdf724bf2b28f3d5f223"
   license "Apache-2.0"
   head "https://github.com/prometheus/node_exporter.git", branch: "master"
 
@@ -12,19 +12,25 @@ class NodeExporter < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3da123b95ed947817f2944faa9b891395d7d2fa297e37770f854ac8f71fa5f69"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7b15880b34a58bccfdf002ffc91b5ade1b261f37b72270024ace65098cc2d8b1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c58ebf5eed0d50ef3913e4ae3886aa042a0cd63e3322a27760c751afe9658bd5"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5a3f493760ce3328132891c13c89472b18c7bd229cbf5908915130a2c17fc80d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "adb32857fb74056291f0954cd66a6af71a29517062b76c2a03ded006d4232891"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ce83bdfadebf680e55fe7bc929ff0b3a64e3c9e198d3f412d6a87e4e32b7c2cc"
+    manifest_sha256 "2b1a19dc4c10d60d076bd237e3bc8e0beb5a4407c32644856e482a951ed5a0cb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "702964d827c7ca970e073f3e0681c3e1b902f785067e3df0bdc826d7485c6a26"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "13b1fdde02ad167e31075517222295e2848dff26061d2041f27abab36e6fa5c2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "edeaa3b350ca40d43b40aede00fca2b4e64b4e2f9b9564470f2b95b49b3ff7f9"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "21621fdb8ec128caaefbcd1b303674b6f5a2db77f9ab052e7b690169e30b1d4b"
+    sha256 cellar: :any,                 x86_64_linux:      "6bc742cb499be0f77c3ed1a6c810fb1e84836baae8ee8a674bbde8f1b93ec329"
   end
 
   depends_on "go" => :build
 
+  # `test do` block runs a local exporter server
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/prometheus/common/version.Version=#{version}
       -X github.com/prometheus/common/version.BuildUser=#{tap.user}
     ]
@@ -56,8 +62,9 @@ class NodeExporter < Formula
   test do
     assert_match "node_exporter", shell_output("#{bin}/node_exporter --version 2>&1")
 
-    spawn bin/"node_exporter"
-    sleep 2
-    assert_match "# HELP", shell_output("curl -s localhost:9100/metrics")
+    with_test_process(bin/"node_exporter") do
+      sleep 2
+      assert_match "# HELP", shell_output("curl -s localhost:9100/metrics")
+    end
   end
 end

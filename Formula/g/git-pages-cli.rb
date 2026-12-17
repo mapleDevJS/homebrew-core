@@ -1,28 +1,30 @@
 class GitPagesCli < Formula
   desc "Tool for publishing a site to a git-pages server"
   homepage "https://codeberg.org/git-pages/git-pages-cli"
-  url "https://codeberg.org/git-pages/git-pages-cli/archive/v1.8.0.tar.gz"
-  sha256 "e20c807fb781fa385c9430eda1173ac2e1d1d22b36108b19bc9b43285341df81"
+  url "https://codeberg.org/git-pages/git-pages-cli/releases/download/v1.13.2/git-pages-cli-src.zip"
+  sha256 "6ba8080813de5cc97768cd432badbb809ef845990e1b24c9263cc2797623e88f"
   license "0BSD"
   head "https://codeberg.org/git-pages/git-pages-cli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9cdc501515dc4dd308a93c962ae70111d37ba20635eedbfdbcc2f7db2a8b1abe"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "9cdc501515dc4dd308a93c962ae70111d37ba20635eedbfdbcc2f7db2a8b1abe"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9cdc501515dc4dd308a93c962ae70111d37ba20635eedbfdbcc2f7db2a8b1abe"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8b69804391f4e12954b7c36ecd378de5db44a6c54c95ff3980ecc75e85cebfa2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b1003a717c0d4b252ad3c6008ef145b6bbffe1725d8c6b68a78d567802f9fc16"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "03f2e817006428ec2b13914eb043246ddbe938a95bb15a74f057642183c9b2a4"
+    manifest_sha256 "7b12828c844fcad6ff84c519077406c19597e3aaac867de8ed5029bacf02d5a9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "06aea68288188fe87832ff9ddeeb3c7cffb902b9d35ade290f849c1cfecbedef"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "06aea68288188fe87832ff9ddeeb3c7cffb902b9d35ade290f849c1cfecbedef"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "06aea68288188fe87832ff9ddeeb3c7cffb902b9d35ade290f849c1cfecbedef"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "c69fd901b7af5c71c95fbc88759bafa3ee0c8078595f9115cac29a861952846c"
+    sha256 cellar: :any,                 x86_64_linux:      "c0a15915730be466839edbb2fd6d23d83e3f342fc1a45517d3cf6ceed248e078"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X main.versionOverride=#{version}
-    ]
-    system "go", "build", *std_go_args(ldflags:)
+    system "go", "build", *std_go_args(ldflags: "-X main.versionOverride=#{version}")
   end
 
   test do

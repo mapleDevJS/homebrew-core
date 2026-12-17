@@ -1,24 +1,35 @@
 class Talhelper < Formula
   desc "Configuration helper for talos clusters"
   homepage "https://budimanjojo.github.io/talhelper/latest/"
-  url "https://github.com/budimanjojo/talhelper/archive/refs/tags/v3.1.7.tar.gz"
-  sha256 "1f014c195152c80808bbb921df0f31fb36d8bf32c93cf2e9a0dc112d58a7b899"
+  url "https://github.com/budimanjojo/talhelper/archive/refs/tags/v3.1.17.tar.gz"
+  sha256 "204a1431f215802cc32bd89cc26eddf4eb8c9b0809da386c5f99cc69eec143e0"
   license "BSD-3-Clause"
   head "https://github.com/budimanjojo/talhelper.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b889e45e1c4908985a6fe8a67ec51c511be9b9f00ee71a2ceb1e5ff9dd8392ae"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b889e45e1c4908985a6fe8a67ec51c511be9b9f00ee71a2ceb1e5ff9dd8392ae"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b889e45e1c4908985a6fe8a67ec51c511be9b9f00ee71a2ceb1e5ff9dd8392ae"
-    sha256 cellar: :any_skip_relocation, sonoma:        "03dbf9d9cc37a137551897d9cdc57453f89f872d0d8ca4392a17638d772dfb7a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "55be0c2fb8da77dc2cf96df87dff1861a210b7e3985691a4ee6585b11d9909f8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "847f7edf0c7eb880246071c34d075bf8d485befe271a9b172a6ec32f9e515187"
+    manifest_sha256 "2922847bc60bfcec3f0ea5cb7fa60b56df3617c3ef160a1c9d0cbe65bef18ea5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e848575ce94261ab0e1943a3d8ccca5f871d91426397c968a530a3e8177cfacd"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5cd573e2db0bd3d504b3e0d256662231b1ace5807ed21ea1597996b8faefbf23"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5cd573e2db0bd3d504b3e0d256662231b1ace5807ed21ea1597996b8faefbf23"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "5cd573e2db0bd3d504b3e0d256662231b1ace5807ed21ea1597996b8faefbf23"
+    sha256 cellar: :any_skip_relocation, sonoma:            "04787acbd0dc9d2371aa1daba5b40981cee26b82166b1680147aabf7ede8e2a8"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d5f353a012193f518dc61a97735eb0ba01436d552f48161feda5d744709efb24"
+    sha256 cellar: :any,                 x86_64_linux:      "2801780d08a6eb2488a8623b1f20e0d65e4855a9aa4f9e1b90931c20f068eeea"
   end
+
+  deprecate! date: "2026-08-26", because: :repo_archived
+  disable! date: "2027-08-26", because: :repo_archived
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/budimanjojo/talhelper/v#{version.major}/cmd.version=#{version}"
+    ldflags = "-X github.com/budimanjojo/talhelper/v#{version.major}/cmd.version=#{version}"
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"talhelper", shell_parameter_format: :cobra)

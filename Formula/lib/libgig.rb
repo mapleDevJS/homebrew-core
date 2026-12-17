@@ -1,8 +1,8 @@
 class Libgig < Formula
   desc "Library for Gigasampler and DLS (Downloadable Sounds) Level 1/2 files"
   homepage "https://www.linuxsampler.org/libgig/"
-  url "https://download.linuxsampler.org/packages/libgig-4.5.2.tar.bz2"
-  sha256 "ca2be8ce5e0969f90c2df76e03d499f5e27fb5021edbc587de182ff27e8efddd"
+  url "https://download.linuxsampler.org/packages/libgig-4.6.1.tar.bz2"
+  sha256 "961e0fa8b306443d41b1ebbd2c6e4e9d8fb4db850450f80785c4d4590f12d8ca"
   license "GPL-2.0-or-later"
 
   # Using HTTP rather than HTTPS to avoid SSL connection timeout
@@ -12,13 +12,12 @@ class Libgig < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "58e7797503b7e5ef6da0a9c83309c61961fbecb1526d5fdbc6b76c566aef9ac1"
-    sha256 cellar: :any,                 arm64_sequoia: "0c746ae796c263224f6422ca2ad475390e9c79ca87c026678a97c7b6a17d43d0"
-    sha256 cellar: :any,                 arm64_sonoma:  "8a7acab39a8e2837d375612244d49d49d702780633065f7bee6eb670062f8938"
-    sha256 cellar: :any,                 sonoma:        "39a06918cb0cd0bb14f245f8927e00c4e2a0cd94c90024089cfcc54343bf85b5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "48e26ac9b17ef9b5e60d335f036853dd0cac878b735596ddf79bac241c216011"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9c4bd1c437f242d035116f3d2f136076d4599de01d8b0bea1309daec3f9ccfe2"
+    manifest_sha256 "1d731245da293266f981f9f2edf1f949e75f6778d9ebdf905672a7f3e0f2af48"
+    sha256 cellar: :any, arm64_golden_gate: "22aceba70b09b0e590d38c37c54f5da80507300be4a83e6ca103a65dd5905b25"
+    sha256 cellar: :any, arm64_tahoe:       "709c6f82737e01325335fe8b829b363041dcdcaefd339f70938d6db33cebcc36"
+    sha256 cellar: :any, arm64_sequoia:     "2c8e798f84258ce101d047efd34db83e9aa338b86bbdf6e86caee48ea295e4fe"
+    sha256 cellar: :any, arm64_linux:       "a873eef5a88f386782c649476c20ed0fa2b1a42c044d77add8c712f50ec404ed"
+    sha256 cellar: :any, x86_64_linux:      "717e49655ec1d9eb1398307ad5a5c66d12a901a26cb02b2f7a057531ec0fdaee"
   end
 
   depends_on "pkgconf" => :build
@@ -28,6 +27,8 @@ class Libgig < Formula
     depends_on "e2fsprogs"
     depends_on "util-linux"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--disable-silent-rules", *std_configure_args

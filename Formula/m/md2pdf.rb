@@ -1,26 +1,30 @@
 class Md2pdf < Formula
   desc "CLI utility that generates PDF from Markdown"
   homepage "https://github.com/solworktech/md2pdf"
-  url "https://github.com/solworktech/md2pdf/archive/refs/tags/v2.2.18.tar.gz"
-  sha256 "c231d18742d9b0618bd1feaf1f3ab8864173a838b1847d9dcba6018fe5888f10"
+  url "https://github.com/solworktech/md2pdf/archive/refs/tags/v2.2.23.tar.gz"
+  sha256 "ceddde22e16d70b018919759fbc393f91accacea748bcd3469f840535e33bd86"
   license "MIT"
   head "https://github.com/solworktech/md2pdf.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6ba1a4bd35ea147d4af6dfd4e77c9c432f89d323a869e69946e81b065980d260"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a3f31a7fd7fc59f484e62023b815331c624d0caac12e8573e3dce5a72a53d9f7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a3f31a7fd7fc59f484e62023b815331c624d0caac12e8573e3dce5a72a53d9f7"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "a3f31a7fd7fc59f484e62023b815331c624d0caac12e8573e3dce5a72a53d9f7"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1067ffc7b46773d8b98334e7ce11bc5e654f06ec4d891e545856191d5d0ca597"
-    sha256 cellar: :any_skip_relocation, ventura:       "1067ffc7b46773d8b98334e7ce11bc5e654f06ec4d891e545856191d5d0ca597"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9cc40647488a0594fb91fb6f0db586a5134a8c42f178ce4e22b0829f0aa68dd7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "210dde51799b9cd2fa6037e4f1be39042346be5ea96a1a4cceef8bfb8df00180"
+    manifest_sha256 "402b7eec5a1fb41efafca667d9b2af75e20358df1b646047647c56a0e38592a6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4dd7e9bb5330f38c08accb0af6d1afd11ab753d0e8a0cae06f8605a7d538d3b7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4dd7e9bb5330f38c08accb0af6d1afd11ab753d0e8a0cae06f8605a7d538d3b7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4dd7e9bb5330f38c08accb0af6d1afd11ab753d0e8a0cae06f8605a7d538d3b7"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "59d4b2d8aa59b8ab7306209dd045cf3453c7c3918dc610b405a7ecd223c2e4ce"
+    sha256 cellar: :any,                 x86_64_linux:      "87e2913caf7e4dbac30503bed462b198a54c8f4516fcf22860f672fc8ef618ff"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/md2pdf"
+    system "go", "build", *std_go_args, "./cmd/md2pdf"
   end
 
   test do

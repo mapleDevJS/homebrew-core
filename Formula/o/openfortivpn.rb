@@ -1,27 +1,29 @@
 class Openfortivpn < Formula
   desc "Open Fortinet client for PPP+TLS VPN tunnel services"
   homepage "https://github.com/adrienverge/openfortivpn"
-  url "https://github.com/adrienverge/openfortivpn/archive/refs/tags/v1.24.1.tar.gz"
-  sha256 "c40d33acd97b89c2e943bfd839c19b69e5a7a5997052e2fc9a595602745c0465"
-  license "GPL-3.0-or-later" => { with: "openvpn-openssl-exception" }
+  url "https://github.com/adrienverge/openfortivpn/archive/refs/tags/v1.24.2.tar.gz"
+  sha256 "9e773c773bdb1d44b2d54215e43573adcca1685ed0e63e58177bf52e16cbf7e5"
+  license "GPL-3.0-or-later" => { with: "cryptsetup-OpenSSL-exception" }
   head "https://github.com/adrienverge/openfortivpn.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "1cb3b9c06cf1b8af8984fe264878a82a0fe7b4f58ae0d0a90640a9ed37965a90"
-    sha256 arm64_sequoia: "dc900e43087d6641174632f37b884dc806b6777546f3b0c9c45fecbdf1573886"
-    sha256 arm64_sonoma:  "bd784e7336c8d86dbd91cbc9877122518fb8641720abbadf9480fd93381354ea"
-    sha256 sonoma:        "445013d98ad9c0d85b93cbc56dba215ee5096660cf7c56b43643779685b2ab55"
-    sha256 arm64_linux:   "b839b8ec4aa6c6c666c68f79571a2ec0ac0b73e1eef6d04c27943012484504e2"
-    sha256 x86_64_linux:  "f977e5a39f774039ea8b06090d1b0e4459d3321233aa171a4b157e4d8419cbe8"
+    manifest_sha256 "4f1430261c1ff1c0fc83e5c9873795fd7fabfca11d849fb743807cd54a897480"
+    sha256 arm64_golden_gate: "3cab91e96399fd3ba82cea0852466fe3b5c695b72060bea2bc751fa5223d2c4f"
+    sha256 arm64_tahoe:       "60b17eea5b2760b6d9f57b1b75c9ab3320a55b6077569bf7a8477c8c5d3ed9a3"
+    sha256 arm64_sequoia:     "3a2457e27663ed18555a0a59e191dd49051140ccbebec767f28a1ae94b9e619a"
+    sha256 arm64_linux:       "3aef1f080c217234fa9d532f2e4905ea94cbb663eff1e11d67bdf11143a96985"
+    sha256 x86_64_linux:      "4381ddd3e996405a7db8c4ee0fe3177275e9dd09579e4bf3b481f63dd3002b00"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "pkgconf" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   # awaiting formula creation
   # uses_from_macos "pppd"
+
+  deny_network_access!
 
   def install
     system "./autogen.sh"

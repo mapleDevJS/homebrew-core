@@ -1,25 +1,25 @@
 class GumboParser < Formula
   desc "C99 library for parsing HTML5"
   homepage "https://codeberg.org/gumbo-parser/gumbo-parser"
-  url "https://codeberg.org/gumbo-parser/gumbo-parser/archive/0.13.2.tar.gz"
-  sha256 "dbdc159dc8e5c6f3f254e50bce689dd9e439064ff06c165d5653410a5714ab66"
+  url "https://codeberg.org/gumbo-parser/gumbo-parser/archive/0.14.1.tar.gz"
+  sha256 "ba5d13b9b508ec693613b3b61518163aced38f8e885f7e28dc047348a4e61365"
   license "Apache-2.0"
-  compatibility_version 1
+  compatibility_version 2
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "c7ea823bbc414304986e981cfc0cb322c6b2ecf13b337645f6a8615284529122"
-    sha256 cellar: :any,                 arm64_sequoia: "431e4134fa525f0c69f3ae3ee54bb7213dbbbbbaaa32921eddc0f899811f890d"
-    sha256 cellar: :any,                 arm64_sonoma:  "790c2342eda7b07cfcaf46464dea8e376b68f790cb891d6567fb58c840b3e18b"
-    sha256 cellar: :any,                 arm64_ventura: "dbd212e34262be85283b0f8f7474bb9420350005de5b751f046d9f788444a381"
-    sha256 cellar: :any,                 sonoma:        "dab4d3f868ea634f979bba453ee14b6c3adeaaad533ea6142b6c7fa78417c553"
-    sha256 cellar: :any,                 ventura:       "d752c28f0a344934860673f86fcffe5ff578a374731bc66268f7f863a7959d01"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "42003f370d87b990cea248ab82ceafc3a046a8489711ed9d2518bf974326e36b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "296ea8a9753f6d0e83ab6ac43a6f66309991e27bc65d136ece7e0368993dc066"
+    manifest_sha256 "843a3698103cf5c9ea1741e4d555c4f6cc36570710d285522632cad489f68e72"
+    sha256 cellar: :any, arm64_golden_gate: "4b8258521e8264f4c1ce161bf8010e8a3bea82a45cb5964979de8f59b5407aad"
+    sha256 cellar: :any, arm64_tahoe:       "f249b09f0538e5150e94cf91bb606a1593c12ebf8939b9b49bd1d8716b342667"
+    sha256 cellar: :any, arm64_sequoia:     "f25fd6ba73915738e518a72469eb9cc6b2a7ad96dea0c63e9e0fcf891ac6369c"
+    sha256 cellar: :any, arm64_linux:       "b392c88b12b3a03ce0d3b526d801e63deb8c3ea3b5da0c557b3981c6f6536427"
+    sha256 cellar: :any, x86_64_linux:      "27d8f965b1538d6427a962e1ebf8908bb263f3ac0aa634e33ccbac4bef51987b"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "libtool" => :build
+
+  deny_network_access!
 
   def install
     system "./autogen.sh"

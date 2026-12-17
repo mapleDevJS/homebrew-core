@@ -1,25 +1,30 @@
 class KubernetesMcpServer < Formula
   desc "MCP server for Kubernetes"
   homepage "https://github.com/containers/kubernetes-mcp-server"
-  url "https://github.com/containers/kubernetes-mcp-server/archive/refs/tags/v0.0.60.tar.gz"
-  sha256 "2c5a2491d9cdbfc93824ef3f206d3f0cff20ccde933d7cb922fdb2d818c7afa0"
+  url "https://github.com/containers/kubernetes-mcp-server/archive/refs/tags/v0.2.0.tar.gz"
+  sha256 "13b71a7fc5fb0c7f5037b72187a19cbc83a53eb511e12ab1b4d962b48c57da36"
   license "Apache-2.0"
   head "https://github.com/containers/kubernetes-mcp-server.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "267eb11485c9fb86cd2d0cc75ea90e499cf7172d386a8cc6208d62fb341d03a0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a0c51307bfb627267e3c9dc3f4da7ee74f11e7bcf758b62c3f8a2a0d5d4acf1c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "288eb7e496e2e04c5843c214754774210e6f561e1672ada2cfe572966b098b73"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4f0a7350a6a8a05024b88bfec9b9aac37f04c52e12936fa0c71e030bb75b573c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c2bedad1110034082dda925ad956085775ad4cc508ecf6f0492410fc441c0ebe"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "323bb8bae86ab25965f772e8799f7c63f6f2d0c8d4d744a4a70510f6145c2887"
+    manifest_sha256 "53c0c462f4f72e2c545c4146d913cb4d1c19d4836988dbd6746f220bb865d480"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "66b55d5752a8d318cca27d2e112dc7f2b49b00b29986deed2a779c5d379991cb"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "867dda480f3781ead90353d6a71a6b2bcc0e48485de4ad5f806d2dd5283ffc70"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e1a4cf16b45a4d26e24b8739e3451901c0ac7c8d7c0baae480329334f67dbb09"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "df51f5df29756296c673c00d6b49d445da57e797e315765b1c458983a2f9d396"
+    sha256 cellar: :any,                 x86_64_linux:      "acc79b9fb855618f367e4d2281639de715ad9c14754660c2e9fe310c6f3c70ab"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/containers/kubernetes-mcp-server/pkg/version.CommitHash=#{tap.user}
       -X github.com/containers/kubernetes-mcp-server/pkg/version.BuildTime=#{time.iso8601}
       -X github.com/containers/kubernetes-mcp-server/pkg/version.Version=#{version}
@@ -29,6 +34,8 @@ class KubernetesMcpServer < Formula
   end
 
   test do
+    require "yaml"
+
     assert_match version.to_s, shell_output("#{bin}/kubernetes-mcp-server --version")
 
     kubeconfig = testpath/"kubeconfig"
@@ -52,12 +59,19 @@ class KubernetesMcpServer < Formula
           token: test-token
     YAML
 
+    (testpath/"config.toml").write <<~TOML
+      kubeconfig = "#{kubeconfig}"
+    TOML
+
     json = <<~JSON
-      {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}
-      {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+      {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"homebrew","version":"1.0"}}}
+      {"jsonrpc":"2.0","method":"notifications/initialized"}
+      {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"configuration_view","arguments":{}}}
     JSON
 
-    output = shell_output("(echo '#{json}'; sleep 1) | #{bin}/kubernetes-mcp-server --kubeconfig #{kubeconfig} 2>&1")
-    assert_match "Get the current Kubernetes configuration content as a kubeconfig YAML", output
+    output = shell_output("(echo '#{json}'; sleep 1) | #{bin}/kubernetes-mcp-server --config #{testpath}/config.toml")
+    response = output.lines.map { |line| JSON.parse(line) }.find { |message| message["id"] == 2 }
+    config = YAML.safe_load(response.fetch("result").fetch("content").first.fetch("text"))
+    assert_equal "test-context", config["current-context"]
   end
 end

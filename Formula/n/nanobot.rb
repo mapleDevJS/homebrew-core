@@ -1,27 +1,37 @@
 class Nanobot < Formula
   desc "Build MCP Agents"
   homepage "https://www.nanobot.ai/"
-  url "https://github.com/nanobot-ai/nanobot/archive/refs/tags/v0.0.61.tar.gz"
-  sha256 "03c4801b6d632a22f04de4957a0babdd73b07a1ee991c92ec1b6504b24b1a802"
+  url "https://github.com/obot-platform/nanobot/archive/refs/tags/v0.0.92.tar.gz"
+  sha256 "1392bd7ac4e93ff25bb0e42c44416674f408ea698208bd11ae6664d3936b9a97"
   license "Apache-2.0"
-  head "https://github.com/nanobot-ai/nanobot.git", branch: "main"
+  head "https://github.com/obot-platform/nanobot.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cc861cf26165278a03f3ddfd5b863afdf328f7ed35cc867a7aca8f3c15994ae9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1de92149b030c3e26a725c7aad50d40e4d31c68ea6a6ea679764b2d4e8e57257"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8078f0bfa85b57b507f06dcb62c936c54c96513aae7fc520c4e7052e2d7b6e25"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7a0a353111809406ce9b7deb3283392b9ea4c31576bfe7e948529de489dd5b4f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6d456fc7f9a29e17c9332d2bff734648deb2a14865112510aa1643a3ff78456b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e52b4941544d53a29695aca8117554a54b6986ce413353d04f3fa2561e5d8698"
+    manifest_sha256 "0965c0c13bafd2759ce3d5b22a471c99430f0807e46305c3a0bec44de3cfd9b4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d3f7124301001304996198c896fe606a2bdfc755131606335b6e9d237660fe87"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e4c1b343a99644071dd99df10a4f80561230212e092c67905f6c3a3e71d4d1d4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5bef8fc765c60209df6b4a5cfde9b1dd95e3d98236ee712ef62cbc6e7cd6056b"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "c5dbf4c091f6c730b7385df3f3ca263c8342836bfc2f8bcf87bb4e041a14e0eb"
+    sha256 cellar: :any_skip_relocation, sonoma:            "356edb817b4b6183a6596f7673794e42c60fd6e2b5d6aa9103fb9f465f09be57"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "8fab8ebdcfffc6f02b6e38120c7c80a93df343d0da00debefb8cfe76b5ff4dc0"
+    sha256 cellar: :any,                 x86_64_linux:      "02c107f62ab252df059dba9f3a092e28272bcce9d157de2e4d49b5d9e9e0d85a"
   end
+
+  deprecate! date: "2026-10-24", because: :repo_archived
+  disable! date: "2027-01-24", because: :repo_archived
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
-      -X github.com/nanobot-ai/nanobot/pkg/version.Tag=v#{version}
-      -X github.com/nanobot-ai/nanobot/pkg/version.BaseImage=ghcr.io/nanobot-ai/nanobot:v#{version}
+      -X github.com/obot-platform/nanobot/pkg/version.Tag=v#{version}
+      -X github.com/obot-platform/nanobot/pkg/version.BaseImage=ghcr.io/nanobot-ai/nanobot:v#{version}
     ]
     system "go", "build", *std_go_args(ldflags:)
 
@@ -31,11 +41,9 @@ class Nanobot < Formula
   test do
     assert_match version.to_s, shell_output("#{bin}/nanobot --version")
 
-    pid = spawn bin/"nanobot", "run"
-    sleep 1
-    assert_path_exists testpath/"nanobot.db"
-  ensure
-    Process.kill("TERM", pid)
-    Process.wait(pid)
+    with_test_process(bin/"nanobot", "run") do
+      sleep 1
+      assert_path_exists testpath/"nanobot.db"
+    end
   end
 end

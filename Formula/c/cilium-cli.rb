@@ -1,8 +1,8 @@
 class CiliumCli < Formula
   desc "CLI to install, manage & troubleshoot Kubernetes clusters running Cilium"
   homepage "https://cilium.io"
-  url "https://github.com/cilium/cilium-cli/archive/refs/tags/v0.19.2.tar.gz"
-  sha256 "8bc461a4401a370e646431e336f595fcbb4de67fb1f4421ff62dcb7e65aa0321"
+  url "https://github.com/cilium/cilium-cli/archive/refs/tags/v0.20.3.tar.gz"
+  sha256 "bbb768efce3591d6f701b47dee9140dc4945c055e3626c98cfa670878e1c62e6"
   license "Apache-2.0"
   head "https://github.com/cilium/cilium-cli.git", branch: "main"
 
@@ -15,25 +15,24 @@ class CiliumCli < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "54eba32d3d61fd60049204b95b7ff9af619c662b509a9c93b5678d499fb95bb6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "14753fa7919582262483e59d3136ade3085a8be53c11dd0d480e61839063eea8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "370205fc6b8cd62d261fc437aec4a09462c8cde7266d299c1f6496e82a4e9187"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d6a2820b9d2f7624108d07036300e28994101eac65c5362cd21855d4a9c41ddc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4d1b32d342ea69ccfe10e83e9269a939eb38a1bd2ec6b850e08f0f2ec66fc1fb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f690811ae700c1272ef28a56c8ccd973b7b163106ebd7ea1ae087b397432ae2d"
+    manifest_sha256 "862b6cbfb9ff15eb024605a270e8b060536e574f09c5ed6e872c12a4c818ea88"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "16ddb3115382631494d93f21bd14128f2215264ab8738cd19d23928929c0a06a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "813cd825372b5aa2d636ca77b23c90bbbe6ef4843bc5e4e3c67af646c235d679"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ad3c42001808f207eb0ecf0224c4d93835320a445a46711d31614d7bed4ff898"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "85859cca0c06e86c9a6db509f3945512252f2988fea45ac591e4afacc0ff4bc0"
+    sha256 cellar: :any,                 x86_64_linux:      "1c01baa1533440e2b345103b89b2983d8c89f618377a2de39e5414bcd15d4663"
   end
 
   depends_on "go" => :build
 
-  def install
-    cilium_version_url = "https://raw.githubusercontent.com/cilium/cilium/main/stable.txt"
-    cilium_version = Utils.safe_popen_read("curl", cilium_version_url).strip
+  deny_network_access!
 
-    ldflags = %W[
-      -s -w
-      -X github.com/cilium/cilium/cilium-cli/defaults.CLIVersion=v#{version}
-      -X github.com/cilium/cilium/cilium-cli/defaults.Version=#{cilium_version}
-    ]
+  def fetch
+    system "go", "mod", "download"
+  end
+
+  def install
+    ldflags = %W[-X github.com/cilium/cilium/cilium-cli/defaults.CLIVersion=v#{version}]
     system "go", "build", *std_go_args(ldflags:, output: bin/"cilium"), "./cmd/cilium"
 
     generate_completions_from_executable(bin/"cilium", shell_parameter_format: :cobra)

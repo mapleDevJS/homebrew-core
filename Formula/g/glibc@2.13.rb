@@ -62,7 +62,7 @@ end
 class GlibcAT213 < Formula
   desc "GNU C Library"
   homepage "https://www.gnu.org/software/libc/"
-  url "https://ftpmirror.gnu.org/gnu/glibc/glibc-2.13.tar.gz"
+  url "https://ftpmirror.gnu.org/glibc/glibc-2.13.tar.gz"
   mirror "https://ftp.gnu.org/gnu/glibc/glibc-2.13.tar.gz"
   sha256 "bd90d6119bcc2898befd6e1bbb2cb1ed3bb1c2997d5eaa6fdbca4ee16191a906"
   license all_of: ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
@@ -73,7 +73,9 @@ class GlibcAT213 < Formula
   end
 
   bottle do
-    sha256 x86_64_linux: "fcfd8511ae57b126f377789db1294e74bd48c2be941badd8e33a378dbdef9e16"
+    rebuild 1
+    manifest_sha256 "e88b2d927f616190cb96c94e522876a58a19f4968be851b9fcd7594cdced237a"
+    sha256 x86_64_linux: "31d20a8fdda7a0a2cbe777d1339c9972ef50166bc5141445feb509043ac6ec48"
   end
 
   keg_only "it can shadow system glibc if linked"
@@ -89,8 +91,7 @@ class GlibcAT213 < Formula
   # Fix getconf files having random bytes at the end of their names.
   # Backport of patch included in 2.16.
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/glibc/2.13-getconf.diff"
-    sha256 "e945c11c76655cba6f3e1c13d847e57d6e591a5af3fd7d3eb2c200475bfcdaed"
+    file "Patches/glibc/2.13-getconf.diff"
   end
 
   def install
@@ -111,6 +112,19 @@ class GlibcAT213 < Formula
     # See https://www.yonch.com/tech/78-compiling-glibc
     ENV.append_to_cflags "-fno-stack-protector"
 
+    # Fix rtld.c: Error: operand type mismatch for `movq' with GCC 13
+    # Backport of:
+    # https://sourceware.org/git/?p=glibc.git;a=commit;h=b1ec623ed50bb8c7b9b6333fa350c3866dbde87f
+    inreplace "nptl/sysdeps/x86_64/tls.h", "IMM_MODE ((unsigned long int) value)", '"er" ((unsigned long int) value)'
+
+    # Fix undefined reference to `_dl_find_object' in the static `sln` and
+    # `ldconfig`: GCC 12 and newer's libgcc_eh.a finds unwind information with
+    # this glibc 2.35 function. They only unwind to print a backtrace on a
+    # fatal error, so report that there is none.
+    %w[sln ldconfig].each do |program|
+      (buildpath/"elf/#{program}.c").append_lines "int _dl_find_object (void *pc, void *result) { return -1; }"
+    end
+
     # Setting RPATH breaks glibc.
     %w[
       LDFLAGS LD_LIBRARY_PATH LD_RUN_PATH LIBRARY_PATH
@@ -126,13 +140,14 @@ class GlibcAT213 < Formula
     inreplace "elf/rtld.c", '= "/etc/ld.so.preload";', "= \"#{prefix}/etc/ld.so.preload\";"
 
     mkdir "build" do
+      linux_headers_include = dep("linux-headers").opt_include
       args = [
         "--disable-debug",
         "--disable-dependency-tracking",
         "--disable-silent-rules",
         "--prefix=#{prefix}",
         "--without-selinux",
-        "--with-headers=#{Formula["linux-headers@4.4"].include}",
+        "--with-headers=#{linux_headers_include}",
       ]
       system "../configure", *args
       system "make", "all"
@@ -152,37 +167,8 @@ class GlibcAT213 < Formula
     ].each(&:unlink)
   end
 
-  def post_install
-    # Compile locale definition files
-    mkdir_p lib/"locale"
-
-    # Get all extra installed locales from the system, except C locales
-    locales = ENV.filter_map do |k, v|
-      v if k[/^LANG$|^LC_/] && v != "C" && !v.start_with?("C.")
-    end
-
-    # en_US.UTF-8 is required by gawk make check
-    locales = (locales + ["en_US.UTF-8"]).sort.uniq
-    ohai "Installing locale data for #{locales.join(" ")}"
-    locales.each do |locale|
-      lang, charmap = locale.split(".", 2)
-      if charmap.present?
-        charmap = "UTF-8" if charmap == "utf8"
-        system bin/"localedef", "-i", lang, "-f", charmap, locale
-      else
-        system bin/"localedef", "-i", lang, locale
-      end
-    end
-
-    # Set the local time zone
-    sys_localtime = Pathname("/etc/localtime")
-    brew_localtime = etc/"localtime"
-    etc.install_symlink sys_localtime if sys_localtime.exist? && !brew_localtime.exist?
-
-    # Set zoneinfo correctly using the system installed zoneinfo
-    sys_zoneinfo = Pathname("/usr/share/zoneinfo")
-    brew_zoneinfo = share/"zoneinfo"
-    share.install_symlink sys_zoneinfo if sys_zoneinfo.exist? && !brew_zoneinfo.exist?
+  post_install_steps do
+    configure_glibc_runtime
   end
 
   test do

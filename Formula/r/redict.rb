@@ -2,20 +2,25 @@ class Redict < Formula
   desc "Distributed key/value database"
   homepage "https://redict.io/"
   url "https://codeberg.org/redict/redict/archive/7.3.6.tar.gz"
-  sha256 "3d6aedad01f8137beeb2aabc74c128b4eec9a2d0d4433892b855fb2f4e6f39f2"
+  sha256 "868220e6b51062709420f6b2343f03c98eac113c77eefac4626ba909085504f7"
   license "LGPL-3.0-only"
   head "https://codeberg.org/redict/redict.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "cbfd75594013a1049c135b3d0175339033ae49b805707876505700b0d2fd0244"
-    sha256 cellar: :any,                 arm64_sequoia: "f4bb5f1a67a1255171d99aeb8f4257e95cbe32f256f59f830ad3439a0692f981"
-    sha256 cellar: :any,                 arm64_sonoma:  "0b854006776e9bd8aec252b1363075dac7e41a3d5886f0b203d94aea2238705b"
-    sha256 cellar: :any,                 sonoma:        "4b983424da0a10236d0afc57a2a76aa009a883760f80a482880b6060cd77c7bd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0599c6e40122c402656b72c5762babea440c71e4c32a89d593704c3be2ce07a6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "708796b8af5a02da1959552fb065bd81218b0f2ebfb649d345e0ae86b3db363f"
+    rebuild 2
+    manifest_sha256 "b1789c6555512beb40d1de09acdaa4ca263715d6bf080f6def4465983bc2be4e"
+    sha256 cellar: :any, arm64_golden_gate: "7d3a3055c6b81114b73681304ea4967de5ce15eee1b35715daeb03e8b242b894"
+    sha256 cellar: :any, arm64_tahoe:       "65391c26762bfb75511135a365b49c9213b5161e86aa8458e57de115e2fad077"
+    sha256 cellar: :any, arm64_sequoia:     "e4e4c16c3f1c7b01213b47b6d0affbf52b45a7f0145311879bc756a3b4e2c8fe"
+    sha256 cellar: :any, arm64_sonoma:      "b2ceb5d7367908e02cbbf486da477c4a75acc7209a898274d54427099420c7c9"
+    sha256 cellar: :any, sonoma:            "8911f668e8a53a6da9744aa1da3b29bedba39857f642424cdac6d6e1a3adff62"
+    sha256 cellar: :any, arm64_linux:       "9a2dd76258ccec6927622015e2d3725a49d597f3691559f0b01618c76117623a"
+    sha256 cellar: :any, x86_64_linux:      "f3d5dc51db439c55fe2cbc08aa868b3ce49a2c40f37104f8d5b8cf21d8b72a34"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  deny_network_access!
 
   def install
     system "make", "install", "PREFIX=#{prefix}", "CC=#{ENV.cc}", "BUILD_TLS=yes"
@@ -43,6 +48,6 @@ class Redict < Formula
 
   test do
     system bin/"redict-server", "--test-memory", "2"
-    %w[run db/redict log].each { |p| assert_path_exists var/p, "#{var/p} doesn't exist!" }
+    %w[run db/redict log].each { |p| assert_path_exists var/p, "#{var}/#{p} doesn't exist!" }
   end
 end

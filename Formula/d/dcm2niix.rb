@@ -1,8 +1,8 @@
 class Dcm2niix < Formula
   desc "DICOM to NIfTI converter"
   homepage "https://www.nitrc.org/plugins/mwiki/index.php/dcm2nii:MainPage"
-  url "https://github.com/rordenlab/dcm2niix/archive/refs/tags/v1.0.20250506.tar.gz"
-  sha256 "1b24658678b6c24141e58760dbea9fe2786ffdd736bcc37a36d9cdabc731bafa"
+  url "https://github.com/rordenlab/dcm2niix/archive/refs/tags/v1.0.20261029.tar.gz"
+  sha256 "be5d1a54604672110ec090fdb3a47904f8e742bbf0dbe193ccff85d33af3c5b7"
   license "BSD-3-Clause"
   version_scheme 1
   head "https://github.com/rordenlab/dcm2niix.git", branch: "master"
@@ -13,17 +13,22 @@ class Dcm2niix < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "887894cb6a9d368dcb707572a92a3fedbc7f274b2f5b4308b1a6dffbb9e661ad"
-    sha256                               arm64_sequoia: "cc953772d891f078f91fd15f340853dfba970634f20e22165987259f607b7155"
-    sha256                               arm64_sonoma:  "ca821734148aff6d0baebd8c83c68f2fc20f26ac06e7b3351344fed94a8e4e39"
-    sha256                               arm64_ventura: "260b608922b27a33915650bc66b36fd0aaa4415f139f09a5402877484cd60f1f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "91a28ea73ffecf684bbc7d96d7ad551927c1cfc334f57f294708e04edaa422ea"
-    sha256 cellar: :any_skip_relocation, ventura:       "ac1a9f60a17fedba7485333d8992fa1bac206d6083e6cc23ba8e70b3db7e950f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "71555b10ff6f721b9ab11c482a6d8d0385987d34cebd7d19186e70fcc43fa903"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8d28346e349db8dd0a7cdb4b08242e52f79ca6c6a5214aa7a6987cb3142e870e"
+    manifest_sha256 "ebe7dfb25ab72c6a2ad271be23054d8f7a7bf0568581ecc64103a749cb34c655"
+    sha256               arm64_golden_gate: "c5b65c52c4dd87e1b2dbc0124e650fe1f1f427c1d834015a6777cdf5bc5633b5"
+    sha256               arm64_tahoe:       "8827a52a7d153b0ec2634a2a3d5891beacd07660a67f86d2de3ff02d977869c7"
+    sha256               arm64_sequoia:     "722cee2357b69e76e5dab8dcc09873e3298d7ac988927101c591e0ed691bbf80"
+    sha256 cellar: :any, arm64_linux:       "e5f34de692b3f2b60f6164058cdd691471dcaba10ee4818bb56a31fc8af3d65c"
+    sha256 cellar: :any, x86_64_linux:      "ce2ab3dd40e9835f743f2b68d1f80de77380bba8fb5fe201c661336b489efcf3"
   end
 
   depends_on "cmake" => :build
+
+  resource "homebrew-sample.dcm", :test do
+    url "https://raw.githubusercontent.com/dangom/sample-dicom/master/MR000000.dcm"
+    sha256 "4efd3edd2f5eeec2f655865c7aed9bc552308eb2bc681f5dd311b480f26f3567"
+  end
+
+  allow_network_access! :test
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args
@@ -32,11 +37,6 @@ class Dcm2niix < Formula
   end
 
   test do
-    resource "homebrew-sample.dcm" do
-      url "https://raw.githubusercontent.com/dangom/sample-dicom/master/MR000000.dcm"
-      sha256 "4efd3edd2f5eeec2f655865c7aed9bc552308eb2bc681f5dd311b480f26f3567"
-    end
-
     resource("homebrew-sample.dcm").stage testpath
     system bin/"dcm2niix", "-f", "%d_%e", "-z", "n", "-b", "y", testpath
     assert_path_exists testpath/"localizer_1.nii"

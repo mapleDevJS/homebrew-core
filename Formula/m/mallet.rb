@@ -9,25 +9,28 @@ class Mallet < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "33d9b4d2b13a43dbf0e2aba126bcd39f4e5b963133d69ed3cdfb51d2381c2b6d"
     sha256 cellar: :any_skip_relocation, all: "2a79370bb96c6b93c4e5ccea01dfd09deeea7bcd7410c34ebfbd0584e24939e3"
   end
 
   depends_on "openjdk"
+
+  resource "homebrew-testdata", :test do
+    url "https://raw.githubusercontent.com/mimno/Mallet/master/sample-data/stackexchange/tsv/testing.tsv"
+    sha256 "06b4a0b3f27afa532ded841e8304449764a604fb202ba60eb762eaa79e9e02f3"
+  end
+
+  deny_network_access!
 
   def install
     rm Dir["bin/*.{bat,dll,exe}"] # Remove all windows files
 
     libexec.install Dir["*"]
     bin.install libexec.glob("bin/*")
-    bin.env_script_all_files(libexec/"bin", JAVA_HOME: Formula["openjdk"].opt_prefix)
+    bin.env_script_all_files(libexec/"bin", JAVA_HOME: formula_opt_prefix("openjdk"))
   end
 
   test do
-    resource "homebrew-testdata" do
-      url "https://raw.githubusercontent.com/mimno/Mallet/master/sample-data/stackexchange/tsv/testing.tsv"
-      sha256 "06b4a0b3f27afa532ded841e8304449764a604fb202ba60eb762eaa79e9e02f3"
-    end
-
     resource("homebrew-testdata").stage do
       system bin/"mallet", "import-file", "--input", "testing.tsv", "--keep-sequence"
       assert_equal "seconds",

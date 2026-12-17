@@ -1,23 +1,30 @@
 class WasmPack < Formula
   desc "Your favorite rust -> wasm workflow tool!"
   homepage "https://wasm-bindgen.github.io/wasm-pack/"
-  url "https://github.com/wasm-bindgen/wasm-pack/archive/refs/tags/v0.14.0.tar.gz"
-  sha256 "60e866ce851219b18b7e16b2dbcd8323d5af0eac7d3a8a616bec3bd62fc051c4"
+  url "https://github.com/wasm-bindgen/wasm-pack/archive/refs/tags/v0.15.2.tar.gz"
+  sha256 "2ed51291287a3a437855cc0932b2139e3680ff5838ff0b01e0bc7a793600223b"
   license any_of: ["Apache-2.0", "MIT"]
+  compatibility_version 1
   head "https://github.com/wasm-bindgen/wasm-pack.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "31c12ac93a4e52a4b61b4bdb3e6fea208eaa93b9c30039babedc5957c0bc8d6a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f0ea3f4acbea89d2ef42c0b04336cbd739fe8abedc06199d708af7dfbe00bb7b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2551c330819e973202af932f61610c8f2d78144081aefb839cc66cd11bb329b0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "c25bada8ea52c2d71c8f919567fc95cad7e9238bda41458cdbb5c160014c3708"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8a5f303937f07117619ec2adb850245769636b4829c2cda9d9f3c6089879be82"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a46421d5f180137993d83ea1f60b902e0678971a562e18397aab8c57b8ec479c"
+    manifest_sha256 "3d5e43f89e98f83fcedf3c26daae9702c085e8f1f98a006f995a2959551cde27"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9185cf004f9e77e9a0feb07c8aba7cbd215c65c2c0c5b1a120bb0671d3ce3a94"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b659482b90a5933cc417aa3a0b474494ff2c533c2f20d70cfc50ef72681f3dae"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "97cb5d3ec430aaf20cfaa08f02e7fd0ffd1614aaae2a0955699eef7c67319b0e"
+    sha256 cellar: :any,                 arm64_linux:       "124ccfc82cab52d61966d3f0b1d7dbeb84d5849585674eb4edb212824ce84fb3"
+    sha256 cellar: :any,                 x86_64_linux:      "387475e6035f4ffa7cdcf6eb37131a744e5d87947a9b5d22a54ea9c523e599d8"
   end
 
   depends_on "cmake" => :build
   depends_on "rust" => :build
-  depends_on "rustup"
+  depends_on "rustup" => :test
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args
@@ -26,7 +33,7 @@ class WasmPack < Formula
   test do
     assert_match "wasm-pack #{version}", shell_output("#{bin}/wasm-pack --version")
 
-    ENV.prepend_path "PATH", Formula["rustup"].bin
+    ENV.prepend_path "PATH", formula_opt_bin("rustup")
     system "rustup", "set", "profile", "minimal"
     system "rustup", "default", "stable"
 
@@ -35,7 +42,7 @@ class WasmPack < Formula
     ENV.delete "CARGO_ENCODED_RUSTFLAGS"
 
     # Explicitly enable reference-types to resolve "failed to find intrinsics" error
-    ENV["RUSTFLAGS"] = "-C target-feature=+reference-types"
+    ENV.append_to_rustflags "-C target-feature=+reference-types"
 
     system bin/"wasm-pack", "new", "hello-wasm"
     system bin/"wasm-pack", "build", "hello-wasm"

@@ -1,18 +1,18 @@
 class AwsCAuth < Formula
   desc "C99 library implementation of AWS client-side authentication"
   homepage "https://github.com/awslabs/aws-c-auth"
-  url "https://github.com/awslabs/aws-c-auth/archive/refs/tags/v0.10.1.tar.gz"
-  sha256 "85d737f0f735256f1931e85e4cadbe228d88698f7b59a9b390b49ef5d0778a43"
+  url "https://github.com/awslabs/aws-c-auth/archive/refs/tags/v1.2.1.tar.gz"
+  sha256 "daa1d37710b49be8e2a7c49776d8899c3378d4602f4e758f6adc8bc9339dd943"
   license "Apache-2.0"
-  compatibility_version 1
+  compatibility_version 5
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "5c22d6769a7520e25ffa70a46af3e10473250d05c74a789905967406d7ab8258"
-    sha256 cellar: :any,                 arm64_sequoia: "71053c5142fe1d79d35215247e8b098f30473c444704a9f7106387606b3f4cb7"
-    sha256 cellar: :any,                 arm64_sonoma:  "7ae586ead74f0d5f0b24648d8297ce1acfc550326e281061c84047000954e59b"
-    sha256 cellar: :any,                 sonoma:        "b1d8adbdf2074f37f166c394ed531d9552ed9d64b65257dfd09d52127b9280fa"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6c87d38254911fab65d7bbb91a1e2767714b0bb7cf3fd7fd5ab084d00f86e544"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0ca8253a6169e929833cd828c6b1dd5fe72280a6e98330841c8fdbb7ff297534"
+    manifest_sha256 "43c84271e346b961238ef059edee514e51159b2ad1fe85db5702868dc56f75ea"
+    sha256 cellar: :any, arm64_golden_gate: "2b912e3b7cbc242040586e37d9f15d33c05f2d62311e8c72ae1a9520626811d9"
+    sha256 cellar: :any, arm64_tahoe:       "02dfcec414b3a79d63d464512c11c8d5f23a2ab26bd99fadd793bf9d06e8d54d"
+    sha256 cellar: :any, arm64_sequoia:     "4ddd1ad7f420715990c4282f49ec45cd22bcccdba2f4303ed9b065f5ae937633"
+    sha256 cellar: :any, arm64_linux:       "e0506ce884c6305ff1961d6cfff3c0053d1937f054ab12ad709fccd9975993e4"
+    sha256 cellar: :any, x86_64_linux:      "190a0552f1bc2a63d170840ac7204135078c6a41537209bb812c7a54bbbf09f6"
   end
 
   depends_on "cmake" => :build
@@ -21,6 +21,8 @@ class AwsCAuth < Formula
   depends_on "aws-c-http"
   depends_on "aws-c-io"
   depends_on "aws-c-sdkutils"
+
+  deny_network_access!
 
   def install
     args = ["-DBUILD_SHARED_LIBS=ON"]
@@ -53,7 +55,7 @@ class AwsCAuth < Formula
       }
     C
     system ENV.cc, "test.c", "-o", "test", "-L#{lib}", "-laws-c-auth",
-                   "-L#{Formula["aws-c-common"].opt_lib}", "-laws-c-common"
+                   "-L#{formula_opt_lib("aws-c-common")}", "-laws-c-common"
     system "./test"
   end
 end

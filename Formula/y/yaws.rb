@@ -1,8 +1,8 @@
 class Yaws < Formula
   desc "Webserver for dynamic content (written in Erlang)"
   homepage "https://erlyaws.github.io/"
-  url "https://github.com/erlyaws/yaws/archive/refs/tags/yaws-2.2.0.tar.gz"
-  sha256 "39318736472c165d4aec769c89ac4edfe3cab7ff7759f32de0a4e699ef6c88e8"
+  url "https://github.com/erlyaws/yaws/archive/refs/tags/yaws-2.4.0.tar.gz"
+  sha256 "d83c0554956393425ebcdbb70134badf1e13cc1adcb5d9e9c7064427812270fc"
   license "BSD-3-Clause"
   head "https://github.com/erlyaws/yaws.git", branch: "master"
 
@@ -13,13 +13,12 @@ class Yaws < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4479efc9ab84cd8f012651d05d28a2ce94dbe56eb3c5bbfba8bed95652dff27a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "845f04a03d4cc7fae790142bbeab2cc65efa0a51e0049e6a616138470089119d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "78bf0b4af2d43b0a2bdc77134dc85b9fea30a672b9f19f62f8057a97b708e10a"
-    sha256                               sonoma:        "d2d4b74599fa98fdf09ac21cd21112418036dbfa5619cd3871810836b96172f7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8c69ad4c9bdbcfa150427057eda6fff5827d3b9e1548bc52124dd1a572e0c0c4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f5585acc49cfeca4dc82ffb280b1ade5a2f8cb6164b801435718b9ee97858c77"
+    manifest_sha256 "a7ab0ec0b04d909a4e8d93cef5319d6873928196f2573568f3e034f19b5661d0"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e287c227fd920e14e8e4b627310a988bfad4e45c2ea37e2c74f15c99588c063a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6eb791803a2a990fa15400e1b84f9dd98b683b7221a6ab7d9e0b5321538a206e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ae19aa55026f7efe0bc074bbbdf2147aded4a3e5ebd62f5ca7f37f6f0d2a87d0"
+    sha256 cellar: :any,                 arm64_linux:       "db7ee6f397e172b06d2eb0198501df8e2fc6875b2cff0f02cc1dcc8861c03219"
+    sha256 cellar: :any,                 x86_64_linux:      "b946c79bda43f0943d0440a70f336de630e10a76be0d62ef8b41ce1cc5f5feb1"
   end
 
   depends_on "autoconf" => :build
@@ -36,19 +35,15 @@ class Yaws < Formula
   skip_clean "lib/yaws/examples/ebin"
   skip_clean "lib/yaws/examples/include"
 
+  allow_network_access! :test
+
   def install
-    extra_args = if OS.mac?
-      # Ensure pam headers are found on Xcode-only installs
-      %W[
-        --with-extrainclude=#{MacOS.sdk_path}/usr/include/security
-      ]
-    else
-      %W[
-        --with-extrainclude=#{Formula["linux-pam"].opt_include}/security
-      ]
-    end
+    # Ensure pam headers are found on Xcode-only installs
+    pam_include = OS.mac? ? "#{MacOS.sdk_path}/usr/include" : formula_opt_include("linux-pam")
+    args = %W[--with-extrainclude=#{pam_include}/security]
+
     system "autoreconf", "--force", "--install", "--verbose"
-    system "./configure", *extra_args, *std_configure_args
+    system "./configure", *args, *std_configure_args
     system "make", "install", "WARNINGS_AS_ERRORS="
     system "make", "-C", "applications/yapp", "install"
 
@@ -72,10 +67,13 @@ class Yaws < Formula
       Hello World!
     EOS
 
+    log_dir = mkdir(testpath/"log").first
+    ebin_dir = mkdir(testpath/"ebin").first
+    include_dir = mkdir(testpath/"include").first
     (testpath/"yaws.conf").write <<~EOS
-      logdir = #{mkdir(testpath/"log").first}
-      ebin_dir = #{mkdir(testpath/"ebin").first}
-      include_dir = #{mkdir(testpath/"include").first}
+      logdir = #{log_dir}
+      ebin_dir = #{ebin_dir}
+      include_dir = #{include_dir}
 
       <server localhost>
         port = #{port}

@@ -1,10 +1,9 @@
 class Librist < Formula
   desc "Reliable Internet Stream Transport (RIST)"
   homepage "https://code.videolan.org/rist/"
-  url "https://code.videolan.org/rist/librist/-/archive/v0.2.11/librist-v0.2.11.tar.gz"
-  sha256 "84e413fa9a1bc4e2607ecc0e51add363e1bc5ad42f7cc5baec7b253e8f685ad3"
+  url "https://code.videolan.org/rist/librist/-/archive/v0.2.21/librist-v0.2.21.tar.gz"
+  sha256 "d91bb46e22f28bbb4ba92a3c7b75f045ce4da5cebb1a4d16efa8439c09adf790"
   license "BSD-2-Clause"
-  revision 1
   compatibility_version 1
   head "https://code.videolan.org/rist/librist.git", branch: "master"
 
@@ -14,28 +13,45 @@ class Librist < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a3ec6f80dbc0c4a2f462a6e1485383684404cbc2cf0bef1e8893a847cf40cbc0"
-    sha256 cellar: :any,                 arm64_sequoia: "bad9e900548801c915eb830471b6c77e87a9dc98b813625c81de70fbbed0432f"
-    sha256 cellar: :any,                 arm64_sonoma:  "a7b306a05984387478ebd318c5eadd09303bec36d67cc9830d49d85a1b2e9938"
-    sha256 cellar: :any,                 sonoma:        "de3c3d22ff646e823a60df6e77fee66031de804e73dc7580fc6ba89972acdf27"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "18175c43e2082dfff0edb5f4a0d9c3558d792995bf9985fb0bf4aa059cd0cc9c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1f293ec4fefab0d33b17e43019ad4593e764506d5fdb336d1884d829ba9fe531"
+    manifest_sha256 "73ed90f901020ae5917e26826f7b2c049106211d0545d188cd8392eb5b42b0b0"
+    sha256 cellar: :any, arm64_golden_gate: "e9764a02c4cbb6977dc0c4812694b463c1e627cdac5ea340d4c409cea3c40b67"
+    sha256 cellar: :any, arm64_tahoe:       "841424150ad66b41cbd3dc00bc2651fd82a30059e56b58691a3dfa0df1180167"
+    sha256 cellar: :any, arm64_sequoia:     "81b5dbb422327d14f6bd0d876f381a29754dc94af8af9a3c5ad058060532070a"
+    sha256 cellar: :any, arm64_linux:       "722f4c9fb68efb69a615447f16cecedfde4e092be147a66e78b4398933472bdf"
+    sha256 cellar: :any, x86_64_linux:      "7a0d359cda75a99010a4bbfeb68314cb4dceae9cd40f2d1dd668412bbca0f65e"
   end
 
   depends_on "meson" => :build
   depends_on "ninja" => :build
+  depends_on "pkgconf" => :build
   depends_on "cjson"
+  depends_on "gmp"
+  depends_on "gnutls"
   depends_on "libmicrohttpd"
-  depends_on "mbedtls@3"
+  depends_on "lz4"
+  depends_on "nettle"
 
-  # remove brew setup
-  patch :DATA
+  patch do
+    file "Patches/librist/fix-no-mbedtls-configuration.patch"
+    type :unofficial
+  end
+
+  deny_network_access!
 
   def install
     ENV.append "LDFLAGS", "-Wl,-rpath,#{rpath}"
 
-    system "meson", "setup", "--default-library", "both", "-Dfallback_builtin=false", *std_meson_args, "build", "."
-    system "meson", "compile", "-C", "build"
+    # Use gnutls as it is already a dependency via libmicrohttpd.
+    # Also aligns with Debian and Fedora.
+    args = %w[
+      --default-library=both
+      -Dfallback_builtin=false
+      -Duse_nettle=true
+      -Duse_mbedtls=false
+    ]
+
+    system "meson", "setup", "build", *args, *std_meson_args
+    system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
   end
 
@@ -43,21 +59,3 @@ class Librist < Formula
     assert_match "Starting ristsender", shell_output("#{bin}/ristsender 2>&1", 1)
   end
 end
-
-__END__
-diff --git a/meson.build b/meson.build
-index 05d00b3..254d0ab 100755
---- a/meson.build
-+++ b/meson.build
-@@ -39,11 +39,6 @@ deps = []
- platform_files = []
- inc = []
- inc += include_directories('.', 'src', 'include/librist', 'include', 'contrib')
--if (host_machine.system() == 'darwin')
--	r = run_command('brew', '--prefix', check: true)
--	brewoutput = r.stdout().strip()
--	inc += include_directories(brewoutput + '/include')
--endif
-
- #builtin_lz4 = get_option('builtin_lz4')
- builtin_cjson = get_option('builtin_cjson')

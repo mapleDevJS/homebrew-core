@@ -1,20 +1,26 @@
 class IcebergCli < Formula
   desc "Command-line interface for Apache Iceberg"
   homepage "https://go.iceberg.apache.org/cli.html"
-  url "https://github.com/apache/iceberg-go/archive/refs/tags/v0.5.0.tar.gz"
-  sha256 "bde108f9c61e2976c02cd9460d887ed875289a1bbb98e247466c093c4f0fd7be"
+  url "https://github.com/apache/iceberg-go/archive/refs/tags/v0.8.0.tar.gz"
+  sha256 "3feba9ae3a0bd9d9e958da8f4a517718c45f7a01a45f11a87a176cd6f33c96bb"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "48004d523e189b27b46fedf18581e91bde99b85321a185c7e6cb558a069a9c5c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "48004d523e189b27b46fedf18581e91bde99b85321a185c7e6cb558a069a9c5c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "48004d523e189b27b46fedf18581e91bde99b85321a185c7e6cb558a069a9c5c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b6dc3cf47cbe3bb89eeba7703bc39215156480cbdd09d929f9a3438bafec591e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "640815332e781bc84780e0120611a7ab9eb588257220ab19c229a46730466e86"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5341e3ee9ea0366f779d961302f341926391ac17f291ef0e18ed1a64f65e5a9b"
+    manifest_sha256 "4d325ca7c1e53ffc1f198d7b8ed7a2f717ffed808a9338c68ebaff8a69653f8e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "92e05be721ef818f0abbcdbdf798ce910fb0997597265293452aef053de5ad8d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "92e05be721ef818f0abbcdbdf798ce910fb0997597265293452aef053de5ad8d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "92e05be721ef818f0abbcdbdf798ce910fb0997597265293452aef053de5ad8d"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "047d49a02cfcd8c66fcdbd3236384a997b02b8a7b422d613586f9403059c06f2"
+    sha256 cellar: :any,                 x86_64_linux:      "27c26cc7c109e81c6ea0b4c7e7e13141cffaee79ba24cd13a20ca3adc3a11f66"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     # See: https://github.com/apache/iceberg-go/pull/531

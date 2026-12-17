@@ -1,20 +1,22 @@
 class CppPeglib < Formula
   desc "Header-only PEG (Parsing Expression Grammars) library for C++"
-  homepage "https://github.com/yhirose/cpp-peglib"
-  url "https://github.com/yhirose/cpp-peglib/archive/refs/tags/v1.10.2.tar.gz"
-  sha256 "a20d79c32b91ed08f845b91a138c5958b3eb819d2127afcc64714ec1a6ad451b"
+  homepage "https://yhirose.github.io/cpp-peglib/"
+  url "https://github.com/yhirose/cpp-peglib/archive/refs/tags/v1.31.0.tar.gz"
+  sha256 "78cf9fc9110af3775c967592f5269563e6f8ee21024eb3d81a572bc0866fcb91"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "897b6f13cca13f8de4d900bac1a85da4a287ba20ff853d74410c8db5f2b279bd"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "79857106ad4af2b40d181378ca5e41c619f036a2ff83d3b0b0f321bbac93f6df"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "afb27cd8e63e4d4d3363f66ff98ca2c36738424b0221af71982de63ee72a1d01"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9b2c358834b2e4e2b4f125f3b3257c0164d7fc284b1d3be708032d7532ba085a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "59df62df818ac8fee5d781a36aece05b9500092f7bad47a5324bc79b15ba6475"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "aa83eab0e0b0faa7fba868fe53cb866c69fddc49e420e0d9febb3c96015eadc4"
+    manifest_sha256 "00abd35ab958ef0d39f358515fffa63717ef2422536c2d813464fd548f23b486"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4b458d4471bddbab8797ff8bc628a0e366c1597ef68d8f9a51959f52b12fbff2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ce0dc0b0b72b00b317fb7db2f0ae4521c045f6cfd081a75defe87a70390526f2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ea4e4572d1b7ece429d2bc620dd62b66b889ec0df10eeab5a56f97fd0032ce7e"
+    sha256 cellar: :any,                 arm64_linux:       "341272153d639ca4f576063c30af7b418d8806cb1ae2a188a0ad580b48e3e461"
+    sha256 cellar: :any,                 x86_64_linux:      "bc0e8f9a24a6bd27bc50fbf8c1a5e066d235e5c7c8d3c4c553ef9fc3e6cf5e30"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     args = %w[

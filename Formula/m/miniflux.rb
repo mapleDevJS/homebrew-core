@@ -1,25 +1,30 @@
 class Miniflux < Formula
   desc "Minimalist and opinionated feed reader"
   homepage "https://miniflux.app"
-  url "https://github.com/miniflux/v2/archive/refs/tags/2.2.18.tar.gz"
-  sha256 "1d8307872f648937b6108286840fb3785171cc4a2b97454f76fcf8751c382f4f"
+  url "https://github.com/miniflux/v2/archive/refs/tags/2.3.6.tar.gz"
+  sha256 "b1d3d1d800402cfe2d9d2d20a037d6c7ff16301f747c0a117f3f12008d71eefc"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9db83481ac4e7e3b8293a1ddcdb746c71843f207c16fb96c28d4966bd0891ddf"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "597f28594a5db6390a2c3ed26bb8b3ad9c0eb227ec97707ded49aa6f0d0563fc"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "be60d8f4c7b57537555be7817615ba00aee61fbb03522c0a063706111188bb11"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ca5a89a929b53e40e460bc23a4a09fb54b8ad663bbc3a5523f1f2990dc437f64"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "678af950f96d918fc29cbcfb56ac5e024c5ba24096d37f75580ebb421e4e4076"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "46b99a3d41cde1dd598a344cffe6435b4f5de8572d0f7cac4a7bd7a6df02c02d"
+    manifest_sha256 "3063a7874a3620d2f6576323fd0f3e20c26535907464c2181a85ffef7df0c4d9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5476334c90b99a73ec3f4d18dd840d6008b7284064b639d1a84457ac71ab0d7b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "88af44eaa3d17126554f307139e0a21de51923081ab22a1a4546ff66cac08af3"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a6d79916238c4822fc0142f8e64569b889d6b70ba8a840811909d00f38320659"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0e525b1dce361e1ca9dc2c5e4d3886c0d80c91f6d899e147533a643a9f8dd4ca"
+    sha256 cellar: :any,                 x86_64_linux:      "d09cd9bc5a62b352cd97b6cfd9c7fc572bb5bdf8f4220d61fc19a3fa2254ac49"
   end
 
   depends_on "go" => :build
-  depends_on "postgresql@18" => :test
+  depends_on "postgresql@19" => :test
+
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ldflags = %W[
-      -s -w
       -X miniflux.app/v2/internal/version.Version=#{version}
       -X miniflux.app/v2/internal/version.Commit=#{tap.user}
       -X miniflux.app/v2/internal/version.BuildDate=#{time.iso8601}
@@ -37,45 +42,33 @@ class Miniflux < Formula
 
   test do
     ENV["LC_ALL"] = "C"
+    ENV["PGDATA"] = datadir = testpath/"postgres"
 
+    miniflux_addr = "127.0.0.1:#{free_port}"
     pg_port = free_port
-    pg_bin = Formula["postgresql@18"].opt_bin
+    pg_bin = dep("postgresql").opt_bin
     pg_ctl = pg_bin/"pg_ctl"
 
-    datadir = testpath/"postgres"
-    system pg_ctl, "init", "-D", datadir
+    (testpath/"miniflux.conf").write <<~CONF
+      DATABASE_URL=postgres://localhost:#{pg_port}/miniflux_test?sslmode=disable
+      ADMIN_USERNAME=admin
+      ADMIN_PASSWORD=test123
+      CREATE_ADMIN=1
+      RUN_MIGRATIONS=1
+      LOG_LEVEL=debug
+      LISTEN_ADDR=#{miniflux_addr}
+    CONF
 
-    (datadir/"postgresql.conf").write <<~EOS, mode: "a+"
-      port = #{pg_port}
-      unix_socket_directories = '#{datadir}'
-    EOS
-
-    system pg_ctl, "start", "-D", datadir, "-l", testpath/"postgres.log"
+    system pg_ctl, "init", "--options=-c port=#{pg_port} -c unix_socket_directories=#{datadir}"
+    system pg_ctl, "start", "--log=#{testpath}/postgres.log"
     begin
       system pg_bin/"createdb", "-h", datadir, "-p", pg_port.to_s, "miniflux_test"
-
-      # Run Miniflux
-      miniflux_port = free_port
-      (testpath/"miniflux.conf").write <<~CONF
-        DATABASE_URL=postgres://localhost:#{pg_port}/miniflux_test?sslmode=disable
-        ADMIN_USERNAME=admin
-        ADMIN_PASSWORD=test123
-        CREATE_ADMIN=1
-        RUN_MIGRATIONS=1
-        LOG_LEVEL=debug
-        LISTEN_ADDR=127.0.0.1:#{miniflux_port}
-      CONF
-
-      miniflux_pid = spawn(bin/"miniflux", "-c", testpath/"miniflux.conf")
-      begin
-        assert_equal "OK",
-          shell_output("curl --silent --retry 5 --retry-connrefused http://127.0.0.1:#{miniflux_port}/healthcheck")
-      ensure
-        Process.kill "TERM", miniflux_pid
-        Process.wait miniflux_pid
+      with_test_process(bin/"miniflux", "-c", testpath/"miniflux.conf") do
+        output = shell_output("curl --silent --retry 5 --retry-connrefused http://#{miniflux_addr}/healthcheck")
+        assert_equal "OK", output
       end
     ensure
-      system pg_ctl, "stop", "-D", datadir
+      system pg_ctl, "stop"
     end
   end
 end

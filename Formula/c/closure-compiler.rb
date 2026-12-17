@@ -1,20 +1,23 @@
 class ClosureCompiler < Formula
   desc "JavaScript optimizing compiler"
   homepage "https://developers.google.com/closure/compiler"
-  url "https://search.maven.org/remotecontent?filepath=com/google/javascript/closure-compiler/v20260401/closure-compiler-v20260401.jar"
-  sha256 "af73502357b796bbcb4532d46c03c624c207226a0db978387820e4a72a3c4562"
+  url "https://repo.maven.apache.org/maven2/com/google/javascript/closure-compiler/v20261215/closure-compiler-v20261215.jar"
+  sha256 "aeeaa4a98e262068a946b24246b484643c18dfca681086adbc22faff6e3a5b38"
   license "Apache-2.0"
 
   livecheck do
-    url "https://search.maven.org/remotecontent?filepath=com/google/javascript/closure-compiler/"
+    url "https://repo.maven.apache.org/maven2/com/google/javascript/closure-compiler/"
     regex(/href=.*?v?(\d{8})/i)
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "28626dbb952e0ae95d4d113ef8213e4243dea8be25429d494e4272d1d985e28d"
+    manifest_sha256 "7b4a17b36b659c01809ee76b14612e6b7dc0062bcf0b9ae5b8ec17b3164b161c"
+    sha256 cellar: :any_skip_relocation, all: "e63d321e82a89c954acdc11949882a4e02919b28586bbce33d43a03e2a4238c5"
   end
 
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     libexec.install Dir["*"]

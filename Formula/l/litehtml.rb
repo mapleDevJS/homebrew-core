@@ -1,22 +1,26 @@
 class Litehtml < Formula
   desc "Fast and lightweight HTML/CSS rendering engine"
   homepage "http://www.litehtml.com/"
-  url "https://github.com/litehtml/litehtml/archive/refs/tags/v0.9.tar.gz"
-  sha256 "ef957307da15b1258a70961942840bcf54225a8d75315dcbc156186eba35b1a7"
+  url "https://github.com/litehtml/litehtml/archive/refs/tags/v0.10.tar.gz"
+  sha256 "7700eced92847d34ad9846b138cf195a9c974b519be70de58797880ae9da649e"
   license "BSD-3-Clause"
+  revision 1
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d07e7a815a2fd6e9a44e8f52233ea5a979d41b9dbb24828b0a53508df0ef6e39"
-    sha256 cellar: :any,                 arm64_sequoia: "8e83b6bb6e9576cfc87e68c3e2af8395ade9410909e69fe6b0e7dd0fa84628e6"
-    sha256 cellar: :any,                 arm64_sonoma:  "f523092d1e8b207643978a8fb84d9c3734c5ff123eaf3c8ef3a5ee5dd040b9ef"
-    sha256 cellar: :any,                 sonoma:        "bd159f548833cb3e58a2ccd7637661121d68b20ac24e2023f15d0361d2876b0a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e533110ac64cb56657b385b8b9dca426ef402625b286de737caabf30a3b6bf24"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2b010dde65bdf09f5d5f5bc991512f64d21ed598532966b212123e643e4e1dcd"
+    manifest_sha256 "b0de8aa5470ea4434e078467cfb121e3964e50f2a0393a9b88074ab3e132a6ce"
+    sha256 cellar: :any, arm64_golden_gate: "3144634607fd48ab5a17952215ea0ad7116629c649b6c3070d72c354090fc9d2"
+    sha256 cellar: :any, arm64_tahoe:       "c04934f95374b07ad5d68df56857dd65da292f20a0a3ebb421eee96d0b2dfd8d"
+    sha256 cellar: :any, arm64_sequoia:     "e378dc8a204fb6b918786c6317f83630948af24976d148ad664531e9d6a37fe8"
+    sha256 cellar: :any, arm64_sonoma:      "36cb6a5b5d456b522e3fc3d188de7bde37c9556a107372c07ca51a12d9e085d4"
+    sha256 cellar: :any, arm64_linux:       "c5e60542eb5d95723dcf2bd656c7d5f1bb0efe79547b0a9ffea069741b2da976"
+    sha256 cellar: :any, x86_64_linux:      "79e90c3d8b668391e80b25e41c4320af3355cc9ede8f7152f805ee80bb5f663b"
   end
 
   depends_on "cmake" => :build
   depends_on "gumbo-parser"
+
+  deny_network_access!
 
   def install
     rm_r("src/gumbo")
@@ -38,18 +42,20 @@ class Litehtml < Formula
       #include <litehtml.h>
 
       int main(void) {
-        litehtml::css_element_selector selector;
-        selector.parse("[attribute=value]");
-        assert(selector.m_tag == litehtml::star_id);
-        assert(selector.m_attrs.size() == 1);
-        assert(selector.m_attrs[0].type == litehtml::select_equal);
-        assert(selector.m_attrs[0].name == litehtml::_id("attribute"));
-        assert(selector.m_attrs[0].val == "value");
+        litehtml::css_selector selector;
+        assert(selector.parse("[attribute=value]", litehtml::no_quirks_mode));
+        const litehtml::css_element_selector &el = selector.m_right;
+        assert(el.m_tag == litehtml::star_id);
+        assert(el.m_attrs.size() == 1);
+        assert(el.m_attrs[0].type == litehtml::select_attr);
+        assert(el.m_attrs[0].matcher == litehtml::attribute_equals);
+        assert(el.m_attrs[0].name == litehtml::_id("attribute"));
+        assert(el.m_attrs[0].value == "value");
         return 0;
       }
     CPP
 
-    system ENV.cxx, "-std=c++11", "test.cpp", "-o", "test", "-I#{include}/litehtml", "-L#{lib}", "-llitehtml"
+    system ENV.cxx, "-std=c++17", "test.cpp", "-o", "test", "-I#{include}/litehtml", "-L#{lib}", "-llitehtml"
     system "./test"
   end
 end

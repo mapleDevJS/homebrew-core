@@ -2,26 +2,20 @@ class Gstreamer < Formula
   desc "Development framework for multimedia applications"
   homepage "https://gstreamer.freedesktop.org/"
   license all_of: ["LGPL-2.0-or-later", "LGPL-2.1-or-later", "MIT"]
-
+  revision 2
   compatibility_version 1
 
   stable do
-    url "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/archive/1.28.1/gstreamer-1.28.1.tar.bz2"
-    sha256 "86ec0179104664a1ca6de57d7c886d3a8aa0491d1a243d02514b306885272b91"
+    url "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/archive/1.28.10/gstreamer-1.28.10.tar.bz2"
+    sha256 "f641245d0227deaf1ca4f257f53084e05a78ba5dce2b460dde7d6eb8a9c2ede2"
 
     # When updating this resource, use the tag that matches the GStreamer version.
     resource "rs" do
-      url "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs/-/archive/gstreamer-1.28.1/gst-plugins-rs-gstreamer-1.28.1.tar.bz2"
-      sha256 "5488965db0fbb491810188ff144ec5a43055a6a5fc3412bef6b7a81cb504e60d"
+      url "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs/-/archive/gstreamer-1.28.10/gst-plugins-rs-gstreamer-1.28.10.tar.bz2"
+      sha256 "117927484ab7531073276b374d0269c1ed7e2d3ccbd461dfcdcf9f64001a8833"
 
       livecheck do
         formula :parent
-      end
-
-      # Backport whisper-rs update to build with LLVM 22
-      patch do
-        url "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs/commit/a69aa05e92cf4ae6bbe17bdc1f19b741d1c34ed8.diff"
-        sha256 "90ee916968c8cc764813f2b380a483292e2949d0fa303cb48250a825db0e13d9"
       end
     end
   end
@@ -32,13 +26,12 @@ class Gstreamer < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "4c7fbd60a965016315cdcc530c1687df5f0e28e077d5fd4f3446094bcac68534"
-    sha256 arm64_sequoia: "a09a4999afdfceed9afa0a9d3ae6494d8668b50454288ffd8dfd6961eb7bdcd6"
-    sha256 arm64_sonoma:  "4ffa0caf23eb71fe52a3932ced188e5362d34b8b5e53918b8047f6cc477c3f20"
-    sha256 sonoma:        "ede88e9f4485c5ccd93e634c5700370c53e7b3858a06f752acf9799e72e2a586"
-    sha256 arm64_linux:   "9bf1978bf3fb11c0eaa2245391ece33b69e01d53413a6226b24f8b1039b8ca2c"
-    sha256 x86_64_linux:  "88817f524ed2842b2f08ee4d5da501d90c2bd7f3ca27428b7810ff404477984d"
+    manifest_sha256 "46bd7ef16da98821415dd74bfd9b6ca2fc1fca4877ef5ea0530df40e47d87c00"
+    sha256 arm64_golden_gate: "4a00671f98d3db9a0e6872e8743194049f70aa8feb251978022e9882bdafc2bd"
+    sha256 arm64_tahoe:       "f673bbab49e50915b5e73b6312ce163aa197116eb094b222a4cb3a174ef3a62b"
+    sha256 arm64_sequoia:     "31f487766db28e88917b076712d683bb9a5a23cefac0c8b2cf64d31fa07dec69"
+    sha256 arm64_linux:       "7c6c48aade56fb07a5eee603eee6dfc4bd9fd935c2bbd603effe3f1c5f7f89ab"
+    sha256 x86_64_linux:      "8a22b26dfe8e926e01e7f427c81a9797c9faa8e9a67e80d4a30aad1f2bb1f6cd"
   end
 
   head do
@@ -55,7 +48,6 @@ class Gstreamer < Formula
   depends_on "gettext" => :build
   depends_on "gobject-introspection" => :build
   depends_on "meson" => :build
-  depends_on "nasm" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
@@ -64,7 +56,6 @@ class Gstreamer < Formula
   depends_on "dav1d"
   depends_on "faac"
   depends_on "faad2"
-  depends_on "fdk-aac"
   depends_on "ffmpeg"
   depends_on "flac"
   depends_on "gdk-pixbuf"
@@ -101,12 +92,12 @@ class Gstreamer < Formula
   depends_on "opencore-amr"
   depends_on "openexr"
   depends_on "openjpeg"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "opus"
   depends_on "orc"
   depends_on "pango"
   depends_on "pygobject3" => :no_linkage
-  depends_on "python@3.14"
+  depends_on "python@3.15"
   depends_on "rtmpdump"
   depends_on "speex"
   depends_on "srt"
@@ -146,8 +137,8 @@ class Gstreamer < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def python3
-    Formula["python@3.14"].opt_bin/"python3.14"
+  on_intel do
+    depends_on "nasm" => :build
   end
 
   skip_clean "lib/gstreamer-1.0/libgstnice.dylib", "lib/gstreamer-1.0/libgstnice.so"
@@ -155,7 +146,7 @@ class Gstreamer < Formula
   # These paths used to live in various `gst-*` formulae.
   link_overwrite "bin/gst-*", "lib/ligst*", "lib/libges*", "lib/girepository-1.0/Gst*-1.0.typelib"
   link_overwrite "lib/girepository-1.0/GES-1.0.typelib", "lib/gst-validate-launcher/*", "lib/gstreamer-1.0/*"
-  link_overwrite "lib/pkgconfig/gst*.pc", "lib/python3.14/site-packages/gi/overrides/*", "include/gstreamer-1.0/*"
+  link_overwrite "lib/pkgconfig/gst*.pc", "lib/python3.15/site-packages/gi/overrides/*", "include/gstreamer-1.0/*"
   link_overwrite "share/gir-1.0/Gst*.gir", "share/gir-1.0/GES-1.0.gir", "share/gstreamer-1.0/*"
   link_overwrite "share/locale/*/LC_MESSAGES/gst-*.mo", "share/man/man1/g*"
 
@@ -204,9 +195,11 @@ class Gstreamer < Formula
       -Dgst-editing-services:pygi-overrides-dir=#{site_packages}/gi/overrides
       -Dgst-python:pygi-overrides-dir=#{site_packages}/gi/overrides
       -Dgst-python:python=#{python3}
+      -Dgst-plugins-bad:fdkaac=disabled
       -Dgst-plugins-bad:opencv=disabled
       -Dgst-plugins-bad:sctp=enabled
       -Dgst-plugins-bad:sctp-internal-usrsctp=disabled
+      -Dgst-plugins-bad:vulkan=disabled
       -Dgst-plugins-good:soup=enabled
       -Dgst-plugins-rs:closedcaption=enabled
       -Dgst-plugins-rs:dav1d=enabled
@@ -238,15 +231,17 @@ class Gstreamer < Formula
     ENV.append_to_rustflags "--codegen link-args=-Wl,#{rpath_args.join(",")}"
 
     # Make sure the `openssl-sys` crate uses our OpenSSL.
-    ENV["OPENSSL_NO_VENDOR"] = "1"
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
+
+    # Work around superenv breaking aws-lc-sys `-O0` needed to build CPU Jitter RNG
+    ENV["AWS_LC_SYS_NO_JITTER_ENTROPY"] = "1"
 
     system "meson", "setup", "build", *args, *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
 
     # Support finding the `libnice` plugin, which is in a separate formula.
-    libnice_gst_plugin = Formula["libnice-gstreamer"].opt_libexec/"gstreamer-1.0"/shared_library("libgstnice")
+    libnice_gst_plugin = formula_opt_libexec("libnice-gstreamer")/"gstreamer-1.0"/shared_library("libgstnice")
     gst_plugin_dir = lib/"gstreamer-1.0"
     ln_sf libnice_gst_plugin.relative_path_from(gst_plugin_dir), gst_plugin_dir
   end
@@ -268,38 +263,20 @@ class Gstreamer < Formula
     #   https://github.com/orgs/Homebrew/discussions/3740
     system bin/"gst-validate-launcher", "--usage"
 
+    # The macOS command-line tools start NSApplication even for plugin inspection.
     system python3, "-c", <<~PYTHON
       import gi
       gi.require_version('Gst', '1.0')
-      from gi.repository import Gst
+      gi.require_version('GES', '1.0')
+      from gi.repository import GES, Gst
       print (Gst.Fraction(num=3, denom=5))
+      print (GES.version())
+      Gst.init(None)
+      assert Gst.Registry.get().get_plugin_list()
+      for plugin in ["libav", "dvbsuboverlay", "volume", "cairo", "dvdsub", "x264", "rtspclientsink", "rsfile"]:
+          assert Gst.Plugin.load_by_name(plugin), plugin
+      assert Gst.ElementFactory.make("hlsdemux2", None)
     PYTHON
-
-    # FIXME: The initial plugin load takes a long time without extra permissions on
-    # macOS, which frequently causes the slower Intel macOS runners to time out.
-    # Need to allow a longer timeout or see if CI terminal can be made a developer tool.
-    #
-    # Ref: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/issues/1119
-    skip_plugins = OS.mac? && Hardware::CPU.intel? && ENV["HOMEBREW_GITHUB_ACTIONS"]
-    ENV["GST_PLUGIN_SYSTEM_PATH"] = testpath if skip_plugins
-
-    ENV["LC_ALL"] = "C"
-    ENV["LANG"] = "C"
-    gst_inspect_output = shell_output(bin/"gst-inspect-1.0")
-    assert_match(/Total count: \d+ plugins?/, gst_inspect_output)
-    return if skip_plugins
-
-    system bin/"ges-launch-1.0", "--ges-version"
-    system bin/"gst-inspect-1.0", "libav"
-    system bin/"gst-inspect-1.0", "--plugin", "dvbsuboverlay"
-    system bin/"gst-inspect-1.0", "--plugin", "fdkaac"
-    system bin/"gst-inspect-1.0", "--plugin", "volume"
-    system bin/"gst-inspect-1.0", "--plugin", "cairo"
-    system bin/"gst-inspect-1.0", "--plugin", "dvdsub"
-    system bin/"gst-inspect-1.0", "--plugin", "x264"
-    system bin/"gst-inspect-1.0", "--plugin", "rtspclientsink"
-    system bin/"gst-inspect-1.0", "--plugin", "rsfile"
-    system bin/"gst-inspect-1.0", "hlsdemux2"
   end
 end
 

@@ -1,22 +1,28 @@
 class Rootlesskit < Formula
   desc "Linux-native \"fake root\" for implementing rootless containers"
   homepage "https://github.com/rootless-containers/rootlesskit"
-  url "https://github.com/rootless-containers/rootlesskit/archive/refs/tags/v2.3.6.tar.gz"
-  sha256 "b491ae9a444f5f4cb925913dfa12ad7a2bcd8aa149114df7afb2fa921359b6e1"
+  url "https://github.com/rootless-containers/rootlesskit/archive/refs/tags/v3.4.0.tar.gz"
+  sha256 "e6b4c1254b9c7f22fbf81a2ee824b67ba06bd0fef5f1b238f684d6532ba0ee45"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "8f0ab7ce1faaaa56061faa92db5906afcdb4826ec098d7a2f112f56eabb664f0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "a72021b4a7cc7003b5f3f282c6d826ef85bb3920023d71a8432720b658ef9c53"
+    manifest_sha256 "bd40098c1dbdb02bbf7c08a51bb4a18c37363b49304a3975aa12ffb72827e1a0"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "af5073620e44e0dd083ed6b23d8dcb6d4fc1a6a6c1960b6950d2831dabb0d093"
+    sha256 cellar: :any,                 x86_64_linux: "d28f02510402b09f86bb3f9fa6f2991c953b4e78f6dd8735ac3d26f1411d47f7"
   end
 
   depends_on "go" => :build
   depends_on :linux
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w"
-    system "go", "build", *std_go_args(ldflags:), "./cmd/rootlesskit"
-    system "go", "build", *std_go_args(ldflags:, output: bin/"rootlessctl"), "./cmd/rootlessctl"
+    system "go", "build", *std_go_args, "./cmd/rootlesskit"
+    system "go", "build", *std_go_args(output: bin/"rootlessctl"), "./cmd/rootlessctl"
     # cmd/rootlesskit-docker-proxy is not installed here, because it has been deprecated
     # since the feature was merged into Docker v28.
     doc.install Dir["docs/*"]

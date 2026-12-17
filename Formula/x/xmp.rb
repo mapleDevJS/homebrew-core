@@ -1,23 +1,19 @@
 class Xmp < Formula
   desc "Command-line player for module music formats (MOD, S3M, IT, etc)"
   homepage "https://xmp.sourceforge.net/"
-  url "https://github.com/libxmp/xmp-cli/releases/download/xmp-4.2.0/xmp-4.2.0.tar.gz"
-  sha256 "dc54513af9a4681029a1243fd0c9cdf153d813a1125de6c782926674285bc5ae"
+  url "https://github.com/libxmp/xmp-cli/releases/download/xmp-4.3.1/xmp-4.3.1.tar.gz"
+  sha256 "cbfdab11233708c4de6ab965f64d96d4cb5b9d8e14d2d23df3b1b896386f870f"
   license "GPL-2.0-or-later"
 
   bottle do
-    sha256 arm64_tahoe:    "36e826302cd05a73582ffc6d1a196b64c71aa256069b9a605da25ab1692cb2d4"
-    sha256 arm64_sequoia:  "656fb3759733a4e097ca973439b9ed791ddfeb768bbbe8203b9aa5684bb5883b"
-    sha256 arm64_sonoma:   "95c30bbd87a818cdc81a4a90f27ba11585c5e11ddebfa5bc552e20246a4ab26c"
-    sha256 arm64_ventura:  "0281add88058d565b3265efce120612e0602ba1b91b6a40f4334638917bb699f"
-    sha256 arm64_monterey: "4701d7463ddc87e673d22631004939224605bb24c30b6054795d2844f514cabe"
-    sha256 arm64_big_sur:  "3213693148aa35b597cdcc6ef098e3934663b37dc5beb1c88d3a5d65ebadac5e"
-    sha256 sonoma:         "9ba602fd8dd7bf63d5aa794f5b3e265cca8b851107bae5db9dbb40396cb47eb8"
-    sha256 ventura:        "f6b3bd880711583a9412817d663c83d05c64e70bde3fc17a20e050af70b9cb8c"
-    sha256 monterey:       "151f11955e3f9db1c51ebde5e40ec1af12a3856ab50940f585983a3d59ff186f"
-    sha256 big_sur:        "43193a0619e22f454184a1427ce8b306a22327b807f3f8d81fdb726357bc9842"
-    sha256 arm64_linux:    "43d7f8abecadad5b2730da6399bce8db70e7f27289be34a5fc404afccfda33c5"
-    sha256 x86_64_linux:   "bfa9f0f48823e7861c008d89c25cd43bdbe3553196b6684d15d962c8ca7087b4"
+    manifest_sha256 "a9e32400de9c82adb5cea335e963259183eee0275633236d911a7b301ed73a80"
+    sha256 arm64_golden_gate: "2ec1d15e70bdde683b1a7f16a7fe2c5c8fa4b6f06d14466dda9712809d7b36f8"
+    sha256 arm64_tahoe:       "8a83641cb1f63efabdcb932c6bfea4c44915514af1186394dab92ee332154332"
+    sha256 arm64_sequoia:     "d8a40694abaf2eb15637f85c4faeb950867e74346070e44698dc449e4343ec95"
+    sha256 arm64_sonoma:      "d8ed457bc7507cf37e7418cb679829a2510765f6484f38c2bc18498abb9955d9"
+    sha256 sonoma:            "9834e4b17427595cf9fae5f015121de3495cf217241d952b7986d80a91277fba"
+    sha256 arm64_linux:       "59b38e80194b5cbca5e8c440a7040d9692d333f1fe9b929fcd8c863272821776"
+    sha256 x86_64_linux:      "bc3262ee98ef085100b01524a5ba46c205ab36cb05e04ccf88f04b7480230e61"
   end
 
   head do
@@ -30,6 +26,8 @@ class Xmp < Formula
 
   depends_on "pkgconf" => :build
   depends_on "libxmp"
+
+  deny_network_access!
 
   def install
     if build.head?

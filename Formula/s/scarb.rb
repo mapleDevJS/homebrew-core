@@ -1,8 +1,8 @@
 class Scarb < Formula
   desc "Cairo package manager"
   homepage "https://docs.swmansion.com/scarb/"
-  url "https://github.com/software-mansion/scarb/archive/refs/tags/v2.16.1.tar.gz"
-  sha256 "fb02bb880a22494a63b61e7e0669fcce1e61250db0b0bd60942114a1c0dcb640"
+  url "https://github.com/software-mansion/scarb/archive/refs/tags/v2.22.0.tar.gz"
+  sha256 "faae6cac22e9034c4db9e53e0c95b3736ece70fc4a00bb3e6c4890cf9006696c"
   license "MIT"
   head "https://github.com/software-mansion/scarb.git", branch: "main"
 
@@ -12,13 +12,12 @@ class Scarb < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "27fafc6ee6cde5b801e2425cfe828c6de3bc1857d26bb66ca9ef56ef90f04c46"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "50f21799d830a4dfa8a29f1096eb3f16eed3d9748df7ad72b7735c360f38c236"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0493f22d510bb97965ebd83fb878c2b81a6767d22b3f6f51051d8baf81909f85"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a094a372bac1c9bf646e0e48b7dc16080cd53ab37d197d38f5af9702687f2ec4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "debf2d0042a3bf7c72367ebb48472cd409f9149b533d970a457a039939ed9cea"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e2c21e3170a86b655897eeef69292bff4050f44c1b1678a7924c84f5f46fe06a"
+    manifest_sha256 "41b16f9be00916f3eadd621fab88559439b476506082d2c131f56d7847a3a660"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "000ad7b26069bcd7de7a833a8c79aa74d7954acfa71ad912831816df0e4ce2cf"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4c3c1f245681c2ae75571fb0ffa4cb8018151b74c03c36c415c0b2ac62a9e7a6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "dcc3d05b8e7ba0c609ef3ef9df6723ecac1252954503535f5946e079389a7614"
+    sha256 cellar: :any,                 arm64_linux:       "fef2d002f212a94a0cc8d6e6aa9aa913f60be7389e4afbb5b9aaab88e50ac038"
+    sha256 cellar: :any,                 x86_64_linux:      "55f68f6450e63cf544c5558c305cb02563b2d4d00db12e69a86671339377a11c"
   end
 
   depends_on "rust" => :build
@@ -27,14 +26,17 @@ class Scarb < Formula
     depends_on "zlib-ng-compat"
   end
 
+  # `scarb-build-metadata` crate uses `cargo_metadata`, which requires network access
+  allow_network_access! :build
+
   def install
     %w[
       scarb
       extensions/scarb-cairo-language-server
       extensions/scarb-cairo-test
       extensions/scarb-doc
-    ].each do |f|
-      system "cargo", "install", *std_cargo_args(path: f)
+    ].each do |path|
+      system "cargo", "install", *std_cargo_args(path:)
     end
 
     generate_completions_from_executable(bin/"scarb", "completions", shell_parameter_format: :clap)

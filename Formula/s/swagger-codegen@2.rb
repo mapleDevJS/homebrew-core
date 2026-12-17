@@ -1,8 +1,8 @@
 class SwaggerCodegenAT2 < Formula
   desc "Generate clients, server stubs, and docs from an OpenAPI spec"
   homepage "https://swagger.io/tools/swagger-codegen/"
-  url "https://github.com/swagger-api/swagger-codegen/archive/refs/tags/v2.4.51.tar.gz"
-  sha256 "20100d53e204e1d6c2ceac2bd65596c884a7386bae0890aa3ab0b7ba21710a8c"
+  url "https://github.com/swagger-api/swagger-codegen/archive/refs/tags/v2.4.54.tar.gz"
+  sha256 "568e1b5f7ff6adfe9e1bf70934bf0490a227c68caa9a24a44f389ac8b3475855"
   license "Apache-2.0"
 
   livecheck do
@@ -11,12 +11,12 @@ class SwaggerCodegenAT2 < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e60872362ef280846128c4c94e7fbeca4ab5191e87f59ea8253e5041495d9d10"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b2d4ef7957948843aad46c3e61d3f3cfda66ed4dee9d0faba366ea3a479c8a75"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "08242ea6f0fe4a54df8dd18ac96b2efdb6ce04f5a1f4691050e0a8b5bf45d62a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "86c7bcae76cebfb42273d033c692742fb68406c52df958b694b68813b07b56e1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a26bca1b7efb54eaa79b30410261633682d99e51d856c788669c423405f97218"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d198d697c315b45cfb993d660db68455b9d1ec781442e39f04f71958f4de35c3"
+    manifest_sha256 "7ff20c27ad144bd1f6458246117c9babfb26e49819986068ef4a69af2503be58"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "91aa9dbc21a2dab807b50cbf3ae2dadcb92d9e53a2a0a0cc216ced18376d32ef"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "91aa9dbc21a2dab807b50cbf3ae2dadcb92d9e53a2a0a0cc216ced18376d32ef"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "91aa9dbc21a2dab807b50cbf3ae2dadcb92d9e53a2a0a0cc216ced18376d32ef"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1e20d43f29fb9bc3a9bc98f584f401375aacbb8cea4ad6b3083e51228a1110e9"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "1e20d43f29fb9bc3a9bc98f584f401375aacbb8cea4ad6b3083e51228a1110e9"
   end
 
   keg_only :versioned_formula
@@ -29,7 +29,9 @@ class SwaggerCodegenAT2 < Formula
     java_version = "21"
     ENV["JAVA_HOME"] = Language::Java.java_home(java_version)
 
-    system "mvn", "clean", "package"
+    # Only build the CLI: the `swagger-generator` webapp fetches a since-renamed `swagger-ui` branch at build
+    # time, and the tests need a JVM attach socket that the build sandbox denies
+    system "mvn", "clean", "package", "-DskipTests", "-pl", "modules/swagger-codegen-cli", "-am"
     libexec.install "modules/swagger-codegen-cli/target/swagger-codegen-cli.jar"
     bin.write_jar_script(libexec/"swagger-codegen-cli.jar", "swagger-codegen", java_version:)
   end

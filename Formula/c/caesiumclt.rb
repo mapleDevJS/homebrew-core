@@ -1,20 +1,26 @@
 class Caesiumclt < Formula
   desc "Fast and efficient lossy and/or lossless image compression tool"
   homepage "https://github.com/Lymphatus/caesium-clt"
-  url "https://github.com/Lymphatus/caesium-clt/archive/refs/tags/v1.3.0.tar.gz"
-  sha256 "9b0417f00ae7fa8fa963ce1435abf3c3ab259bb8e770e13f83a82b66e153f4f0"
+  url "https://github.com/Lymphatus/caesium-clt/archive/refs/tags/v1.5.0.tar.gz"
+  sha256 "c170c4d1ab1179b3757ec39f00c08250b121195e07f013fcbf9f3952db333a05"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3152fd5fc87211130c82a61d508a0bffa20e9e3bec67c3e502fa73e235606465"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7ee9971b68bbcc8a220fd001967bf0c77537bec53b5b8d24445353e41302bf70"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f343bee4be468bc8f566f78499a570238be77c62b7a033cbf0763e07f5537484"
-    sha256 cellar: :any_skip_relocation, sonoma:        "781d9229dc1795a7698dd996c81a9cd59b0ad06dc3923276c5501d95a6ac5eb7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e3c459d4fb32f23f756e8f4b8288bafb1871fc0db69f9b46f40b6e25a47412cb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6eb9191cecd9a876d2239ab50af367e0b4278005aee4da60a8feadd800df480c"
+    manifest_sha256 "5836e039c3ab79307592917498734cda899645b7600ecd924b30bb4caeb02e98"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "bbbbca303b22e31fcae389175956254df7de406501a049d2cac32f6d8ba7a3e0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c81c69ecc28f62ada9b8f796d68834be3c6f55b6aa0267384e3851ccb984de2d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3cb517afb1b0438e38bbd0cc417cdd3f1b75fac6211e98b809cb11f040e9a08c"
+    sha256 cellar: :any,                 arm64_linux:       "a5d1ec3ca2808c608a3b6e4f7c2a8aac9b859d274a35bc17cc917b1ca26d67e7"
+    sha256 cellar: :any,                 x86_64_linux:      "d76dd7f083ab897f20b31d7072fdead75f572ed2169b758366eb99317a47760a"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

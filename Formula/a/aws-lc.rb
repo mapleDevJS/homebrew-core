@@ -1,9 +1,10 @@
 class AwsLc < Formula
   desc "General-purpose cryptographic library"
   homepage "https://github.com/aws/aws-lc"
-  url "https://github.com/aws/aws-lc/archive/refs/tags/v1.71.0.tar.gz"
-  sha256 "31b1eed775294825f084c0d4e09df53e1cf036fb98a202a8c2c342543828a985"
+  url "https://github.com/aws/aws-lc/archive/refs/tags/v5.18.0.tar.gz"
+  sha256 "f42816a0882ad20bf6d510d5fbafc5976840aa1e6127736d2907ee41b0d06f13"
   license all_of: ["Apache-2.0", "ISC", "OpenSSL", "MIT", "BSD-3-Clause"]
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -11,28 +12,37 @@ class AwsLc < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "4c71f387ccf9fa62b27218be856a4a5a1504d23645722d94eb7d6f94a627edee"
-    sha256 cellar: :any,                 arm64_sequoia: "9c3aedf2de1f31eb2d9fbea1d723f5df76108ec6166cd0a79e2f8ec218dd245c"
-    sha256 cellar: :any,                 arm64_sonoma:  "a90b0339eab5886683898dd5556996aef036e7c93997b5ad86a1895f49f72aef"
-    sha256 cellar: :any,                 sonoma:        "549e00e4577ba9a218cfc3bc3bf94473c31f094287decd80af419148b3481eaa"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a31c143d266e031e2a58f123f6df538275ece368e13bd39fb12f1f6cde77cbcf"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2e12989368160dd9bb810c47258dd5666bf9c745c27c59f32dc2d66aa11c056a"
+    manifest_sha256 "4b54dfcc8d2e4d1307d691044a777993adf8ef8372b90d2a02b87208a967874d"
+    sha256 cellar: :any, arm64_golden_gate: "cd5a11ce3a7d492cd3ac60d90481e693a7d67b441f1295752a2f7c6506a1a9cf"
+    sha256 cellar: :any, arm64_tahoe:       "03073bc8e8b8d8348d353c5586e1fab8895e465355917e479ccb0c2c9a59536f"
+    sha256 cellar: :any, arm64_sequoia:     "124edc089f5a9312e8cc092679e964f060451a48982aebba92d45bbe2f5402e5"
+    sha256 cellar: :any, arm64_linux:       "d53e1fe03f0c2af276c48cab85c9b5c1f1151bc111eadc045fc0c5fc22782cfa"
+    sha256 cellar: :any, x86_64_linux:      "43938f897b3f5f8ed8ca24bf18e60582fb31e116aa5d3a6d24efd50ad05d129d"
   end
 
-  keg_only "it conflicts with OpenSSL"
-
+  depends_on "bindgen" => :build
   depends_on "cmake" => :build
   depends_on "go" => :build
 
-  uses_from_macos "perl"
+  uses_from_macos "llvm" => :build # for libclang
+  uses_from_macos "perl" => :build
+
+  on_macos do
+    keg_only "it conflicts with OpenSSL"
+  end
+
+  deny_network_access!
 
   def install
     args = %W[
       -DBUILD_SHARED_LIBS=ON
-      -DCMAKE_INSTALL_BINDIR=bin
-      -DCMAKE_INSTALL_INCLUDEDIR=include
       -DCMAKE_INSTALL_RPATH=#{rpath}
+      -DGENERATE_RUST_BINDINGS=ON
     ]
+    # Build with ENABLE_DIST_PKG to avoid conflicting with OpenSSL symbols and files,
+    # https://github.com/aws/aws-lc/blob/main/BUILDING.md#distribution-packaging-mode
+    args << "-DENABLE_DIST_PKG=ON" if OS.linux?
+
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
 
     # The jitter entropy collector must be built without optimisations
@@ -45,7 +55,8 @@ class AwsLc < Formula
   test do
     (testpath/"testfile.txt").write("This is a test file")
     expected_checksum = "e2d0fe1585a63ec6009c8016ff8dda8b17719a637405a4e23c0ff81339148249"
-    output = shell_output("#{bin}/bssl sha256sum testfile.txt")
+    bssl = OS.mac? ? "bssl" : "aws-lc-bssl"
+    output = shell_output("#{bin}/#{bssl} sha256sum testfile.txt")
     assert_match expected_checksum, output
   end
 end

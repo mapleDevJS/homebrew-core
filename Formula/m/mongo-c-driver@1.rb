@@ -1,8 +1,8 @@
 class MongoCDriverAT1 < Formula
   desc "C driver for MongoDB"
   homepage "https://github.com/mongodb/mongo-c-driver"
-  url "https://github.com/mongodb/mongo-c-driver/archive/refs/tags/1.30.7.tar.gz"
-  sha256 "addac1f20d280a1a55fdbcb73edf929af74b9768b61c92d77703466f51d6885a"
+  url "https://github.com/mongodb/mongo-c-driver/archive/refs/tags/1.30.17.tar.gz"
+  sha256 "329caa3cb26bfb5c37e439eb7f8066aa8bcdc264f34637f3f58e439da43fa03c"
   license "Apache-2.0"
 
   livecheck do
@@ -11,26 +11,26 @@ class MongoCDriverAT1 < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "da30b69d4cb4b2be0762d80a9125aa34c2256d03670d7a31e7d2b12de1fa691d"
-    sha256 cellar: :any,                 arm64_sequoia: "dfa78f2a5d9b3abcc26db837de8b5e28bb488b6916742bcd39a4244a7bc1fcc7"
-    sha256 cellar: :any,                 arm64_sonoma:  "6140f3b7609c4425695ab49aea82e513047a5d409a557f85769052e9e949deff"
-    sha256 cellar: :any,                 sonoma:        "693819b2185f77e0f6c12cc30b1e6d340785574e2449379b4944a2b531bc5437"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c8fd8f18d4e78ac98ae0e61c0a6e3e4bd829d8ea00d0b753fb667474985cd354"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "604c322948f8ac122e50970d8af4e8b1f2be763eb119ccbc6a6a226121d4bf70"
+    manifest_sha256 "01e1184f1c1ec602eee65992750c6040c97fb1d0b5d3a3259fe5d85de28e74dc"
+    sha256 cellar: :any, arm64_golden_gate: "f86ca04341747b174837a6852270d531ee5aed94cc9db37eb62b230391cf5475"
+    sha256 cellar: :any, arm64_tahoe:       "dd718bf8ecac947f4449e2c85a7411b04794ea72a333ce34dca036f1ecf08150"
+    sha256 cellar: :any, arm64_sequoia:     "fbf48de8e803d527bd76ea5d50778d5f69ed3672c8e5855261a0bed83cac8bbf"
+    sha256 cellar: :any, arm64_linux:       "ffb9de53965bd0c6c14b80afd15a4c1e69de64557ce416438919a92379639420"
+    sha256 cellar: :any, x86_64_linux:      "55e7b506e7338c5a657b58e0d92a6833836445e9e710b9029c745a1dd544608b"
   end
 
   keg_only :versioned_formula
 
   deprecate! date: "2026-04-01", because: :unmaintained
+  disable! date: "2027-04-01", because: :unmaintained
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "sphinx-doc" => :build
-  depends_on "openssl@3"
   depends_on "zstd"
 
   on_linux do
+    depends_on "openssl@4"
     depends_on "zlib-ng-compat"
   end
 

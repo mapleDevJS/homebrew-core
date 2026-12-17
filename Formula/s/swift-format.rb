@@ -2,8 +2,8 @@ class SwiftFormat < Formula
   desc "Formatting technology for Swift source code"
   homepage "https://github.com/swiftlang/swift-format"
   url "https://github.com/swiftlang/swift-format.git",
-      tag:      "602.0.0",
-      revision: "62eaad2822b865407b8cde56c36386c00800f7ec"
+      tag:      "604.0.0",
+      revision: "15d7877c6b32926948f6520f0156657945955ea3"
   license "Apache-2.0"
   version_scheme 1
   head "https://github.com/swiftlang/swift-format.git", branch: "main"
@@ -14,29 +14,34 @@ class SwiftFormat < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "df0fdcc1a40fd5424122f4db14f70df46b02de3b9046943e4155b560e79ae0df"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d285bdbf31bfef50a23b070acc56af33e3f3a5534e8ef1f4a6cd6700a107359b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cc2710feb43f03ca1417032da7decc1a4b5720f9cc41d74bbf075abf83c11576"
-    sha256 cellar: :any_skip_relocation, sonoma:        "cc7b5fa4b9a56bd360dcf766b2951851f8b62baafff325827a037e394ca9dd24"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ba98b0fe314e54fc94bb2b1fa298c1fcb7bc5cbd01128643ba343ddf808cd5e4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1bd08266274e09c11c73d0f7d8c1b730ae6b6e86d9c25b1b839ea048cf71fb1b"
+    manifest_sha256 "d2993363e84256879e8fff681d95a39aa37578b8a1ec5df986c693b3de187c92"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "19ad90f368d9a5627a0f45d0858c78bf13f782752a9a36bc7a355cfd9dc19430"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "cb8ba1f28d1c9b1b7d490cd45eb21561a896b923493bc192983de9d206272577"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a4890bc578594b94782ec0e434097a467a1a8e94271b504e0430326a6db55fb2"
+    sha256 cellar: :any,                 arm64_linux:       "c36e52a9319d336be41f946bd5098580e8f76422e16293544d82ef3a942c8f0e"
+    sha256 cellar: :any,                 x86_64_linux:      "90c1263e0a1f4cd7ec4242cb7c1d79433badb7f03c01bf2b0dfcb592d0986801"
   end
 
   # The bottles are built on systems with the CLT installed, and do not work
   # out of the box on Xcode-only systems due to an incorrect sysroot.
   pour_bottle? only_if: :clt_installed
 
-  depends_on xcode: ["14.0", :build]
-
   uses_from_macos "swift" => :build
 
+  on_macos do
+    depends_on xcode: ["14.0", :build]
+  end
+
+  deny_network_access!
+
+  def fetch
+    # SwiftPM tries to apply its own sandbox, which cannot nest inside the
+    # build sandbox; Homebrew's sandbox still confines the whole process.
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
+
   def install
-    args = if OS.mac?
-      ["--disable-sandbox"]
-    else
-      ["--static-swift-stdlib"]
-    end
-    system "swift", "build", *args, "-c", "release", "--product", "swift-format"
+    system "swift", "build", "--product", "swift-format", *std_swift_args
     bin.install ".build/release/swift-format"
     doc.install "Documentation/Configuration.md"
     generate_completions_from_executable(bin/"swift-format", "--generate-completion-script")

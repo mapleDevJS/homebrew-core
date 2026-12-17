@@ -1,9 +1,10 @@
 class Yazpp < Formula
   desc "C++ API for the Yaz toolkit"
   homepage "https://www.indexdata.com/resources/software/yazpp/"
-  url "https://ftp.indexdata.com/pub/yazpp/yazpp-1.9.1.tar.gz"
-  sha256 "7fe5487d66fafdb0a3c2ceeec2b7ad27d8d8718c57f5d6d7a5598d724ccee5d2"
+  url "https://ftp.indexdata.com/pub/yazpp/yazpp-1.10.0.tar.gz"
+  sha256 "0e71a202a78e921a34f458911e5856478b6976e096d672429a95fbbc3724e776"
   license "BSD-3-Clause"
+  compatibility_version 1
 
   livecheck do
     url "https://ftp.indexdata.com/pub/yazpp/"
@@ -11,24 +12,22 @@ class Yazpp < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "677c4daba736dcf25027fbf4f5959ee72362f7f5fe48dadcc486c7d825c9d370"
-    sha256 cellar: :any,                 arm64_sequoia: "bc9fd6e68ba2530c7fb772b73ed7d02a7bc9e23f5f6ec7fc95cb65802aa85ba1"
-    sha256 cellar: :any,                 arm64_sonoma:  "a23e37c0b8def3ccae0b1017b8ebc738d0b1c3ef62d328d2201fbc1b18ac4841"
-    sha256 cellar: :any,                 sonoma:        "9de8a746324a0f109f6925a679ada8ce20d36e459354b135318a7486bda5e26d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ec4cb7a2b40cc13cb050563725363088cfa8f5865fa2823ecea89e4dcd1b96cf"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4795313aadd5eb1836d8299386570dd872993f28226031de66d371de07ff3161"
+    manifest_sha256 "4b5bd74ee2e6ef2260a88a492e9c81e1ff2b8d75707dcbcd2ba0691177a7bccd"
+    sha256 cellar: :any, arm64_golden_gate: "45ccbcbb31e69bc360bb1f4c0c78d70b278cc8a60d63028008953f18329618b2"
+    sha256 cellar: :any, arm64_tahoe:       "6c66d9eae4548456c8ada790055c5f2004574ca733e6d7fd9704199eb19d8f65"
+    sha256 cellar: :any, arm64_sequoia:     "85d1f4a59ae743eb71028660db2c0977d04fc356c21539b401a6ba7670831799"
+    sha256 cellar: :any, arm64_linux:       "c1da1666e250f06d42a3d2976b922cbefa953ba2c254dbcfb4ba5bb404406113"
+    sha256 cellar: :any, x86_64_linux:      "1f5b554506da35af9258e7ca36637e0bc5b204f24654bf489a81a4a890d67593"
   end
 
   depends_on "pkgconf" => :build
   depends_on "yaz"
 
+  deny_network_access!
+
   def install
-    ENV.cxx11 if OS.linux? # due to `icu4c` dependency in `libxml2`
     system "./configure", *std_configure_args
     system "make", "install"
-
-    # Replace `yaz` cellar paths, which break on `yaz` version or revision bumps
-    inreplace bin/"yazpp-config", Formula["yaz"].prefix.realpath, Formula["yaz"].opt_prefix
   end
 
   test do

@@ -1,17 +1,17 @@
 class Espflash < Formula
   desc "Serial flasher utility for Espressif SoCs and modules based on esptool.py"
   homepage "https://github.com/esp-rs/espflash"
-  url "https://github.com/esp-rs/espflash/archive/refs/tags/v4.3.0.tar.gz"
-  sha256 "ea038015c548421c4aba4a3ed7391ab831d7003d09944f1ac247c77dfe090341"
+  url "https://github.com/esp-rs/espflash/archive/refs/tags/v4.7.0.tar.gz"
+  sha256 "c8ded03faad091d502b9c4d755e4b04636a7a9ee721baa6bf1492075fc8224c4"
   license any_of: ["MIT", "Apache-2.0"]
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b1e30cbba1b4711890fbe1f435352ba3b06da0054710ba519a1f91e33a4cd14e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "26b303b44d33cac494f540f795cc17fec581827f3b3f835b0d36385469ecbfad"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2e9eba0a5f7280288a9b6e1a1b666af5220492bec7995ee2c25e7b2148b791a7"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4d5e2121b6dd229722b0bca9868113a369e898b09524207dd2fbe17377a7a7bb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ae3c812a3e2c2a0a2ee029fb71317e8c4f46a242258a2e370dcbd9edfe7f552f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "38f2c7d557115250dcedb4fb1599883298479d8843b47d49ec8598618f0c11ad"
+    manifest_sha256 "33b2f64b711bbb30dd76a837ed798655494be45f2739fcb2bb7f09d1b4566e8f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4527ea31980a49e3dc6bb7ada57450bd49ac4892421e989a5c8eb265c9584ab8"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0544da064806152aa6786c550cb4011c0396f574b3c95ed00d3044cbaaaf3ba6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c83b49d2e8b761d2456455cf7b9814777dcb5801603af4c2b52ff337eb0f10ea"
+    sha256 cellar: :any,                 arm64_linux:       "ecfd70c42a65b769501b84cd849ffd04c011d50e322efd81a6bb036e71d712f1"
+    sha256 cellar: :any,                 x86_64_linux:      "d81e66fe918a2d697d5c8ccb4ca3285b3db72c0c080cf10f3f5dccb845694c73"
   end
 
   depends_on "pkgconf" => :build
@@ -23,6 +23,12 @@ class Espflash < Formula
 
   on_linux do
     depends_on "systemd" # for libudev
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

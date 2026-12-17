@@ -1,10 +1,11 @@
 class Micromamba < Formula
   desc "Fast Cross-Platform Package Manager"
   homepage "https://github.com/mamba-org/mamba"
-  url "https://github.com/mamba-org/mamba/archive/refs/tags/2.5.0.tar.gz"
-  sha256 "2d8761e423275b2e2b46352c99bdedc062ca22b98871ffa82e044d2be74b350f"
+  url "https://github.com/mamba-org/mamba/archive/refs/tags/2.10.0.tar.gz"
+  sha256 "396cf6c08f16ecbc0a98b45a3f14469911aa2f6dda9c3b4ca98d010cea017835"
   license "BSD-3-Clause"
-  revision 4
+  revision 5
+  compatibility_version 1
   head "https://github.com/mamba-org/mamba.git", branch: "main"
 
   livecheck do
@@ -15,12 +16,12 @@ class Micromamba < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "82c2d3f7c9d2228eeae2f9dbec041258c057fcec87a786cf0de47db322b8bae1"
-    sha256 cellar: :any,                 arm64_sequoia: "ce6dd3de723d5a90cfdd2c02ccf3b9359c19923630dff1f132decda1d5ae0b38"
-    sha256 cellar: :any,                 arm64_sonoma:  "38f23c49c675d09a42100fc8dbfe5cfd2cf4223c5b3a49128b0ef71eed819a32"
-    sha256 cellar: :any,                 sonoma:        "c2318ce5ea9d5b6fd47d96b4ada82314d72d017ff867b4e4f1159bb39cca539e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "aaf380dc9975012d53b5bc32a101723fb2fa80729f4c43a3484338259724524a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "332084d85a8f0b08e3b3ffb3a28251fda2dbafc7d6ca9d3b45ee63d425b26dff"
+    manifest_sha256 "569bcc7160f494e3603e5ae9ea78afda1b596f032401cf9358956d6038160018"
+    sha256 cellar: :any, arm64_golden_gate: "d9b08ba2ae0e72a03993a30ba83f91ec628af84b239ffff849fe5fca88b8bd01"
+    sha256 cellar: :any, arm64_tahoe:       "72ea46627aa06a8aff0a3ed9b9a41b85868df7d279fb2826640e24cf0dca1d03"
+    sha256 cellar: :any, arm64_sequoia:     "14d6cf93b8b08beef4cb420483eebd666ca16b8c4a823c0677b9453623881cfe"
+    sha256 cellar: :any, arm64_linux:       "3540139fee2a196081dcb7bda6c1700f60693e952b70a8b9f4de3159b72c23da"
+    sha256 cellar: :any, x86_64_linux:      "04096f33cebfc2b0a1447ec5c0a58080ec4e6953ff0113a8dc2797120d681baa"
   end
 
   depends_on "cli11" => :build
@@ -34,7 +35,8 @@ class Micromamba < Formula
   depends_on "libarchive"
   depends_on "libsolv"
   depends_on "lz4"
-  depends_on "openssl@3"
+  depends_on "msgpack"
+  depends_on "openssl@4"
   depends_on "reproc"
   depends_on "simdjson"
   depends_on "xz"
@@ -48,6 +50,7 @@ class Micromamba < Formula
 
   on_macos do
     depends_on "llvm" => :build if DevelopmentTools.clang_build_version <= 1600
+    depends_on "howard-hinnant-date"
   end
 
   on_linux do
@@ -58,6 +61,13 @@ class Micromamba < Formula
     build 1600
     cause "Requires C++23 support for `std::ranges::views::join`"
   end
+
+  fails_with :gcc do
+    version "13"
+    cause "Requires C++20 `std::chrono::parse`"
+  end
+
+  allow_network_access! :test
 
   def install
     args = %W[

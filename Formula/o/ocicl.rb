@@ -1,22 +1,24 @@
 class Ocicl < Formula
   desc "OCI-based ASDF system distribution and management tool for Common Lisp"
   homepage "https://github.com/ocicl/ocicl"
-  url "https://github.com/ocicl/ocicl/archive/refs/tags/v2.16.5.tar.gz"
-  sha256 "640082be5b7e4669bdf996ad7203a625076badfb2927ea296cb625fb00807df0"
+  url "https://github.com/ocicl/ocicl/archive/refs/tags/v2.21.0.tar.gz"
+  sha256 "4ed3f547768d412f7910e3ce2d1067f8fb426a4de65094ed748078b7e59375a5"
   license "MIT"
-  revision 2
+  revision 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3355a9b9da346e076d61068bdec557d1d435a20db798e1214d3bbfd406a66d98"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "940b5d9dfb73f77a9abfebdcad0bab022af3527651e37ba38b7a81df548a6234"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "897ef0bc9247f708270d7d1a9468022617a2b219b52e16d476e858d0942fd769"
-    sha256 cellar: :any_skip_relocation, sonoma:        "3a72baedd5bc87e2b5521081712a79590f7cc26a385955f689a47a8a64ce7ab8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3fe0841d70e21653f51d6d9171a5873f0dd0febe246edde232d36edf20ecb629"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c08be776b48e8da7eaf494574eddf961664c2820153f7c15d50227cd1b1c269e"
+    manifest_sha256 "ddba5037be25796842adb703ce73745aa6b70c29620a61445d2f991b3899ac2f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "40e67e08ef7d3850cdc275bacdccb09cb0e8812ebe2f94cfc31febbe29a300d5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "77510cdcc3359ac86e423ac25953f4b21fc6742c9bfb9c3ada9c5da79c1956b9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "dd97b03ec419ec603c59c9dd65a81e4ed92cacac4402b4582962f42b8e8ad133"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ee795ab25a059a02893563bebd908239dccf02e4a68dd0f13b61162f1b163c83"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "f904f3666873885a02b51df241325fd41da1f59631df5aba15fb14e362cea062"
   end
 
   depends_on "sbcl"
   depends_on "zstd"
+
+  allow_network_access! :test
 
   def install
     mkdir_p [libexec, bin]
@@ -47,14 +49,22 @@ class Ocicl < Formula
   end
 
   test do
-    system bin/"ocicl", "install", "chat"
-    assert_path_exists testpath/"ocicl.csv"
+    # Parallel ghcr.io downloads get reset on CI runners, and 2.20.0 fails the install on any download error
+    ENV["OCICL_DOWNLOAD_CONCURRENCY"] = "1"
+    ENV["OCICL_HTTP_RETRIES"] = "5"
+    # Install a system with a single dependency to keep the number of ghcr.io downloads small
+    system bin/"ocicl", "install", "flexi-streams"
+    assert_match "trivial-gray-streams", (testpath/"ocicl.csv").read
 
-    version_files = testpath.glob("ocicl/cl-chat*/_00_OCICL_VERSION")
+    version_files = testpath.glob("ocicl/flexi-streams-*/_00_OCICL_VERSION")
     assert_equal 1, version_files.length, "Expected exactly one _00_OCICL_VERSION file"
 
     (testpath/"init.lisp").write shell_output("#{bin}/ocicl setup")
-    system "sbcl", "--non-interactive", "--load", "init.lisp",
-           "--eval", "(progn (asdf:load-system :chat) (sb-ext:quit))"
+    output = shell_output "sbcl --noinform --non-interactive --load init.lisp " \
+                          "--eval '(asdf:load-system :flexi-streams)' " \
+                          "--eval '(princ (flexi-streams:octets-to-string " \
+                          "(flexi-streams:string-to-octets \"Homebrew\" :external-format :utf-16le) " \
+                          ":external-format :utf-16le))'"
+    assert_match "Homebrew", output
   end
 end

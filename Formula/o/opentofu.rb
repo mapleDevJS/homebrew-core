@@ -1,28 +1,38 @@
 class Opentofu < Formula
   desc "Drop-in replacement for Terraform. Infrastructure as Code Tool"
   homepage "https://opentofu.org/"
-  url "https://github.com/opentofu/opentofu/archive/refs/tags/v1.11.5.tar.gz"
-  sha256 "450f962f262d9f484ad1fb73454650740cdce0d83a854ad8b6c183cc5822eb09"
+  url "https://github.com/opentofu/opentofu/archive/refs/tags/v1.13.12.tar.gz"
+  sha256 "f50b8eeb3b017477484ca6de1b628a0a031dac70a0b7ce585cde81c480ce2b3c"
   license "MPL-2.0"
+  compatibility_version 1
   head "https://github.com/opentofu/opentofu.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4a156a503029c70691decb8a0f9ff36eef23be324af98004d64497e132d31cb6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "8d3f4048993cb38563d203a5659cd89261529419b0de29c59379aa1062c49675"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "88334c8fa4c9e9350037be4cb2933a1eb63a635a191651e1525d4a7c66a3ea14"
-    sha256 cellar: :any_skip_relocation, sonoma:        "80241dc55015d424562f945655215868b185b17fe4e7f20b956a7b83ae878fa4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7e23c2fdba1b90e3ca25cf2d4de7bacc3b65b6db431e09aa5c649fcfa3cccd51"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4628d141c87a864476319106ef800ae0ef5b2ebcd7a745edb3d286f832a080d6"
+    manifest_sha256 "2edcd7c0280391880c777a1f5301929b8d742478696a5197a0039bbc1a2790a6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ad8132449ea59e7352522cdff940321054c244dd39391dde060fa4184e460fa1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2b10f92260d4a1fdc716aa11b3617dd88a4a16512f851aaafa010127320cd1e1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b19e621b7eb93f1004aa4cc4737ecf8f57f28eb0f7eed63e6efcf87f2584239e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "44dd6078b8e168c8fd1ace03998352fb82305b5f1c144da52e744150c622c345"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "55a1596f60387f21fedf8fb0d8f2f8c7c23ccf46cf84e12d5fa4f69bdf986b4e"
   end
 
   depends_on "go" => :build
 
   conflicts_with "tenv", "tofuenv", because: "both install tofu binary"
 
+  # `test do` block downloads a provider from the OpenTofu registry
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = OS.mac? ? "1" : "0"
-    ldflags = "-s -w -X github.com/opentofu/opentofu/version.dev=no"
+    ldflags = "-X github.com/opentofu/opentofu/version.dev=no"
     system "go", "build", *std_go_args(output: bin/"tofu", ldflags:), "./cmd/tofu"
+
+    generate_completions_from_executable(bin/"tofu", "completion")
   end
 
   test do

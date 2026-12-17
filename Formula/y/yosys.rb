@@ -1,26 +1,31 @@
 class Yosys < Formula
   desc "Framework for Verilog RTL synthesis"
   homepage "https://yosyshq.net/yosys/"
-  url "https://github.com/YosysHQ/yosys/releases/download/v0.63/yosys.tar.gz"
-  sha256 "ab1cca30e9c45ebcdae240823aeaf7139b22f86b6046644807e074b7da5466b9"
+  url "https://github.com/YosysHQ/yosys/releases/download/v0.72/yosys.tar.gz"
+  sha256 "cd12688be4b32e19eb81f0c25d13e2b9a45bac29476da4f568f97cd2e68b8c9c"
   license "ISC"
+  compatibility_version 1
   head "https://github.com/YosysHQ/yosys.git", branch: "main"
 
   bottle do
-    sha256 arm64_tahoe:   "664bf46c55500f3859312de86f119d494caf53be145d03df312a63a0bdc95166"
-    sha256 arm64_sequoia: "a0e9be3d859a0ba6e04206e7f285d80644995e5de7c2b5c06f0a9a70b3254d81"
-    sha256 arm64_sonoma:  "ba1d73d323b1e8745d810ee5bac5d63649d0aecc1209ffde3fd33f94ce06fe38"
-    sha256 sonoma:        "547ca79f85722c89d42236ac39660401fd36e5db5361952a9b268fdbbb1ab677"
-    sha256 arm64_linux:   "c41e811729ea911431712e51a62b8fcd78a1a922f6f680575d77ad5947665784"
-    sha256 x86_64_linux:  "88bd589f2515390139f8bbda0bb0840532d92aa6f700b0cb132e610e10e58ffc"
+    manifest_sha256 "c80bea3546a4374b528960be08aaf7ce421c0fa08d307d3359e42a27c6468dd0"
+    sha256 arm64_golden_gate: "828d8b27f3582015648ed33d585b02917155f04d2f7b3773dd938612244ea255"
+    sha256 arm64_tahoe:       "11b2a4a74c4491b4e4a894f69c18a1271841188ae23cbbadc8ddfcffe6b06885"
+    sha256 arm64_sequoia:     "6b20279d7fa7ef7b20d5643fcedea525123c6c72b7185578a92b6e07e5bccafd"
+    sha256 arm64_linux:       "499f45849348f472925b003d790f7635bbcf650ca363b05b07963fe7abb45d2b"
+    sha256 x86_64_linux:      "900a8893cedee73061c57c2a1338557d9b619819e3a337c7b964804f6ee5df7f"
   end
 
   depends_on "bison" => :build
+  depends_on "boost" => :build
+  depends_on "cmake" => :build
   depends_on "flex" => :build
   depends_on "pkgconf" => :build
+  depends_on "fmt"
   depends_on "libtommath"
   depends_on "readline"
   depends_on "tcl-tk"
+  depends_on "tomlplusplus"
 
   uses_from_macos "libffi"
   uses_from_macos "python"
@@ -29,9 +34,20 @@ class Yosys < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    ENV.append "LINKFLAGS", "-L#{Formula["readline"].opt_lib}"
-    system "make", "install", "PREFIX=#{prefix}", "PRETTY=0"
+    # Avoid shim reference
+    inreplace ["cmake/YosysVersion.cmake", "cmake/YosysConfigScript.cmake"],
+              "${CMAKE_CXX_COMPILER}", ENV.cxx
+
+    args = %w[
+      -DYOSYS_WITHOUT_EDITLINE=ON
+      -DYOSYS_WITHOUT_SLANG=ON
+    ]
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
+    system "cmake", "--build", "build"
+    system "cmake", "--install", "build"
   end
 
   test do

@@ -1,50 +1,43 @@
 class Tzdb < Formula
   desc "Time Zone Database"
   homepage "https://www.iana.org/time-zones"
-  url "https://data.iana.org/time-zones/releases/tzdb-2026a.tar.lz"
-  sha256 "0913509a37f26b81bb6396018ad5cdf32065374ed36e82cceb61b2ee57a94b7c"
+  url "https://data.iana.org/time-zones/releases/tzdb-2026f.tar.lz"
+  sha256 "357829e3a16a78224d23f1ae2327704c1da1fd35f6769a7aac0682755fb9027a"
   license all_of: ["BSD-3-Clause", :public_domain]
 
   livecheck do
-    url :homepage
+    url "https://ftp.iana.org/tz/releases/"
     regex(/href=.*?tzdb[._-]v?(\d+(?:\.\d+)*[a-z]?)\.t/i)
   end
 
   bottle do
-    sha256 arm64_tahoe:   "b54805ff391fe9ba41d6376fba4b738af0d05edc45972eb7d01ff575178ed684"
-    sha256 arm64_sequoia: "4856c8e39f5eb1682762368d964aff11ab1e7983b9b6e4eb008ad1a759064268"
-    sha256 arm64_sonoma:  "0f661ad753c3fa9b8424b6c55706df6170c920967831236cf7f8675fa5a812ce"
-    sha256 sonoma:        "d81dedc44a736cd84842ea7024db89be0fc0f623289e8cfbdf208ca50fc6f16a"
-    sha256 arm64_linux:   "96d831e960f04c43fa85fb4e16de2c8563e65d7363da5f14b43b7a8f6164453d"
-    sha256 x86_64_linux:  "7400a2127adbd86c954ccede184b663df360ab4912a7ed84e785674a81aca4a7"
+    manifest_sha256 "cedc095b6af4fc35973048bdd2a3928669ccd171adc3c938d37b324a182eb78a"
+    sha256 arm64_golden_gate: "44178343a80320276fd8c7ed164219a0ecae54e4e9174b85d6480bf86d1dae45"
+    sha256 arm64_tahoe:       "620594aeea1cf9e1308cbed040844913150f260b55bdc4f58290c3dc4e5214d3"
+    sha256 arm64_sequoia:     "afadc17f4bb2d55c65dd65baef63543af67e1bd1658b4360897fe3df5acc28a2"
+    sha256 arm64_linux:       "812b56c6a5ba9c862ab7413056521f1eab3f8feefd0c1856e8a5c40d875dc956"
+    sha256 x86_64_linux:      "9c2729129ebd06d7557e311939dd0400e10f16dd959729aca87113917f848f2c"
   end
 
   on_macos do
     depends_on "gettext"
   end
 
-  def localtime
-    etc/"localtime"
-  end
+  deny_network_access!
 
   def install
     make_args = %W[
       CFLAGS=#{ENV.cflags}
       USRDIR=#{prefix}
-      TZDEFAULT=#{localtime}
+      TZDEFAULT=#{etc}/localtime
     ]
-    if OS.mac?
-      gettext = Formula["gettext"]
-      make_args[0] += " -DHAVE_GETTEXT -I#{gettext.include} -L#{gettext.lib}"
-      make_args << "LDLIBS=-lintl"
-    end
+    make_args << "LDLIBS=-lintl" if OS.mac?
 
     system "make", *make_args, "install"
   end
 
-  def post_install
-    # Generate default localtime, from Makefile.
-    system sbin/"zic", "-l", "Factory", "-p", "-", "-t", localtime
+  post_install_steps do
+    run "zic", args: ["-l", "Factory", "-p", "-", "-t", "{{etc}}/localtime"], base: :sbin
   end
 
   test do

@@ -1,8 +1,8 @@
 class GitGui < Formula
   desc "Tcl/Tk UI for the git revision control system"
   homepage "https://git-scm.com"
-  url "https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.53.0.tar.xz"
-  sha256 "5818bd7d80b061bbbdfec8a433d609dc8818a05991f731ffc4a561e2ca18c653"
+  url "https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz"
+  sha256 "f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f"
   license "GPL-2.0-only"
   compatibility_version 1
   head "https://github.com/git/git.git", branch: "master"
@@ -12,10 +12,13 @@ class GitGui < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "e5691506e859b9623643e27b7399cf0b679c5e97b262921a17b4b13b0e3ee174"
+    manifest_sha256 "af6f212ca4f18fd5433483db7a4a5832bca97917414a6db0db483e58cafa94de"
+    sha256 cellar: :any_skip_relocation, all: "0be414352f3d9bfed6b5137abb4333a9754fe1b6b7f664cd42877878c37c77d1"
   end
 
   depends_on "tcl-tk"
+
+  deny_network_access!
 
   def install
     # build verbosely
@@ -25,7 +28,7 @@ class GitGui < Formula
     # the git makefiles don't install a .app for git-gui
     # We also tell git to use the homebrew-installed wish binary from tcl-tk.
     # See https://github.com/Homebrew/homebrew-core/issues/36390
-    tcl_bin = Formula["tcl-tk"].opt_bin
+    tcl_bin = formula_opt_bin("tcl-tk")
     args = %W[
       TKFRAMEWORK=/dev/null
       prefix=#{prefix}

@@ -1,24 +1,30 @@
 class Tmuxai < Formula
   desc "AI-powered, non-intrusive terminal assistant"
   homepage "https://tmuxai.dev/"
-  url "https://github.com/BoringDystopiaDevelopment/tmuxai/archive/refs/tags/v2.1.2.tar.gz"
-  sha256 "d96418e9738bdc90c60f1bda7e8c88f1dbd06a448cdcf1b26a51ad8659ddc473"
+  url "https://github.com/alvinunreal/tmuxai/archive/refs/tags/v2.6.0.tar.gz"
+  sha256 "324dfd4e55fcddb50d38fab3237d69bc618527c6f67e05426adc3ac3eaeedc45"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "0227d5547d2bc286139172086ba8f89ca236b6d8d6505a565194e887348dde35"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0227d5547d2bc286139172086ba8f89ca236b6d8d6505a565194e887348dde35"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0227d5547d2bc286139172086ba8f89ca236b6d8d6505a565194e887348dde35"
-    sha256 cellar: :any_skip_relocation, sonoma:        "3dd1cb67c1ace942a00db51f678ea02eaf2801e60d02f81efeb81062154b5c12"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "29ea784cc3f5fd705ed572ecaa911d3b6392df04e444e440d56e59f557487bd1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ae2e35bc64a732373a05878e0855381cebb5b8f52fb57016185f698b01e007e7"
+    manifest_sha256 "82815b2b0f14eb13bcea3ecf7d66ac660aa00c0e1d2242a0adb5498e2c16a7a3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6f15c320e296e55229b090dbf01fc1e1683ab7f737db12533097405151ff2714"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6f15c320e296e55229b090dbf01fc1e1683ab7f737db12533097405151ff2714"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6f15c320e296e55229b090dbf01fc1e1683ab7f737db12533097405151ff2714"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "bd597fe8817421c271d2a804bdadd130c3d54fe6b3ccfa31b797d6c4cd8fdef0"
+    sha256 cellar: :any,                 x86_64_linux:      "a8c115a4471e1487e47ed08352057486e2554a73710f420c7b5d09debe730edb"
   end
 
   depends_on "go" => :build
   depends_on "tmux"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/alvinunreal/tmuxai/internal.Version=v#{version}"
+    ldflags = "-X github.com/alvinunreal/tmuxai/internal.Version=v#{version}"
 
     system "go", "build", *std_go_args(ldflags:)
   end

@@ -1,9 +1,10 @@
 class RpkiClient < Formula
   desc "OpenBSD portable rpki-client"
   homepage "https://www.rpki-client.org/"
-  url "https://ftp.openbsd.org/pub/OpenBSD/rpki-client/rpki-client-9.7.tar.gz"
-  sha256 "fdb3b36e8348a97bb9a37986755cdfc3331a47d2fd684f6814d23cdc63efc9ec"
+  url "https://ftp.openbsd.org/pub/OpenBSD/rpki-client/rpki-client-9.9.tar.gz"
+  sha256 "24985845b7283b071942c9fa44598517461211ee32a690a219ba81a14835e8c8"
   license "ISC"
+  revision 1
 
   livecheck do
     url "https://ftp.openbsd.org/pub/OpenBSD/rpki-client/"
@@ -11,18 +12,17 @@ class RpkiClient < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "170f6d339af9d2f8626780f8857844a000002ac670e20c278f1772233404b283"
-    sha256 arm64_sequoia: "b690b6ac953fb11a5e48342862db54a54cd6380bb7715ac6dae3bd66dd83ce11"
-    sha256 arm64_sonoma:  "87be36de28526c452b70af913afdd9590ab4ad9ad1143192b3cfb6131d0626e1"
-    sha256 sonoma:        "a90db0a3f3d587aafbec958d6ac70c1d2292feb3a29715e4e4efcaceeae5ad3b"
-    sha256 arm64_linux:   "1c2fcfd7c269ea1c72228411476f159e7425700d2616c87321bc8cb6ce8cfe61"
-    sha256 x86_64_linux:  "28b11db7413f349e91313a0297013efe736b5aac296f81b5d72601ce931d33f7"
+    manifest_sha256 "9de2ecf9f5f0d9c79c59af7114bfa39bf6b32c8b7577438b9a552f05a3c5d5fb"
+    sha256 arm64_golden_gate: "81c3519afcb6dfc5bfa6a0a8a7c0e6f8118ab5a73573b5fcd388918b8f8a838c"
+    sha256 arm64_tahoe:       "af3a5648a525cc249f5908f7457d63c75e03e42806b12c293d568368ebbf5571"
+    sha256 arm64_sequoia:     "8058f100c31efd1383108fabe3e50946774ca65fac33dd365095c2ef0586adc0"
+    sha256 arm64_linux:       "c60a8a86f3b0740e7222d63f891608ec0176035eface3f56581c58b4d068b560"
+    sha256 x86_64_linux:      "746cf7771cc6fd587e6404df0ca4bfcc8d4e3242b2d853c22a07bab3a4557d45"
   end
 
   depends_on "pkgconf" => :build
   depends_on "libretls"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "rsync"
 
   uses_from_macos "expat"
@@ -31,8 +31,10 @@ class RpkiClient < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    system "./configure", "--with-rsync=#{Formula["rsync"].opt_bin}/rsync",
+    system "./configure", "--with-rsync=#{formula_opt_bin("rsync")}/rsync",
                           "--disable-silent-rules",
                           "--sysconfdir=#{etc}",
                           "--localstatedir=#{var}",

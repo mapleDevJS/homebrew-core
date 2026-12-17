@@ -1,16 +1,16 @@
 class Fastbuild < Formula
   desc "High performance build system for Windows, OSX and Linux"
   homepage "https://fastbuild.org/"
-  url "https://github.com/fastbuild/fastbuild/archive/refs/tags/v1.19.tar.gz"
-  sha256 "a0014ce2f3c31ee1db21883151141a2633739f8147fb6b9888603f423fccec56"
+  url "https://github.com/fastbuild/fastbuild/archive/refs/tags/v1.21.tar.gz"
+  sha256 "e1f1827d633536e92cbe88b740ca1d2614ae5a5b5f845663f823b45e2ef04fc2"
   license "Zlib"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a95661f3b3667aeb271bc2eca4ab45c748fa6414684be88ec151ecd0df6feb73"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a95661f3b3667aeb271bc2eca4ab45c748fa6414684be88ec151ecd0df6feb73"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9639b58016ff7672f5fa76a7023cd00bf392bf7f2a33cbec745e8c90ad200428"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9588121fcfcf5433ce1b0357df57b80407a97885198003c4dd9949bde471b69c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7374315d541cf5b53077ef653910e6d76bb1e6a3b7ae4c5c28e1e638808fb54f"
+    manifest_sha256 "01013a6a80ab8fe7cd8387abe26b88c13141e78bea2968bd1245985796a79476"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "acc5a7ffb83c17fdfdeb25ba246a266640d1f6ffbb0739272b9189b01fef781a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "acc5a7ffb83c17fdfdeb25ba246a266640d1f6ffbb0739272b9189b01fef781a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "36e8da6e89c9d14cb5ece45a5f8931f4079ce8bcf6c4c6c1f45cd20c71193e5e"
+    sha256 cellar: :any,                 x86_64_linux:      "dfbe5fa64abcb1c47ca23e99f41a63c520fc372f96d3491b74e48cb150ee53a1"
   end
 
   on_linux do
@@ -18,15 +18,22 @@ class Fastbuild < Formula
   end
 
   resource "bootstrap-fastbuild" do
+    livecheck do
+      url "https://fastbuild.org/downloads/"
+      regex(/v?(\d+(?:\.\d+)+)/i)
+    end
+
     on_macos do
-      url "https://fastbuild.org/downloads/v1.17/FASTBuild-OSX-x64%2BARM-v1.17.zip"
-      sha256 "66ac01d8aa2e04f7a9c4870fdb7ef79674473462a0dde818768b67c25eaa893b"
+      url "https://fastbuild.org/downloads/v1.21/FASTBuild-OSX-x64%2BARM-v1.21.zip"
+      sha256 "c39e9712266faaae7a7931d28c0ef5d362b0a7ea6f34e80ace5f4ce7490c5e7a"
     end
     on_linux do
-      url "https://fastbuild.org/downloads/v1.17/FASTBuild-Linux-x64-v1.17.zip"
-      sha256 "cbaae008fad417339734a32e24180958d5f0df640bc324d2b976cdb9dc97f2ac"
+      url "https://fastbuild.org/downloads/v1.21/FASTBuild-Linux-x64-v1.21.zip"
+      sha256 "ed7ba2d1e1ffd00d39d5796357439a5881a80fc0b2864d19783015692c7da8d8"
     end
   end
+
+  deny_network_access!
 
   def install
     resource("bootstrap-fastbuild").stage buildpath/"bootstrap"
@@ -35,7 +42,7 @@ class Fastbuild < Formula
     # Fastbuild doesn't support compiler detection, see
     # https://github.com/fastbuild/fastbuild/issues/511
     # and https://fastbuild.org/docs/functions/compiler.html
-    inreplace "External/SDK/GCC/GCC.bff", /(?<=#define )USING_GCC_9/, "USING_GCC_11" if OS.linux?
+    inreplace "External/SDK/GCC/GCC.bff", /(?<=#define )USING_GCC_9/, "USING_GCC_13" if OS.linux?
 
     os = OS.mac? ? "OSX" : "Linux"
     arch = Hardware::CPU.arm? ? "ARM" : "x64"

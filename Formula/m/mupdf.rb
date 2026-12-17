@@ -1,11 +1,11 @@
 class Mupdf < Formula
   desc "Lightweight PDF and XPS viewer"
   homepage "https://mupdf.com/"
-  url "https://mupdf.com/downloads/archive/mupdf-1.27.2-source.tar.gz"
-  sha256 "553867b135303dc4c25ab67c5f234d8e900a0e36e66e8484d99adc05fe1e8737"
+  url "https://mupdf.com/downloads/archive/mupdf-1.28.7-source.tar.gz"
+  sha256 "4052527c5064dc15033f8c2d842665afd409be520c9f52945ef703e5dec9d3ea"
   license "AGPL-3.0-or-later"
-  compatibility_version 2
-  head "git://git.ghostscript.com/mupdf.git", branch: "master"
+  compatibility_version 10
+  head "https://github.com/ArtifexSoftware/mupdf.git", branch: "master"
 
   livecheck do
     url "https://mupdf.com/releases"
@@ -13,15 +13,15 @@ class Mupdf < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "adfc5220c9f64113fc61920f81073107d3baf4c1139c884f6f7d78f0de3a437b"
-    sha256 cellar: :any,                 arm64_sequoia: "c8e638337695132e732310023481986c1ec2d3d72d3d5640751e31f780306c36"
-    sha256 cellar: :any,                 arm64_sonoma:  "69f930f318dd7ad6c5b12d419ed65e90ed26c6a33ca47ef7e2cc040d0f6c045c"
-    sha256 cellar: :any,                 sonoma:        "0120967cfd6b2f95be99963d5453aac7fc3f6942c48633189369fb816b0e344f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d9c407b06730358c2ad4a6c3ead32af302b649ac6858fc73c013353b669672b7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "22d86c746fddcc6e410442ce198defcd205663c6a1b660c5308dda0ee2124cb3"
+    manifest_sha256 "fb508e81b3778136e7e1a797a485a77757bf062519fd328614a75ec79189febc"
+    sha256 cellar: :any, arm64_golden_gate: "9f468890b31b6d70ec1731d8101cb8bd70ef55d4e85dd586a8a9f4fbe5e42633"
+    sha256 cellar: :any, arm64_tahoe:       "c20b39c28ced27d53b3452884faabacba4f85353d084a284e77aebc61d73ac1e"
+    sha256 cellar: :any, arm64_sequoia:     "aafde4689f6b40e1ac44bb3386e71f020f124df5e12acde49db33041cbb49a54"
+    sha256 cellar: :any, arm64_linux:       "bf9ee4e349ed07d425ef5d707f28d691b96f0a15078abeddcb7fd919a2451f62"
+    sha256 cellar: :any, x86_64_linux:      "36cba2dc8f8cca7d1ead4d98aa0ba2474e763cc84d5c2544323c686ac954ecc6"
   end
 
-  depends_on "llvm" => :build
+  depends_on "llvm@21" => :build # Clang 22+ issue: https://bugs.ghostscript.com/show_bug.cgi?id=709448
   depends_on "pkgconf" => :build
   depends_on "swig" => :build
   depends_on "brotli"
@@ -32,8 +32,8 @@ class Mupdf < Formula
   depends_on "jpeg-turbo"
   depends_on "leptonica"
   depends_on "openjpeg"
-  depends_on "openssl@3"
-  depends_on "python@3.14"
+  depends_on "openssl@4"
+  depends_on "python@3.15"
   depends_on "tesseract"
 
   on_macos do
@@ -50,28 +50,54 @@ class Mupdf < Formula
 
   conflicts_with "mupdf-tools", because: "both install the same binaries"
 
+  # Build scripts import `pipcl`, which upstream unbundled in 1.28.1
+  # Ref: https://github.com/ArtifexSoftware/mupdf/commit/ecef7b70bc5
+  pypi_packages package_name:   "",
+                extra_packages: "pipcl"
+
+  resource "packaging" do
+    url "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz"
+    sha256 "c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a"
+  end
+
+  resource "pipcl" do
+    url "https://files.pythonhosted.org/packages/1c/9d/d797318cf82fff625670bbbf88a722d87299c9d8f3fc8372603713ac0af4/pipcl-13.tar.gz"
+    sha256 "286aba9785463c83659a565210a82a77896195d3303bff0542e825479b56daf2"
+  end
+
   # Currently, some source of mujs is required for building mupdf, so can't use formula
   # Issue ref: https://bugs.ghostscript.com/show_bug.cgi?id=708968
   resource "mujs" do
-    url "https://mujs.com/downloads/mujs-1.3.8.tar.gz"
-    sha256 "506d34882f2620a2fdeb6db63dbb7a8ffd98f417689d8f3c84f2feac275e39a9"
+    url "https://mujs.com/downloads/mujs-1.3.11.tar.gz"
+    sha256 "456a395769daf110a30f9bf6f793044261e261481d5dca33b63cdc8714774ca4"
 
+    # Resource `livecheck` blocks don't support package references (yet), so we
+    # can't use `formula "mujs"` here.
     livecheck do
-      "mujs"
+      url "https://mujs.com/downloads/"
+      regex(/href=.*?mujs[._-]v?(\d+(?:\.\d+)+)\.t/i)
     end
   end
 
+  deny_network_access!
+
   def install
-    # Remove bundled libraries excluding `extract` and "strongly preferred" `lcms2mt` (lcms2 fork)
-    keep = %w[extract lcms2]
+    # Remove bundled libraries excluding `extract`, "strongly preferred" `lcms2mt` (lcms2 fork)
+    # and `cmark-gfm` (mupdf builds against its private headers, so no system-lib option)
+    keep = %w[cmark-gfm extract lcms2]
     (buildpath/"thirdparty").each_child { |path| rm_r(path) if keep.exclude? path.basename.to_s }
 
     # Install mujs from resource
     (buildpath/"thirdparty/mujs").install resource("mujs")
 
     # For python bindings needed by `pymupdf`: https://pymupdf.readthedocs.io/en/latest/packaging.html
-    site_packages = Language::Python.site_packages("python3.14")
-    ENV.prepend_path "PYTHONPATH", Formula["llvm"].opt_prefix/site_packages
+    site_packages = Language::Python.site_packages(python3)
+    ENV.prepend_path "PYTHONPATH", dep("llvm").opt_prefix/site_packages
+
+    (buildpath/"pipcl").install resource("pipcl")
+    ENV.prepend_path "PYTHONPATH", buildpath/"pipcl/src"
+    (buildpath/"packaging").install resource("packaging")
+    ENV.prepend_path "PYTHONPATH", buildpath/"packaging/src"
 
     args = %W[
       build=release
@@ -79,7 +105,7 @@ class Mupdf < Formula
       tesseract=yes
       verbose=yes
       prefix=#{prefix}
-      pydir=#{prefix/site_packages}
+      pydir=#{prefix}/#{site_packages}
       CC=#{ENV.cc}
       USE_SYSTEM_LIBS=yes
       USE_SYSTEM_MUJS=no
@@ -97,8 +123,10 @@ class Mupdf < Formula
         ["OPENJPEG", "libopenjp2"],
         ["TESSERACT", "tesseract"],
       ].each do |argname, libname|
-        args << "SYS_#{argname}_CFLAGS=#{Utils.safe_popen_read("pkgconf", "--cflags", libname).strip}"
-        args << "SYS_#{argname}_LIBS=#{Utils.safe_popen_read("pkgconf", "--libs", libname).strip}"
+        cflags = Utils.safe_popen_read("pkgconf", "--cflags", libname).strip
+        args << "SYS_#{argname}_CFLAGS=#{cflags}"
+        libs = Utils.safe_popen_read("pkgconf", "--libs", libname).strip
+        args << "SYS_#{argname}_LIBS=#{libs}"
         args << "HAVE_SYS_#{argname}=yes"
       end
 

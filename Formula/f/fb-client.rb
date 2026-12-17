@@ -4,10 +4,10 @@ class FbClient < Formula
 
   desc "Shell-script client for https://paste.xinu.at"
   homepage "https://paste.xinu.at"
-  url "https://paste.xinu.at/data/client/fb-2.3.0.tar.gz"
-  sha256 "1164eca06eeacb4210d462c4baf1c4004272a6197d873d61166e7793539d1983"
+  url "https://paste.xinu.at/data/client/fb-2.4.0.tar.gz"
+  sha256 "a3dd5580c7ba459c18f2d2ac39614422fd9c0dccb4545dbd683c77104062af39"
   license "GPL-3.0-only"
-  revision 2
+  revision 1
 
   livecheck do
     url :homepage
@@ -15,18 +15,18 @@ class FbClient < Formula
   end
 
   bottle do
-    rebuild 3
-    sha256 cellar: :any,                 arm64_tahoe:   "d8e28f243d35b05f844423d91864d16f6a762c9f504f275b844dd6b9a30e7cae"
-    sha256 cellar: :any,                 arm64_sequoia: "847de16c9a66787cd02c39cb7d3fe9d2b525d35c14c994b65897340c72c9ef9c"
-    sha256 cellar: :any,                 arm64_sonoma:  "979dc4765686977ab283f64a2cc5d9a2e11b29aa77429a1e10cff91d26d3710b"
-    sha256 cellar: :any,                 sonoma:        "8b4e5071281484647dc85aacd08e852e801300efc81a10020244a33682913c1b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "25a09e67f190d6b0fb898ff38b44fdae32c068f1710b240d1e2591cdd4c8c9d7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "710a8cfa181a40cf624baf02e392d55a72420764bff738d2e400ad099dc9dbca"
+    rebuild 1
+    manifest_sha256 "0cbd13253ce1e0ae75154ee76ddc3f29e878659d7df3396737e91577041ff23f"
+    sha256 cellar: :any, arm64_golden_gate: "73eab9597ced2af5e28f7a3580e80ad54e9aebc93177dc75c121f67c5d9acb77"
+    sha256 cellar: :any, arm64_tahoe:       "aea1a956520bef76111f72cd9949a8e74678117db6d7c2469877637813f5906c"
+    sha256 cellar: :any, arm64_sequoia:     "e49f0cbd68444ea836e10c1c73c7dd62187bc168ca5d3295932529e04d9e57ad"
+    sha256 cellar: :any, arm64_linux:       "d1c90c2c15ce11b67b596a7a147d84d6f0514adc8ee97cb0842a834382ba753d"
+    sha256 cellar: :any, x86_64_linux:      "a232b396890e9972baa893618e3863110b982ae620b193da9538deb2a792b0cd"
   end
 
   depends_on "curl"
-  depends_on "openssl@3"
-  depends_on "python@3.14"
+  depends_on "openssl@4"
+  depends_on "python@3.15"
 
   conflicts_with "spotbugs", because: "both install a `fb` binary"
 
@@ -34,8 +34,8 @@ class FbClient < Formula
                 extra_packages: ["pycurl", "pyxdg"]
 
   resource "pycurl" do
-    url "https://files.pythonhosted.org/packages/e3/3d/01255f1cde24401f54bb3727d0e5d3396b67fc04964f287d5d473155f176/pycurl-7.45.7.tar.gz"
-    sha256 "9d43013002eab2fd6d0dcc671cd1e9149e2fc1c56d5e796fad94d076d6cb69ef"
+    url "https://files.pythonhosted.org/packages/fe/62/5851dbbaba9b8ba69019ee74213f1c31b0b2b7ba643ad48e9407638b0dea/pycurl-7.48.0.tar.gz"
+    sha256 "b70961a76c412cd34f9cc2c9558e63f89fb37045c59eee396c585b52973be280"
   end
 
   resource "pyxdg" do
@@ -43,8 +43,10 @@ class FbClient < Formula
     sha256 "3267bb3074e934df202af2ee0868575484108581e6f3cb006af1da35395e88b4"
   end
 
+  allow_network_access! :build
+
   def install
-    venv = virtualenv_create(libexec, "python3.14")
+    venv = virtualenv_create(libexec, python3)
     venv.pip_install resources
 
     rw_info = python_shebang_rewrite_info(libexec/"bin/python")

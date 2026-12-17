@@ -1,21 +1,27 @@
 class Oxker < Formula
   desc "Terminal User Interface (TUI) to view & control docker containers"
   homepage "https://github.com/mrjackwills/oxker"
-  url "https://github.com/mrjackwills/oxker/archive/refs/tags/v0.13.1.tar.gz"
-  sha256 "c4b1e5c1b45320902842e72779d4c0a5899b63e2dc0c62f8e2b2776d0873ff02"
+  url "https://github.com/mrjackwills/oxker/archive/refs/tags/v0.14.0.tar.gz"
+  sha256 "d4da96238dd8769cfebb56537ceb51de70638637fc2efbe480cf3abe84480ace"
   license "MIT"
   head "https://github.com/mrjackwills/oxker.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "28ac3a0434ccdb0a34f7d8e0399600e761ebcaadee06140d56d5da24d9de9214"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5b237bea96ca45fe749a5b03401bb81871aa85c50d254b338eed6d67fe2bc46d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8273171e1f22ed247aa1a7892a666f2c515181b80cd3c4717de0afb38324312b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9b1d72517cd96138966baa6fd7e252b26bd97e7b66ad541310a410ebf2674fbe"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "467e4faebcd0c81aa70dab7e8b7f1c6a0266eda20d7c7bd5f9b5ec6b7e44930b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1d115bbd4839156a5765b1e36bf70965288442009d8767cf2b00f0d78c2bbfb4"
+    manifest_sha256 "6c1a3784c66da2229d00b95e7552bc1a67f72111918837c4fafc31870bb5aca3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "fc2b1bda0d02c6a189b4dc39cc3573b026918d19b7343440b0e5ac51a2afe874"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fef2013b03ba4f0312dbdfd5dbb238872f6c7581ab6b2357cb9d2db00e8a5d75"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "93c4e35a92ed48a1b3273db91b317c0fff6b2423ad0043bf0c859f559b8f7f21"
+    sha256 cellar: :any,                 arm64_linux:       "872b954191ba5bf34c3a31a839f3834840e30daccc554f58d0e77ab64ccc7c3b"
+    sha256 cellar: :any,                 x86_64_linux:      "168c1ea85d191046706bfae77daa6e431a2b11380472ef62a23ef721457c21f7"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

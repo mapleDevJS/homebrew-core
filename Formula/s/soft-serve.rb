@@ -1,25 +1,32 @@
 class SoftServe < Formula
   desc "Mighty, self-hostable Git server for the command-line"
   homepage "https://github.com/charmbracelet/soft-serve"
-  url "https://github.com/charmbracelet/soft-serve/releases/download/v0.11.6/soft-serve-0.11.6.tar.gz"
-  sha256 "d986f988834615ea602194e35bdbba8ea9eb8948f9603475ce8c5acd4a8df9d6"
+  url "https://github.com/charmbracelet/soft-serve/releases/download/v0.12.4/soft-serve-0.12.4.tar.gz"
+  sha256 "5c6d2668ac06aeda8c6e8c0eaf19c4ef33557869426a187ec8e9b6e0350ba400"
   license "MIT"
   head "https://github.com/charmbracelet/soft-serve.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d66833542b98d14d3970a45fe85e55d6cc3cee5f924ae29afe877580e3057705"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0e47346041f811a823d1a21caee2564ba20cce6564b98fc92e3fc6e1d2c1b6d7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "743cd8be41fafbb21bf558191f7fb67fc9a915e712c1301045d86dd5f0ea5777"
-    sha256 cellar: :any_skip_relocation, sonoma:        "00b22a1ad09e68278a70be051fa0081a1a0e64d901c3bdb3a9d3a6ef030aa138"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "91a85d06ec29af35f1a41750ca77475cc16d37d81a12c3113b0e61d4bd465bd3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0e041b4d0dbd0adbd4f4b89217897f62b3cb7b9396de6b0718fe12ed56315485"
+    manifest_sha256 "e69064cdd4c3a1af43f6590da01464f20cab6b6d10f56c02f3bbe8b249b72d67"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1596e4fa46f393a685b33319f7cffe2b0fda6effb43f4f6d2bcb0a65e0bb7037"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2cb708ab9c4149c9e9b9ee91a31b337beb1807725b1fbe0fff8ffada3ac80d5b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "879a8193a2f739b7a1d1d84b5660513f8454df7f73960f823f0b53a5c7d9b886"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d3367920e4fd69d1a8da6ef6f518942b69fd1410c240864068b92c189a5c8981"
+    sha256 cellar: :any,                 x86_64_linux:      "89a9dae030949afaef854735de030aa34bcf216008f60fe2f655d3fb05e73446"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.Version=#{version} -X main.CommitSHA=#{tap.user} -X main.CommitDate=#{time.iso8601}"
+    ldflags = "-X main.Version=#{version} -X main.CommitSHA=#{tap.user} -X main.CommitDate=#{time.iso8601}"
     system "go", "build", *std_go_args(ldflags:, output: bin/"soft"), "./cmd/soft"
+    generate_completions_from_executable(bin/"soft", shell_parameter_format: :cobra)
   end
 
   test do

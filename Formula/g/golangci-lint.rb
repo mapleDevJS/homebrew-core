@@ -2,25 +2,30 @@ class GolangciLint < Formula
   desc "Fast linters runner for Go"
   homepage "https://golangci-lint.run/"
   url "https://github.com/golangci/golangci-lint.git",
-      tag:      "v2.11.4",
-      revision: "8f3b0c7ed018e57905fbd873c697e0b1ede605a5"
+      tag:      "v2.16.0",
+      revision: "4142a21e995c290ebc506d2009f7d12be660f01d"
   license "GPL-3.0-only"
   head "https://github.com/golangci/golangci-lint.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "53978396717bdf98aacee970afed17a0c2f1f063f0315176047139304449873f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "70dcad1e2f2f47ed36e7b70d3aad2114dabd80a84735ba3783127e365b8dc94b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "55b685aadd6f4ef58f34ff20be580b600de45195cbc2c615a8ae892c40d1816c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d1736eb762939a228584e5c2272639ab59702261e2f29fe3e5a158dbaec8ba59"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "833119a8e08dda4137904ee3035e1c5bc71ee2490e261d4ffb9948f711bc6bad"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d8f4204a9e1ce04e797e2923ce67b4ab972e8d695a3eaa00e870a3042f4643ce"
+    manifest_sha256 "ed1d3f9bfc27399e562840d23b7a7c7956bd55f92d1962fa54f4063db2841007"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d2c9d9eafb8048c72c3e33dba4de9023febe2c6f2631ba775932d9b1e5f6be11"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1373dafb14718bbdd2b1311b1c20cfa6aa7433abff9eaf0984279cbf90371336"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9ea7d79d5b875f85be7e373ef44fbede8956602ec7c9fb7300d9d0fd8c161791"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "bd58865c9a481c3acb737d04023cbe942f4952691a73565d186002b0d79bb7aa"
+    sha256 cellar: :any,                 x86_64_linux:      "d10fab7b6d9238a5e0e884c5ef5f2b43799fcda11efe5cc899002d9ec287a17e"
   end
 
   depends_on "go"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X main.version=#{version}
       -X main.commit=#{Utils.git_short_head(length: 7)}
       -X main.date=#{time.iso8601}

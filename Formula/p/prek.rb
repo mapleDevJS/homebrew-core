@@ -1,21 +1,27 @@
 class Prek < Formula
-  desc "Pre-commit re-implemented in Rust"
-  homepage "https://github.com/j178/prek"
-  url "https://github.com/j178/prek/archive/refs/tags/v0.3.8.tar.gz"
-  sha256 "fdca3ff08b10d4d8fc3dc820c704eb32f32bc838bf755ac11dbb8ae182fee774"
+  desc "Fast Git hook manager written in Rust, drop-in alternative to pre-commit"
+  homepage "https://prek.j178.dev/"
+  url "https://github.com/j178/prek/archive/refs/tags/v0.6.1.tar.gz"
+  sha256 "fcd17ad7f9acbaeb6053153f394ce161d53a266157fb859be03fc0a397cb11ee"
   license "MIT"
-  head "https://github.com/j178/prek.git", branch: "master"
+  head "https://github.com/j178/prek.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a4998f20ee2577031e5e8c28736760818ed70a10c3f750424d051dd139034fd1"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "75741ec3c5d136554ded5de36656ffe6cbbbc87f39b6afa2026d20c885bc29e8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8a9879b2f5002ace6254ebaebaeeae95620cc2e71d3047628fbfade85768b2c1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "033d8738b3b203150382ee653a3d174f358a4bf58ae2583d2363189e4cbb9c85"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "98af4b29821b0c60dffe7d8a540acf85283e880cba907aafdae35159898dcedd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "54f3f4d747fee5ab6767a227ed605ebb17805f5f9cc623481d5828a6f38d25f3"
+    manifest_sha256 "356e651ca1d3556599feb0459673b0f9919780d77a1d711613c4ba98f5f167a5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "846dae1326d8fea64d9a5f4cd55c4984fc0aca2ba738c8afe3755b7a27a57b1e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "72d0c2c4f1e74a07eda0078de1e8163866306364f85eab2fa99f55554c488405"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "99b016e21ccc239a2245e14619718644888569eef3e93a87cc8623e33fed7ee8"
+    sha256 cellar: :any,                 arm64_linux:       "97c634650d8102e3eb9d8252f80053264833d04414fed04c7a021d8508c27987"
+    sha256 cellar: :any,                 x86_64_linux:      "880b2bdc88a010e01bb75ffa8da73dc22f25e8d030f4b00a61e36ab007f34440"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     ENV["PREK_COMMIT_HASH"] = ENV["PREK_COMMIT_SHORT_HASH"] = tap.user
@@ -28,6 +34,6 @@ class Prek < Formula
     assert_match version.to_s, shell_output("#{bin}/prek --version")
 
     output = shell_output("#{bin}/prek sample-config")
-    assert_match "See https://pre-commit.com for more information", output
+    assert_match "See https://prek.j178.dev for more information", output
   end
 end

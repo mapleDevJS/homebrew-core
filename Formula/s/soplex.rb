@@ -1,9 +1,10 @@
 class Soplex < Formula
   desc "Optimization package for solving linear programming problems (LPs)"
-  homepage "https://soplex.zib.de/"
-  url "https://soplex.zib.de/download/release/soplex-8.0.2.tgz"
-  sha256 "d1634c0494d3b5355b611c3ce0f710dd19b9626f1ea65c822b668dc8abf1bf8c"
+  homepage "https://soplex.zib.de/", browsed: "2026-09-18"
+  url "https://soplex.zib.de/download/release/soplex-8.1.0.tgz"
+  sha256 "e7daa1725d9cf01ea1f0a548fa396e7dcc945c1e81af626c2c98503b0c4e5990"
   license "Apache-2.0"
+  compatibility_version 1
 
   livecheck do
     url "https://soplex.zib.de/soplexdata.js"
@@ -11,22 +12,24 @@ class Soplex < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "2f59a426fa23a792285e7f5613ed122744a2937b6efad6cf06757313fe333941"
-    sha256 cellar: :any,                 arm64_sequoia: "610928b8364ddeab8296216dafaa7b4df539351ffff17e382c1c0eb9f22b4261"
-    sha256 cellar: :any,                 arm64_sonoma:  "71dcb224076a11019269a71b4b1b193259442b8e8b4405c817f8d6db2a9987de"
-    sha256 cellar: :any,                 sonoma:        "4772f36ab163178669030ffc9011dae8d0716a1a51c180e48b216dc4500b5202"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "72da6eb5d410c88e0bac8cb9b87f63d95fbd4d0cf3834baaff93a6bedab49f6e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "20906c8b190a3affcf702d3aaec37e3022328febab379273dbb1f60956e5855f"
+    manifest_sha256 "34e70ee71240ac602851a3de0813d5ea3ca741d27e8be80178f13dfadd467a8c"
+    sha256 cellar: :any, arm64_golden_gate: "c2ae4c15de4db6494a960143f7c16bf8f9a3f297dfff54b21a620f54a0bfa799"
+    sha256 cellar: :any, arm64_tahoe:       "eac15c7cba992d07b176eaf59f148fe574cc41b9a65dfe26c515146588bd3ff5"
+    sha256 cellar: :any, arm64_sequoia:     "58bd2205aa57bb30bebc87bfa158895c4babfb015813cdda9227c5a50b3fb646"
+    sha256 cellar: :any, arm64_linux:       "af25fc2c56ba32006dded4a0f56a5762675a274bde8de7dfc2349d32301064cf"
+    sha256 cellar: :any, x86_64_linux:      "ab09bb5a1b033da0b6c9d430f3d90b902108585d6a3d51723a81a90fb9067d0f"
   end
 
   depends_on "cmake" => :build
-  depends_on "boost"
+  depends_on "boost" => :no_linkage
   depends_on "gmp"
   depends_on "mpfr"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DPAPILO=OFF", *std_cmake_args
@@ -56,7 +59,7 @@ class Soplex < Formula
       shell_output("#{bin}/soplex test.lp -f0 -o0 --readmode=1 --solvemode=2")
 
     system ENV.cxx, pkgshare/"example.cpp", "-std=c++14", "-L#{lib}", "-I#{include}",
-      "-L#{Formula["gmp"].opt_lib}", "-L#{Formula["mpfr"].opt_lib}",
+      "-L#{formula_opt_lib("gmp")}", "-L#{formula_opt_lib("mpfr")}",
       "-lsoplex", "-lz", "-lgmp", "-lmpfr", "-o", "test"
     system "./test"
   end

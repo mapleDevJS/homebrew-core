@@ -1,9 +1,10 @@
 class Atf < Formula
   desc "Automated testing framework"
   homepage "https://github.com/freebsd/atf"
-  url "https://github.com/freebsd/atf/releases/download/atf-0.23/atf-0.23.tar.gz"
-  sha256 "a64e2427d021297f25b3f2e1798f8ec4dc3061ffb01a1cd3f66cc4cee486b10f"
+  url "https://github.com/freebsd/atf/archive/refs/tags/atf-0.27.1.tar.gz"
+  sha256 "385e474956125add011b108f0b57bf09213ac7525c5726888a6badbbc386ab14"
   license "BSD-2-Clause"
+  compatibility_version 1
   head "https://github.com/freebsd/atf.git", branch: "master"
 
   livecheck do
@@ -12,19 +13,19 @@ class Atf < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "acbf43372e23b1ec798d9220e6035f76a8d42d61af90ab40c43b32dc90b22745"
-    sha256 arm64_sequoia: "14d17d25d50313d4fbd2794874b972925f23c67dea567ae1ec692efd32c2647f"
-    sha256 arm64_sonoma:  "b8f3e848fb9147744c021fae004abe9cb8ac262c94d6bcd4a487b79ea73e6cee"
-    sha256 arm64_ventura: "b0e02364b9ab0b317420b1ed1045e9c701ad002653b9180832a18e29c5c542ec"
-    sha256 sonoma:        "9cd739eb6f0f1ec5c7a7718c66fea9ea8a3435ffd3506da93d60393f0bda5f0d"
-    sha256 ventura:       "f454fa5d1f845261d605e9d94a926b6cd4e3a120a6782fe0f93776ab01697df6"
-    sha256 arm64_linux:   "5b259959f57b981567bc83a2889401ef8224bc504e46428a62569cb3eebb054a"
-    sha256 x86_64_linux:  "9e2c5311676f2350c618ba8b2092a67df2fa2300c1212d1f25bd70f4650ea934"
+    manifest_sha256 "cb30ac91cf6cbf2df66b7944a3e6c0ad6a886f1bad62bb77227ab9a62720152a"
+    sha256 arm64_golden_gate: "ec42dee01a82084ffaaa3441fc7f708297d01e1bbc7cdf2f60dc6e93eca60768"
+    sha256 arm64_tahoe:       "b713edc5713a7673d3c3cd326a373aa99708ad28901963efa4609a7c651ac676"
+    sha256 arm64_sequoia:     "9c4734029237b0a47ad6c027483e1a01151608512e0d7eb76d943ab98bf81343"
+    sha256 arm64_linux:       "f1194c5cc105876650217818be4a4b61372c7da2dce7fed2a3fe543de1784184"
+    sha256 x86_64_linux:      "3e0c9e25376a8ea6efefe19145ca604bbd945587ae8e857fc6f231e79ced1de3"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "libtool" => :build
+
+  deny_network_access!
 
   def install
     system "glibtoolize", "--force", "--install"
@@ -39,11 +40,11 @@ class Atf < Formula
   end
 
   test do
-    (testpath/"test.sh").write <<~SHELL
+    (testpath/"test.sh").write <<~SH
       #!/usr/bin/env atf-sh
       echo test
       exit 0
-    SHELL
+    SH
     system "bash", "test.sh"
   end
 end

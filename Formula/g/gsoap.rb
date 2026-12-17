@@ -1,8 +1,8 @@
 class Gsoap < Formula
   desc "SOAP stub and skeleton compiler for C and C++"
   homepage "https://www.genivia.com/products.html"
-  url "https://downloads.sourceforge.net/project/gsoap2/gsoap_2.8.140.zip"
-  sha256 "46a2a91f1d9fd756fd6e6e3b82deb673e3f7cc574d234c91132cfaf90449d3ab"
+  url "https://downloads.sourceforge.net/project/gsoap2/gsoap_2.8.148.zip"
+  sha256 "c3e1ff43df91f2d3915706fa6d756013010d854a751dc80f7f91719ee1e47526"
   # Parts of the software are alternatively licensed under gSOAP-1.3b, but this
   # license is considered non-free by Debian and Fedora due to section 3.2:
   #
@@ -19,17 +19,16 @@ class Gsoap < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "cf4c97610f77f2c9b5f06255f96e650e2e57d74213b02d4b385e55cf4824fe66"
-    sha256 arm64_sequoia: "df7e2eb67ed893096372b8e6dfc5b7d9e771277a11f1f7b5e680010301cd7854"
-    sha256 arm64_sonoma:  "dd104c0b5759a1c115877f2af1cdcf83c3714cd61b82038dc5fc50e38ed2c2fb"
-    sha256 sonoma:        "2be8de110f88781e1d8081810afdfc548332b1df79589c1b437790726003f178"
-    sha256 arm64_linux:   "62c8b487153acfcf3cbec5f45e48f0df8b83a5b26881a75aa001e52cfc06683d"
-    sha256 x86_64_linux:  "7edb24c0af61112ae66a364bffb97af20aed42e7da427ee7372de99d7819d193"
+    manifest_sha256 "7988c5026f3c27b77b769525988a76fc001340ccc2501e0b46349accd26ab52e"
+    sha256 arm64_golden_gate: "643650d58d07a01386de9ba345ac42a144646e44c193e6fe509cf74db4e01d5b"
+    sha256 arm64_tahoe:       "7d0d6b42a0c3fe7b51f20eee7a28afc16129d2e1aaea5670294c77f9faad6672"
+    sha256 arm64_sequoia:     "6677c69c548cb0db590b87f859e67ef6e06001764eb7ac5717d9dac2ed3f8919"
+    sha256 arm64_linux:       "fec73ee47bb2da87acaf4647679645a9728c46a0a3182367598161152880cad8"
+    sha256 x86_64_linux:      "e8ac0533b0a1f3f5f846dd718cba6796f65ceffd176258ee481d86440d710371"
   end
 
   depends_on "autoconf" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "bison" => :build
   uses_from_macos "flex" => :build
@@ -37,6 +36,8 @@ class Gsoap < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  allow_network_access! :test
 
   def install
     system "./configure", "--disable-silent-rules", *std_configure_args

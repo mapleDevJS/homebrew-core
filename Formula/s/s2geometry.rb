@@ -1,10 +1,10 @@
 class S2geometry < Formula
   desc "Computational geometry and spatial indexing on the sphere"
   homepage "https://github.com/google/s2geometry"
-  url "https://github.com/google/s2geometry/archive/refs/tags/v0.13.1.tar.gz"
-  sha256 "df001f8352dce083a87b74646bcbc65fbbcd039646bda5b64adfda1e2ea32d47"
+  url "https://github.com/google/s2geometry/archive/refs/tags/v0.14.0.tar.gz"
+  sha256 "8c1f0a4b98472ed9df9807f5ec10ee57928cca388e16c13f430b652790d3ad8b"
   license "Apache-2.0"
-  revision 1
+  revision 2
 
   livecheck do
     url :homepage
@@ -12,29 +12,35 @@ class S2geometry < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8f79d0c4a802ebb6534abcf48d19ff6b23e7b3dd2f00bacab751be2795b17ee5"
-    sha256 cellar: :any,                 arm64_sequoia: "97278dc633347c47bdb0ab98b766f3e0d878ddb69ab42d07deae9d28222b7c0f"
-    sha256 cellar: :any,                 arm64_sonoma:  "04808ef92b7db6eb5f653296206f4e228136db79fea36ca811ea31d7e3a3b582"
-    sha256 cellar: :any,                 sonoma:        "e619f78302f4cf5ec4a2977fc7a1d7f3a03703a7f0d64ffd15190554afaa5b26"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0134241899aea80e57425a5acc31198a3d43722551e523186ef9693786ba7c3a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "781a1286862396a5a038f772d972654fb61087bf9f7d1a872a6d05bcb4982bbe"
+    manifest_sha256 "c3383fb9340935cd686c90036dcc236956d442b6d8919c14bd961052e86c098f"
+    sha256 cellar: :any, arm64_golden_gate: "4ecbc4df7b6abc8521ce16d71bfc571a39617a09279410fdea70eff18abdbc85"
+    sha256 cellar: :any, arm64_tahoe:       "0426b4c5e9017fbe4afa6fbfbfb65293f2d80555ddac3b3ceaeb00313d32d240"
+    sha256 cellar: :any, arm64_sequoia:     "32a5490b6ae786d73a902b611d33301bbfc94e9a12d06f3b40622fd175f11b8c"
+    sha256 cellar: :any, arm64_sonoma:      "096a3c6fad687de052197824dcb43020e6646d626717a2da9f6823aebc84d8f3"
+    sha256 cellar: :any, sonoma:            "af115ca24f307db843213dc2881cb875fece946bc69e6de0eada2ea7e57bbb52"
+    sha256 cellar: :any, arm64_linux:       "78f0e76dc592932a9ea5a3da064a8608c97a212adbd9023280ce0870ef0cc20e"
+    sha256 cellar: :any, x86_64_linux:      "293de6f03f83cf9db424ae74d343ab44cb3a5f72f67990a34d3064bd384f81db"
   end
 
   depends_on "cmake" => [:build, :test]
   depends_on "abseil"
-  depends_on "openssl@3"
+
+  # Backport abseil 20260526.0 build fix (throw_delegate moved to a public header).
+  patch do
+    url "https://github.com/google/s2geometry/commit/424bc82d412cb939412e0952c1b3da22b5e19d66.patch?full_index=1"
+    sha256 "adebc643e21044eb440bf07dbf7dc22ac1aae8eb448249592200fcdecc00c05b"
+    type :backport
+    resolves "https://github.com/google/s2geometry/pull/653"
+  end
+
+  deny_network_access!
 
   def install
     # Keep C++ standard in sync with `abseil.rb`.
-    args = %W[
+    args = %w[
       -DBUILD_TESTS=OFF
       -DCMAKE_CXX_STANDARD=17
-      -DOPENSSL_ROOT_DIR=#{Formula["openssl@3"].opt_prefix}
     ]
-
-    # Fix missing include of unaligned.h
-    # Issue ref: https://github.com/google/s2geometry/issues/481
-    inreplace "CMakeLists.txt", "src/s2/util/gtl/requires.h", "\\0 src/s2/util/gtl/unaligned.h"
 
     system "cmake", "-S", ".", "-B", "build/shared", *args, *std_cmake_args
     system "cmake", "--build", "build/shared"
@@ -42,7 +48,6 @@ class S2geometry < Formula
 
     system "cmake", "-S", ".", "-B", "build/static", *args,
                     "-DBUILD_SHARED_LIBS=OFF",
-                    "-DOPENSSL_USE_STATIC_LIBS=TRUE",
                     *std_cmake_args
     system "cmake", "--build", "build/static"
     lib.install "build/static/libs2.a"

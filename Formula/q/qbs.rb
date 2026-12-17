@@ -1,8 +1,8 @@
 class Qbs < Formula
   desc "Build tool for developing projects across multiple platforms"
   homepage "https://wiki.qt.io/Qbs"
-  url "https://download.qt.io/official_releases/qbs/3.2.0/qbs-src-3.2.0.tar.gz"
-  sha256 "245724231b9e24e79b3f7363358082d5dd33f69e698500514ddd4ac99deb001c"
+  url "https://download.qt.io/official_releases/qbs/3.4.0/qbs-src-3.4.0.tar.gz"
+  sha256 "4ae86d989d5a80d131051068e37f84932f6094ee8671ec6659110907d9b655ce"
   license all_of: [
     { any_of: ["LGPL-3.0-only", "GPL-2.0-only"] },
     { any_of: ["LGPL-3.0-only", "LGPL-2.1-only" => { with: "Qt-LGPL-exception-1.1" }] },
@@ -16,17 +16,19 @@ class Qbs < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "5bb7a1ef21c2a4b2b4f6f4b70862b999b592ad501d417b528b4b08ad02bbf182"
-    sha256 cellar: :any,                 arm64_sequoia: "da5830922773e53a28a63f1f3105fa2dbd7344d8bf1d39815a76c7a1feea8324"
-    sha256 cellar: :any,                 arm64_sonoma:  "084979bdc676ec9418eb71e9a038bebed38cc6e554017a91acf6428fb8acb00a"
-    sha256 cellar: :any,                 sonoma:        "5d8d90c2097f2cbe8b19a7f8f431754c75b90e6b0c8db8e82e2b4cdb18c904aa"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a481a69ebf870e36441d4c8f43268dd52f76ed62e0756cbc63a821b23aeedd2b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4b9e0ec528efa0631a93a0de0ea7abf32a18243aaf7d355b6c64171fea7eac4e"
+    manifest_sha256 "21285b11204e799bda46f18ca6efd78047c4b251a7f6d60b92c12a62d8255500"
+    sha256 cellar: :any, arm64_golden_gate: "f2b435d1f6381f70de3706bd61342c03b31840076a417b47307a3bf18bb48e79"
+    sha256 cellar: :any, arm64_tahoe:       "f4b3d4bddb4790db0284879523472bf1089ee0128ebf4d6affe112c544c82117"
+    sha256 cellar: :any, arm64_sequoia:     "5490551c6027eb295956b3ecea9c847e6445a5f9bbc5c616c063ea2f950bfa14"
+    sha256 cellar: :any, arm64_linux:       "4b16d0fb7284fa3371d8e3f43e0ae6e1d8c508bacfd1f7bd93bfd3881ee56a9e"
+    sha256 cellar: :any, x86_64_linux:      "060bd258966849087106dbeb84c3c4bbed59bf65ec4d9e775711416087e8ea75"
   end
 
   depends_on "cmake" => :build
   depends_on "qt5compat"
   depends_on "qtbase"
+
+  deny_network_access!
 
   def install
     args = %w[

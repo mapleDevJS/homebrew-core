@@ -1,8 +1,8 @@
 class Picoclaw < Formula
   desc "Ultra-efficient personal AI assistant in Go"
   homepage "https://picoclaw.io/"
-  url "https://github.com/sipeed/picoclaw/archive/refs/tags/v0.2.5.tar.gz"
-  sha256 "33f8a6346a90e9e52635add04788f6a3f787ae45248e4fecd548cd181bf88087"
+  url "https://github.com/sipeed/picoclaw/archive/refs/tags/v0.3.1.tar.gz"
+  sha256 "df66f2f9a6fecf6f1396311b4a7881afc34d5f4209e2bebd6d91fb2b142d78d0"
   license "MIT"
   head "https://github.com/sipeed/picoclaw.git", branch: "main"
 
@@ -12,22 +12,31 @@ class Picoclaw < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "eaf00a587c66a8589e857c7393dced3b5d88e48cec84e35d6fe50f5c67f638b6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "eaf00a587c66a8589e857c7393dced3b5d88e48cec84e35d6fe50f5c67f638b6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "eaf00a587c66a8589e857c7393dced3b5d88e48cec84e35d6fe50f5c67f638b6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "103782eb50ae82b6fdab6b28c09dd61b8bedf3b4b0e1139591c1f8b07f1f67b1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a3c2b42610008e3398419803f06ca6bc109f77268286ffe5c533c6434685b3fe"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d3191d33053b620c1a6e7676aa60f60b3e8d3dd6fe948216c2c80bd730b37639"
+    rebuild 1
+    manifest_sha256 "8b15196cf7fdaee77314b051f4fa8508d5706403aba97e2026df427e8609c73b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "eabc1cd97627962e7bff8f1ffb50336d36592dbb9cf6b9a080511af7437c42d0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8aa92ded18c2e78270f5bf67b7cc61f3fdf75300354804163d0dc34f735a5848"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8aa92ded18c2e78270f5bf67b7cc61f3fdf75300354804163d0dc34f735a5848"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "8aa92ded18c2e78270f5bf67b7cc61f3fdf75300354804163d0dc34f735a5848"
+    sha256 cellar: :any_skip_relocation, sonoma:            "e3f6afe484067720f13b13fff6c60c98d8fd6fd174e3f2b39969c1d809b3eb74"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "7106accc8775ed6195f0506d7e6f1671fbf1589a57e02c9d0b932a994027bf88"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "1c1d3d94b2ee196f16c73566f4686a2eac7650e46ca5f716e14d8cf3cda2273a"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["CGO_ENABLED"] = "0"
 
     system "go", "generate", "./cmd/picoclaw/internal/onboard"
 
-    ldflags = "-s -w -X github.com/sipeed/picoclaw/pkg/config.Version=#{version}"
+    ldflags = "-X github.com/sipeed/picoclaw/pkg/config.Version=#{version}"
     tags = "goolm,stdjson"
     system "go", "build", *std_go_args(ldflags:, tags:), "./cmd/picoclaw"
   end

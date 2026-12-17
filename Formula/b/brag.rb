@@ -7,6 +7,7 @@ class Brag < Formula
   revision 1
 
   bottle do
+    manifest_sha256 "bea8c3ecb72a41c3efdb22b7272bdbd068139a92f2e56b247f8da461fbae1d02"
     sha256 cellar: :any_skip_relocation, all: "112ddb2485aa0730c63d109081ccf086ca5c83c0de724cb1914722f63e4ea8ad"
   end
 
@@ -20,11 +21,13 @@ class Brag < Formula
     depends_on "tcl-tk@8"
   end
 
+  deny_network_access!
+
   def install
     bin.install "brag"
     # macOS needs /usr/bin before #{HOMEBREW_PREFIX}/bin to avoid incompatible TCL 9.
     # We prepend both PATH on all OS to retain `all` bottle.
-    bin.env_script_all_files libexec, PATH: "#{Formula["tcl-tk@8"].opt_bin}:/usr/bin:${PATH}"
+    bin.env_script_all_files libexec, PATH: "#{formula_opt_bin("tcl-tk@8")}:/usr/bin:${PATH}"
     man1.install "brag.1"
   end
 

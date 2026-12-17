@@ -1,18 +1,17 @@
 class Nghttp2 < Formula
   desc "HTTP/2 C Library"
   homepage "https://nghttp2.org/"
-  url "https://github.com/nghttp2/nghttp2/releases/download/v1.68.1/nghttp2-1.68.1.tar.gz"
-  mirror "http://fresh-center.net/linux/www/nghttp2-1.68.1.tar.gz"
-  sha256 "ceb434c1f9dfe2a9d305b6b797786fb9227484dfa88508d14ca1c50263db55d3"
+  url "https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/nghttp2-1.71.0.tar.gz"
+  sha256 "0cdd35ecec77919b4b7b245f87fe8d2216e3d62da854eb0838c594ff058042fc"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f81a8883531828de7adf70d56055aa62ec0330bd3b36fa137e5fed621660c292"
-    sha256 cellar: :any,                 arm64_sequoia: "477d3f318b64df6e5696dc9c8617d76cf4360b2c9d9f532a8498cefeb9ae90ea"
-    sha256 cellar: :any,                 arm64_sonoma:  "b1bfeb7a05bb626b237d762cd71d4c33134e1718eb46a46b12dafafa438f1346"
-    sha256 cellar: :any,                 sonoma:        "acb8c68c592c42de4982d973a751885ad01e65c88904d919d5965c8e5c0e3c46"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "88e1463f0dd01540e92e7db68e01d3fd97a33ba31d78ec4279695266203beda8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c369643d01639747a6af3b3fcc3fd40848ffa29c3e8b3e958bbb0a6f896ab172"
+    manifest_sha256 "cc5b1d54d4e277d0565a68386c6d5cd4b3919220df826da3196433bfa61daced"
+    sha256 cellar: :any, arm64_golden_gate: "9eca791b58c36581a2e9d6960a51792a3ba055ac8b900ba2940fd6559e63384b"
+    sha256 cellar: :any, arm64_tahoe:       "b701875e69912dd316679f30b3fd1ddb62f5761b530ed6f124f9d1cf2b569804"
+    sha256 cellar: :any, arm64_sequoia:     "01614a6e82d92974b1a33d389fc68d4a35d4cdf89c47f67c9b29a0ac4c0ea2b7"
+    sha256 cellar: :any, arm64_linux:       "58f27414ea1c7cd2cacc47b55dc4d15fa973cef8d1a65222432598387e2062f3"
+    sha256 cellar: :any, x86_64_linux:      "21679ffccebfad6c3f8eaf20be17f7aa12c5387e7f55b48365a321ab3a00f787"
   end
 
   head do
@@ -28,8 +27,7 @@ class Nghttp2 < Formula
   depends_on "jemalloc"
   depends_on "libev"
   depends_on "libnghttp2"
-  depends_on macos: :sonoma # Needs C++20 features not available on Ventura
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "libxml2"
 
@@ -43,19 +41,17 @@ class Nghttp2 < Formula
 
   fails_with :clang do
     build 1500
-    cause "Requires C++20 support"
+    cause "Requires C++23 <print> header"
   end
 
   fails_with :gcc do
-    version "11"
-    cause "Requires C++20 support"
+    version "13"
+    cause "Requires C++23 <print> header"
   end
 
-  def install
-    # fix for clang not following C++14 behaviour
-    # https://github.com/macports/macports-ports/commit/54d83cca9fc0f2ed6d3f873282b6dd3198635891
-    inreplace "src/shrpx_client_handler.cc", "return dconn;", "return std::move(dconn);"
+  allow_network_access! :test
 
+  def install
     # Don't build nghttp2 library - use the previously built one.
     inreplace "Makefile.in", /(SUBDIRS =) lib/, "\\1"
     inreplace Dir["**/Makefile.in"] do |s|

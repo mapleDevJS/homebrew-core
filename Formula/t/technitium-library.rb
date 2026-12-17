@@ -1,26 +1,48 @@
 class TechnitiumLibrary < Formula
   desc "Library for technitium .net based applications"
   homepage "https://technitium.com"
-  # Try upgrade to latest `dotnet` on version bump
-  url "https://github.com/TechnitiumSoftware/TechnitiumLibrary/archive/refs/tags/dns-server-v14.3.0.tar.gz"
-  sha256 "fd0b37e7906f95679f279c8704e5e197d853771f24c169f4702562a7f26ab254"
+  url "https://github.com/TechnitiumSoftware/TechnitiumLibrary/archive/refs/tags/dns-server-v15.6.2.tar.gz"
+  sha256 "e7f5add92da555fc3120991fabd802c0605ab9c45cb4b56137dfb0699a006cec"
   license "GPL-3.0-only"
   revision 1
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "03ac8d281987c3d5dec0fc64f3563e3a383e958012d7d73ba6fb9aef6e310f43"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3c4bd9c7a761862794902799382ee773ceac4a83dbb20dbd4e961a7c5ca14cbf"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "69fc28f1a681f9764d1824809b0cea3f3c5fbad39499e85a5686fc9345f502c2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cbf6a1094b1888bd698833c335dc298b0829f55cd6590da4e9a5dd99d98097a3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "50049dcaf0f433dece95d5a3317be951011f130f5d59c29a94fbb49448cd80d9"
+    manifest_sha256 "e0af44eab895c5619222f9f75d44c40467f123e868184bd4938465c1e9f94781"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8a1edec6890fdc1ee779c1d160ba19802f2cdbf558d1f3c6610c41332d3941a9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a8951d861eabae1b1063070370b86e833df6aa901f47b042b3068906bbaca01e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2851a1c1c8660c02f408fed599ab659bf813cd59506357d509a5b201f8ff3bbf"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b2b88a0c4bbc8b1d72fc1dbd87c74719b883dc32fb23aaed00a04f1e08dd77ac"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "592c64756ab807a028bf409c09763cf7f40bf4929427778303b6a50e56ce1248"
   end
 
-  depends_on "dotnet@9"
+  depends_on "dotnet@10"
+
+  deny_network_access!
+
+  def dotnet = dep("dotnet").to_formula
+
+  def libraries
+    %w[
+      TechnitiumLibrary.ByteTree/TechnitiumLibrary.ByteTree.csproj
+      TechnitiumLibrary.Net/TechnitiumLibrary.Net.csproj
+      TechnitiumLibrary.Security.OTP/TechnitiumLibrary.Security.OTP.csproj
+    ]
+  end
+
+  def fetch
+    ENV["XDG_RUNTIME_DIR"] = buildpath
+    args = [
+      "--use-current-runtime",
+      "-p:TargetFrameworks=net#{dotnet.version.major_minor}",
+    ]
+    libraries.each { |library| system "dotnet", "restore", library, *args }
+  end
 
   def install
     ENV["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"
+    ENV["XDG_RUNTIME_DIR"] = buildpath
 
-    dotnet = Formula["dotnet@9"]
     args = %W[
       --configuration Release
       --framework net#{dotnet.version.major_minor}
@@ -29,13 +51,12 @@ class TechnitiumLibrary < Formula
       --use-current-runtime
     ]
 
-    system "dotnet", "publish", "TechnitiumLibrary.ByteTree/TechnitiumLibrary.ByteTree.csproj", *args
-    system "dotnet", "publish", "TechnitiumLibrary.Net/TechnitiumLibrary.Net.csproj", *args
-    system "dotnet", "publish", "TechnitiumLibrary.Security.OTP/TechnitiumLibrary.Security.OTP.csproj", *args
+    libraries.each { |library| system "dotnet", "publish", library, *args }
   end
 
   test do
-    dotnet = Formula["dotnet@9"]
+    # .NET named mutexes need `XDG_RUNTIME_DIR` (or `USER`) on Linux, which test containers may lack
+    ENV["XDG_RUNTIME_DIR"] = testpath
     target_framework = "net#{dotnet.version.major_minor}"
 
     (testpath/"test.cs").write <<~CSHARP

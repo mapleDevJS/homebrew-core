@@ -1,8 +1,8 @@
 class Rover < Formula
   desc "CLI for managing and maintaining data graphs with Apollo Studio"
   homepage "https://www.apollographql.com/docs/rover/"
-  url "https://github.com/apollographql/rover/archive/refs/tags/v0.38.0.tar.gz"
-  sha256 "c8cb9d6c2d04b4ad3b69c1b7373e12990ddf5147e75b808ebd40fbc5d8e1393d"
+  url "https://github.com/apollographql/rover/archive/refs/tags/v1.1.0.tar.gz"
+  sha256 "e95d6a8923f1fe3aff402156c12d037db46c2f99aa9c95099ec23c0c7ebeca1b"
   license "MIT"
   head "https://github.com/apollographql/rover.git", branch: "main"
 
@@ -12,26 +12,27 @@ class Rover < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "99c5c2fd5526857fc328043ce598dbe09a52b241083cab637ebd6a974ea65bb6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "40781832ac9d75c2a5bbadfb93b13540f272edb67f13dd0be77efb31e8b1839d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "242e233b939320680721276be6fb636a35fc77964d3e0ed00a62408fec3eefad"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a5c7380ebd1da936530c6389458d224ba94a01ee2731b418c92b8609859839a7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0ad31a65b93c94d2f6605d956d6911ca178d002414c187d67e32f5e42ab1024f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "52a3c3992a2778d66768b05ba54ee696027a72aa8aeead1f4a24f03bb42c6c9f"
+    manifest_sha256 "9195c6e3772b9e9aa705c2b2e581e1c788e260a563d1e441ae17f922ec43e7ad"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "534fd31be00de5a2e3c2789d60f25fa714aa9a9c07703cbcb314732499944460"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d6052c6cd4a8aeb3740a73b3d83e5ce98abee0bebcad23074765b3684dacbaed"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b6a48a1c70ec98fc27102a3e45ba985cc397bacc549dcc90088423c4b47a3785"
+    sha256 cellar: :any,                 arm64_linux:       "49234580544332500ca5f69b8ae8ed1807f71c91e3dc85be3daf2b227e097212"
+    sha256 cellar: :any,                 x86_64_linux:      "3cb3ef6e26889b3ee240ad14281a4dcb4427d87a4403068b16a290ddb0258b1f"
   end
 
   depends_on "rust" => :build
-  depends_on "openssl@3"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    # Ensure that the `openssl` crate picks up the intended library.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+  allow_network_access! :test
 
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
+  def install
     system "cargo", "install", *std_cargo_args
 
     generate_completions_from_executable(bin/"rover", "completion", shells: [:bash, :zsh])

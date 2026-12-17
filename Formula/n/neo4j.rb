@@ -1,8 +1,8 @@
 class Neo4j < Formula
   desc "Robust (fully ACID) transactional property graph database"
   homepage "https://neo4j.com/"
-  url "https://neo4j.com/artifact.php?name=neo4j-community-2026.03.1-unix.tar.gz"
-  sha256 "419c5a471a8b6918570da687215d7d3406983a6ae209fd3d96c2de2a90a5dcfb"
+  url "https://neo4j.com/artifact.php?name=neo4j-community-2026.11.0-unix.tar.gz"
+  sha256 "ad9ba8daaa74258e7d7d41e0dc82e388e90f802829ee1c7121bff370914188fb"
   license "GPL-3.0-or-later"
 
   livecheck do
@@ -12,11 +12,14 @@ class Neo4j < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "4fc621d691b3aed7d6543816d142f695f7d0c98a994400e0a7ab4e4979c5dc64"
+    manifest_sha256 "2f0486b5db2d5716e0d525b44c782895bf9e0a2806e1f4d82c93e728be40eba7"
+    sha256 cellar: :any_skip_relocation, all: "c4af5803699cd547bf5185faca0eaac35a48a277b88c4769f78509a7458c6f91"
   end
 
   depends_on "cypher-shell"
   depends_on "openjdk@21"
+
+  deny_network_access!
 
   def install
     env = Language::Java.java_home_env("21").merge(NEO4J_HOME: libexec)
@@ -35,14 +38,13 @@ class Neo4j < Formula
 
     # Adjust UDC props
     # Suppress the empty, focus-stealing java gui.
-    (libexec/"conf/neo4j.conf").append_lines <<~EOS
+    (libexec/"conf/neo4j.conf").append_lines <<~CONF
       server.jvm.additional=-Djava.awt.headless=true-Dunsupported.dbms.udc.source=homebrew
       server.directories.data=#{var}/neo4j/data
       server.directories.logs=#{var}/log/neo4j
-    EOS
+    CONF
 
     (var/"log/neo4j").mkpath
-    (var/"neo4j").mkpath
   end
 
   service do

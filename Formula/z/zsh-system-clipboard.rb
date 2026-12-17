@@ -7,6 +7,7 @@ class ZshSystemClipboard < Formula
   head "https://github.com/kutsan/zsh-system-clipboard.git", branch: "master"
 
   bottle do
+    manifest_sha256 "139a172d7a2e8800bb9fa2bd59c9fbdc9c610ae1e51207521e4c2c8858659eba"
     sha256 cellar: :any_skip_relocation, all: "0020905311350f9aa13a1a35b0632667fe6d4e3bcbbb69110add37eb2ce83b16"
   end
 
@@ -15,6 +16,8 @@ class ZshSystemClipboard < Formula
   on_linux do
     depends_on "xclip" => :test
   end
+
+  deny_network_access!
 
   def install
     pkgshare.install "zsh-system-clipboard.zsh"

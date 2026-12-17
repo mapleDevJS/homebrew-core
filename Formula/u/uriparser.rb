@@ -1,22 +1,24 @@
 class Uriparser < Formula
   desc "URI parsing library (strictly RFC 3986 compliant)"
   homepage "https://uriparser.github.io/"
-  url "https://github.com/uriparser/uriparser/releases/download/uriparser-1.0.0/uriparser-1.0.0.tar.bz2"
-  sha256 "0606f62fa9522ae208173bae5258a0d3357961044417ae5ef18dad5ad26b74b1"
+  url "https://github.com/uriparser/uriparser/releases/download/uriparser-1.0.3/uriparser-1.0.3.tar.bz2"
+  sha256 "5daa0757f9866af8535398e7a49278faa6af1ff81695c9280c3a5a424bb328c6"
   license "BSD-3-Clause"
   compatibility_version 1
   head "https://github.com/uriparser/uriparser.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e8123f9c6f86a2a50d9c4a1dc0372b1dbda58dca00ffc548120913bca82b1b12"
-    sha256 cellar: :any,                 arm64_sequoia: "e1531dd70314ab782a8802a10f41fb12a92c684f1dca911350c3515aa633cb2a"
-    sha256 cellar: :any,                 arm64_sonoma:  "40d71819f77890774f7824975233a03cf097bd063638ce35661c0237d4b6a334"
-    sha256 cellar: :any,                 sonoma:        "9ad33027ee5077ec86549cc4d89d722d17c7dbd65c8268b2562603d82d2ee044"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "40539ae75220b3e49800f31fb0dee16c90043170217c951f58921b511d6cf797"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e09dc6060f30596da4510db32708f25e2f356ce740a7dbeef480ebac5a79eddb"
+    manifest_sha256 "5e2211b2396a871a51d762041b12e0482d160980db8681e93b906a14103f5540"
+    sha256 cellar: :any, arm64_golden_gate: "1cbba70827516fa28a03266652737f8cfbee50df23c5181296de6e4c8aca46c9"
+    sha256 cellar: :any, arm64_tahoe:       "77cf4ecd0fc02cbf5ba23925ca64c34e7db3e176c959c9554255e1ceacf0967f"
+    sha256 cellar: :any, arm64_sequoia:     "dcba49e906d4c9f7cc18585a0f8613e2b5afbb23d14457b4eb75a0d6f67d312f"
+    sha256 cellar: :any, arm64_linux:       "13a3ec62e32a4e4e11b46009b3bff83a55ef37e4237c0616f0f84a34c004eaaa"
+    sha256 cellar: :any, x86_64_linux:      "8fc29f375d7eb876e062d50a2578012d91cf7330624cfacd8c175febef818d32"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     args = %W[

@@ -1,32 +1,40 @@
 class ConfigFileValidator < Formula
   desc "CLI tool to validate different configuration file types"
   homepage "https://boeing.github.io/config-file-validator/"
-  url "https://github.com/Boeing/config-file-validator/archive/refs/tags/v1.11.0.tar.gz"
-  sha256 "b5f80b79e1081190d6f2f2dae8f13bdd59157a3456b7617cf9d90e86f3afd101"
+  url "https://github.com/Boeing/config-file-validator/archive/refs/tags/v3.0.0.tar.gz"
+  sha256 "987931434d0fe2b5bdc4fc4c630a7c2f2f05ca51d1245f5c269c139a9e9e296c"
   license "Apache-2.0"
   head "https://github.com/Boeing/config-file-validator.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8d4caeb8efa01a5c2831d8091a44b1529a66f401b5855c082314f6119952685e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "8d4caeb8efa01a5c2831d8091a44b1529a66f401b5855c082314f6119952685e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8d4caeb8efa01a5c2831d8091a44b1529a66f401b5855c082314f6119952685e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b039663d09b34c9a55df85a8945ac601c2766d1f82183a9deab026b823607bae"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b5c7d6503d6951be95f27ce663afa9dbfba0e87af6c825d195d5c59d672dbc30"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ace309d0ba0e2735435a3b42974c3990205a79e28e14452d4fa349e876a65055"
+    manifest_sha256 "f14d31327583e4685291cbe22be36a7b2564065c9c9d2933cf308994b1ec2de5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b386849468d88e8d2ab4290fa305c52b032e742a6275d11cc8b0880b100e7116"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b386849468d88e8d2ab4290fa305c52b032e742a6275d11cc8b0880b100e7116"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b386849468d88e8d2ab4290fa305c52b032e742a6275d11cc8b0880b100e7116"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "53961f9afc540649dccbd928861034cafcbb82ca252516ec223fc83b996edba0"
+    sha256 cellar: :any,                 x86_64_linux:      "1b47958e640c80cea9b42ce8670d5005f53e5b5e9e67217cc5a1edc92724fcf9"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/Boeing/config-file-validator.version=#{version}"
-    system "go", "build", *std_go_args(ldflags:, output: bin/"validator"), "./cmd/validator"
+    ldflags = "-X github.com/Boeing/config-file-validator/v3.version=#{version}"
+    system "go", "build", *std_go_args(ldflags:, output: bin/"cfv"), "./cmd/cfv"
   end
 
   test do
-    assert_match version.to_s, shell_output("#{bin}/validator -version")
+    assert_match version.to_s, shell_output("#{bin}/cfv -version")
 
     test_file = testpath/"test.json"
-    test_file.write('{"valid": "json"}')
-    assert_match "✓ #{test_file}", shell_output("#{bin}/validator #{test_file}")
+    test_file.write <<~JSON
+      { "valid": "json" }
+    JSON
+    assert_match "✓ #{test_file}", shell_output("#{bin}/cfv #{test_file}")
   end
 end

@@ -1,23 +1,19 @@
 class Mdcat < Formula
   desc "Show markdown documents on text terminals"
-  homepage "https://github.com/swsnr/mdcat"
-  url "https://github.com/swsnr/mdcat/archive/refs/tags/mdcat-2.7.1.tar.gz"
-  sha256 "460024d9795eb578be09ec2284af243627721151aa001aae6ffb5589380b2ba1"
+  homepage "https://github.com/BIRSAx2/mdcat"
+  url "https://github.com/BIRSAx2/mdcat/archive/refs/tags/mdcat-2.21.0.tar.gz"
+  sha256 "4063603fe1c7fc913c78dff37c03d58dd4fdc4c2681388e7a9b089fb4866a767"
   license "MPL-2.0"
-  head "https://github.com/swsnr/mdcat.git", branch: "main"
+  head "https://github.com/BIRSAx2/mdcat.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "dda4028d4876c70766d9ae577c60741c5604de5673b8acae0e26dc4f5d8df08e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "803ea6ced03a51fc184834642a4abed39d82525146c410dd0c9471f4a132f4b6"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "200c351ba8ad70ddd893f6735451af5ecef7cf7670504af15b471b625e26c705"
-    sha256 cellar: :any_skip_relocation, sonoma:        "fe41c5dbc3b3ef5656a566a95df8227296c1b9c0bd17857892a641e3d54c73ec"
-    sha256 cellar: :any_skip_relocation, ventura:       "aaf95c5c8d0b6d2acf5fb02ae129fb8d8db0b32eaabc878b6a9423a14cc5f0fc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "85b2d4cdae8247b29aaf22ba0390f2febcf5a9ee2dd9abd60cf7ae5fb9a1c1dd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "87635e02c1cf4066926983af95ae4b67647749adaf2020687c3b258e3937fc9e"
+    manifest_sha256 "d38198d6496ea0a4fa6365ef5f4d8af69d5705ed9614748c022db383473a119c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a51d2cbe34eb8964b210b6678e9041190a8a110de0030c6d7a017649867cddca"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8cd8be3a1a359089712c7d9afd05c7407b474b33bf29f039a84d16a4503d4f11"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "19973e5c2ef9b6ba2d750b456ee69e6403db9fce990aa1d67acbc6c2a1512eaa"
+    sha256 cellar: :any,                 arm64_linux:       "4bbc8204ca2714f8c35739326561b99b8e75f43b6cfde1f22ffe4b3577dcf549"
+    sha256 cellar: :any,                 x86_64_linux:      "779b13f9029f1c522eadea1521615870b2ca025d38f52d83a20c6b24e563e174"
   end
-
-  deprecate! date: "2025-01-10", because: :does_not_build # and :repo_archived
-  disable! date: "2026-01-10", because: :does_not_build
 
   depends_on "asciidoctor" => :build
   depends_on "pkgconf" => :build
@@ -26,14 +22,20 @@ class Mdcat < Formula
   uses_from_macos "curl"
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
     system "cargo", "install", *std_cargo_args
 
-    # https://github.com/swsnr/mdcat?tab=readme-ov-file#packaging
-    generate_completions_from_executable(bin/"mdcat", "--completions")
+    # https://github.com/BIRSAx2/mdcat?tab=readme-ov-file#packaging
+    generate_completions_from_executable(bin/"mdcat", shell_parameter_format: "--completions=")
     system "asciidoctor", "-b", "manpage", "-a", "reproducible", "-o", "mdcat.1", "mdcat.1.adoc"
     man1.install Utils::Gzip.compress("mdcat.1")
   end

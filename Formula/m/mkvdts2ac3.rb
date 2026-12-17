@@ -12,18 +12,20 @@ class Mkvdts2ac3 < Formula
     # patch with upstream fix for newer mkvtoolnix compatibility
     # https://github.com/JakeWharton/mkvdts2ac3/commit/f5008860e7ec2cbd950a0628c979f06387bf76d0
     patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/mkvdts2ac3/1.6.0.patch"
-      sha256 "208393d170387092cb953b6cd32e8c0201ba73560e25ed4930e4e2af6f72e4d9"
+      file "Patches/mkvdts2ac3/1.6.0.patch"
     end
   end
 
   bottle do
     rebuild 1
+    manifest_sha256 "359677d82aacf04ba784232e15a48ac51a05f6847acc7b6a5f76e9a4ce8ad4a2"
     sha256 cellar: :any_skip_relocation, all: "a5a856ffc05eeb709725402da52d138058873ba0876d66b95106ac95e47489eb"
   end
 
   depends_on "ffmpeg"
   depends_on "mkvtoolnix"
+
+  deny_network_access!
 
   def install
     bin.install "mkvdts2ac3.sh" => "mkvdts2ac3"

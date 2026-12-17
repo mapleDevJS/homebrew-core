@@ -1,8 +1,8 @@
 class Goctl < Formula
   desc "Generates server-side and client-side code for web and RPC services"
   homepage "https://go-zero.dev"
-  url "https://github.com/zeromicro/go-zero/archive/refs/tags/tools/goctl/v1.10.1.tar.gz"
-  sha256 "b8889573a26b24306dccc4d7e991e0321780e19ad4d247f814a4f65e11f07c69"
+  url "https://github.com/zeromicro/go-zero/archive/refs/tags/tools/goctl/v1.11.0.tar.gz"
+  sha256 "feb2fc99a1a3d7c79fffb6277ae3f0db9c4f3a4d64b60b1175ced46dee85d215"
   license "MIT"
   head "https://github.com/zeromicro/go-zero.git", branch: "master"
 
@@ -12,19 +12,25 @@ class Goctl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "559dc79f895ef231894d6ad061ffded217c784eda9598e497756b3427e756cfc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "eb712c36fad7e43668ce9f367dbc9d517e1f7bca07df0a1b5afe074997916dbe"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b12bd097a7940f2606023d2631b4b60a7e92d3b2f8025fc4646a3e5f9fe808b6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0976ece45058588058d5f00d0b8007c999f7e8cba9605f696916e13c0476a8e5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fa77776ac70c099fff460ccc6d99f5dc1f2a294bd31df0948cf6897c45672dae"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9a69a66e3f9081d4cb410e11d55f89f24f193957ad26afc6b8a0321fd4f26847"
+    manifest_sha256 "5337a23f436a3a68029b56703890a4b1a423f2b28a44587dae78a7c079074549"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "30b815a0f05963c7813d0df72bf92f4940a48096160f2af4f854db70bbfde108"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "47c5587b97bc94cc6310d67f0991c268b3fdb44eed6d55093867f2f7a51ae32e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "bee67440bbf36e46481e028a338bafdd04e239d4686049102b794068adcab5ab"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ffe6ac7df754566c89186dab5adc6554ff9aaea6b6a9d4d9e9dc23d1b161444a"
+    sha256 cellar: :any,                 x86_64_linux:      "6b2b981b8e457d2328effa7d102ab89c3b75196282718c51e0afb5409a47f565"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download", "-C", "tools/goctl"
+  end
+
   def install
     chdir "tools/goctl" do
-      system "go", "build", *std_go_args(ldflags: "-s -w"), "goctl.go"
+      system "go", "build", *std_go_args, "goctl.go"
     end
 
     generate_completions_from_executable(bin/"goctl", shell_parameter_format: :cobra)

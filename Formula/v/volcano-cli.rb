@@ -1,25 +1,30 @@
 class VolcanoCli < Formula
   desc "CLI for Volcano, Cloud Native Batch System"
   homepage "https://volcano.sh"
-  url "https://github.com/volcano-sh/volcano/archive/refs/tags/v1.14.1.tar.gz"
-  sha256 "37f83d4ca9ed360cf459e2d3bac7eaceb15b10ae2a1b2bd95e62bbd52ea7b04b"
+  url "https://github.com/volcano-sh/volcano/archive/refs/tags/v1.16.1.tar.gz"
+  sha256 "80326f033d3713904ac5076473106a51f46a510a0ab08739ca21127110717daa"
   license "Apache-2.0"
   head "https://github.com/volcano-sh/volcano.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "336637eef6c22f616b08ed55b6ebd8904341bf77212ad8d647e3cc2dbaa338eb"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "202c40248e57758f73b9c8c336ee17458b7937f1f9102b02615f0d0585a360fe"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "71b878597cb21cc10bf7115c3c3477e21fb0ce8b38f348ad9f526a1eaf5f51f8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "529ed9f65d75e26e485a90d2b5fa9b058d5dba6526f492353c26e0997f0a5580"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1437406e1a56b9042633c68a87079f4da0c55a9a9d12643e8a019988147c4444"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "dafcfddad99416a966369abb029fdcb7a49495e6e33234af7b8d323a924819c2"
+    manifest_sha256 "5a4eedeb439bda45cd9a1fd11b8eac06dbd8a7c36ebe80957ddd633e1b450819"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "eaa6e7a5e5ec8f73f755e9668d76d4e6b72ed7470d419288497651efa4478054"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e68c6ef993b9854fd7fe24a8b4e2d6da08d78576389c41c33e5c6b3d83e30a34"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7a020105d9b45bbb845978472c263f1bc8df341abf2d0f28069f85116640eb65"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b8b9a2a286af93563b71f90b786a3c804570c59ff63a36071e1917d96c928b35"
+    sha256 cellar: :any,                 x86_64_linux:      "ecf32821730d3008c06f0131d66ec6f0bdeab333b87ab5f7068aacbbb846e255"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X volcano.sh/volcano/pkg/version.GitSHA=#{tap.user}
       -X volcano.sh/volcano/pkg/version.Built=#{time.iso8601}
       -X volcano.sh/volcano/pkg/version.Version=#{version}

@@ -1,20 +1,19 @@
 class Libfaketime < Formula
   desc "Report faked system time to programs"
   homepage "https://github.com/wolfcw/libfaketime"
-  url "https://github.com/wolfcw/libfaketime/archive/refs/tags/v0.9.12.tar.gz"
-  sha256 "4fc32218697c052adcdc5ee395581f2554ca56d086ac817ced2be0d6f1f8a9fa"
+  url "https://github.com/wolfcw/libfaketime/archive/refs/tags/v0.9.14.tar.gz"
+  sha256 "d6468957b11bae8e541524ad43f2cdf91e5d87c8996183897c0499856024c90c"
   license "GPL-2.0-only"
+  compatibility_version 1
   head "https://github.com/wolfcw/libfaketime.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "bcd23642919c6bacca9c7d75e1c473fdf1f86f5e748503f089fe9324eac7c369"
-    sha256 arm64_sequoia: "c030c10a9d07fc14da42e60bcc11d8a376439b7bffd59e419bbb76abd82727f9"
-    sha256 arm64_sonoma:  "6e77335420fdca3480dbe4a8d8c208700d098986d2a1919b090d18e894ee1f68"
-    sha256 arm64_ventura: "ce35c8e69155c44bb30e3966ad6f61d4f8b6e6d4d75205f9d243cf1fea4b92f1"
-    sha256 sonoma:        "73638e62bae905cfe0e2484f8c8a0a01ad064cdd68c5c55b8708a2ee8ebe9720"
-    sha256 ventura:       "fb1d11b731aaf10df060a0a3b1376f55cd1e37924494ff20732bd62db0a3ff7d"
-    sha256 arm64_linux:   "600785347f8e59a106e286b38c4fd82a2ba422be0fd6d453baf8d71179f56da4"
-    sha256 x86_64_linux:  "feb25281dd8aec835459b0381734f5a2cd877738c23da58d636d2b7d95bc9a0f"
+    manifest_sha256 "9957e87357b8f6046fb123a74a2ab6ef29ae4f27e5eec6184250bfc6b2a9c669"
+    sha256 arm64_golden_gate: "5099088aa0fa21415d6e01dc084942228569ae86434fcea3ef67cee7d0417890"
+    sha256 arm64_tahoe:       "5873cd6861d0ad3fa2c5b77946199bfac2edb99babbc47c9f22b75addaf4cc62"
+    sha256 arm64_sequoia:     "73b9207340dd1b828672162156941c9d8534822c91ef2ab4084e63a567a276f7"
+    sha256 arm64_linux:       "ad724607aa12e0572bc0b4bfc045ebc01159ce833d879f098c3acdbe66c5468e"
+    sha256 x86_64_linux:      "7a418a5de6dfd0dcc3e1a869a321ba6c875b9d197e442003331b6309fe38b26c"
   end
 
   on_macos do
@@ -26,6 +25,8 @@ class Libfaketime < Formula
 
   # upstream bug report, https://github.com/wolfcw/libfaketime/issues/506
   patch :DATA
+
+  deny_network_access!
 
   def install
     system "make", "PREFIX=#{prefix}", "install"
@@ -48,16 +49,18 @@ end
 
 __END__
 diff --git a/src/Makefile.OSX b/src/Makefile.OSX
-index 405c021..dae9880 100644
+index 654fa35..00d50e8 100644
 --- a/src/Makefile.OSX
 +++ b/src/Makefile.OSX
-@@ -72,8 +72,7 @@ LIB_LDFLAGS += -dynamiclib -current_version 0.9.12 -compatibility_version 0.7
- ARCH := $(shell uname -m)
-
+@@ -80,10 +80,7 @@ all: ${LIBS} ${BINS}
+ 
  ifeq ($(ARCH),arm64)
--    CFLAGS += -arch arm64e -arch arm64
--    CFLAGS += -fptrauth-calls -fptrauth-returns
-+    CFLAGS += -arch arm64
- endif
-
- SONAME = 1
+ libfaketime.${SONAME}.dylib: libfaketime.c ft_sem.c
+-	${CC} -o libfaketime.arm64e.dylib ${CFLAGS} -arch arm64e -fptrauth-calls -fptrauth-returns ${LDFLAGS} ${LIB_LDFLAGS} -install_name ${PREFIX}/lib/faketime/$@ libfaketime.c ft_sem.c
+-	${CC} -o libfaketime.arm64.dylib ${CFLAGS} -arch arm64 ${LDFLAGS} ${LIB_LDFLAGS} -install_name ${PREFIX}/lib/faketime/$@ libfaketime.c ft_sem.c
+-	lipo -create -output $@ libfaketime.arm64e.dylib libfaketime.arm64.dylib
+-	rm libfaketime.arm64e.dylib libfaketime.arm64.dylib
++	${CC} -o $@ ${CFLAGS} -arch arm64 ${LDFLAGS} ${LIB_LDFLAGS} -install_name ${PREFIX}/lib/faketime/$@ libfaketime.c ft_sem.c
+ 
+ faketime: faketime.c ft_sem.c
+ 	${CC} -o $@ ${CFLAGS} -arch arm64e -arch arm64 ${LDFLAGS} faketime.c ft_sem.c

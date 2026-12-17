@@ -2,7 +2,7 @@ class Povray < Formula
   desc "Persistence Of Vision RAYtracer (POVRAY)"
   homepage "https://www.povray.org/"
   license "AGPL-3.0-or-later"
-  revision 15
+  revision 17
 
   stable do
     url "https://github.com/POV-Ray/povray/archive/refs/tags/v3.7.0.10.tar.gz"
@@ -15,10 +15,12 @@ class Povray < Formula
       patch :p0 do
         url "https://raw.githubusercontent.com/freebsd/freebsd-ports/6133473e4227abbfcf023bea6ab5eeed9c17e55b/graphics/povray37/files/patch-vfe_vfe.cpp"
         sha256 "81e6ad64dadce1581cbab3be9774d5a5c22307e8738ee1452eb7e4d3e5a7e234"
+        type :unofficial
       end
       patch :p0 do
         url "https://raw.githubusercontent.com/freebsd/freebsd-ports/6133473e4227abbfcf023bea6ab5eeed9c17e55b/graphics/povray37/files/patch-vfe_vfeconf.h"
         sha256 "8e2246c5ded770b0fe835ae062aca44e98fc220314e39ba6c068ed7f270b71b2"
+        type :unofficial
       end
     end
   end
@@ -29,17 +31,17 @@ class Povray < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "55cd4d67cca78d36e98a6997489de220f80403bac07a1747732cdf5c5649ad56"
-    sha256 arm64_sequoia: "033dfeea0176978972432eebf5abd073c33e651586850659a991191363b49a74"
-    sha256 arm64_sonoma:  "40b763e62c00a88dbd0bd01812fe056ebbde2bf93fe346aaa21a0e4db7ebba0f"
-    sha256 sonoma:        "30f0919619a000450453ce8c07f58e421f2e12f8754d6ebc7c34768d61ac24db"
-    sha256 arm64_linux:   "77375757a81bcdd67b267983256491b369a57803df9cd79438a1c48dfee3c204"
-    sha256 x86_64_linux:  "00fdfd84a3e3258f024cd77a80696966cb4b5d57f74bdbe029f913831c92a2de"
+    manifest_sha256 "67d3b00d882c32ba941bb1b0ea2e65d17d1701313d61507acbbb2c66ee0453d3"
+    sha256 arm64_golden_gate: "4c13b09ae94c57eea35c4701e14cfa20a13b32ef7166bf6802baeca3488ef3d7"
+    sha256 arm64_tahoe:       "102f3c00d65ef6e00504bf3908a5e3b97b27115d81603604cca63cacffd5c378"
+    sha256 arm64_sequoia:     "09518f6266b1e616c411f4bdee1955a5b9847a09a51ae11f8d0f41a1222030ff"
+    sha256 arm64_linux:       "94529c9518243bdf75b7e05ec67c69f0c0ddf4a0379b3b3d1a53ff8954514156"
+    sha256 x86_64_linux:      "211aac4d0069aa8e509a4cb8908dd07cf6b33a284369aba6d017c47f25561ea8"
   end
 
   head do
     url "https://github.com/POV-Ray/povray.git", branch: "master"
+
     depends_on "boost" => :build
   end
 
@@ -56,6 +58,8 @@ class Povray < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     ENV.cxx11
     # See https://github.com/freebsd/freebsd-ports/commit/6133473e4227abbfcf023bea6ab5eeed9c17e55b
@@ -64,7 +68,8 @@ class Povray < Formula
     end
 
     # Workaround for Xcode 16.3+, issue ref: https://github.com/POV-Ray/povray/issues/479
-    inreplace "source/#{build.stable? ? "backend" : "core"}/shape/truetype.cpp",
+    source_dir = build.stable? ? "backend" : "core"
+    inreplace "source/#{source_dir}/shape/truetype.cpp",
               "#if !defined(TARGET_OS_MAC)",
               "#if !defined(__MACTYPES__)"
 
@@ -74,12 +79,13 @@ class Povray < Formula
     # Disable optimizations similar to Debian/Fedora. This mainly removes `-ffast-math`
     # as `povray` has open bugs like https://github.com/POV-Ray/povray/issues/460.
     # Other optimizations like `-O3` and `-march=native` were always removed by brew.
+    build_user = tap&.user || "Homebrew"
     args = %W[
-      COMPILED_BY=#{tap&.user || "Homebrew"}
+      COMPILED_BY=#{build_user}
       --disable-optimiz
       --mandir=#{man}
-      --with-boost=#{Formula["boost"].opt_prefix}
-      --with-openexr=#{Formula["openexr"].opt_prefix}
+      --with-boost=#{formula_opt_prefix("boost")}
+      --with-openexr=#{formula_opt_prefix("openexr")}
       --without-libsdl
       --without-x
     ]

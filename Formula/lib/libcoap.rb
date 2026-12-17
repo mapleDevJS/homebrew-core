@@ -1,25 +1,41 @@
 class Libcoap < Formula
   desc "Lightweight application-protocol for resource-constrained devices"
   homepage "https://github.com/obgm/libcoap"
-  url "https://github.com/obgm/libcoap/archive/refs/tags/v4.3.5a.tar.gz"
-  version "4.3.5a"
-  sha256 "bca78a2076ebb02179f93ab6cf2363b1256d878b540f810c238ea231ad5948ab"
+  url "https://github.com/obgm/libcoap/archive/refs/tags/v4.3.5b.tar.gz"
+  version "4.3.5b"
+  sha256 "383a17d8466cee7c1cb1d4dfbffad2651004850b29eb590e9591c7bedd46741d"
   license "BSD-2-Clause"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "87537dd8d3d18b25f365590bba0f0bbd2213564550648cb9216d715c5c3cc7bf"
-    sha256 cellar: :any,                 arm64_sequoia: "1f236f253e71cbaf92741c2962ef91002a18b14d94b7173f9198ea7fa033708a"
-    sha256 cellar: :any,                 arm64_sonoma:  "39f9d7f64997c687db7dfdc9021f93b89855722bd42083439bc5e47f159d3c43"
-    sha256 cellar: :any,                 sonoma:        "ab6cfab4f8c71b7d660afff59fb24b4dcb53fbee213bbe9d671e15ad9fe705b1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "455b960a284815a66eb7097a40641a8ebb2cffce774dc28235f18b2db44de5b3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6a4270feb490a55243e8e47674212ab7492e0a8287df66ec88e07c368e2675dd"
+    rebuild 1
+    manifest_sha256 "f95690b603309fe87c4f5eda6e3f0f997f2665eca0f9584c6664ab75d25f6590"
+    sha256 cellar: :any, arm64_golden_gate: "148d4541164a5107839ff43cd9f237d4fd7027452312e5be39f75d83ff72b8e5"
+    sha256 cellar: :any, arm64_tahoe:       "217cd4af1702fdf3e004afc72bd303800c82420002a9c257e32e5a43af33cc0b"
+    sha256 cellar: :any, arm64_sequoia:     "0faff1587a9d48cf0d6864c859acd24f7bd2b070957ed5122c7fd248a5adedba"
+    sha256 cellar: :any, arm64_linux:       "8e532ce37b03f0c8c4b04e46434d1d541202971f29ba12371ae9b72e12371d9f"
+    sha256 cellar: :any, x86_64_linux:      "fd2820c7f5e8ab17f7f22631c1c7a947f5d7f616bf8b6f39bc8218a804e665cf"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "libtool" => :build
   depends_on "pkgconf" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  # Backport support for OpenSSL 4
+  patch do
+    url "https://github.com/obgm/libcoap/commit/83ceb9687cfcc3c4683e8b1423ac00ba01c5be3c.patch?full_index=1"
+    sha256 "4d22e9267fe8fe8d23424df1ec1fac1ccfffd50d07010d2f459402feb71abcdf"
+    type :backport
+  end
+  patch do
+    url "https://github.com/obgm/libcoap/commit/5ea8b7d5e956d1574d78115da007bf23d118f1ae.patch?full_index=1"
+    sha256 "58f7d528e62c7a887201f7c47ae91dbe8b09b0f5cdc5a26fb3c685bb4815ea69"
+    type :backport
+    resolves "https://github.com/obgm/libcoap/pull/2048"
+  end
+
+  allow_network_access! :test
 
   def install
     system "./autogen.sh"
@@ -30,9 +46,10 @@ class Libcoap < Formula
 
   test do
     port = free_port
-    spawn bin/"coap-server", "-p", port.to_s
-    sleep 1
-    output = shell_output("#{bin}/coap-client -B 5 -m get coap://localhost:#{port}")
-    assert_match "This is a test server made with libcoap", output
+    with_test_process(bin/"coap-server", "-p", port.to_s) do
+      sleep 1
+      output = shell_output("#{bin}/coap-client -B 5 -m get coap://localhost:#{port}")
+      assert_match "This is a test server made with libcoap", output
+    end
   end
 end

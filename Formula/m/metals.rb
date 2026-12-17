@@ -1,32 +1,33 @@
 class Metals < Formula
   desc "Scala language server"
-  homepage "https://github.com/scalameta/metals"
-  url "https://github.com/scalameta/metals/archive/refs/tags/v1.6.6.tar.gz"
-  sha256 "ea1a52ab1cc808b116623d4e338427143314bf4e8d1eb7f6b17c02fe41f6fd97"
+  homepage "https://scalameta.org/metals/"
+  url "https://github.com/scalameta/metals/archive/refs/tags/v1.6.9.tar.gz"
+  sha256 "31b53eddde4ea6f9ea2fb743c8b83979fcba8c96429a6d3d23390446542bb200"
   license "Apache-2.0"
-  revision 1
 
   # Some version tags don't become a release, so it's necessary to check the
-  # GitHub releases instead.
+  # scala-lang instead.
   livecheck do
-    url :stable
-    strategy :github_latest
+    url "https://index.scala-lang.org/api/v1/projects/scalameta/metals/versions/latest"
+    regex(/"(\d+(?:\.\d+)+)"/i)
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "74ba892101b9d717d10d0d4f7c70652582ef8997988da312fcfdc902a77ecb97"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "da992b7241db26b81b7cab105a8d030c9533c92e989088e1b77e9f2227448fcb"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0b0fef690c0a81748fd7237ec44784b75c49c3d7eea169df19082032ce0a05df"
-    sha256 cellar: :any_skip_relocation, sonoma:        "955538892db8dd8199423bc4e2ccdc74235c40f6ed68c11f27e4e49994440710"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "112eec103a55e747171e7b355a34635ec30467cda950a61605c443e9c029c6d2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1d7d685f20a9532d2fb4e77edf78abd01a95edddadbecf01ce701e3dada6f921"
+    manifest_sha256 "151aa279f1fd6b52115f889b77e95c0d8d860ff106d8f62b4698f869cf11643e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ba81751d320ac4a5f92d529cc837703021d93d8ac7e8c778e796d799c3eee3fc"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "58e9048516d9ad89c944e32e22e7d3a0e9dea70a19a9b8cd705a70c1be0a308b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "739b6a1a7378e23627390c67fb6b6ad36bf984c0ef63a0c0396cfb27e1528b8a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "178be3f1a15de80e98d1194a6c5b3dece895fe18b6b5a8c2c655fdbfeb777149"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "6dcb51de888b4ece2d4c618318ea5d25c59bc6b3b0f3a1498ca4625baa78f791"
   end
 
   depends_on "sbt" => :build
-  depends_on "openjdk"
+  depends_on "openjdk@25"
 
   def install
     ENV["CI"] = "TRUE"
+    ENV["JAVA_HOME"] = Language::Java.java_home("25")
+    ENV.prepend_path "PATH", dep("openjdk").opt_bin
     inreplace "build.sbt", /version ~=.+?,/m, "version := \"#{version}\","
 
     system "sbt", "package"
@@ -45,9 +46,9 @@ class Metals < Formula
     (libexec/"lib").install buildpath.glob("mtags-shared/target/scala-*/mtags-shared_*-#{version}.jar")
     (libexec/"lib").install "mtags-interfaces/target/mtags-interfaces-#{version}.jar"
 
-    args = %W[-cp "#{libexec/"lib"}/*" scala.meta.metals.Main]
-    mcp_args = %W[-cp "#{libexec/"lib"}/*" scala.meta.metals.McpMain]
-    env = Language::Java.overridable_java_home_env
+    args = %W[-cp "#{libexec}/lib/*" scala.meta.metals.Main]
+    mcp_args = %W[-cp "#{libexec}/lib/*" scala.meta.metals.McpMain]
+    env = Language::Java.overridable_java_home_env("25")
     env["PATH"] = "$JAVA_HOME/bin:$PATH"
     (bin/"metals").write_env_script "java", args.join(" "), env
     (bin/"metals-mcp").write_env_script "java", mcp_args.join(" "), env

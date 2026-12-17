@@ -1,19 +1,24 @@
 class LibpeasAT1 < Formula
   desc "GObject plugin library"
   homepage "https://wiki.gnome.org/Projects/Libpeas"
-  url "https://download.gnome.org/sources/libpeas/1.36/libpeas-1.36.0.tar.xz"
-  sha256 "297cb9c2cccd8e8617623d1a3e8415b4530b8e5a893e3527bbfd1edd13237b4c"
+  url "https://download.gnome.org/sources/libpeas/1.38/libpeas-1.38.1.tar.xz"
+  sha256 "e82fd328adcac1aba34b64136bdfcbbacf2b3258a8bc4e5f480a72502a611ae9"
   license "LGPL-2.1-or-later"
-  revision 1
+  compatibility_version 1
+
+  livecheck do
+    url :stable
+    regex(/libpeas[._-]v?(1\.([0-8]\d*?)?[02468](?:\.\d+)*?)\.t/i)
+  end
 
   bottle do
-    rebuild 2
-    sha256 arm64_tahoe:   "6ae295b72edb4f0aab90390ee118cd2864f9ef7cb57b3f318341663c0eaad4d6"
-    sha256 arm64_sequoia: "0d7a24fa0a9dc00416ac677f708addc5ea6354063c27b8435dee4744367fbcb2"
-    sha256 arm64_sonoma:  "d3c58402100eae7994d0a510a8ef9ac00201d3c8077356034b351ab61454a126"
-    sha256 sonoma:        "c7fcf4479a9de9332df0b79885f77439b8bc9d855fb897309ee0de01b4890d3e"
-    sha256 arm64_linux:   "983fb2f22bcc97d2c814e53251b0fd2027898eeae80ce22a1d04527e507f6459"
-    sha256 x86_64_linux:  "bbc312a0e2b0510a2cf0a7fec5ff551f8b845958ad7bcbac1a59c85a5933cefd"
+    rebuild 1
+    manifest_sha256 "cbb766192a4c5b4311622064944802a4d09ce29d09f2753d0eb69c2fa6f17b94"
+    sha256 arm64_golden_gate: "03fc4c7a900b9c2d06f7bc7d36f6a657693caeb1fd9fdcddc50bf0911f4cce69"
+    sha256 arm64_tahoe:       "eeb58aeab4af7fbd4ca2202fecd5e51a456689d9f4d1c96b8d76e277802f1025"
+    sha256 arm64_sequoia:     "f492e286d623b5069e567e2e873d07cad9a0375f9ecc899bb9848b36eec15e8a"
+    sha256 arm64_linux:       "ed40fea503c21d95e1119af6ef14f237a449d808633374938b5fe2b2fa257ddb"
+    sha256 x86_64_linux:      "b404b8d15b6146786c34fa67954528176f7275b6f3dce36204785da045cdbbb8"
   end
 
   depends_on "meson" => :build
@@ -25,19 +30,21 @@ class LibpeasAT1 < Formula
   depends_on "gobject-introspection"
   depends_on "gtk+3"
   depends_on "pygobject3"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   on_macos do
     depends_on "gettext"
   end
 
+  deny_network_access!
+
   def install
-    pyver = Language::Python.major_minor_version "python3.14"
+    pyver = Language::Python.major_minor_version python3
     # Help pkg-config find python as we only provide `python3-embed` for aliased python formula
     inreplace "meson.build", "'python3-embed'", "'python-#{pyver}-embed'"
 
-    # ensure Meson uses homebrew python@3.14
-    ENV.prepend_path "PKG_CONFIG_PATH", Formula["python@3.14"].opt_lib/"pkgconfig"
+    # ensure Meson uses homebrew python
+    ENV.prepend_path "PKG_CONFIG_PATH", formula_opt_lib("python@#{pyver}")/"pkgconfig"
 
     args = %w[
       -Dpython3=true

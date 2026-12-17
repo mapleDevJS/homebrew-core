@@ -1,28 +1,31 @@
 class LibayatanaIndicator < Formula
   desc "Ayatana Indicators Shared Library"
   homepage "https://github.com/AyatanaIndicators/libayatana-indicator"
-  url "https://github.com/AyatanaIndicators/libayatana-indicator/archive/refs/tags/0.9.4.tar.gz"
-  sha256 "a18d3c682e29afd77db24366f8475b26bda22b0e16ff569a2ec71cd6eb4eac95"
+  url "https://github.com/AyatanaIndicators/libayatana-indicator/archive/refs/tags/0.9.5.tar.gz"
+  sha256 "73d71c908b803f12e4a5ecd8392511b58afbdd0c82ad7909611a17bb7847c5c8"
   license "GPL-3.0-or-later"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "da9fc97cc1bb2c19f987eeef759158febcc99007450d7643c712d6e4612600ac"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "38823b368d0eb88a0cbaff12fe3d6dae2e78ac39092214bad70a290d44ccb7c1"
+    rebuild 1
+    manifest_sha256 "bbd1c5165427e96e87572fc466250681f56fe667efcd16d40e32914664b2397f"
+    sha256 cellar: :any, arm64_golden_gate: "b8d699daf235aafe9cb8655e88b8f5bbb9d3af5b6a63e676086737ff483e5113"
+    sha256 cellar: :any, arm64_tahoe:       "8a0b1232e8286fdfd594d28265f9abcf1a34fb072e092c1039fe7f5ae16b43ac"
+    sha256 cellar: :any, arm64_sequoia:     "39b911c2dde3c755f012186cd0407d768df3b559d9ebf31445a0e55dd3018dda"
+    sha256 cellar: :any, arm64_sonoma:      "eaac58be65a31c92df88b5921bd8ae935306eb80561336591aafd814417d6d02"
+    sha256 cellar: :any, sonoma:            "34fd9878b314e332ac13684560479f5aa64b60bea29602cff93f86151fd7ef0e"
+    sha256 cellar: :any, arm64_linux:       "3dde14db9845cc2e58a511355f08d1ea8ec4b021e1adb0a582280fe17d07234d"
+    sha256 cellar: :any, x86_64_linux:      "3e040ae1a0fea59df64f5ccea4fd2d2f5a1b6b42fe42481a89b77783b01c7d66"
   end
 
   depends_on "cmake" => :build
-  depends_on "gobject-introspection" => :build
   depends_on "pkgconf" => [:build, :test]
-  depends_on "vala" => :build
-  depends_on "at-spi2-core"
   depends_on "ayatana-ido"
-  depends_on "cairo"
   depends_on "gdk-pixbuf"
   depends_on "glib"
   depends_on "gtk+3"
-  depends_on "harfbuzz"
-  depends_on :linux # PR ref: https://github.com/AyatanaIndicators/libayatana-indicator/pull/77
-  depends_on "pango"
+
+  deny_network_access!
 
   def install
     args = %w[
@@ -31,6 +34,13 @@ class LibayatanaIndicator < Formula
       -DENABLE_TESTS=OFF
       -DFLAVOUR_GTK3=ON
     ]
+    if OS.mac?
+      executable_rpath = rpath(source: libexec/name)
+      args += [
+        "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-dead_strip_dylibs -Wl,-rpath,#{executable_rpath}",
+        "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-dead_strip_dylibs",
+      ]
+    end
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"

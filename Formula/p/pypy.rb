@@ -1,8 +1,8 @@
 class Pypy < Formula
   desc "Highly performant implementation of Python 2 in Python"
   homepage "https://pypy.org/"
-  url "https://downloads.python.org/pypy/pypy2.7-v7.3.21-src.tar.bz2"
-  sha256 "23537c62e875ad1a3e675c64d4435eff392ea20843e20d690fd1400b79363d64"
+  url "https://downloads.python.org/pypy/pypy2.7-v8.1.1-src.tar.gz"
+  sha256 "6be793db4b2a97e1b6aa440fe655f527f78bd2b977d53c4d462868bfe63419e8"
   license "MIT"
   head "https://github.com/pypy/pypy.git", branch: "main"
 
@@ -12,13 +12,16 @@ class Pypy < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "36d9cf694cfd593c6e7bee6062749b88bc13b585e8ae3e9db8fc5e3eb4dd4a31"
-    sha256 cellar: :any,                 arm64_sequoia: "c9efcb91aa406ca6c2c618712013655bb873f18047dee6b7af9ac4a0d716d26d"
-    sha256 cellar: :any,                 arm64_sonoma:  "d15a72ab63690f79f685a78f6f9a5fa4b8a1c77f85d014431ae5e48f210806d9"
-    sha256 cellar: :any,                 sonoma:        "40d7a665ea9dcf3f56738d213659dfeb14b9bd7f1db70bc5f729577e368f1e5d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1056baf16f2311a1b2ac1b3a6cffaf5974133d1e83b3bb0cf222689689348cd5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6eca856704967e468bdb8b64ccb32bf27996ca91565cbe1a088cd8064714e45c"
+    manifest_sha256 "3d9c6be76cb4dfc1211d7aec701f187f612a3391bb3ed670462c11a8df58f952"
+    sha256 cellar: :any, arm64_golden_gate: "12d9981d942e9dca158cd95627b194343746c737bccd8cd33af0681d0971e59a"
+    sha256 cellar: :any, arm64_tahoe:       "22dae05542312aae5fbf45236c554b0bf62ca6064ebd91908981ec55926dd91a"
+    sha256 cellar: :any, arm64_sequoia:     "0566adae1bc0b490bfc5fbef53abcf678d1017f0f2694ab79bb1e066da380b60"
+    sha256 cellar: :any, arm64_linux:       "6fe95941c4edd4e74d5ce932122029b641ba6b7c379ee37eb6e108e58ef0131c"
+    sha256 cellar: :any, x86_64_linux:      "0f6dfe1f0eb98b8e43d722d212b6407f95cd7026cb9d4a2d6b32679f2082b249"
   end
+
+  deprecate! date: "2026-09-29", because: "is Python 2 and needs vulnerable versions of pip and setuptools"
+  disable! date: "2027-03-29", because: "is Python 2 and needs vulnerable versions of pip and setuptools"
 
   depends_on "pkgconf" => :build
   depends_on "gdbm"
@@ -30,11 +33,17 @@ class Pypy < Formula
   uses_from_macos "expat"
   uses_from_macos "libffi"
   uses_from_macos "ncurses"
-  uses_from_macos "unzip"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  link_overwrite "lib/pypy/site-packages/README"
+  link_overwrite "lib/pypy/site-packages/easy-install.pth"
+  link_overwrite "lib/pypy/site-packages/pip*"
+  link_overwrite "lib/pypy/site-packages/setuptools*"
+  link_overwrite "share/pypy/easy_install*"
+  link_overwrite "share/pypy/pip*"
 
   resource "bootstrap" do
     on_macos do
@@ -77,39 +86,33 @@ class Pypy < Formula
   # - Disable Linux tcl-tk detection since the build script only searches system paths.
   #   When tcl-tk is not found, it uses unversioned `-ltcl -ltk`, which breaks build.
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/f3c99d21d0b8fe79a579ef1a7405f10fa18ccde8/Patches/pypy/tcl-tk.diff"
-    sha256 "ed10c9fc9d3a5b8f43ef51c23224605e0ac7bca07aa2e8dc20335b69d13a082f"
+    file "Patches/pypy/tcl-tk.diff"
+    type :unofficial
+    resolves "https://github.com/pypy/pypy/issues/3538"
   end
 
-  def install
-    # Work-around for build issue with Xcode 15.3
-    # upstream bug report, https://github.com/pypy/pypy/issues/4931
-    ENV.append_to_cflags "-Wno-incompatible-function-pointer-types" if DevelopmentTools.clang_build_version >= 1500
+  # Where setuptools will install executable scripts
+  def scripts_folder = HOMEBREW_PREFIX/"share/pypy"
 
+  # The Cellar location of distutils
+  def distutils = libexec/"lib-python/2.7/distutils"
+
+  def install
     # Avoid statically linking to libffi
     inreplace "rpython/rlib/clibffi.py", '"libffi.a"', "\"#{shared_library("libffi")}\""
-
-    # The `tcl-tk` library paths are hardcoded and need to be modified for non-/usr/local prefix
-    tcltk = Formula["tcl-tk@8"]
-    inreplace "lib_pypy/_tkinter/tklib_build.py" do |s|
-      s.gsub! "['/usr/local/opt/tcl-tk/include']", "[]"
-      s.gsub! "(homebrew + '/opt/tcl-tk@8/include/tcl-tk')", "('#{tcltk.opt_include}/tcl-tk')"
-      s.gsub! "(homebrew + '/opt/tcl-tk@8/lib')", "('#{tcltk.opt_lib}')"
-    end
 
     if OS.mac?
       # Allow python modules to use ctypes.find_library to find homebrew's stuff
       # even if homebrew is not a /usr/local/lib. Try this with:
       # `brew install enchant && pip install pyenchant`
-      inreplace "lib-python/2.7/ctypes/macholib/dyld.py" do |f|
-        f.gsub! "DEFAULT_LIBRARY_FALLBACK = [",
+      inreplace "lib-python/2.7/ctypes/macholib/dyld.py" do |s|
+        s.gsub! "DEFAULT_LIBRARY_FALLBACK = [",
                 "DEFAULT_LIBRARY_FALLBACK = [ '#{HOMEBREW_PREFIX}/lib',"
-        f.gsub! "DEFAULT_FRAMEWORK_FALLBACK = [", "DEFAULT_FRAMEWORK_FALLBACK = [ '#{HOMEBREW_PREFIX}/Frameworks',"
+        s.gsub! "DEFAULT_FRAMEWORK_FALLBACK = [",
+                "DEFAULT_FRAMEWORK_FALLBACK = [ '#{HOMEBREW_PREFIX}/Frameworks',"
       end
     end
 
-    # See https://github.com/Homebrew/homebrew/issues/24364
-    ENV["PYTHONPATH"] = ""
     ENV["PYPY_USESSION_DIR"] = buildpath
 
     resource("bootstrap").stage buildpath/"bootstrap"
@@ -129,52 +132,33 @@ class Pypy < Formula
                                                    "--no-keep-debug",
                                                    "--no-make-portable"
     libexec.mkpath
-    system "tar", "-C", libexec.to_s, "--strip-components", "1", "-xf", "pypy.tar.bz2"
+    system "tar", "-C", libexec.to_s, "--strip-components", "1", "-xf", "pypy.tar.gz"
+
+    %w[setuptools pip].each do |pkg|
+      resource(pkg).stage do
+        system libexec/"bin/pypy", "-s", "setup.py", "--no-user-cfg", "install", "--force", "--verbose"
+      end
+    end
 
     # The PyPy binary install instructions suggest installing somewhere
     # (like /opt) and symlinking in binaries as needed. Specifically,
     # we want to avoid putting PyPy's Python.h somewhere that configure
     # scripts will find it.
     bin.install_symlink libexec/"bin/pypy"
+    bin.install_symlink libexec/"bin/pip" => "pip_pypy"
+    bin.install_symlink libexec/"bin/easy_install" => "easy_install_pypy"
     lib.install_symlink libexec/"bin"/shared_library("libpypy-c")
-  end
-
-  def post_install
-    # Post-install, fix up the site-packages and install-scripts folders
-    # so that user-installed Python software survives minor updates, such
-    # as going from 1.7.0 to 1.7.1.
-
-    # Create a site-packages in the prefix.
-    prefix_site_packages.mkpath
+    pkgshare.install_symlink (libexec/"bin").children
 
     # Symlink the prefix site-packages into the cellar.
-    unless (libexec/"site-packages").symlink?
-      # fix the case where libexec/site-packages/site-packages was installed
-      rm_r(libexec/"site-packages/site-packages") if (libexec/"site-packages/site-packages").exist?
-      mv Dir[libexec/"site-packages/*"], prefix_site_packages
-      rm_r(libexec/"site-packages")
-    end
-    libexec.install_symlink prefix_site_packages
+    (lib/"pypy").install libexec/"site-packages"
+    libexec.install_symlink HOMEBREW_PREFIX/"lib/pypy/site-packages"
 
     # Tell distutils-based installers where to put scripts
-    scripts_folder.mkpath
     (distutils/"distutils.cfg").atomic_write <<~INI
       [install]
       install-scripts=#{scripts_folder}
     INI
-
-    %w[setuptools pip].each do |pkg|
-      resource(pkg).stage do
-        system bin/"pypy", "-s", "setup.py", "--no-user-cfg", "install", "--force", "--verbose"
-      end
-    end
-
-    # Symlinks to easy_install_pypy and pip_pypy
-    bin.install_symlink scripts_folder/"easy_install" => "easy_install_pypy"
-    bin.install_symlink scripts_folder/"pip" => "pip_pypy"
-
-    # post_install happens after linking
-    %w[easy_install_pypy pip_pypy].each { |e| (HOMEBREW_PREFIX/"bin").install_symlink bin/e }
   end
 
   def caveats
@@ -190,27 +174,8 @@ class Pypy < Formula
       so you don't overwrite tools from CPython.
 
       Setuptools and pip have been installed, so you can use easy_install_pypy and
-      pip_pypy.
-      To update setuptools and pip between pypy releases, run:
-          pip_pypy install --upgrade pip setuptools
-
-      See: https://docs.brew.sh/Homebrew-and-Python
+      pip_pypy. These are now managed by the formula and should not be modified.
     EOS
-  end
-
-  # The HOMEBREW_PREFIX location of site-packages
-  def prefix_site_packages
-    HOMEBREW_PREFIX/"lib/pypy/site-packages"
-  end
-
-  # Where setuptools will install executable scripts
-  def scripts_folder
-    HOMEBREW_PREFIX/"share/pypy"
-  end
-
-  # The Cellar location of distutils
-  def distutils
-    libexec/"lib-python/2.7/distutils"
   end
 
   test do

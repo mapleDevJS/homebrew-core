@@ -1,18 +1,18 @@
 class Mpd < Formula
   desc "Music Player Daemon"
   homepage "https://www.musicpd.org/"
-  url "https://github.com/MusicPlayerDaemon/MPD/archive/refs/tags/v0.24.9.tar.gz"
-  sha256 "8a3e7af8e203e561527e07be09aa98b94fb8f6befd7ec4c884e3bbac6bc8c744"
+  url "https://github.com/MusicPlayerDaemon/MPD/archive/refs/tags/v0.25.2.tar.gz"
+  sha256 "54c5f1187e1ad76f759832149db00f048aea58c00b9f0add16b43dd9da254259"
   license "GPL-2.0-or-later"
   head "https://github.com/MusicPlayerDaemon/MPD.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "8d0332213c26540e5b26aa2b6603bf123b3650c8a1fc00d1ca5b89200aa7322c"
-    sha256 cellar: :any, arm64_sequoia: "fd96e5bca800e7563e4a770e7aa4c8591263c8a41124cdf6573fa0c5948c449c"
-    sha256 cellar: :any, arm64_sonoma:  "6dd4d39f7e6844bd15eca3b0c97b5c9a39324ed2a419fd04342e9ac12c0db116"
-    sha256 cellar: :any, sonoma:        "c3af6ecf454b0194a244eede1db75fb2fc17e1f05bab36189479ae68b0789f98"
-    sha256               arm64_linux:   "8ee5978ec6ae1385d82153344e06e03b30690aa4b7e79cf653aa9e777b592d06"
-    sha256               x86_64_linux:  "52180e68ad44aa59725ad53e1401e5db04000d6f5f331101c0a08b8f9e5e9aef"
+    manifest_sha256 "d808c6877c67275d3d3e871262c4a895b3ef1c28317fd98c1d36444a87174d7b"
+    sha256 cellar: :any, arm64_golden_gate: "6632aff3f30a52aa0caed32228f22f6c3ddf47240d533c9250f695c2cb0d54dc"
+    sha256 cellar: :any, arm64_tahoe:       "ab9e795c23c51aaab4952dac2943bce0657e364fa27a5ae09e1b4248267a76dd"
+    sha256 cellar: :any, arm64_sequoia:     "85262d4eb0ee9dd14669526e70c17b43c158b257ab85d24f1369c4f4bcd9d0da"
+    sha256 cellar: :any, arm64_linux:       "bd7d3c17b6a40491e825237585646307fad0c2147532cb058b75649a095cf99b"
+    sha256 cellar: :any, x86_64_linux:      "80237e994cc499cd82cb1fc181b1506dde650196a51cef07e09c7360bbfb1e11"
   end
 
   depends_on "meson" => :build
@@ -27,7 +27,7 @@ class Mpd < Formula
   depends_on "fluid-synth"
   depends_on "fmt"
   depends_on "game-music-emu"
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "lame"
   depends_on "libao"
   depends_on "libid3tag"
@@ -64,27 +64,20 @@ class Mpd < Formula
     depends_on "alsa-lib"
     depends_on "dbus"
     depends_on "jack"
+    depends_on "pipewire"
     depends_on "pulseaudio"
     depends_on "systemd"
     depends_on "zlib-ng-compat"
   end
 
-  # Work around superenv to avoid mixing `expat` usage in libraries across dependency tree.
-  # Brew `expat` usage in Python has low impact as it isn't loaded unless pyexpat is used.
-  # TODO: Consider adding a DSL for this or change how we handle Python's `expat` dependency
-  def remove_brew_expat
-    env_vars = %w[CMAKE_PREFIX_PATH HOMEBREW_INCLUDE_PATHS HOMEBREW_LIBRARY_PATHS PATH PKG_CONFIG_PATH]
-    ENV.remove env_vars, /(^|:)#{Regexp.escape(Formula["expat"].opt_prefix)}[^:]*/
-    ENV.remove "HOMEBREW_DEPENDENCIES", "expat"
-  end
+  allow_network_access! :test
 
   def install
     if OS.mac? && MacOS.version <= :ventura
-      remove_brew_expat
-      ENV.append "LDFLAGS", "-L#{Formula["llvm"].opt_lib}/unwind -lunwind"
+      ENV.append "LDFLAGS", "-L#{formula_opt_lib("llvm")}/unwind -lunwind"
       # When using Homebrew's superenv shims, we need to use HOMEBREW_LIBRARY_PATHS
       # rather than LDFLAGS for libc++ in order to correctly link to LLVM's libc++.
-      ENV.prepend_path "HOMEBREW_LIBRARY_PATHS", Formula["llvm"].opt_lib/"c++"
+      ENV.prepend_path "HOMEBREW_LIBRARY_PATHS", formula_opt_lib("llvm")/"c++"
     end
 
     args = %W[

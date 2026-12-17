@@ -15,6 +15,7 @@ class Zigup < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "1c81c380a22f98c71c92f9abf1c5446e06054d3b00cc780e092ee4d483a2c17b"
     sha256 cellar: :any_skip_relocation, arm64_tahoe:   "50aaa33ea1e56a31d29c250dca2e9b0996a6d6ac61b80371dc29206764291574"
     sha256 cellar: :any_skip_relocation, arm64_sequoia: "775c5aa1aef28d3f2894d23725e54b6a34dd710c0eaae2d19cf9bb4aca2f6bf4"
     sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e917b9c89562ea0129c9b17120e4043aea935170d243a2c8f8ded2a18761960f"
@@ -27,25 +28,23 @@ class Zigup < Formula
 
   # Aligned to `zig@0.14` formula. Can be removed if upstream updates to newer Zig.
   deprecate! date: "2026-08-19", because: "does not build with Zig >= 0.15"
+  disable! date: "2027-08-19", because: "does not build with Zig >= 0.15"
 
   depends_on "zig@0.14" => :build
 
-  def install
-    # Fix illegal instruction errors when using bottles on older CPUs.
-    # https://github.com/Homebrew/homebrew-core/issues/92282
-    cpu = case Hardware.oldest_cpu
-    when :arm_vortex_tempest then "apple_m1" # See `zig targets`.
-    when :armv8 then "xgene1" # Closest to `-march=armv8-a`
-    else Hardware.oldest_cpu
-    end
+  on_macos do
+    depends_on maximum_macos: [:sequoia, :build] # TODO: remove with Zig 0.15+
+  end
 
-    args = %W[
-      --prefix #{prefix}
-      --summary all
-      -fno-rosetta
-    ]
-    args << "-Dcpu=#{cpu}" if build.bottle?
-    system "zig", "build", *args
+  # Test needs to download index from network
+  allow_network_access! :test
+
+  def fetch
+    system "zig", "build", "--fetch"
+  end
+
+  def install
+    system "zig", "build", *std_zig_args.reject { |s| s["-Doptimize="] }
   end
 
   test do

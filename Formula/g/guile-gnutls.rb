@@ -1,17 +1,17 @@
 class GuileGnutls < Formula
   desc "Guile bindings for the GnuTLS library"
   homepage "https://codeberg.org/guile-gnutls/guile-gnutls"
-  url "https://codeberg.org/guile-gnutls/guile-gnutls/releases/download/v5.0.1/guile-gnutls-5.0.1.tar.gz"
-  sha256 "cc0067f3eeb421bc17247140962a49086df5450f0d3e71c55bf541a2d2b9ef2b"
+  url "https://codeberg.org/guile-gnutls/guile-gnutls/releases/download/v5.0.3/guile-gnutls-5.0.3.tar.gz"
+  sha256 "230ae4f89dffac6d57fff618410611820e1550907aeef6065b121fe6410a7b6b"
   license "LGPL-2.1-or-later"
 
   bottle do
-    sha256 arm64_tahoe:   "975e9b65e6b30080b9bbac5a87afd83e2a5722c2b72920c90fb9122a2f45144c"
-    sha256 arm64_sequoia: "95394cff621d1adab78963342fe6af29b5465190b0fbe67cc0df79f7219e735c"
-    sha256 arm64_sonoma:  "1e31541c1f148acff0657dc55a994409d31c6d8be13fc16c2282775d70c5b727"
-    sha256 sonoma:        "1046862293e93ae8a461b7a6dcaf2f823c4ec052ac4f24dd6ee8ac154196bce9"
-    sha256 arm64_linux:   "1bb943a6cbc6f7aab143dfb69b26e0b17ac316f9e88614e1b833a525d134ccc4"
-    sha256 x86_64_linux:  "e83b5913dec6fedd693056a6cc6a136b7036ffbc80ab83d21896c6a013244a1f"
+    manifest_sha256 "40f47587f91836b410d1291c8bee0f05eac47f6fd7ed07e85e49a1b91c417eab"
+    sha256 arm64_golden_gate: "93e16d2e9efc8b4c198fb1eab6ad25d9f8962aa2f8d517cbb70536c9aadf71e9"
+    sha256 arm64_tahoe:       "075240290a35c9e2fdc8135fa2b964fd39f658ec6d224be1f6111376a4fd445c"
+    sha256 arm64_sequoia:     "0c86c9616f89f8638906860034bb711503ef5e1cf232d1702284fd9e82d43d97"
+    sha256 arm64_linux:       "79180d0624c48fd604650aabe1966c2982c7b4130b7eba74be13c761a3c075bd"
+    sha256 x86_64_linux:      "65ca6d57bd4c84239cd50e9c57becf6ffd80cbd2b52c23552d71756ab8d8d7a8"
   end
 
   head do
@@ -32,6 +32,8 @@ class GuileGnutls < Formula
     depends_on "bdw-gc"
   end
 
+  deny_network_access!
+
   def install
     system "./bootstrap" if build.head?
     system "./configure", "--with-guile-site-dir=#{share}/guile/site/3.0",
@@ -42,10 +44,10 @@ class GuileGnutls < Formula
     system "make", "install"
   end
 
-  def post_install
+  post_install_steps do
     # Touch gnutls.go to avoid Guile recompilation.
     # See https://github.com/Homebrew/homebrew-core/pull/60307#discussion_r478917491
-    touch lib/"guile/3.0/site-ccache/gnutls.go"
+    touch "{{lib}}/guile/3.0/site-ccache/gnutls.go"
   end
 
   def caveats

@@ -1,10 +1,9 @@
 class Openldap < Formula
   desc "Open source suite of directory software"
   homepage "https://www.openldap.org/software/"
-  url "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.6.13.tgz"
-  mirror "http://fresh-center.net/linux/misc/openldap-2.6.13.tgz"
-  mirror "http://fresh-center.net/linux/misc/legacy/openldap-2.6.13.tgz"
-  sha256 "d693b49517a42efb85a1a364a310aed16a53d428d1b46c0d31ef3fba78fcb656"
+  url "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.2.tgz"
+  mirror "http://mirror.koddos.net/OpenLDAP/openldap-release/openldap-2.7.2.tgz"
+  sha256 "aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2"
   license "OLDAP-2.8"
   compatibility_version 1
 
@@ -14,30 +13,41 @@ class Openldap < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "a7e2d742e8b2d70ab77446b4a596bb10f7efd2ee0589f2eaeec24a37e4c2744a"
-    sha256 arm64_sequoia: "28c2a98c69c5e64adbbbf2da4f3ff4cdea5169277679e26cb5e721c0d9dca513"
-    sha256 arm64_sonoma:  "d1b5d4cf45357617d67c11d4e8830563cca78fff27436ab39030809ff5facf55"
-    sha256 sonoma:        "e2041deb3ff2c7d88578218c3a414f9b870c0f3d3f8a111909ef1c0bdff3cbaa"
-    sha256 arm64_linux:   "5de6229ea5d0fa4844d49d256ad34664b1b0295f8f3a773b78b2fcd32938c737"
-    sha256 x86_64_linux:  "5a958deb06792794bc4ccbca62276d85998cdde566c517d55c127935927e0bf7"
+    manifest_sha256 "00b5ff846f2040afc289d9b2df64f562af5689c716f0ebcefb538d189221e4f0"
+    sha256 arm64_golden_gate: "74486af11b5ce4964408eb37f00616df44df4d1e97551f678a304f2dda064c80"
+    sha256 arm64_tahoe:       "48879a4af02d1a84121f5a6cedd19e4be10610bdadb1906e15bf690553f0cda7"
+    sha256 arm64_sequoia:     "f0fcf9aaced28ea804f4caa12aef13966f22b74d51963f98bc757b29dce1cfdd"
+    sha256 arm64_linux:       "8f35971652270ae3e08756c7f3dbd87ef426c78567aa54dee073d39eff96f606"
+    sha256 x86_64_linux:      "2767f84e88cbba4fcdcef58e23c4cd54e69ac7ba5ad5925ac8d1edc52eea2fb5"
   end
 
   keg_only :provided_by_macos
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "mandoc" => :build
   uses_from_macos "cyrus-sasl"
+
+  on_macos do
+    depends_on "llvm" => :build if DevelopmentTools.clang_build_version <= 1600
+  end
 
   on_linux do
     depends_on "util-linux"
   end
 
+  fails_with :clang do
+    build 1600
+    cause "needs C23 label-before-declaration support, completed in clang 18"
+  end
+
   # Fix -flat_namespace being used on Big Sur and later.
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/libtool/configure-big_sur.diff"
-    sha256 "35acd6aebc19843f1a2b3a63e880baceb0f5278ab1ace661e57a502d9d78c93c"
+    file "Patches/libtool/configure-big_sur.diff"
+    type :unofficial
   end
+
+  deny_network_access!
 
   def install
     args = %W[

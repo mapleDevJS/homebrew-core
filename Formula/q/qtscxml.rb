@@ -1,16 +1,15 @@
 class Qtscxml < Formula
   desc "Provides functionality to create state machines from SCXML files"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtscxml-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtscxml-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtscxml-everywhere-src-6.11.0.tar.xz"
-  sha256 "6c383a53c0c3668fcc80d89f00193f0e928a784199c591213cbed1bf2f64d4e7"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtscxml-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtscxml-everywhere-src-6.12.1.tar.xz"
+  sha256 "d86c009901920732e7e579b2bf50e6d6b9e9b64c6f70b75e494eb68b98fd95d5"
   license all_of: [
     { any_of: ["LGPL-3.0-only", "GPL-2.0-only", "GPL-3.0-only"] },
     { "GPL-3.0-only" => { with: "Qt-GPL-exception-1.0" } }, # qscxmlc
     "BSD-3-Clause", # *.cmake
   ]
-  compatibility_version 1
+  compatibility_version 2
   head "https://code.qt.io/qt/qtscxml.git", branch: "dev"
 
   livecheck do
@@ -18,12 +17,12 @@ class Qtscxml < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "cd590704c903e606974fb9a0a6678db06827e37f10151a693d30cfeacb93be85"
-    sha256 cellar: :any,                 arm64_sequoia: "b946a3027100bf2f64af05aaa1a5caf9e6e6be3facfa6a8a0b01f465ee1dd5de"
-    sha256 cellar: :any,                 arm64_sonoma:  "8ec360b3c1aa18d3ab94c43f7aea892b4089e910a484be6a308ba9cf5626c7a8"
-    sha256 cellar: :any,                 sonoma:        "63b2b467900d1dcba2b132651dc34dbae987e36848113aa6f24807d2a6614248"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e99a59e6b6d29f8402ee51c0e8a973fa93845dda8b550ae386ea9146deea7864"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "465f85cf1484cdef828c6328fe6a9ecca898f414709d9448b95e86a386046185"
+    manifest_sha256 "66d297d20c4246b115caca33ac5852094a54b2b63f47b123e428738a39b27214"
+    sha256 cellar: :any, arm64_golden_gate: "289606f8ec34d920f409b7ded9dd20c515380fd7a11a5047d1b04afcf9328fbe"
+    sha256 cellar: :any, arm64_tahoe:       "4e35e520e8f54160eb8533ce7e5d893d56fcc833a30e507de3a117c4f4ca6955"
+    sha256 cellar: :any, arm64_sequoia:     "29b3cbb99739e6bf612bfd0b27dfb7fda3c5881a81b0c8da6b06f3c2e08f8736"
+    sha256 cellar: :any, arm64_linux:       "b5fc4f3e28008ec9b81533d768820d2c59707679f065265d4bd1feb6517b207a"
+    sha256 cellar: :any, x86_64_linux:      "c03090a2dad7cf1176d439402333c3859c97e2b74352130b05c0b54f50183e24"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -32,6 +31,10 @@ class Qtscxml < Formula
 
   depends_on "qtbase"
   depends_on "qtdeclarative"
+
+  conflicts_with "qt@5", because: "both link conflicting binaries"
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -100,7 +103,7 @@ class Qtscxml < Formula
 
     ENV.delete "CPATH" if OS.mac?
     mkdir "qmake" do
-      system Formula["qtbase"].bin/"qmake", testpath/"test.pro"
+      system formula_opt_bin("qtbase")/"qmake", testpath/"test.pro"
       system "make"
       system "./test"
     end

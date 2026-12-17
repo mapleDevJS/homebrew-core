@@ -2,15 +2,16 @@ class Bsc < Formula
   desc "Bluespec Compiler (BSC)"
   homepage "https://github.com/B-Lang-org/bsc"
   license "BSD-3-Clause"
+  revision 1
   head "https://github.com/B-Lang-org/bsc.git", branch: "main"
 
   stable do
-    url "https://github.com/B-Lang-org/bsc/archive/refs/tags/2025.07.tar.gz"
-    sha256 "5019721717ac27bf80a549ccdd0fadf57ac7fe08cfbd75b0de98569fa36780f7"
+    url "https://github.com/B-Lang-org/bsc/archive/refs/tags/2026.07.1.tar.gz"
+    sha256 "819026c092715671b17003dd9bad4863498d89171bfbf0ad358905161cf80db2"
 
     resource "yices" do
-      url "https://github.com/B-Lang-org/bsc/releases/download/2025.07/yices-src-for-bsc-2025.07.tar.gz", using: :nounzip
-      sha256 "a7211d089be68303983cc644b70edaae8efab529ff63fd8670a4f20119888781"
+      url "https://github.com/B-Lang-org/bsc/releases/download/2026.07.1/yices-src-for-bsc-2026.07.1.tar.gz", using: :nounzip
+      sha256 "a5114c8f1e04a75a06598ac9763922f9186554b6f1326c1454b2e06deafd5575"
 
       livecheck do
         formula :parent
@@ -24,13 +25,12 @@ class Bsc < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "5a8e4ab5547aa47dfd38ebce591d09be2608ae9cbad646f812840a806d68bcf4"
-    sha256 cellar: :any,                 arm64_sequoia: "82b90b50a08f90e075c141679c91e704e8c3464cd5fd7c6086bd893db145a235"
-    sha256 cellar: :any,                 arm64_sonoma:  "49f11cd1b6c4f92ee3a5c51b460c6095ce5f82b66af0ef81795d28859ca8ae8a"
-    sha256 cellar: :any,                 sonoma:        "b0ba897244b18a97622c214ac93cfab649489e0e6ab1451e087a91a87ac10e32"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "684b5a230253935597e9048fe6f61cc9a8d0b01e98b1acbc4fff3d06cefa14f9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a798403601b1b39a0296b83b31d4db1ad055bc13d83a8b6c1cbafebaa08ab53b"
+    manifest_sha256 "6e17aca8d935e4f60c1c0b41b1b5e5c98819d2ba880878f73b194a7e0cef945f"
+    sha256 cellar: :any, arm64_golden_gate: "323b3ea0ac72592a6c37f079d8ea0435c7c01a3077df20b2e92c41ef3e424205"
+    sha256 cellar: :any, arm64_tahoe:       "b049841441cbce5e98752172f20f402eab30a1f5eba5f0f0492d8c7e13499492"
+    sha256 cellar: :any, arm64_sequoia:     "7a1f6e535570500088d040698d2ed54ee6e37bf8cb56734a6d791cd07cef6c9b"
+    sha256 cellar: :any, arm64_linux:       "c2a8d89692430dd6653c285220305d7bd43070bf793c19e94742806335984fba"
+    sha256 cellar: :any, x86_64_linux:      "2728a37a36ec9642142af0522082ea9dccbb3f210f7948301ca33071aaa610fd"
   end
 
   depends_on "autoconf" => :build
@@ -49,17 +49,27 @@ class Bsc < Formula
 
   conflicts_with "libbsc", because: "both install `bsc` binaries"
 
+  # TODO: Remove the Tcl 9.1 workaround once upstream supports it.
+  # https://github.com/B-Lang-org/bsc/issues/1130
   # Workaround to use brew `tcl-tk` until upstream adds support
   # https://github.com/B-Lang-org/bsc/issues/504#issuecomment-1286287406
   patch :DATA
+
+  deny_network_access!
+
+  def fetch
+    # Using index-state to reproducibly fetch packages without needing resources
+    haskell_libs = %w[old-time regex-compat split syb strict-concurrency]
+    system "cabal", "v2-update", "hackage.haskell.org,#{time.iso8601}"
+    system "cabal", "fetch", *haskell_libs
+  end
 
   def install
     # Directly running tar to unpack subdirectories into buildpath
     resource("yices").stage { system "tar", "-xzf", Dir["*.tar.gz"].first, "-C", buildpath } if build.stable?
 
     store_dir = buildpath/"store"
-    haskell_libs = %w[old-time regex-compat split syb]
-    system "cabal", "v2-update"
+    haskell_libs = %w[old-time regex-compat split syb strict-concurrency]
     system "cabal", "--store-dir=#{store_dir}", "v2-install", "--lib", *haskell_libs
 
     package_db = store_dir.glob("ghc-*/package.db").first
@@ -145,14 +155,14 @@ __END__
 @@ -78,7 +78,7 @@ fi
  ## =========================
  ## Find the TCL shell command
- 
+
 -if [ ${OSTYPE} = "Darwin" ] ; then
 +if [ ${OSTYPE} = "SKIP" ] ; then
      # Have Makefile avoid Homebrew's install of tcl on Mac
      TCLSH=/usr/bin/tclsh
  else
 @@ -106,7 +106,7 @@ TCL_ALT_SUFFIX=$(echo ${TCL_SUFFIX} | sed 's/\.//')
- 
+
  if [ "$1" = "tclinc" ] ; then
      # Avoid Homebrew's install of Tcl on Mac
 -    if [ ${OSTYPE} = "Darwin" ] ; then
@@ -161,7 +171,7 @@ __END__
  	exit 0
      fi
 @@ -146,7 +146,7 @@ fi
- 
+
  if [ "$1" = "tcllibs" ] ; then
      # Avoid Homebrew's install of Tcl on Mac
 -    if [ ${OSTYPE} = "Darwin" ] ; then
@@ -169,3 +179,18 @@ __END__
  	echo -ltcl${TCL_SUFFIX}
  	exit 0
      fi
+--- a/platform.mk
++++ b/platform.mk
+@@ -77,10 +77,10 @@
+ ifeq ($(TCL_VERSION),8.6)
+ TCL_DEFS=
+ else
+-ifeq ($(TCL_VERSION),9.0)
++ifneq ($(filter 9.0 9.1,$(TCL_VERSION)),)
+ TCL_DEFS=TCL9
+ else
+-$(error Unsupported Tcl version: $(TCL_VERSION)
++$(error Unsupported Tcl version: $(TCL_VERSION))
+ endif
+ endif
+ endif

@@ -7,10 +7,13 @@ class Graphqlviz < Formula
 
   bottle do
     rebuild 2
+    manifest_sha256 "83788b0f78f2db2d9765df2a87d134263c20a27285d70497e56ebd7bf3ef330e"
     sha256 cellar: :any_skip_relocation, all: "4db2299d2acc437a3c3603bd69bca3baceade220abde52ae69b2146c9746cdd9"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args
@@ -19,11 +22,11 @@ class Graphqlviz < Formula
 
   test do
     test_file = testpath/"test.graphql"
-    test_file.write <<~EOS
+    test_file.write <<~GRAPHQL
       type Query {
         hello: String
       }
-    EOS
+    GRAPHQL
 
     output = pipe_output(bin/"graphqlviz", test_file.read)
     assert_match "digraph erd", output

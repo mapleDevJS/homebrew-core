@@ -1,15 +1,15 @@
 class Bpftop < Formula
   desc "Dynamic real-time view of running eBPF programs"
-  homepage "https://github.com/Netflix/bpftop"
-  url "https://github.com/Netflix/bpftop/archive/refs/tags/v0.7.1.tar.gz"
-  sha256 "871ea55ebe1ddc9555aaf9553ecb10cbec121fe55aac1bb26d19bec23d8b597b"
+  homepage "https://github.com/jfernandez/bpftop"
+  url "https://github.com/jfernandez/bpftop/archive/refs/tags/v0.9.1.tar.gz"
+  sha256 "0663eaeda6999c248efd4f15e3a176f60a705dcbafdfc52dedacc12d770c088b"
   license "Apache-2.0"
-  head "https://github.com/Netflix/bpftop.git", branch: "main"
+  head "https://github.com/jfernandez/bpftop.git", branch: "main"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "043595da3ab81238e91e928482e5dd660039b4e4dadfefbcc2a8f44a9f38291c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "d7197ac182f69f14e56db0186dd7bf8d19a30d6778325c5fb9cc7d220e180d36"
+    manifest_sha256 "9eb0721af05904c416aa6d9500737fb68b9c064c23e278a866fec7b8a5904382"
+    sha256 cellar: :any, arm64_linux:  "bf83b22dbd360b168b04a94e9e840ed25812881d1cd0dd471ab7c6661211f8df"
+    sha256 cellar: :any, x86_64_linux: "bb886362785d2f3234f08500df78f3321aeb35115bfbec91e07e9a57f5ac677e"
   end
 
   depends_on "llvm" => :build
@@ -23,10 +23,16 @@ class Bpftop < Formula
     cause "build.rs needs to run clang and not shim for gcc"
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     # Bypass Homebrew's compiler clang shim which adds incompatible option:
     # clang: error: unsupported option '-mbranch-protection=' for target 'bpf'
-    clang = Formula["llvm"].opt_bin/"clang"
+    clang = formula_opt_bin("llvm")/"clang"
     inreplace "build.rs", /^(\s*\.clang)_args/, "\\1(\"#{clang}\")\n\\0", global: false if Hardware::CPU.arm?
 
     system "cargo", "install", *std_cargo_args

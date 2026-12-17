@@ -1,8 +1,8 @@
 class Libomp < Formula
   desc "LLVM's OpenMP runtime library"
   homepage "https://openmp.llvm.org/"
-  url "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.2/llvm-project-22.1.2.src.tar.xz"
-  sha256 "62f2f13ff25b1bb28ea507888e858212d19aafb65e8e72b4a65ee0629ec4ae0c"
+  url "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/llvm-project-23.1.8.src.tar.xz"
+  sha256 "3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433"
   license "MIT"
   compatibility_version 1
 
@@ -12,12 +12,12 @@ class Libomp < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "82f432712cb1f241632bfcea9598cd728c7e4e581e49cd3dc3cbb401fe549a31"
-    sha256 cellar: :any,                 arm64_sequoia: "2f17e338c69f7d875b22b95e738ea8c3ef5f62fcd0849715be682c1d50cb5d71"
-    sha256 cellar: :any,                 arm64_sonoma:  "9f27e4eff9f59796a750ddc868266d484513b9206ad497552bbd3ae143c49c6b"
-    sha256 cellar: :any,                 sonoma:        "4573c77b99131736d7bcd4a7fcd7482da0d33651e3b8dd83d89be5ec64e9f8a7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "33fe5e2b84cec1ff8c626c03acafdf88b1837174f58bc76253ec3132850068f8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8e3b1fe1d7d935ef3ba8bbe2e0a7d1949d557ffe193d02acf49258ecb485e636"
+    manifest_sha256 "c0174550c32e23e981229849eb428131f1c50f9f051f7e831679a80ec8d60d60"
+    sha256 cellar: :any, arm64_golden_gate: "81c2c3fbb09bbf5cebea7b86959f2629f1b50744311509c333323bc1720c6ac2"
+    sha256 cellar: :any, arm64_tahoe:       "211399390bff43a0e62f556f4d08bfea51662340f1474d0afc707d187d09e39f"
+    sha256 cellar: :any, arm64_sequoia:     "f0d34883385b7aeefce47d23b3cc61783a66ea8ef8a3dcc5ee278381d082e982"
+    sha256 cellar: :any, arm64_linux:       "d53946e3ba2de6cd2acdea4895110e49449124e944dbe75e30a920fc1a799932"
+    sha256 cellar: :any, x86_64_linux:      "0f9aa326552b00c94532e0384d0e30d7381bc55cb51706d6e14533f858b0f041"
   end
 
   # Ref: https://github.com/Homebrew/homebrew-core/issues/112107
@@ -27,8 +27,10 @@ class Libomp < Formula
   uses_from_macos "llvm" => :build
 
   on_linux do
-    depends_on "python@3.14"
+    depends_on "python@3.15"
   end
+
+  deny_network_access!
 
   def install
     # Disable LIBOMP_INSTALL_ALIASES, otherwise the library is installed as

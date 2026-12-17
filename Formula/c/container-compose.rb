@@ -1,20 +1,27 @@
 class ContainerCompose < Formula
   desc "Manage Apple Container with Docker Compose files"
   homepage "https://github.com/mcrich23/container-compose"
-  url "https://github.com/Mcrich23/container-compose/archive/refs/tags/0.10.0.tar.gz"
-  sha256 "dbdabf599237cadc4840630a84591ed2c339feea9f9efdbba7e3422e6f58289b"
-  license "MIT"
+  url "https://github.com/Mcrich23/container-compose/archive/refs/tags/1.3.1.tar.gz"
+  sha256 "919beb5ffb7598c5cc1e1c405411f1394f17a7ea5c85c22c09f6309c5e2f0849"
+  license "Apache-2.0"
   head "https://github.com/mcrich23/container-compose.git", branch: "main"
 
   bottle do
-    sha256 arm64_tahoe:   "e08f19c9f4c10d96e75ef22e2c5be80a7b0e90476c6bc4259e026c91c639c3e1"
-    sha256 arm64_sequoia: "440f37fd1ca5766b67d96c5e1d0204c55f46c67e1b986011f14889028709aacd"
+    manifest_sha256 "37d1f47a9ab127aed222498c2202cf06ea739c93fbbd04348f915818e6525e48"
+    sha256 arm64_golden_gate: "2f55cef5da781c08773b58ef741f6956641e89d03960dba631710e9c63507ad0"
+    sha256 arm64_tahoe:       "37c83fa8d1e15f79dcd1f98aa315f1c3f8d2225656f64793f23968df03c43191"
+    sha256 arm64_sequoia:     "e28259ada1b9f6d304e1d88d35bf636d70b374637cbdb51ce830373dfd01858b"
   end
 
   depends_on xcode: ["26.0", :build]
   depends_on arch: :arm64
   depends_on macos: :sequoia
-  depends_on :macos
+
+  deny_network_access!
+
+  def fetch
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
 
   def install
     system "swift", "build", "--disable-sandbox", "-c", "release"

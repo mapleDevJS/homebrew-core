@@ -1,18 +1,18 @@
 class Texmath < Formula
   desc "Haskell library for converting LaTeX math to MathML"
   homepage "https://johnmacfarlane.net/texmath.html"
-  url "https://hackage.haskell.org/package/texmath-0.13.1.1/texmath-0.13.1.1.tar.gz"
-  sha256 "06a1d4dcf5285429592bc57416e124f90d215f8dfb09618cabc3d8d23efe4473"
+  url "https://hackage.haskell.org/package/texmath-0.13.5/texmath-0.13.5.tar.gz"
+  sha256 "dfd379674a5debc29c42d64fa70696beb421ccc4778e12e192db318b0ff0a4fe"
   license "GPL-2.0-or-later"
   head "https://github.com/jgm/texmath.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "5d2cf90572b0fbb6ac2a1bd1298ac7dc37bdc856ddeed255bdd32ebe66b6e43e"
-    sha256 cellar: :any,                 arm64_sequoia: "6717fa48f033ffbdb621c3207459905c5a729bf817166be38719c491501c530b"
-    sha256 cellar: :any,                 arm64_sonoma:  "950dff3f42e3f06ef66aae2315fc4e3b8fed55a2ee63098bfcc1f0a952b099ac"
-    sha256 cellar: :any,                 sonoma:        "54a87fb446118ed69ae86978522b3efb1927c09c85c2ea81f3d1bf2ea6c263d8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "26db94c3a39a42ed99b5a40eb8e3e9b568f3180005eed8b1066c7c74390d7188"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "55bd86e2b11d588bf39b1fa94edfd5843b73fd10b7ad28b743e6701be4d0effc"
+    manifest_sha256 "0c7444e2da5c7bef10701ef5a14770cb12766cc4b8cb98c0fcdc2a7ee5f91ba1"
+    sha256 cellar: :any, arm64_golden_gate: "fcfcf8f53ce0f3bacf331f40dc00987dcd1ca10a4bb11700a6422e9f64462c30"
+    sha256 cellar: :any, arm64_tahoe:       "7341d5fdcc26120ba193326084b255f1bd1cbee2607d0d9707f81c6dda4fb56c"
+    sha256 cellar: :any, arm64_sequoia:     "de0a23074a5c9b6e8c2943b8e4edc79e6425af37cd7ab557ac8aa130c954c0e5"
+    sha256 cellar: :any, arm64_linux:       "1882c894e64f8e70fb84ed43ab0db96772c6254e3eedb33d96391bf131a0d1b0"
+    sha256 cellar: :any, x86_64_linux:      "5775876e09f31bb931c629e115eac5bbf57198ab550545b4fecc2a987c21fee1"
   end
 
   depends_on "cabal-install" => :build
@@ -21,12 +21,15 @@ class Texmath < Formula
 
   uses_from_macos "libffi"
 
-  def install
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
+  deny_network_access!
 
+  def fetch
     system "cabal", "v2-update"
-    system "cabal", "v2-install", "--flags=executable", *args, *std_cabal_v2_args
+    system "cabal", "v2-install", "--only-download", "--flags=executable", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", "--flags=executable", *std_cabal_v2_args
   end
 
   test do

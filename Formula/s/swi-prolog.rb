@@ -1,8 +1,8 @@
 class SwiProlog < Formula
   desc "ISO/Edinburgh-style Prolog interpreter"
   homepage "https://www.swi-prolog.org/"
-  url "https://www.swi-prolog.org/download/stable/src/swipl-10.0.2.tar.gz"
-  sha256 "e42cc098f7b8a6051c4f79a99b55162d467098aba60f69649bdc7583f0734b57"
+  url "https://www.swi-prolog.org/download/stable/src/swipl-11.0.3.tar.gz"
+  sha256 "de04ad52e80d89a3eae1ad205ec0af7561d9058bad1148bc0e17929add1a2707"
   license "BSD-2-Clause"
   head "https://github.com/SWI-Prolog/swipl-devel.git", branch: "master"
 
@@ -12,12 +12,12 @@ class SwiProlog < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "658967ea1fc58394cd4efeb57b8fa0a2ec5d9a359822655a8657211369d47a87"
-    sha256 arm64_sequoia: "c0d227bc5e7907a1d0498d154687d45bea093b19b78f37542ba9b89f5a3a616d"
-    sha256 arm64_sonoma:  "83360173120efdd80d1807dad53287db7d1ade703197a3740a6ccfa7d2fe06cd"
-    sha256 sonoma:        "8d68b36e1f86eb033035c3e16dfba3956b260c726ba876771dac77657893f74e"
-    sha256 arm64_linux:   "0da6dee24b78dd05455eabdb5ea6e83589a1e61c464bc9d4c4e22d3defa73abf"
-    sha256 x86_64_linux:  "ba920440f195ac462e39656d8604ba83045b39bb86948cca3700527c5f9520c9"
+    manifest_sha256 "9b203aded0a3c353980dda38252728e4a550ada932efa9eb5c04022931f8514f"
+    sha256 arm64_golden_gate: "30fc8446823c38dbd0da355de53a9464a51429e9af93f822216fc7dc416919ff"
+    sha256 arm64_tahoe:       "7543ca33f2d8e1a5e039834c31b436c5a25b569973f703a2d7e7f87d74c63168"
+    sha256 arm64_sequoia:     "779b5cead3bfd0dfbefad6297a81ad9e38fdd129cabba76d0684adbdfeba62a6"
+    sha256 arm64_linux:       "07e8c15ef3944ee82d0dd57196b72ac54c0f3bf4303e0f9f309ccaafadb2e00a"
+    sha256 x86_64_linux:      "30ac801ab72888cb0a4bcbb8a14b4ea5581d06895aeee9004ac1c7d4f60c5cca"
   end
 
   depends_on "cmake" => :build
@@ -26,9 +26,10 @@ class SwiProlog < Formula
   depends_on "gmp"
   depends_on "libarchive"
   depends_on "libyaml"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "unixodbc"
+  depends_on "utf8proc"
 
   uses_from_macos "libedit"
   uses_from_macos "libxcrypt"
@@ -37,6 +38,8 @@ class SwiProlog < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     # Remove bundled libraries

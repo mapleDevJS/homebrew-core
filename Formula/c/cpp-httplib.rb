@@ -1,16 +1,18 @@
 class CppHttplib < Formula
   desc "C++ header-only HTTP/HTTPS server and client library"
-  homepage "https://github.com/yhirose/cpp-httplib"
-  url "https://github.com/yhirose/cpp-httplib/archive/refs/tags/v0.41.0.tar.gz"
-  sha256 "6d38a6b74ea33ac3133b8352f2b55b557c1d42f36e1ed0c01f852e3218329d39"
+  homepage "https://yhirose.github.io/cpp-httplib/"
+  url "https://github.com/yhirose/cpp-httplib/archive/refs/tags/v0.71.0.tar.gz"
+  sha256 "b66e15b68cd154e44192fcf76299d5b13c88a820361b14b48da75702f43a6bd0"
   license "MIT"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "50e8d075dbb0c2d45a0e6a454742e7a625b9287246519fd93a8b7dc19d42a798"
+    manifest_sha256 "e210085e2e57c90b7a7b4bb8becc7ff370818c7d65303aa05505de50043c4ae9"
+    sha256 cellar: :any_skip_relocation, all: "8dd99760412c569f2c9d4db9dea69911a219965ffb6f7096c8f76e8af6e532cc"
   end
 
   depends_on "cmake" => :build
-  depends_on "openssl@3" => :build
+  depends_on "openssl@4" => :build
 
   on_linux do
     depends_on "zlib-ng-compat" => :build
@@ -24,6 +26,8 @@ class CppHttplib < Formula
       ~~~~~~~~~~~~~~~ ^ ~~
     EOS
   end
+
+  allow_network_access! :test
 
   def install
     # Set args for consistent dependencies used in generated CMake config
@@ -74,8 +78,9 @@ class CppHttplib < Formula
     system ENV.cxx, "server.cpp", "-I#{include}", "-lpthread", "-std=c++11", "-o", "server"
     system ENV.cxx, "client.cpp", "-I#{include}", "-lpthread", "-std=c++11", "-o", "client"
 
-    spawn "./server"
-    sleep 3
-    assert_match "Hello World!", shell_output("./client")
+    with_test_process("./server") do
+      sleep 3
+      assert_match "Hello World!", shell_output("./client")
+    end
   end
 end

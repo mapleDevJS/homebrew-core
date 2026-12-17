@@ -1,8 +1,8 @@
 class Posh < Formula
   desc "Policy-compliant ordinary shell"
   homepage "https://salsa.debian.org/clint/posh"
-  url "https://salsa.debian.org/clint/posh/-/archive/debian/0.14.3/posh-debian-0.14.3.tar.bz2"
-  sha256 "6030fa51a03d0625794df0f52c74103d230390dbc0e22cdce946f5f5e6ff33ff"
+  url "https://salsa.debian.org/clint/posh/-/archive/debian/0.14.6/posh-debian-0.14.6.tar.bz2"
+  sha256 "cacc5eeebcc36d83a2b5d63fd4d58b17762a3e294aa87d5d8af5c3f0dc21272f"
   license "GPL-3.0-or-later"
 
   livecheck do
@@ -11,18 +11,24 @@ class Posh < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "180e38dcaededb7bf2f1ed55b02adcb756136ddca91ac11e8bbeba57a525afaa"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3ec6609559b42164f4d1a9e855eaa0754867562b40c23919b7cb0791e93409bc"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "4a12b2e8b08a4f7f04c6d3aa5e74f4754e70c007711367efc1971df614f2fbaa"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9f665cf7536a4dd8f70f99b8d39af44c06980cc8e7e01905c7acc9f342a47f6b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "752c708a0cbe2e63ac77e1261e5a9c3773a4cd331de54b9b9f90282a90cb3940"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "359384c23a46977a8891636407294023a59917d078758f4deed7db1fae57a1ba"
+    manifest_sha256 "f989ca72bf0598ee3ecd30f480c3cb0bff33e3ac8db6f1d9db1f936f58e28bc7"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3ccc5037d5101492e1c1a6aa07e1d1d8c82f1dd383c3fa8906abab84e1f0528b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "25e477c241dd48c3274ed2f3aa95b1dcb31c67bb12591e51891f795b81b797c9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a6f9a7f522bb7a7f20ab08a73186ab06924a4b9a914c9b2f8099fe207368ee52"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "90dfb7c66a30a95e102c4bff6c8cbc79f84e7352c4a7564d2c121caae1c484a7"
+    sha256 cellar: :any_skip_relocation, sonoma:            "73e677823d659ff2be2cccf797979b20e916ca536cc68a9ba3d09506a3d2fe0e"
+    sha256 cellar: :any,                 arm64_linux:       "eaeb2e313aabd039f3a4779474dda6a50e541abd81500d3655ab609637172ac7"
+    sha256 cellar: :any,                 x86_64_linux:      "601f3fc2b09b2101924abd4fd51b482e2aa9ad98a47e72e7526374f03c26a9ca"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
 
+  deny_network_access!
+
   def install
+    # Upstream still uses K&R function definitions, which do not compile as C23.
+    ENV["ac_cv_prog_cc_c23"] = "no"
     system "autoreconf", "--force", "--install", "--verbose"
     system "./configure", "--disable-silent-rules", *std_configure_args
     system "make", "install"

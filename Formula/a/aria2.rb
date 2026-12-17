@@ -4,21 +4,21 @@ class Aria2 < Formula
   url "https://github.com/aria2/aria2/releases/download/release-1.37.0/aria2-1.37.0.tar.xz"
   sha256 "60a420ad7085eb616cb6e2bdf0a7206d68ff3d37fb5a956dc44242eb2f79b66b"
   license "GPL-2.0-or-later"
-  revision 1
+  revision 3
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "8253bf83d39fcdb91b7a251b2d38f0e32f21a0352f2e3798f5a376ba21ae68e9"
-    sha256 arm64_sequoia: "c7a6244ec33cb6eaf959d61616b90b08e331ae172936052709f4b2934d36dcb9"
-    sha256 arm64_sonoma:  "5822684ab206b076690a5b3b53331a4e351440a45fe6e649e3e64f6a088f2e17"
-    sha256 sonoma:        "08007898a6dc4b162547081eb85329457345688279d6dce42f98d601e19ad799"
-    sha256 arm64_linux:   "4d5aac6c6905b3274f33b2160bf446293785eebc547c2d398562eb5acf576d7f"
-    sha256 x86_64_linux:  "ce15dc949ff077b3ded7d07bb45964a17a44a603e97a6be66ead70e9682f1d96"
+    manifest_sha256 "24b62a8aa30ef69611afda826e4384ad4f68fc199a3234f06795b69c416c8d86"
+    sha256 arm64_golden_gate: "c15413eb9ae794634ce8d49cf0d69c882ab2cd3e0723217ec603931e7a7df2d2"
+    sha256 arm64_tahoe:       "07a226c42d8f12e99705952f8d362668c69ab5b1e30f7c8bd065c587f763e43b"
+    sha256 arm64_sequoia:     "bdf5d9688169b75c35997105456ea91ffcc3393cf68bc71e05702be85022b2a5"
+    sha256 arm64_linux:       "f66bd3b0eb4dab8cf6d93189f17c43710a785beaab12d3ce2029539b493d08a1"
+    sha256 x86_64_linux:      "0febbbd4634221c956a8a382241e8a2d566198da732318472b151b8efe6528fd"
   end
 
   depends_on "pkgconf" => :build
+  depends_on "c-ares"
   depends_on "libssh2"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "sqlite"
 
   uses_from_macos "libxml2"
@@ -31,8 +31,19 @@ class Aria2 < Formula
     depends_on "zlib-ng-compat"
   end
 
+  # Apply open PR to support OpenSSL 4
+  patch do
+    url "https://github.com/aria2/aria2/commit/11b1905b1df26c7e074387b3df2c44f814355863.patch?full_index=1"
+    sha256 "97c7784eeba35e24bfc309d15b1dc6dfab1655dcd67fc2d03be439d06ad371cf"
+    type :unofficial
+    resolves "https://github.com/aria2/aria2/pull/2403"
+  end
+
+  # Test downloads a file from the network
+  allow_network_access! :test
+
   def install
-    ENV.cxx11
+    ENV.append "LIBS", "-framework Security" if OS.mac?
 
     args = %w[
       --disable-silent-rules
@@ -41,14 +52,9 @@ class Aria2 < Formula
       --without-libgmp
       --without-libnettle
       --without-libgcrypt
+      --without-appletls
+      --with-openssl
     ]
-    if OS.mac?
-      args << "--with-appletls"
-      args << "--without-openssl"
-    else
-      args << "--without-appletls"
-      args << "--with-openssl"
-    end
 
     system "./configure", *args, *std_configure_args
     system "make", "install"

@@ -1,33 +1,27 @@
 class Vapoursynth < Formula
+  include Language::Python::Virtualenv
+
   desc "Video processing framework with simplicity in mind"
   homepage "https://www.vapoursynth.com"
-  url "https://github.com/vapoursynth/vapoursynth/archive/refs/tags/R73.tar.gz"
-  sha256 "1bb8ffe31348eaf46d8f541b138f0136d10edaef0c130c1e5a13aa4a4b057280"
+  url "https://files.pythonhosted.org/packages/25/2e/1a5cb192ce26077c5afe9056a11b3a2d936c4e413b4fec5eee74d45bdb01/vapoursynth-82.tar.gz"
+  sha256 "1128316620890ba8e5b69c924a665f98001b2ba4230dadead0f296446ea71843"
   license "LGPL-2.1-or-later"
-  compatibility_version 1
+  compatibility_version 2
   head "https://github.com/vapoursynth/vapoursynth.git", branch: "master"
 
-  livecheck do
-    url :stable
-    regex(/^R(\d+(?:\.\d+)*?)$/i)
-  end
-
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "badc56f5fb9d2c6c5963df0f619b08c74b098d1835126f8cd9c1b15fcce33aee"
-    sha256 cellar: :any,                 arm64_sequoia: "3af090044e6962bdcc19c4e92dd724d1ec07cb6bc3e958721d2f63dcab766cf3"
-    sha256 cellar: :any,                 arm64_sonoma:  "bdab1c52e43ec390ca27d76f07b1f43967b0f091c09da17e756e81bb879cd350"
-    sha256 cellar: :any,                 sonoma:        "bd2188a75e9cd09589e746facd492c5ff8342fbffc71e7f6aebda2b74bb523a2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ca5e6a5ecdb6203b2979ab67a27bcc400fe4baffc42459346e5d83c2f187696a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a020d5253bc39fbe0f077128478632d24ab5d19e375e94a1d8ed08583558c0df"
+    manifest_sha256 "0e7f445401ec9e29324dc43a7371e0be154b5ad0cf6bd55ed02f9925c85824be"
+    sha256               arm64_golden_gate: "fee835809ce89b8ff1cf486615d206ec93b0b2b91504517573d2618e4cdeb9d4"
+    sha256               arm64_tahoe:       "6952c3a03ef5548f12e72588add3bf3818ba0d87c0ebf55c0223a88ef67c6139"
+    sha256               arm64_sequoia:     "498f5462de067440786390f281c8be2470adc1957cf89ae25cd6692ec5201a3a"
+    sha256 cellar: :any, arm64_linux:       "b9072b49c97a2eed0aee2279877414f321c3ed07d08dad2214fb338e52b9bcc3"
+    sha256 cellar: :any, x86_64_linux:      "e8968416e2e813e265d15bdb6bb9b27c7eafe061e40cfdf310530644552b034e"
   end
 
-  depends_on "autoconf" => :build
-  depends_on "automake" => :build
-  depends_on "cython" => :build
-  depends_on "libtool" => :build
-  depends_on "nasm" => :build
+  depends_on "ninja" => :build
   depends_on "pkgconf" => :build
-  depends_on "python@3.14"
+  depends_on "vulkan-headers" => :build
+  depends_on "python@3.15"
   depends_on "zimg"
 
   # std::to_chars requires at least MACOSX_DEPLOYMENT_TARGET=13.3
@@ -38,39 +32,61 @@ class Vapoursynth < Formula
     fails_with :clang
   end
 
-  def install
-    ENV.prepend "LDFLAGS", "-L#{Formula["llvm"].opt_lib}/c++" if OS.mac? && MacOS.version <= :ventura
+  on_linux do
+    depends_on "patchelf" => :build
+  end
 
-    system "./autogen.sh"
-    inreplace "Makefile.in", "pkglibdir = $(libdir)", "pkglibdir = $(exec_prefix)"
-    system "./configure", "--disable-silent-rules",
-                          "--with-cython=#{Formula["cython"].bin}/cython",
-                          "--with-plugindir=#{HOMEBREW_PREFIX}/lib/vapoursynth",
-                          "--with-python_prefix=#{prefix}",
-                          "--with-python_exec_prefix=#{prefix}",
-                          *std_configure_args
-    system "make", "install"
+  # Upstream pins the shader compiler to keep the accepted GLSL dialect stable.
+  resource "glslang" do
+    url "https://github.com/KhronosGroup/glslang/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz"
+    sha256 "cda24ec765e6d2845d106b7caa593f34127195a88524cf87821ff0088fb6edec"
+
+    livecheck do
+      url :url
+      regex(/^vulkan-sdk-(\d+(?:\.\d+)+)$/i)
+    end
+  end
+
+  allow_network_access! :build
+
+  def install
+    ENV.runtime_cpu_detection
+    ENV.prepend "LDFLAGS", "-L#{formula_opt_lib("llvm")}/c++" if OS.mac? && MacOS.version <= :ventura
+
+    resource("glslang").stage("subprojects/glslang")
+    cp_r Dir["subprojects/packagefiles/glslang/*"], "subprojects/glslang"
+
+    # NOTE: Cannot `pip install` into prefix as VapourSynth expects a standard
+    # installation and won't work with Homebrew's symlink directory structure.
+    venv = virtualenv_install_with_resources(without: "glslang")
+    (prefix/Language::Python.site_packages(python3)/"homebrew-vapoursynth.pth").write venv.site_packages
+
+    # Automatically load plugins installed in separate formulae
+    vapoursynth = venv.site_packages/"vapoursynth"
+    vapoursynth.install_symlink HOMEBREW_PREFIX/Language::Python.site_packages(python3)/"vapoursynth/plugins"
+
+    # Add compatibility symlinks to help dependents find VapourSynth
+    (lib/"pkgconfig").install_symlink vapoursynth/"pkgconfig/vapoursynth.pc" # needed by mpv.pc
   end
 
   def caveats
     <<~EOS
       This formula does not contain optional filters that require extra dependencies.
-      To use vapoursynth.core.sub, execute:
-        brew install vapoursynth-sub
+      To use vapoursynth.core.bs, execute:
+        brew install vapoursynth-bestsource
       To use vapoursynth.core.ocr, execute:
         brew install vapoursynth-ocr
-      To use vapoursynth.core.imwri, execute:
-        brew install vapoursynth-imwri
-      To use vapoursynth.core.ffms2, execute the following:
+      To use vapoursynth.core.sub, execute:
+        brew install vapoursynth-sub
+      To use vapoursynth.core.ffms2, execute:
         brew install ffms2
-        ln -s "../libffms2.dylib" "#{HOMEBREW_PREFIX}/lib/vapoursynth/#{shared_library("libffms2")}"
       For more information regarding plugins, please visit:
-        http://www.vapoursynth.com/doc/plugins.html
+        https://www.vapoursynth.com/doc/installation.html#plugins-and-scripts
     EOS
   end
 
   test do
-    system Formula["python@3.14"].opt_bin/"python3.14", "-c", "import vapoursynth"
+    system python3, "-c", "import vapoursynth"
     system bin/"vspipe", "--version"
   end
 end

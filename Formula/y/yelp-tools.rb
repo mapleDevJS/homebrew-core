@@ -7,23 +7,25 @@ class YelpTools < Formula
   url "https://download.gnome.org/sources/yelp-tools/42/yelp-tools-42.1.tar.xz"
   sha256 "3e496a4020d4145b99fd508a25fa09336a503a4e8900028421e72c6a4b11f905"
   license "GPL-2.0-or-later"
-  revision 2
+  revision 4
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b1e968b17741ac5251b5d267e252fb186ac87d51335623d366c064883b60b80b"
-    sha256 cellar: :any,                 arm64_sequoia: "8c4def7b0209ba8c22ab1111f4cfae24e11897873278cad833900265798e5c04"
-    sha256 cellar: :any,                 arm64_sonoma:  "40fdc7a8081d17bbe2be6b588f93b3a68cd235383c26c7aae127e24bfc97f06a"
-    sha256 cellar: :any,                 sonoma:        "10c1dd7a18701ef9cfdf745ea02e88402b4ba99200c839e9a9315f0247555c81"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "84ee16a1c90b1a7b3dc7a5f65550d91a3cfc1652834bdafc28885ed095b79559"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bd0b3f493de1f048bd054a086715d76ec67d01ec1fdf95bb7023c6fcd5ce4b73"
+    manifest_sha256 "3a3f67b79cf521499456ac2f738b392883cd01c49b3ae9fcac1b759601445dd5"
+    sha256 cellar: :any, arm64_golden_gate: "77c8c92eb99e889b03952f2b35927d6f805401e1e3bfda3aa289a689b9c8cb04"
+    sha256 cellar: :any, arm64_tahoe:       "5ca8695e886e3b296dd0a1ee3f973a62233fadadc255b9539a1b5e7b7051b03e"
+    sha256 cellar: :any, arm64_sequoia:     "2b431b1444438b813deca46ec0f2f4c66da0b4696e8726b6e202bed041d993b6"
+    sha256 cellar: :any, arm64_linux:       "6302ece25c5dd450e92c56e50585c5fea8060e4c2b6ec6d14484b4325c40d402"
+    sha256 cellar: :any, x86_64_linux:      "b86655ba248297b4ac871f29139fe17f8b78cbcdddced7a1ac48fb74d14d009d"
   end
 
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
+  depends_on "python-setuptools" => :build
   depends_on "itstool"
   depends_on "libxml2"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
   depends_on "yelp-xsl" => :no_linkage
 
   uses_from_macos "libxslt"
@@ -32,8 +34,8 @@ class YelpTools < Formula
                 extra_packages: "lxml"
 
   resource "lxml" do
-    url "https://files.pythonhosted.org/packages/aa/88/262177de60548e5a2bfc46ad28232c9e9cbde697bd94132aeb80364675cb/lxml-6.0.2.tar.gz"
-    sha256 "cd79f3367bd74b317dda655dc8fcfa304d9eb6e4fb06b7168c5cf27f96e0cd62"
+    url "https://files.pythonhosted.org/packages/23/ad/28ecd7cb894d172f3c9c80a075eeeb2017ac62e3632cee05a5f9493547eb/lxml-6.1.3.tar.gz"
+    sha256 "45222d94ddd511536f3b2f7d9deae3b2339b4ce0f075f1ca25703b07cad9dd21"
   end
 
   resource "mallard-rng" do
@@ -47,14 +49,16 @@ class YelpTools < Formula
     end
   end
 
+  deny_network_access!
+
   def install
     resource("mallard-rng").stage do
       system "./configure", "--disable-silent-rules", *std_configure_args(prefix: libexec)
       system "make", "install"
     end
 
-    venv = virtualenv_create(libexec, "python3.14")
-    venv.pip_install resources.reject { |r| r.name == "mallard-rng" }
+    venv = virtualenv_create(libexec, python3)
+    venv.pip_install resources.reject { |r| r.name == "mallard-rng" }, build_isolation: false
     ENV.prepend_path "PATH", venv.root/"bin"
 
     system "meson", "setup", "build", *std_meson_args

@@ -1,8 +1,8 @@
 class MongoCDriver < Formula
   desc "C driver for MongoDB"
   homepage "https://github.com/mongodb/mongo-c-driver"
-  url "https://github.com/mongodb/mongo-c-driver/archive/refs/tags/2.2.3.tar.gz"
-  sha256 "5d725d488bf26ae61403dca4c988d49f10814ebaaee8fcf4342e2f89a6e06410"
+  url "https://github.com/mongodb/mongo-c-driver/archive/refs/tags/2.6.1.tar.gz"
+  sha256 "d92d89cd602d3cc1450a9a62c00f4018566c56505d0095974c1a9a81c832a2bf"
   license "Apache-2.0"
   compatibility_version 1
   head "https://github.com/mongodb/mongo-c-driver.git", branch: "master"
@@ -13,23 +13,25 @@ class MongoCDriver < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "3016f10623524a930a61bfbd9294e5ebb36630b42334c184c794300ef2b105ee"
-    sha256 cellar: :any,                 arm64_sequoia: "73a4d1db6fbb819b4203bce5797dc364ad0a203a30d6bd679b2405bb893f18bb"
-    sha256 cellar: :any,                 arm64_sonoma:  "07c266cd3677d3303319d7eecdda0aca16c8faea241abbb5b234d5e15be13d9d"
-    sha256 cellar: :any,                 sonoma:        "5d847879848b2971abda65cb0879780dc09b2a0135d04378d37b277fa53258d7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "dcbe2e3e57f59bd275d7f60d35af192cb9e3c1378104b919d633e565c28273d0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "09416ece64d234071232cb64cb63cd34d8ce8df195a521e62fa970917e4f3e28"
+    manifest_sha256 "2042de3dfae03ef54c7967c937a9c49a9e5a95e261832fa29307482defcf3719"
+    sha256 cellar: :any, arm64_golden_gate: "f3e2893a797da3395a9b5dd1c32b1b93b782c89c657caec5915db5d2b985f151"
+    sha256 cellar: :any, arm64_tahoe:       "8f49aa684ad882881cd8b72dcb0bc8c091bdab3af66978096ca331c601b0e739"
+    sha256 cellar: :any, arm64_sequoia:     "454f2ec3d7d458231d2aab5a5393bfc1cc5598f91b005ea5df221959bd05c908"
+    sha256 cellar: :any, arm64_linux:       "6f03c38ea1d1151b902bac7b75962775554ea6a2ecb7c85db192a26acf15af00"
+    sha256 cellar: :any, x86_64_linux:      "eb007840147568373d4594434b00aebfcd42d27c36999019ad9581eb53892677"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "sphinx-doc" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "zstd"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     File.write "VERSION_CURRENT", version.to_s if build.stable?

@@ -2,9 +2,10 @@ class Wasmtime < Formula
   desc "Standalone JIT-style runtime for WebAssembly, using Cranelift"
   homepage "https://wasmtime.dev/"
   url "https://github.com/bytecodealliance/wasmtime.git",
-      tag:      "v43.0.0",
-      revision: "be23469ece57c0be64904f12111c8d808b0ce4ac"
+      tag:      "v51.0.1",
+      revision: "af889753ac9218cb98eb0ed3ffd5e26ee8650c3e"
   license "Apache-2.0" => { with: "LLVM-exception" }
+  compatibility_version 1
   head "https://github.com/bytecodealliance/wasmtime.git", branch: "main"
 
   # Upstream maintains multiple major versions and the "latest" release may be
@@ -16,16 +17,22 @@ class Wasmtime < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "4136a648c67fbaa01324164417e06d52b2aef9f796647f68a8db423916a8bf34"
-    sha256 cellar: :any,                 arm64_sequoia: "ddbe1f1f44b6c70bbe369ff7c777a7119c0eed8c3aa201cb46269975986268a6"
-    sha256 cellar: :any,                 arm64_sonoma:  "6e9ac48abf3ebd6d68197862e09e8765dc713d35e7211e3193eea1fdf454a4ac"
-    sha256 cellar: :any,                 sonoma:        "ec78bcb806a09f20b9847351d7e153404501ab732ebce0ac34a438120ed9440d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "068339ab31c10d5461c827b3d9aeed34b13523c4f5322ea118b8ccb5acb74285"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d55df9fe6e64e53b5820523dedd0d16287363c1d593590784e5948d9446bdd57"
+    manifest_sha256 "762e31641de9c61b77227307737a4bd89c6adb0cf742c90f181aeb9b8315c4c9"
+    sha256 cellar: :any, arm64_golden_gate: "a38bed210033e3a45365e837a11e01a2e8b7e7e9cc6fa732feb2fbe31381f2b9"
+    sha256 cellar: :any, arm64_tahoe:       "5f6181d0339e24fb79ede5f5d5f81e201ec6ab5a9f07897c9ab65fea4b27d298"
+    sha256 cellar: :any, arm64_sequoia:     "232cec6db30801622b6341aa7073b0ae541642f83911156a05cde6f9fb23a39e"
+    sha256 cellar: :any, arm64_linux:       "6d25f85bc534bbc735ffee3d89b1bd6bf04baaef24875f51316fca1e8ae11437"
+    sha256 cellar: :any, x86_64_linux:      "20a847ba8fc79bee0f4bd4320dfd8060df4f3cae41e413353dcfec7c0cdd6e0b"
   end
 
   depends_on "cmake" => :build
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args, "--profile=fastest-runtime"
@@ -41,14 +48,14 @@ class Wasmtime < Formula
     wasm = ["0061736d0100000001070160027f7f017f030201000707010373756d00000a09010700200020016a0b"].pack("H*")
     (testpath/"sum.wasm").write(wasm)
     assert_equal "3\n",
-      shell_output("#{bin}/wasmtime --invoke sum #{testpath/"sum.wasm"} 1 2")
+      shell_output("#{bin}/wasmtime --invoke sum #{testpath}/sum.wasm 1 2")
 
-    (testpath/"hello.wat").write <<~EOS
+    (testpath/"hello.wat").write <<~WASM
       (module
         (func $hello (import "" "hello"))
         (func (export "run") (call $hello))
       )
-    EOS
+    WASM
 
     # Example from https://docs.wasmtime.dev/examples-c-hello-world.html to test C library API,
     # with comments removed for brevity

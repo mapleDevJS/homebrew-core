@@ -1,36 +1,49 @@
 class Vitess < Formula
   desc "Database clustering system for horizontal scaling of MySQL"
   homepage "https://vitess.io"
-  url "https://github.com/vitessio/vitess/archive/refs/tags/v23.0.3.tar.gz"
-  sha256 "b517deb54d0802a6864cbf9e728b9ba5b0d1746842d53ef45c82796bfaf0769d"
+  url "https://github.com/vitessio/vitess/archive/refs/tags/v24.0.6.tar.gz"
+  sha256 "8f56ef4b9985256b19fae34a2533a11353971fc571eb446acec9f0af806fbcca"
   license "Apache-2.0"
+  head "https://github.com/vitessio/vitess.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9942b02f88dcf12545b44ecfef3a29a9deb5db4dc2c01494534e00a54d123894"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3cf56a3f00af69596aa4d48260f8aa94337268d2c1e9572f688eb5db82572384"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c33927e00edebdf4e5181ac88d4fd7a40de8c6f91672d25854c2e57b87814d69"
-    sha256 cellar: :any_skip_relocation, sonoma:        "21713748331a18a52f2190d7c34327f2a27dc86be27f46ce554dce430fe8aca5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6ee569d4d05b5a880f9b508cbe7849427ae3851522517b094fa5c1cf324c8477"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e7d5a210645a270884ba33ed343a8f68b02f572dac87045d080404ae55209f50"
+    manifest_sha256 "c70787ce70ec35a919c50b9d439e3e80688bf1110af6da8b1a33a5e1b2f29d3c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d21b2536f12dfae3c65e7e02eb97f7dc3019b08c8d1aa00c6e8f80277033d84b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d21b2536f12dfae3c65e7e02eb97f7dc3019b08c8d1aa00c6e8f80277033d84b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d21b2536f12dfae3c65e7e02eb97f7dc3019b08c8d1aa00c6e8f80277033d84b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "40bfc8f0c2d678cda8a9a6d91d930b1cafb77bc691177ace4740aa3294e27be7"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "81d81b2da0a72ad85e4b86cb0644fe4e17daa79ae90aac3081fd32624f7cba44"
   end
 
   depends_on "go" => :build
   depends_on "etcd"
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    # -buildvcs=false needed for build to succeed on Go 1.18.
-    # It can be removed when this is no longer the case.
-    system "make", "install-local", "PREFIX=#{prefix}", "VTROOT=#{buildpath}", "VT_EXTRA_BUILD_FLAGS=-buildvcs=false"
+    ENV["CGO_ENABLED"] = "0"
+    bin.mkpath
+    ldflags = %W[
+      -X vitess.io/vitess/go/vt/servenv.buildUser=#{tap.user}
+      -X "vitess.io/vitess/go/vt/servenv.buildTime=#{time.strftime("%a %b %e %H:%M:%S %Z %Y")}"
+    ]
+    system "go", "build", *std_go_args(ldflags:), "-o", bin, "./go/cmd/..."
     pkgshare.install "examples"
   end
 
   test do
+    assert_match version.to_s, shell_output("#{bin}/vtctl --version")
+
     ENV["ETCDCTL_API"] = "3"
     etcd_server = "localhost:#{free_port}"
     peer_port = free_port
     cell = "testcell"
 
-    spawn Formula["etcd"].opt_bin/"etcd",
+    spawn formula_opt_bin("etcd")/"etcd",
           "--name=vitess_test",
           "--data-dir=#{testpath}/etcd",
           "--listen-client-urls=http://#{etcd_server}",
@@ -43,13 +56,13 @@ class Vitess < Formula
     sleep 3
 
     # Test etcd is responding before continuing
-    system Formula["etcd"].opt_bin/"etcdctl", "--endpoints", "http://#{etcd_server}", "endpoint", "health"
+    system formula_opt_bin("etcd")/"etcdctl", "--endpoints", "http://#{etcd_server}", "endpoint", "health"
 
     # Create necessary directory structure using etcd v3 API
-    system Formula["etcd"].opt_bin/"etcdctl", "--endpoints", "http://#{etcd_server}",
+    system formula_opt_bin("etcd")/"etcdctl", "--endpoints", "http://#{etcd_server}",
            "put", "/vitess/global", ""
 
-    system Formula["etcd"].opt_bin/"etcdctl", "--endpoints", "http://#{etcd_server}",
+    system formula_opt_bin("etcd")/"etcdctl", "--endpoints", "http://#{etcd_server}",
            "put", "/vitess/#{cell}", ""
 
     # Run vtctl with etcd2 implementation but using etcd v3 API

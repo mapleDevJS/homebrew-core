@@ -1,8 +1,8 @@
 class Libshumate < Formula
   desc "Shumate is a GTK toolkit providing widgets for embedded maps"
   homepage "https://gitlab.gnome.org/GNOME/libshumate"
-  url "https://download.gnome.org/sources/libshumate/1.6/libshumate-1.6.0.tar.xz"
-  sha256 "66097ee05c3cc4dfbdc124dfc9b885085f5c6ba2f1b2e642d0475987f9222939"
+  url "https://download.gnome.org/sources/libshumate/1.7/libshumate-1.7.1.tar.xz"
+  sha256 "5316878f7d6a2124d8d53bdd3a34b3656f1c2337b2082aa59ed667969c0bd8f4"
   license "LGPL-2.1-or-later"
 
   # libshumate doesn't use GNOME's "even-numbered minor is stable" version
@@ -14,12 +14,12 @@ class Libshumate < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "c6076d8471603e51130a7e1dcc4165f431a6c7e5ab76521b01df095f8b556e64"
-    sha256 cellar: :any, arm64_sequoia: "3165e39a6beb3ab2d1093a68da272055a35662af8ff0fbd88adbdbaf65d1177c"
-    sha256 cellar: :any, arm64_sonoma:  "e8c6ef474db0e2e2e0611b9f31212e3d19ba51005de34b0f593d056de7235ea9"
-    sha256 cellar: :any, sonoma:        "a01d0d16cc0ca702f3bc652be7f979596455731fe98deb87448fe63bf344aa1d"
-    sha256               arm64_linux:   "f9f12a0b4f9929a44da116a3cfba3340699e992dd687fe3de82921c50053b0da"
-    sha256               x86_64_linux:  "2d2ed445f70a09cf895766d1cdfa3f6e3b419cb8af8bb6ec1c9174b70d7ba0d2"
+    manifest_sha256 "980f2090723ab1d7553a205593181809fc26b0acf6ebc6ef90e1b9c81c22682a"
+    sha256 cellar: :any, arm64_golden_gate: "185e41404190bd42e541f3f4b490fbb6f8416cd7358f7d80eb2a7eaf18b717e9"
+    sha256 cellar: :any, arm64_tahoe:       "733e9b53ea39a2614319d542133430e74e058dfad7c986739d0094ea41ef4ae9"
+    sha256 cellar: :any, arm64_sequoia:     "d028244dc93b6f950f2dabb687f0cc30d43f68b764285d0526b5e67a5f5220a3"
+    sha256 cellar: :any, arm64_linux:       "495bd905661a6ceb5bff1705c8333466db4cb69a7860b36418cfc9786ebe711a"
+    sha256 cellar: :any, x86_64_linux:      "bace4befb9977235ec86c7914c42356c69ab62f52267496f2705ee7f6a97c40f"
   end
 
   depends_on "gettext" => :build
@@ -46,6 +46,8 @@ class Libshumate < Formula
     depends_on "gettext"
   end
 
+  deny_network_access!
+
   def install
     system "meson", "setup", "build", "-Dgtk_doc=false", *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
@@ -63,7 +65,7 @@ class Libshumate < Formula
       }
     C
 
-    flags = shell_output("#{Formula["pkgconf"].opt_bin}/pkgconf --cflags --libs shumate-1.0").strip.split
+    flags = shell_output("#{formula_opt_bin("pkgconf")}/pkgconf --cflags --libs shumate-1.0").strip.split
     system ENV.cc, "test.c", "-o", "test", *flags
     system "./test"
 

@@ -1,10 +1,9 @@
 class Qtquick3dphysics < Formula
   desc "High-level QML module adding physical simulation capabilities to Qt Quick 3D"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtquick3dphysics-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtquick3dphysics-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtquick3dphysics-everywhere-src-6.11.0.tar.xz"
-  sha256 "a57a6c8ef631a6ed1fe8390d66a2c3c658bd27fbab7419591944eb3e424a9d35"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtquick3dphysics-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtquick3dphysics-everywhere-src-6.12.1.tar.xz"
+  sha256 "4aefd34b370eac6cd122124bf2e90cd0a9fe8b329bf7c14e2c8ea013bbd3548e"
   license all_of: [
     "GPL-3.0-only",
     { "GPL-3.0-only" => { with: "Qt-GPL-exception-1.0" } }, # cooker
@@ -18,12 +17,12 @@ class Qtquick3dphysics < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "bdd01655a87e807054bb402cfd36923367ebd0c52da00c7c8e7fd4ca0690d1fb"
-    sha256 cellar: :any,                 arm64_sequoia: "34ebebd1ad9d9f116d4192ba77447f5531ad262a89f24a1c86e2473faf57cc4c"
-    sha256 cellar: :any,                 arm64_sonoma:  "3b1a6d12f17f9cda13ef45cb08c15ab5c6d35cfe78984d53f3f99644a6f5aa37"
-    sha256 cellar: :any,                 sonoma:        "9aaa38fb517611a3a05ce4df3ea606af679df83e62680818ce0f1a859b5de19e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "02757b61382db100708b8d71642f9e5434a34059808df9378de708c9498f6703"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c618502d7064597cc40a53ddf2cbe9b84d6ea64677db9430c8a4b2c333019564"
+    manifest_sha256 "4536ff88a6963b7e9d1dde953a43808bdcf4011393d4d1004fa78af989fd26b8"
+    sha256 cellar: :any, arm64_golden_gate: "e59257d7e83a9640a78ed62bb7209a402ce084f6b7e118cfa48a5e883f21f957"
+    sha256 cellar: :any, arm64_tahoe:       "91e3648d1f9062498f6159ec6783da514d59aa9144b895d2e8f94d27eea0edb8"
+    sha256 cellar: :any, arm64_sequoia:     "103741c5fc9dc92974b963660b1fc72694a13876132d1bc73fb214140f4d6a66"
+    sha256 cellar: :any, arm64_linux:       "75ac9a41776d1cf756971c2aa57c36a5fd1205baa573ee3d65a54e5e59242a59"
+    sha256 cellar: :any, x86_64_linux:      "979e0f506ce5e183e95b5f3682171fe5a14aa950fb5ca5816c7d07ea51e60840"
   end
 
   depends_on "cmake" => :build
@@ -36,6 +35,8 @@ class Qtquick3dphysics < Formula
   on_macos do
     depends_on "qtshadertools"
   end
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -122,7 +123,7 @@ class Qtquick3dphysics < Formula
     QML
 
     ENV["LC_ALL"] = "en_US.UTF-8"
-    ENV["QT_QPA_PLATFORM"] = "minimal" if OS.linux?
-    system Formula["qtdeclarative"].bin/"qml", "test.qml"
+    ENV["QT_QPA_PLATFORM"] = "minimal"
+    system formula_opt_bin("qtdeclarative")/"qml", "test.qml"
   end
 end

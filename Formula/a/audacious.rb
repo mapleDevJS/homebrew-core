@@ -2,15 +2,14 @@ class Audacious < Formula
   desc "Lightweight and versatile audio player"
   homepage "https://audacious-media-player.org/"
   license "BSD-2-Clause"
-  revision 1
 
   stable do
-    url "https://distfiles.audacious-media-player.org/audacious-4.5.1.tar.bz2"
-    sha256 "7194743a0a41b1d8f582c071488b77f7b917be47ca5e142dd76af5d81d36f9cd"
+    url "https://distfiles.audacious-media-player.org/audacious-4.6.2.tar.bz2"
+    sha256 "af4c68b7dd09304d382df18616aecd843c8efa4e4eef31bfc76abce465271c83"
 
     resource "plugins" do
-      url "https://distfiles.audacious-media-player.org/audacious-plugins-4.5.1.tar.bz2"
-      sha256 "f4feedc32776acfa9d24701d3b794fc97822f76da6991e91e627e70e561fdd3b"
+      url "https://distfiles.audacious-media-player.org/audacious-plugins-4.6.2.tar.bz2"
+      sha256 "c295c65bdaae71775b4fa9eb206799c627b383c4f45444d637c714196daf8077"
 
       livecheck do
         formula :parent
@@ -24,13 +23,12 @@ class Audacious < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "2a9bed2f6fa8f367145efa89c3c7e001d7269f291a136351fe13195ddc684d87"
-    sha256 arm64_sequoia: "ea3d1f63a204ff5be34a08b216c855970e5a62d7f5bfaecf33776fbc6f80dc6f"
-    sha256 arm64_sonoma:  "1ea67ce7aee67f7e0b7bb5dd5327e9eb177829e4f9a01a1047fa7cb18b6448a5"
-    sha256 sonoma:        "795d2a596cbab91cbfc18c7ed0132d94063dad3b1752e351f57d47d10b1e2469"
-    sha256 arm64_linux:   "fc1ab8c829c3c57689dd2bcbacedec1da1942ee3563a4185667b3f249f5272f1"
-    sha256 x86_64_linux:  "c8b1e35da03f33d6aaea389e5c72e2e0240dcd5621ac04c8d32efaa51b26d804"
+    manifest_sha256 "f840ba368709373e3f074d12e2ceb30f6527581559208ff83f727bb13cfbb5c7"
+    sha256 arm64_golden_gate: "05e512a320c9de13f001842f19df6e52b94d12e08c1147196fd047992ae559a2"
+    sha256 arm64_tahoe:       "9b30d83a47b226b502061acd077c21440585c176069499a71df0d39d7d295ce3"
+    sha256 arm64_sequoia:     "5dad01e77ea67872e8a1ac924cbd61fb07b59c2518356fd704daa6966c7edc46"
+    sha256 arm64_linux:       "b71640033310b5500e39f9e20d553af74784665793ba0d192044b94885cd8c58"
+    sha256 x86_64_linux:      "33a8e46706c5a857b3fcca15380a3442379a8509ead15b66e5fef3e83ce77189"
   end
 
   head do
@@ -60,7 +58,6 @@ class Audacious < Formula
   depends_on "libogg"
   depends_on "libopenmpt"
   depends_on "libsamplerate"
-  depends_on "libsidplayfp"
   depends_on "libsndfile"
   depends_on "libsoxr"
   depends_on "libvorbis"
@@ -71,7 +68,7 @@ class Audacious < Formula
   depends_on "qtimageformats" => :no_linkage # for webp album covers
   depends_on "qtmultimedia"
   depends_on "qtsvg" => :no_linkage # for svg icons
-  depends_on "sdl2"
+  depends_on "sdl3"
   depends_on "wavpack"
 
   uses_from_macos "curl"
@@ -85,9 +82,12 @@ class Audacious < Formula
     depends_on "jack"
     depends_on "libx11"
     depends_on "libxml2"
+    depends_on "pipewire"
     depends_on "pulseaudio"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     odie "plugins resource needs to be updated" if build.stable? && version != resource("plugins").version
@@ -103,7 +103,6 @@ class Audacious < Formula
     resource("plugins").stage do
       args += %w[
         -Dmpris2=false
-        -Dmac-media-keys=true
       ]
 
       ENV.prepend_path "PKG_CONFIG_PATH", lib/"pkgconfig"

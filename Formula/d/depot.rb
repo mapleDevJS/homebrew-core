@@ -1,8 +1,8 @@
 class Depot < Formula
   desc "Build your Docker images in the cloud"
   homepage "https://depot.dev/"
-  url "https://github.com/depot/cli/archive/refs/tags/v2.101.38.tar.gz"
-  sha256 "f6b3d20275a1c11180d6d1fa0ce6d6d156ad72fb4950e2fc29a0a68f357e2726"
+  url "https://github.com/depot/cli/archive/refs/tags/v2.103.54.tar.gz"
+  sha256 "ff7ef30cfa8138f7137c254fa2d2e324f6ce9ae4fd24320c699f109c6fdf60f5"
   license "MIT"
   head "https://github.com/depot/cli.git", branch: "main"
 
@@ -14,19 +14,24 @@ class Depot < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "eb3d2873f682a1924a3ea2c6b0eac0b42a43a2fd9b7007edd8bda9df970cd9ff"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "eb3d2873f682a1924a3ea2c6b0eac0b42a43a2fd9b7007edd8bda9df970cd9ff"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "eb3d2873f682a1924a3ea2c6b0eac0b42a43a2fd9b7007edd8bda9df970cd9ff"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4aac319065716749e5bdc64d323a658de8a85cf4f4a1f74db07e136ee577e136"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b77888ad37d184325abbbffd562a70e731809bc50705bd217ed6e8631766fecb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9ab6f06f02c6ccd7febb7e3b9b5edb89a04ae37a192b626653f607dc4333b056"
+    manifest_sha256 "efe9134bdde96ae061db1760e794264fa9ea92676d29f37ad02a811a6c90b2ba"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8ed36d048918faad616b62fbbe2f0f39706e3d9e490491a4ed7c9baa2f3b67ac"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8ed36d048918faad616b62fbbe2f0f39706e3d9e490491a4ed7c9baa2f3b67ac"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8ed36d048918faad616b62fbbe2f0f39706e3d9e490491a4ed7c9baa2f3b67ac"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "fb96a0deb9938b59916e71aee704d600cc5c24a7dfa76f30600b6bc2383a04df"
+    sha256 cellar: :any,                 x86_64_linux:      "33960de7532c93e6985d7ee6b3ef4d9e1163788d67fa52f7efaa8d9b882a4a4a"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/depot/cli/internal/build.Version=#{version}
       -X github.com/depot/cli/internal/build.Date=#{time.iso8601}
       -X github.com/depot/cli/internal/build.SentryEnvironment=release
@@ -40,6 +45,6 @@ class Depot < Formula
   test do
     assert_match version.to_s, shell_output("#{bin}/depot --version")
     output = shell_output("#{bin}/depot list builds 2>&1", 1)
-    assert_match "Error: unknown project ID", output
+    assert_match "unknown project ID", output
   end
 end

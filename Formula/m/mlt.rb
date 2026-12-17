@@ -1,19 +1,20 @@
 class Mlt < Formula
   desc "Author, manage, and run multitrack audio/video compositions"
   homepage "https://www.mltframework.org/"
-  url "https://github.com/mltframework/mlt/releases/download/v7.36.1/mlt-7.36.1.tar.gz"
-  sha256 "0d2b956864ba2ff58bb4e2b2779aa36870bd2a3a835e2dbfda33faa5fc6f4d3a"
+  url "https://github.com/mltframework/mlt/releases/download/v7.42.0/mlt-7.42.0.tar.gz"
+  sha256 "8800e343f43aaa885bd5d9d23553030fa220aa3e2f0c94d9fd6a936d41638cdd"
   license "LGPL-2.1-only"
   revision 1
+  compatibility_version 1
   head "https://github.com/mltframework/mlt.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "81cd06d782ba666f6a319ccd94bf54a61e7278433f721fea45a8aa07f36d386e"
-    sha256 arm64_sequoia: "1a9cf323f3916df0985fc36b579784b67ab0217a9d69f836f30c206538ebf3d7"
-    sha256 arm64_sonoma:  "8b9bdef7c268fc5387dc7803c4d4110c793d7a7ddf76e17ab3f5405c71aa7aed"
-    sha256 sonoma:        "e5c7487a7d1dc5c58cebdabacdcfa41c3818692aa89453ddc0f09bbcef9cb467"
-    sha256 arm64_linux:   "95761fd2e2174018ba5b50ae8b295d6147317a8a28ffd3155f6f5c84bb2b7de1"
-    sha256 x86_64_linux:  "752b678fe0290dcef506287baae7f4882c674c10f70bf7cd6a5bf96233792ba4"
+    manifest_sha256 "125086b9354e4f876a47213b8e9b9b5942e403e62666b011907c6d3a9f2a1b80"
+    sha256 arm64_golden_gate: "f8c2b582ab2106dab0be2c3e21fadf3cd59ae4690162e7bc2396816620b4cbcb"
+    sha256 arm64_tahoe:       "cf8d5587e2b0bedac5b12d164dcb53eb1989b1a990095ec940e42428a91dbf3f"
+    sha256 arm64_sequoia:     "e6794e1dcf2b135c681701a73d4e1acd842334f331426317ed6debb304c961b6"
+    sha256 arm64_linux:       "823601198cd6a9e735e4ea1f720787ee4367391e62a9f244ef68ab2fc51e8509"
+    sha256 x86_64_linux:      "88864417787456fdcd3300cd3a42a36fb93a1a541afbea7c1b34947ce6933184"
   end
 
   depends_on "cmake" => :build
@@ -36,7 +37,7 @@ class Mlt < Formula
   depends_on "qtbase"
   depends_on "qtsvg"
   depends_on "rubberband"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "sox"
 
   uses_from_macos "libxml2"
@@ -45,12 +46,15 @@ class Mlt < Formula
     depends_on "freetype"
     depends_on "gettext"
     depends_on "harfbuzz"
+    depends_on "libomp"
   end
 
   on_linux do
     depends_on "alsa-lib"
     depends_on "pulseaudio"
   end
+
+  deny_network_access!
 
   def install
     rpaths = [rpath, rpath(source: lib/"mlt")]
@@ -65,6 +69,7 @@ class Mlt < Formula
                     "-DMOD_QT6=ON",
                     "-DMOD_SDL1=OFF",
                     "-DMOD_MOVIT=OFF",
+                    "-DMOD_RNNOISE=OFF",
                     "-DRELOCATABLE=OFF",
                     *std_cmake_args
     system "cmake", "--build", "build"
@@ -76,6 +81,10 @@ class Mlt < Formula
   end
 
   test do
-    assert_match "help", shell_output("#{bin}/melt -help")
+    system bin/"melt", "-profile", "atsc_720p_25", "color:red", "out=4",
+           "-consumer", "avformat:output.mkv", "vcodec=ffv1", "an=1"
+    output = shell_output("#{formula_opt_bin("ffmpeg")}/ffprobe -v error -select_streams v:0 " \
+                          "-show_entries stream=codec_name,width,height -of csv=p=0 output.mkv")
+    assert_equal "ffv1,1280,720", output.strip
   end
 end

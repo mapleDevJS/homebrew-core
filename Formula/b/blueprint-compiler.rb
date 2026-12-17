@@ -1,16 +1,18 @@
 class BlueprintCompiler < Formula
-  include Language::Python::Shebang
   include Language::Python::Virtualenv
 
   desc "Markup language and compiler for GTK 4 user interfaces"
   homepage "https://gnome.pages.gitlab.gnome.org/blueprint-compiler/"
-  url "https://download.gnome.org/sources/blueprint-compiler/0.20/blueprint-compiler-0.20.4.tar.xz"
-  sha256 "1f1ecc84bcd698902d422f7de83d39229a209dd3016f6d2c3b0ed0ab123f6891"
+  url "https://download.gnome.org/sources/blueprint-compiler/0.22/blueprint-compiler-0.22.2.tar.xz"
+  sha256 "231d72efbac931c235ac3e022fe94982095c20d88721d9a8dcf60152f2017e07"
   license "LGPL-3.0-or-later"
+  compatibility_version 1
   head "https://gitlab.gnome.org/GNOME/blueprint-compiler.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "33eaaf731a68ba4cd8dd544509b647f4c83ad6054265b7ce2e69403f404fd420"
+    rebuild 1
+    manifest_sha256 "ea53e184f6fa508046d248cb242e70adc2b2d523dba9c38df75b7aaecd038f4b"
+    sha256 cellar: :any_skip_relocation, all: "1c48e4394e5fa23d8c7a3cc52bc27c482e6292fa8181f6aff9929be37ba4a543"
   end
 
   depends_on "meson" => :build
@@ -18,19 +20,18 @@ class BlueprintCompiler < Formula
 
   depends_on "gtk4"
   depends_on "pygobject3"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
+
+  deny_network_access!
 
   def install
-    python3 = "python3.14"
     venv = virtualenv_create(libexec, python3)
+    # Make meson use the venv's python so the launcher shebang and module dir target it
+    ENV.prepend_path "PATH", venv.root/"bin"
 
-    system "meson", "setup", "build", "-Dpython.platlibdir=#{venv.site_packages}",
-                                      "-Dpython.purelibdir=#{venv.site_packages}",
-                                      *std_meson_args
+    system "meson", "setup", "build", *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
-
-    rewrite_shebang python_shebang_rewrite_info(venv.root/"bin/python"), *bin.children
   end
 
   test do

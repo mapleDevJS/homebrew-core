@@ -1,8 +1,8 @@
 class I2p < Formula
   desc "Anonymous overlay network - a network within a network"
   homepage "https://geti2p.net"
-  url "https://github.com/i2p/i2p.i2p/archive/refs/tags/i2p-2.11.0.tar.gz"
-  sha256 "6cd0c6c6e6b6a929dc533448c2da34dac7534ce9018d0f893627470d279ffe05"
+  url "https://github.com/i2p/i2p.i2p/archive/refs/tags/i2p-2.14.1.tar.gz"
+  sha256 "3db7a3fea2103fd79caf074d7608dfe83c5a026dff746282892805ad51ab7eaf"
   license :cannot_represent
 
   livecheck do
@@ -11,12 +11,12 @@ class I2p < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7c9a9c6aa80351fe0de5c9050a339035bff7b581513a9c67c8eb5c75f4550492"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4fc04947152d740c277b7510983ab86be1cccfeb0f0be32512ff3a88b966469e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "96dca88a9b2e6d4281edd313908f58375b7ee7ab0c56cb038c742dbd532c69aa"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9b9074c2cd04aff38fbaef5cd0d9bd5bde623bca4330cfd9dce2e1c764e8f86f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "070cc70dbe96d44ddebbdc58901f835390353cf36660b24dc1014065e3513274"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ab507b2b7ab764d2d0f88ddb587678e836b349d767d0375559b0ba9539be14b3"
+    manifest_sha256 "f801da3a99fe0405c7a0fda9c33e8ab5a15075f0b7bf443ca10f36d5f2bbf6b4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "793e798ff3a1ecb9b8ed8614db769b2e81f5c938c2f065dc161d6d3d202a1ae8"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "00794a527eacd50af812e3b7eca0843a11e00559e950137cf87c767e56af1560"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1a2cca3beb80acd9de2ae5f4a3e1f4e2ba13b836d3876890bfee19068059c3d9"
+    sha256 cellar: :any,                 arm64_linux:       "83a09bc79380d3d7663575489ae2edbedff410481ebf8c9b0476a48b23eff9f1"
+    sha256 cellar: :any,                 x86_64_linux:      "a0d2fdc73661c8a47636b7750f22434eed69c06170160934c9d67a324794db09"
   end
 
   depends_on "ant" => :build
@@ -24,8 +24,10 @@ class I2p < Formula
   depends_on "java-service-wrapper"
   depends_on "openjdk"
 
+  deny_network_access!
+
   def install
-    ENV["JAVA_HOME"] = Formula["openjdk"].opt_prefix
+    ENV["JAVA_HOME"] = formula_opt_prefix("openjdk")
     os = OS.mac? ? "osx" : OS.kernel_name.downcase
     system "ant", "preppkg-#{os}-only"
 
@@ -34,7 +36,7 @@ class I2p < Formula
     # Replace vendored copy of java-service-wrapper with brewed version.
     rm libexec/"lib/wrapper.jar"
     rm_r(libexec/"lib/wrapper")
-    jsw_libexec = Formula["java-service-wrapper"].opt_libexec
+    jsw_libexec = formula_opt_libexec("java-service-wrapper")
     ln_s jsw_libexec/"lib/wrapper.jar", libexec/"lib"
     ln_s jsw_libexec/"lib/#{shared_library("libwrapper")}", libexec/"lib"
     cp jsw_libexec/"bin/wrapper", libexec/"i2psvc" # Binary must be copied, not symlinked.
@@ -61,8 +63,8 @@ class I2p < Formula
     inreplace libexec/"runplain.sh", "%SYSTEM_java_io_tmpdir", "$TMPDIR"
 
     # Wrap eepget and i2prouter in env scripts so they can find OpenJDK
-    (bin/"eepget").write_env_script libexec/"eepget", JAVA_HOME: Formula["openjdk"].opt_prefix
-    (bin/"i2prouter").write_env_script libexec/"i2prouter", JAVA_HOME: Formula["openjdk"].opt_prefix
+    (bin/"eepget").write_env_script libexec/"eepget", JAVA_HOME: formula_opt_prefix("openjdk")
+    (bin/"i2prouter").write_env_script libexec/"i2prouter", JAVA_HOME: formula_opt_prefix("openjdk")
     man1.install Dir["#{libexec}/man/*"]
   end
 

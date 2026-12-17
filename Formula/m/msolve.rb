@@ -1,18 +1,18 @@
 class Msolve < Formula
   desc "Library for Polynomial System Solving through Algebraic Methods"
   homepage "https://msolve.lip6.fr"
-  url "https://github.com/algebraic-solving/msolve/archive/refs/tags/v0.9.5.tar.gz"
-  sha256 "92b94775cd5a046de307e2ad0fc576d2631e43fbd0eb7749517a033d7e77ddf4"
+  url "https://github.com/algebraic-solving/msolve/archive/refs/tags/v0.11.0.tar.gz"
+  sha256 "0f4e8276cacc26eb6abef47982dcb39a6d98d17c5a20b34488d6fd8676d4822d"
   license "GPL-2.0-or-later"
   head "https://github.com/algebraic-solving/msolve.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d0359086130450435a2bd758ff509ada8558311d6f5a0ec65c5e047d7dfb4439"
-    sha256 cellar: :any,                 arm64_sequoia: "cde7840e1544acdb4a0e23f03b05b9303791d57b7120c15254e6f896a326e0cb"
-    sha256 cellar: :any,                 arm64_sonoma:  "946d6b2369fb76d682d06b2f7e54f84c3d074e96b90e0c7e9ba74bd89d06c789"
-    sha256 cellar: :any,                 sonoma:        "52b2a984e2081204beb19f2e8c9c918115351a1e6af8f439178082f485498ab5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d467b521b68bfbb770c0790c3fb5d916412b46fd9293dc40ba4f5ccb3fd7c191"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "87f57615e30390e3a7ff3e3de359a62dc7af0314da8d70467eaf480fed43f297"
+    manifest_sha256 "04b61f43e0654bf3013bed78854c3c5cb02c603b4167990d789af28b6f42c26b"
+    sha256 cellar: :any, arm64_golden_gate: "6fe1ed9717a909ead0596ccba8505fff926225dcddf9d2a2179178e41305b491"
+    sha256 cellar: :any, arm64_tahoe:       "f36c3ed46e78f9eb35cce93cccad181ab2c4979d8a06a126278030d1d3f06447"
+    sha256 cellar: :any, arm64_sequoia:     "1ea47a3abadcc8b0a18657dcd90024e13d27a0f8d69a810362f2ac0d211ec6ac"
+    sha256 cellar: :any, arm64_linux:       "22d70b346bdf931508b5595cb4b66fda445f61058ef6eeb1989615b79e1dc84a"
+    sha256 cellar: :any, x86_64_linux:      "0d61e2c8d39eda667796a8f30eb24c65930422a0ed4ef2f626fdb5be85521f82"
   end
 
   depends_on "autoconf" => :build
@@ -27,13 +27,14 @@ class Msolve < Formula
     depends_on "libomp"
   end
 
+  deny_network_access!
+
   def install
     # avoid unsupported openmp
     if OS.mac?
-      libomp = Formula["libomp"]
-      ENV.append "CPPFLAGS", "-I#{libomp.opt_include}"
+      ENV.append "CPPFLAGS", "-I#{formula_opt_include("libomp")}"
       ENV.append_to_cflags "-Xpreprocessor -fopenmp"
-      ENV.append "LDFLAGS", "-L#{libomp.opt_lib} -lomp"
+      ENV.append "LDFLAGS", "-L#{formula_opt_lib("libomp")} -lomp"
     end
 
     # only compile with cpu baseline features for the pre-built binaries

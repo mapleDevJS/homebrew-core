@@ -1,22 +1,24 @@
 class Simdjson < Formula
   desc "SIMD-accelerated C++ JSON parser"
   homepage "https://simdjson.org"
-  url "https://github.com/simdjson/simdjson/archive/refs/tags/v4.6.0.tar.gz"
-  sha256 "f019e8f4c7d1d59dff6eb4bd69266f54ed60ffd7831bec0708ae7746d05f8ae0"
+  url "https://github.com/simdjson/simdjson/archive/refs/tags/v5.4.1.tar.gz"
+  sha256 "69441a278d01f834d3af21b6298ed7943afebfd04053b3830d584b2c4149f646"
   license "Apache-2.0"
-  compatibility_version 3
+  compatibility_version 5
   head "https://github.com/simdjson/simdjson.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "7f902841dafb8cb6b8061a5472fd85305a0d9ac2266062061f48e63b4bc7bfa9"
-    sha256 cellar: :any,                 arm64_sequoia: "b18f364cdf74058d48c18cbcd5b46281a020ccc28d05bec5f1910b2e27a0e212"
-    sha256 cellar: :any,                 arm64_sonoma:  "132fd1b85d39f6c6c9f25babc58e3259634effb829278c01a1b2c5762b669575"
-    sha256 cellar: :any,                 sonoma:        "c5c055fc7f47f35ca84cd4787e32f87132eddb7138ed1f0522845b98d59536ea"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "50afe5278133705c7dc557bd76d16f2ab745f0da55ec25397d2f3a1559c2a475"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0c48727f4434bd5a90c6cf36f488d3b122cb6e34e37c708afd4edd632bb51ee9"
+    manifest_sha256 "56a59f6e22c5a4fef200fd12743aceef7502a03626740a5a8e0a2f885e6f1712"
+    sha256 cellar: :any, arm64_golden_gate: "69c09aad3f8edc0fe860b090b95ebeb515bb314f23ffe25fc10f023d03067ca3"
+    sha256 cellar: :any, arm64_tahoe:       "d59e009db1023168f2f67f608feb17b4cc1712d121b97856b19f382ac3ad2c40"
+    sha256 cellar: :any, arm64_sequoia:     "18446d6e52b91ad3bb4acfb45bffea43a71248434fc1bc94ac9f0db7cb6ae529"
+    sha256 cellar: :any, arm64_linux:       "b82cbb121c74cbe49d5d8308035edfafe7330d0d6518b5bac42332fe29b0c13f"
+    sha256 cellar: :any, x86_64_linux:      "a95eabd349ea99eb0240ba5b141fa41e8ec51bf0ce6019b95f4cdf3c74f750cf"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build",

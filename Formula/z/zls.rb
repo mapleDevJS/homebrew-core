@@ -1,35 +1,30 @@
 class Zls < Formula
   desc "Language Server for Zig"
   homepage "https://zigtools.org/zls/"
-  url "https://github.com/zigtools/zls/archive/refs/tags/0.15.1.tar.gz"
-  sha256 "40a4559c3007ed9333769fc3e111ed466403b53f31ad9242874a62ab385b331b"
+  url "https://github.com/zigtools/zls/archive/refs/tags/0.17.1.tar.gz"
+  sha256 "59dc5e8846b12dfd4da7e768ea29192dad621f30057dd4074e1b1746aedf6066"
   license "MIT"
   head "https://github.com/zigtools/zls.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "912517e70986dc8b31f03dd170ec42e4656b011839a7b9be0c411d9e15d3ed90"
-    sha256 arm64_sequoia: "722bdfcd3532ddc387d0ee1c01f08f89c5b95e6bc9f4a21bd35e8ca3ad9a2fdf"
-    sha256 arm64_sonoma:  "911834f15737777240a5067d7fca4fcf0835447b23a3859fbff8eb1792a9aa4b"
-    sha256 sonoma:        "62af47f178f960cc1bce1b884e20fa4152f36773d4b70a51dee9da6a5d8b866c"
-    sha256 arm64_linux:   "35c82e4a09bf0942d42852ba9a0d57ba07912c286af306e0746aa7afceb86101"
-    sha256 x86_64_linux:  "e1047a7ce5b87627cb4f024c7466db76e41e06f888164a8d0174f9901f48f287"
+    manifest_sha256 "1acbd5345f1cb190fadcf425d567d4dd99b2e8043c4a3f94967dfd83a364052c"
+    sha256 arm64_golden_gate: "4158a76afcbf4b847116ef83153dac87a2879991155949ed1c0bffe48b257e40"
+    sha256 arm64_tahoe:       "da14acabf6fa18128294a9e87d1fdf02ffe9b4b3cc1f89e8679fdd5304b3318c"
+    sha256 arm64_sequoia:     "bd11321fa09967597b5e8cccaf5cdba8cb84b745003f93f38c050308b36f5394"
+    sha256 arm64_linux:       "c44e2fb40e1f42a9f7c6c0cb26bd0ea78e30ef2213fb44f301094c6540d53e24"
+    sha256 x86_64_linux:      "466f9b83b3a168eb579f5410b8648e0487721407781d07f33e4bd520ddaa4e5a"
   end
 
   depends_on "zig"
 
+  deny_network_access!
+
+  def fetch
+    system "zig", "build", "--fetch"
+  end
+
   def install
-    # Fix illegal instruction errors when using bottles on older CPUs.
-    # https://github.com/Homebrew/homebrew-core/issues/92282
-    cpu = case ENV.effective_arch
-    when :arm_vortex_tempest then "apple_m1" # See `zig targets`.
-    when :armv8 then "xgene1" # Closest to `-march=armv8-a`
-    else ENV.effective_arch
-    end
-
-    args = []
-    args << "-Dcpu=#{cpu}" if build.bottle?
-
-    system "zig", "build", *args, *std_zig_args
+    system "zig", "build", *std_zig_args
   end
 
   test do

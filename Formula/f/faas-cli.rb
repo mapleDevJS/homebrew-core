@@ -1,8 +1,8 @@
 class FaasCli < Formula
   desc "CLI for templating and/or deploying FaaS functions"
   homepage "https://www.openfaas.com/"
-  url "https://github.com/openfaas/faas-cli/archive/refs/tags/0.18.8.tar.gz"
-  sha256 "4d0eaf6c01ebbd69dcee389c3446bb6ea0cf042cb6f92fd471b5ec7b2785db96"
+  url "https://github.com/openfaas/faas-cli/archive/refs/tags/0.18.18.tar.gz"
+  sha256 "1ca28894490767e8a4ee1e6cd20e173c8cf261572136a059abababf4ab37ec01"
   license "MIT"
   head "https://github.com/openfaas/faas-cli.git", branch: "master"
 
@@ -12,22 +12,27 @@ class FaasCli < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "adaa4ef0ef1be410575ade58f0797c7a1e2c185d3b8d5ed96425070e3582c62c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "adaa4ef0ef1be410575ade58f0797c7a1e2c185d3b8d5ed96425070e3582c62c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "adaa4ef0ef1be410575ade58f0797c7a1e2c185d3b8d5ed96425070e3582c62c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "52dafaf0046bd274a4b6b574dc176741ac520dab34aefec7317901eb108448d2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "061c10610fa92e25019ca8ae562376518cfe4d949f66dfa384df3c1e5cc20879"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2b66e4b5d91605455a548ef4856d84cf75b515ec5020057db5c28f9b5bb3c90a"
+    manifest_sha256 "323fc8124b07915073b35d1b750a2a3e6359a4a6b75638ccf687a404bef632a5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "72976660daf34feaba5cba88ef4aae18096a99e46d564a77755e885b351d4308"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "72976660daf34feaba5cba88ef4aae18096a99e46d564a77755e885b351d4308"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "72976660daf34feaba5cba88ef4aae18096a99e46d564a77755e885b351d4308"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1d2c90880f6859fd98cfd8b2b29ee508db50ccd45a4ddde512526d111ebf831c"
+    sha256 cellar: :any,                 x86_64_linux:      "2e0cfc5896255dc61dfb095eb730cb47baed7ff5c07e2ae7098073e192612afc"
   end
 
   depends_on "go" => :build
+
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["XC_OS"] = OS.kernel_name.downcase
     ENV["XC_ARCH"] = Hardware::CPU.intel? ? "amd64" : Hardware::CPU.arch.to_s
     project = "github.com/openfaas/faas-cli"
     ldflags = %W[
-      -s -w
       -X #{project}/version.GitCommit=
       -X #{project}/version.Version=#{version}
     ]
@@ -71,13 +76,13 @@ class FaasCli < Formula
     YAML
 
     begin
-      output = shell_output("#{bin}/faas-cli deploy --tls-no-verify -yaml test.yml 2>&1", 1)
+      output = shell_output("#{bin}/faas-cli deploy --tls-no-verify --yaml test.yml 2>&1", 1)
       assert_match "stat ./template/python/template.yml", output
 
       assert_match "dockerfile", shell_output("#{bin}/faas-cli template pull 2>&1")
       assert_match "node20", shell_output("#{bin}/faas-cli new --list")
 
-      output = shell_output("#{bin}/faas-cli deploy --tls-no-verify -yaml test.yml", 1)
+      output = shell_output("#{bin}/faas-cli deploy --tls-no-verify --yaml test.yml", 1)
       assert_match "Deploying: dummy_function.", output
 
       faas_cli_version = shell_output("#{bin}/faas-cli version")

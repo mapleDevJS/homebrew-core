@@ -1,9 +1,9 @@
 class Socat < Formula
   desc "SOcket CAT: netcat on steroids"
   homepage "http://www.dest-unreach.org/socat/"
-  url "https://distfiles.alpinelinux.org/distfiles/edge/socat-1.8.1.1.tar.gz"
-  mirror "http://www.dest-unreach.org/socat/download/socat-1.8.1.1.tar.gz"
-  sha256 "f68b602c80e94b4b7498d74ec408785536fe33534b39467977a82ab2f7f01ddb"
+  url "https://distfiles.alpinelinux.org/distfiles/edge/socat-1.8.1.3.tar.gz"
+  mirror "http://www.dest-unreach.org/socat/download/socat-1.8.1.3.tar.gz"
+  sha256 "06602ffd591e98c75b3dc1d66f0f19136cc666b0b2d95caad987d6ab2cb28097"
   license "GPL-2.0-only"
   compatibility_version 1
 
@@ -13,15 +13,27 @@ class Socat < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ac0c47bcebd304502db55e0a67b3fbca2af8b882c331f6f238f00f543c997ea6"
-    sha256 cellar: :any,                 arm64_sequoia: "34e3d8eabea5928b3f37d589b32d118c5aa47e3aef264da0d8b2470e3eb81787"
-    sha256 cellar: :any,                 arm64_sonoma:  "97441f063428c38f4313079e8bafc4ea2835b9c93a9f757ed3d7d022acd46f2d"
-    sha256 cellar: :any,                 sonoma:        "00617f292b2d5e3887321fead711ee7a7de79b773829027f872f66e898ce4bb5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8516bb17bc2e9ff8382a3038ec2ad58c2d2198224cbc1601e0086adeb5bed764"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3f5785c495d7e676ca4b2c34d16ad61363fb3c7efd5f2f7e2cc5e7bb1e413fa5"
+    rebuild 1
+    manifest_sha256 "8b76cd3f8f6bd29a624cdd93bcc01c314ef313a83bfd8048601c9105c7aa42e7"
+    sha256 cellar: :any, arm64_golden_gate: "8216d9bb5ee04d0c8c8099711a81846dbd5b90e8b012ba9be3205a5e4cd3be6d"
+    sha256 cellar: :any, arm64_tahoe:       "f59f7e2df3f1428f970cd4d7c260f316ff1378895319a6de915836d27eaf7ead"
+    sha256 cellar: :any, arm64_sequoia:     "31d9e7870de62e53e7735298a2f1757581053ddc78fddab97eec0a53097b999e"
+    sha256 cellar: :any, arm64_linux:       "fdb97fc1cb97cb27468ef27e9174aaa9a773200944917d1e73639256194014ba"
+    sha256 cellar: :any, x86_64_linux:      "f65c3124803b8f92bc474a82009327ed5420794cc82d0bccce827d065f94b909"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  # Apply Fedora patch to support OpenSSL 4.0. Same change is used by Debian
+  # (10-Use-OpenSSL-ASN1_STRING-accessor-functions-instead-o.patch)
+  patch do
+    url "https://src.fedoraproject.org/rpms/socat/raw/c0b6576097257ad24cd6f72948bada8bca9a588c/f/socat-1.8.1.0-openssl4.patch"
+    sha256 "66258fb1b1f65236ad8da8cbfb689485356423e7f280dc8e524dc012c11a5687"
+    type :unofficial
+  end
+
+  # Test connects to a remote host
+  allow_network_access! :test
 
   def install
     # NOTE: readline must be disabled as the license is incompatible with GPL-2.0-only,

@@ -1,8 +1,8 @@
 class Pnetcdf < Formula
   desc "Parallel netCDF library for scientific data using the OpenMPI library"
   homepage "https://parallel-netcdf.github.io/index.html"
-  url "https://parallel-netcdf.github.io/Release/pnetcdf-1.14.1.tar.gz"
-  sha256 "6f0f7221006c211fce9ddd2c008796b8c69dd717b2ad1be0b4027fc328fd3220"
+  url "https://parallel-netcdf.github.io/Release/pnetcdf-1.15.1.tar.gz"
+  sha256 "169c6adab08ba49154f14261225992601c573971b823c2066008a8ff57973f8a"
   license "NetCDF"
 
   livecheck do
@@ -11,13 +11,12 @@ class Pnetcdf < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "bf7af9e280e7cd4ed65b1224c5162e438019e694acaddf3879fb762df70b9613"
-    sha256 arm64_sequoia: "ec1741e4908ba779f792995be4683b91815886f71a064e528e386ad4a0f6da25"
-    sha256 arm64_sonoma:  "574fb8c333ad1b5c41f411214c8aafc8c16bba0fdae87adab77e0f156c14bc3b"
-    sha256 sonoma:        "b81de914fd1a1240034c507f426aa28b0cf959abd106824cf39fd7e030a1481a"
-    sha256 arm64_linux:   "f14a3eb2fdc8bdf79d7958132945e8756f9b5af261961efc7d943266b20a87cf"
-    sha256 x86_64_linux:  "8a3e4533fbc8a1a5d1267dfe81cb3a1ab389ac4b0971de4eb6ade996bc2cc7a6"
+    manifest_sha256 "59220a51718cf111d04d89a989c7e686a7a0501db2698f3e5be93c326569428b"
+    sha256 arm64_golden_gate: "0b71509e01f93cc7e846ebfbd5141c75bbf673c77155026cc79c27771ffa2482"
+    sha256 arm64_tahoe:       "521e5af7ae603eed617aa27e55fab4459944cf0d81393537759295c1e959e487"
+    sha256 arm64_sequoia:     "26c745ad7dec7dcda1ee1b5ade59a545bed659d2a0e30b8df27ac7f18c104b87"
+    sha256 arm64_linux:       "4845d6748856a9f7b8fae2eba47ad5bc7b1bbd4441d1ee164ef0d7586ca7b9d6"
+    sha256 x86_64_linux:      "a19b3da41ab1828ed5751fe1ea82b966d4c4b1b7913ba28a2c8f40360375b2b4"
   end
 
   depends_on "gcc"
@@ -25,10 +24,16 @@ class Pnetcdf < Formula
 
   uses_from_macos "m4" => :build
 
+  deny_network_access!
+
   def install
     system "./configure", "--disable-silent-rules",
                           "--enable-shared",
                           *std_configure_args
+
+    # Avoid references to Homebrew shims in the pnetcdf_version binary.
+    inreplace "src/utils/pnetcdf_version/Makefile", "#{Superenv.shims_path}/", ""
+
     system "make", "install"
   end
 

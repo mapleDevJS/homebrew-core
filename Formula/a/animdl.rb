@@ -7,21 +7,25 @@ class Animdl < Formula
   url "https://files.pythonhosted.org/packages/5b/79/4be6ac2caca32dea6fe500e5f5df9d74a3a5ce1d500175c3a7b69500bb3f/animdl-1.7.27.tar.gz"
   sha256 "fd97b278da4c82da88759993eaf6d8ad6fc3660d0f03de5b2151279c4ebd8370"
   license "GPL-3.0-only"
-  revision 3
+  revision 5
   head "https://github.com/justfoolingaround/animdl.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "31d6045f51f0ad86d4696f1495fde695d510085b93d02735b494dfa57dc47af7"
-    sha256 cellar: :any,                 arm64_sequoia: "c8db759e8141e82dbe9e2bfc2339ed94eabd21c4d18e17764accffad5f1c97a8"
-    sha256 cellar: :any,                 arm64_sonoma:  "59c492a560b7c5ad29ac21e570ba99d4bb7f6404f8239020c04c3d5bafb3ddce"
-    sha256 cellar: :any,                 sonoma:        "15786a704dfd7a853b2975ebdd9bf7395781a4c2296edfd4a531fa2e4b528190"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cff523802548c9ef82f30f9124670c90b68d9e390887645def5659efe1704aa9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "28ff3decc9d76ca9ec4c1f17da42fabdad07054aa7343ec096daf51032b7e774"
+    rebuild 1
+    manifest_sha256 "64b09b2eb7cd19e8633b6f4d337bf270b586a939bb12b6a365293a41c9eef697"
+    sha256 cellar: :any, arm64_golden_gate: "bf36eed3bcedf3c138f265c904214bd94ec03e5caefad1e6fb3f57df9e38c2ac"
+    sha256 cellar: :any, arm64_tahoe:       "1464716e132b361ec911d03da71a5d134bc7feb3d5f4e89d2fc4a2cdb536e89e"
+    sha256 cellar: :any, arm64_sequoia:     "02b9d736595715cdd28bf3b3a0b178ccdcd48f359b5542fb061cff13e872cacd"
+    sha256 cellar: :any, arm64_linux:       "e6a54eefebe21bee85a3559e86fbd44329e034b62080b7e68d170860146ed4ea"
+    sha256 cellar: :any, x86_64_linux:      "dfaa1760b144a23e534635eb3e4c1099ee5845612fa30216322d31b308fe4882"
   end
+
+  deprecate! date: "2026-04-27", because: :unmaintained
+  disable! date: "2027-04-27", because: :unmaintained
 
   depends_on "certifi"
   depends_on "libyaml"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   uses_from_macos "libxml2", since: :ventura
   uses_from_macos "libxslt"
@@ -39,8 +43,8 @@ class Animdl < Formula
   end
 
   resource "anyio" do
-    url "https://files.pythonhosted.org/packages/19/14/2c5dd9f512b66549ae92767a9c7b330ae88e1932ca57876909410251fe13/anyio-4.13.0.tar.gz"
-    sha256 "334b70e641fd2221c1505b3890c69882fe4a2df910cba14d97019b90b24439dc"
+    url "https://files.pythonhosted.org/packages/a9/d2/f4d173e22df740bc37b1db102b386ba719b66e95b0f0d751f556b387e6d2/anyio-4.15.1.tar.gz"
+    sha256 "9f28306018cbd6d329e64a36d58256edff76dd996fe423bc957326e578b82a94"
   end
 
   resource "click" do
@@ -74,13 +78,13 @@ class Animdl < Formula
   end
 
   resource "idna" do
-    url "https://files.pythonhosted.org/packages/6f/6d/0703ccc57f3a7233505399edb88de3cbd678da106337b9fcde432b65ed60/idna-3.11.tar.gz"
-    sha256 "795dafcc9c04ed0c1fb032c2aa73654d8e8c5023a7df64a53f39190ada629902"
+    url "https://files.pythonhosted.org/packages/f5/08/8eea9d4b8302028f3abb2c0813953f7aec26d33b7a8960ed760e65ff29fa/idna-3.20.tar.gz"
+    sha256 "a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44"
   end
 
   resource "lxml" do
-    url "https://files.pythonhosted.org/packages/ea/e2/3834472e7f18801e67a3cd6f3c203a5456d6f7f903cfb9a990e62098a2f3/lxml-5.2.1.tar.gz"
-    sha256 "3f7765e69bbce0906a7c74d5fe46d2c7a7596147318dbc08e4a2431f3060e306"
+    url "https://files.pythonhosted.org/packages/ef/f6/c15ca8e5646e937c148e147244817672cf920b56ac0bf2cc1512ae674be8/lxml-5.3.1.tar.gz"
+    sha256 "106b7b5d2977b339f1e97efe2778e2ab20e99994cbb0ec5e55771ed0795920c8"
   end
 
   resource "markdown-it-py" do
@@ -94,8 +98,8 @@ class Animdl < Formula
   end
 
   resource "multidict" do
-    url "https://files.pythonhosted.org/packages/1a/c2/c2d94cbe6ac1753f3fc980da97b3d930efe1da3af3c9f5125354436c073d/multidict-6.7.1.tar.gz"
-    sha256 "ec6652a1bee61c53a3e5776b6049172c53b6aaba34f18c9ad04f82712bac623d"
+    url "https://files.pythonhosted.org/packages/f9/79/84ddb5ba16c4eb2c69c71db76ae3c579fe546e511f7170c7e27eedbab7c1/multidict-7.1.0.tar.gz"
+    sha256 "61a4e5d81b8d4e4ad61964b230129e7a2b914793d96289029078fc9009f074ec"
   end
 
   resource "packaging" do
@@ -104,8 +108,8 @@ class Animdl < Formula
   end
 
   resource "pkginfo" do
-    url "https://files.pythonhosted.org/packages/24/03/e26bf3d6453b7fda5bd2b84029a426553bb373d6277ef6b5ac8863421f87/pkginfo-1.12.1.2.tar.gz"
-    sha256 "5cd957824ac36f140260964eba3c6be6442a8359b8c48f4adf90210f33a04b7b"
+    url "https://files.pythonhosted.org/packages/3e/ad/97538d5a1041d8d3ba155075b0b35248cf8538e1f1ec764f1d117962b01d/pkginfo-1.13.tar.gz"
+    sha256 "4f70471c643f71fe84a06230c0e33c5c5b12a33b2fd21bff14ddaef5a974adb1"
   end
 
   resource "pycryptodomex" do
@@ -114,8 +118,8 @@ class Animdl < Formula
   end
 
   resource "pygments" do
-    url "https://files.pythonhosted.org/packages/c3/b2/bc9c9196916376152d655522fdcebac55e66de6603a76a02bca1b6414f6c/pygments-2.20.0.tar.gz"
-    sha256 "6757cd03768053ff99f3039c1a36d6c0aa0b263438fcab17520b30a303a82b5f"
+    url "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz"
+    sha256 "610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c"
   end
 
   resource "pyyaml" do
@@ -160,6 +164,8 @@ class Animdl < Formula
   # blocks needed to be manually bumped to newer versions.
   patch :DATA
 
+  allow_network_access! [:build, :test]
+
   def install
     virtualenv_install_with_resources
 
@@ -167,12 +173,8 @@ class Animdl < Formula
   end
 
   test do
-    (testpath/"config.yml").write <<~YAML
-      default_provider: animixplay
-    YAML
-
-    assert_match "One Piece Film", shell_output("#{bin}/animdl search 'one piece' 2>&1")
     assert_match "animdl, version #{version}", shell_output("#{bin}/animdl --version")
+    assert_match "Aired @", shell_output("#{bin}/animdl schedule")
   end
 end
 

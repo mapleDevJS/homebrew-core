@@ -1,8 +1,8 @@
 class DockerCompose < Formula
   desc "Isolated development environments using Docker"
   homepage "https://docs.docker.com/compose/"
-  url "https://github.com/docker/compose/archive/refs/tags/v5.1.1.tar.gz"
-  sha256 "32cc81d0a79004c10c6c30052ad96d0a8a72c7e22412aa80da1f8f4c468d3dc1"
+  url "https://github.com/docker/compose/archive/refs/tags/v5.8.1.tar.gz"
+  sha256 "5ed75d95a0aface6495a2aefc0a46c1fb56d0889abdf0840dc02c372a2ae7430"
   license "Apache-2.0"
   head "https://github.com/docker/compose.git", branch: "main"
 
@@ -15,24 +15,25 @@ class DockerCompose < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "716f6a211e08e4f647e90e6cee4f08b9763951b833a0000279bd6df40a412d17"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "efd44dd0e422c78578b4dd5783d98397d5340685b568d46f3c86523c33b6c027"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e1ef0934e94c85a14cceec14e54d3ced69eded8a84777d975003a75785934fd2"
-    sha256 cellar: :any_skip_relocation, sonoma:        "cf3d45e8c3778a64a4bda2dc4f4e9472e76e8ec8be276af8b6ba51a85977711e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f11a9edc0ba131e81c745700a006e1f1a82d074c11d872448cd0c8ed5e623b20"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "053a309694de7bbca11118a83ca0382d94917f87490da0dd107e5df0ca724635"
+    manifest_sha256 "74250862de807c42c2191dfd276ddeea2a32ae5daebbfab436c61244744e638c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3b0e077a8df0e952f5ca040c6c171347bf04564b811af94123727d47bef3a170"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a5a4a966e9c32cfd35c886735f2cb5301b176a63b9c7a1bdc279720b98867a92"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "bd97ac3447b1125a0dfa92d109a92a387d3d5ad9a499c3741c78a6da51ab067a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "dcece0cdfaf93c386d945f697eaf25ab2f0b8516f07909721826897710701854"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "53f3ff3dfb7d50a3b1ad2621b336f053047d90f24af7c8ea148f0bdd9568bbf8"
   end
 
   depends_on "go" => :build
 
-  conflicts_with cask: "docker-desktop"
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["CGO_ENABLED"] = OS.mac? ? "1" : "0"
-    ldflags = %W[
-      -s -w
-      -X github.com/docker/compose/v#{version.major}/internal.Version=#{version}
-    ]
+    ldflags = %W[-X github.com/docker/compose/v#{version.major}/internal.Version=#{version}]
     tags = %w[fsnotify] if OS.mac?
     system "go", "build", *std_go_args(ldflags:, tags:), "./cmd"
 

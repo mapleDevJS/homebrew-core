@@ -1,19 +1,34 @@
 class Varlock < Formula
   desc "Add declarative schema to .env files using @env-spec decorator comments"
   homepage "https://varlock.dev"
-  url "https://registry.npmjs.org/varlock/-/varlock-0.7.1.tgz"
-  sha256 "1fae1917eae0be7b07f1c45520045f3bbb403d15982d7844ce7da6664f16cba4"
+  url "https://registry.npmjs.org/varlock/-/varlock-1.26.0.tgz"
+  sha256 "c2ff2f6af38ad28dc1074e4cc7bce43cf3c7a3a90c9e4c414907179a6723ba83"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "c02261b5e59706e4d9d0b14126f1c131f397c1e017a52ef27854c43beb2ac16e"
+    manifest_sha256 "4b852300701ff3cbf595a0d09ff6d81e97ea55f64831ccdcdc950cdb174bcf39"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e8891f5be389ecb07a0bfcc1823166ee6cfc7c1dcd3cf847bccb68b61411743a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e8891f5be389ecb07a0bfcc1823166ee6cfc7c1dcd3cf847bccb68b61411743a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e8891f5be389ecb07a0bfcc1823166ee6cfc7c1dcd3cf847bccb68b61411743a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d205174363ae5c8745ba0f4374d1385875960caebff62203fe144fce7629b339"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "329b332e2fdbcc09dbf5d1626bd57e56508a88bf7b2c2a7351c9bf833ec98e94"
   end
 
   depends_on "node"
 
+  allow_network_access! :build
+
   def install
     system "npm", "install", *std_npm_args
     bin.install_symlink libexec.glob("bin/*")
+
+    arch = Hardware::CPU.intel? ? "x64" : Hardware::CPU.arch.to_s
+    mac_bin = "VarlockEnclave.app/Contents/MacOS/varlock-local-encrypt"
+    libexec.glob("lib/node_modules/varlock/node_modules/@varlock/native-helper-*").each do |dir|
+      platform = dir.basename.to_s.delete_prefix("native-helper-")
+      rm_r(dir) if OS.linux? && platform != "linux-#{arch}"
+      deuniversalize_machos dir/mac_bin if OS.mac? && platform == "darwin"
+    end
   end
 
   test do

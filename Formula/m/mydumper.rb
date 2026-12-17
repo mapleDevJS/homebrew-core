@@ -1,8 +1,8 @@
 class Mydumper < Formula
   desc "MySQL logical backup tool"
   homepage "https://github.com/mydumper/mydumper"
-  url "https://github.com/mydumper/mydumper/archive/refs/tags/v0.21.3-1.tar.gz"
-  sha256 "a6a6b4db319e67663410f26462597dfe22a0b34600ee35ada4180df07d8c6ce7"
+  url "https://github.com/mydumper/mydumper/archive/refs/tags/v1.0.19-1.tar.gz"
+  sha256 "03c2db71c62af5db4b12ee0c50b43b841c45efab36c8f1073f6d0d0c92d9bcad"
   license "GPL-3.0-or-later"
   head "https://github.com/mydumper/mydumper.git", branch: "master"
 
@@ -13,12 +13,12 @@ class Mydumper < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6ceae1418a596ebf672a7f921bcbb298b1428408b1fd23e7ef14877c19b3ba39"
-    sha256 cellar: :any,                 arm64_sequoia: "81b5f87b490b85a6d817c153027495a6054d753b5003b3a72b1816343643a44a"
-    sha256 cellar: :any,                 arm64_sonoma:  "d34929334ef51c9f56e40536e16ef56af28957095bbadbdf449f635895e59e7d"
-    sha256 cellar: :any,                 sonoma:        "c1e1e4fe3ccb3b602d2fcf678e9c0626374cc970f53c2c3d9ffd3bd74d19cc9a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "151822263f8176405cf8c3dc1329c1c1736294512d756b5b256c439e0e3bc010"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "83fd06ce8a05b9badcd029600ebe977effdf8146e3718e602d89f39b2b9cf61b"
+    manifest_sha256 "2ad969737f11c920b5ae650436a4fde5a120ab22be928f0eabc3974d18a332c4"
+    sha256 cellar: :any, arm64_golden_gate: "233af161a27e9117aa45375db2e16870ae6f7187abb85230b86c7e50b9aeaae2"
+    sha256 cellar: :any, arm64_tahoe:       "3e8448d791f07c24f3bdd8077532f85e9d5fee1bcb39ee73dfb498dacfdb56ce"
+    sha256 cellar: :any, arm64_sequoia:     "7e0c50087579b76b96bf4f7c6e6f61dd6900da199cdea709f1c00da58efa84dd"
+    sha256 cellar: :any, arm64_linux:       "7691149b7085d6cae4167e22d3c94631fadae7e9a9a34396180ba57bcea4e24b"
+    sha256 cellar: :any, x86_64_linux:      "9ca01016b6cc557b2e050e1bc6da3ae18fcda85b6c8af3ef297d2473d11b7262"
   end
 
   depends_on "cmake" => :build
@@ -28,18 +28,17 @@ class Mydumper < Formula
   depends_on "mariadb-connector-c"
   depends_on "pcre2"
 
-  on_macos do
-    depends_on "openssl@3"
-  end
+  deny_network_access!
 
   def install
+    ENV.append "LDFLAGS", "-Wl,-dead_strip_dylibs" if OS.mac? # avoid openssl linkage
+
     # Avoid installing config into /etc
     inreplace "CMakeLists.txt", "/etc", etc
 
     # Override location of mysql-client
     args = %W[
-      -DMYSQL_CONFIG_PREFER_PATH=#{Formula["mariadb-connector-c"].opt_bin}
-      -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+      -DMYSQL_CONFIG_PREFER_PATH=#{formula_opt_bin("mariadb-connector-c")}
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
@@ -48,6 +47,7 @@ class Mydumper < Formula
   end
 
   test do
-    system bin/"mydumper", "--help"
+    assert_match "metadata file was not found",
+                 shell_output("#{bin}/myloader --directory=#{testpath} 2>&1", 1)
   end
 end

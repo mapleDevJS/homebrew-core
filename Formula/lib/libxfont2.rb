@@ -1,18 +1,18 @@
 class Libxfont2 < Formula
   desc "X11 font rasterisation library"
   homepage "https://www.x.org/"
-  url "https://xorg.freedesktop.org/archive/individual/lib/libXfont2-2.0.7.tar.gz"
-  sha256 "90b331c2fd2d0420767c4652e007d054c97a3f03a88c55e3b986bd3acfd7e338"
+  url "https://xorg.freedesktop.org/archive/individual/lib/libXfont2-2.0.10.tar.gz"
+  sha256 "f43ccbc4c65f24ee1d5130cf96e0f2146f34c41461d461625804df995809f5e5"
   license "MIT"
-  revision 1
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6923bb0f5f8d3af8c1165951de8d6132aa1de17c9882fc0fc2ed051f7b63ca7a"
-    sha256 cellar: :any,                 arm64_sequoia: "ad1d313f2572ce8515429bc8dd9dab2ac9a4cc7e0b9f0510c7d4647968fc2b49"
-    sha256 cellar: :any,                 arm64_sonoma:  "ffd1d65361a267305f7c2b0fc21f4e53cc0b1dd7cf6f5553d2ea9c9c52533436"
-    sha256 cellar: :any,                 sonoma:        "41518f66f53d9ac2efc2c7fde9e919b9ed92b1eb91b0c4631fbec59022a966d1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fce39009ed7ef80c230e3663b17fb82b70faeb4796e8a058cc3a0cfdebae5ab4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "33b750be1b1a0603cff595ed46908b6ce9cf7daa3ce8170ba8da567551b554a2"
+    manifest_sha256 "294ae2b9f87534bb1735338c0fbecb22e1f51d51cf65bec1d610b6a7bf0bc767"
+    sha256 cellar: :any, arm64_golden_gate: "fdf812eece2209a7bf52fed52b6658bea7b651aee03a95996fb69dc6968a4136"
+    sha256 cellar: :any, arm64_tahoe:       "ce5c825e6595df717295ca49419962867c400fcc10a86d2acb79b7a28209f884"
+    sha256 cellar: :any, arm64_sequoia:     "1315cc810bc802797f0250acf4eacb23de0851d251b21ce8284b33f80abea9e1"
+    sha256 cellar: :any, arm64_linux:       "7a8af606c8ec92a1e3075497e1d5a92e73c94159215c305871e4232cabfee1ca"
+    sha256 cellar: :any, x86_64_linux:      "76e8046945c94f1b3ff65b8113e7b7ad066c0b50e4a005d624e17a927f7f43fd"
   end
 
   depends_on "pkgconf" => :build
@@ -28,6 +28,8 @@ class Libxfont2 < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     configure_args = %w[
@@ -57,7 +59,7 @@ class Libxfont2 < Formula
     C
 
     system ENV.cc, "test.c", "-o", "test",
-      "-I#{include}", "-I#{Formula["xorgproto"].include}",
+      "-I#{include}", "-I#{formula_opt_include("xorgproto")}",
       "-L#{lib}", "-lXfont2"
     system "./test"
   end

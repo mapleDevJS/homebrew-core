@@ -1,29 +1,40 @@
 class AgePluginSe < Formula
   desc "Age plugin for Apple Secure Enclave"
   homepage "https://github.com/remko/age-plugin-se"
-  url "https://github.com/remko/age-plugin-se/archive/refs/tags/v0.1.4.tar.gz"
-  sha256 "52d9b9583783988fbe5e94bbe72089a870d128a2eba197fc09a95c13926fb27a"
+  url "https://github.com/remko/age-plugin-se/archive/refs/tags/v0.3.0.tar.gz"
+  sha256 "41bc20cfd8017a16dffa9aa8c197b4aa332e8839ab989cdceb7e59c441b72738"
   license "MIT"
   head "https://github.com/remko/age-plugin-se.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "55a0b7d025debf0f2de2c023e0590391e04deedea8c90068d041dd2926616d26"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b1a850c11897c463a544f04473ce8ed580cba03618ff480e6acf5c7ed4d856bd"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "fdafa89da43cac1983dbc16e5f974766b729c8eda0fe79b67f85f55c546da28f"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "a1e9f1d63e3860bb88c049baa8b4adaacb3263ce69b95b3bd78951752ad576fe"
-    sha256 cellar: :any_skip_relocation, sonoma:        "599dfc3ab78c9c6cf7bbacf9e3e0feab93a092d7689b66d485a6c8fc5971cdcc"
-    sha256 cellar: :any_skip_relocation, ventura:       "b5be656138ce5035388f1430e884a0ef0424464c409c45d1ef1a7d8f439f83d3"
+    manifest_sha256 "01c5e52f6d14408c9d6230a1af2af11bf1f3ff0f1c1e1dc743fa976faef517b6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "98e824c524f8031275e683db5769f05c694e499b16d686867b9f41a46c08d042"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "527f6175e0924134004065b9028238b684ccbf23752e483170d0f5290e03c5e2"
+    sha256 cellar: :any,                 arm64_linux:       "63f13144e3ccd59f6bbefaebaee62239ef27864edf12e8f964aac6ba559ab1b5"
+    sha256 cellar: :any,                 x86_64_linux:      "6dc329a8135147c15ae098094e333b4eed46f867947213cbc75defc2e8123d6c"
   end
 
   depends_on "scdoc" => :build
-  depends_on xcode: ["14.0", :build]
   depends_on "age" => :test
-  depends_on :macos
-  depends_on macos: :ventura
+
+  uses_from_macos "swift" => :build
+
+  on_macos do
+    depends_on macos: :tahoe # cannot build on Sequoia with Swift 6.2
+  end
+
+  deny_network_access!
+
+  def fetch
+    # SwiftPM tries to apply its own sandbox, which cannot nest inside the
+    # build sandbox; Homebrew's sandbox still confines the whole process.
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
 
   def install
-    system "make", "PREFIX=#{prefix}", "RELEASE=1", "all"
-    system "make", "PREFIX=#{prefix}", "RELEASE=1", "install"
+    args = ["PREFIX=#{prefix}", "RELEASE=1", "SWIFT_BUILD_FLAGS=#{std_swift_args.join(" ")}"]
+    system "make", *args, "all"
+    system "make", *args, "install"
   end
 
   test do

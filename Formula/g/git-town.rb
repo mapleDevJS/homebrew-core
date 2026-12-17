@@ -1,25 +1,26 @@
 class GitTown < Formula
   desc "High-level command-line interface for Git"
   homepage "https://www.git-town.com/"
-  url "https://github.com/git-town/git-town/archive/refs/tags/v22.7.1.tar.gz"
-  sha256 "1d7f136d5b932593281614f7a5ae2fbb8cf219233efe43022a9f93241c926478"
+  url "https://github.com/git-town/git-town/archive/refs/tags/v24.3.0.tar.gz"
+  sha256 "6ceaceef7fa5fb6df515de486fe5c534e71f1e0cfb94d54de6214c0ef2905a12"
   license "MIT"
   head "https://github.com/git-town/git-town.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fce8b70d6c9d1d0c3cc0f5126fa75c4c017178dfedeee0580b5359c4addc6df4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fce8b70d6c9d1d0c3cc0f5126fa75c4c017178dfedeee0580b5359c4addc6df4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "fce8b70d6c9d1d0c3cc0f5126fa75c4c017178dfedeee0580b5359c4addc6df4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9f9ccc510e87e6b1f75d47abedce1140bb7c8813aa4bdaef45cfbf8f744912ac"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "85213a05d214ce5b3d4095239fc5dfce68e2574accfdf305482e0f0c84307382"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c7d9b2922195885cfbf0415c236ab0b708c82c861b6b49becc49e11979aa1110"
+    manifest_sha256 "87b119596e63861e79c85592a60480c75e87a2657dec61075a4c146fd8fa2088"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d11fe3a2936aa9a1c250be25c084199ce1b14dbfdac6c98d693956bd5fa6b1c6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d11fe3a2936aa9a1c250be25c084199ce1b14dbfdac6c98d693956bd5fa6b1c6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d11fe3a2936aa9a1c250be25c084199ce1b14dbfdac6c98d693956bd5fa6b1c6"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "20df70b14a3ea860a593c9ca03e753da12f98481b2ccddb9ba060c9c2549bea0"
+    sha256 cellar: :any,                 x86_64_linux:      "103e66c6e83ed9f692c114f17c10dd98ba74a82eabccff3715ddd8c410a42bd2"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/git-town/git-town/v#{version.major}/src/cmd.version=v#{version}
       -X github.com/git-town/git-town/v#{version.major}/src/cmd.buildDate=#{time.strftime("%Y/%m/%d")}
     ]

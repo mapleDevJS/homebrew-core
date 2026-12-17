@@ -1,19 +1,18 @@
 class HdrhistogramC < Formula
   desc "C port of the HdrHistogram"
   homepage "https://github.com/HdrHistogram/HdrHistogram_c"
-  url "https://github.com/HdrHistogram/HdrHistogram_c/archive/refs/tags/0.11.9.tar.gz"
-  sha256 "0eb5fdb9f1f8c4b9c6eb319502f8d9e28991afffb8418672a61741993855650e"
+  url "https://github.com/HdrHistogram/HdrHistogram_c/archive/refs/tags/0.12.1.tar.gz"
+  sha256 "b2cff564b49f900e7f951c95428100a4aed36561703237ffc5e41b4843d804ce"
   license any_of: ["CC0-1.0", "BSD-2-Clause"]
   compatibility_version 1
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "d6176ee0c8f1da767cf07c9bc3f1481de19d9e500cafaa1896065ab2e5961cf9"
-    sha256 cellar: :any,                 arm64_sequoia: "8e2ebaf0b19adeda703f29a398f06a370bfc26e1c491e5485581b897c376180d"
-    sha256 cellar: :any,                 arm64_sonoma:  "4d62d2a9add2e38b3a446786b87a533fa5ffe737d32511cad60cabc60c81df66"
-    sha256 cellar: :any,                 sonoma:        "890f9ac2df4f21715c3e14a8e3cc370004e8959268ef36246494ed4043be85b8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e5af92ae3629352a0e39691af319f65ca20108cf56acb807661408a63f57ef29"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "10d7ecdf95eb22af3ba8e15175e25cf00a88ec7357171f96dfb9cf3d529528c4"
+    manifest_sha256 "2d17d280bd07b185227ab2bd91d49b5c856a44f923b9989894db7d2b1b66687d"
+    sha256 cellar: :any, arm64_golden_gate: "1aadec5ca79aaa35ac1a23a67d68b5890d2c94da125ee9ad3b7d6412770296c1"
+    sha256 cellar: :any, arm64_tahoe:       "4fabc58a96b5d3444a23dfdb3963aa6d8b30ce7939ee445b01891822e9236726"
+    sha256 cellar: :any, arm64_sequoia:     "9ac2a2b0243ba0f796abfb23928e0362fbaa1b447354bb24b63fb96c901d0ed2"
+    sha256 cellar: :any, arm64_linux:       "3af4fb4d544da1208e4544b933d318808e7dd0dbbc35bb309bc39afcebcab416"
+    sha256 cellar: :any, x86_64_linux:      "5c10dd53f8f44d1ae7ef10a0ba3247c159b810a418b3a232d447a394289125c3"
   end
 
   depends_on "cmake" => :build
@@ -21,6 +20,8 @@ class HdrhistogramC < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DHDR_HISTOGRAM_BUILD_PROGRAMS=OFF", *std_cmake_args

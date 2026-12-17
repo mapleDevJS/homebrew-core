@@ -1,9 +1,10 @@
 class GhcAT912 < Formula
   desc "Glorious Glasgow Haskell Compilation System"
   homepage "https://haskell.org/ghc/"
-  url "https://downloads.haskell.org/~ghc/9.12.3/ghc-9.12.3-src.tar.xz"
-  sha256 "209023906ce460e5288c9844b728a7f704868269489dc724ed097da550f6e869"
+  url "https://downloads.haskell.org/~ghc/9.12.4/ghc-9.12.4-src.tar.xz"
+  sha256 "02d1ee5080acf00e135b93b238f09015b06ff27254cde59669cf57c42c2bee43"
   license "BSD-3-Clause"
+  compatibility_version 1
 
   livecheck do
     url "https://www.haskell.org/ghc/"
@@ -14,20 +15,19 @@ class GhcAT912 < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any, arm64_tahoe:   "974efd21c2d102bef032deda1fd84797de3d1a4fc31c830909a3b14f0a818efc"
-    sha256 cellar: :any, arm64_sequoia: "3098b4b787e74efa3fab6eac809a9cff6e60a3f636cfd4f4774ee62a510b53e4"
-    sha256 cellar: :any, arm64_sonoma:  "1668903020a562e2c379bf45b9dfa24c903ec14b1250f08a099e0d37e4f673bb"
-    sha256 cellar: :any, sonoma:        "fb9b19af6f902adc6f232dbbade63cac05e4e22f7c0295b5dc530e3b66b137df"
-    sha256               arm64_linux:   "faceab6474296726233b4365eeef8c9b035fae6516b16a681eb6973cc07a9275"
-    sha256               x86_64_linux:  "e56eddd2078e065ec3580bdbacbdc49cae97a1813c3a69b25792a7ef8b54db30"
+    manifest_sha256 "7a082805aacb371d66f77a888947515027511160ef63024e6b8f496d7067707d"
+    sha256 cellar: :any, arm64_golden_gate: "e2c23f3f66da5105a223973127cccbc7c390026dd82f8a312aaad25916b3a48b"
+    sha256 cellar: :any, arm64_tahoe:       "b77c10e1ebf331a8a90c022f1eb3578c18c9f841fc736e47f50ca51f98da51b9"
+    sha256 cellar: :any, arm64_sequoia:     "1611dc3f9cfb311161482efad812660eda84fd14cf0c30e482c02c28730a0fe9"
+    sha256               arm64_linux:       "8629b6af9428b10fa30d79c772b4c8170e5f02c83448b8704d1b6ca8a199186c"
+    sha256               x86_64_linux:      "99e0f11fa78962b4003b2d55ce52fe5c54c15e102e4c811f78d15c0994e7f978"
   end
 
   keg_only :versioned_formula
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
-  depends_on "python@3.14" => :build
+  depends_on "python@3.15" => :build
   depends_on "sphinx-doc" => :build
   depends_on "xz" => :build
   depends_on "gmp"
@@ -36,18 +36,13 @@ class GhcAT912 < Formula
   uses_from_macos "libffi"
   uses_from_macos "ncurses"
 
-  # Build uses sed -r option, which is not available in Catalina shipped sed.
-  on_catalina :or_older do
-    depends_on "gnu-sed" => :build
-  end
-
   on_linux do
     on_arm do
       # _build/stage1/compiler/build/GHC.p_dyn_o:(.text..LsO5W_info+0x198): relocation truncated to fit:
       # R_AARCH64_JUMP26 against symbol `ghczm9zi12zi3zminplace_GHCziUtilsziPanic_showGhcException_info'
       # defined in .text.ghczm9zi12zi3zminplace_GHCziUtilsziPanic_showGhcException_info section in
       # _build/stage1/compiler/build/GHC/Utils/Panic.p_dyn_o
-      depends_on "gcc@12" => :build
+      depends_on "binutils" => :build
     end
   end
 
@@ -98,14 +93,6 @@ class GhcAT912 < Formula
     end
   end
 
-  # Apply open MR fix for regression similar to Fedora
-  # https://discourse.haskell.org/t/critical-code-generation-bug-with-ghc-9-12-3/13505
-  # https://gitlab.haskell.org/ghc/ghc/-/merge_requests/15264
-  patch do
-    url "https://gitlab.haskell.org/ghc/ghc/-/commit/65370007e2d9f1976fbcfbb514917fb111117148.diff"
-    sha256 "09e9e9313134959b90c8222213e5ab8af7d6dbd10a5c25454d7b85eced281eb8"
-  end
-
   def install
     # ENV.cc and ENV.cxx return specific compiler versions on Ubuntu, e.g.
     # gcc-11 and g++-11 on Ubuntu 22.04. Using such values effectively causes
@@ -117,12 +104,12 @@ class GhcAT912 < Formula
     ENV["CC"] = ENV["ac_cv_path_CC"] = OS.linux? ? "cc" : ENV.cc
     ENV["CXX"] = ENV["ac_cv_path_CXX"] = OS.linux? ? "c++" : ENV.cxx
     ENV["LD"] = ENV["MergeObjsCmd"] = "ld"
-    ENV["PYTHON"] = which("python3.14")
+    ENV["PYTHON"] = python3
 
     binary = buildpath/"binary"
     args = %W[
-      --with-gmp-includes=#{Formula["gmp"].opt_include}
-      --with-gmp-libraries=#{Formula["gmp"].opt_lib}
+      --with-gmp-includes=#{formula_opt_include("gmp")}
+      --with-gmp-libraries=#{formula_opt_lib("gmp")}
     ]
     resource("binary").stage do
       system "./configure", "--prefix=#{binary}", *args
@@ -130,16 +117,13 @@ class GhcAT912 < Formula
     end
 
     ENV.prepend_path "PATH", binary/"bin"
-    # Build uses sed -r option, which is not available in Catalina shipped sed.
-    ENV.prepend_path "PATH", Formula["gnu-sed"].libexec/"gnubin" if OS.mac? && MacOS.version <= :catalina
-
     resource("cabal-install").stage { (binary/"bin").install "cabal" }
     system "cabal", "v2-update"
 
     if OS.mac?
       # https://gitlab.haskell.org/ghc/ghc/-/issues/22595#note_468423
-      args << "--with-ffi-libraries=#{MacOS.sdk_path_if_needed}/usr/lib"
-      args << "--with-ffi-includes=#{MacOS.sdk_path_if_needed}/usr/include/ffi"
+      args << "--with-ffi-libraries=#{MacOS.sdk_path}/usr/lib"
+      args << "--with-ffi-includes=#{MacOS.sdk_path}/usr/include/ffi"
     end
 
     system "./configure", "--prefix=#{prefix}", "--disable-numa", "--with-system-libffi", *args
@@ -151,6 +135,10 @@ class GhcAT912 < Formula
       --docs=no-sphinx-html
       --docs=no-sphinx-pdfs
     ]
+    # Build PIC so static libraries can be used to build PIE in dependents. This is the default on ARM:
+    # https://gitlab.haskell.org/ghc/ghc/-/blob/ghc-9.12.4-release/compiler/GHC/Driver/DynFlags.hs#L1298-1322
+    hadrian_args << "*.*.ghc.*.opts += -fPIC -fexternal-dynamic-refs" if OS.linux? && !Hardware::CPU.arm?
+
     # Let hadrian handle its own parallelization
     ENV.deparallelize { system "hadrian/build", "install", *hadrian_args }
 
@@ -159,8 +147,8 @@ class GhcAT912 < Formula
     (lib/"ghc-#{version}/lib/package.conf.d/package.cache.lock").unlink
   end
 
-  def post_install
-    system bin/"ghc-pkg", "recache"
+  post_install_steps do
+    run "ghc-pkg", args: ["recache"], base: :bin
   end
 
   test do

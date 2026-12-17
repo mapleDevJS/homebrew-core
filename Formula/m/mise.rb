@@ -1,8 +1,8 @@
 class Mise < Formula
   desc "Polyglot runtime manager (asdf rust clone)"
   homepage "https://mise.jdx.dev/"
-  url "https://github.com/jdx/mise/archive/refs/tags/v2026.4.3.tar.gz"
-  sha256 "8afc088e854702de4c0dd79b58d1ae827b8d2ed4e9d4d07cefdd29afc2ef5939"
+  url "https://github.com/jdx/mise/archive/refs/tags/v2026.12.10.tar.gz"
+  sha256 "6424116af8a10bcc57b331da1a0f0ce85249d20ff95e4f568533818063a4a146"
   license "MIT"
   head "https://github.com/jdx/mise.git", branch: "main"
 
@@ -12,12 +12,12 @@ class Mise < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c4088e794639217228d9b795a04265def44720408ec8b29705b137fc56c54430"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4218c493f80c61e08c4b4929f3a6fbfeda6eb00d3c258e66278fbcd1b95312a4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ec0b4a66425c1a11d63135d87f719dfec9210b0351600724b09c5f7d609855cc"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9b49199b3d3570fb823c25d1132f500c1cac8ef9bebc405db51ee86842c1129e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "39d23c7ed70f28384da55fe4a60b67bda4cb74318fbfd9ff0c80953cfdae87b9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b2e3be5cd8c58545b76227cf8cfe4460e60521e8af8d2b812f2a62e6ca36806f"
+    manifest_sha256 "4a75d2a836909e79e0367dc265e204baaf4a77ab283b2cfad1679347e69d9540"
+    sha256               arm64_golden_gate: "d626181801b9022cbc5010eb7a971027fadf8e74882fc4a33e9aafa2e75bd318"
+    sha256               arm64_tahoe:       "5210db43b51fa3c8d90d30a76c991a0a557d200b7279ae60280d9dae1578e776"
+    sha256               arm64_sequoia:     "fce93ba620234dffce5f8ca33e09ace24f5cd76d01cb993a65214aed58c30041"
+    sha256 cellar: :any, arm64_linux:       "14843fadd9ee59f01f8a7fdc4315b4f34d495a634ac32a14b4dea94d57e23c96"
+    sha256 cellar: :any, x86_64_linux:      "4753be0816941ec65e37846e45acc1ced7ba2c5a2a7d4597138027470c7d7265"
   end
 
   depends_on "cmake" => :build
@@ -25,18 +25,18 @@ class Mise < Formula
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
 
-  depends_on "usage"
-
   uses_from_macos "bzip2"
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
   end
+
+  # downloads crates during install and binaries in the test
+  deny_network_access! :postinstall
 
   def install
     # Ensure that the `openssl` crate picks up the intended library.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix if OS.linux?
 
     system "cargo", "install", *std_cargo_args
     man1.install "man/man1/mise.1"

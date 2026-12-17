@@ -1,25 +1,30 @@
 class Gogcli < Formula
   desc "Google Suite CLI"
   homepage "https://gogcli.sh"
-  url "https://github.com/steipete/gogcli/archive/refs/tags/v0.12.0.tar.gz"
-  sha256 "672bb7805653b7e62f26cc527352202fe313b821a8c543f7a38a065c7204b6b0"
+  url "https://github.com/openclaw/gogcli/archive/refs/tags/v0.49.0.tar.gz"
+  sha256 "46da5aad07c534b3dd5b43a331e5cf18a52fb4ab2144fdf6a2c3e7b61ba35de7"
   license "MIT"
-  head "https://github.com/steipete/gogcli.git", branch: "main"
+  head "https://github.com/openclaw/gogcli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "af4e0ca4eafcc538e670fd6f9ed4110d1e6bc5f03e73ddd49774c0de43278be2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "68f1fba0f9714b8824a91b9231693ba980619b9a6ad622d1908760d3eb7760e5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7d4e2172951bfec7969d35b04f3207bd5fa51c74bad436c11f8095d216b2d222"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0869c38643efc44062b881e497eee74820ac743b3fe93780b23b84a4c5016aa6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5963f8b09a64fe9ca484037c9e10bf9dd913c2083022a8a4c094075003926ed9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "779e8c797ddcd2696c44f5ebc2ee2720f227522bb58c37739f722ed28ce81a19"
+    manifest_sha256 "e7204351e18969506164c3079a98ba72587a915e10f0dd1bd7db84587941766f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0b8d36ab973a466557b92f5e5ec1beeb110ec021df516b7b428285f09ca35456"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e113a04185d5fc9c5cef36d39d54b3d72da93c215ebd01b4f5a7a2762ae4c9b7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "83f4062412520f6a25139341de536fb45cf9b9a89fe380b79b625b94c547a2fe"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b0235628731d7c4de0946a4d3ff22eac90d2d865896ce0ba472ade91611e0e55"
+    sha256 cellar: :any,                 x86_64_linux:      "4e633bbb8105b96f8b548074675f328ae1ac0e6c9ee3e7e94ffce7115c1b4c1b"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/steipete/gogcli/internal/cmd.version=#{version}
       -X github.com/steipete/gogcli/internal/cmd.commit=#{tap.user}
       -X github.com/steipete/gogcli/internal/cmd.date=#{time.iso8601}

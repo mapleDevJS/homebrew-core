@@ -1,39 +1,45 @@
 class Abseil < Formula
   desc "C++ Common Libraries"
   homepage "https://abseil.io"
-  url "https://github.com/abseil/abseil-cpp/archive/refs/tags/20260107.1.tar.gz"
-  sha256 "4314e2a7cbac89cac25a2f2322870f343d81579756ceff7f431803c2c9090195"
+  url "https://github.com/abseil/abseil-cpp/archive/refs/tags/20260817.0.tar.gz"
+  sha256 "f7e05179df39c45434cad433f5783840bb3788ef322976f9138bc6b72b3a107d"
   license "Apache-2.0"
-  compatibility_version 1
+  compatibility_version 3
   head "https://github.com/abseil/abseil-cpp.git", branch: "master"
 
   bottle do
-    sha256                               arm64_tahoe:   "90697dc0727974c4a873ed19e63c30bc4c9525566cbd0ff968f980ce15047ae8"
-    sha256                               arm64_sequoia: "5b62b81ba6ae8a78d728573226fb1d3abb14a14806e648dca9bfba84e77d5fb4"
-    sha256                               arm64_sonoma:  "e8854f6a2420abecbbaa1c74bbebc2e5427e7688c35d370e88dd8e9620b37be0"
-    sha256 cellar: :any,                 sonoma:        "e26f9da379d1a093b080e00ce65f550a8c1568edc2d66eec623ec3938fe0ea5f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "33017a9d85883c652d83a8df3098066e3f482ec3c07d1247461587c9761df664"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "df32cf7d435a18a293204adadceea594bc6c2889765d500d98acc7fb769671ac"
+    rebuild 2
+    manifest_sha256 "74e0450da9d5298afb54bd0044a3ec9042eb36ee95f103b8d698909e449819fe"
+    sha256 cellar: :any, arm64_golden_gate: "ef98deb27b0ef7862d3e165c4f1af970cf58755894f0fe269cc495390f79d5cf"
+    sha256 cellar: :any, arm64_tahoe:       "c495b6607319fc943d633191d65344021320f6a1c355fff2c54fdd3bf62608c8"
+    sha256 cellar: :any, arm64_sequoia:     "2a8221ad3915a2cc44dcfa1161703684f45cdf4553f53541b01823a9bb8ed704"
+    sha256 cellar: :any, arm64_linux:       "3ead1cc3a5b263bef95600dbab4ba13774489a91ef521fb6df1724e061b30313"
+    sha256 cellar: :any, x86_64_linux:      "6dea888d16304b96a1a0daf107f9ce755c502e046d8dde0c0fbb00a2bf0abde9"
   end
 
   depends_on "cmake" => [:build, :test]
   depends_on "googletest" => :build # For test helpers
 
+  deny_network_access!
+
   def install
     ENV.runtime_cpu_detection
 
     # Install test helpers.
-    extra_cmake_args = %w[ABSL_BUILD_TEST_HELPERS ABSL_USE_EXTERNAL_GOOGLETEST ABSL_FIND_GOOGLETEST].map do |arg|
-      "-D#{arg}=ON"
-    end
+    args = %w[
+      -DABSL_BUILD_TEST_HELPERS=ON
+      -DABSL_USE_EXTERNAL_GOOGLETEST=ON
+      -DABSL_FIND_GOOGLETEST=ON
+      -DCMAKE_CXX_STANDARD=17
+      -DBUILD_SHARED_LIBS=ON
+      -DABSL_PROPAGATE_CXX_STD=ON
+      -DABSL_ENABLE_INSTALL=ON
+    ]
+    # Reduce overlinking to improve load performance
+    # TODO: try monolithic libraries to improve further
+    args << "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-dead_strip_dylibs" if OS.mac?
 
-    system "cmake", "-S", ".", "-B", "build",
-                    "-DCMAKE_INSTALL_RPATH=#{rpath}",
-                    "-DCMAKE_CXX_STANDARD=17",
-                    "-DBUILD_SHARED_LIBS=ON",
-                    "-DABSL_PROPAGATE_CXX_STD=ON",
-                    "-DABSL_ENABLE_INSTALL=ON",
-                    *extra_cmake_args, *std_cmake_args
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end
@@ -48,23 +54,14 @@ class Abseil < Formula
       int main() {
         std::vector<std::string> v = {"foo","bar","baz"};
         std::string s = absl::StrJoin(v, "-");
-
         std::cout << "Joined string: " << s << "\\n";
       }
     CPP
     (testpath/"CMakeLists.txt").write <<~CMAKE
-      cmake_minimum_required(VERSION 3.16)
-
+      cmake_minimum_required(VERSION 4.0)
       project(my_project)
-
-      # Abseil requires C++14
-      set(CMAKE_CXX_STANDARD 14)
-
       find_package(absl REQUIRED)
-
       add_executable(hello_world hello_world.cc)
-
-      # Declare dependency on the absl::strings library
       target_link_libraries(hello_world absl::strings)
     CMAKE
     system "cmake", testpath

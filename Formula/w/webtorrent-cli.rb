@@ -1,21 +1,22 @@
 class WebtorrentCli < Formula
   desc "Command-line streaming torrent client"
   homepage "https://webtorrent.io/"
-  url "https://registry.npmjs.org/webtorrent-cli/-/webtorrent-cli-5.1.3.tgz"
-  sha256 "54a53ecdacbccf0f6855bd4ef18f4f154576f8346e3b7aef3792b66dd5aaaa1b"
+  url "https://registry.npmjs.org/webtorrent-cli/-/webtorrent-cli-6.0.0.tgz"
+  sha256 "958821f50355ea13cd6f2272c3ca8b023388b14a917e279e0bf63f2547498d72"
   license "MIT"
 
   bottle do
-    rebuild 2
-    sha256 arm64_tahoe:   "4f3bda6aa26bcf929db135e31c3fb3822ef250a7738438b4256c0706abc736b6"
-    sha256 arm64_sequoia: "2455bfe4e4762ecf6d4110b6e3db3160d6b6f7ed455062fea983f230b127b127"
-    sha256 arm64_sonoma:  "89c52aa581dbbf5676cb8fd1e7837f9e7830b35ee33fda3b1dba4b37484b33d7"
-    sha256 sonoma:        "6ba628acde26d8a0b2c90c235cbb4b55739c860781a3974160556e5bfc4169f6"
-    sha256 arm64_linux:   "a44f21e2d862608a8087a7ec516b56d181ebdf61246c2ac7c21d92af9a3b38db"
-    sha256 x86_64_linux:  "9760ecc99259186588ceccdfa3e25a12296ba01b852c2c3411c2c7eeadc3e0ee"
+    rebuild 1
+    manifest_sha256 "d7771392306a87e5e2e45f8aa390e23c672dd008a904caaa02f059da365f5c85"
+    sha256 arm64_golden_gate: "65795fe55d6fdc653ae0871b0248898bfbb6a59d33216247f4720f46d37576d6"
+    sha256 arm64_tahoe:       "0931429f7e1c620ea713e95bcb801d93694c558c753f3399af44541d6d3edbdf"
+    sha256 arm64_sequoia:     "509fa851b4b17d2a7cd6d23b28d9000865adfa517cdd8bcd90c6b6c7c77ce671"
+    sha256 arm64_linux:       "9876df2e219cd51817475b705ae64887d070f2b2ad41e6a3a263d09035ba4eb9"
+    sha256 x86_64_linux:      "5ce04c17d6218ae377fe348bd900cb6c9bbdc8fe4e70d72509f65ac4cc38441b"
   end
 
   deprecate! date: "2025-10-28", because: "uses deprecated node@20"
+  disable! date: "2026-10-28", because: "uses deprecated node@20"
 
   depends_on "cmake" => :build
   depends_on "ninja" => :build
@@ -23,21 +24,20 @@ class WebtorrentCli < Formula
   # and unable to use newer node-datachannel https://github.com/ThaUnknown/webrtc-polyfill/issues/9
   depends_on "node@20"
 
+  allow_network_access! [:build, :test]
+
   def install
-    # Workaround for CMake 4 until node-datachannel -> libdatachannel -> plog is updated
-    ENV["CMAKE_POLICY_VERSION_MINIMUM"] = "3.5"
+    # Install locally as `npx only-allow pnpm` in `ip-set`'s preinstall script fails in global mode
+    system "npm", "install", "--omit=dev", *std_npm_args(prefix: false, ignore_scripts: false)
+    libexec.install Dir["*"]
+    bin.install_symlink libexec/"bin/cmd.js" => "webtorrent"
 
-    system "npm", "install", *std_npm_args
-    bin.install_symlink libexec.glob("bin/*")
-
-    nm = libexec/"lib/node_modules/webtorrent-cli/node_modules"
+    nm = libexec/"node_modules"
 
     # Remove node-datachannel dev dependencies which were installed via
     # `npm install --ignore-scripts --production=false` to build node-datachannel.node
     # Also remove prebuild-install which was needed at install time due to install script
-    node_domexception = nm/"node-datachannel/node_modules/node-domexception"
-    rm_r(nm.glob("node-datachannel/node_modules/*") - [node_domexception])
-    odie "node-domexception not found! Check if it is still a dependency." unless node_domexception.exist?
+    rm_r(nm.glob("node-datachannel/node_modules/*"))
 
     # Remove node-datachannel CMake build directory other than the final binary
     node_datachannel_release_dir = nm/"node-datachannel/build/Release"
@@ -49,14 +49,11 @@ class WebtorrentCli < Formula
     arch = Hardware::CPU.intel? ? "x64" : Hardware::CPU.arch.to_s
     platforms = ["#{os}-#{arch}"]
     platforms << "#{os}-x64+arm64" if OS.mac?
-    pb = nm/"{bare-fs,bare-os,bare-url,bufferutil,fs-native-extensions,utp-native,utf-8-validate}"
+    pb = nm/"{bare-fs,bare-os,bare-path,bare-url,bufferutil,fs-native-extensions,utp-native,utf-8-validate}"
     libexec.glob(pb/"prebuilds/*").each do |dir|
       rm_r(dir) if platforms.exclude?(dir.basename.to_s)
       dir.glob("*.musl.node").map(&:unlink) if OS.linux?
     end
-
-    # Replace universal binaries with native slices
-    deuniversalize_machos
   end
 
   test do

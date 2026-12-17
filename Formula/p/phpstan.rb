@@ -1,12 +1,13 @@
 class Phpstan < Formula
   desc "PHP Static Analysis Tool"
-  homepage "https://github.com/phpstan/phpstan"
-  url "https://github.com/phpstan/phpstan/releases/download/2.1.46/phpstan.phar"
-  sha256 "6a34b0c8f01c086f5c675fa0562b44c793b252ba6b1b981f9ded025b8dab7f22"
+  homepage "https://phpstan.org/"
+  url "https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar"
+  sha256 "1c11abdb3f030d51decea6c533be6d1f7145c672a06bb1213e466857c2a57b76"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "d8dee0bca4c0be986d13da1a985b5416e8e404069027e904497877306bf660f8"
+    manifest_sha256 "7de2ff307d8b5d13ba2dad679891fdc46570d28e62c89c6f60a4a6cc013d3920"
+    sha256 cellar: :any_skip_relocation, all: "6ec153b4376b64407f4d2d8ed266a5a19582f61eefa40f965e54d83a4afd35b1"
   end
 
   depends_on "php" => :test
@@ -17,6 +18,8 @@ class Phpstan < Formula
       pour_bottle? only_if: :default_prefix
     end
   end
+
+  allow_network_access! :test
 
   def install
     bin.install "phpstan.phar" => "phpstan"

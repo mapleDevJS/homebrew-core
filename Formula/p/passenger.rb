@@ -1,26 +1,26 @@
 class Passenger < Formula
   desc "Server for Ruby, Python, and Node.js apps via Apache/NGINX"
   homepage "https://www.phusionpassenger.com/"
-  url "https://github.com/phusion/passenger/releases/download/release-6.1.2/passenger-6.1.2.tar.gz"
-  sha256 "94400a52e536cfdd8acf2accb47badb7a67dc309452f1b05600da67343f25bf8"
+  url "https://github.com/phusion/passenger/releases/download/release-6.3.0/passenger-6.3.0.tar.gz"
+  sha256 "752c039907e9226da294807c7c2bb2c4937f57c8b39afa0d7ef571239e58304f"
   license "MIT"
-  revision 3
-  head "https://github.com/phusion/passenger.git", branch: "stable-6.1"
+  revision 1
+  head "https://github.com/phusion/passenger.git", branch: "stable-6.3"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6b0b8243a22c0a278ac845b58d1e6d4ce75be6e9eb584dcba9215c97d958addd"
-    sha256 cellar: :any,                 arm64_sequoia: "8a002e14547aaaa78082d41ec90acd7607a7def4410a1a01a42bfe0213af6ca5"
-    sha256 cellar: :any,                 arm64_sonoma:  "ed8ba07c7da2c610cd429950d458225a4eb6e5f484c4b7c42ccaf6f7a77a806d"
-    sha256 cellar: :any,                 sonoma:        "57b8a327bd4915c0c1254b4368bf9997906ce29f94088a8ae0f7c84d537c7f74"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6fd40d3b9ed267af8217b88dbf10a8d70403cb9dc1404bb5195158132b999434"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d2ebfd7bddb0070acde2cfe9766db1f6f54f3d680ab5f34e294a6610d7034ea9"
+    manifest_sha256 "d0cedda93536a4f7eaffe6865256aa171d90a7282b616a5dac04126adfa23f62"
+    sha256 cellar: :any, arm64_golden_gate: "27fc2c2fd7173c7c6eb61471ca5a1497534878b0f7c60fe701b5a8d9552dceb0"
+    sha256 cellar: :any, arm64_tahoe:       "1040883dbfba5b44c0197af2ca95900ab2ea069382b80c63690b7010e12754dc"
+    sha256 cellar: :any, arm64_sequoia:     "cf78b03bc66e210433b5264165cbfaa4377fdcf8f4d933f3eae3a4a1dafb24eb"
+    sha256 cellar: :any, arm64_linux:       "a997f6ca7a54fa21c0962f26959b20afff4727cfcd6485d12abc8b7238af9a6d"
+    sha256 cellar: :any, x86_64_linux:      "4f44d4fd065c7fc3c31b30cd4beb178c1a34f0d137047d6caa884e2f4f4fac02"
   end
 
   depends_on "httpd" => :build # to build the apache2 module
   depends_on "nginx" => [:build, :test] # to build nginx module
   depends_on "apr"
   depends_on "apr-util"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
 
   uses_from_macos "xz" => :build
@@ -32,6 +32,8 @@ class Passenger < Formula
     depends_on "zlib-ng-compat"
   end
 
+  allow_network_access! :test
+
   def install
     if OS.mac? && MacOS::CLT.installed?
       ENV["SDKROOT"] = MacOS::CLT.sdk_path(MacOS.version)
@@ -40,17 +42,19 @@ class Passenger < Formula
     end
 
     inreplace "src/ruby_supportlib/phusion_passenger/platform_info/openssl.rb" do |s|
-      s.gsub! "-I/usr/local/opt/openssl/include", "-I#{Formula["openssl@3"].opt_include}"
-      s.gsub! "-L/usr/local/opt/openssl/lib", "-L#{Formula["openssl@3"].opt_lib}"
+      openssl = dep("openssl")
+      s.gsub! "-I/usr/local/opt/openssl/include", "-I#{openssl.opt_include}"
+      s.gsub! "-L/usr/local/opt/openssl/lib", "-L#{openssl.opt_lib}"
     end
 
     system "rake", "apache2"
     system "rake", "nginx"
     nginx_addon_dir = `./bin/passenger-config about nginx-addon-dir`.strip
+    nginx = Formula["nginx"]
 
     mkdir "nginx" do
-      system "tar", "-xf", "#{Formula["nginx"].opt_pkgshare}/src/src.tar.xz", "--strip-components", "1"
-      args = (Formula["nginx"].opt_pkgshare/"src/configure_args.txt").read.split("\n")
+      system "tar", "-xf", "#{nginx.opt_pkgshare}/src/src.tar.xz", "--strip-components", "1"
+      args = (nginx.opt_pkgshare/"src/configure_args.txt").read.split("\n")
       args << "--add-dynamic-module=#{nginx_addon_dir}"
 
       system "./configure", *args
@@ -88,14 +92,14 @@ class Passenger < Formula
       "--ruby", ruby_libdir, *Dir[libexec/"bin/*"]
 
     # Recreate the tarball with a top-level directory, and use Gzip compression.
-    mkdir "nginx-#{Formula["nginx"].version}" do
-      system "tar", "-xf", "#{Formula["nginx"].opt_pkgshare}/src/src.tar.xz", "--strip-components", "1"
+    mkdir "nginx-#{nginx.version}" do
+      system "tar", "-xf", "#{nginx.opt_pkgshare}/src/src.tar.xz", "--strip-components", "1"
     end
     system "tar", "-czf", buildpath/"nginx.tar.gz", "nginx-#{Formula["nginx"].version}"
 
     system "./bin/passenger-config", "compile-nginx-engine",
       "--nginx-tarball", buildpath/"nginx.tar.gz",
-      "--nginx-version", Formula["nginx"].version.to_s
+      "--nginx-version", nginx.version.to_s
     cp Dir["buildout/support-binaries/nginx*"], libexec/"buildout/support-binaries", preserve: true
 
     nginx_addon_dir.gsub!(/^#{Regexp.escape Dir.pwd}/, libexec)
@@ -127,7 +131,7 @@ class Passenger < Formula
     ruby_libdir = `#{HOMEBREW_PREFIX}/bin/passenger-config --ruby-libdir`.strip
     assert_equal "#{libexec}/src/ruby_supportlib", ruby_libdir
 
-    (testpath/"nginx.conf").write <<~EOS
+    (testpath/"nginx.conf").write <<~CONF
       load_module #{opt_libexec}/modules/ngx_http_passenger_module.so;
       worker_processes 4;
       error_log #{testpath}/error.log;
@@ -155,7 +159,7 @@ class Passenger < Formula
           error_log #{testpath}/error.log;
         }
       }
-    EOS
-    system "#{Formula["nginx"].opt_bin}/nginx", "-t", "-c", testpath/"nginx.conf"
+    CONF
+    system "#{formula_opt_bin("nginx")}/nginx", "-t", "-c", testpath/"nginx.conf"
   end
 end

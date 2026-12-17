@@ -1,17 +1,21 @@
 class Ensmallen < Formula
   desc "Flexible C++ library for efficient mathematical optimization"
   homepage "https://ensmallen.org"
-  url "https://github.com/mlpack/ensmallen/archive/refs/tags/3.11.0.tar.gz"
-  sha256 "8839a6f50aada2a930e7d79e2834a64ea8e782687d1709b7a554ceb4014be533"
+  url "https://github.com/mlpack/ensmallen/archive/refs/tags/3.11.2.tar.gz"
+  sha256 "e2fb8eef7c5a8e1162774189db3083f78615beeb832e7e053b175fc3003e7ac7"
   license "BSD-3-Clause"
+  compatibility_version 1
   head "https://github.com/mlpack/ensmallen.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "56ae6b67c79ced73d05763cde6136c5def299d32d928fdf416ef9f9228542dc2"
+    manifest_sha256 "8d7f59e4d5a39218569b459cbbf66bcdf6056269741f3fa4a7b0ef7224c0dcb4"
+    sha256 cellar: :any_skip_relocation, all: "621cea513b26bd04e09b20c0e8d67d55f6dfb8a01f3896772f0b09a901ead6a7"
   end
 
   depends_on "cmake" => :build
   depends_on "armadillo"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args
@@ -33,7 +37,7 @@ class Ensmallen < Formula
       }
     CPP
 
-    system ENV.cxx, "test.cpp", "-std=c++14", "-I#{include}", "-L#{Formula["armadillo"].opt_lib}",
+    system ENV.cxx, "test.cpp", "-std=c++14", "-I#{include}", "-L#{formula_opt_lib("armadillo")}",
                     "-larmadillo", "-o", "test"
   end
 end

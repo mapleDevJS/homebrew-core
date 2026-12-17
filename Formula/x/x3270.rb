@@ -1,8 +1,8 @@
 class X3270 < Formula
   desc "IBM 3270 terminal emulator for the X Window System and Windows"
   homepage "https://x3270.bgp.nu/"
-  url "https://downloads.sourceforge.net/project/x3270/x3270/4.5ga5/suite3270-4.5ga5-src.tgz"
-  sha256 "01576fa58598ccdd3d366febfaef61e3d1de93eb60a93f9ac6ba5faf84144c6f"
+  url "https://downloads.sourceforge.net/project/x3270/x3270/4.5ga6/suite3270-4.5ga6-src.tgz"
+  sha256 "06faf5ce883852258cc6a2a4da9fe5ce023e97d01e50625ff36f4a01ea703468"
   license "BSD-3-Clause"
 
   livecheck do
@@ -11,32 +11,45 @@ class X3270 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "5eaa66210bd1a24f0aaa2636301f0a6886a31b96a244708861383d00b4ec0d48"
-    sha256 arm64_sequoia: "f4fd0e4943283791da2f444454fc598a3ad8a185142d1d97659ccef54f16f6b7"
-    sha256 arm64_sonoma:  "5b2dd7e19c4e313d15979367de0bc23267192dec8109dc4f42b9851e4ef6f5d9"
-    sha256 sonoma:        "a8484001d4dc7017037da1946adfe25d79a59aa62e955d268f8142baa65a0453"
-    sha256 arm64_linux:   "7e3bb3c8cdf506cc4256a6b32526c2bf8757dab5bdfbc4e2b2409d36bb1a3644"
-    sha256 x86_64_linux:  "b339cd5bc13a6ae5c4f5567e700d1b1fa8b65f52c2218170553b6983cc523ad2"
+    rebuild 1
+    manifest_sha256 "308d64837542bb90e8959035313ff0c61bd66ab2bc8a459d50501fafb5f04f66"
+    sha256 arm64_golden_gate: "ea3453124778264fd8410b6a3be158e557daadab66c4197680851fc893623780"
+    sha256 arm64_tahoe:       "449e02fc6cddf44e3790bc046985804b71c3fadb2e4fe0f7afa142eee75b8a1d"
+    sha256 arm64_sequoia:     "e6d75144a80b4730a875a0960609af6961426646f92e21f8278eabf1252014bb"
+    sha256 arm64_linux:       "26e35b6219fb72f3eed9c1c8444a3b84eab7fb2816dbf4f545671ffbf40cbc65"
+    sha256 x86_64_linux:      "c6a8b41cba0c85ae6b5df9430d8515eb9f374e11b93d2a0e3f9519eaa0e0e141"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "readline"
-  depends_on "tcl-tk@8"
 
   uses_from_macos "python" => :build
   uses_from_macos "expat"
   uses_from_macos "ncurses"
 
-  def install
-    ENV.append "CPPFLAGS", "-I#{Formula["tcl-tk@8"].opt_include}/tcl-tk"
+  on_linux do
+    depends_on "bdftopcf" => :build
+    depends_on "mkfontscale" => :build
+    depends_on "libx11"
+    depends_on "libxaw"
+    depends_on "libxmu"
+    depends_on "libxt"
+  end
 
+  deny_network_access!
+
+  def install
     args = %w[
-      --disable-x3270
       --enable-c3270
       --enable-pr3287
       --enable-s3270
-      --enable-tcl3270
     ]
+    args += if OS.mac?
+      %w[--disable-x3270 --enable-tcl3270]
+    else
+      %w[--enable-x3270 --disable-tcl3270]
+    end
+
     system "./configure", *args, *std_configure_args
     system "make", "install"
     system "make", "install.man"

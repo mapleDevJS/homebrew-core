@@ -1,9 +1,10 @@
 class Nut < Formula
   desc "Network UPS Tools: Support for various power devices"
   homepage "https://networkupstools.org/"
-  url "https://github.com/networkupstools/nut/releases/download/v2.8.4/nut-2.8.4.tar.gz"
-  sha256 "0130ba82ea79f04ba4f34c5249a85943977efd984ed7df6aec1a518d5a3594f8"
+  url "https://github.com/networkupstools/nut/releases/download/v2.8.5/nut-2.8.5.tar.gz"
+  sha256 "18bf32e59eb764b13da3c4fa70384926d7fa584cb31d2fe7f137a570633eeec1"
   license "GPL-2.0-or-later"
+  revision 1
 
   livecheck do
     url :stable
@@ -12,17 +13,17 @@ class Nut < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "7a95f6f8b57362fe1a44db874c3e153df30cc6d6d7a1a12b1a8e4c67cda1a7e0"
-    sha256 arm64_sequoia: "3b1657b49d343f9be32b00c0a3058ce1c67723cf9b342462f7004cc0d15d5649"
-    sha256 arm64_sonoma:  "dc00713e9a21615addbb2b1d97a3769947c584cabab38f9325b83a7b4317f375"
-    sha256 sonoma:        "4865b9977f2d21a810a111e7d3d72f210f8081be30b19c1fe91be9dd8dc89303"
-    sha256 arm64_linux:   "ad0050eafb34fdd77245bbc97e046c37f83c01e42e300c63e897adbd97ed9e05"
-    sha256 x86_64_linux:  "2667c1b9ef3f1e6b2e3717f2241fd9b64a8cf0987274d49af7a4bc04d6804b9e"
+    manifest_sha256 "2c86430c2bebe7eac07ba0d76396fee1be2de634fe7bdc6cbb87c3448479e206"
+    sha256 arm64_golden_gate: "076a5c7afd045db536a83937ffbf2b92018a2e9d0f85f3d15dd0c2cb07339721"
+    sha256 arm64_tahoe:       "6c21a836f940cae0738da89dfc631d6a78fe785788e1d694af658c97260053a3"
+    sha256 arm64_sequoia:     "1f59e67ae5955118fe767371f8b4cfbe168e0fd56149f24c6d69f75832615f6a"
+    sha256 arm64_linux:       "f68ec7f9ef05eb1353444eda6746ce98b37c03fc9829fd99aeed62024b1b4fec"
+    sha256 x86_64_linux:      "719ed46ff2df25cfefd7dcea584891c08333a8a593ac08c301977810628a7c73"
   end
 
   head do
     url "https://github.com/networkupstools/nut.git", branch: "master"
+
     depends_on "asciidoc" => :build
   end
 
@@ -31,13 +32,16 @@ class Nut < Formula
   depends_on "libtool" => :build
   depends_on "pkgconf" => :build
   depends_on "libusb"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
+    depends_on "glib"
     depends_on "systemd"
   end
 
   conflicts_with "rhino", because: "both install `rhino` binaries"
+
+  deny_network_access!
 
   def install
     if build.head?
@@ -70,10 +74,16 @@ class Nut < Formula
       --without-snmp
       --without-wrap
     ]
-    args << if OS.mac?
-      "--with-macosx_ups"
+    if OS.mac?
+      args << "--with-macosx_ups"
     else
-      "--with-udev-dir=#{lib}/udev"
+      args += %W[
+        --with-udev-dir=#{lib}/udev
+        --with-systemdsystemunitdir=#{lib}/systemd/system
+        --with-systemdsystempresetdir=#{lib}/systemd/system-preset
+        --with-systemdshutdowndir=#{lib}/systemd/system-shutdown
+        --with-systemdsysusersdir=#{lib}/sysusers.d
+      ]
     end
 
     system "./configure", *args

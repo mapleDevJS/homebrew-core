@@ -1,24 +1,30 @@
 class Ghorg < Formula
   desc "Quickly clone an entire org's or user's repositories into one directory"
   homepage "https://github.com/gabrie30/ghorg"
-  url "https://github.com/gabrie30/ghorg/archive/refs/tags/v1.11.10.tar.gz"
-  sha256 "4135ccc8fc3ea1f606fcc5bd817e01a169a23e05865f4e4081f2c98c21653908"
+  url "https://github.com/gabrie30/ghorg/archive/refs/tags/v1.11.18.tar.gz"
+  sha256 "1828028e4a8b3234038a2de4e2eccecf57a27a02eb0112a90eb16bbca9954ecd"
   license "Apache-2.0"
   head "https://github.com/gabrie30/ghorg.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "951b6ca6e05d7e4df3f98c69345f151c4682f39349884c84bae59c67a13fe139"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "951b6ca6e05d7e4df3f98c69345f151c4682f39349884c84bae59c67a13fe139"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "951b6ca6e05d7e4df3f98c69345f151c4682f39349884c84bae59c67a13fe139"
-    sha256 cellar: :any_skip_relocation, sonoma:        "fc56b28a7b971494692dd3e20600fdc8890dade7ba716ba45c394a0c37d6b354"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a3b38a5cead9a69489d6f78a5b984bf709b036f511622cfc199e636a3aebe6bd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "38e67c563184b6f8b0e3161c30a0aa8e712605e3ba00368bb6549500e78e9780"
+    manifest_sha256 "4ea0324b04470accdf06010f578149173f1564f143afdab7ff152db171e5e5ed"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4e334ce715a602f459d319ffd2b3a54cd3ee83c5a84e869674644c1c39fef7a2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4e334ce715a602f459d319ffd2b3a54cd3ee83c5a84e869674644c1c39fef7a2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4e334ce715a602f459d319ffd2b3a54cd3ee83c5a84e869674644c1c39fef7a2"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "133de67b0f9fbc1c464c21f46cecd63de6b0cc348003d567012645d43e5a1dc2"
+    sha256 cellar: :any,                 x86_64_linux:      "c2581f2a93c3931a3ff056879cd66155ba60a6ebe6a783dc52acdb6f854d36e4"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
 
     generate_completions_from_executable(bin/"ghorg", shell_parameter_format: :cobra)
   end

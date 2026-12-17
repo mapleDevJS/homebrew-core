@@ -1,35 +1,29 @@
 class PerconaToolkit < Formula
   desc "Command-line tools for MySQL, MariaDB and system tasks"
   homepage "https://www.percona.com/software/percona-toolkit/"
+  url "https://downloads.percona.com/downloads/percona-toolkit/percona-toolkit-3.7.2/source/tarball/percona-toolkit-3.7.2.tar.gz"
+  sha256 "40b53ef6887671228bbf3c9a3bed83b9ded71e56b702d339463ed29f4eb56db4"
   license any_of: ["GPL-2.0-only", "Artistic-1.0-Perl"]
   head "https://github.com/percona/percona-toolkit.git", branch: "3.x"
 
-  stable do
-    url "https://downloads.percona.com/downloads/percona-toolkit/3.7.1/source/tarball/percona-toolkit-3.7.1.tar.gz"
-    sha256 "d5abd944905e75800e29176aff7fdeb7062da212511e82c265be50ac03b4c19b"
-
-    # Fix Makefile.PL to also install go tools
-    patch do
-      url "https://github.com/percona/percona-toolkit/commit/23be00fca557c7812ee0adfd3f9519429096d2ac.patch?full_index=1"
-      sha256 "1431e42904411c5011e174f94d7c0c063f9e4d6a2744ec76b7bf92f14ef01fda"
+  livecheck do
+    url "https://www.percona.com/wp-admin/admin-ajax.php", post_form: {
+      action:     "percona_downloads",
+      product_id: "percona-toolkit",
+    }
+    regex(/^(?:percona-toolkit[._-])?v?(\d+(?:\.\d+)+(?:-\d+)?)$/i)
+    strategy :json do |json, regex|
+      json.dig("data", "versions", 0)&.[](regex, 1)
     end
   end
 
-  livecheck do
-    url "https://www.percona.com/products-api.php", post_form: {
-      version: "percona-toolkit",
-    }
-    regex(/value=["']?[^"' >]*?v?(\d+(?:[.-]\d+)+)[|"' >]/i)
-  end
-
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "05b3f3f28f2b13b7d4f7ba1b325d82a617a6d27447d6bc6262d5f00c735bae40"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "80bef441d4e161079ff09264e1c60b8de590aa1ffea7780fd1bd0bf393b9b4e1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9d4361cdd519c35383e8670636c42ca57617136638f85f1e5dc75cfce9be3b89"
-    sha256 cellar: :any_skip_relocation, sonoma:        "c3c89c731b466953de715f23f17798208ee16137d87fabd7d121f041ba445dc2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fac3d2a5ec59955b3a7296e6adc223e02fc63f23328686245f885695d9da979f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "989cfa41ec604acfb78a5625b686f0c0ab09b1d9b3a9f3d3db9855fa7c3c24f7"
+    manifest_sha256 "bec1196cf97ba6bce6286239e40a68718bc2449e1c521a8490956738e705ae80"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5e94948afecd0aa02aae51c7af748c03f0f4177e45a3883b6570fdd903ba6c93"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1b658d499a410dab71ae145033feecddfc60008e7da8d41b009641e7829fa523"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "63dd4ce19ea4d1ac034aa8c977941923ed324a8b806dd0862dd7c3a435615a5a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "fa7ba93a056a89ba9d7c2e2c4886ba43f277ab152eb93621ded05c0690ae3f9b"
+    sha256 cellar: :any,                 x86_64_linux:      "c1baa353ffe1c5d60befd6c190d58a0c980af6debaa4c6474cedc90810be444e"
   end
 
   depends_on "go" => :build
@@ -39,13 +33,19 @@ class PerconaToolkit < Formula
 
   resource "JSON" do
     on_linux do
-      url "https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/JSON-4.10.tar.gz"
-      sha256 "df8b5143d9a7de99c47b55f1a170bd1f69f711935c186a6dc0ab56dd05758e35"
+      url "https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/JSON-4.11.tar.gz"
+      sha256 "713bdbe724dbb915ed50265ffe47e079a511980cb2427aa19076788bb64c3182"
     end
   end
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ENV.prepend_path "PERL5LIB", Formula["perl-dbd-mysql"].opt_libexec/"lib/perl5"
+    ENV.prepend_path "PERL5LIB", formula_opt_libexec("perl-dbd-mysql")/"lib/perl5"
     ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"
 
     resources.each do |r|

@@ -7,9 +7,10 @@
 class OcamlAT4 < Formula
   desc "General purpose programming language in the ML family"
   homepage "https://ocaml.org/"
-  url "https://caml.inria.fr/pub/distrib/ocaml-4.14/ocaml-4.14.3.tar.xz"
-  sha256 "a5d583b8fbab9ea7bf6cf972ef9c38e7fedacbff6db7a34e3105115d343eb069"
+  url "https://caml.inria.fr/pub/distrib/ocaml-4.14/ocaml-4.14.5.tar.xz"
+  sha256 "84a2d5450872876524b411ee875d06e4c23805d2a80bf0ff02db2e90ece76d8b"
   license "LGPL-2.1-only" => { with: "OCaml-LGPL-linking-exception" }
+  compatibility_version 1
 
   livecheck do
     url "https://ocaml.org/releases"
@@ -17,12 +18,12 @@ class OcamlAT4 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "ed89ebc0df114efbff9e61422150bea046920ff25fe869437e7dedd156c7d2ff"
-    sha256 arm64_sequoia: "b072da183ffa7871244b81bb38a90b40b3ad454d3b00ae4778f93a297e467eff"
-    sha256 arm64_sonoma:  "ecd5e126c817fc53a545cbdfb304acae5660d432f281c9e432a59403a81686dc"
-    sha256 sonoma:        "e0b74e8a66297d2cf97ed44df50ef8278e97b4f17943b349c67863c1d829ce19"
-    sha256 arm64_linux:   "f9eb45c7cf503266d07f5a06d2a76bbe57170aac527c22114d28ff8aa8525a67"
-    sha256 x86_64_linux:  "fe5876a3ee1afa08d1910efb79609527b88006f55d050ac086ba1f8e47515579"
+    manifest_sha256 "49742716609589f5648b67cb49907c9d61c97ee558c36cb9f7689ec010bf2e03"
+    sha256 arm64_golden_gate: "f89b39077cb0d6ddc603d1dce0aa5edef17713c57dca16ec245c1eb8309b3a5c"
+    sha256 arm64_tahoe:       "6e9a59d8e3123cfa97be3eb3cc5ecb0c7ceb9236d4ef56678c1e3aa802fc48f0"
+    sha256 arm64_sequoia:     "062a7bc2b47915d8c8b42f44285c25889992240fc462b1bd7c0db4b1c8b50289"
+    sha256 arm64_linux:       "3197c91ff62e0ca714a5740c6455639db85100aaea4443ce2d47acc0c030c522"
+    sha256 x86_64_linux:      "dd69b27aedb6f8cc833a2dbe601bc98c5839e6e1706ff8f49bf406c27e001bc7"
   end
 
   # The ocaml compilers embed prefix information in weird ways that the default
@@ -33,9 +34,11 @@ class OcamlAT4 < Formula
 
   # Fix -flat_namespace being used on Big Sur and later.
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/libtool/configure-big_sur.diff"
-    sha256 "35acd6aebc19843f1a2b3a63e880baceb0f5278ab1ace661e57a502d9d78c93c"
+    file "Patches/libtool/configure-big_sur.diff"
+    type :unofficial
   end
+
+  deny_network_access!
 
   def install
     ENV.deparallelize # Builds are not parallel-safe, esp. with many cores

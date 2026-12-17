@@ -3,19 +3,22 @@ class Imgp < Formula
 
   desc "High-performance CLI batch image resizer & rotator"
   homepage "https://github.com/jarun/imgp"
-  url "https://github.com/jarun/imgp/archive/refs/tags/v2.9.tar.gz"
-  sha256 "4cc3dcbe669ff6b97641ce0c6c332e63934d829a0700fd87171d5be5b1b89305"
+  url "https://github.com/jarun/imgp/archive/refs/tags/v3.0.tar.gz"
+  sha256 "8d11fc1969ec908b996e04d2d266137fa167221152d2a9e4197308393b41bf03"
   license "GPL-3.0-or-later"
 
   bottle do
     rebuild 1
-    sha256 cellar: :any_skip_relocation, all: "1b830407f142350dedaa37c6eb4943fb97d59420c9f37ac79e2c0221ed4350e0"
+    manifest_sha256 "044a506375efcae88d6b64c3d9fc081e9eef068d25d876bf3d07dad32bc2c594"
+    sha256 cellar: :any_skip_relocation, all: "0cd08bc8a29bfaa490333b1ecd1053c0232d71548430c84ca931005e8583948b"
   end
 
   depends_on "pillow"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   pypi_packages exclude_packages: "pillow"
+
+  deny_network_access!
 
   def install
     rewrite_shebang detected_python_shebang, "imgp"

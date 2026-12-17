@@ -1,35 +1,36 @@
 class Xq < Formula
   desc "Command-line XML and HTML beautifier and content extractor"
   homepage "https://github.com/sibprogrammer/xq"
-  url "https://github.com/sibprogrammer/xq.git",
-      tag:      "v1.4.0",
-      revision: "02a8c391497a63acbea1c57f036770cef2e87b65"
+  url "https://github.com/sibprogrammer/xq/archive/refs/tags/v1.5.1.tar.gz"
+  sha256 "d57579a6c2009f3bd0f6b6f66f12744eb895575b767e7a02a099003c6bdcda3d"
   license "MIT"
+  head "https://github.com/sibprogrammer/xq.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "44d099153ec4a4be002387d1ad5c3217abe3ef79505690586c958114e6ff19b3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "44d099153ec4a4be002387d1ad5c3217abe3ef79505690586c958114e6ff19b3"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "44d099153ec4a4be002387d1ad5c3217abe3ef79505690586c958114e6ff19b3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9837eca65155b5e8d9ac7343865a0aaaf6c4c9da667827b9e2b5a667b00e6c59"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d0d82a46bd720fb0b7d0c963261efc56cdf3588ebb77525324dba58ce8253be1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0a4c75879494e05edd80fd217c005edd65f1580856e9b613ca8f1118a0337f3f"
+    rebuild 1
+    manifest_sha256 "f15741603eaec960351678d6aca0ffa3326bb4b8391b31a8191aff3769889977"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ddab1a3e2afd9fd8b9ea33bd1244b04f4892f3ffd4223cf98942ca6ee941e1a9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ddab1a3e2afd9fd8b9ea33bd1244b04f4892f3ffd4223cf98942ca6ee941e1a9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ddab1a3e2afd9fd8b9ea33bd1244b04f4892f3ffd4223cf98942ca6ee941e1a9"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "fe042f3ec87d8d1e08e9a0a38f6f4899a05e034a3810d2e24434939cc380e8b7"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "7d52f7273c52658a5048ee471d8194bf82db1abe201b111b22195beee744a1cc"
   end
 
   depends_on "go" => :build
 
   conflicts_with "python-yq", because: "both install `xq` binaries"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = "0"
-    ldflags = %W[
-      -s -w
-      -X main.commit=#{Utils.git_head}
-      -X main.version=#{version}
-      -X main.date=#{time.iso8601}
-    ]
-
-    system "go", "build", *std_go_args(ldflags:)
+    system "go", "build", *std_go_args(ldflags: :goreleaser)
     man1.install "docs/xq.man" => "xq.1"
+    generate_completions_from_executable(bin/"xq", shell_parameter_format: :cobra)
   end
 
   test do

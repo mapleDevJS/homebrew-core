@@ -1,8 +1,8 @@
 class Pjproject < Formula
   desc "C library for multimedia protocols such as SIP, SDP, RTP and more"
   homepage "https://www.pjsip.org/"
-  url "https://github.com/pjsip/pjproject/archive/refs/tags/2.16.tar.gz"
-  sha256 "3af2e481d51aaa095897820fa2ee26c30e530590c6ca56d23e4133bbdad369eb"
+  url "https://github.com/pjsip/pjproject/archive/refs/tags/2.18.tar.gz"
+  sha256 "3b5e875d6023e608b3230901cc50b08582d8483a647d0c11578ac29f39101634"
   license "GPL-2.0-or-later"
   head "https://github.com/pjsip/pjproject.git", branch: "master"
 
@@ -12,15 +12,17 @@ class Pjproject < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a4f4759b98ee06a57828e8856cff7b36aa4b0e0652fd55d9eb78767ca9ec5c2b"
-    sha256 cellar: :any,                 arm64_sequoia: "6a226b89651d7e80ed814feb9dad408d152d929bb9f60464a0135c003bf28374"
-    sha256 cellar: :any,                 arm64_sonoma:  "9e2fc597965b890617e1a7c62d3b60c2fe6edfb4e8cab9a0556f6b6012cfe230"
-    sha256 cellar: :any,                 sonoma:        "249cc452f8cb427f81dd8061bd197cc8c4ffd2cd13e68d603341c73140f1f5c3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3fa832c7c13f2c63052af9cff12041dd64f1bdb881fe8fdaee7af3a7e1962512"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1196e71656f577d3126a134beb06b1b6bbecff6806238165773a295c95fb5385"
+    manifest_sha256 "c440b011e9032004e3880f781fa659d6f91b72dcadf3a79e1108acae8efbb026"
+    sha256 cellar: :any, arm64_golden_gate: "c4e145703e8964de139a1d8fb9d82505b3b171493743248d2a070809ded929e0"
+    sha256 cellar: :any, arm64_tahoe:       "3ff6414d6f902b6cf489ab5c6247fc1a1823407dadd7cb0f5aeb109381216671"
+    sha256 cellar: :any, arm64_sequoia:     "d04bca532f712bb4ebaf7dc6dc8a32cfa735935b1cdee863139f6fa2223e3043"
+    sha256 cellar: :any, arm64_linux:       "7c79cc0103c4b28a52ad745996f6d8cb897c6d17a133ef93bd49708643ff3253"
+    sha256 cellar: :any, x86_64_linux:      "67d9c78bcc5da5b60adc4738a76f3aa02c90ad497eadb34a439f4c2399337a1a"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  deny_network_access!
 
   def install
     system "./configure", *std_configure_args

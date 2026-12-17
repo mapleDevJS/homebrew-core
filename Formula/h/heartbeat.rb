@@ -2,22 +2,29 @@ class Heartbeat < Formula
   desc "Lightweight Shipper for Uptime Monitoring"
   homepage "https://www.elastic.co/beats/heartbeat"
   url "https://github.com/elastic/beats.git",
-      tag:      "v9.3.2",
-      revision: "45ad74566fce5c8c6f1df8a6b90cfa76310cfcfb"
+      tag:      "v9.6.0",
+      revision: "65c673ed2474c0d30a862712d7d5289c0f169e9a"
   license "Apache-2.0"
   head "https://github.com/elastic/beats.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "84fd44f6782d1d65d58223fee6c9a1f5cbf893c126367c4b6ac1cfd3f7dc5765"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "dda2e57b9ce6d81aad8b19d51e9d7763cae004dbf065eff9fea38040fbb057a4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9ac4d6657fc651cdb38780bb693b9ac054c47197fbd1bbde299e626624dde107"
-    sha256 cellar: :any_skip_relocation, sonoma:        "2aaea1cdc416ca5be5e4c3cc9f0cb475636baa230ec9e7ade77a5333f172faa4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b905c00c5220aa75f9076c56ef3445cea20f04332bee7a429f156f854db15a28"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f84d8e188f6fcedce79fb02d13c777a4530bae5b115c84655803d751d079e1f6"
+    manifest_sha256 "857321f5aa7788dd5605dcec34289a27b0ae86c092b8e5d2fd5250a08e86ea3c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d4f3cc59c222c20a4015fe184a2c66726a71f4db149e6ecd59a7165dabc65d7b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a5f7dda2651383abf7f93401296fb27e6882c87da6c163a60804f1c3270663c8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1bbc3f34d390cd520b45382473613f36e36581556e227d2fb71990adcc2858b9"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "40c445f2804a3d8efde74dbe12b560c705639fb9852631310ef3f3bab0c742c2"
+    sha256 cellar: :any,                 x86_64_linux:      "830c6213467c9a90390460a77e1dbf90e758f9ae3fbab049f62eeaf6b71721bd"
   end
 
   depends_on "go" => :build
   depends_on "mage" => :build
+
+  # `test do` block runs a local TCP server for the monitor to check
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     # remove non open source files
@@ -38,7 +45,7 @@ class Heartbeat < Formula
       (libexec/"bin").install "heartbeat"
     end
 
-    (bin/"heartbeat").write <<~EOS
+    (bin/"heartbeat").write <<~SH
       #!/bin/sh
       exec #{libexec}/bin/heartbeat \
         --path.config #{etc}/heartbeat \
@@ -46,7 +53,7 @@ class Heartbeat < Formula
         --path.home #{prefix} \
         --path.logs #{var}/log/heartbeat \
         "$@"
-    EOS
+    SH
 
     chmod 0555, bin/"heartbeat" # generate_completions_from_executable fails otherwise
     generate_completions_from_executable(bin/"heartbeat", "completion", shells: [:bash, :zsh])

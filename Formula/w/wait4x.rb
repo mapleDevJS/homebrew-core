@@ -1,24 +1,31 @@
 class Wait4x < Formula
   desc "Wait for a port or a service to enter the requested state"
   homepage "https://wait4x.dev"
-  url "https://github.com/wait4x/wait4x/archive/refs/tags/v3.6.0.tar.gz"
-  sha256 "5b8e4ceaefd3902cda157aebd01dae76e29d7c93893fba7eacf7eb1a0ef17c27"
+  url "https://github.com/wait4x/wait4x/archive/refs/tags/v3.7.3.tar.gz"
+  sha256 "4fbb68d1387128fed8d8072761e021f67853668287c37bfc7f52d6561dbf5f3e"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "873a4dbc6c0a3cba863b54345638cd99e42b94d4bf8f5f30f703872dfee6998a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "904540878870a12881db9cd848237254e9088cef14488e8ff5dfae174387085a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d3532dfa326de95c1a6d622be47a3cf4ec83eac56a00894fb711b614b220d1f8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a2fb789e633fc517647f200b1b70a76947f44cd33ae7b3a204277442a0994122"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "07256649fd60fdac7e2aedceddb3805f7aeb5ef030014beaf9fa4ffbf0a36a4e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "50ac8efca6a7f91489119531764c7adb18f3b5e31770088fc79da375202b6986"
+    manifest_sha256 "ca533639d7d9ead645fdf1e4c94f730e19f07168aa65837169c22174ac2abd88"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8cd9e957e6dcda9e8a71d525154040783e20dc19a1b23bc17ea97246f9d68f54"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "85a26eee38cd805c1caf15078bafe0ed21a7d839ff772910c8c6024cd043ae9e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a34358f9719b38db18dcf5f8820e9b32947b2db269a3ac8a659b9c9b2e059796"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b6a0aa30f94f862d2d582849a7e9c56d83af683d461ad804ec7cfbf8bf4ff218"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "13f71f6278714cc188d5947ef1f7b70fd1026f3564bcd033ec32dcc60695dba6"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     system "make", "build"
     bin.install "dist/wait4x"
+    generate_completions_from_executable(bin/"wait4x", shell_parameter_format: :cobra)
   end
 
   test do

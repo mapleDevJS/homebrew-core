@@ -1,21 +1,27 @@
 class Cotp < Formula
   desc "TOTP/HOTP authenticator app with import functionality"
   homepage "https://github.com/replydev/cotp"
-  url "https://github.com/replydev/cotp/archive/refs/tags/v1.9.8.tar.gz"
-  sha256 "6b8c42558b2dadaba58dba22eee4618b218bee5186d1bd522367449648740be7"
+  url "https://github.com/replydev/cotp/archive/refs/tags/v1.11.1.tar.gz"
+  sha256 "649119c3d49a16a1fd439949485763f242614ec05dc6d9f84df0d22120988d2e"
   license "GPL-3.0-only"
   head "https://github.com/replydev/cotp.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9b012ad1cd7211149460e91d82fe4e1d391ce43533ae7d565b98ef6c4f71f5a3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5701112808501ca6225f8b0dd6405caea501e2d172db7e626d395b540d8577a1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ac9b6e542bad4d6e8a1bea25c0c1b4742028aee462a30bb4ab0849dd5f622b47"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9b6d31c7ef56298c759a37cf47bfff5038f43c9654ce9fc42f7616c46f620619"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d731966ac98bf6d7ae76192614403cac15b476cb4c84c662ce5ef1f84547f6b6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0e1abacaea8c6d9e34cc48ace4f834d6adcb12251abbd2304cb39669198470d7"
+    manifest_sha256 "1cf2cc63bcb6a842a961d899a04893aa878944f06ce42243f324c7700d4a213a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b235fa29dc499605456c62985db76f3ec093298374fcffa4462552552d16ede7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "323ba01cd4f7a723bb17c22e58a28e724bda23b89630583a8cd72cc8c291a315"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8b1e7e2a4076c12ec69c76cb6b8c3a46c18ba9d5fcba951273b0dd44118cd881"
+    sha256 cellar: :any,                 arm64_linux:       "95534c092fc5a947995ba57180f00891b4601e3a762ac8dd148530390c2e4d39"
+    sha256 cellar: :any,                 x86_64_linux:      "82eb9fe23641497563ed85f99a0495d79a7ed181e03739512d0da153d8f0e912"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

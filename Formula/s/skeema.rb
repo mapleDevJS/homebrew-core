@@ -1,24 +1,26 @@
 class Skeema < Formula
   desc "Declarative pure-SQL schema management for MySQL and MariaDB"
   homepage "https://www.skeema.io/"
-  url "https://github.com/skeema/skeema/archive/refs/tags/v1.13.2.tar.gz"
-  sha256 "05d259e214d81908880b7d3b3c0b99cecc8674e8df4220474863c5003a9ac215"
+  url "https://github.com/skeema/skeema/archive/refs/tags/v1.14.2.tar.gz"
+  sha256 "d072315fbb941555b6c009d99ca2079950e5a18d9dffce80f54d4ddc6cc23c44"
   license "Apache-2.0"
   head "https://github.com/skeema/skeema.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "09e95c80f0ea94675863694669cfaf9afe84c4c12e783f4dadb10c84763649dd"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "09e95c80f0ea94675863694669cfaf9afe84c4c12e783f4dadb10c84763649dd"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "09e95c80f0ea94675863694669cfaf9afe84c4c12e783f4dadb10c84763649dd"
-    sha256 cellar: :any_skip_relocation, sonoma:        "45ba7f03929b542b272931c89bb008b0dae549292dd5213cb78686bc82e7b807"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "18cff9e58173dcadb4f6466de695af0de6e35eb73896d7680619d3f0e5b2ed77"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5f81f006ded0059c9c04220b9d1ad0c2595e5b54470557bfa7b7ac37c936090a"
+    manifest_sha256 "fc5f589c3bfa12fb91c625ee245898d2c3cda675a7f419e499b8ee3be17455b5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8d2ddd22b895287001d3c49ea23b86275dcb9d5cee9a5762c3e4cedbe1832ea8"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8d2ddd22b895287001d3c49ea23b86275dcb9d5cee9a5762c3e4cedbe1832ea8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8d2ddd22b895287001d3c49ea23b86275dcb9d5cee9a5762c3e4cedbe1832ea8"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "445fdd7e72ad07d24dba2ffc7242c003959b2aa04c43fe4ed13a699f49e83815"
+    sha256 cellar: :any,                 x86_64_linux:      "fa2500a2303c441e9bb72a507e08483dc35a31ae7b29d2d36940ca52d1a3089f"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
   def install
-    ldflags = "-s -w -X main.version=#{version} -X main.commit=#{tap.user} -X main.date=#{time.iso8601}"
+    ldflags = "-X main.version=#{version} -X main.commit=#{tap.user} -X main.date=#{time.iso8601}"
     system "go", "build", *std_go_args(ldflags:)
   end
 

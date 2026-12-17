@@ -7,11 +7,11 @@ class Ucg < Formula
     url "https://github.com/gvansickle/ucg/releases/download/0.3.3/universalcodegrep-0.3.3.tar.gz"
     sha256 "116d832bbc743c7dd469e5e7f1b20addb3b7a08df4b4441d59da3acf221caf2d"
 
-    # Fix Xcode 9 compilation issue: https://github.com/gvansickle/ucg/issues/118
-    # Patch adapted from upstream: https://github.com/gvansickle/ucg/commit/395f89
+    # Fix Xcode 9 compilation issue
     patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/ucg/xcode9.patch"
-      sha256 "3005fda5923cfa3093ce53ad84435fd7a5974f960b2e222e0e59afa90414af90"
+      file "Patches/ucg/xcode9.patch"
+      type :backport
+      resolves "https://github.com/gvansickle/ucg/issues/118"
     end
 
     # Backport fix for Linux
@@ -20,13 +20,9 @@ class Ucg < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 sonoma:       "1cfae5edabc50ba8598a2212217b22f8d7b1d81c118f86e52ce94b1b889a98a4"
-    sha256 cellar: :any,                 ventura:      "afbb657bc288953de91236ba95f3c609ba4e411e8602f0efda43770422436c43"
-    sha256 cellar: :any,                 monterey:     "3ffc7fcd491433d72238d232acc46f48e08e1c85b40a147f67dabb7de8ec830d"
-    sha256 cellar: :any,                 big_sur:      "ea472cd9d4ecff1791a8df22e8207387957cad4af9b367698887772b98f434ff"
-    sha256 cellar: :any,                 catalina:     "2e18cfd35ea53d5326a69f3d21cf32c2e850cd864735e3e45cd645d85e350ec7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "2e2db85a685f30bdda52dbc415278d3e070fc3b8aa8dd5529cede481d5e5e8eb"
+    rebuild 2
+    manifest_sha256 "e40564bca2009749daa455dfea01593313fb922d73dab579d3fbcb9e34101ff1"
+    sha256 cellar: :any, x86_64_linux: "a314046a3e28ee32d5b4ccd3264a89ae44294e7cdc17b7813ed7805135ba1764"
   end
 
   head do
@@ -50,6 +46,8 @@ class Ucg < Formula
     deprecate! date: "2025-09-25", because: :unsupported
     disable! date: "2026-09-25", because: :unsupported
   end
+
+  deny_network_access!
 
   def install
     system "autoreconf", "--force", "--install", "--verbose" if build.head?

@@ -1,39 +1,56 @@
 class Pymupdf < Formula
+  include Language::Python::Virtualenv
+
   desc "Python bindings for the PDF toolkit and renderer MuPDF"
   homepage "https://pymupdf.readthedocs.io/en/latest/"
-  url "https://files.pythonhosted.org/packages/f1/32/f6b645c51d79a188a4844140c5dabca7b487ad56c4be69c4bc782d0d11a9/pymupdf-1.27.2.2.tar.gz"
-  sha256 "ea8fdc3ab6671ca98f629d5ec3032d662c8cf1796b146996b7ad306ac7ed3335"
+  url "https://files.pythonhosted.org/packages/a9/c5/25a5e7d63224bece0196207ab3e8f300abcd079051a79447be370d387e02/pymupdf-2.2.tar.gz"
+  sha256 "593ad37f814496e359dea5c4d7532856842988bf35320cb3e25d03e9438ae236"
   license "AGPL-3.0-only"
+  revision 1
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "124e64afbc02bf5889b6d9188cb75873e304dec10b51f8dd842ce3f6fd25eaa3"
-    sha256 cellar: :any,                 arm64_sequoia: "a74500cd3038757634029e6c9ee16d65c5dbfb714088f345093e25a2ab37fbcc"
-    sha256 cellar: :any,                 arm64_sonoma:  "c82f493fa1bef8021b24b3585a075fd85a9c1e955cd91e1415404f334e86da36"
-    sha256 cellar: :any,                 sonoma:        "9d10e5d2d4fd40cc2c6205fceed2b32e051adbae2d186426177e68dcbc557702"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "03781d1ec2924c780e7be9a6a7670cae16091ccfaca120dae574483ec1976c96"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "07647c4cbbf233516d4f5edb60a29006a4e5691ffe36dc0a6482eaf51aa33608"
+    manifest_sha256 "621a046ab0d2226bb7bab80dca420e9ef313c254d8d1031dd6e25e24b21beaf0"
+    sha256 cellar: :any, arm64_golden_gate: "30525f7999fa45cb0b084ea108259503af893480abb2a23ca6619f6c5d991632"
+    sha256 cellar: :any, arm64_tahoe:       "dc4bb5fc7f9abbc6ad62f3992e65bdcfb2c97c7a3a868c4b8a80cee0aecbff14"
+    sha256 cellar: :any, arm64_sequoia:     "548bdd5bdbe7e7969644d2d55aa9b4269cc0a659bfaa7fa8b3350ad8ea223e04"
+    sha256 cellar: :any, arm64_linux:       "7168655450732c3d4d2d4eb94a8d497421679901b50b5a0fd7bb31f614c4f46c"
+    sha256 cellar: :any, x86_64_linux:      "84ae47ef79ea360d8246aa1529f245dab16bdfb31f89c01ebe85c9f4741b491f"
   end
 
   depends_on "freetype" => :build
-  depends_on "python-setuptools" => :build
   depends_on "swig" => :build
   depends_on "mupdf"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
-  def python3
-    "python3.14"
+  resource "pipcl" do
+    url "https://files.pythonhosted.org/packages/1c/9d/d797318cf82fff625670bbbf88a722d87299c9d8f3fc8372603713ac0af4/pipcl-13.tar.gz"
+    sha256 "286aba9785463c83659a565210a82a77896195d3303bff0542e825479b56daf2"
   end
 
+  resource "packaging" do
+    url "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz"
+    sha256 "c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a"
+  end
+
+  allow_network_access! :build
+
   def install
+    venv = virtualenv_create(buildpath/"build-deps", python3)
+    venv.pip_install resources
+    ENV.prepend_path "PYTHONPATH", venv.site_packages
+
     # Makes setup skip build stage for mupdf
     # https://github.com/pymupdf/PyMuPDF/blob/1.20.0/setup.py#L447
     ENV["PYMUPDF_SETUP_MUPDF_BUILD"] = ""
-    ENV["PYMUPDF_INCLUDES"] = "#{Formula["mupdf"].opt_include}:#{Formula["freetype"].opt_include}/freetype2"
+    ENV["PYMUPDF_INCLUDES"] = "#{formula_opt_include("mupdf")}:#{formula_opt_include("freetype")}/freetype2"
+    ENV["PYMUPDF_SETUP_SWIG"] = formula_opt_bin("swig")/"swig"
 
-    mupdf_libpath = Formula["mupdf"].opt_lib.to_s
+    mupdf_libpath = formula_opt_lib("mupdf").to_s
     ENV["PYMUPDF_MUPDF_LIB"] = mupdf_libpath
     ENV.append "LDFLAGS", "-Wl,-rpath,#{mupdf_libpath}" if OS.mac?
 
+    # The core bindings are built as pymupdf-lite in 2.x, without the optional layout/LLM components.
     system python3, "-m", "pip", "install", *std_pip_args, "."
   end
 
@@ -42,13 +59,13 @@ class Pymupdf < Formula
       import sys
       from pathlib import Path
 
-      import fitz
+      import pymupdf
 
       in_pdf = sys.argv[1]
       out_png = sys.argv[2]
 
       # Convert first page to PNG
-      pdf_doc = fitz.open(in_pdf)
+      pdf_doc = pymupdf.open(in_pdf)
       pdf_page = pdf_doc.load_page(0)
       png_bytes = pdf_page.get_pixmap().tobytes()
 

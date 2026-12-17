@@ -1,34 +1,38 @@
 class Trunk < Formula
   desc "Build, bundle & ship your Rust WASM application to the web"
-  homepage "https://trunkrs.dev/"
-  url "https://github.com/trunk-rs/trunk/archive/refs/tags/v0.21.14.tar.gz"
-  sha256 "8687bcf96bdc4decee88458745bbb760ad31dfd109e955cf455c2b64caeeae2f"
+  homepage "https://trunk-rs.github.io/trunk"
+  url "https://github.com/trunk-rs/trunk/archive/refs/tags/v0.22.2.tar.gz"
+  sha256 "66a57a27d156181f8268a15c53755bf09f6119127de71b4a1f059badf80b9a90"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/trunk-rs/trunk.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "93022640040f9f21249a52ac60776e812e0aed4a02b9e0b61676eb8b51ac6f96"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f29f737a25367f9d601004ab3c69d5af49388d105dbbf4de4342e9b26bb19235"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6e353a529700001a2d583d8b5c7b64fd33437b62cb06df847d87be200750a7d1"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "f527d08ece51ec56bc8f5cab717340954024b412c948739ae4dba0f5aa5c203e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "327a4675ef5bbe597bb701f9bf8fae1f5c0a5158a9b6e6b995e0beadd480adf6"
-    sha256 cellar: :any_skip_relocation, ventura:       "1a95cdffa128c65c96942b7d28b0037c230ee87f89c426253665068717bfed7e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4f03d00804c927fda2616c5ac7ad5a145bf84e361d6b36369a6fc4383562006d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "75d36fb9a7d305547ce7580004d3da051ddd6089a8338fff63e2a033efb17578"
+    manifest_sha256 "4aaa492373e5f67fb63e4226e1e7f9254ee5fd1da99db5764bfecd02efeeb0f4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7fc724be49ada8be33c81340f3235122a28dcbbfc8735734899e902327e836c1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "bfc01c6126142cde0156c9a4cb8d81fc60bb9b0afc4b9b8db3c4a9b07d9f8358"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7f10ee62eee777c1e75a292bf9f710888684c2efe6178f60ae06350412b84c14"
+    sha256 cellar: :any,                 arm64_linux:       "3c3655e49e0aa2e1c390efd27bdcbc8f30d67b4e53b13ea8ca8c3c4e67a62150"
+    sha256 cellar: :any,                 x86_64_linux:      "e6ef087bccade98c97719cf20f0516c98289cf243a76ac473860f6a4a7d8f260"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "bzip2"
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     # Ensure that the `openssl` crate picks up the intended library.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
 
-    system "cargo", "install", *std_cargo_args
+    # For features, we disable update_check and replace rustls with native-tls
+    system "cargo", "install", "--no-default-features", *std_cargo_args(features: "native-tls")
   end
 
   test do

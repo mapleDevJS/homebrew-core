@@ -1,8 +1,8 @@
 class Bbtools < Formula
   desc "Brian Bushnell's tools for manipulating reads"
   homepage "https://bbmap.org/"
-  url "https://downloads.sourceforge.net/bbmap/BBMap_39.81b.tar.gz"
-  sha256 "e0beee3a7683812833a9fa797f63151d96a4cdb5ff90961dcba537d541ea8572"
+  url "https://downloads.sourceforge.net/bbmap/BBMap_40.07.tar.gz"
+  sha256 "826b65ae795d7fdc35b5fd87efd2f01156709f50a9136a7ffd1878ca000ee963"
   license "BSD-3-Clause"
 
   # Check for the patched versions
@@ -12,15 +12,17 @@ class Bbtools < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "158b606f7c3445fd8d92c11c96b50e56e79d051facde08c560e60b1db2af9e1d"
-    sha256 cellar: :any,                 arm64_sequoia: "2994ed978730d312f9116d1aba5613aa56455dd7b35aeeb5d9aa6f9e52f2bf4c"
-    sha256 cellar: :any,                 arm64_sonoma:  "fe75263d60ccce3c1f109e00df664c048b3e09cd55e2daf37a54a1b1c1fd7175"
-    sha256 cellar: :any,                 sonoma:        "9661596562639d4000ce9a08f5484b2c07ba24e88a7e50212087674ddb671b15"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "043d40e6da243f093d41d1b72fd0f231e17a2f7197f085d38a28692a134ba223"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ac4371a3644753bdb11b5da20c2ced08cc0ad6929ff9ef9b67b590d8bafa9bd9"
+    manifest_sha256 "b754ecebddef51d1b9457680fec6d0691aa972916d0d3e10e72a067d3db9e6ad"
+    sha256 cellar: :any, arm64_golden_gate: "f4c457626b1b901efc3b6e5ca974f87a44b6940f95f68763fe5fcae04da27af3"
+    sha256 cellar: :any, arm64_tahoe:       "5d350b2fd88eb8a27dba86020bd41d8eb23de8cd8eadf4e0b7b116abe2ed642f"
+    sha256 cellar: :any, arm64_sequoia:     "511a7dc7324731e85051812b7d1fb3ea2b4ca98d139102242316eab1887d94a6"
+    sha256 cellar: :any, arm64_linux:       "a1abbf7db16087030f6554c4688db87edcc66dad074cd9556a4bda80b39b0019"
+    sha256 cellar: :any, x86_64_linux:      "fcb1aabbbaa0aa807ef69c3c2c60cd40b2f7ca3ea8a2d9718e69bc5649a70250"
   end
 
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     cd "jni" do

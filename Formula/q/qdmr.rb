@@ -1,27 +1,32 @@
 class Qdmr < Formula
   desc "Codeplug programming tool for DMR radios"
   homepage "https://dm3mat.darc.de/qdmr/"
-  url "https://github.com/hmatuschek/qdmr/archive/refs/tags/v0.14.0.tar.gz"
-  sha256 "26f808352edaf3ad3fbba86b4d45e8e085c9d27e7cb2b78eaf548a4c763382bc"
+  url "https://github.com/hmatuschek/qdmr/archive/refs/tags/v0.15.1.tar.gz"
+  sha256 "209b41d38ee228760ebe50fce0ecaab42aabbdd22872e0437c32799736eab2b2"
   license "GPL-3.0-or-later"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "9c6160045a19e7b2515227379587deb10368b64ca90c3f1103f267c2104bf3b8"
-    sha256 cellar: :any,                 arm64_sequoia: "ce8540450dd832f0b634e5a257106fab0064ba3dd997662717d3f465a39d17e6"
-    sha256 cellar: :any,                 arm64_sonoma:  "6ce52cad9b7d702fe5d7d08e29f8418bd8bfb9ba4f5c8cf9430d78462461be01"
-    sha256 cellar: :any,                 sonoma:        "e344c3818d279f9a31bb060ce204fa1f938bea33f736361f6af0d0259e09fbc9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "06e4da3589fce5c735c673a4d084c1e3fa7b4d217b2f0127ec0b18debba95b9f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0be4a1758a9c7e63bc60b33c622a626f434d4358ed8eae0681558a3146da435e"
+    manifest_sha256 "dd599bbd9331128dd25c5cb59ff2b8b8d37d1f667d35c595cf1fd49fd70b1927"
+    sha256 cellar: :any, arm64_golden_gate: "86b6c44ac7cf70ef260f6d682f887eda0caaf51cf54e012ed8063fb2cf13de06"
+    sha256 cellar: :any, arm64_tahoe:       "32df27547416b1d925fcf0e6aa83a7da815c3c5713bf8fd79192bbe3f118738b"
+    sha256 cellar: :any, arm64_sequoia:     "8dd895f0e54072b336dd3b75f1ded5fc93f3eae9bf949f886ba0207401ff5b5b"
+    sha256 cellar: :any, arm64_sonoma:      "eb4a9ab5a671ea55d2713029f137d68f01da1b50bd894e3a6cb1dd90f6c8aa8d"
+    sha256 cellar: :any, sonoma:            "32c6dc8731628a6ae0ec2236ff161ff9d40f5b5f9b5797cc2a7e90cee9c5c467"
+    sha256 cellar: :any, arm64_linux:       "4bd128e2d61093bb78b400942e8387320584af8f110133475e8e2d364f63ac11"
+    sha256 cellar: :any, x86_64_linux:      "2a3643b0eead3cddc4a90c89f1cfa343254ffd8574696702b3d260280dbf1684"
   end
 
   depends_on "cmake" => :build
   depends_on "librsvg"
   depends_on "libusb"
   depends_on "qtbase"
+  depends_on "qtmultimedia"
   depends_on "qtpositioning"
   depends_on "qtserialport"
   depends_on "qttools"
   depends_on "yaml-cpp"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DINSTALL_UDEV_RULES=OFF", *std_cmake_args

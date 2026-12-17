@@ -3,22 +3,24 @@ class ReorderPythonImports < Formula
 
   desc "Rewrites source to reorder python imports"
   homepage "https://github.com/asottile/reorder-python-imports"
-  url "https://files.pythonhosted.org/packages/99/4e/718d3f6cedb7062fff086e0571cf9f14c3ca9c9947d0245321091126fffb/reorder_python_imports-3.16.0.tar.gz"
-  sha256 "bcc4e5e467a8833ec187e35f84f1a3e442881b3c62c265ece87677100473db43"
+  url "https://files.pythonhosted.org/packages/1a/5a/4c37aa9e062adf680f7d93ba7c954b571feaed1984b93f2f6932ded628b3/reorder_python_imports-3.19.0.tar.gz"
+  sha256 "457e65fc0adb50d724b633cae2825e484c119dc381f01353c4fe7693216451c0"
   license "MIT"
   head "https://github.com/asottile/reorder-python-imports.git", branch: "main"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, all: "b28e6bd4d9505b58ecfac7c217340dc308db444a53440e9453c52db9b018418f"
+    manifest_sha256 "82ae981b2cb8bc0ef12f1d11ed347b97301c74da618bf5c1767cd21f1cae4636"
+    sha256 cellar: :any_skip_relocation, all: "e172e3e27fc03b30feb21847ce55d14b4c9f30351eddf1bc857f5676b6ae24b1"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   resource "classify-imports" do
-    url "https://files.pythonhosted.org/packages/7e/b6/6cdc486fced92110a8166aa190b7d60435165119990fc2e187a56d15144b/classify_imports-4.2.0.tar.gz"
-    sha256 "7abfb7ea92149b29d046bd34573d247ba6e68cc28100c801eba4af17964fc40e"
+    url "https://files.pythonhosted.org/packages/b5/ac/1223bc31ef2947227fe8c705efd005e6d06170cff33db3ccaef34ab98b69/classify_imports-4.5.0.tar.gz"
+    sha256 "83af69ba9d4d05dd15146848d7b2cfa900a8f5cc81f26693688af73e8b199497"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

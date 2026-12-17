@@ -1,25 +1,31 @@
 class Gmailctl < Formula
   desc "Declarative configuration for Gmail filters"
   homepage "https://github.com/mbrt/gmailctl"
-  url "https://github.com/mbrt/gmailctl/archive/refs/tags/v0.11.0.tar.gz"
-  sha256 "6a299e60cfd5e58a327d2768cb9ce791b87d2e8be5293d29a4f4919d00cca2cf"
+  url "https://github.com/mbrt/gmailctl/archive/refs/tags/v0.13.0.tar.gz"
+  sha256 "49df3a2fe7929114ec406096d577004a27ad75bbb4c836ca603dff88c1a830bd"
   license "MIT"
   head "https://github.com/mbrt/gmailctl.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "77a704db92814c882fce2b066e26b8fe91545a9a5769047b6d087f5305d78fc3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "77a704db92814c882fce2b066e26b8fe91545a9a5769047b6d087f5305d78fc3"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "77a704db92814c882fce2b066e26b8fe91545a9a5769047b6d087f5305d78fc3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "73a83c86b05cc2160d9f5ace393e223834eca4246bd8d4e3d3e2c700137f9dff"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5702da40d84a0a374fbcdd6232f1c93654938b0ce81cec90bce2fd2adccb50f7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0ec77775a68bc9a7448687bab9cff015b8bed71079474eac17212bb4b54d8c00"
+    manifest_sha256 "ed18962a475001b4c2dceef2282445f72bebc1302feec44fbdbbc6dbae0eaa3b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4a5e37e6b02533386d57c745c9332b4cdd37a2e3b9da3958fde6079ac50f6be1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4a5e37e6b02533386d57c745c9332b4cdd37a2e3b9da3958fde6079ac50f6be1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4a5e37e6b02533386d57c745c9332b4cdd37a2e3b9da3958fde6079ac50f6be1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f10de85da1a397fca0758d1e7f98b0f03461bd13083fa07999100d789a1f3468"
+    sha256 cellar: :any,                 x86_64_linux:      "d09620ad1ca56409f7e520c43280907692ae8f9b4cbe0f5d134197ce3812e61b"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.version=#{version}"), "cmd/gmailctl/main.go"
+    ldflags = %W[-X github.com/mbrt/gmailctl/cmd/gmailctl/cmd.version=#{version}]
+    system "go", "build", *std_go_args(ldflags:), "cmd/gmailctl/main.go"
 
     generate_completions_from_executable(bin/"gmailctl", shell_parameter_format: :cobra)
   end

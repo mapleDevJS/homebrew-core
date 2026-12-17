@@ -1,18 +1,19 @@
 class Xmake < Formula
   desc "Cross-platform build utility based on Lua"
   homepage "https://xmake.io/"
-  url "https://github.com/xmake-io/xmake/releases/download/v3.0.8/xmake-v3.0.8.tar.gz"
-  sha256 "73da077440d1327e24bc74da2888c418e589dc28966e6e6b5bd6e889721b2d07"
+  url "https://github.com/xmake-io/xmake/releases/download/v3.1.3/xmake-v3.1.3.tar.gz"
+  sha256 "b995cc16378bc826661537e1caed2d5b9c25d10581370e80086670b85d6b71ed"
   license "Apache-2.0"
+  compatibility_version 1
   head "https://github.com/xmake-io/xmake.git", branch: "dev"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e74c06ea12e5705f6e5ceacf11d4380d637bceea8d8ddbece7e2d20d588e84a6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5c15ba15bfc1d37cf5045c8de2ebb11749c57b6fc4265708b477af475d12d819"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b85532513710c6c9dffb7ae1ef3f1af9f31f0eff862876beadcc9f0c7c955305"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ce88159d8f6a8c82a4f04ecfced3147ac2c7345abd0db650692992226fbca71e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d1bd1663b62e79f71882b4fc0e7979a7005ff1c86ea0c6388c5539b06861993b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3ac4e9ebd8355816336aff78e5f66f6e38e0315125f1c460fe925d2ba46318e8"
+    manifest_sha256 "30ed540548e1bcd72436ed5e0bf2ad8a822078f1b31e2f6d94dfdb38cbc754f6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "baecdf5dfd296ac416d71d5f9ab7bb2118b40d386a9aa523523e5f2cb7c41643"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ffe107d2e9ec03f24cb9ab4e28d00d1e887e0af98c6d510473bdf733ecec8fc5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4d1628d033daf87af1acddcae95ea097ee9c8a596661fb88f5922aabdc4a09f9"
+    sha256 cellar: :any,                 arm64_linux:       "7dc8d4d7ac380f8f382d343e1e056a78c76363565e0a823971330ce0ba2f344b"
+    sha256 cellar: :any,                 x86_64_linux:      "2fa52e1ee5557e24046c4a77ac8ce8d1faa525b64da87ee0454ad3e59c2a7abc"
   end
 
   uses_from_macos "ncurses"
@@ -20,6 +21,8 @@ class Xmake < Formula
   on_linux do
     depends_on "readline"
   end
+
+  deny_network_access!
 
   def install
     system "./configure"

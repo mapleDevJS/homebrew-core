@@ -1,8 +1,8 @@
 class Nexttrace < Formula
   desc "Open source visual route tracking CLI tool"
   homepage "https://www.nxtrace.org/"
-  url "https://github.com/nxtrace/NTrace-core/archive/refs/tags/v1.6.1.tar.gz"
-  sha256 "f4cefb90a5e1f475366940e91f481f180577ff2fb0ef29edd5d7457a7add64f2"
+  url "https://github.com/nxtrace/NTrace-core/archive/refs/tags/v1.7.7.tar.gz"
+  sha256 "64991e2dec33a55b8e88446189b2427180372bf3d5195415db65f1d5ccc8eacb"
   license "GPL-3.0-only"
   head "https://github.com/nxtrace/NTrace-core.git", branch: "main"
 
@@ -14,20 +14,24 @@ class Nexttrace < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1d611c0d3a668465df8abfcae0e74d08751e12a1130ff34efcdb2edbd2d198f4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "20cac5912ffe63118b12d12efc8dff29f3d3deb55100ff60c2e7ea7439839e00"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cfdb0297f32919fbd5b48f20e8f544e01923160ba5fd54aa3d061fa3b11ce73f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e3d2f2b33acddd71e79f6f43761434d079a037cf420482402477d850117615ea"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e95f94da2c088338f2ab4ebecdc91ac3c03f466f180f9cabb7a81b6e781df393"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "eee804de76758d6b753f0882015f3e6f4424fa991ed5be44e6a65871198da0f0"
+    manifest_sha256 "e10c4f7954c766504dcc2fbc9181b6fc80ec70704c38a3cc60b68acfcbbaf154"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9691707f80b09f0e6b759d8befe00a171c82bd17c374625ec8d77359863b941b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "03e1dcb11237d0921cd0b79471aa6acf1e280d2647170fbe478aab5996ed0d45"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "59ce98409643189867b3859f7c42d8a99386651502517bd214090870ebc0fcfc"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "41520acbe74e5995599166bb01b4f52fa6c2ce1d2454df77bed7627e27f7d5d6"
+    sha256 cellar: :any,                 x86_64_linux:      "5296fd59674c13886322223790d0aa6a8f3ebc17d030002b839582e49d07e2d4"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/nxtrace/NTrace-core/config.Version=#{version}
       -X github.com/nxtrace/NTrace-core/config.CommitID=#{tap.user}
       -X github.com/nxtrace/NTrace-core/config.BuildDate=#{time.iso8601}

@@ -1,21 +1,23 @@
 class Yo < Formula
   desc "CLI tool for running Yeoman generators"
   homepage "https://yeoman.io"
-  url "https://registry.npmjs.org/yo/-/yo-7.0.0.tgz"
-  sha256 "4ca52e401088fd3931bdb99fd7fa14b0a03a2edb9bf1949eb368e41871b2d86a"
+  url "https://registry.npmjs.org/yo/-/yo-8.1.0.tgz"
+  sha256 "29c3a1b47239211af94870fe51422d7f854e478a168476991371b6e2e89883e2"
   license "BSD-2-Clause"
   head "https://github.com/yeoman/yo.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9486d31c4b44bf37322e4308d76ab31be862f46bdf73123731048c1ad4da5365"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "9486d31c4b44bf37322e4308d76ab31be862f46bdf73123731048c1ad4da5365"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9486d31c4b44bf37322e4308d76ab31be862f46bdf73123731048c1ad4da5365"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9486d31c4b44bf37322e4308d76ab31be862f46bdf73123731048c1ad4da5365"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "be53916a9e49b611ba57c7da357c203339e7cb605b8b5ec55dab608a46a463ce"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "be53916a9e49b611ba57c7da357c203339e7cb605b8b5ec55dab608a46a463ce"
+    manifest_sha256 "ee68f8bbc73e5d42bc661f84cab520d3967ebfc3ae1886ddbdeb7be781dead96"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "078a144500fe8481e94d790bb0ca156210fb58fe051b7bf8642907b6d6b34e9a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "078a144500fe8481e94d790bb0ca156210fb58fe051b7bf8642907b6d6b34e9a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "078a144500fe8481e94d790bb0ca156210fb58fe051b7bf8642907b6d6b34e9a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "70a2057046aa65463fa3f3014b4aac4125a3fc496b142968b62965c9c46ae832"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "70a2057046aa65463fa3f3014b4aac4125a3fc496b142968b62965c9c46ae832"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

@@ -1,27 +1,33 @@
 class Credo < Formula
   desc "Static code analysis tool for the Elixir"
   homepage "https://github.com/rrrene/credo"
-  url "https://github.com/rrrene/credo/archive/refs/tags/v1.7.17.tar.gz"
-  sha256 "055e09afb0457583401f6d956aa9c3d7fb00dfb1243556a09080ba73bdeab070"
+  url "https://github.com/rrrene/credo/archive/refs/tags/v1.7.19.tar.gz"
+  sha256 "a4b5a14d574107e1e17857f699584e332f8553cdf465b8d1b0307c4a63c60af5"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "246a210fd1132ca7cd40cfb33271aff91f83bdc057a2c8d9d6e63bba35a49d2a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4788ed60be41724167b5b7a865d3df5da0b609b42f40404d6e5f125380c1a364"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e819990706515bf67d6ffe1fa5f1872f4ce9fe47b100d6fa1ed28d3e8589fa9e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7b26902ec516a19c7cad61a3b784eed7259bf2b703f27280db0ddb7ab78d3f1d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "17d4a16b32494feed28318310d9198a34b80a6bf50ffa87a02cf9dc6fba3c90b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1a9dad2d7c8405ecc6d79b0dc25926072abfc095e649e9f7c9627ec080638910"
+    manifest_sha256 "1da73a979d6b952c6f094e594c8592c46cfa79114496f04eb59e4414e84bdbe1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1c3a6aa0cae7638b760484fa7eeadf6235c32e42235267e1fb14779d1bbd5fb8"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f4f03983a52bfb2685befc67359c58fe72e89494a138a7958a80de8dc236d327"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "37378aca16a01f33c71c2a1cf5ae810f2988dfac5aa920c916614d34b63afcee"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "41aef431478b7d37fb76857b4061d053ebafd34d5b906ff89495695df2fbdd11"
+    sha256 cellar: :any_skip_relocation, sonoma:            "42811b551a0aaa0f3bc0d14b2c92e5f324bd7df9a6a15887ca3ecd314e0d8880"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d46a695ed4be43bc7fe66c60c3e028965f1b786d13887dc8ebe9ea87a72b368d"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "9485206192d9b19d1de67610b147c9c89a4b095ea40338c16b868000528f9075"
   end
 
   depends_on "elixir"
 
+  deny_network_access!
+
+  def fetch
+    system "mix", "deps.get", "--only", "prod"
+  end
+
   def install
     ENV["MIX_ENV"] = "prod"
-    ENV["MIX_HOME"] = buildpath/".mix"
-    ENV["HEX_HOME"] = buildpath/".hex"
+    ENV["MIX_OS_CONCURRENCY_LOCK"] = "0"
 
-    system "mix", "deps.get", "--only", "prod"
     system "mix", "compile"
     system "mix", "escript.build"
 
@@ -31,7 +37,7 @@ class Credo < Formula
   test do
     assert_match version.to_s, shell_output("#{bin}/credo --version")
 
-    (testpath/"test.ex").write <<~EOS
+    (testpath/"test.ex").write <<~ELIXIR
       defmodule Test do
         @moduledoc """
         Test module for Credo.
@@ -40,7 +46,7 @@ class Credo < Formula
           [1, 2, 3] |> Enum.map(fn(x) -> x * x end)
         end
       end
-    EOS
+    ELIXIR
 
     assert_match "2 mods/funs, found no issues", shell_output("#{bin}/credo #{testpath}/test.ex")
   end

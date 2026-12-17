@@ -1,8 +1,8 @@
 class Snobol4 < Formula
   desc "String oriented and symbolic programming language"
   homepage "https://www.regressive.org/snobol4/"
-  url "https://ftp.regressive.org/snobol/snobol4-2.3.3.tar.gz"
-  sha256 "bfd53071d69283776f5b2764f7865d354b89d372569854a18878e59f57388ed2"
+  url "https://ftp.regressive.org/snobol/snobol4-2.3.5.tar.gz"
+  sha256 "07154314d458be00936b1dd8592a32be25d5b8fc27e6bf1b73ada904886e86e2"
   license "BSD-2-Clause"
 
   livecheck do
@@ -11,16 +11,15 @@ class Snobol4 < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "386f57258d19733bba9f79839743634ccdc0902fffe86afa9e0e8bf37b7fd035"
-    sha256 arm64_sequoia: "be80dab2b55d9f5cdfe7048659aa67ed87b0e64819d2d8c213db3a897b7f8651"
-    sha256 arm64_sonoma:  "8d6f1601dec1dd71250698920a2f3f51a4029da00408233459ce2dde4001fff5"
-    sha256 sonoma:        "4afab736c1e01614e1d6d305fc65c9d17e2352cd50cb99473f0b8a573f428360"
-    sha256 arm64_linux:   "5b19a3df62c11519f9fa0f4100fb82cfb9d97445f881f786de15764b3de37e60"
-    sha256 x86_64_linux:  "04420e3ce73484c4ca3ee3115d30b9db317def98bf1ec831188385639f49d445"
+    manifest_sha256 "6a533a5ed94ba859d0781c74f9c72b00b5b7b4830544757004db1b98aabc74f6"
+    sha256 arm64_golden_gate: "51e4ad30abeb4b1c001228d6d175bbec94230900d05dc106c106178b8ac13fa5"
+    sha256 arm64_tahoe:       "c80279cfa87ff46136abbec138129acfccf7dd16faceb97a2d7f98cc39f374c3"
+    sha256 arm64_sequoia:     "c7b08260c55a95d175a0f0ff061759bf86c05cafa2190d7a46bbcec13a790423"
+    sha256 arm64_linux:       "063d8cb9abfbc08512ddfec704bda4e55505ad5cd53761c395d8cbf04c620dce"
+    sha256 x86_64_linux:      "feb2ee7a769a5a2117b2de1acf5e910bbaf2eebd48c9a01af212f0aba438ec74"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "m4" => :build
   uses_from_macos "libffi"
@@ -33,8 +32,10 @@ class Snobol4 < Formula
 
   conflicts_with "sdb", because: "both install `sdb` binaries"
 
+  deny_network_access!
+
   def install
-    ENV.append_to_cflags "-I#{MacOS.sdk_path_if_needed}/usr/include/ffi" if OS.mac?
+    ENV.append_to_cflags "-I#{MacOS.sdk_path}/usr/include/ffi" if OS.mac?
     system "./configure", "--prefix=#{prefix}", "--mandir=#{man}"
     ENV.deparallelize
     # avoid running benchmark:

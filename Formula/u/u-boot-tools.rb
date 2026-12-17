@@ -1,46 +1,45 @@
 class UBootTools < Formula
   desc "Universal boot loader"
-  homepage "https://www.denx.de/wiki/U-Boot/"
-  url "https://ftp.denx.de/pub/u-boot/u-boot-2026.01.tar.bz2"
-  sha256 "b60d5865cefdbc75da8da4156c56c458e00de75a49b80c1a2e58a96e30ad0d54"
+  homepage "https://u-boot-project.org/"
+  url "https://git.u-boot-project.org/u-boot/u-boot/-/releases/v2026.10/downloads/u-boot-2026.10.tar.bz2"
+  sha256 "3f856da3cbbc93af51ff95fde18588a348b4a26723b01d9841e999d988481015"
   license all_of: ["GPL-2.0-only", "GPL-2.0-or-later", "BSD-3-Clause"]
-
-  livecheck do
-    url "https://ftp.denx.de/pub/u-boot/"
-    regex(/href=.*?u-boot[._-]v?(\d+(?:\.\d+)+)\.t/i)
-  end
+  head "https://git.u-boot-project.org/u-boot/u-boot.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "88479294771ca0eb46089a2d4c8f587ab4aae4c6d9bb3d36873862148beb6837"
-    sha256 cellar: :any,                 arm64_sequoia: "278278c783544f5edca4bff2862499af8a0ec500f7a6ffc495b5c6765cedec5e"
-    sha256 cellar: :any,                 arm64_sonoma:  "85267b211db10cdb89d2afd4b098f43501beb921da8fcbf0755b28aaf2cbad38"
-    sha256 cellar: :any,                 sonoma:        "f38775bf05bd5991b1d1bf5c0b105cf276ea782037e11b1e091badacc1777842"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "06daa7f7fa4fd38bd3f7d4f587e49ad3539c769d7b00586be1cd0f4086fa451c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "999e0af3ac7448b1c8d8eb2c36afb58985e27b9f4057b4aab2151c7e952a7bdc"
+    manifest_sha256 "5a1ded655c45342c162659f18afc2c580fbdc427258e0a6ad4d61059492b01b7"
+    sha256 cellar: :any, arm64_golden_gate: "44227749415024779958ece965c1f4d57002a27fe4c13eebfb495173ee84b76c"
+    sha256 cellar: :any, arm64_tahoe:       "43425048d4b74664ee9f14a37383edbe1b38fd57747246e4a81deb074c133899"
+    sha256 cellar: :any, arm64_sequoia:     "200480d90561d05d5879efb4c30c3157b7d18a232c2fa2bec85c2d932c61f0e6"
+    sha256 cellar: :any, arm64_linux:       "454681adb5858f6f09063bf4af640c1976267c9c8b8e6d0a6c3dd1537fd6ba09"
+    sha256 cellar: :any, x86_64_linux:      "04525b2ec07704fcde97bd10861e2f38e57e17b5c74b02743eeed53de33cfb85"
   end
 
   depends_on "coreutils" => :build # Makefile needs $(gdate)
-  depends_on "openssl@3"
+  depends_on "openssl@3" # https://lists.u-boot-project.org/pipermail/u-boot/2026-April/616722.html
 
   uses_from_macos "bison" => :build
   uses_from_macos "flex" => :build
 
-  def install
-    # Replace keyword not present in make 3.81
-    inreplace "Makefile", "undefine MK_ARCH", "unexport MK_ARCH"
+  on_macos do
+    depends_on "make" => :build
+  end
 
+  deny_network_access!
+
+  def install
     # Disable mkeficapsule
     inreplace "configs/tools-only_defconfig", "CONFIG_TOOLS_MKEFICAPSULE=y", "CONFIG_TOOLS_MKEFICAPSULE=n"
 
-    system "make", "tools-only_defconfig"
-    system "make", "tools-only", "NO_SDL=1"
-    bin.install "tools/mkimage"
-    bin.install "tools/dumpimage"
-    man1.install "doc/mkimage.1"
+    system "gmake", "tools-only_defconfig"
+    system "gmake", "tools-only", "NO_SDL=1"
+    bin.install "tools/mkimage", "tools/dumpimage", "tools/mkenvimage"
+    man1.install "doc/mkimage.1", "doc/dumpimage.1"
   end
 
   test do
     system bin/"mkimage", "-V"
     system bin/"dumpimage", "-V"
+    system bin/"mkenvimage", "-V"
   end
 end

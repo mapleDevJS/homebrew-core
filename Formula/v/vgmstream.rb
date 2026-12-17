@@ -2,9 +2,9 @@ class Vgmstream < Formula
   desc "Library for playing streamed audio formats from video games"
   homepage "https://vgmstream.org"
   url "https://github.com/vgmstream/vgmstream.git",
-      tag:      "r2083",
-      revision: "57df2e179d929532094f4e4dd42ce5395514622b"
-  version "r2083"
+      tag:      "r2168",
+      revision: "d9875b1fff307e4759dfb85e49e3d5e6fb196f7c"
+  version "r2168"
   license "ISC"
   version_scheme 1
   head "https://github.com/vgmstream/vgmstream.git", branch: "master"
@@ -16,12 +16,12 @@ class Vgmstream < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "47cf5a573445ed7c118cb0845334179d1654073ead9c6de4e9b7a7f9c69b535d"
-    sha256 cellar: :any,                 arm64_sequoia: "c29c821fff5afa7c5078a61a12b841ccf83b69f9e10648755b3c3d37fbeeed1e"
-    sha256 cellar: :any,                 arm64_sonoma:  "1c11d25a63a6f6d3d8be589c622fbb6115f08268d71f3f2bc6e350730978d4bd"
-    sha256 cellar: :any,                 sonoma:        "75160c8ac0aa21de83575798cb142b8de59ef744b3f7b94bcff921cb05e29830"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5f26317e486d5c7857d83a0bfca2b75d443f603003e7be18faec10abe45c2700"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e62e644e31513b5e22ce38bf207cf2b6a7afc49bc0b489b047ed18f91aae75e2"
+    manifest_sha256 "fb97277f1349da688b3d63270f0f021e3405ff7fc37b32789da45c506038fd03"
+    sha256 cellar: :any, arm64_golden_gate: "2296b09690a0387667869efeb119ff81f7a3d5a9a671afaf4f76a77d91391cd9"
+    sha256 cellar: :any, arm64_tahoe:       "2cae5223272efd3168247e4a51d997e48504cce6e6e7e044cb5f8f9e31be1490"
+    sha256 cellar: :any, arm64_sequoia:     "ce92928dd88d7614f902cdfdd6940c1bb5e0c61198ecabf2f1fb9505988163de"
+    sha256 cellar: :any, arm64_linux:       "3d588f7dabae5d7eef47e49fa7c9523e374f3df665fc0a8a1d462308610a8d67"
+    sha256 cellar: :any, x86_64_linux:      "fee5af67a1581ce64a20a000ffa892a007672db3f7ba7cd355987c6119530d23"
   end
 
   depends_on "cmake" => :build
@@ -36,6 +36,8 @@ class Vgmstream < Formula
   on_macos do
     depends_on "libogg"
   end
+
+  deny_network_access!
 
   def install
     # TODO: Try adding `-DBUILD_SHARED_LIBS=ON` in a future release.

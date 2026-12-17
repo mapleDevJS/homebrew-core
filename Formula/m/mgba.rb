@@ -7,7 +7,9 @@ class Mgba < Formula
   stable do
     url "https://github.com/mgba-emu/mgba/archive/refs/tags/0.10.5.tar.gz"
     sha256 "91d6fbd32abcbdf030d58d3f562de25ebbc9d56040d513ff8e5c19bee9dacf14"
+
     depends_on "qt@5"
+    depends_on "sdl2-compat"
   end
 
   livecheck do
@@ -16,12 +18,14 @@ class Mgba < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "8411364c77931ae04e12dd3b53f2774340b1b57bf38a13feb4f3698d629acf31"
-    sha256 arm64_sequoia: "4159fa434f32672ec81962e42b2d19793b4a7f0cb785e9813efd365edec522a9"
-    sha256 arm64_sonoma:  "d18b171103b78bc18a6f6e20e70bd5fdfc57b222b75d9f7134fa029dd211b712"
-    sha256 sonoma:        "b6f194de7413b6116a40547f1f1b704c459f92077a825a4c448748bd6d249bdb"
-    sha256 arm64_linux:   "5fa6abdc364db3f23966f56256075cd45285a43af359c70b8734ca37e53978b4"
-    sha256 x86_64_linux:  "222d1ca423303f2566862188a3ad8cfbf5494b812e6191b0c7ccccc7b8555e84"
+    manifest_sha256 "04d41200e175aa4fa8b1a42e799db0dd0531010c80b252d9c3c360b90830a7cf"
+    sha256 arm64_golden_gate: "41d672be2ee03a082154c9851afd73117826243bbcfe5373bb8ea1099163585b"
+    sha256 arm64_tahoe:       "8411364c77931ae04e12dd3b53f2774340b1b57bf38a13feb4f3698d629acf31"
+    sha256 arm64_sequoia:     "4159fa434f32672ec81962e42b2d19793b4a7f0cb785e9813efd365edec522a9"
+    sha256 arm64_sonoma:      "d18b171103b78bc18a6f6e20e70bd5fdfc57b222b75d9f7134fa029dd211b712"
+    sha256 sonoma:            "b6f194de7413b6116a40547f1f1b704c459f92077a825a4c448748bd6d249bdb"
+    sha256 arm64_linux:       "5fa6abdc364db3f23966f56256075cd45285a43af359c70b8734ca37e53978b4"
+    sha256 x86_64_linux:      "222d1ca423303f2566862188a3ad8cfbf5494b812e6191b0c7ccccc7b8555e84"
   end
 
   head do
@@ -31,7 +35,12 @@ class Mgba < Formula
     depends_on "freetype"
     depends_on "qtbase"
     depends_on "qtmultimedia"
+    depends_on "sdl3"
   end
+
+  # Can undeprecate if new release with Qt 6 support is available.
+  deprecate! date: "2026-05-19", because: "needs end-of-life Qt 5"
+  disable! date: "2027-05-19", because: "needs end-of-life Qt 5"
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
@@ -41,7 +50,6 @@ class Mgba < Formula
   depends_on "libpng"
   depends_on "libzip"
   depends_on "lua"
-  depends_on "sdl2"
   depends_on "sqlite"
 
   uses_from_macos "libedit"
@@ -73,17 +81,10 @@ class Mgba < Formula
     end
 
     # Fix OpenGL linking on macOS.
-    if OS.mac?
-      if build.stable?
-        inreplace "CMakeLists.txt",
-                  "list(APPEND DEPENDENCY_LIB ${EPOXY_LIBRARIES})",
-                  'list(APPEND DEPENDENCY_LIB ${EPOXY_LIBRARIES} "-framework OpenGL")'
-      else
-        # Work around failure running `cmake -E tar` within brew's build environment.
-        # CMake Error: Unable to read from file 'fish.fs': Could not open extended attribute file
-        # FIXME: Build is fine outside brew's environment
-        args << "-DUSE_LIBZIP=OFF"
-      end
+    if OS.mac? && build.stable?
+      inreplace "CMakeLists.txt",
+                "list(APPEND DEPENDENCY_LIB ${EPOXY_LIBRARIES})",
+                'list(APPEND DEPENDENCY_LIB ${EPOXY_LIBRARIES} "-framework OpenGL")'
     end
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args

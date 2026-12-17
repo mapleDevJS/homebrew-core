@@ -6,34 +6,31 @@ class Foreman < Formula
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "961597e37878c33f9903db7e51dc9be14d5fe11434e179527f9c25a045408d7c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "961597e37878c33f9903db7e51dc9be14d5fe11434e179527f9c25a045408d7c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "961597e37878c33f9903db7e51dc9be14d5fe11434e179527f9c25a045408d7c"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "961597e37878c33f9903db7e51dc9be14d5fe11434e179527f9c25a045408d7c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "961597e37878c33f9903db7e51dc9be14d5fe11434e179527f9c25a045408d7c"
-    sha256 cellar: :any_skip_relocation, ventura:       "961597e37878c33f9903db7e51dc9be14d5fe11434e179527f9c25a045408d7c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "23abef518736e00d017b564a9f78b2063a0fd93825d81bf79885ff6a909cf061"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "23abef518736e00d017b564a9f78b2063a0fd93825d81bf79885ff6a909cf061"
+    rebuild 2
+    manifest_sha256 "a9d839cc614d48c1e08432b97085366002139cc891cd58ce5cb003b51471fc5f"
+    sha256 cellar: :any_skip_relocation, all: "b24b3ca3e6d6c4cc8381a14953bb5b34d2c6e63f24884beb42242248720ddc1f"
   end
 
-  uses_from_macos "ruby"
+  depends_on "ruby"
 
+  # List with `gem install --explain foreman -v #{version}`
   resource "thor" do
     url "https://rubygems.org/gems/thor-1.4.0.gem"
     sha256 "8763e822ccb0f1d7bee88cde131b19a65606657b847cc7b7b4b82e772bcd8a3d"
   end
 
+  deny_network_access!
+
   def install
     ENV["GEM_HOME"] = libexec
 
     resources.each do |r|
-      r.fetch
-      system "gem", "install", r.cached_download, "--ignore-dependencies",
-             "--no-document", "--install-dir", libexec
+      system "gem", "install", r.cached_download, "--ignore-dependencies", "--no-document", "--install-dir", libexec
     end
-
     system "gem", "build", "#{name}.gemspec"
-    system "gem", "install", "#{name}-#{version}.gem"
+    system "gem", "install", "--ignore-dependencies", "--no-document", "#{name}-#{version}.gem"
+    # Remove cached `.gem` archives whose gzip payloads differ across platform zlib implementations
+    rm_r libexec/"cache"
     bin.install libexec/"bin/#{name}"
     bin.env_script_all_files(libexec/"bin", GEM_HOME: ENV["GEM_HOME"])
     man1.install "man/foreman.1"

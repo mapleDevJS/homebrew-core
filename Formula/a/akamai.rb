@@ -1,28 +1,35 @@
 class Akamai < Formula
   desc "CLI toolkit for working with Akamai's APIs"
   homepage "https://github.com/akamai/cli"
-  url "https://github.com/akamai/cli/archive/refs/tags/v2.0.3.tar.gz"
-  sha256 "75859266f9a4f0967bd06f86a6b8d83629fbe549e437a259dfc61c5ad13c7ca6"
+  url "https://github.com/akamai/cli/archive/refs/tags/v2.0.6.tar.gz"
+  sha256 "fb614f97f816a7517f94d46a4a3eca74459f12db22245a0a96e3325aa1f3308a"
   license "Apache-2.0"
   head "https://github.com/akamai/cli.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fb554e08aa91f7aaec34966c012e58c9a16efe682e51f9259b6665fcfc190b98"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fb554e08aa91f7aaec34966c012e58c9a16efe682e51f9259b6665fcfc190b98"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "fb554e08aa91f7aaec34966c012e58c9a16efe682e51f9259b6665fcfc190b98"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e065c36ef1531fd4b8e4ec09796bb3df95df2e3224999d0509f447a1c38a42ea"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3369b35aa27f90554855999fcf74a54f33004bfdf148983396c912624081cce7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4bc4621795165f0218f2381b9df0059f168c94fced7327396e4ae73102b70a2d"
+    manifest_sha256 "135e22a2cd391deb0b1f2837a89e3d50f42d128f4ae9a39d0942acc755553206"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c359067b64ff126a1d8b136f6f348d53857c42e3570c972be87e5cd08b155af9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c359067b64ff126a1d8b136f6f348d53857c42e3570c972be87e5cd08b155af9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c359067b64ff126a1d8b136f6f348d53857c42e3570c972be87e5cd08b155af9"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "383615d46ec13498b0732dd513b412121983bbd677ecc565740c3b1a3b4598d3"
+    sha256 cellar: :any,                 x86_64_linux:      "6c999d303372298ae485fff5c56d4b2e0bf4f196f44e98652a68da4f68f33715"
   end
 
   depends_on "go" => [:build, :test]
+
+  # `test do` block installs a CLI package from GitHub
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     tags = %w[
       noautoupgrade
       nofirstrun
     ]
-    system "go", "build", *std_go_args(ldflags: "-s -w", tags:), "./cli"
+    system "go", "build", *std_go_args(tags:), "./cli"
   end
 
   test do

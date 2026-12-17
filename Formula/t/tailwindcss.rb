@@ -1,8 +1,8 @@
 class Tailwindcss < Formula
   desc "Utility-first CSS framework"
   homepage "https://tailwindcss.com"
-  url "https://registry.npmjs.org/@tailwindcss/cli/-/cli-4.2.2.tgz"
-  sha256 "3b942287fd9bc6a28c935f33871ef947444dfb0c11a7c7206e40765f190a0791"
+  url "https://registry.npmjs.org/@tailwindcss/cli/-/cli-4.3.5.tgz"
+  sha256 "889bc319dc2650a68aed225fac2b4d017f64d3964e3b9e66fd87f2737fc38f32"
   license "MIT"
   head "https://github.com/tailwindlabs/tailwindcss.git", branch: "main"
 
@@ -15,12 +15,12 @@ class Tailwindcss < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "40219adfc4514ed21280b06c6166041f4ca4aeca7557cd2a723a8b1f9d0f7d4e"
-    sha256 cellar: :any,                 arm64_sequoia: "9a05c555ea084c7e77cc6093d6aee01b9e9739a9429319d4798fc7e90602635b"
-    sha256 cellar: :any,                 arm64_sonoma:  "9a05c555ea084c7e77cc6093d6aee01b9e9739a9429319d4798fc7e90602635b"
-    sha256 cellar: :any,                 sonoma:        "6cb28c23cfc03ec43175bb798241e7945853f322f43cc7e57562ba1db6c09c26"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "323fccf36241e1123c68e3b36414eb9fe49515105482539967ae3012b0cc6085"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5075b2968e2d25a58ab313896bad32af4ce0416e21f10cdf328c0de1f188f23e"
+    manifest_sha256 "3b5523f3c0f1d08f6418ba322d498e137e8a9d53af6533bc725aed9f943583b3"
+    sha256 cellar: :any,                 arm64_golden_gate: "c16b2dbc4151f2e39b77063afc398a6cd8b26f2c12c01e58484c3b060037da5a"
+    sha256 cellar: :any,                 arm64_tahoe:       "c16b2dbc4151f2e39b77063afc398a6cd8b26f2c12c01e58484c3b060037da5a"
+    sha256 cellar: :any,                 arm64_sequoia:     "c16b2dbc4151f2e39b77063afc398a6cd8b26f2c12c01e58484c3b060037da5a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f3a15e3795eb83b951fe5300b4a181635e84a20e2478b0f760c27ef0195ed00f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "706cb4d7c77f3ed5ab1b9d848b174bf43d3a1c1ba72f987bc184b8824be1c2f3"
   end
 
   depends_on "node"
@@ -38,15 +38,20 @@ class Tailwindcss < Formula
   end
 
   resource "@tailwindcss/typography" do
-    url "https://registry.npmjs.org/@tailwindcss/typography/-/typography-0.5.19.tgz"
-    sha256 "0490006975cde689af548a2755f9c263344b7896f7fcc1d6b6f6680b59af3465"
+    url "https://registry.npmjs.org/@tailwindcss/typography/-/typography-0.5.20.tgz"
+    sha256 "a4744ab51d0e2bdbb84a0c7e3af7163f38e567efc2bb2c56a039e45c6643b7c4"
   end
 
+  allow_network_access! :build
+
   def install
-    resources.each do |r|
-      system "npm", "install", *std_npm_args(prefix: false), r.cached_download
-    end
     system "npm", "install", *std_npm_args
+
+    cli_libexec = libexec/"lib/node_modules/@tailwindcss/cli"
+    resources.each do |r|
+      system "npm", "install", "--prefix", cli_libexec, *std_npm_args(prefix: false), r.cached_download
+    end
+
     bin.install libexec.glob("bin/*")
     bin.env_script_all_files libexec/"bin", NODE_PATH: libexec/"lib/node_modules/@tailwindcss/cli/node_modules"
   end

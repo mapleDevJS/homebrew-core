@@ -1,26 +1,35 @@
 class Ibazel < Formula
   desc "Tools for building Bazel targets when source files change"
   homepage "https://github.com/bazelbuild/bazel-watcher"
-  url "https://github.com/bazelbuild/bazel-watcher/archive/refs/tags/v0.28.1.tar.gz"
-  sha256 "677b07011542b9009238d76f9d1ca2ecf51fbb602dea3a47bdcae1fc4b30a49c"
+  url "https://github.com/bazelbuild/bazel-watcher/archive/refs/tags/v0.33.0.tar.gz"
+  sha256 "18f5773135c2cc92c4acae562178f54c4d9972425f5186e5d9f3a6a952027080"
   license "Apache-2.0"
   head "https://github.com/bazelbuild/bazel-watcher.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "76469155893798cd824ce34293a59931af1312bb501a4eeb73e3280c58f72559"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7dc3a056b9553db0033ea402eef0a5a1e505340ebce18aae191e9d39d9069fb1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ef5c13dbd4dff3351cb5c6a48bd6b0c8ce832511f698edc9015c3022df5fa798"
-    sha256 cellar: :any_skip_relocation, sonoma:        "655a092161bbfbb416ee525ffa71ee0735c1ca8a77d0193bea67fcb968ad423e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "91a4d9ab34a6325d4f3cba7f45f811d18c71679381fbc04d87885b3a6ae31ff3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8fbc7c1b506d3cb171104170caa8e7273a44a5e96cb726ea78e0cccdd2b33170"
+    manifest_sha256 "d565d1ea26b25c632e3ea0242143f7dec5d813d37f11194c69967df2b08343a3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "49859c0ecab8a3556699e61a1859032e34a9f63910d5f29a8d8faf608a151b6f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4075760d89bb69bcddba942a2e386efdc2c8109d0e3ea81197e3c50b44436d49"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f6f0eedc9b9e7c686be17d89a760e3c4aa5cbef0630383984f8f6ae61fc9b71a"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "44a777b0e98211fe37f7fe3a13202327505660b67261a78b873fb4adf6f4d378"
+    sha256 cellar: :any_skip_relocation, sonoma:            "231889cea7114b6866b572484a5cd8b2665b2ec3d5287524d3055d526266918d"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e24d7df45c6ecc8b49704f48409175e025da3b42cdd8c05c2df30fc4fb4ec06f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "90810ad4c98551e2b0573db2d07416e57a1dc56836348f3fc54923a47abaa50f"
   end
 
   depends_on "go" => [:build, :test]
   depends_on "bazel" => :test
 
+  # Test starts a local Bazel server and downloads Bazel modules
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = OS.mac? ? "1" : "0"
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.Version=#{version}"), "./cmd/ibazel"
+    system "go", "build", *std_go_args(ldflags: "-X main.Version=#{version}"), "./cmd/ibazel"
   end
 
   test do

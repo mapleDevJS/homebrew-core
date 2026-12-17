@@ -1,8 +1,8 @@
 class Libabigail < Formula
   desc "ABI Generic Analysis and Instrumentation Library"
   homepage "https://sourceware.org/libabigail/"
-  url "https://mirrors.kernel.org/sourceware/libabigail/libabigail-2.9.tar.xz"
-  sha256 "b4b86baa3105a28ada25091f1ef0535e7a60616d3d5d4cb1ee2aceaba341d738"
+  url "https://mirrors.kernel.org/sourceware/libabigail/libabigail-3.1.tar.xz"
+  sha256 "90486c23e5e46135340435bcdbd1d8a8a1a92c1a86c234f6fd109d48c62d4048"
   license "Apache-2.0" => { with: "LLVM-exception" }
 
   livecheck do
@@ -11,8 +11,9 @@ class Libabigail < Formula
   end
 
   bottle do
-    sha256 arm64_linux:  "f16a811a8930cd335c913c9c7757b68d12b5e21d246eac6f0bc5e8991b9c2a63"
-    sha256 x86_64_linux: "7dcc8580840ca683c97b467b61d78ef524c31bbb85029a0e3ffc65c2ec525d72"
+    manifest_sha256 "d3531e73d5b6b2e972c85fd58d8d5af77d8c45d6e586f3baad5f1fbca5eab8cf"
+    sha256 arm64_linux:  "ed5f6ed67230c3ea6da75c253505674da7ad5635d230b682b1eaaf31b48b0d81"
+    sha256 x86_64_linux: "2b56793afdac2041d7094b7629437afe70cf8e11bb77f38473d630822e3d3044"
   end
 
   head do
@@ -29,6 +30,8 @@ class Libabigail < Formula
   depends_on :linux
   depends_on "xxhash"
   depends_on "xz"
+
+  deny_network_access!
 
   def install
     system "autoreconf", "--force", "--install", "--verbose" if build.head?

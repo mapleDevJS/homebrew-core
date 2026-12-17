@@ -3,15 +3,18 @@ class Sqlparse < Formula
 
   desc "Non-validating SQL parser"
   homepage "https://github.com/andialbrecht/sqlparse"
-  url "https://files.pythonhosted.org/packages/90/76/437d71068094df0726366574cf3432a4ed754217b436eb7429415cf2d480/sqlparse-0.5.5.tar.gz"
-  sha256 "e20d4a9b0b8585fdf63b10d30066c7c94c5d7a7ec47c889a2d83a3caa93ff28e"
+  url "https://files.pythonhosted.org/packages/7e/e0/361c764ea58cc1a75f7b4b424a74b08449db8bfa5e9199c7275999fdd1b9/sqlparse-0.6.1.tar.gz"
+  sha256 "ca722573f848ff2d30e40ea30f53a104b7dea7635ea9285891263eb2c58fb6e7"
   license "BSD-3-Clause"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "6fddfa4844bdbb6ea97db76bd54178efaa96f4059a391b192ac81bfbde342af7"
+    manifest_sha256 "4f669769a588e38643bb52fc51cf0dd454774ed46b7e4eef0e6b5869694be4c1"
+    sha256 cellar: :any_skip_relocation, all: "a0ca9aba847343d657811307258132d0f67f3979aa1e5400941ef675da297e69"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources
@@ -19,10 +22,10 @@ class Sqlparse < Formula
   end
 
   test do
-    expected = <<~EOS.chomp
+    expected = <<~SQL.chomp
       select *
         from foo
-    EOS
+    SQL
     output = pipe_output("#{bin}/sqlformat - -a", "select * from foo", 0)
     assert_equal expected, output
   end

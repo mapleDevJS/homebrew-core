@@ -9,6 +9,7 @@ class Sophus < Formula
   head "https://github.com/strasdat/Sophus.git", branch: "main"
 
   bottle do
+    manifest_sha256 "00dd2000c8304359d6d244b422f1a7444c7b449dcfdf8d237abee07820ec1abb"
     sha256 cellar: :any_skip_relocation, all: "fece7681865de760678d27236420c150d92b2a4ffb0ae376228e7d793ec07d6a"
   end
 
@@ -18,11 +19,14 @@ class Sophus < Formula
   depends_on "fmt"
 
   # Apply open PR to support eigen 5.0.0
-  # PR ref: https://github.com/strasdat/Sophus/pull/558
   patch do
     url "https://github.com/strasdat/Sophus/commit/fd3fcfa116f078d731d062d1d74f2b31aaf8854f.patch?full_index=1"
     sha256 "0f91d6051c9b66051916a1c52fb223b63575a43ec941f5091a68848195aa2429"
+    type :unofficial
+    resolves "https://github.com/strasdat/Sophus/pull/558"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args,

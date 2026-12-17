@@ -1,22 +1,26 @@
 class Riff < Formula
   desc "Diff filter highlighting which line parts have changed"
   homepage "https://github.com/walles/riff"
-  url "https://github.com/walles/riff/archive/refs/tags/3.6.1.tar.gz"
-  sha256 "d360058f0e51d162235307498485f92dc57518877f5646f00521b97e92957bbe"
+  url "https://github.com/walles/riff/archive/refs/tags/3.7.0.tar.gz"
+  sha256 "996d3037788c971fde859720557a04b6910e68b887e058df037a868fddad726b"
   license "MIT"
 
-  no_autobump! because: :bumped_by_upstream
-
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "08f487befc18a19c17342e9981152de7c15d73014a99b2a3f414f071521b7b91"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "99bff9a830876f3566bd2bc054b96cd6938d521235327f1f12723d103d5ab436"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7c73c8cd55833b760109d8e421b653ac8c05fc841b5f9f07bfe3e845df985de8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "439db215e250db18856f7efe62bc33dea7be3e1f5bbf9be1bc377e799f5d6d5d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e5920fc8b61db3bf10d058e65ec057d7838ef2b7cea135a0b7b857992bf40e1e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "51692f8697578dc0a6d169cdf0389103cf215289f71d46854bac396d465dd8f2"
+    manifest_sha256 "04c8ae82a3e4fb6a35b0ba2dc9f97f7ffd51ba652303236126eeb3f6110ddb4b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "853348c2031c575f6189ced9c191b243797955b20cf29f44b55067af36f439ba"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b2e467965919a0cdfebd2600c0ff6c5507ab5e3d99d7408da7cef4c37011a10b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "29ddaf39b1b87b8ef2352419ca9392ccb76ceec3ba8722a6a53d879d51ff0471"
+    sha256 cellar: :any,                 arm64_linux:       "88294019a7a93f65b20d70c50005ba963c34a73bde073b506fba73986fc28b12"
+    sha256 cellar: :any,                 x86_64_linux:      "08483d18a2f4a45843fd241037d378bb33eb4c2211b993d4b834d1c44b095c1e"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

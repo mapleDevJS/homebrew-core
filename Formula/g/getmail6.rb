@@ -3,8 +3,8 @@ class Getmail6 < Formula
 
   desc "Extensible mail retrieval system with POP3, IMAP4, SSL support"
   homepage "https://getmail6.org/"
-  url "https://github.com/getmail6/getmail6/archive/refs/tags/v6.19.12.tar.gz"
-  sha256 "85bb39673d5160202e7ab32a02a22d95819ab01d81c3aca349e4617b98f8fb83"
+  url "https://github.com/getmail6/getmail6/archive/refs/tags/v6.21.04.tar.gz"
+  sha256 "3ae51b64c48d935eea6e26163407ef0be481bab852e98191f765321ddf225695"
   license "GPL-2.0-only"
 
   # Upstream uses GitHub releases to indicate that a version is released
@@ -16,10 +16,13 @@ class Getmail6 < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "e69c7b852da170af02893228765ab35a68eefd8de2cc7cbba36eb3661e85afe9"
+    manifest_sha256 "3a50d4a0148157f49deb6e608459eef6ba2df93a70144bdba84adc683c05d426"
+    sha256 cellar: :any_skip_relocation, all: "f62d619ed1641df1fde979ae6d57f9a92dccb5038bb207b02ff73a064728ff7b"
   end
 
   uses_from_macos "python"
+
+  deny_network_access!
 
   def install
     files = %w[getmail getmail_fetch getmail_maildir getmail_mbox]

@@ -1,12 +1,9 @@
 class Flawfinder < Formula
-  include Language::Python::Shebang
-
   desc "Examines code and reports possible security weaknesses"
   homepage "https://dwheeler.com/flawfinder/"
-  url "https://dwheeler.com/flawfinder/flawfinder-2.0.19.tar.gz"
-  sha256 "fe550981d370abfa0a29671346cc0b038229a9bd90b239eab0f01f12212df618"
+  url "https://dwheeler.com/flawfinder/flawfinder-2.0.20.tar.gz"
+  sha256 "9d732a4e0fef1cd4eaeefd4a0093f183c5981f6c843711ceae6a63419404996b"
   license "GPL-2.0-or-later"
-  revision 1
   head "https://github.com/david-a-wheeler/flawfinder.git", branch: "master"
 
   livecheck do
@@ -15,14 +12,16 @@ class Flawfinder < Formula
   end
 
   bottle do
-    rebuild 5
-    sha256 cellar: :any_skip_relocation, all: "ef4160192048471cc1fdda78cbfbda11725e3a826118988878a286f08a71d9a0"
+    rebuild 2
+    manifest_sha256 "c83ba9a8769f6532d211db4ee989c63c521e1def845dfb683c6f975add5c9d94"
+    sha256 cellar: :any_skip_relocation, all: "aa87731edffcda8ecab4d8338635f5dff27567eab1bea3ec4e2c8f56f5153d9b"
   end
 
-  depends_on "python@3.14"
+  uses_from_macos "python"
+
+  deny_network_access!
 
   def install
-    rewrite_shebang detected_python_shebang, "flawfinder.py"
     system "make", "prefix=#{prefix}", "install"
   end
 

@@ -1,22 +1,26 @@
 class Dillo < Formula
   desc "Fast and small graphical web browser"
-  homepage "https://dillo-browser.github.io/"
-  url "https://github.com/dillo-browser/dillo/releases/download/v3.2.0/dillo-3.2.0.tar.bz2"
-  sha256 "1066ed42ea7fe0ce19e79becd029c651c15689922de8408e13e70bb5701931bf"
+  homepage "https://dillo-browser.org/"
+  url "https://dillo-browser.org/release/3.3.0/dillo-3.3.0.tar.gz"
+  sha256 "db1863261d5efbd27b090e430c88064082b891cea1edf7a14e234cca51754f60"
   license "GPL-3.0-or-later"
 
+  livecheck do
+    url "https://dillo-browser.org/release/"
+    regex(%r{href=["']?v?(\d+(?:\.\d+)+)/?["' >]}i)
+  end
+
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "133ccf2cba4d0bd952f33b732c18d55cf734e4cc52cdfe1eec378e77c9a4db24"
-    sha256 arm64_sequoia: "7dc7ce269edd8f4f14fceaeb32e4778124b9598c7012ff352ade23c8efa0438a"
-    sha256 arm64_sonoma:  "a79d60c5478603e8a82cfa50bbce87946c26b671a4d2bc118e1005c5e9ee4329"
-    sha256 sonoma:        "8e4b78d3b2f1909881dfcf2fbee7924222a055cf6b863d6d77a6346a127cbf50"
-    sha256 arm64_linux:   "affc8edd131cb4d01285085bb413c678ee6ebc0dbf55aebbee6f1abdab7dbae5"
-    sha256 x86_64_linux:  "633afe5f018db26138ac0d62cd5d0d55b11fefa78a68bedfc1992718e3ede88b"
+    manifest_sha256 "829cca0dc2421995dee6d66c0bb3abc7baed6a1e9c092e395301bc6f8d0468a2"
+    sha256 arm64_golden_gate: "9e53e2905cfea454df590baf4ffba3565df42dc44997b2beb634f527d4ff5aea"
+    sha256 arm64_tahoe:       "714182643dd7271f7db53ea0a741f169814781a5ed38dfce7cc4c00ff8553145"
+    sha256 arm64_sequoia:     "fb195740b308915c58205ea9dd0a0b2c8984671073a4325af5d5fe924a64d5d5"
+    sha256 arm64_linux:       "f351f9265065ca1f811fa2bedf39eb14d5127004d3e6e926f84d396f5b82ba70"
+    sha256 x86_64_linux:      "bafdfc3c73412595199131270a760b6c80a2f34d5432263b0caea40a7112f11e"
   end
 
   head do
-    url "https://github.com/dillo-browser/dillo.git", branch: "master"
+    url "https://git.dillo-browser.org/dillo/", using: :git, branch: "master"
 
     depends_on "autoconf" => :build
     depends_on "automake" => :build
@@ -27,12 +31,15 @@ class Dillo < Formula
   depends_on "fltk@1.3"
   depends_on "jpeg-turbo"
   depends_on "libpng"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
+    depends_on "brotli"
     depends_on "libx11"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     if build.head?

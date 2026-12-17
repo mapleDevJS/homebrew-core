@@ -1,8 +1,8 @@
 class Homebank < Formula
   desc "Manage your personal accounts at home"
   homepage "https://www.gethomebank.org/en/index.php"
-  url "https://www.gethomebank.org/public/sources/homebank-5.10.0.tar.gz"
-  sha256 "783fd8bb2ebba09713e5d7c183d454f4a4393e828af5763f768b48afabc54386"
+  url "https://www.gethomebank.org/public/sources/homebank-5.10.4.tar.gz"
+  sha256 "f8072131328e7c1d6ca336f809e265e483c6d6d21f3654bc520700d27deae2d8"
   license "GPL-2.0-or-later"
 
   livecheck do
@@ -11,21 +11,20 @@ class Homebank < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "aee02dc3fff432117ece240c1eaf45c01698a96cc7b56526b6c36370f6aed519"
-    sha256 arm64_sequoia: "a7de2cf81bb1f9ec967095a62de4f0156315670399bb5ea29dbabb9bbd93b99b"
-    sha256 arm64_sonoma:  "4bde5b38338f1e4b5ad88e6f19321c8f3bd45d34a19e4d90ea046e015da70ff3"
-    sha256 sonoma:        "fb96d22c3544f1468447fb8aa6bf32d4d1a05d188a5bc51261d6e59b358d4c7b"
-    sha256 arm64_linux:   "a1b95c04cd7c6d3f41eff4866919b92313f0b1b7874d528187e81b14c66fdaea"
-    sha256 x86_64_linux:  "4a1c4fe05561650143adf5bb451e1aa28e35e199f2519636d4ef42c12b36b1f8"
+    manifest_sha256 "99c67d16bd60765ba91d08317dd46315d26173b1e752a846db69d83eb6340395"
+    sha256 arm64_golden_gate: "1cb5dffff7a9b706d9fc1a8314fb733ac7d1e9dba92b590acbf21cb7b0dc0b46"
+    sha256 arm64_tahoe:       "2401e8227cb13f9de1dcf89b6bfd0eafa26b38d12d37bb8a29e10092b49f8c0f"
+    sha256 arm64_sequoia:     "80a9c76f9e24b128cd09d0df0389487d25de98a69627db6b238c73e3c467d228"
+    sha256 arm64_linux:       "00b09eedf572a3377473ed8a33721eb1526491d4eedf1385a5d493d5de259d75"
+    sha256 x86_64_linux:      "22083dfe1482b212a832340f5b5c40a45d301848cde30c71c57680897085aa10"
   end
 
+  depends_on "gettext" => :build
   depends_on "intltool" => :build
   depends_on "pkgconf" => :build
 
   depends_on "adwaita-icon-theme"
   depends_on "cairo"
-  depends_on "fontconfig"
-  depends_on "freetype"
   depends_on "gdk-pixbuf"
   depends_on "glib"
   depends_on "gtk+3"
@@ -45,6 +44,8 @@ class Homebank < Formula
   on_linux do
     depends_on "perl-xml-parser" => :build
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--with-ofx", *std_configure_args

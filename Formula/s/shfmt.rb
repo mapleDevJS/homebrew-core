@@ -1,28 +1,34 @@
 class Shfmt < Formula
   desc "Autoformat shell script source code"
   homepage "https://github.com/mvdan/sh"
-  url "https://github.com/mvdan/sh/archive/refs/tags/v3.13.0.tar.gz"
-  sha256 "efef583999befd358fae57858affa4eb9dc8a415f39f69d0ebab3a9f473d7dd3"
+  url "https://github.com/mvdan/sh/archive/refs/tags/v3.15.0.tar.gz"
+  sha256 "ca93e26f8270722b2185245238e32a83a605334f51f3f76384d7e3cb19410f35"
   license "BSD-3-Clause"
+  compatibility_version 1
   head "https://github.com/mvdan/sh.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "daba25b6eaa9fad3fafd0cc18cdb1cff105c8a2f668425246d2d8ccfb27f0bea"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "daba25b6eaa9fad3fafd0cc18cdb1cff105c8a2f668425246d2d8ccfb27f0bea"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "daba25b6eaa9fad3fafd0cc18cdb1cff105c8a2f668425246d2d8ccfb27f0bea"
-    sha256 cellar: :any_skip_relocation, sonoma:        "078f86b43cc4ebfe44586c7897954d9a17b2f4339742e3044a65ab53c23232ab"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a0e8f15dca5f36dd316e1866fbb7d034216cbb8b5dd5d96c23d2034c07c92b49"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "053eb1c7ea71daaa7b28649797289f69a59d4d39e3d30c19c81b46944bbe0da9"
+    manifest_sha256 "fb958f698f541d43ba00e6ebcf08374ecbb8040df7d23d7b28b68dd1d42122de"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1abfd7c3ef781c10c5f1bb787105ddfdd2ffd3643b285b2ed6cde6a210326924"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1abfd7c3ef781c10c5f1bb787105ddfdd2ffd3643b285b2ed6cde6a210326924"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1abfd7c3ef781c10c5f1bb787105ddfdd2ffd3643b285b2ed6cde6a210326924"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "c66785c34670621e51edda28c5943c95fa441200adefcd048429597f82726843"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "52ad862164ace81ad756ba6cf326f2b691945e414135e694f1f1b33323eac8b0"
   end
 
   depends_on "go" => :build
   depends_on "scdoc" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = "0"
-    ldflags = "-s -w -extldflags=-static"
     inreplace "cmd/shfmt/main.go", "version = mod.Version", "version = \"#{version}\""
-    system "go", "build", *std_go_args(ldflags:), "./cmd/shfmt"
+    system "go", "build", *std_go_args(ldflags: "-extldflags=-static"), "./cmd/shfmt"
     man1.mkpath
     system "scdoc < ./cmd/shfmt/shfmt.1.scd > #{man1}/shfmt.1"
   end

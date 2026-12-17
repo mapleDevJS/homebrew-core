@@ -1,8 +1,8 @@
 class Calceph < Formula
   desc "C library to access the binary planetary ephemeris files"
-  homepage "https://www.imcce.fr/inpop/calceph"
-  url "https://www.imcce.fr/content/medias/recherche/equipes/asd/calceph/calceph-4.0.5.tar.gz"
-  sha256 "3460d8a3e10a86e7fe0228d5d9abcda589713b8ed3ee007ce061ae01f8c2e1ea"
+  homepage "https://calceph.imcce.fr"
+  url "https://www.imcce.fr/content/medias/recherche/equipes/asd/calceph/calceph-5.0.1.tar.gz"
+  sha256 "923d5db2fca10636b64e5529552edf1de8bd3da1da3cc7ac963ae6c3895a31ae"
   license "GPL-2.0-or-later"
 
   livecheck do
@@ -11,20 +11,22 @@ class Calceph < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "4a1697db0c615f68049b055034beca20f3ebe94327c9976074176ef65141b89f"
-    sha256 cellar: :any,                 arm64_sequoia: "754230b9132b8db3b75dc7eae342772e8e3cd3404e8bda89e0ca63a6bdab9333"
-    sha256 cellar: :any,                 arm64_sonoma:  "8330dada267fd61aed38edb48579a83e57694c70c78b5c5c9064fd672983266c"
-    sha256 cellar: :any,                 arm64_ventura: "0e7de121d382e0277e2d23e8627417493a97e8f7ca95b00f6bfc6b18a9064738"
-    sha256 cellar: :any,                 sonoma:        "17b0aa7869f8977327c1ba0d5838fecc882dd85a3a6a6872806593f375ce0ad7"
-    sha256 cellar: :any,                 ventura:       "614cddd90b7e738303e97d386fa1612ab57fd60766bf8fb8cc781af06adfde39"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "527d6c7622d8df61721200858ab0e1eb2d538fb3e4742e19e1a7ab3ff3692c77"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7a14165e0bb191f70ea0b083004328096ed866efa64e5b301ddd394c4df12d67"
+    manifest_sha256 "9f30db7b420f6f6c0eca4130efe91cf1db2ff8ddae9e49a5bb45762890d18dc4"
+    sha256 cellar: :any, arm64_golden_gate: "82950772ec0dc121bac775e5430730da451dfa429b14e36cdc85ecf273d18b27"
+    sha256 cellar: :any, arm64_tahoe:       "5f9ee625bfc6da755cc6747e51b330dfae42478d1f580e3ed05871df08fdfb77"
+    sha256 cellar: :any, arm64_sequoia:     "f575faca305766338278980c758e8bbdfd660a90dcaef6f51af5d8a644ebca6a"
+    sha256 cellar: :any, arm64_linux:       "331fba5627f656977c3f17525f395a03bb9e6334f287bd3e8a986280855f0b22"
+    sha256 cellar: :any, x86_64_linux:      "2906c6e83b3630c189d1caa84c4e8f5f237c483b1e7c6bf7726d9e12b3da22bb"
   end
 
   depends_on "cmake" => :build
   depends_on "gcc" # for gfortran
 
+  deny_network_access!
+
   def install
+    # CMake FortranCInterface_VERIFY fails with LTO on Linux due to different GCC and GFortran versions
+    ENV.append "FFLAGS", "-fno-lto" if OS.linux?
     args = %W[
       -DBUILD_SHARED_LIBS=ON
       -DENABLE_FORTRAN=ON

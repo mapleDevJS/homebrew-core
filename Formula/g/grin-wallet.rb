@@ -1,27 +1,38 @@
 class GrinWallet < Formula
   desc "Official wallet for the cryptocurrency Grin"
   homepage "https://grin.mw"
-  url "https://github.com/mimblewimble/grin-wallet/archive/refs/tags/v5.3.3.tar.gz"
-  sha256 "defe25b5e8e8c6f94a57792cd197e9d753710cb91a6e82dfc25177cea16bde24"
+  url "https://github.com/mimblewimble/grin-wallet/archive/refs/tags/v5.5.1.tar.gz"
+  sha256 "a044c594c0492cc96b48e6f32080cfbd4e9154229647ed29f16ef5caed033208"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a72f69bac55b83e42fa1262eb6dec2cb14026fd28c8bd68cf7b6170dc69761c5"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d54049d62d5a0b36292b2d21e5563848aac9d460780bd4bf454f7327e53a05d7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "634ac3133c50339f68b98c0c3c2079af681802427a81ad7bd9ead796b06bd231"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "f4dfcada1df61633644eb26265f31587ed1476b2662f167c5952b36308633861"
-    sha256 cellar: :any_skip_relocation, sonoma:        "edf969535683ee653d73a8ec8e3e7e5f5034d138afaeb1e73d7e6d002e1aa0fa"
-    sha256 cellar: :any_skip_relocation, ventura:       "bcbcc92456ae39aa8503324872f30820719cfc5629252f5f6775aac15dac3032"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "533126a1a649000709dd1dc17796a482232e9b448f9f220985a3630d924ddfe6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fb8c9ea2d9d49a06a26ca2fd622921b83ae9144e496829f0c52d451a4fbe7286"
+    manifest_sha256 "88262a7607a40f0c2070aabfde15336b02a04fb8bb6518f456d96c706f75110d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6e01b91580dfec6677f10837ebc8f02c4684fbf7c849c3a1c9c2dabb3a701263"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1c6e48938b1c77b6d37745316e794c1984c17b8ecce41809511d99541bc4ff52"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2d20e01f799e91beb3b67305ccf6c82e169829fb98af5a5af2d72ef2c6fef68e"
+    sha256 cellar: :any,                 arm64_linux:       "c72edd8da323d10e186f60a1c53cc86e3038d4716237c93ddcd6660d18a7979c"
+    sha256 cellar: :any,                 x86_64_linux:      "fce81743dd97a483c75c3abc138379dbdb589cc42c4483367b35211b442abbeb"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
+
   uses_from_macos "llvm" => :build
 
   on_linux do
-    depends_on "openssl@3" # Uses Secure Transport on macOS
+    depends_on "openssl@4" # Uses Secure Transport on macOS
+  end
+
+  resource "grin" do
+    url "https://github.com/mimblewimble/grin/archive/refs/tags/v5.5.2.tar.gz"
+    sha256 "df68a9496db18f6f1e6e286a95ecdc5f3d25de38affe9872c650b4b004c1e2d3"
+  end
+
+  deny_network_access!
+
+  def fetch
+    resource("grin").stage buildpath/"grin"
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

@@ -1,8 +1,8 @@
 class Valkey < Formula
   desc "High-performance data structure server that primarily serves key/value workloads"
   homepage "https://valkey.io"
-  url "https://github.com/valkey-io/valkey/archive/refs/tags/9.0.3.tar.gz"
-  sha256 "e220f4b0143292ee6ea6d705aa40d45a0c8a77759b3e94c201cb5c25dbdca42f"
+  url "https://github.com/valkey-io/valkey/archive/refs/tags/9.2.2.tar.gz"
+  sha256 "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8"
   license all_of: [
     "BSD-3-Clause",
     "BSD-2-Clause", # deps/jemalloc, deps/linenoise, src/lzf*
@@ -10,20 +10,23 @@ class Valkey < Formula
     "MIT", # deps/lua
     any_of: ["CC0-1.0", "BSD-2-Clause"], # deps/hdr_histogram
   ]
+  compatibility_version 1
   head "https://github.com/valkey-io/valkey.git", branch: "unstable"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "27541b3465274ab0801fa28b76f4412004071b7940edaa09d7daeee442ba9d46"
-    sha256 cellar: :any,                 arm64_sequoia: "1e746c5dc69a16aab8c18e079712d0bf66085298dbb8d649d229073fcffbd11e"
-    sha256 cellar: :any,                 arm64_sonoma:  "04eb1cce12e503486bccb3f60afe869c7409ce91a8fe38fa9311cf47523cbd32"
-    sha256 cellar: :any,                 sonoma:        "1ce8587dfc9292cfaa781e501c7ace8f2b893d018c1eb1607d5b92c311f0601c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2063106c5a6227585cfb66e55e1aa8837370131b4cf3d999f18c7613c057852c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3a12be9914ab13cb2ef2d657a42da13580a05a81c60f16bffb03e5bccaf46cf0"
+    manifest_sha256 "fb96d905a6bc0c954faf7f264e94915bdb6d7e01acecaefe8df7c300e9111569"
+    sha256 cellar: :any, arm64_golden_gate: "ed8839029a5f219fc54bdca5a470c6f6871590a57b7ad3a2e702beb5e69ca66d"
+    sha256 cellar: :any, arm64_tahoe:       "1abcad73204563948fbc6c208557c216f845882aabee029781fe86313b63e525"
+    sha256 cellar: :any, arm64_sequoia:     "55069981c7c8168ac9fc0ca58939fe10a33b572d618b91cf9e2fc941f0b51115"
+    sha256 cellar: :any, arm64_linux:       "2e94092a9b81a0d0be604bceb8902a6a45e9b506765fd80a0d7a304ca189d723"
+    sha256 cellar: :any, x86_64_linux:      "16cba5bf95038a389c46bad33d4561b7b1583c3f4c79af32656e7c99fe75544d"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   conflicts_with "redis", because: "both install `redis-*` binaries"
+
+  deny_network_access!
 
   def install
     system "make", "install", "PREFIX=#{prefix}", "CC=#{ENV.cc}", "BUILD_TLS=yes"
@@ -51,6 +54,6 @@ class Valkey < Formula
 
   test do
     system bin/"valkey-server", "--test-memory", "2"
-    %w[run db/valkey log].each { |p| assert_path_exists var/p, "#{var/p} doesn't exist!" }
+    %w[run db/valkey log].each { |p| assert_path_exists var/p, "#{var}/#{p} doesn't exist!" }
   end
 end

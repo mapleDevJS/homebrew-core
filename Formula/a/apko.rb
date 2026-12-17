@@ -1,8 +1,8 @@
 class Apko < Formula
   desc "Build OCI images from APK packages directly without Dockerfile"
   homepage "https://github.com/chainguard-dev/apko"
-  url "https://github.com/chainguard-dev/apko/archive/refs/tags/v1.2.1.tar.gz"
-  sha256 "8c012956687d64ebeae18a59a26f8158f6d164d29ec37c2728a030fc741034fa"
+  url "https://github.com/chainguard-dev/apko/archive/refs/tags/v1.5.19.tar.gz"
+  sha256 "475ff44bef693a7e206f99f93fb1480e8d6f0b91cc548bc0b3bc708cfc316369"
   license "Apache-2.0"
   head "https://github.com/chainguard-dev/apko.git", branch: "main"
 
@@ -15,19 +15,25 @@ class Apko < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c6e9ea42dfeab2f65f113b743b0c56bc621cea5a9707af38330af0dafc88bdbe"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "edbd08ea99651950db876a134f50893801add9fd7dcf1c09363b8e25bd083c62"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "55f0bef13d41bc8ddb787f409a040fe7ecc6409796285a323764f3c08e742320"
-    sha256 cellar: :any_skip_relocation, sonoma:        "68d48ca2a7800c63b57aa9b42ca95e29581d7d5225193a9278428d3efc37addb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0230aa5c1935ff5c7bd388dbcdaff8beb4a867c97e492d4740d8f11e86c6a492"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "661f85fcde2795d5edf5c679119d49e0fce3bdd40a256175049c0e7b7c5b7a4d"
+    manifest_sha256 "404aa7998e1425d5bea8bcd6e567615e465d3dfc0b09a52b68e5c5498945fdd0"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4c3b25bd6538de8448e7d9d257daf52247f3bd2f6761f62cdffdc36f56109d2f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "412c67ac0ebb453140443de6d896c9eab751665a33c3f04e8a63ee0f11d6784c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "663f7aa214ac8178e7fc2c011497478225a2f6b6cfe2a9b3ef1f59be4467365b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "cdf2e5ad2b11c2e729d63a87452b0e33083bb8a713b562419add437e072dc23e"
+    sha256 cellar: :any,                 x86_64_linux:      "5a17df36bdbb583a8168914b735eb72cd41a285cef084ac286e6e0e91a7d342c"
   end
 
   depends_on "go" => :build
 
+  # `test do` block queries Alpine package repositories
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X sigs.k8s.io/release-utils/version.gitVersion=#{version}
       -X sigs.k8s.io/release-utils/version.gitCommit=#{tap.user}
       -X sigs.k8s.io/release-utils/version.gitTreeState=clean

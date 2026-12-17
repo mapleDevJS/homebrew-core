@@ -1,20 +1,18 @@
 class Augustus < Formula
   desc "Predict genes in eukaryotic genomic sequences"
   homepage "https://bioinf.uni-greifswald.de/augustus/"
-  url "https://github.com/Gaius-Augustus/Augustus/archive/refs/tags/v3.5.0.tar.gz"
-  sha256 "5ed6ce6106303b800c5e91d37a250baff43b20824657b853ae04d11ad8bdd686"
+  url "https://github.com/Gaius-Augustus/Augustus/archive/refs/tags/v3.6.0.tar.gz"
+  sha256 "d1c50bb2b2f79c86c1dfa4ef52a5a082d9f4f24cf28f9a3e181207e80eac8757"
   license "Artistic-1.0"
-  revision 12
   head "https://github.com/Gaius-Augustus/Augustus.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "6fb256fa27a7d7406a7c9d24c4430f62195b2ecaf6af40a0d0169457368d315e"
-    sha256 cellar: :any,                 arm64_sequoia: "7d3013ce2953816508ecacd0c17c4de3b4e82dc5446065261e6102be55ec40cd"
-    sha256 cellar: :any,                 arm64_sonoma:  "1edf24cdb462f94ca203a06f647528dcf751b2cc9df3d7a7ff1e9218d4a895f4"
-    sha256 cellar: :any,                 sonoma:        "5f447d39caacea7d384d9eba20dcfeeb1b860d0a7547e66d1a85f7956b924631"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "49800030d9a1c940f8e41aab80d1710bcb11805d26083bc72782e2b69f414629"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "473fb7831cc994c642bd11d7b873ac7e46e9b0640784ecae596dd5020c1762d4"
+    manifest_sha256 "aca7c5dc7b750b6646b0711fa23579c7dcc51c699bd1559cad78899109f760ae"
+    sha256 cellar: :any, arm64_golden_gate: "2dd181a79f6f0af2b0836755afb5a79c954c6938fa1535af1cc0250afa73433f"
+    sha256 cellar: :any, arm64_tahoe:       "75324760db2d914e46f9654049058c52358f9aeeefae8267c6e13e3d306cf217"
+    sha256 cellar: :any, arm64_sequoia:     "5465884bcde83930007dbdb4f3d45e09b8263565c63038203c18f3e5bca333ab"
+    sha256 cellar: :any, arm64_linux:       "f0ac15b24639df0e511780eed8cd6db5e4c47d52de5ff45d62e53096045cc29d"
+    sha256 cellar: :any, x86_64_linux:      "161db464540e4b59aab078eee715d35fbbd6917b1c5e556e5786ef1c979b8c05"
   end
 
   depends_on "bamtools"
@@ -23,9 +21,7 @@ class Augustus < Formula
 
   uses_from_macos "python" => :build
 
-  on_linux do
-    depends_on "zlib-ng-compat"
-  end
+  deny_network_access!
 
   def install
     # Compile executables for macOS. Tarball ships with executables for Linux.
@@ -34,14 +30,14 @@ class Augustus < Formula
     ENV.append "CXXFLAGS", "-std=c++14"
 
     system "make", "COMPGENEPRED=false",
-                   "INCLUDE_PATH_BAMTOOLS=-I#{Formula["bamtools"].opt_include}/bamtools",
-                   "LIBRARY_PATH_BAMTOOLS=-L#{Formula["bamtools"].opt_lib}",
-                   "INCLUDE_PATH_HTSLIB=-I#{Formula["htslib"].opt_include}/htslib",
-                   "LIBRARY_PATH_HTSLIB=-L#{Formula["htslib"].opt_lib}"
+                   "INCLUDE_PATH_BAMTOOLS=-I#{formula_opt_include("bamtools")}/bamtools",
+                   "LIBRARY_PATH_BAMTOOLS=-L#{formula_opt_lib("bamtools")}",
+                   "INCLUDE_PATH_HTSLIB=-I#{formula_opt_include("htslib")}/htslib",
+                   "LIBRARY_PATH_HTSLIB=-L#{formula_opt_lib("htslib")}"
 
     # Set PREFIX to prevent symlinking into /usr/local/bin/
     (buildpath/"tmp/bin").mkpath
-    system "make", "install", "INSTALLDIR=#{prefix}", "PREFIX=#{buildpath}/tmp"
+    system "make", "install", "INSTALLDIR=#{prefix}", "prefix=#{buildpath}/tmp"
 
     bin.env_script_all_files libexec/"bin", AUGUSTUS_CONFIG_PATH: prefix/"config"
     pkgshare.install "examples"

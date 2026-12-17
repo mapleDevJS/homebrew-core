@@ -1,9 +1,11 @@
 class Wabt < Formula
   desc "Web Assembly Binary Toolkit"
   homepage "https://github.com/WebAssembly/wabt"
-  url "https://github.com/WebAssembly/wabt/releases/download/1.0.40/wabt-1.0.40.tar.xz"
-  sha256 "e152b0c348825923df10dc39ca248609dca67ef52c7a1575f3ac61a808603073"
+  url "https://github.com/WebAssembly/wabt/releases/download/1.0.42/wabt-1.0.42.tar.xz"
+  sha256 "a76cda3c174a43097863a07fc0b0c202f770f53e21806ea2636f167d1ffb1e30"
   license "Apache-2.0"
+  revision 1
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -11,23 +13,24 @@ class Wabt < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "2825e7369c2068e1ba6ed713e8064919482347a8a535565c17c578bc40ca8efc"
-    sha256 cellar: :any,                 arm64_sequoia: "9af547598b1c2d76933c4b20c935cb038acb90791310364bdfb7a0264e04e123"
-    sha256 cellar: :any,                 arm64_sonoma:  "f2a1e485280ae59fc66a565dbe7af005cf272447bdb3a0398c8653a78a1a5658"
-    sha256 cellar: :any,                 sonoma:        "e9f2c887130dd4c7f1aeea5f1a49b38e2f382fd8aaed77f230314db2e2831de3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2330042a1c61ef857c5202e82fa61d9e9afd217a8df3011cdb6637f3a4a370e3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "12237fca24f1c1aace64b7e6cc5122710a07c9a88d3e911624e1ec9148d6c33d"
+    manifest_sha256 "90903f17f200d57ab01356c6bd3d1a0edb5af4f3483a629a7133a6bc89d7c1e2"
+    sha256 cellar: :any, arm64_golden_gate: "4c2876aaf9add1bc6463c8640b38f96b898a37fe791be8d345b38121bdf63f58"
+    sha256 cellar: :any, arm64_tahoe:       "fb7ff2dcb629614985f5039c63b3f8fb998d3e30d95018c7d2001ec20dee2886"
+    sha256 cellar: :any, arm64_sequoia:     "1575999319eecc660b7fcfbe5bb19f0a0262a0e52de14b152a8d331f6ef84eae"
+    sha256 cellar: :any, arm64_linux:       "9a1cf1a40ba898a3194449342464121d76c071804fa397313f78479a7ec44e48"
+    sha256 cellar: :any, x86_64_linux:      "9dd576f532afe4a9b5fb606592ed11163d0bb9117274c7f7eb555053d5840cb6"
   end
 
   depends_on "cmake" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "python" => :build
+
+  deny_network_access!
 
   def install
     args = %w[
       -DBUILD_TESTS=OFF
-      -DWITH_WASI=ON
       -DCMAKE_POLICY_VERSION_MINIMUM=3.5
     ]
     args << "-DCMAKE_POSITION_INDEPENDENT_CODE=ON" if OS.linux?

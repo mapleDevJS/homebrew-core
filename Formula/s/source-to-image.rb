@@ -2,21 +2,23 @@ class SourceToImage < Formula
   desc "Tool for building source and injecting into docker images"
   homepage "https://github.com/openshift/source-to-image"
   url "https://github.com/openshift/source-to-image.git",
-      tag:      "v1.6.1",
-      revision: "906fe48afe651f5cc79e1f3f8c0a9110d45a845e"
+      tag:      "v1.6.4",
+      revision: "7a7c7d8af341d163d43198d1a6529ef4042fb989"
   license "Apache-2.0"
   head "https://github.com/openshift/source-to-image.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ecfaba218333be558d243c14f0eb058343e9db76a38d66ba09bc1b30a1b70455"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c1296bca7775e383b42c3c44ba07da4147b501489e1b872901e3bf440b9976a1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "958b65fdbf6e6519bb94eb54a18672719f8c0330bb41a98769661e300e121c28"
-    sha256 cellar: :any_skip_relocation, sonoma:        "89e5a7f8027084ee2bd5319349a631df7b746b3b40e54c6037de162c65570aee"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "960537ce378df0c19d3b7fb8464cab4ec3cd47011cec92f4fee2d6f5a28bcc25"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3f413097b782eea537b0e6faa1aaf4d4df37130e86de0240670aad3dd545e0a0"
+    manifest_sha256 "2fa1b88519563cb9f65b8de38179da31f273dc3316ae912b28a8539bc9875dae"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7efd521c16af4025e1ec8d1429ab09daff18e4513a1e2f83b77f874364830581"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8c06e0f36e185aaaa07d0b4bdedbf52f09f291564da99049d8d739814ec7bcbc"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e814e974a12fac44340415b99c12008244fca6cb062e30af392b3f8c1aade3d4"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "5ce26921c24ee2641eb56aa887ee3c9268eb9999c8337f08858c569037fa620f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "a0fe773a735548322880dc3eb73b81a9a28f4213f9adda2a1117d283a51f64e2"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
 
   def install
     system "hack/build-go.sh"

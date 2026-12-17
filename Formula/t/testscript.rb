@@ -1,25 +1,31 @@
 class Testscript < Formula
   desc "Integration tests for command-line applications in .txtar format"
   homepage "https://github.com/rogpeppe/go-internal/tree/master/cmd/testscript"
-  url "https://github.com/rogpeppe/go-internal/archive/refs/tags/v1.14.1.tar.gz"
-  sha256 "7e54f6d0f002a4904f150e29417515b286ff3b0bbde8e1a01082cbb5178132cb"
+  url "https://github.com/rogpeppe/go-internal/archive/refs/tags/v1.16.0.tar.gz"
+  sha256 "78662c2e70976573ee61da4a050d1f10ca495ab35791b7be14d09badab28192f"
   license "BSD-3-Clause"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "28d3ec9f59f45bbc4d9422e206e72a57e219d7f406f45358969047c0b2c7d2b0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "32cde373625b9755ac45543595073083f253574b0bfdf50ce6d42fd8e20f08b0"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "32cde373625b9755ac45543595073083f253574b0bfdf50ce6d42fd8e20f08b0"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "32cde373625b9755ac45543595073083f253574b0bfdf50ce6d42fd8e20f08b0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "49b838e6643cee284d00a50e1cd8be9c5b3d67033856bc360deef31f2c629fcc"
-    sha256 cellar: :any_skip_relocation, ventura:       "49b838e6643cee284d00a50e1cd8be9c5b3d67033856bc360deef31f2c629fcc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c20bb5d4ba2e8032f66e5c61ddeaf01d07052db00e6810814be3abc85714f992"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "022c023408e7ecc0d604e44d262d675fb4be88303ea8794b422f1b472009e1ab"
+    manifest_sha256 "66bece6bda057a9e72e961681e163cc0399be150ed45f266016f8da4483d5d06"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3de645f776592b29cfdf52470bdebead5cd54e71364e979c48270d5ad57780fb"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0dec97abfa956468bac1ba840642533eb47617e9b1a7f2f9b100ce4d26c56f34"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0dec97abfa956468bac1ba840642533eb47617e9b1a7f2f9b100ce4d26c56f34"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "0dec97abfa956468bac1ba840642533eb47617e9b1a7f2f9b100ce4d26c56f34"
+    sha256 cellar: :any_skip_relocation, sonoma:            "9bd77c074d5fec8bfb6b8cb0d652184fcc259d17e7ff027907b2d1eaddb434dd"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "4c441e0c534ba98c916f6472f135d4aed2f8cbb376d0d384955cacc0f76d3c77"
+    sha256 cellar: :any,                 x86_64_linux:      "16d4e73d40915f403dff6b16fe6772ff5de580e70c1baea6811cdd54e1fb7f4e"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/testscript"
+    system "go", "build", *std_go_args, "./cmd/testscript"
   end
 
   test do

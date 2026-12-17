@@ -1,10 +1,9 @@
 class NodeAT24 < Formula
   desc "Open-source, cross-platform JavaScript runtime environment"
   homepage "https://nodejs.org/"
-  url "https://nodejs.org/dist/v24.14.1/node-v24.14.1.tar.xz"
-  sha256 "7822507713f202cf2a551899d250259643f477b671706db421a6fb55c4aa0991"
+  url "https://nodejs.org/dist/v24.24.0/node-v24.24.0.tar.xz"
+  sha256 "8ee4652b61182ed3770d20d2d2e3ac9cdab571328ebd3f0289359ae2392fbbdd"
   license "MIT"
-  revision 1
   compatibility_version 1
 
   livecheck do
@@ -13,31 +12,32 @@ class NodeAT24 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "59420c6935371faa476454cd2153e282a6b0c6a5bec31af5d5da3df4221737b2"
-    sha256 cellar: :any,                 arm64_sequoia: "904a6dfb66b294a6c79dac84d1849a8e0e32d86dab5f3c5f70c8c5bb3cfdef18"
-    sha256 cellar: :any,                 arm64_sonoma:  "06a1b3278b2d504b9cf5ac494293742a358622ff015082bcfd74cb213434621d"
-    sha256 cellar: :any,                 sonoma:        "ec38fb1f1d9d34e7f2ce4e2e38a27845070d3243ab0aa486d78740dc2e5db740"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "43f7ddf154b9b4a2ef36fe6b9ed8b1ee883326781cd7d6f12f5964ade26124c1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1c03a8068a0ff146ff66044e3dce7638c8384d8585686d727a6041753fb11d36"
+    manifest_sha256 "f209fde40a9729b5d470680680f96273b9b653d5d5096b69cf023d2c958e7872"
+    sha256 arm64_golden_gate: "45cc281f9aa0f091bb8d1c607fbb9cb1f5a796b0c2854141a997beb352494bd5"
+    sha256 arm64_tahoe:       "3048ec1f801f62d66b05000b00ad2f6bf8c69c482078f8e93594abf5718b6b65"
+    sha256 arm64_sequoia:     "99f409d001a12cd64f1a1d4aa95d4d55113f7886457fbeac40e6bf8f2e8bdd94"
+    sha256 arm64_linux:       "e69cd10fcd07c678dd76e1829cebc3754271df8c21bccd4d7ced2073a5428084"
+    sha256 x86_64_linux:      "7b5a17c26b73b07cfcda0edddff74bc24f81a66bc35da0156b7d9f589670c687"
   end
 
   keg_only :versioned_formula
 
   # https://github.com/nodejs/release#release-schedule
-  # disable! date: "2028-04-30", because: :unsupported
-  deprecate! date: "2027-04-30", because: :unsupported
+  # Deprecation set 6 months before EOL and disable date set 6 months after EOL
+  deprecate! date: "2027-10-30", because: "is in maintenance and will be end-of-life on 2028-04-30"
+  disable! date: "2028-10-30", because: :unsupported
 
   depends_on "pkgconf" => :build
   depends_on "python@3.13" => :build
   depends_on "brotli"
   depends_on "c-ares"
   depends_on "hdrhistogram_c"
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "libnghttp2"
   depends_on "libnghttp3"
   depends_on "libngtcp2"
   depends_on "libuv"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "simdjson"
   depends_on "sqlite" # Fails with macOS sqlite.
   depends_on "uvwasi"
@@ -66,15 +66,25 @@ class NodeAT24 < Formula
     cause "needs GCC 12 or newer"
   end
 
+  # https://github.com/v8/v8/commit/f607706154eabc4a949628a88b38dbe95cd2274c
+  patch do
+    file "Patches/node/icu4c-79.patch"
+    directory "deps/v8"
+    type :unofficial # cherry-picked from V8 but not in node yet
+  end
+
   def install
     # make sure subprocesses spawned by make are using our Python 3
-    ENV["PYTHON"] = which("python3.13")
+    ENV["PYTHON"] = python3
+    # simdjson 5 `key_selector` uses `throw` in consteval, which clang <= 20 rejects with -fno-exceptions
+    ENV.append "CXXFLAGS", "-DSIMDJSON_CONCEPT_DISABLED"
 
     # Ensure Homebrew deps are used
     %w[brotli icu-small nghttp2 ngtcp2 simdjson sqlite uvwasi zstd].each do |dep|
       rm_r buildpath/"deps"/dep
     end
 
+    openssl = dep("openssl")
     args = %W[
       --prefix=#{prefix}
       --with-intl=system-icu
@@ -92,30 +102,30 @@ class NodeAT24 < Formula
       --shared-uvwasi
       --shared-zlib
       --shared-zstd
-      --shared-brotli-includes=#{Formula["brotli"].include}
-      --shared-brotli-libpath=#{Formula["brotli"].lib}
-      --shared-cares-includes=#{Formula["c-ares"].include}
-      --shared-cares-libpath=#{Formula["c-ares"].lib}
-      --shared-hdr-histogram-includes=#{Formula["hdrhistogram_c"].include}
-      --shared-hdr-histogram-libpath=#{Formula["hdrhistogram_c"].lib}
-      --shared-libuv-includes=#{Formula["libuv"].include}
-      --shared-libuv-libpath=#{Formula["libuv"].lib}
-      --shared-nghttp2-includes=#{Formula["libnghttp2"].include}
-      --shared-nghttp2-libpath=#{Formula["libnghttp2"].lib}
-      --shared-nghttp3-includes=#{Formula["libnghttp3"].include}
-      --shared-nghttp3-libpath=#{Formula["libnghttp3"].lib}
-      --shared-ngtcp2-includes=#{Formula["libngtcp2"].include}
-      --shared-ngtcp2-libpath=#{Formula["libngtcp2"].lib}
-      --shared-openssl-includes=#{Formula["openssl@3"].include}
-      --shared-openssl-libpath=#{Formula["openssl@3"].lib}
-      --shared-simdjson-includes=#{Formula["simdjson"].include}
-      --shared-simdjson-libpath=#{Formula["simdjson"].lib}
-      --shared-sqlite-includes=#{Formula["sqlite"].include}
-      --shared-sqlite-libpath=#{Formula["sqlite"].lib}
-      --shared-uvwasi-includes=#{Formula["uvwasi"].include}/uvwasi
-      --shared-uvwasi-libpath=#{Formula["uvwasi"].lib}
-      --shared-zstd-includes=#{Formula["zstd"].include}
-      --shared-zstd-libpath=#{Formula["zstd"].lib}
+      --shared-brotli-includes=#{formula_opt_include("brotli")}
+      --shared-brotli-libpath=#{formula_opt_lib("brotli")}
+      --shared-cares-includes=#{formula_opt_include("c-ares")}
+      --shared-cares-libpath=#{formula_opt_lib("c-ares")}
+      --shared-hdr-histogram-includes=#{formula_opt_include("hdrhistogram_c")}
+      --shared-hdr-histogram-libpath=#{formula_opt_lib("hdrhistogram_c")}
+      --shared-libuv-includes=#{formula_opt_include("libuv")}
+      --shared-libuv-libpath=#{formula_opt_lib("libuv")}
+      --shared-nghttp2-includes=#{formula_opt_include("libnghttp2")}
+      --shared-nghttp2-libpath=#{formula_opt_lib("libnghttp2")}
+      --shared-nghttp3-includes=#{formula_opt_include("libnghttp3")}
+      --shared-nghttp3-libpath=#{formula_opt_lib("libnghttp3")}
+      --shared-ngtcp2-includes=#{formula_opt_include("libngtcp2")}
+      --shared-ngtcp2-libpath=#{formula_opt_lib("libngtcp2")}
+      --shared-openssl-includes=#{openssl.opt_include}
+      --shared-openssl-libpath=#{openssl.opt_lib}
+      --shared-simdjson-includes=#{formula_opt_include("simdjson")}
+      --shared-simdjson-libpath=#{formula_opt_lib("simdjson")}
+      --shared-sqlite-includes=#{formula_opt_include("sqlite")}
+      --shared-sqlite-libpath=#{formula_opt_lib("sqlite")}
+      --shared-uvwasi-includes=#{formula_opt_include("uvwasi")}/uvwasi
+      --shared-uvwasi-libpath=#{formula_opt_lib("uvwasi")}
+      --shared-zstd-includes=#{formula_opt_include("zstd")}
+      --shared-zstd-libpath=#{formula_opt_lib("zstd")}
       --openssl-use-def-ca-store
     ]
 
@@ -154,9 +164,7 @@ class NodeAT24 < Formula
 
     system "./configure", *args
     system "make", "install"
-  end
 
-  def post_install
     (lib/"node_modules/npm/npmrc").atomic_write("prefix = #{HOMEBREW_PREFIX}\n")
   end
 
@@ -184,6 +192,8 @@ class NodeAT24 < Formula
     assert_path_exists bin/"npx", "npx must exist"
     assert_predicate bin/"npx", :executable?, "npx must be executable"
     assert_match "< hello >", shell_output("#{bin}/npx --yes cowsay hello")
+
+    assert_equal HOMEBREW_PREFIX.to_s, shell_output("#{bin}/npm config get prefix").chomp
 
     # Test `uvwasi` is linked correctly
     (testpath/"wasi-smoke-test.mjs").write <<~JAVASCRIPT

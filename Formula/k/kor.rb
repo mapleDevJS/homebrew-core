@@ -1,24 +1,30 @@
 class Kor < Formula
   desc "CLI tool to discover unused Kubernetes resources"
   homepage "https://github.com/yonahd/kor"
-  url "https://github.com/yonahd/kor/archive/refs/tags/v0.6.7.tar.gz"
-  sha256 "f94eb2df3e3edc3d8c4b73d193507375bf9145ef08086e60a9e5cd8f0a864726"
+  url "https://github.com/yonahd/kor/archive/refs/tags/v0.7.2.tar.gz"
+  sha256 "4e1287df86f69cea2bcb7040b36103c6b4ff703e6c60b4a4e7ef4ed58cc808fe"
   license "MIT"
   head "https://github.com/yonahd/kor.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5b5358d4d835e927be4b46ee89295b772aac6484df308547f4704e95b957e3f9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c07af5e5bc9fba7716aa8eb0eb97c04b683388ab1a3bf480d972b2ae69b4fcce"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6ebea71ba90bc80f5567429116d9e9cf15a4a6c0a73f30dfd3f76aba8b926d94"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9963bf6dcfe15a3e7a7d877f09778b4ea3a4346702dd377db1192532120fcb44"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5183e05da2a8d36bad41181cbb6c968ce5be9a140292cedaa5654eb821430e33"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6235a0a600627de94c6b6a8ff9061472fa56d85de6f81b2566e6cbe4eceb2b9a"
+    manifest_sha256 "ade97ae16d6d386585842734954851820ed06f560ab4ec281a5a671c23249677"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "41c5b58224c212f4b9806f6eb6a701628787ddda8a7b6da2f730bfac46329101"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c503cdccda9e44924b34d7632cd756d3a63a3366d7ee5f6d484ce80228e14858"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "03bfd1daa952ac662752f2836499e58d81df22e2e91d8419c7dea703df366b08"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "7966deba2ad8f6aef44cb5ba49aaf7179a575d745693ef27b8ebf0a5c50027c4"
+    sha256 cellar: :any,                 x86_64_linux:      "72c6aa7020683fb4d26f95977f7c971bc10539f402febe112ea89e5a21c0d962"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/yonahd/kor/pkg/utils.Version=#{version}"
+    ldflags = "-X github.com/yonahd/kor/pkg/utils.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"kor", shell_parameter_format: :cobra)

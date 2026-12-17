@@ -1,9 +1,10 @@
 class Gnupg < Formula
   desc "GNU Privacy Guard (OpenPGP)"
   homepage "https://gnupg.org/"
-  url "https://gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.18.tar.bz2"
-  sha256 "0dbd64e0322fe1a4813360d46539d5f8daf4a8fa235cf5fce464e8b0214a7e4f"
+  url "https://gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.24.tar.bz2"
+  sha256 "bf149d01a2b9fcc0e4589b8ae8697d3d5c557ea48ed95a3fa55dd3b1187e6039"
   license "GPL-3.0-or-later"
+  revision 1
   compatibility_version 1
 
   # GnuPG usually indicates stable releases with an even-numbered minor but
@@ -18,12 +19,12 @@ class Gnupg < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "de9a802a2424e4cd6b38af7bf22e7d0cc8e4108d67821964365ef876cf17a2f3"
-    sha256 arm64_sequoia: "2bd6c837d6774a56415b439e4c7f34cf3a7749c739011e597d9e73ceb6744fad"
-    sha256 arm64_sonoma:  "9834b4a5f1c8ff84649a40a7473bdaa00415b8a503a68550b44914ae480d3a54"
-    sha256 sonoma:        "5028ba5fa794629b43828c4a1ce943ffa303855370e8f400cdec97cba83d8b80"
-    sha256 arm64_linux:   "cbcb3a7d64be37264d6fa879a343381539efd9d1c7785e6823dc554a933cf8c5"
-    sha256 x86_64_linux:  "cd6acef446405bdb6c91ef38a7058b2a66f515ded877d4853d865ac22167bae8"
+    manifest_sha256 "70167faa05c26163f8b6981c56daa04014aa193a26590565f61d9ca6ed213bf0"
+    sha256 arm64_golden_gate: "1cbc3ab22b562d1bef04ca0d00b0917195870a80b6a7de1051d07c1b44ac75c0"
+    sha256 arm64_tahoe:       "16b53990074dfe23dbe2342a548e8b72a91a5697c522d1eef3410fe8be5c1e0a"
+    sha256 arm64_sequoia:     "91163072d2759706aa41c014bc865019900eaa815ab5bd017263ab059694addf"
+    sha256 arm64_linux:       "12e8cda7299a624bd92f45f63284ac527ff07bcbcf7d7107e76a5ff77cefa7f2"
+    sha256 x86_64_linux:      "3f5c7667ecc9b2d6342eab1a69b4e8f16faace4e536d3f60c5653b939cd5c5c6"
   end
 
   depends_on "pkgconf" => :build
@@ -49,21 +50,36 @@ class Gnupg < Formula
     depends_on "zlib-ng-compat"
   end
 
-  conflicts_with cask: "gpg-suite"
-  conflicts_with cask: "gpg-suite-no-mail"
-  conflicts_with cask: "gpg-suite-pinentry"
-  conflicts_with cask: "gpg-suite@nightly"
+  # Fix import of unprotected ECDH secret keys, a regression in 2.5.23
+  patch do
+    url "https://github.com/gpg/gnupg/commit/42386bcf8861f04c1bdec5cbb139a03da83d8ef9.patch?full_index=1"
+    sha256 "93817449be3f93dcade3d79960e33e72959f54f95ff6108f22176bef28111f2b"
+    type :backport
+    resolves "https://dev.gnupg.org/T8469"
+  end
+
+  patch do
+    url "https://github.com/gpg/gnupg/commit/5523cec6913bcbd1a374d183899a6f298d2c0e32.patch?full_index=1"
+    sha256 "0a0acd2f7f25723f3f84ec5c4ecf03b786d73ca61c48487d4d00c0559be89d66"
+    type :backport
+    resolves "https://dev.gnupg.org/T8469"
+  end
+
+  deny_network_access!
 
   def install
     libusb = Formula["libusb"]
     ENV.append "CPPFLAGS", "-I#{libusb.opt_include}/libusb-#{libusb.version.major_minor}"
 
+    # gpgscm otherwise hard-codes /tmp on Unix.
+    inreplace "tests/gpgscm/tests.scm", "(get-temp-path)", '(getenv "TMPDIR")'
+
     mkdir "build" do
       system "../configure", "--disable-silent-rules",
                              "--enable-all-tests",
                              "--sysconfdir=#{etc}",
-                             "--with-pinentry-pgm=#{Formula["pinentry"].opt_bin}/pinentry",
-                             "--with-readline=#{Formula["readline"].opt_prefix}",
+                             "--with-pinentry-pgm=#{formula_opt_bin("pinentry")}/pinentry",
+                             "--with-readline=#{formula_opt_prefix("readline")}",
                              *std_configure_args
       system "make"
       system "make", "check"
@@ -81,9 +97,9 @@ class Gnupg < Formula
     end
   end
 
-  def post_install
-    (var/"run").mkpath
-    quiet_system "killall", "gpg-agent"
+  post_install_steps do
+    mkdir_p "run", base: :var
+    terminate_process "gpg-agent", must_succeed: false
   end
 
   test do

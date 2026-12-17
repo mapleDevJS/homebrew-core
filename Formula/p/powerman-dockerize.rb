@@ -2,24 +2,38 @@ class PowermanDockerize < Formula
   desc "Utility to simplify running applications in docker containers"
   homepage "https://github.com/powerman/dockerize"
   url "https://github.com/powerman/dockerize.git",
-      tag:      "v0.24.2",
-      revision: "1b7811b7ea17f8a175de13d55d5ebb537811900c"
+      tag:      "v0.25.4",
+      revision: "c10dc89747f004c236f869f34ee371f527d68b8e"
   license "MIT"
 
+  # There can be a notable gap between when a version is tagged and a
+  # corresponding release is created, so we check the "latest" release instead
+  # of the Git tags.
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c03de360eaaa2046b25d67d51f12f0f40100c37af8125fd4105eb2de56b75497"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c03de360eaaa2046b25d67d51f12f0f40100c37af8125fd4105eb2de56b75497"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c03de360eaaa2046b25d67d51f12f0f40100c37af8125fd4105eb2de56b75497"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5b2a0b96f2fdb90e2eb00fd8d5ac24b7f7fd33e70b5cf5d1eff11a8f14b62b3a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "789da6f945f97e449374e63c000a47f28caa4819777adccb76e29abff2dc70f4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c84b304af3f032e411b87f5750d4ba4a2cfadce7e442877f0bcfe2e056adee98"
+    manifest_sha256 "37dc123737b75dde57e59a6c963abb87a269605e3c503c91e9573edbc4061a51"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "bf441af60946ba3b6429342c0cca568f4914640a1267ab839f132da1094153f0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "bf441af60946ba3b6429342c0cca568f4914640a1267ab839f132da1094153f0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "bf441af60946ba3b6429342c0cca568f4914640a1267ab839f132da1094153f0"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f4527764269a56f9ba477b23088ee18752dd7eeaf8b0b3806d54a210198083ee"
+    sha256 cellar: :any,                 x86_64_linux:      "68828fe53d7582b234eed3b0c7c243aa2693efc8255aeb92ae0515d245680d73"
   end
 
   depends_on "go" => :build
   conflicts_with "dockerize", because: "powerman-dockerize and dockerize install conflicting executables"
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(output: bin/"dockerize", ldflags: "-s -w")
+    system "go", "build", *std_go_args(output: bin/"dockerize")
   end
 
   test do

@@ -1,24 +1,30 @@
 class Timoni < Formula
   desc "Package manager for Kubernetes, powered by CUE and inspired by Helm"
   homepage "https://timoni.sh/"
-  url "https://github.com/stefanprodan/timoni/archive/refs/tags/v0.26.0.tar.gz"
-  sha256 "247d05e48dc6457bc8383534d2d1efc9d5152bafec32794cc358a00548725d1e"
+  url "https://github.com/stefanprodan/timoni/releases/download/v0.38.0/timoni_0.38.0_source_code.tar.gz"
+  sha256 "a57b3b7210659eff86691383cda2bfa97a1ceea7fa401a06ae19ac19774ac3e7"
   license "Apache-2.0"
   head "https://github.com/stefanprodan/timoni.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "985eb65543c6d66660b51aa07720366d96b41552b1784b87f5f2fd40d06f76da"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "acb0e994d2cdfbd6dd5e585b2023e32226c46d3c35d0356322a055db6ebd6f96"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "310f8d997f8b4d0c51ce67020c7711c0b2d4f1200ad8fbfe66f5953494dba727"
-    sha256 cellar: :any_skip_relocation, sonoma:        "881a71472b9b239c67395e56b63a4280d959ac6da38000b0175077be4027546c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "937ed7f4c671083e30e6e68a3ee3ed5915aa79a1e1830a7029375396d5c57f23"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e987529e9b46b86f2094188368fd02daac82fb00728bdabb94e665c44b15e898"
+    manifest_sha256 "9844e0e52ab50e2d2b9b084411d6ef15780a1ecaeeebe8bccd1e2468434670aa"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "633d746a791bb45ed67127a914bb3621686befc35b7c8f39f39c85b66cc1f352"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d8038b9b239801665283ca368ab4f4a29e1c1edb20662ce230628cb3b848a30f"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cef2e21b812e2ce749df1436165adf0e698090ccb58c72df1dd82ec91b637cb5"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "438c200b13db5d6b5295209567497f8fb5624dde53bf2b3f1cdf6bd5969ba68e"
+    sha256 cellar: :any,                 x86_64_linux:      "92d125a4ca40facb3db9de1a0c46ca9a127e22b4358986af805660763bfac58e"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.VERSION=#{version}"), "./cmd/timoni"
+    system "go", "build", *std_go_args(ldflags: "-X main.VERSION=#{version}"), "./cmd/timoni"
 
     generate_completions_from_executable(bin/"timoni", shell_parameter_format: :cobra)
   end

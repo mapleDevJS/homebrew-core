@@ -1,23 +1,29 @@
 class Mcat < Formula
   desc "Terminal image, video, directory, and Markdown viewer"
   homepage "https://github.com/Skardyy/mcat"
-  url "https://github.com/Skardyy/mcat/archive/refs/tags/v0.5.4.tar.gz"
-  sha256 "c1a667ad4af9aea9fbaaa55aad81f71011723098b048e5c9520bf4246251959d"
+  url "https://github.com/Skardyy/mcat/archive/refs/tags/v0.7.0.tar.gz"
+  sha256 "8a891bf49cbbfb5b1476d633841bbe2821936d8165591bd7d2d612b5122e90ae"
   license "MIT"
   head "https://github.com/Skardyy/mcat.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "afbdf73688afd1df1ec751e8b531f746c9639463ca72f6e898e7e9782762274b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ba94d54c7d7651832ab261fce9352e0ea46aa9996f80c9980970053ae0d972cc"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "206c7ceac04f663ab7c626b706489c496f1069ed0b792ba08705d15b0d7584c7"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4df058d5d15601d8ba74d3b280970c6d7f255066c7d3e5b5aefc0ffa4d04c086"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f0cb32d673a294b6ed45ee305d340f0fa83b2df7774124c6af966d69f54f056b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ac67c14bb5b80cb6a0e33c8487d39c5d507e2d475bf6f0c6699e25c0569ffd04"
+    manifest_sha256 "1f3446a0282965ea74005b968bd83d7487a4fea35b113e5564c03cc0ecc2c8b9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "be628a47faf9840647e6d14227077e8721779d393c6113b23651ce53b4a52a38"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e37c24d21d1dbc89e0528239fe545098c7ad6ecc101eafc8ff3d239c43c7062e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c08537bf20e5366c24dcc01e52d128af00ed8901f4ee9aee9d0b1622e32608c3"
+    sha256 cellar: :any,                 arm64_linux:       "6218bb8ee5f78ff1cf51cf8d9eb34a48891197ab877bf33e12121567f24f985c"
+    sha256 cellar: :any,                 x86_64_linux:      "3d069d38e60848d55b8712a200100a1fcda07793f1e84934ca3dca4e481b1adb"
   end
 
   depends_on "rust" => :build
 
   conflicts_with "mtools", because: "both install `mcat` binaries"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "crates/core")

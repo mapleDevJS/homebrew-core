@@ -1,32 +1,34 @@
 class Protolint < Formula
   desc "Pluggable linter and fixer to enforce Protocol Buffer style and conventions"
   homepage "https://github.com/yoheimuta/protolint"
-  url "https://github.com/yoheimuta/protolint/archive/refs/tags/v0.56.4.tar.gz"
-  sha256 "c513f7fbd712b2079c2b646252eab7d75d714337c369a5b77a8dfda133d5b27d"
+  url "https://github.com/yoheimuta/protolint/archive/refs/tags/v0.59.1.tar.gz"
+  sha256 "dc8c48dc380f8ee362b7855c5677cc076995bcaf8633bf2b731add0f6052c0ff"
   license "MIT"
   head "https://github.com/yoheimuta/protolint.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9ddf06ae37f281ddd466bc53193e7f3adb78a9781d498454ad02a08eabfcdffc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7afab0c2bf2eabdfe873483fd2683056765a488d1f6f56eeecda301b752e2fc8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7afab0c2bf2eabdfe873483fd2683056765a488d1f6f56eeecda301b752e2fc8"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "7afab0c2bf2eabdfe873483fd2683056765a488d1f6f56eeecda301b752e2fc8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "bc91cad8bb74a6282339793fcac0d9f69b9cfa64679aaa62b996c6a3e6b64ae1"
-    sha256 cellar: :any_skip_relocation, ventura:       "bc91cad8bb74a6282339793fcac0d9f69b9cfa64679aaa62b996c6a3e6b64ae1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "50ea3b0ea97b6f1706fa2552a34e6a74e78660cd22eaf84cac12f5891a7bfaea"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1e9ad1c4fa4fe3bd3259266444237c81538570c920eeb4f6a7d8bc45578a258a"
+    manifest_sha256 "9037b03757de08b170367aaadb91df5d0c16f04fcf4e92a940c844f09e4901ca"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "39a8d3b7e7b125ffb3870f4128603dfb14e24dd0439b01ed3353adfa87dfcf30"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "39a8d3b7e7b125ffb3870f4128603dfb14e24dd0439b01ed3353adfa87dfcf30"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "39a8d3b7e7b125ffb3870f4128603dfb14e24dd0439b01ed3353adfa87dfcf30"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "a3c454a878a2d4c5fad4330b635396241c4bcd21c05e0eea5dba83eddd2c921c"
+    sha256 cellar: :any,                 x86_64_linux:      "875ce1d63a62881f03139a1ad8f2c9404c6f7f8c0b5ea8a4eca7d1b79d1afdb8"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     protolint_ldflags = %W[
-      -s -w
       -X github.com/yoheimuta/protolint/internal/cmd.version=#{version}
       -X github.com/yoheimuta/protolint/internal/cmd.revision=#{tap.user}
     ]
     protocgenprotolint_ldflags = %W[
-      -s -w
       -X github.com/yoheimuta/protolint/internal/cmd/protocgenprotolint.version=#{version}
       -X github.com/yoheimuta/protolint/internal/cmd/protocgenprotolint.revision=#{tap.user}
     ]

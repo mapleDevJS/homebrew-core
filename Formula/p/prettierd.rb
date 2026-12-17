@@ -1,12 +1,13 @@
 class Prettierd < Formula
   desc "Prettier daemon"
   homepage "https://github.com/fsouza/prettierd"
-  url "https://registry.npmjs.org/@fsouza/prettierd/-/prettierd-0.27.0.tgz"
-  sha256 "a7a3b95cddf5860d315ccfaaf9df26eee4e7631534f427f68bfb7d1d182a163b"
+  url "https://registry.npmjs.org/@fsouza/prettierd/-/prettierd-0.29.0.tgz"
+  sha256 "3195a481ed2a020deb12f60a9c61dcc8051a4cd5401da7fa7c4596afb5b1fc68"
   license "ISC"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "791eb749e993aebe804ed3fdddba9a9314566e8bec14f3a93ba011a8af825eb8"
+    manifest_sha256 "8d6b66ddd34c3e18fe9537d35eefc7fb24d59e6539482d94501ea210ab55bdde"
+    sha256 cellar: :any_skip_relocation, all: "57e91f77cf7721ce3435a35f1145f3e9df6ee0d109bbc0921e3cd54c9ea64fa1"
   end
 
   depends_on "node"

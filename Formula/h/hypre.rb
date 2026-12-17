@@ -1,9 +1,10 @@
 class Hypre < Formula
   desc "Library featuring parallel multigrid methods for grid problems"
   homepage "https://computing.llnl.gov/projects/hypre-scalable-linear-solvers-multigrid-methods"
-  url "https://github.com/hypre-space/hypre/archive/refs/tags/v3.1.0.tar.gz"
-  sha256 "a6879ae9375d95c26afd97141d61e7a8092807333bf40cd180b385aed7351b2d"
+  url "https://github.com/hypre-space/hypre/archive/refs/tags/v3.2.1.tar.gz"
+  sha256 "3083cf943e1dab54517acae36afad72a4ada2c72c9567e525fc9c6efedb14e0c"
   license any_of: ["MIT", "Apache-2.0"]
+  compatibility_version 1
   head "https://github.com/hypre-space/hypre.git", branch: "master"
 
   livecheck do
@@ -12,22 +13,24 @@ class Hypre < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ca82286770d54d33ffbbec6ae9da8087dc0fb72dab3c45980ccab7049983377e"
-    sha256 cellar: :any,                 arm64_sequoia: "4c7a60d7b6a506032ee9e252462a53bce6d4b14275c3e2b9254a2b0adb607394"
-    sha256 cellar: :any,                 arm64_sonoma:  "b5155a9395fa2aac62f082be1432fb69eb219be1c461829797c680e53b796601"
-    sha256 cellar: :any,                 sonoma:        "cc4e2dd22e0d13c072a3df29f13f33fa787a9263f070eeb447afb299b9303051"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "71bb3b3e680b427a8a804f6c0d87213842f0f2f170eeed3e951fc69cd61a5781"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e08f288f4966b90af4fbb59000535df8f27e72b8a44831c0d20a027d7b75f20f"
+    manifest_sha256 "ac9e87fad419129677395a83bf8afb406671576b64e66ddea91ae3396cbd0a59"
+    sha256 cellar: :any, arm64_golden_gate: "76e8fd2f733ce721de8616e1cf5eaec26bde3b668ca86024f950c6552ada6fac"
+    sha256 cellar: :any, arm64_tahoe:       "01e274188942d63d53f324e7729304d324867153608148f3d2191ef26261697e"
+    sha256 cellar: :any, arm64_sequoia:     "213c6d80f3a6fac2a3aabc13f35627dac04ca23be1621017c450cfbc2065a003"
+    sha256 cellar: :any, arm64_linux:       "bfea71969d4037f24d91fb74b32b07c7fea8f15cc2ae704ed6c2dfa9212b0a78"
+    sha256 cellar: :any, x86_64_linux:      "7649e1b89deb34720b5197e36fadcc876a1bc54a70b8e764b4c7eafe7e015903"
   end
 
   depends_on "cmake" => :build
   depends_on "open-mpi"
   depends_on "openblas"
 
+  deny_network_access!
+
   def install
     system "cmake", "-S", "src", "-B", "build",
                     "-DBUILD_SHARED_LIBS=ON",
-                    "-DHYPRE_ENABLE_BIGINT=ON",
+                    "-DHYPRE_ENABLE_MIXEDINT=ON",
                     "-DHYPRE_ENABLE_HYPRE_BLAS=OFF",
                     "-DHYPRE_ENABLE_HYPRE_LAPACK=OFF",
                     "-DHYPRE_ENABLE_MPI=ON",

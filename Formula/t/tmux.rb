@@ -1,8 +1,8 @@
 class Tmux < Formula
   desc "Terminal multiplexer"
   homepage "https://tmux.github.io/"
-  url "https://github.com/tmux/tmux/releases/download/3.6a/tmux-3.6a.tar.gz"
-  sha256 "b6d8d9c76585db8ef5fa00d4931902fa4b8cbe8166f528f44fc403961a3f3759"
+  url "https://github.com/tmux/tmux/releases/download/3.8a/tmux-3.8a.tar.gz"
+  sha256 "fabf29af2d69e2760f3d07aed912f281907290a25ec4459e31e4b8cff154d0c9"
   license "ISC"
   compatibility_version 1
 
@@ -13,12 +13,12 @@ class Tmux < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "36b24a92e268147bca7ef3e5df3a88affa06512d573e75f1cd1da28e724f4afd"
-    sha256 cellar: :any,                 arm64_sequoia: "9897a0d7b7e0159c1d09818d76e0ab88cc3fcdba8abd2bbbf349f84827ac87df"
-    sha256 cellar: :any,                 arm64_sonoma:  "089dc1f0f166cf72315528890052d4b9bc17cccce023a0449962a11098484300"
-    sha256 cellar: :any,                 sonoma:        "b0ca1f90384e487d2316bdcaef59ba4fdf63cb04fa561d424605f86935599563"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d4d439bc36e2d3814323f14242249fb16b17bef657878ab2d407b3769822f55e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b6b495ea4851f445eb947c60eb0fadaf87f872a0959b49b34303297d654bf81c"
+    manifest_sha256 "05ff7272c5bc8599d64be284375bf4d26bfa46c3ecaf95916fea81f982ec2770"
+    sha256 cellar: :any, arm64_golden_gate: "84dd587577f472fe616f8d1c8ddb275aa1c3faeb47bb4cc2dd0dd2872d69207f"
+    sha256 cellar: :any, arm64_tahoe:       "34d1e91979cb773a1dec834d13cc0a5af22e9748504d340bb55a10a2c832c6ef"
+    sha256 cellar: :any, arm64_sequoia:     "1094f24ca51c4f4cf659a57c065fdd4b38042173067719083873977d4cdf36fd"
+    sha256 cellar: :any, arm64_linux:       "557ddc0e13d3e41b4e24525dfc66467ae9013487cae2a9f4d12ecaa64302633c"
+    sha256 cellar: :any, x86_64_linux:      "f3086aac8e9bbcea175bee386c62485cf1e6d8c3a2b280328514ab2a3480c965"
   end
 
   head do
@@ -35,6 +35,15 @@ class Tmux < Formula
   depends_on "utf8proc"
 
   uses_from_macos "bison" => :build # for yacc
+
+  on_macos do
+    # https://github.com/tmux/tmux/blob/62044f02dff22d304da78ac81b69afcf84872ac7/CHANGES#L169-L170
+    # https://github.com/tmux/tmux/issues/5385
+    depends_on "jemalloc"
+  end
+
+  # runs a server as a test
+  allow_network_access! :test
 
   def install
     system "sh", "autogen.sh" if build.head?

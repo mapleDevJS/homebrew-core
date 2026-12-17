@@ -1,8 +1,8 @@
 class Form < Formula
   desc "Symbolic manipulation system"
   homepage "https://www.nikhef.nl/~form/"
-  url "https://github.com/form-dev/form/releases/download/v5.0.0/form-5.0.0.tar.gz"
-  sha256 "10d22acf2f0acf831b494e6a73682828980b9054ea8ec2b5dc46677dca8d6518"
+  url "https://github.com/form-dev/form/releases/download/v5.0.2/form-5.0.2.tar.gz"
+  sha256 "90a3fbc31a31de50a181e63ce222d0224642a5916fdbb25373913558a6d6921a"
   license "GPL-3.0-or-later"
 
   livecheck do
@@ -11,13 +11,12 @@ class Form < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "c7f21024418e6cfa0e6dd9915e4ac38566cb583e9acf0df3d1994393abb91f43"
-    sha256 cellar: :any,                 arm64_sequoia: "33d30949b241289875fba956536d17180c56a377c56181100b04efd87c5832cf"
-    sha256 cellar: :any,                 arm64_sonoma:  "6d9766a69f1b07bb9562f5be2ea4ef6f1f51ac859751c1b9ac145bbb05bcd4c5"
-    sha256 cellar: :any,                 sonoma:        "affb7cf3d41487583b89a94296ae4fa6431d9d3e28e4868463898e94317dd8a6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "552e5c787b81c28ff3a2c7ff80dfaa191b713fb1fa19eb95ad4ed24315389717"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "aa27050572d29b865752d49abdd41a501b16bedb244d2a05f4b530eb35c27f05"
+    manifest_sha256 "8e174ed1b0ab6e3e4d8cb6e30952bd46613d229d94bd91dee2f6157e29ba30a0"
+    sha256 cellar: :any, arm64_golden_gate: "91a588458025f662e3d469bcdeb1ca00af618bec583793225cf930cf031990c9"
+    sha256 cellar: :any, arm64_tahoe:       "1c2d7cfa2efa9ac28d44008f71d4986657a005111bc9d7e133d7bda36e4e5f6b"
+    sha256 cellar: :any, arm64_sequoia:     "243cd6d28cff1929fd5dcef809dbdf352422bd9cd89ec54a4a7430ac01f9af70"
+    sha256 cellar: :any, arm64_linux:       "34a6d153868d8187ce3600a15bbb3ffc7cbf9e73496d177ffb347f3d225c8fa3"
+    sha256 cellar: :any, x86_64_linux:      "d7f56f73162c63f91e725f35d11d69c0910edce32c9b99af2cfc310159c3a276"
   end
 
   depends_on "flint"
@@ -28,6 +27,8 @@ class Form < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", *std_configure_args, "--disable-silent-rules", "--disable-native"

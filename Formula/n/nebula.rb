@@ -1,27 +1,33 @@
 class Nebula < Formula
   desc "Scalable overlay networking tool for connecting computers anywhere"
   homepage "https://github.com/slackhq/nebula"
-  url "https://github.com/slackhq/nebula/archive/refs/tags/v1.10.3.tar.gz"
-  sha256 "12972f5a1dc37b89dff6af91685f7f7eb643b7f75da760c036d1e8d850387e54"
+  url "https://github.com/slackhq/nebula/archive/refs/tags/v1.12.0.tar.gz"
+  sha256 "f4d33fbe0a57d2914b8cc94b463d3f170990f92f34251aaef1ca80fb5cd952b0"
   license "MIT"
   head "https://github.com/slackhq/nebula.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cbcbf92df4cd5074d7436121cbe41427c49442ec460c1d6525d1a982bf834ce1"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cbcbf92df4cd5074d7436121cbe41427c49442ec460c1d6525d1a982bf834ce1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cbcbf92df4cd5074d7436121cbe41427c49442ec460c1d6525d1a982bf834ce1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5fd259f54695506a796a449eaf67fbd1add757137f1f28f163d3cd040b91e2c2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ab93ebe3981b35e264fbb4a38f01a17ad5232ab8de894b735a137f3260f96051"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "40b31d951db63e1c0f916363782ca95f0ec73d9291cb67f19c45d94465dcd93a"
+    manifest_sha256 "f0a6d9610de7454bae361c59e46b2ff2e9cf974640c68ad7a6622e92a8a54c43"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f989686e52055247f22c5900fd8dfd10bcb62efc26b86736f4d7bd3c3f9a3819"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f989686e52055247f22c5900fd8dfd10bcb62efc26b86736f4d7bd3c3f9a3819"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f989686e52055247f22c5900fd8dfd10bcb62efc26b86736f4d7bd3c3f9a3819"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2870833fb40e4c157399e3a52ef2707f116d1451687c6f093f8a342c7ad6e6d2"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "85839c7d61358a5f7d6c062380f566aff7ce6ccefdb5506fc1f040c3a89f09b4"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ENV["BUILD_NUMBER"] = version
-    system "make", "service"
-    bin.install "./nebula"
-    bin.install "./nebula-cert"
+    ENV["CGO_ENABLED"] = "0"
+    ldflags = "-X main.Build=#{version}"
+    system "go", "build", *std_go_args(ldflags:, output: bin/"nebula"), "./cmd/nebula-service"
+    system "go", "build", *std_go_args(ldflags:, output: bin/"nebula-cert"), "./cmd/nebula-cert"
   end
 
   service do

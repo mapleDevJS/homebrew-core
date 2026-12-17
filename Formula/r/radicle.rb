@@ -1,8 +1,8 @@
 class Radicle < Formula
   desc "Sovereign code forge built on Git"
   homepage "https://radicle.xyz"
-  url "https://files.radicle.xyz/releases/latest/heartwood-1.8.0.tar.gz"
-  sha256 "c1de84fee59ae1c69fac5e42c932f4d2765a85630b27642f77792fc765948097"
+  url "https://files.radicle.xyz/releases/latest/heartwood-1.10.3.tar.gz"
+  sha256 "011bd76d05328438f6c53a06f8952f1ef03fb4dc9ad47adb00190361cd1fd364"
   license all_of: ["MIT", "Apache-2.0"]
 
   livecheck do
@@ -13,21 +13,27 @@ class Radicle < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4d208f5a25bbab7fa45a173aa7fc5d9a2110553a59edab74c64e885c1f4f7d20"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2ae0b766779e9b8869000ef68776693e0c7709c9abc40dadb0a5489d4660ede0"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5d0104b90ae5a07c926ead686f255078e6ea512fe4ea52e0390a904b860eecc0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f8f4631c56c352441e6000fec0a921b9655cd54e064b669bbae56474ccb09076"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e42a705b7fd6dd5203491791ea3943af98ea6b81c6da04f0dcf3bba476c8563f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "326623a7b34c86eef1c598e00f5be67fe3a0fc730ed38fdda76876512c1cdc33"
+    manifest_sha256 "b31e28680fc7786571f28bc5abf0fa9b587e1436593c920183bd33f52c2185c0"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d6081e218c21ccbf474b4eba38f71e5e450c7f208d18a828faf3180f4ee7ac96"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "050d509c4ea0d0ae41f526ed33308f1417e172190e99e9373cb3dc2527f15cb1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2a21583b757ddec1183f0374a9d16cd240bcccfa0949b54c1bd5100797cb1a2a"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "eb9e7c117f244fffb2c28db76dcd4ca4fdd013808dfd52f98315de3868608d67"
+    sha256 cellar: :any,                 arm64_linux:       "25f5f050e0d9dad92fee9fdda37983108770c1ac3b47bc8b1152dfbfb70ee5bc"
+    sha256 cellar: :any,                 x86_64_linux:      "0f4c3462abb595663497cee57750da116be7eb3b2e55ecdcbffccacba6ea74d7"
   end
 
   depends_on "asciidoctor" => :build
   depends_on "rust" => :build
 
-  depends_on "openssh"
-
   on_linux do
+    depends_on "openssh"
     depends_on "zlib-ng-compat"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

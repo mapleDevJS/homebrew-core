@@ -1,8 +1,8 @@
 class Tenv < Formula
   desc "OpenTofu / Terraform / Terragrunt / Terramate / Atmos version manager"
   homepage "https://tofuutils.github.io/tenv/"
-  url "https://github.com/tofuutils/tenv/archive/refs/tags/v4.9.3.tar.gz"
-  sha256 "ab24c11bb42f580d8700b357b7e07fdb004fafa6133f8ebd0e9d50829f66face"
+  url "https://github.com/tofuutils/tenv/archive/refs/tags/v4.16.9.tar.gz"
+  sha256 "e82fc7cf1cf6030f4056658ae870d0ef9a728f69c5d9997f5e46c738827b490c"
   license "Apache-2.0"
   head "https://github.com/tofuutils/tenv.git", branch: "main"
 
@@ -12,12 +12,12 @@ class Tenv < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7e335f46b686ce3c59fd85248a6d950d5fee8a6598446ff7dcfc8e48f0919d0c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7e335f46b686ce3c59fd85248a6d950d5fee8a6598446ff7dcfc8e48f0919d0c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7e335f46b686ce3c59fd85248a6d950d5fee8a6598446ff7dcfc8e48f0919d0c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "dfd150e9a204cc8e1d42e52ca36a6cc6eb2693d4e535bd549d7350aec37d4473"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "16b34b883c014fc21abab81099880555a5ac6a80d556337f4f8f1ad9b3b22b47"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ee1a8cea536a796b844d22f1bb85b70c3f065227f28b854029f719d6a9cb5b74"
+    manifest_sha256 "7d8a5c144bdcd14304e04fe3315fa9269876e8cb889cbc91eeb27ffd99bd83b2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d3df537e8a7f3041498f06ba7e4fa6ae42614bc4b2eb34e094a83b8536508f48"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d3df537e8a7f3041498f06ba7e4fa6ae42614bc4b2eb34e094a83b8536508f48"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d3df537e8a7f3041498f06ba7e4fa6ae42614bc4b2eb34e094a83b8536508f48"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ecd85b70f62880f7acb3754e5e53c427e9d16a98b86f1fd3f1af884c0bc64672"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "f87a372ef61503b5d22ab6371747cd5ef40d11b9db63d76e3f33f256af032beb"
   end
 
   depends_on "go" => :build
@@ -29,9 +29,16 @@ class Tenv < Formula
   conflicts_with "tfenv", because: "tfenv symlinks terraform binaries"
   conflicts_with "tgenv", because: "tgenv symlinks terragrunt binaries"
 
+  # `test do` block queries GitHub releases
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = "0"
-    ldflags = "-s -w -X main.version=#{version}"
+    ldflags = "-X main.version=#{version}"
     %w[tenv terraform terragrunt terramate tf tofu atmos].each do |f|
       system "go", "build", *std_go_args(ldflags:, output: bin/f), "./cmd/#{f}"
     end

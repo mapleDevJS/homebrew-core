@@ -7,6 +7,7 @@ class Gdl < Formula
   revision 2
 
   bottle do
+    manifest_sha256 "bfec7fd0beb02a9f500ded2497925102a5fae1a14ae9be90e078af943c00d6bc"
     sha256                               arm64_tahoe:   "d3c6f207816d35acd3038740b15ec3147330ebe7d50090878d003def62673900"
     sha256                               arm64_sequoia: "926e80bc2182e0bdb36a4ca054d212955ad221c792cf7b17a15f75315a802046"
     sha256                               arm64_sonoma:  "cfe7f704c7686a258efdad7a4b4406f47dc6e807f55b658fb16dd84ee227c920"
@@ -43,11 +44,14 @@ class Gdl < Formula
   end
 
   # Fix build with libxml2 2.12. Remove if upstream PR is merged and in release.
-  # PR ref: https://gitlab.gnome.org/GNOME/gdl/-/merge_requests/4
   patch do
     url "https://gitlab.gnome.org/GNOME/gdl/-/commit/414f83eb4ad9e5576ee3d089594bf1301ff24091.diff"
     sha256 "715c804e6d03304bc077b99f667bbeb062c873b3bbd737182fb2cd47a295de95"
+    type :unofficial
+    resolves "https://gitlab.gnome.org/GNOME/gdl/-/merge_requests/4"
   end
+
+  allow_network_access! [:build, :test]
 
   def install
     system "./configure", "--disable-silent-rules",

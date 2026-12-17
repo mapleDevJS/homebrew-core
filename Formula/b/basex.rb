@@ -1,9 +1,9 @@
 class Basex < Formula
   desc "Light-weight XML database and XPath/XQuery processor"
   homepage "https://basex.org"
-  url "https://files.basex.org/releases/12.2/BaseX122.zip"
-  version "12.2"
-  sha256 "cc3e9a615608ac5eac643e51e8d341487f061a029f0cfbacf73b015adbfe3b2c"
+  url "https://files.basex.org/releases/13.2/BaseX132.zip"
+  version "13.2"
+  sha256 "ad9fd45654583b5f9081171a340308189292e07133e1ad209fc7832784441fe2"
   license "BSD-3-Clause"
 
   livecheck do
@@ -14,10 +14,13 @@ class Basex < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "783a32f7b250c99feccee4de07c7eb583e8ad6daeb109bbceeeb2eaa082b027a"
+    manifest_sha256 "ef26b20e1a3ad9fa10fc768e806d18022fbc16a0bef59de05716528dc4d75c33"
+    sha256 cellar: :any_skip_relocation, all: "89caf0bba657964425f6e10b64e7dca647a5215596643efa6460212de7e841fe"
   end
 
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     rm Dir["bin/*.bat"]
@@ -27,10 +30,10 @@ class Basex < Formula
 
     libexec.install Dir["*"]
     bin.install libexec.glob("bin/*")
-    bin.env_script_all_files libexec/"bin", JAVA_HOME: Formula["openjdk"].opt_prefix
+    bin.env_script_all_files libexec/"bin", JAVA_HOME: dep("openjdk").opt_prefix
   end
 
   test do
-    assert_equal "1\n2\n3\n4\n5\n6\n7\n8\n9\n10", shell_output("#{bin}/basex '1 to 10'")
+    assert_equal "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n", shell_output("#{bin}/basex '1 to 10'")
   end
 end

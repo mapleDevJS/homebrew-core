@@ -1,9 +1,10 @@
 class Lume < Formula
   desc "Create and manage Apple Silicon-native virtual machines"
-  homepage "https://github.com/trycua/cua"
-  url "https://github.com/trycua/cua/archive/refs/tags/lume-v0.3.9.tar.gz"
-  sha256 "c52e156e94e223a35ff82d78724453a8f343edba4f6c54530430825a6d68e723"
+  homepage "https://cua.ai"
+  url "https://github.com/trycua/cua/archive/refs/tags/lume-v0.20.0.tar.gz"
+  sha256 "dcdd4a0ce71dbb3fc114e80e870c7e141d77c33f070f6254f910160f31707eed"
   license "MIT"
+  version_scheme 1
   head "https://github.com/trycua/cua.git", branch: "main"
 
   livecheck do
@@ -12,18 +13,19 @@ class Lume < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5cacd8f144ca5630a76ba6fc1d179ea5e8a588fbd970808301091eb0dc06f983"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2b0043d1196f27f0285df5b84be09a214752ff943d1e3a60162314a136e5e7b0"
+    manifest_sha256 "ac08e77f74ae8db3d889c047edfc016fbb9a05fabf8165732b10cfe6d8bd8497"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0573a7f2e1232ff400aa10e4609f838e6805d40e240daaec8aba98131803316f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "be1e075f6f0ed0bd8d58940797ac3089634f84d342db233c6aa7b494724a095f"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b291f279b0c9344395c80d831fb850fb0d3b68e441d188a947363539427a7238"
   end
 
   depends_on xcode: ["16.0", :build]
   depends_on arch: :arm64 # For Swift 6.0
-  depends_on :macos
   depends_on macos: :sequoia # Swift 6 actor isolation requires macOS 15 SDK
 
   def install
     cd "libs/lume" do
-      system "swift", "build", "--disable-sandbox", "-c", "release", "--product", "lume"
+      system "swift", "build", "--product", "lume", *std_swift_args
       system "/usr/bin/codesign", "-f", "-s", "-",
              "--entitlements", "resources/lume.local.entitlements", # Avoid SIGKILL with ad-hoc signing.
              ".build/release/lume"
@@ -46,8 +48,7 @@ class Lume < Formula
     output = shell_output("#{bin}/lume setup does-not-exist --unattended tahoe 2>&1", 1)
     assert_match "Virtual machine not found", output
 
-    # Test ipsw command
-    assert_match "Found latest IPSW URL", shell_output("#{bin}/lume ipsw")
+    assert_match "No virtual machines found", shell_output("#{bin}/lume ls")
 
     # Test management HTTP server
     port = free_port

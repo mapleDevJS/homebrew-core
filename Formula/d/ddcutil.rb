@@ -1,9 +1,10 @@
 class Ddcutil < Formula
   desc "Control monitor settings using DDC/CI and USB"
   homepage "https://www.ddcutil.com"
-  url "https://www.ddcutil.com/tarballs/ddcutil-2.2.6.tar.gz"
-  sha256 "e4b69191c0b450aea23a34a592cf3c58f027fe1462020179070cc92d5ecaed88"
+  url "https://www.ddcutil.com/tarballs/ddcutil-3.0.2.tar.gz"
+  sha256 "2ebcf0c75ee21e22fcc186d73dc38a2dc4cd7a296ac1fef66d740e795dac80d9"
   license "GPL-2.0-or-later"
+  compatibility_version 1
 
   livecheck do
     url "https://www.ddcutil.com/releases/"
@@ -11,11 +12,14 @@ class Ddcutil < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "267db3358097d6518e2a17f47de646fbe2510557292e926b1d1e2d4b3513cdd6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "2dfd6af3351cdec8e1ee8c714095c107e3233c5a4fb66d8e30d237b8ef5e3936"
+    manifest_sha256 "b9c3a48ea7d1632032123b6cb29c9b20bd3e64f25d2c7708d53a2dc797ca47eb"
+    sha256 cellar: :any, arm64_linux:  "87f4e8d5dc4efe35081c072a037668c2d9f20f03c32876835ced7a5484b861a2"
+    sha256 cellar: :any, x86_64_linux: "9465c739b8d14068938ced8f1aca7b5769318d50f5a33506a7e5bbc2b83477da"
   end
 
   depends_on "pkgconf" => :build
+  depends_on "acl"
+  depends_on "dbus"
   depends_on "glib"
   depends_on "i2c-tools"
   depends_on "jansson"
@@ -27,6 +31,8 @@ class Ddcutil < Formula
   depends_on "libxrandr"
   depends_on :linux
   depends_on "systemd"
+
+  deny_network_access!
 
   def install
     system "./configure", "--disable-silent-rules", *std_configure_args

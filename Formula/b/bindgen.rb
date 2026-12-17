@@ -1,30 +1,48 @@
 class Bindgen < Formula
   desc "Automatically generates Rust FFI bindings to C (and some C++) libraries"
   homepage "https://rust-lang.github.io/rust-bindgen/"
-  url "https://github.com/rust-lang/rust-bindgen/archive/refs/tags/v0.72.1.tar.gz"
-  sha256 "4ffb17061b2d71f19c5062d2e17e64107248f484f9775c0b7d30a16a8238dfd1"
   license "BSD-3-Clause"
+  revision 1
+  compatibility_version 1
   head "https://github.com/rust-lang/rust-bindgen.git", branch: "main"
 
+  stable do
+    url "https://github.com/rust-lang/rust-bindgen/archive/refs/tags/v0.73.2.tar.gz"
+    sha256 "5fc3277dd334e4bbbd7bdb8cad5d4fb87a667b2e95a2bae350a8d5424c280629"
+
+    # Backport fix for LLVM 23
+    patch do
+      url "https://github.com/rust-lang/rust-bindgen/commit/0961e4829390e94c912291dff07c76d5357febb4.patch?full_index=1"
+      sha256 "61bb9581154cf9b6f02e98f8ab036e0c0930fa1c04c995c2af28a77f81c6facb"
+      type :backport
+      resolves "https://github.com/rust-lang/rust-bindgen/pull/3536"
+    end
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5e365fd73111ab1f7631e50ef51f4123d07e83c1f841ca7eff0422f884808a40"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e96f4bff4bf8646a132175f87710ffe282dadf9814a67cb0e2ab5cbfb47aaf97"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "68791b14f20aa5fbf605d2c762f4937c6e2389ab0659cf034699dfa5f41a2969"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "b944567744c969e7238489247ecaa33f89fe66db3a1b02e58280a083688f8d83"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6c7bb66b409bc5c4e9eb5f72cca1731fff75f37f7d1384ca8898d8db8cae48eb"
-    sha256 cellar: :any_skip_relocation, ventura:       "792a06e919fcf82e56401303df647e59151368a8df2b633f6a042eef48f9d62a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5b6fe44a6d1ee205e403de6abdfb06a0956ff3747a4201100e5c031beaa86599"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a12ce571a9dcdf6ba8212d717096305d37d845c80551c3d26a0679efc76e2824"
+    manifest_sha256 "2ef456198c93fa14b6cf6943fc0b134a7729dbb05dd7920bdc96289df90309f2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "233f5ef309bcb2552916b19ee35a58303242658ead042361f9dcf7d237d17e73"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a2e36f26086055c9d97dbd9a00f016f23722a1e4e35687fbde5861e385fc01fc"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4727fb2c47f3db6e467d9bde023287bba803eaee791bec099d58394cf57e27f5"
+    sha256 cellar: :any,                 arm64_linux:       "07f6b9b07bb0f20fb22a5a01c6fce0af621cd3553790ace3c15e79c152c2e6b0"
+    sha256 cellar: :any,                 x86_64_linux:      "248dc6ae5dc944decb8597d3bc0ed4d3cafaa9ad1988e48840e949b86942f878"
   end
 
   depends_on "rust" => :build
 
   uses_from_macos "llvm" # for libclang
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     system "cargo", "install", *std_cargo_args(path: "bindgen-cli")
 
-    generate_completions_from_executable(bin/"bindgen", "--generate-shell-completions")
+    generate_completions_from_executable(bin/"bindgen", "--generate-shell-completions",
+                                                        shells: [:bash, :zsh, :fish, :pwsh])
   end
 
   test do

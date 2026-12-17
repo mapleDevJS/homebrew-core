@@ -1,8 +1,8 @@
 class Freetds < Formula
   desc "Libraries to talk to Microsoft SQL Server and Sybase databases"
   homepage "https://www.freetds.org/"
-  url "https://www.freetds.org/files/stable/freetds-1.5.16.tar.bz2"
-  sha256 "bc4c8264e8656180eb53e7b08ffcdfca902ceab2dfc6b5c4ef4b2394a263ec42"
+  url "https://www.freetds.org/files/stable/freetds-1.6.5.tar.bz2"
+  sha256 "503b357ccc3fd7ed1531c0b658f92d248e54906098eeab6f3f231adab1c232d5"
   license "GPL-2.0-or-later"
   compatibility_version 1
 
@@ -12,12 +12,12 @@ class Freetds < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "675b5947bdb729867e04d595221d4a1ea07376c254bbd863552ce6e964573a24"
-    sha256 arm64_sequoia: "e13a2c3807dcdc56a0f620f3c3c372343160ff053d30bd93e749421eaa2b914c"
-    sha256 arm64_sonoma:  "e42e96cb0c2be14d3c970f4e747720486410af0a3a404340876b4645d9402f8f"
-    sha256 sonoma:        "9ab321a7a4ddb7bea803607de24bd88d1a1f7eb3cb2e35eb9df159b6bbcaf9b1"
-    sha256 arm64_linux:   "798cb9bfa8a2967e2662f21c932bb2d3971d9fb2d277622f8ed8efe76a85f2ab"
-    sha256 x86_64_linux:  "7b6c24cddd6687d6d61c239917cf36114babf17beadf1eba3b14dc32063762b7"
+    manifest_sha256 "b655d3c8a0efcdbdeca2c0f354560047ea907a51d938f5fc0e5dbdb71210558f"
+    sha256 arm64_golden_gate: "593cacdcc9cabe0b1281998b14dda8503c1a231592ddc8cbd48d6723b22d155e"
+    sha256 arm64_tahoe:       "8e4a7ee36270d4938ea4522b9678b4fac8b7df81a79eeae59aff4c972d3943fb"
+    sha256 arm64_sequoia:     "6f07ba6fc5efd7bc34603a09566052d9803f4f6a9c6f14d82e27929e47092316"
+    sha256 arm64_linux:       "3c60b30277a0961bb99bbb2b5e942c0c38c044bca4908c43f4b409648989d277"
+    sha256 x86_64_linux:      "cdfb28c0079bde1b467902e2a3b885d2cb2b4e00a50237dacce30fed9aaabd08"
   end
 
   head do
@@ -30,7 +30,7 @@ class Freetds < Formula
   end
 
   depends_on "pkgconf" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "unixodbc"
 
   uses_from_macos "krb5"
@@ -39,14 +39,17 @@ class Freetds < Formula
     depends_on "readline"
   end
 
+  deny_network_access!
+
   def install
+    openssl_prefix = dep("openssl").opt_prefix
     args = %W[
       --prefix=#{prefix}
       --with-tdsver=7.3
       --mandir=#{man}
       --sysconfdir=#{etc}
-      --with-unixodbc=#{Formula["unixodbc"].opt_prefix}
-      --with-openssl=#{Formula["openssl@3"].opt_prefix}
+      --with-unixodbc=#{formula_opt_prefix("unixodbc")}
+      --with-openssl=#{openssl_prefix}
       --enable-sybase-compat
       --enable-krb5
       --enable-odbc-wide

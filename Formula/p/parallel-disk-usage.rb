@@ -1,34 +1,35 @@
 class ParallelDiskUsage < Formula
   desc "Highly parallelized, blazing fast directory tree analyzer"
   homepage "https://github.com/KSXGitHub/parallel-disk-usage"
-  url "https://github.com/KSXGitHub/parallel-disk-usage/archive/refs/tags/0.22.0.tar.gz"
-  sha256 "56a559fe591539b6a843ed6b4f2cf02a0eb759f5fbe905d2784f83beecda913d"
+  url "https://github.com/KSXGitHub/parallel-disk-usage/archive/refs/tags/0.24.1.tar.gz"
+  sha256 "cb2c84ca8c98124890cfabf10e48ce6ff5219f240d2f3b6ea8d58d2791c295a3"
   license "Apache-2.0"
   head "https://github.com/KSXGitHub/parallel-disk-usage.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "96e1af400bf5ee16bc817f7255bccf6fef48c969a0b03dd08c55355c54ae6c49"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "707a8f9583cf1fe2f56580483274f38eaeea6ffaa4e6bf44ac192b68b1ee4a54"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "af0e37f6caf00e453d4d5cbce806445c34d87538c807c2683395d82213a2821e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "fc179d070637fa07b93da82b7cf9de78ac1ad60f635f0d72c7571b2b2d2ef9c7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d33f3c0463798613bbc228fb439993641d050c9ef3d80ae7f5abed9d588a7609"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "86f8f233b0fbc50aa4e8bdd33aac0bc2fdbe3ae4284a3cf1f5c019ef1513ec66"
+    manifest_sha256 "21a4c1214ca9983eed328082b1c9c0a6b978e5f37c5858eae0c10d9a021cc479"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "cc4cf4da003983ba85c00622eafea2fde6e268b2f24b112fa9f8123e77183216"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6cdf80817b3f807e89121d04447241ee2956a7f6b3f9c81563f215698f79569d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0533fd9cff152ca5dec094dbdbe77a1ab40617c9cc59f28a6f2b9509c67d34b2"
+    sha256 cellar: :any,                 arm64_linux:       "5c9856b6f7dda2c476d060e449c22712a09fbf58d67c89cf7e22ba414a857951"
+    sha256 cellar: :any,                 x86_64_linux:      "04db1fc62e565241da7f386426b0a0632b35ab1edcd1222c83b2c1b0e0aecc53"
   end
 
   depends_on "rust" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
-    features = ["cli", "cli-completions"]
-    system "cargo", "install", *std_cargo_args(features:)
+    system "cargo", "install", *std_cargo_args
 
-    system bin/"pdu-completions", "--name", "pdu", "--shell", "bash", "--output", "pdu.bash"
-    system bin/"pdu-completions", "--name", "pdu", "--shell", "fish", "--output", "pdu.fish"
-    system bin/"pdu-completions", "--name", "pdu", "--shell", "zsh", "--output", "_pdu"
-    bash_completion.install "pdu.bash" => "pdu"
-    fish_completion.install "pdu.fish"
-    zsh_completion.install "_pdu"
-
-    rm bin/"pdu-completions"
+    bash_completion.install "exports/completion.bash" => "pdu"
+    fish_completion.install "exports/completion.fish" => "pdu.fish"
+    zsh_completion.install "exports/completion.zsh" => "_pdu"
+    man1.install "exports/pdu.1"
   end
 
   test do

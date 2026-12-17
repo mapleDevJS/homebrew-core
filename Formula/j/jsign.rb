@@ -1,13 +1,18 @@
 class Jsign < Formula
   desc "Tool for signing Windows executable files, installers and scripts"
   homepage "https://ebourg.github.io/jsign/"
-  url "https://github.com/ebourg/jsign/archive/refs/tags/7.4.tar.gz"
-  sha256 "d86deca9d919ce435aeacac49cf2571dfc2b1f7d94e00241e597834ad0fbf48f"
+  url "https://github.com/ebourg/jsign/archive/refs/tags/7.7.tar.gz"
+  sha256 "dcab1bde37d95490a3fa46bdc5f237c072edf15c5b10550fbd7077a22830ed3a"
   license "Apache-2.0"
   head "https://github.com/ebourg/jsign.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "e5df607c24b1098474afbe5125077cc62817ff16e0e3898e370977b93ca8d871"
+    manifest_sha256 "dea1b964dbeb6eb77e55e2e495c62b83bba5efd2cd896d4a7bdc3cdc1e796429"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "32ff3dd92b2bf27c682d76348feef09f76c4706980979c1a3e96bf932477e684"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "32ff3dd92b2bf27c682d76348feef09f76c4706980979c1a3e96bf932477e684"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "32ff3dd92b2bf27c682d76348feef09f76c4706980979c1a3e96bf932477e684"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "96b65e039a21d3195a036c9db3429824167707520302c5adf090d411e13af05c"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "96b65e039a21d3195a036c9db3429824167707520302c5adf090d411e13af05c"
   end
 
   depends_on "maven" => :build
@@ -33,7 +38,7 @@ class Jsign < Formula
       -Dbasename=jsign
       -Dlog4j2.loggerContextFactory=net.jsign.log4j.simple.SimpleLoggerContextFactory
     ]
-    bin.write_jar_script libexec/"jsign-#{version}.jar", "jsign", args.join(" ")
+    bin.write_jar_script libexec/"jsign-#{version}.jar", "jsign", args.join(" "), java_version: "21"
     bash_completion.install "jsign/src/deb/data/usr/share/bash-completion/completions/jsign"
     man1.install "jsign/src/deb/data/usr/share/man/man1/jsign.1"
   end

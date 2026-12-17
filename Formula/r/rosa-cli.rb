@@ -1,30 +1,40 @@
 class RosaCli < Formula
   desc "RedHat OpenShift Service on AWS (ROSA) command-line interface"
   homepage "https://www.openshift.com/products/amazon-openshift"
-  url "https://github.com/openshift/rosa/archive/refs/tags/v1.2.61.tar.gz"
-  sha256 "950bf69bbf637fb7fdd40d6ba9a95b0925a7eb11b030e0ccb27fba6c688711db"
+  url "https://github.com/openshift/rosa/archive/refs/tags/v1.2.68.tar.gz"
+  sha256 "b0544368eb6023d533afb8c75ab09d0fa6ba537f416c9449d9825e0f7a7ff9ff"
   license "Apache-2.0"
   head "https://github.com/openshift/rosa.git", branch: "master"
 
   livecheck do
     url :stable
-    strategy :github_latest
+    regex(/^v?(\d+(:?\.\d+)+)$/i)
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9337f4dfbb2e171a95400b85eb0d866812515d228c9ff0d7e59c70d131263674"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "16d79bf1b1fdfd3c252be5eaa958467e523a95b46bfb59d319362337b324eac9"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c91e0696792dbdbdaee5e7904bc8a08fdcefd7eff2e466078f2f9c2b946754a7"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d49c50033e6e701ffa18c72b1a5ea8f53882f257a63133a1e615454cde3d53dd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "11b466f1f1b67e5ba5cecad0e4870f5fdaaa01a55d8a537c0c54fe51fd18c045"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4973e0e1b8ceec339e2242a27bef5774caae9e9003486cdc546034bf5ef1a41c"
+    manifest_sha256 "cb1bab4fcdfbbf40f6f78343c279b85cdb7cdbe47e08ffe66b9c6434f618d9c8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5bfa4151a55da72f2f843ef4b6a2e7f1972b619592be100808107ca25b20284b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "33fad8f8c07748642f470ee26870d220b38558910d69050ee15e44bad56f3e5f"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "dec97a454ffe9c94d6701c8bb1b7e253a04e152504a9a68b12fded71c5c2ad4e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1b4dfd6bd88b87f1e162794d475a1eff8b8ec2734c07b79f681617fb1bc35e23"
+    sha256 cellar: :any,                 x86_64_linux:      "d8fccdc5abee2e4db34680e65d65e039f091b56f6d31fabda3eca052192caabc"
   end
 
   depends_on "go" => :build
   depends_on "awscli"
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w", output: bin/"rosa"), "./cmd/rosa"
+    ldflags = %W[
+      -X github.com/openshift/rosa/pkg/info.DefaultVersion=#{version}
+      -X github.com/openshift/rosa/pkg/info.Build=#{tap.user}
+    ]
+    system "go", "build", *std_go_args(output: bin/"rosa", ldflags:), "./cmd/rosa"
 
     generate_completions_from_executable(bin/"rosa", shell_parameter_format: :cobra)
   end

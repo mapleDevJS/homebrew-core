@@ -1,11 +1,12 @@
 class ApacheFlink < Formula
   desc "Scalable batch and stream data processing"
   homepage "https://flink.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=flink/flink-2.2.0/flink-2.2.0-bin-scala_2.12.tgz"
-  mirror "https://archive.apache.org/dist/flink/flink-2.2.0/flink-2.2.0-bin-scala_2.12.tgz"
-  version "2.2.0"
-  sha256 "b66c7dc6e19537209ddc39430d6be7e785d48dc078d6b2d269aa6015095b485f"
+  url "https://www.apache.org/dyn/closer.lua?path=flink/flink-2.3.1/flink-2.3.1-bin-scala_2.12.tgz"
+  mirror "https://archive.apache.org/dist/flink/flink-2.3.1/flink-2.3.1-bin-scala_2.12.tgz"
+  version "2.3.1"
+  sha256 "2fda2358074ce886a7d1f869aff70f2ae72e2098d497dfc844ead86cbd64402b"
   license "Apache-2.0"
+  compatibility_version 1
   head "https://github.com/apache/flink.git", branch: "master"
 
   livecheck do
@@ -14,12 +15,15 @@ class ApacheFlink < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "a33bf816a5e9d2738fa7fb2473306017af90754e11e5aef9246539250904dda9"
+    manifest_sha256 "fd4cfd8d6b6f7190f4d1eb5a81dd1e0c6a80d21b262846ac06e660ffb9a1c887"
+    sha256 cellar: :any_skip_relocation, all: "e001bfcaa59dff6e3c3063a8918db2cf20e3b4756c1a1db9f39e7bf1772c7290"
   end
 
   # Java 11, 17 (Default), and 21 are supported.
   # See: https://github.com/apache/flink?tab=readme-ov-file#building-apache-flink-from-source
   depends_on "openjdk@21"
+
+  allow_network_access! :test
 
   def install
     inreplace "conf/config.yaml" do |s|

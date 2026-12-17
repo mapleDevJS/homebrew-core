@@ -1,29 +1,28 @@
 class Renovate < Formula
   desc "Automated dependency updates. Flexible so you don't need to be"
   homepage "https://github.com/renovatebot/renovate"
-  url "https://registry.npmjs.org/renovate/-/renovate-43.104.0.tgz"
-  sha256 "97b8ba120869c646deda6987ce9248eb5cbda848f5e03b1706a8eb7747094c53"
+  url "https://registry.npmjs.org/renovate/-/renovate-45.38.0.tgz"
+  sha256 "26bf08962925653420f63fe7bbce60d7423ac475c8a50e53f6962930268eada9"
   license "AGPL-3.0-only"
 
-  # livecheck needs to surface multiple versions for version throttling but
-  # there are thousands of renovate releases on npm. The package page showing
-  # versions is several MB in size (and the registry response is 10x that),
-  # so curl can time out before the response finishes. This checks releases on
-  # GitHub as a workaround, as it provides information on multiple versions
-  # but has a much smaller size.
   livecheck do
-    url :homepage
-    strategy :github_releases
-    throttle 10
+    throttle days: 1
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "fad82e036c64b3168cf53f08810ebac0a2b01189eae6cec646711ed5a4eb146c"
+    manifest_sha256 "f617aae89287c842574c7094082e4dd9c2033082c0d3e8d9a5aa94201622b81c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b824148436989f4f94ffe7e123149f648b06a880b563b6c5a86bca448600f3b0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b824148436989f4f94ffe7e123149f648b06a880b563b6c5a86bca448600f3b0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b824148436989f4f94ffe7e123149f648b06a880b563b6c5a86bca448600f3b0"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "96d654730dfd063a1840c63e64bf80bc3294bc44269255aebffdfe16a084e3ac"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "96d654730dfd063a1840c63e64bf80bc3294bc44269255aebffdfe16a084e3ac"
   end
 
-  depends_on "node@24"
+  depends_on "node"
 
-  uses_from_macos "git", since: :monterey
+  uses_from_macos "git", since: :monterey # needs git >= 2.33.0 (Apple Git-136)
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args
@@ -31,6 +30,8 @@ class Renovate < Formula
   end
 
   test do
+    # Renovate filters child env vars, so Homebrew's git shim cannot run.
+    ENV.remove "PATH", HOMEBREW_SHIMS_PATH/"shared"
     system bin/"renovate", "--platform=local", "--enabled=false"
   end
 end

@@ -1,30 +1,31 @@
 class Libformfactor < Formula
   desc "C++ library for the efficient computation of scattering form factors"
-  homepage "https://jugit.fz-juelich.de/mlz/libformfactor"
-  url "https://jugit.fz-juelich.de/mlz/libformfactor/-/archive/v0.3.2/libformfactor-v0.3.2.tar.bz2"
-  sha256 "b5cdb57fcbde6b39e314d7a040466a863f25625f112057e6d369a9ea5049dc1f"
+  homepage "https://jugit.fz-juelich.de/mlz/lib/formfactor"
+  url "https://jugit.fz-juelich.de/mlz/lib/formfactor/-/archive/v0.5.1/formfactor-v0.5.1.tar.bz2"
+  sha256 "1394b6c8d08a7ffd19a5f74b1f187d1537a398199fe22ac78c2d441a278e49ae"
   license "GPL-3.0-or-later"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "3203be1b64215626742226e0cf2711c99798d8a8f898235dcb7b653306acd5fc"
-    sha256 cellar: :any,                 arm64_sequoia: "bec52e88151038c736cac82a2715adac4f5dd1c8a2a57a6845ee98391c730406"
-    sha256 cellar: :any,                 arm64_sonoma:  "2e8443d960fbc50875813f5906f8193c17c6a04b81b2ea53d10a72f5c9c7ba60"
-    sha256 cellar: :any,                 arm64_ventura: "cbd1accc07443366fd295ba1b20ba5f70dc26ee1d649f21617a35f215b1fae24"
-    sha256 cellar: :any,                 tahoe:         "f7ecb95122cbdc6b9c398418241ba77166fd77a86baa7e2c6c2a1287ecb3fc8b"
-    sha256 cellar: :any,                 sequoia:       "8b8e8eeab3099b87c2e5034ba25ed829d1bf20dad5f6a68ec5b4c18e4eca9699"
-    sha256 cellar: :any,                 sonoma:        "9ab41b2ed309b86ecb8d90d18b47a73c9be3e4779879ff7ccc22babe7f6312c1"
-    sha256 cellar: :any,                 ventura:       "7b1c98c43cf7f6cec9553db573d2bb77c8dcc7c5b14f178cc2bbb41b0038b2a5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "54c8721ccd5e957cec42bd4d02da01c1e4a69045728761789c7696b9b094c46c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "39f95d0067c89d6cb77ec92350dc88f9f67731337b1ceaacac2e9288f05668d8"
+    manifest_sha256 "1208d0b3dd4008628c4e30e0a14e9c25644b83ddadf30158d7ce84f46d074ff4"
+    sha256 cellar: :any, arm64_golden_gate: "5460f42a8a8a2b30749604a094662d82eb97c237c733aee85bb3e8231002fe3b"
+    sha256 cellar: :any, arm64_tahoe:       "d6ed20ea820a3bbfc39bfa54acf1dc0ae6c3be6f4fae05e6ffc9ad40e2b5706e"
+    sha256 cellar: :any, arm64_sequoia:     "f78124b91494b63720a9e1715660480d9c7b60a48eae20d26df180408bbeac62"
+    sha256 cellar: :any, arm64_sonoma:      "ce60d6a12b38bfa806e2ea23aa02a319947402d4a697b8df5f749c8545263f90"
+    sha256 cellar: :any, tahoe:             "97512da00fd1cd73585b59921d6b35ed23d3c7d515a2e2cc2a925a6539bef0b8"
+    sha256 cellar: :any, sequoia:           "e373f8ae492d35dbadb058860a0e88f1a01a2a8a83c860e89ee3a5c715029d31"
+    sha256 cellar: :any, sonoma:            "474ddad22287c63bd0e222d94d7fa552194301044f20fcb9845297446a946955"
+    sha256 cellar: :any, arm64_linux:       "50eaad281e372b31a35fa5aa5c25f3ea9b39d0923487faa1af3333af3cefecfc"
+    sha256 cellar: :any, x86_64_linux:      "ff1747fba1d74e5b92ab1661fb4a2cfe9688ecd1012cf2f199493fa9ba993a34"
   end
 
   depends_on "cmake" => :build
   depends_on "libheinz"
 
+  deny_network_access!
+
   def install
     system "cmake", "-S", ".", "-B", "build",
-                    "-DLibHeinz_DIR=#{Formula["libheinz"].opt_prefix}/cmake",
+                    "-DLibHeinz_DIR=#{formula_opt_prefix("libheinz")}/cmake",
                     *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"

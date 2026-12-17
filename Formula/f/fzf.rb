@@ -1,29 +1,34 @@
 class Fzf < Formula
   desc "Command-line fuzzy finder written in Go"
-  homepage "https://github.com/junegunn/fzf"
-  url "https://github.com/junegunn/fzf/archive/refs/tags/v0.71.0.tar.gz"
-  sha256 "2420f4df1e7c3207a5a74b30c32ff3f3fa88ab6e2eb9e0da92cb27905271a525"
+  homepage "https://junegunn.github.io/fzf/"
+  url "https://github.com/junegunn/fzf/archive/refs/tags/v0.76.0.tar.gz"
+  sha256 "9e2d0314b6c580c56a64c23cafa652a61df43ca6682b8dcdc8f03187f452a811"
   license "MIT"
   compatibility_version 1
   head "https://github.com/junegunn/fzf.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2f41180c7f3a987af790e6aecb8e884918feb1b3648ea8baeb9e7cad9838420f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2f41180c7f3a987af790e6aecb8e884918feb1b3648ea8baeb9e7cad9838420f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2f41180c7f3a987af790e6aecb8e884918feb1b3648ea8baeb9e7cad9838420f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "014f5962cb37c92d7f1213a8d275874050fd5033fa2aefebfd8f9e9537afbf9d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0680573734263ef28e404e6f6475b7a68fceca130acaf8c678c89eb6067497b0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7d64fe5e3c85923c554e79bd94f833eedd2edee1e18b002f234cda125ba34d76"
+    manifest_sha256 "7743ae94b2f5234576e909c0cc0f7b9a976a3de2817ca73046b5d0d2e298e7ff"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "adcce72e6db2c6f34ae0cb1bdb0e6a9e0c98a00cacc9c392dc6c098f8525e19d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "adcce72e6db2c6f34ae0cb1bdb0e6a9e0c98a00cacc9c392dc6c098f8525e19d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "adcce72e6db2c6f34ae0cb1bdb0e6a9e0c98a00cacc9c392dc6c098f8525e19d"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "c765feda3dfeaf7900387cce9bff1fa67f4cf7c33a983fe676917cfc13ac6c8b"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "19cd4ae51c978130fe924916eedaa3a04389bda86b6141df610a028096f48900"
   end
 
   depends_on "go" => :build
 
   uses_from_macos "ncurses"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = OS.mac? ? "1" : "0"
     ldflags = %W[
-      -s -w
       -X main.version=#{version}
       -X main.revision=#{tap.user}
     ]

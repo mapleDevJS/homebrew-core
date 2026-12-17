@@ -1,24 +1,30 @@
 class Assh < Formula
   desc "Advanced SSH config - Regex, aliases, gateways, includes and dynamic hosts"
   homepage "https://v1.manfred.life/assh/"
-  url "https://github.com/moul/assh/archive/refs/tags/v2.17.1.tar.gz"
-  sha256 "9571e3424dcfa5d52e32f3f7dd19995e3d1f30c9d80420e77d47681d4a201744"
+  url "https://github.com/moul/assh/archive/refs/tags/v2.17.4.tar.gz"
+  sha256 "8fb62ecf5dbc3369cca56cebe9298c84791c688b05f98d155dc58ac208f541f2"
   license "MIT"
   head "https://github.com/moul/assh.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "dfda9601a1a38d79acb4283392253abcca6922a651c7f3e37766bded440af19e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "84b25532eba743cebccebf5819911f2808e468b81117385537bdff21f095080d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a812ac12e89c0d6ebf286a698dbd12203b42387697b18e1e5ddd504d14cf014f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "498ae24af8078005e9c6094f79be928fda04fa153be40640c37ee89db47deeba"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "230436b583369233054a88d78be4e51a5c75509e9c50dfb609a89e8de632433e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e1bb3a17a7f35cb82a642adb348100d00a69c220576402ad8bb8d500056bab90"
+    manifest_sha256 "c03a70c8c74a9b4715a30f2754b302c100162a5410a4608f1ee0126389e7e02f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4352a460317174a1bd6e938863ac88bbba2263ada4492e5884f8cc61f486403c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "29479cf2c9877d151a3c3005bc7441a786a0b33c7f0ebb48a9d1668fb972b1a6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e3f9ba92b95052fc644ba6b878a2bac7776bcac837432b19edba7cee19e766d1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "4ce5d3bd715471ea78b04462d46f792ea478a74e7d965410b00c39deaceae1f9"
+    sha256 cellar: :any,                 x86_64_linux:      "c0ebd519549c878449ec70ee8c1c003be8fcc16662326c70da6c31071f46d7ce"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
 
     generate_completions_from_executable(bin/"assh", shell_parameter_format: :cobra)
   end

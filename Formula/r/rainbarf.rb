@@ -1,22 +1,24 @@
 class Rainbarf < Formula
   desc "CPU/RAM/battery stats chart bar for tmux (and GNU screen)"
   homepage "https://github.com/creaktive/rainbarf"
-  url "https://github.com/creaktive/rainbarf/archive/refs/tags/v1.4.tar.gz"
-  sha256 "066579c0805616075c49c705d1431fb4b7c94a08ef2b27dd8846bd3569a188a4"
+  url "https://github.com/creaktive/rainbarf/archive/refs/tags/v1.6.tar.gz"
+  sha256 "30d62e289177a99c07ca620dd20090caa44fc282cd1530f2383a0b4f4d37dcf8"
   license any_of: ["Artistic-1.0-Perl", "GPL-1.0-or-later"]
   head "https://github.com/creaktive/rainbarf.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, all: "4787b85e42e62b921b5729449bc86ba7ac7accdb165bf20a8f2a43e190dd2173"
+    manifest_sha256 "5596588236a60b36f0b6a54aa0ec99174df8c0b59b5785117f63a73c10b5581f"
+    sha256 cellar: :any_skip_relocation, all: "c31d17c562e591fd2a913a626d6a93b85674b8ca8b259495530d221eb37bac3d"
   end
 
   depends_on "pod2man" => :build
 
   uses_from_macos "perl"
 
+  deny_network_access!
+
   def install
-    system "#{Formula["pod2man"].opt_bin}/pod2man", "rainbarf", "rainbarf.1"
+    system "#{formula_opt_bin("pod2man")}/pod2man", "rainbarf", "rainbarf.1"
     man1.install "rainbarf.1"
     bin.install "rainbarf"
   end

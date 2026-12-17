@@ -1,28 +1,34 @@
 class Codanna < Formula
   desc "Code intelligence system with semantic search"
-  homepage "https://github.com/bartolli/codanna"
-  url "https://github.com/bartolli/codanna/archive/refs/tags/v0.9.19.tar.gz"
-  sha256 "7eccc35f184e90fc1b48f390ba4f817fd86164ac6f5e7084b23764eef62268ac"
+  homepage "https://docs.codanna.sh/"
+  url "https://github.com/bartolli/codanna/archive/refs/tags/v0.18.0.tar.gz"
+  sha256 "0a98241d0abea775eadb8849a9d9fc3b25408c3f93c585b5d6973cdd250270d8"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bb8b2b20d77219285988503a98d0c08e6ca6fdb6c3cd9c8f9a2065814286d105"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2810b847cb875c1893792e0b03fb6502e179ef12a75270f66e2f7e889e22268d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cad5eb939cf4f6cbc03beb62025603a2aaf7254069b0df5b32c056b5d4e7c11a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "3607dda99af48e001e74c48da2ba577ec59302afaa61dd2f501819746e377227"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a51932475db20d4903e36f6ec091561a49993e8a96dda993c166815788f69bc5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c46ad6477fda64d97bc4ee519fac4a8e4a97bbfe4e80179236e27a873efa7198"
+    manifest_sha256 "4b895461150ab101c67251e5072213f721f09ba7fdf4309fa187b0e480b96391"
+    sha256 cellar: :any, arm64_golden_gate: "a6454efce134ed0f13a2855290368ca1c7ac792ac81a9e5c199a11e5df9aeabf"
+    sha256 cellar: :any, arm64_tahoe:       "3f172c1bb2756bcffc8db5320dc1e47e030837e4d17ead51ef8958a10cba65d8"
+    sha256 cellar: :any, arm64_sequoia:     "b19953f290d8a83dd65696649b9e94c59eb00c618d5696e8b9a745c901a3a418"
+    sha256 cellar: :any, arm64_linux:       "249aa6b3da318d56bc6f40b8fdb12a019d56726e110e920c4d35a87402d03cb6"
+    sha256 cellar: :any, x86_64_linux:      "7ad42dfb66cdd5e54bf00b34941bd15814763f3c3fcc0c61a685ae00ecd6ccf2"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
+  depends_on "onnxruntime"
 
-  on_linux do
-    depends_on "zlib-ng-compat"
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
+    ENV["ORT_LIB_LOCATION"] = formula_opt_lib("onnxruntime")
+    ENV["ORT_PREFER_DYNAMIC_LINK"] = "1"
+    ENV.append_to_rustflags "-C link-args=-Wl,-rpath,#{rpath(target: formula_opt_lib("onnxruntime"))}"
+
     system "cargo", "install", *std_cargo_args, "--all-features"
   end
 

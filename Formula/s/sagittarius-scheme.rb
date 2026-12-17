@@ -1,8 +1,8 @@
 class SagittariusScheme < Formula
   desc "Free Scheme implementation supporting R6RS and R7RS"
   homepage "https://github.com/ktakashi/sagittarius-scheme"
-  url "https://github.com/ktakashi/sagittarius-scheme/releases/download/v0.9.14/sagittarius-0.9.14.tar.gz"
-  sha256 "2f464a0a249b9de59ed7e7338fcdf1f9b0873d9c35bae612749c0a1e9e2a4e79"
+  url "https://github.com/ktakashi/sagittarius-scheme/releases/download/v0.9.15/sagittarius-0.9.15.tar.gz"
+  sha256 "945f1cf4b4bba4973e996f460e3ade9844314772ce9dc0b29ca51abc5bdaa1b1"
   license "BSD-2-Clause"
 
   livecheck do
@@ -12,18 +12,18 @@ class SagittariusScheme < Formula
 
   bottle do
     rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "d503f7f4a9bf5d88253b78a4acca89481bdd7ba73532fb3773b64df7fe60c692"
-    sha256 cellar: :any,                 arm64_sequoia: "c1bd54cd081ccb062d90ccd6ffe19374fc8db9711dbc7cd5a10763bde4ad49e3"
-    sha256 cellar: :any,                 arm64_sonoma:  "d0ec1780ff4e4a091b6220596a748334a97fdcd7c83eea4224cb328bf749f53f"
-    sha256 cellar: :any,                 sonoma:        "22f6d67387b47bbf00765825ec7712299badd39c15158e6136b305055066e142"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "94a20ad75bb3787ac9b9c9244956d13379ce57be536cb35d76a6c6a1a2329a60"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "582e0af6f35a245bb4357f06908eb06913f1a1252e0e62980ba43bcd4669a1b5"
+    manifest_sha256 "52533d365deef86f383b5c8c434dc273f316dbafed7d0b9b87f398ae8de795f5"
+    sha256 cellar: :any, arm64_golden_gate: "7baeaf662a002b37223853b74db5e93d1f94b8e7ceffdc00008e796d7f198ee4"
+    sha256 cellar: :any, arm64_tahoe:       "272d5089d181b13dbf4aeffe4ad3560ecf96cc7184df76c451109d5f393d8676"
+    sha256 cellar: :any, arm64_sequoia:     "412ebad082c2d968dade069d7a40f8048ca397d04373a9a24b3e20b237a1439b"
+    sha256 cellar: :any, arm64_linux:       "3bada512c4187f602c78b79f971c6dc16e5f807bf6cb7562d27a6ce34c16bbe1"
+    sha256 cellar: :any, x86_64_linux:      "a9eec431f1fae56d9c9900fbcf5abef96f044960449b4353b047f2332b36829d"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "bdw-gc"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "unixodbc"
 
   uses_from_macos "libffi"
@@ -31,6 +31,8 @@ class SagittariusScheme < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     # Work around build error on Apple Silicon by forcing little endian.

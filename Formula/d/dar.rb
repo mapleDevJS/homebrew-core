@@ -1,8 +1,8 @@
 class Dar < Formula
   desc "Backup directory tree and files"
   homepage "http://dar.linux.free.fr/doc/index.html"
-  url "https://downloads.sourceforge.net/project/dar/dar/2.8.4/dar-2.8.4.tar.gz"
-  sha256 "8e1ba552fd8b0783076d42ac1c2eeda57781c89f9bcc119f9d00ff1326e95e13"
+  url "https://downloads.sourceforge.net/project/dar/dar/2.8.6/dar-2.8.6.tar.gz"
+  sha256 "d56caeb6c86f751cb454d8fef45f3daecc508f208290d9f51e8c75bba5dc46c5"
   license "GPL-2.0-or-later"
 
   livecheck do
@@ -11,12 +11,14 @@ class Dar < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "07e5000da7c10842c0a4904ee273e9181788a85c4d9f5b1b18523791e35953bc"
-    sha256 arm64_sequoia: "084c50ac49485dd241cfc065c2c4253978041e613f2f331971a3aa3324152899"
-    sha256 arm64_sonoma:  "8ab6262d49e9a6dc408a82e2a793d06c3548031009218d7500889850b0ccd4f7"
-    sha256 sonoma:        "8f552ba3c2cd723a484c75d83795c81a2967d20fcf28159a0f22880423e8482b"
-    sha256 arm64_linux:   "b9138c84125ec7dd04982d2fbeaac778c69a37aa346e372aa5366cb4119aaa34"
-    sha256 x86_64_linux:  "b02825d5d9922187d2fc0d619488b43a7804a563215e4dea124630f77e9a5020"
+    manifest_sha256 "a622952e3f13f9815a51d76cbc54d8d349b655475abed9813eea7c7741127efa"
+    sha256 arm64_golden_gate: "97ee70f02b438b66c7e7eaba54063d449f1c325cb09f9452187b5f6a499ca0e9"
+    sha256 arm64_tahoe:       "dbda0b52b4e634a5c7ab4c7d03c816d19d89b46b994089a498c6342e2d326ef2"
+    sha256 arm64_sequoia:     "dee1f6da3622811ddbeaf46fcd0e327b3f58676579549c85145ab65d91222bd1"
+    sha256 arm64_sonoma:      "4d4ea89405b9eec241449fcd77cd350cda7002cbf3b11a7ac94f9ea495888a10"
+    sha256 sonoma:            "a0e0b327460a4ee0e164e9ee9f37d8fb695cd9fc4705636385a11a388dd7d225"
+    sha256 arm64_linux:       "ff4b96492d26596fd722dc7e66018e48d1b74e4b98956540a25469747d0c0a14"
+    sha256 x86_64_linux:      "901c5795260fa37b2b9304baa8d0962f196635f142767694dc34d34d02f17b5a"
   end
 
   depends_on "argon2"
@@ -35,6 +37,8 @@ class Dar < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--prefix=#{prefix}",

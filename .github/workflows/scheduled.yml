@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - master
     paths:
       - .github/workflows/scheduled.yml
   schedule:
@@ -37,11 +36,11 @@ jobs:
     outputs:
       json: ${{ steps.matrix.outputs.json }}
     env:
-      TEST_COUNT: 50
+      TEST_COUNT: 250
     steps:
       - name: Set up Homebrew
         id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@main
+        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
           core: true
           cask: false
@@ -102,6 +101,7 @@ jobs:
     needs: create_matrix
     name: "Online check: ${{ matrix.name }}"
     env:
+      HOMEBREW_DEVELOPER: 1
       HOMEBREW_GITHUB_API_TOKEN: "${{ github.token }}"
       GH_TOKEN: "${{ github.token }}"
       FORMULA: ${{ matrix.name }}
@@ -112,7 +112,7 @@ jobs:
     steps:
       - name: Set up Homebrew
         id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@main
+        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
           core: true
           cask: false
@@ -125,7 +125,11 @@ jobs:
 
       - name: Install Homebrew subversion if needed for downloading sources
         run: |
-          if comm -23 <(brew deps --include-implicit --direct "$FORMULA" | sort) <(brew deps --direct "$FORMULA" | sort) | grep -Fqx subversion; then
+          if grep -Fqx subversion < <(
+            comm -23 \
+              <(brew deps --include-implicit --direct "$FORMULA" | sort) \
+              <(brew deps --direct "$FORMULA" | sort)
+          ); then
             brew install subversion
           fi
 
@@ -140,21 +144,12 @@ jobs:
                            --body "$FORMULA should be archived. Check $RUN_URL" \
                            --repo "$GITHUB_REPOSITORY"
 
-      - name: Check formula for unavailable homepage.
-        id: homepage
-        run: brew audit --online --skip-style --only homepage "$FORMULA"
-
-      - name: Report homepage issues
-        if: failure() && steps.homepage.conclusion == 'failure'
-        run:  |
-          gh issue comment "$REPORTING_ISSUE" \
-                           --body "$FORMULA has homepage issues. Check $RUN_URL" \
-                           --repo "$GITHUB_REPOSITORY"
-
       - name: Check formula for missing sources.
         id: fetch
         if: always() && steps.archived.conclusion != 'failure'
-        run: brew fetch --build-from-source "$FORMULA"
+        run: |
+          if [[ "$FORMULA" == portable-* ]]; then export HOMEBREW_NO_INSTALL_FROM_API=1; fi
+          brew fetch --build-from-source "$FORMULA"
 
       - name: Report fetch issues
         if: failure() && steps.fetch.conclusion == 'failure'

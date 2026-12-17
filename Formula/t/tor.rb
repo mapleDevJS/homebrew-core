@@ -1,10 +1,9 @@
 class Tor < Formula
   desc "Anonymizing overlay network for TCP"
   homepage "https://www.torproject.org/"
-  url "https://www.torproject.org/dist/tor-0.4.9.6.tar.gz"
-  mirror "https://www.torservers.net/mirrors/torproject.org/dist/tor-0.4.9.6.tar.gz"
-  mirror "https://fossies.org/linux/misc/tor-0.4.9.6.tar.gz"
-  sha256 "a89aba97052e9963a654b40df2d46be07e8a6b6e24e5437917fd81acd90a7017"
+  url "https://dist.torproject.org/tor-0.4.9.18.tar.gz"
+  mirror "https://fossies.org/linux/misc/tor-0.4.9.18.tar.gz"
+  sha256 "d40321e3b9fadd8783e2c9d1606586592f2c65184b1c6e81d1fbe3fd586cdc59"
   # Complete list of licenses:
   # https://gitweb.torproject.org/tor.git/plain/LICENSE
   license all_of: [
@@ -21,29 +20,32 @@ class Tor < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "0ef89fbe46ae01eb13535f136f86905a7c1cf6d709a16bf42a2b4a0ee0321935"
-    sha256 arm64_sequoia: "152bc133e9a02aa116a0648c25372f067f0a7dda8ea8121713811567176fe854"
-    sha256 arm64_sonoma:  "804870529d75fe0e9960094756d88a4448c44e3f234365d0960a78466a748e79"
-    sha256 sonoma:        "c03763050f73ea726be00e05c06bbad6cfacf21a7a4362c101589dbfb9faf820"
-    sha256 arm64_linux:   "e27de03c84dfe6a69ae6641ad5beed0282152e8849b34faa36403c0946edad09"
-    sha256 x86_64_linux:  "64e22323a9d0b8f9581c8f56071b58faab8c615379eee21b7977da8678964b8b"
+    manifest_sha256 "097665507ea9bba14bb199b3305bf126389193118261e6d70b6a8157ff6a72e0"
+    sha256 arm64_golden_gate: "1880a36c6c4d3e439874fe931231d65cd6bc06f2deba64b4bea12e2ee04abfd6"
+    sha256 arm64_tahoe:       "8e2ddd39fb2ce86b017c071134191881140e9034f00c5b432eba61e0c4c5ab65"
+    sha256 arm64_sequoia:     "4a8580de3925a9eb0fa1d0ff6fae5ea4a9925298eb381b30cd8fe97e888ae995"
+    sha256 arm64_linux:       "6ae5f6dfa59272085c97d6287d0556e365b75bd404a9a38ee3f6a45f81951768"
+    sha256 x86_64_linux:      "c92f54c5ae61944186f25d6b5c8e0e50b4cf1514c2f4976055b4045c2864c77d"
   end
 
   depends_on "pkgconf" => :build
   depends_on "libevent"
   depends_on "libscrypt"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
+    openssl_prefix = dep("openssl").opt_prefix
     args = %W[
       --disable-silent-rules
       --sysconfdir=#{etc}
       --localstatedir=#{var}
-      --with-openssl-dir=#{Formula["openssl@3"].opt_prefix}
+      --with-openssl-dir=#{openssl_prefix}
     ]
 
     system "./configure", *args, *std_configure_args

@@ -1,8 +1,8 @@
 class CmuPocketsphinx < Formula
   desc "Lightweight speech recognition engine for mobile devices"
   homepage "https://cmusphinx.github.io/"
-  url "https://github.com/cmusphinx/pocketsphinx/archive/refs/tags/v5.0.4.tar.gz"
-  sha256 "9acd63cfdc76bbc85b7b6c6610b7a9cf30c79d5b36a31de7dc2f969e962653d7"
+  url "https://github.com/cmusphinx/pocketsphinx/archive/refs/tags/v5.1.1.tar.gz"
+  sha256 "e2db414eb66618cd0a98de77507db32517a48f6900b06bfb94c0acc4bef5761d"
   license "BSD-2-Clause"
   head "https://github.com/cmusphinx/pocketsphinx.git", branch: "main"
 
@@ -12,17 +12,19 @@ class CmuPocketsphinx < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "c1a4f7025051837a5d8fa4386b9a2b30f64c965eaab47ab2a88bb4d480837fbc"
-    sha256 arm64_sequoia: "7b31ea299662e699efe85ccea3092117e8e2ed25233771078c469e7f4c82521d"
-    sha256 arm64_sonoma:  "13fcebdc39149f153302f6c2859a8b96bdc49dd2e0c10dada760ee946bb2d07e"
-    sha256 arm64_ventura: "152c0f76cb442ab833dcdcbd9f17398fc47b5dbbd650694c89be3b92acf53c9c"
-    sha256 sonoma:        "2baa0d2ffe3d6d3608a51c20831cb299d4c85cf19cb048a5f04148e2abf9f163"
-    sha256 ventura:       "9a9bfbfacda1094ff4bc6b6d213111e1ce9bcaec0ef0e8c5d17439988a30fa68"
-    sha256 arm64_linux:   "9780ac9cbd3ab1a9defa7729ed9c647e9fd6f9a72195225a786615c6ecbf6692"
-    sha256 x86_64_linux:  "5b035c6fbe339151707b82694ad2f9d793c2b6bb2f62bad2990d088bcbf2422b"
+    manifest_sha256 "38a6ca0b9430dbc898dc8cd5cc426edd11a75274a6216a387a831ac717b1f89b"
+    sha256 arm64_golden_gate: "e5280ca30c28cc7bcf39d152f702f1f9524a31a458c1c06fa1df759a09778787"
+    sha256 arm64_tahoe:       "792f0965643344363ee3ab76f068c8633cae73cd28d0080ab00012d9c1dbae6b"
+    sha256 arm64_sequoia:     "c275bee65e898f179fd26ecd182d104fe95f6d0652248a2f705d0746c79fa213"
+    sha256 arm64_sonoma:      "7e5207df6dd682d742400a0ea9bf8bf52a742ce62ac9aca7fa5d03b87e91e593"
+    sha256 sonoma:            "e46da85fd4baf44fe79b3d636894b4ac0082055126a2ad27f7cdb79e864c74e7"
+    sha256 arm64_linux:       "e531267b75c1c0ad734742b05be823681fccacb44e7c8c5ad61da9affa2067ca"
+    sha256 x86_64_linux:      "c704bb2840ea6077529e273c98a0f5ad800bc056a1948bf35a4f501ea653e243"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args,
@@ -30,5 +32,10 @@ class CmuPocketsphinx < Formula
                                               "-DCMAKE_INSTALL_RPATH=#{rpath}"
     system "cmake", "--build", "build"
     system "cmake", "--build", "build", "--target", "install"
+  end
+
+  test do
+    output = shell_output("#{bin}/pocketsphinx single #{test_fixtures("test.mp3")} 2>&1")
+    assert_match "{\"b\":0.000,\"d\":0.020,\"p\":1.000,\"t\":\"\",\"w\":[]}", output
   end
 end

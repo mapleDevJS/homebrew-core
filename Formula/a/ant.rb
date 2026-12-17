@@ -1,14 +1,16 @@
 class Ant < Formula
   desc "Java build tool"
   homepage "https://ant.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=ant/binaries/apache-ant-1.10.16-bin.tar.xz"
-  mirror "https://archive.apache.org/dist/ant/binaries/apache-ant-1.10.16-bin.tar.xz"
-  sha256 "a49af58215617f7de29e517b34719de2bb04d4692ee79cdb7dfd8ea4bd56fa46"
+  url "https://www.apache.org/dyn/closer.lua?path=ant/binaries/apache-ant-1.10.18-bin.tar.xz"
+  mirror "https://archive.apache.org/dist/ant/binaries/apache-ant-1.10.18-bin.tar.xz"
+  sha256 "e03e4f4047b51ea0164dfdfa7827dce267b6e033bac1387241731ca037bda7b9"
   license "Apache-2.0"
+  compatibility_version 1
   head "https://git-wip-us.apache.org/repos/asf/ant.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "b327c99b0554eb1603e82e5c4089b9bd7a42bda60c95edcea6f85d1b85735afd"
+    manifest_sha256 "b8b87a685dff65d93f885e3c67893386a8b69a42ef2256a1d4c245be7afd6e29"
+    sha256 cellar: :any_skip_relocation, all: "b8d23835511c9f5ba4fa46fb17691a09cdce2e73ae8134679858b33afcf28d31"
   end
 
   depends_on "openjdk"
@@ -20,10 +22,12 @@ class Ant < Formula
   end
 
   resource "bcel" do
-    url "https://www.apache.org/dyn/closer.lua?path=commons/bcel/binaries/bcel-6.10.0-bin.tar.gz"
-    mirror "https://archive.apache.org/dist/commons/bcel/binaries/bcel-6.10.0-bin.tar.gz"
-    sha256 "451557c4fb706d3f405fdd93eb4b8326915617a0e2a2d706d4abcaae515f1165"
+    url "https://www.apache.org/dyn/closer.lua?path=commons/bcel/binaries/bcel-6.12.0-bin.tar.gz"
+    mirror "https://archive.apache.org/dist/commons/bcel/binaries/bcel-6.12.0-bin.tar.gz"
+    sha256 "e9d838da3fc4c20c4891de35e87f0fe0f7fd69b79053202338ee14402cd697bd"
   end
+
+  deny_network_access!
 
   def install
     rm Dir["bin/*.{bat,cmd,dll,exe}"]
@@ -33,7 +37,7 @@ class Ant < Formula
     rm bin/"ant"
     (bin/"ant").write <<~SHELL
       #!/bin/bash
-      JAVA_HOME="${JAVA_HOME:-#{Formula["openjdk"].opt_prefix}}" exec "#{libexec}/bin/ant" -lib #{HOMEBREW_PREFIX}/share/ant "$@"
+      JAVA_HOME="${JAVA_HOME:-#{formula_opt_prefix("openjdk")}}" exec "#{libexec}/bin/ant" -lib #{HOMEBREW_PREFIX}/share/ant "$@"
     SHELL
 
     resource("ivy").stage do
@@ -41,12 +45,13 @@ class Ant < Formula
     end
 
     resource("bcel").stage do
-      (libexec/"lib").install "bcel-#{resource("bcel").version}.jar"
+      bcel_version = resource("bcel").version
+      (libexec/"lib").install "bcel-#{bcel_version}.jar"
 
       # Ensure bcel jar is readable by world, see https://github.com/Homebrew/homebrew-core/issues/203905
       # Fixed upstream in https://github.com/apache/commons-bcel/commit/3afa84f8cc19e56ea550ae743ce0693f4c7d8ec5,
       # remove on next update of bcel resource.
-      chmod 0644, libexec/"lib/bcel-#{resource("bcel").version}.jar"
+      chmod 0644, libexec/"lib/bcel-#{bcel_version}.jar"
     end
   end
 

@@ -1,8 +1,8 @@
 class Itk < Formula
   desc "Insight Toolkit is a toolkit for performing registration and segmentation"
   homepage "https://itk.org"
-  url "https://github.com/InsightSoftwareConsortium/ITK/releases/download/v5.4.5/InsightToolkit-5.4.5.tar.gz"
-  sha256 "ecab9119664e2571b90740ba9ab3ca11cb46942dbd7bb87c0de5bb15309a36c9"
+  url "https://github.com/InsightSoftwareConsortium/ITK/releases/download/v5.4.8/InsightToolkit-5.4.8.tar.gz"
+  sha256 "f4f6900f5049c3dbdf5d717798615615b21efc20bab883daf4498905c6712824"
   license "Apache-2.0"
   revision 1
   head "https://github.com/InsightSoftwareConsortium/ITK.git", branch: "main"
@@ -13,18 +13,18 @@ class Itk < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "b2a8f96cd226af1a815933d1daee93c710ceaafaac326c8820a9104427df3917"
-    sha256 arm64_sequoia: "23133969310686e96f33a55f517f0fb41e20d13211cae77bcfaf9a9072385faa"
-    sha256 arm64_sonoma:  "4f9be429fe1e5c8f5e86a3aaf829223407acf93f9fa6f88fdc7fafc691acd8ee"
-    sha256 sonoma:        "b1a1409ea3e92ab6adcb31ae2d234ae0eddd7b835a267ea026f578f876377c3e"
-    sha256 arm64_linux:   "da238b4ffceb9c53fd94bba8ba720d714173fd072c31729008bec80314c81b4f"
-    sha256 x86_64_linux:  "94c87addcf68107b478da8dde5df4ae2c5d82f98c104765dc8cfed670adbb6ec"
+    manifest_sha256 "001a95f6bc4c9fe8b03c79e23a419b85253da5d33207a2dbed3d380855787940"
+    sha256 arm64_golden_gate: "f566d1f8c7a5c6917dcf927634c784eb202bb4619bd18d8b262b25284970dc37"
+    sha256 arm64_tahoe:       "989ef14816990b0066a236c0e0f1eccd168ed05b13cfb10dcb34270f0fa1b851"
+    sha256 arm64_sequoia:     "a8f2921d54d1a2da2dd7fd8e63589e95070993f476333e8d52d2899aedd4c5ca"
+    sha256 arm64_linux:       "42b3f78c6d11998a1103963adbb637088a5e894797085f1ee054e0e117ed3239"
+    sha256 x86_64_linux:      "e4bb905a95eb823a19c5545896682f5d2e58cd8564ab4e48433d9a51bcdca7b9"
   end
 
   depends_on "cmake" => :build
-
+  depends_on "utf8cpp" => :build
   depends_on "double-conversion"
+  depends_on "eigen" => :no_linkage
   depends_on "fftw"
   depends_on "gdcm"
   depends_on "hdf5"
@@ -33,39 +33,48 @@ class Itk < Formula
   depends_on "libtiff"
   depends_on "vtk"
 
-  uses_from_macos "expat"
-
-  on_macos do
-    depends_on "freetype"
-    depends_on "glew"
-  end
+  uses_from_macos "expat", since: :sequoia
 
   on_linux do
-    depends_on "alsa-lib"
-    depends_on "unixodbc"
     depends_on "zlib-ng-compat"
   end
 
-  # Work around superenv to avoid mixing `expat` usage in libraries across dependency tree.
-  # Brew `expat` usage in Python has low impact as it isn't loaded unless pyexpat is used.
-  # TODO: Consider adding a DSL for this or change how we handle Python's `expat` dependency
-  def remove_brew_expat
-    env_vars = %w[CMAKE_PREFIX_PATH HOMEBREW_INCLUDE_PATHS HOMEBREW_LIBRARY_PATHS PATH PKG_CONFIG_PATH]
-    ENV.remove env_vars, /(^|:)#{Regexp.escape(Formula["expat"].opt_prefix)}[^:]*/
-    ENV.remove "HOMEBREW_DEPENDENCIES", "expat"
+  resource "scifio-imageio" do
+    url "https://github.com/scifio/scifio-imageio/archive/247ada6ab94a2fd2f7ef4519358abd951ddb3649.tar.gz"
+    sha256 "50ed8a32da408a5f0425584189def09fe4c003d486d47fcd642cad05d25fb50c"
   end
 
-  def install
-    remove_brew_expat if OS.mac? && MacOS.version < :sequoia
+  resource "bioformats-package" do
+    url "https://downloads.openmicroscopy.org/bio-formats/6.3.0/artifacts/bioformats_package.jar"
+    sha256 "a8ee4978307bba0851da2173bca2575012e0c8ce1dbc9d2e3285df02ff163831"
+  end
 
+  resource "scifio-itk-bridge" do
+    url "https://maven.scijava.org/content/repositories/releases/io/scif/scifio-itk-bridge/1.2.1/scifio-itk-bridge-1.2.1.jar"
+    sha256 "1bc12d8ff6f540bd81ea8a45fc3e25ac86c1092e0539a64496351c8ec8a64b54"
+  end
+
+  deny_network_access!
+
+  def install
     # Avoid CMake trying to find GoogleTest even though tests are disabled
     rm_r(buildpath/"Modules/ThirdParty/GoogleTest")
+
+    scifio = buildpath/"Modules/Remote/SCIFIO"
+    resource("scifio-imageio").stage scifio
+    # Do not download the bundled JRE, which is not shipped in the bottle.
+    inreplace scifio/"src/CMakeLists.txt", "unset(jreFileNameBase)", "unset(jreFileName)"
+    (buildpath/"build/lib/jars").install(
+      resource("bioformats-package").cached_download => "bioformats_package.jar",
+      resource("scifio-itk-bridge").cached_download  => "scifio-itk-bridge.jar",
+    )
 
     args = %W[
       -DBUILD_SHARED_LIBS=ON
       -DCMAKE_INSTALL_RPATH:STRING=#{lib}
       -DCMAKE_INSTALL_NAME_DIR:STRING=#{lib}
       -DITKV3_COMPATIBILITY:BOOL=OFF
+      -DITK_FORBID_DOWNLOADS=ON
       -DITK_LEGACY_REMOVE=ON
       -DITK_USE_64BITS_IDS=ON
       -DITK_USE_FFTWF=ON
@@ -84,6 +93,7 @@ class Itk < Formula
       -DModule_ITKVtkGlue=ON
       -DModule_SCIFIO=ON
     ]
+    args << "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-dead_strip_dylibs" if OS.mac?
     # Cannot compile on macOS with this arg
     # Upstream issue: https://github.com/InsightSoftwareConsortium/ITK/issues/3821
     # args << "-DITK_USE_GPU=ON" if OS.mac?
@@ -104,9 +114,6 @@ class Itk < Formula
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args, *args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
-
-    # Remove the bundled JRE installed by SCIFIO ImageIO plugin
-    rm_r(lib/"jre") if OS.linux? || Hardware::CPU.intel?
   end
 
   test do

@@ -1,8 +1,8 @@
 class Buildkit < Formula
   desc "Concurrent, cache-efficient, and Dockerfile-agnostic builder toolkit"
   homepage "https://github.com/moby/buildkit"
-  url "https://github.com/moby/buildkit/archive/refs/tags/v0.29.0.tar.gz"
-  sha256 "243d6ba77404467f90087a9141af5f755f1e8aa22d4b4c42ce87a1b898d9b8b2"
+  url "https://github.com/moby/buildkit/archive/refs/tags/v0.35.2.tar.gz"
+  sha256 "7912de3a25c79658ce09e48fdc54da27b46d4c118b7d1290b90c0b2e6b932c45"
   license "Apache-2.0"
   head "https://github.com/moby/buildkit.git", branch: "master"
 
@@ -15,20 +15,21 @@ class Buildkit < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1c492b3bf97ca06eef9c819666d7fbde8324bae6136f8ba3f2ac3fb00e007b9d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1c492b3bf97ca06eef9c819666d7fbde8324bae6136f8ba3f2ac3fb00e007b9d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1c492b3bf97ca06eef9c819666d7fbde8324bae6136f8ba3f2ac3fb00e007b9d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e60a0c9632851032515b2999f1c7b04ccc9f9ef331b4fbcb9247409c5493b580"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b4591d6f13f8f26b1f472571407f148af1b74d80515ee880b221d4d3e1cf06e7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fbdbb8f26b8233e09a23bfcd1ff1f233aa4835b36cafa44120c9a4e30053a511"
+    manifest_sha256 "04784c328d6ae0a98e562bc3e2b9aa1e2c9391af16b31e667700149848e7c588"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "775860feefe0570ac9e63bfb7ca4997267a11db5f2d7afa39729222dc48a02be"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "775860feefe0570ac9e63bfb7ca4997267a11db5f2d7afa39729222dc48a02be"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "775860feefe0570ac9e63bfb7ca4997267a11db5f2d7afa39729222dc48a02be"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "9a8d63a3cb0e471fcecefc56fadbb121ade0bc73c76fd8e7eace9cda83fe4e4e"
+    sha256 cellar: :any,                 x86_64_linux:      "798c87e37f68914b9bcdfb1f663d88ed44f766540e24cf38933b1e8bb823fba7"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
   def install
     revision = build.head? ? Utils.git_short_head : tap.user
     ldflags = %W[
-      -s -w
       -X github.com/moby/buildkit/version.Version=#{version}
       -X github.com/moby/buildkit/version.Revision=#{revision}
       -X github.com/moby/buildkit/version.Package=github.com/moby/buildkit

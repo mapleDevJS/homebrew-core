@@ -1,17 +1,18 @@
 class JoplinCli < Formula
   desc "Note taking and to-do application with synchronization capabilities"
   homepage "https://joplinapp.org/"
-  url "https://registry.npmjs.org/joplin/-/joplin-3.5.1.tgz"
-  sha256 "28182c1e0a2cf8ea05af62a3b7bf732a32d4872afb35346356bcd42bae25b3ab"
+  url "https://registry.npmjs.org/joplin/-/joplin-3.7.1.tgz"
+  sha256 "18bc5b28bcfc6c5a418871e86d075015b5a83afc075dbea994fa26a40a765b56"
   license "MIT"
 
   bottle do
-    sha256                               arm64_tahoe:   "4c814f93dde7c7aec94b51f2747700986fb2792215c8ab6d7689f99456df414f"
-    sha256                               arm64_sequoia: "0972a4c594197e043f10ad8b603141523e1baac35fc75ba654a9f9a0d6137c51"
-    sha256                               arm64_sonoma:  "cd72755f17716d535812daf624f3fb650f459352568f39fb0a86ab92305548bf"
-    sha256                               sonoma:        "da78de3b3d94131a52bbba1379b2eeeb4cc25fed188afa97e78e105fab24b65d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a90ee5357fc60e44d44175c9b88a32ce05acd0e6e0afda3301d79a0049a23588"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7410c5b61863a8f7547ab4b979bdebcff44a658512bdb7681f1c70a8268b912e"
+    manifest_sha256 "98aa549cdd9bb6be23e97c38a991ad4b1dab981629afa5d640690ea0bde8fb26"
+    sha256 cellar: :any, arm64_golden_gate: "1f01e130ff52d36091c70ed66f7e9a295903334aa9e94d3ec43dbf315b70d28e"
+    sha256 cellar: :any, arm64_tahoe:       "603a6389e61af84a635f36b39563e33832f3e4ff04e6fdf336544cef573b3aee"
+    sha256 cellar: :any, arm64_sequoia:     "557862a881e2557577d9e3a83d77f3a220b06e3717fe7d0ca0c8eab5805e90bb"
+    sha256 cellar: :any, arm64_sonoma:      "c6e69de4c392fbab9aa4ecb9aa76865e93a2d8c6c725b944d8e358b2bf13dc4b"
+    sha256 cellar: :any, arm64_linux:       "614e68953a8a7cc2972b3083cee965e6b5c5918e9d74a9d211eeac55d009e145"
+    sha256 cellar: :any, x86_64_linux:      "cc58c74c29f59f35e7259c1a0bab4d5742cc5bf8019c490f712b35074fd8efa5"
   end
 
   depends_on "pkgconf" => :build
@@ -32,10 +33,12 @@ class JoplinCli < Formula
     depends_on "libsecret"
   end
 
+  allow_network_access! :build
+
   def install
     # Need node-addon-api v7+: https://github.com/lovell/sharp/issues/3920
-    system "npm", "add", "node-addon-api@8.0.0"
-    system "npm", "install", *std_npm_args
+    system "npm", "add", "node-addon-api@8.9.0"
+    system "npm", "install", *std_npm_args(ignore_scripts: false)
     bin.install_symlink libexec.glob("bin/*")
 
     node_notifier_vendor_dir = libexec/"lib/node_modules/joplin/node_modules/node-notifier/vendor"
@@ -46,7 +49,7 @@ class JoplinCli < Formula
       terminal_notifier_dir.mkpath
 
       # replace vendored terminal-notifier with our own
-      terminal_notifier_app = Formula["terminal-notifier"].opt_prefix/"terminal-notifier.app"
+      terminal_notifier_app = formula_opt_prefix("terminal-notifier")/"terminal-notifier.app"
       ln_sf terminal_notifier_app.relative_path_from(terminal_notifier_dir), terminal_notifier_dir
     end
   end

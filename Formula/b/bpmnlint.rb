@@ -1,15 +1,18 @@
 class Bpmnlint < Formula
   desc "Validate BPMN diagrams based on configurable lint rules"
   homepage "https://github.com/bpmn-io/bpmnlint"
-  url "https://registry.npmjs.org/bpmnlint/-/bpmnlint-11.12.0.tgz"
-  sha256 "f0f2a1f0c1528b3e82a1f30d6e184dd3698417d0d9fd553f2bd83d3f14d512a9"
+  url "https://registry.npmjs.org/bpmnlint/-/bpmnlint-12.2.0.tgz"
+  sha256 "9cc3e333813f29a1ef1bf603dd59f6c6a6b57f6efe682efee8a7f763a34572e4"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "9beeb39be476889a9a1d09c56c84061854e542495efe6461cd7cb4408c778968"
+    manifest_sha256 "88260060ea688a715c2ed4aee48f4f55b3d720a4c44c23d3ef36aedfc739cde7"
+    sha256 cellar: :any_skip_relocation, all: "b7cf18dacef477e5f4e4c0f0df22a96d9e726d3bbae6afcecbea78983121e86f"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

@@ -1,8 +1,8 @@
 class Mmctl < Formula
   desc "Remote CLI tool for Mattermost server"
-  homepage "https://github.com/mattermost/mattermost"
-  url "https://github.com/mattermost/mattermost/archive/refs/tags/v11.5.1.tar.gz"
-  sha256 "d22970680095d6e8e5341f2b06739a2aa6c69097a34e15d021d3b3fd840794a1"
+  homepage "https://mattermost.com"
+  url "https://github.com/mattermost/mattermost/archive/refs/tags/v12.2.1.tar.gz"
+  sha256 "19dd7f242ef538257b491ac36eb00d622cc33b5805c101bac03546d3a2c465f2"
   license all_of: ["AGPL-3.0-only", "Apache-2.0"]
   head "https://github.com/mattermost/mattermost.git", branch: "master"
 
@@ -12,22 +12,29 @@ class Mmctl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1c6c20fc29bcaafab7f7c195e8e47b4b767f16c0dde42f6f63c0810e03be4707"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1c6c20fc29bcaafab7f7c195e8e47b4b767f16c0dde42f6f63c0810e03be4707"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1c6c20fc29bcaafab7f7c195e8e47b4b767f16c0dde42f6f63c0810e03be4707"
-    sha256 cellar: :any_skip_relocation, sonoma:        "06b969313485e4702fdd4d75faf8a68315ba0a1d41cdc140903f6e87bef17cb0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bb3754dc6cf264ab5a59719484938a37f57158aa465e4b331d61b3bd03f5c62f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cca3399649db125bd0a2a96900215bf852e26d3ad04540e681be1060680ed8e6"
+    manifest_sha256 "d3b255dd051a7939a43b42b5b2a89f134ab30281a2f920f1e8610aaa3dff6c73"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3477ce8899ac97c3050ce0a728baca57b5e8f84d61bd029e913267c4dfb0ee45"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3477ce8899ac97c3050ce0a728baca57b5e8f84d61bd029e913267c4dfb0ee45"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3477ce8899ac97c3050ce0a728baca57b5e8f84d61bd029e913267c4dfb0ee45"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "963f6fa02af5e1a931eb99670769c5f9e231ee87d2bca2f6dd1ca02cb0ee5d3f"
+    sha256 cellar: :any,                 x86_64_linux:      "9fa8c1b49a2dc2ec1c311d4f1e80f69c2eac844807a7fd3e37c5df7ea8e2b26f"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "make", "-C", "server", "setup-go-work"
+    system "go", "mod", "download", "-C", "server"
+  end
 
   def install
     # remove non open source files
     rm_r("server/enterprise")
     rm Dir["server/cmd/mmctl/commands/compliance_export*"]
 
-    ldflags = "-s -w -X github.com/mattermost/mattermost/server/v8/cmd/mmctl/commands.buildDate=#{time.iso8601}"
+    ldflags = "-X github.com/mattermost/mattermost/server/v8/cmd/mmctl/commands.buildDate=#{time.iso8601}"
     system "make", "-C", "server", "setup-go-work"
     system "go", "build", "-C", "server", *std_go_args(ldflags:), "./cmd/mmctl"
 

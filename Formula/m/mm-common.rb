@@ -1,18 +1,21 @@
 class MmCommon < Formula
   desc "Build utilities for C++ interfaces of GTK+ and GNOME packages"
   homepage "https://www.gtkmm.org/"
-  url "https://download.gnome.org/sources/mm-common/1.0/mm-common-1.0.7.tar.xz"
-  sha256 "494abfce781418259b1e9d8888c73af4de4b6f3be36cc75d9baa8baa0f2a7a39"
+  url "https://download.gnome.org/sources/mm-common/1.0/mm-common-1.0.8.tar.xz"
+  sha256 "b189ee636e839d12c00dabefae099fd488ab2358dec24d264761c011950b02a9"
   license "GPL-2.0-or-later"
 
   bottle do
     rebuild 1
-    sha256 cellar: :any_skip_relocation, all: "6555a3ef530a9a88869752d8ed91867b30242d26d66b397906e46cda0e1eb8ef"
+    manifest_sha256 "00c7bd611d3d118c6836316ec88a1d5700454207227d3ff3906c422d35d29d66"
+    sha256 cellar: :any_skip_relocation, all: "dfa327802c470402e5e48819701e3c5cda885a677089d83a3b063e8364d42bf6"
   end
 
   depends_on "meson" => :build
   depends_on "ninja" => :build
-  depends_on "python@3.14"
+  depends_on "python@3.15"
+
+  deny_network_access!
 
   def install
     system "meson", "setup", "build", *std_meson_args

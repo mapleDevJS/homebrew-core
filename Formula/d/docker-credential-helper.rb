@@ -1,18 +1,18 @@
 class DockerCredentialHelper < Formula
   desc "Platform keystore credential helper for Docker"
   homepage "https://github.com/docker/docker-credential-helpers"
-  url "https://github.com/docker/docker-credential-helpers/archive/refs/tags/v0.9.5.tar.gz"
-  sha256 "7f2e5ed5e9c9c483288a227692b70abe283bdf78b0abc36d0846704bb6d82c94"
+  url "https://github.com/docker/docker-credential-helpers/archive/refs/tags/v0.9.14.tar.gz"
+  sha256 "21c950f59d857354f64b72cd4f33686c9714f1b6a6574e4f65afaec1f8c7210a"
   license "MIT"
-  head "https://github.com/docker/docker-credential-helpers.git", branch: "master"
+  head "https://github.com/docker/docker-credential-helpers.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "32a13f2b19eb7a0dcaeac61ed12db0638da0d9bfb8b6686f747af2368d9f5bbc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6023c533e0f446cf94116653a1ada8b2ed0905b2edf0b081879860307afb8182"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e27de93b602f77896c309f74ddbe18addd05bac428532445d9bf09be391e0c94"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5146e8cd9f6ecb5aa634e21a21c560a476d0dfd2ba4c236ba2623d8de945d2ed"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0972123cf7aaddc65f33ecee5b23312b017f2621832f909ab3c700c2fe384d56"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e7aa12483804175950f7a8bea8d0c0a18a402b05a07ea1c1b9d2893e8d2293be"
+    manifest_sha256 "12fe545070e3fe3930d0b9cdd609df9a4c8f4277620e31abb2446b53ee07a5b8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "400b4ed9158ab4e7fe66efa23fc3b0f7c137ff12dba231cad2341f38d11ed66e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "26957a8a6977750d17015e7793110d02a228462897adcf9809c6ce62970945c6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "71dc7901fb610942ee76ad8f0297e2bb0d69acd6bccd393959812b3aea9adc2e"
+    sha256 cellar: :any,                 arm64_linux:       "9d7b8ae12d55dcc6641188cfdbf646d4af71e3c40e781f864d6dd42904fe7091"
+    sha256 cellar: :any,                 x86_64_linux:      "5f109a341be75414b7e10d7c5a8aaa4d4fd7a667243359a8fe614942098acbee"
   end
 
   depends_on "go" => :build
@@ -22,6 +22,8 @@ class DockerCredentialHelper < Formula
     depends_on "glib"
     depends_on "libsecret"
   end
+
+  deny_network_access!
 
   def install
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?

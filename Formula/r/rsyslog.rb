@@ -1,8 +1,8 @@
 class Rsyslog < Formula
   desc "Enhanced, multi-threaded syslogd"
   homepage "https://www.rsyslog.com/"
-  url "https://www.rsyslog.com/files/download/rsyslog/rsyslog-8.2602.0.tar.gz"
-  sha256 "4fe5256cea046d77546d36042d090e384184bc24041ecda5d03c03d35d1eabbb"
+  url "https://www.rsyslog.com/files/download/rsyslog/rsyslog-8.2610.0.tar.gz"
+  sha256 "7bdf95e81ea6c0ee5d586342d57d2a6e395b089fb3c67318a0dc555816de404b"
   license all_of: ["Apache-2.0", "GPL-3.0-or-later", "LGPL-3.0-or-later"]
 
   livecheck do
@@ -11,18 +11,19 @@ class Rsyslog < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "e86c820fbc63e371fe8543bf2ff5365bbec589c2e7cbe4a2872d7d35632d11ff"
-    sha256 arm64_sequoia: "95707460e1a5b349d6d675e56b9c0bf57d29ec2cc3dca46b5a32a80953445844"
-    sha256 arm64_sonoma:  "98c567808f97893fdda9a0f55f75aad073b52bc262a0f4aec6732ca4485ae0d3"
-    sha256 sonoma:        "2476dfb611e2179214663f2f8152c91a3dffe2d64d7bf83578786789a93cb8dc"
-    sha256 arm64_linux:   "37bea4b49af501f895823195f150974e661927d5117efceaf8151bf04caefb37"
-    sha256 x86_64_linux:  "f62a69acef13cf839170010356966d48351d7deca8a6329e6ebcbf0555067112"
+    manifest_sha256 "bdf28218f97cc045d371f37ef29290041c1a05f708341f380943ec187ae20536"
+    sha256 arm64_golden_gate: "496779e87ffea15fbd810053d73f70b1c78511c8187d623ddc391d73f563bcda"
+    sha256 arm64_tahoe:       "66451958b574eccaadd2265bab8c961f8134448ecbd39ef303a5f5b27e25c1c2"
+    sha256 arm64_sequoia:     "fb2e72d665c373f10e12dafb739e1a0b34c5ee678fe116a0a5510d0be8c0f00b"
+    sha256 arm64_linux:       "9eaa6e927b4f747b92fc93b1049c3a157516c562501f1ee332907f739f99f1f0"
+    sha256 x86_64_linux:      "1f58321974ce94c746b566c595525f3d305bd522bc2dc703b4da2ce2f86f10a3"
   end
 
   depends_on "pkgconf" => :build
   depends_on "gnutls"
   depends_on "libestr"
   depends_on "libfastjson"
+  depends_on "libyaml"
   depends_on "protobuf-c"
   depends_on "snappy"
 
@@ -31,6 +32,8 @@ class Rsyslog < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--enable-imfile",
@@ -43,12 +46,12 @@ class Rsyslog < Formula
     system "make"
     system "make", "install"
 
-    (buildpath/"rsyslog.conf").write <<~EOS
+    (buildpath/"rsyslog.conf").write <<~CONF
       # minimal config file for receiving logs over UDP port 10514
       $ModLoad imudp
       $UDPServerRun 10514
       *.* #{var}/log/rsyslog-remote.log
-    EOS
+    CONF
     etc.install buildpath/"rsyslog.conf"
 
     (var/"run").mkpath

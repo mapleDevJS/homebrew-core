@@ -1,27 +1,28 @@
 class Pacparser < Formula
   desc "Library to parse proxy auto-config (PAC) files"
   homepage "https://github.com/manugarg/pacparser"
-  url "https://github.com/manugarg/pacparser/archive/refs/tags/v1.5.0.tar.gz"
-  sha256 "2601a0e58e87caba6f4866aebefde2f5a44a277c05f01f17541ba8857c7a566e"
+  url "https://github.com/manugarg/pacparser/archive/refs/tags/v1.5.4.tar.gz"
+  sha256 "15cf308ddab9e9c19c59db355189dbfa008eac636ac651b0f9ff673b2edcadc5"
   license "LGPL-3.0-or-later"
   head "https://github.com/manugarg/pacparser.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "39a44126df3d44f59c8715dc936e8ced528626c06b115990e3ec13e8ac56f8ca"
-    sha256 cellar: :any,                 arm64_sequoia: "6a21090df23934b60f62ae3201e2dce07a3d474e475d0b4501e96b473acd3f8c"
-    sha256 cellar: :any,                 arm64_sonoma:  "3f4b9365bf22505f77fd1e15fbf5f3679c6cda66e5bb0d1f36939857a798c2ce"
-    sha256 cellar: :any,                 sonoma:        "063baea8c6d415189ab1f448afb5ec5cbf67d5edf17fb0cd488617ced915ca66"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6f7df8ad84a4fcf3f60884dee60d65897b724b82f6a6c347abbb1bd0997dba1a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "52fe3751f79b2bfcbd8019ddfd9d9b2050854bd779e9ebbcb2b367c83e1b31a7"
+    manifest_sha256 "3717e99650812e52a09de880771f783ceda419c224be689fbff09b60e50e79af"
+    sha256 cellar: :any, arm64_golden_gate: "f71f4a257a886be7da0a3919b66ab59ab6a9e3c62603cb43120b6781110989df"
+    sha256 cellar: :any, arm64_tahoe:       "13f355c8bf2e9e4b84b08b93d6e72f0b6165bba1249fc593a14c960611a295ef"
+    sha256 cellar: :any, arm64_sequoia:     "94c8383c09a4f49b081dee75b26e61cb0a4e67bb1e99c63cf050d9197c1f44ac"
+    sha256 cellar: :any, arm64_linux:       "51352cd2b2e2261613846961b1b3209ca229df09c376cdc34d9b24b155589ecb"
+    sha256 cellar: :any, x86_64_linux:      "20fd90bba14b1437fb5748c51ea1517a7aacd5be9e221957137846ee398c24be"
   end
+
+  allow_network_access! :test
 
   def install
     # Disable parallel build due to upstream concurrency issue.
     # https://github.com/manugarg/pacparser/issues/27
     ENV.deparallelize
-    ENV["VERSION"] = version
-    Dir.chdir "src"
-    system "make", "install", "PREFIX=#{prefix}"
+    ENV["VERSION"] = version if build.stable?
+    system "make", "-C", "src", "install", "PREFIX=#{prefix}", "NO_INTERNET=1"
   end
 
   test do

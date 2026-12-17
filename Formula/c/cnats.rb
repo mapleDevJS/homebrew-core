@@ -1,24 +1,26 @@
 class Cnats < Formula
   desc "C client for the NATS messaging system"
   homepage "https://github.com/nats-io/nats.c"
-  url "https://github.com/nats-io/nats.c/archive/refs/tags/v3.12.0.tar.gz"
-  sha256 "06b64d7045fd618c98e5608001b384bdbfa6a17718dba64e732ba72a6f00649b"
+  url "https://github.com/nats-io/nats.c/archive/refs/tags/v3.15.0.tar.gz"
+  sha256 "aed133ecf121b0ec454c9d28d34edab41898f56a67dacce09a1a645e84c0edfe"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d6b6a71f904ece5d05e820a00279676169c201dd29af015760f14ec90eedf6c3"
-    sha256 cellar: :any,                 arm64_sequoia: "4802784048ccef88363702e5db80b98657daa8dd7ebd90d545535329c516de18"
-    sha256 cellar: :any,                 arm64_sonoma:  "f693d5fc84ab27feef7ef4d67b8674a88f36f42a05039ced84312f5a065d6ef2"
-    sha256 cellar: :any,                 sonoma:        "da0021e25b526acac1a1e0d4f6fbed9aae416f2986f4b000b31b1b80b72741b9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f811f0043da5c8aa249aa337e7a983fa76c8e82eb1f5f99c88934551ebfb3882"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1891557d88308406f2cb6525cd9825777c4bc280becc0b68878d471a82f9c2b5"
+    manifest_sha256 "9f4da1740d6acfaa66bba3e9397a83252a7f81fd9aeb81d349d5f1601b9fcfbb"
+    sha256 cellar: :any, arm64_golden_gate: "03553a33c9c4f71973c0ef22828a52d5f16fc12d076381d86e0e52a260b8a857"
+    sha256 cellar: :any, arm64_tahoe:       "0a97b25b97e436acfcf9a4871065fafc45cbc9e5c0a5248a5be387d59855886a"
+    sha256 cellar: :any, arm64_sequoia:     "c1f700de6a926235f9597a78a7a6bd9eb97acb48a02a2e716577dec1fcc7cb2f"
+    sha256 cellar: :any, arm64_linux:       "f8b4415dd659feb293fea6c29c8cb236ff530052aa0653e03e0988f97e2bfe56"
+    sha256 cellar: :any, x86_64_linux:      "fac1343cb372c7fb776e200bbf3b2b0626cbe6c22c966796a1c07df33f461da2"
   end
 
   depends_on "cmake" => :build
   depends_on "libevent"
   depends_on "libuv"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "protobuf-c"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

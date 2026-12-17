@@ -1,28 +1,26 @@
 class Mongoose < Formula
   desc "Web server build on top of Libmongoose embedded library"
   homepage "https://mongoose.ws/"
-  url "https://github.com/cesanta/mongoose/archive/refs/tags/7.21.tar.gz"
-  sha256 "d4ddbd12c12f223abefcc0a74417a638ae5c118d7cf10ba546553c6b0e0b5ada"
+  url "https://github.com/cesanta/mongoose/archive/refs/tags/7.24.tar.gz"
+  sha256 "0b21cc2ac2a094600d58f2bd20d42aa21ce88375adefc32af481fe89997285fb"
   license "GPL-2.0-only"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d9e73fd7170840d627053d5e92474219e36168faed700471b6e2514e1a35a74f"
-    sha256 cellar: :any,                 arm64_sequoia: "5081c1f0b966c15abc612a788bf718eb253a5a4eb643652a966c37db7e2e3f0f"
-    sha256 cellar: :any,                 arm64_sonoma:  "ce5776cff5b9ee6423dfc88d3171341a7635d13814bcd1ad64734852fb0b7150"
-    sha256 cellar: :any,                 sonoma:        "214013de2533be9ad3a210551617d328d8086198b666597f0d2219f0afa13655"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8378b416431c43d5486fc6ccfaa85168a8c7ddf0a541603bf0ed01dbea5281b6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f33c503bd19499b37d942517704bdb19d05b1a5ad1628bc2e7502f217f22066d"
+    manifest_sha256 "4aa9f75bc81dd7f36007acdc34fb968497637d34a1d485637922c0dd9264e565"
+    sha256 cellar: :any, arm64_golden_gate: "7554043843eb9a94924ff1d88874b31b5935ab8e0c5f9a383f2b077c286d1888"
+    sha256 cellar: :any, arm64_tahoe:       "29dd52409ce1581a5b9d27b5b69d466704e304f0343e2af67fb2b51903e3a079"
+    sha256 cellar: :any, arm64_sequoia:     "c3c051f280bf68d0e34c0a10ca15e807c17a98f4b4680ae0cbb816f0902175ce"
+    sha256 cellar: :any, arm64_linux:       "c3a62ba94bd803666248723d5167bdb5f643747cd9a26ccc38cc7c622177843e"
+    sha256 cellar: :any, x86_64_linux:      "dd6b3a2188538317f4e7597007fc2cfa727ef6b9d516d7a35388d59298af597e"
   end
 
-  depends_on "openssl@3"
+  allow_network_access! :test
 
   def install
     # No Makefile but is an expectation upstream of binary creation
     # https://github.com/cesanta/mongoose/issues/326
-    cd "tutorials/http/http-server" do
-      system "make", "mongoose_mac", "PROG=mongoose_mac"
-      bin.install "mongoose_mac" => "mongoose"
-    end
+    system "make", "-C", "tutorials/http/http-server", "example"
+    bin.install "tutorials/http/http-server/example" => "mongoose"
 
     system ENV.cc, "-dynamiclib", "mongoose.c", "-o", "libmongoose.dylib" if OS.mac?
     if OS.linux?
@@ -33,6 +31,9 @@ class Mongoose < Formula
     include.install "mongoose.h"
     pkgshare.install "tutorials"
     doc.install Dir["docs/*"]
+
+    # Remove tutorials which have binaries built for a non-native architecture
+    rm_r pkgshare/"tutorials/stm32/nucleo-n657x0-q/" if OS.linux?
   end
 
   test do
@@ -48,13 +49,9 @@ class Mongoose < Formula
       </html>
     HTML
 
-    begin
-      pid = fork { exec bin/"mongoose" }
+    with_test_process(bin/"mongoose", signal: "INT") do
       sleep 2
       assert_match "Hi!", shell_output("curl http://localhost:8000/hello.html")
-    ensure
-      Process.kill("SIGINT", pid)
-      Process.wait(pid)
     end
   end
 end

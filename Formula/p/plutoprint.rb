@@ -3,24 +3,24 @@ class Plutoprint < Formula
 
   desc "Generate PDFs and Images from HTML"
   homepage "https://github.com/plutoprint/plutoprint"
-  url "https://files.pythonhosted.org/packages/cf/53/156600a9b55da259e419025fa8d08e7253b64e6af5923d53bf3bb6f41ca4/plutoprint-0.19.0.tar.gz"
-  sha256 "55f3c6724f0dc217d28218ced1aacc23f7f87bf2b7e6682152eb9f80eb4e3d3c"
+  url "https://files.pythonhosted.org/packages/cc/6c/43d05d5267af366181586269c81af50ca70ed076d19115914b23cdf12dde/plutoprint-0.24.0.tar.gz"
+  sha256 "48f077f16684415debae3bcd0af79d7d0405ff1dd16833d86ddce5f93dce3131"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "5644b09767a77c99368716526731fb9b4587493673e79e18573702db2a213265"
-    sha256 cellar: :any,                 arm64_sequoia: "b62f892310c5301a7259f2af4545b7adfd97073e45ace8941f69bcf8aa4bd759"
-    sha256 cellar: :any,                 arm64_sonoma:  "674441d36e2d4a753897e2eaa1abda85a9dde6304d25171e68d3cfb92b4bc4b1"
-    sha256 cellar: :any,                 sonoma:        "3c66c86c66a82405bde22f2863daf0ff9d7555cd99f7e559c027519993724ebe"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2fe7b6bc2cd169d34d2069a6c24e79e56772ba943a55d55920be61e912b14285"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "27b9bfe994d3212b86cce0c92888087e7329703f40432aaa49fb809f44c47f43"
+    manifest_sha256 "a584f4c83cd4f5f4aed795d50d3c4dd02c885f0afa68cccf714fdcce0916437a"
+    sha256 cellar: :any, arm64_golden_gate: "864bcb83c5dff189b34323d442da7f1eb7f5808332137856007b18f96bb92154"
+    sha256 cellar: :any, arm64_tahoe:       "084943c22f7ce828d8d6d578ae0a89efe83bbfcc51481ccbcf7dc99cfef02189"
+    sha256 cellar: :any, arm64_sequoia:     "750aaffe1b3aa1a1aa17b8d7ffdc142897559f202c3a749ed635548d79d6b1c2"
+    sha256 cellar: :any, arm64_linux:       "9db85dfe17843b626ee53142f2fc318393cfe8927c69f32236fd8b1acd96e6da"
+    sha256 cellar: :any, x86_64_linux:      "26ad7e94ad5244f9fdce4dd3f85c62e7775e5f168bfe9ba6713ebf4dd1b3c58d"
   end
 
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
   depends_on "plutobook"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   on_macos do
     depends_on "llvm" => :build if DevelopmentTools.clang_build_version <= 1499
@@ -44,9 +44,7 @@ class Plutoprint < Formula
     cause "requires GCC 10+"
   end
 
-  def python3
-    "python3.14"
-  end
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

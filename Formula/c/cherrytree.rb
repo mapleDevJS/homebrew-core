@@ -1,8 +1,8 @@
 class Cherrytree < Formula
   desc "Hierarchical note taking application featuring rich text and syntax highlighting"
   homepage "https://www.giuspen.com/cherrytree/"
-  url "https://www.giuspen.com/software/cherrytree_1.6.3.tar.xz"
-  sha256 "448cbdf190396f3c59896f4fc7c7fff98e4bb0f6080ea2b7d6e65d0d570e1e4f"
+  url "https://github.com/giuspen/cherrytree/releases/download/v1.7.4/cherrytree_1.7.4.tar.xz"
+  sha256 "4aa60e79cda47135c85402320d06d8102b94ee393d362bb04c571fcaff0457b4"
   license "GPL-3.0-or-later"
   head "https://github.com/giuspen/cherrytree.git", branch: "master"
 
@@ -12,29 +12,34 @@ class Cherrytree < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "32cc28244cd2c9e8c24ced7c15d4e038e3af003d242af4d70a2c47de8d2ea10d"
-    sha256 arm64_sequoia: "ce43841bbdb70b12e6cfd1900055cc2f82c362a25f529ffe7fdf52b158211287"
-    sha256 arm64_sonoma:  "c78ec49f68fbfdb7312fb9aeb8058a89cfd050e71b256652afda238787c41290"
-    sha256 sonoma:        "f8052e875e197ce58ae2eb967c7bf63507ceb7fbd013bbdff474a1c1cabd9a0e"
-    sha256 arm64_linux:   "9f1406c250a34526ecde1d997418fee615b725dc5c0c0cb4720406316b23d04a"
-    sha256 x86_64_linux:  "d9c28d31786e0c45daf2ede507ee1d616f8da2a411dd7dbadafdb2c34d72f478"
+    manifest_sha256 "d4898fa8804d5d537a4be443d05bdbd69d82d32e32e7efebbc215752713cad91"
+    sha256 arm64_golden_gate: "fc92df88414257a042297dc6c8a9c51f3bdb4c47f64e053f9e69d0c71e0618b0"
+    sha256 arm64_tahoe:       "fb3949d8b254fe061abe484d7ff3c5527581afefec73356df496d25dceed134d"
+    sha256 arm64_sequoia:     "96fbeb8250714b1e6c78bc5592e35910cf371833fd012fe4472e41d0d1e18152"
+    sha256 arm64_linux:       "1bec2ed7fa705c2cfd5903290772268475f63d7a6e89bcb350b2285280f7436d"
+    sha256 x86_64_linux:      "a356214ff8212534a920f76da641a5ba2d2ac3dbf553f70cabc89f856d279a28"
   end
 
   depends_on "cmake" => :build
   depends_on "gettext" => :build
   depends_on "pkgconf" => :build
   depends_on "adwaita-icon-theme"
+  depends_on "at-spi2-core"
   depends_on "atkmm@2.28"
   depends_on "cairo"
   depends_on "cairomm@1.14"
+  depends_on "enchant"
   depends_on "fmt"
   depends_on "fribidi"
+  depends_on "gdk-pixbuf"
   depends_on "glib"
   depends_on "glibmm@2.66"
   depends_on "gspell"
   depends_on "gtk+3"
   depends_on "gtkmm3"
   depends_on "gtksourceview4"
+  depends_on "harfbuzz"
+  depends_on "librsvg" => :no_linkage # for SVG icon support
   depends_on "libsigc++@2"
   depends_on "libxml++"
   depends_on "pango"
@@ -49,15 +54,13 @@ class Cherrytree < Formula
   uses_from_macos "libxml2"
 
   on_macos do
-    depends_on "at-spi2-core"
-    depends_on "enchant"
-    depends_on "gdk-pixbuf"
     depends_on "gettext"
-    depends_on "harfbuzz"
   end
 
+  deny_network_access!
+
   def install
-    system "cmake", "-S", ".", "-B", "build", *std_cmake_args
+    system "cmake", "-S", ".", "-B", "build", "-DWITH_LIBXMLPP5=ON", *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end

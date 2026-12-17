@@ -1,9 +1,9 @@
 class Libxml2 < Formula
   desc "GNOME XML library"
-  homepage "http://xmlsoft.org/"
-  url "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.2.tar.xz"
-  sha256 "c8b9bc81f8b590c33af8cc6c336dbff2f53409973588a351c95f1c621b13d09d"
-  license "MIT"
+  homepage "https://gitlab.gnome.org/GNOME/libxml2/-/wikis/home"
+  url "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.4.tar.xz"
+  sha256 "98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821"
+  license all_of: ["MIT", "ISC-Veillard"]
   compatibility_version 1
 
   # We use a common regex because libxml2 doesn't use GNOME's "even-numbered
@@ -14,12 +14,13 @@ class Libxml2 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "21b0d9f78c4c85fc6e8ba934d2dcbd840f80777ec6e4b3272409db51ed67b0a6"
-    sha256 cellar: :any,                 arm64_sequoia: "709ecf6c22956f9e3652197f5fb4d29d05e0883981bb47915ac693be9497b6f3"
-    sha256 cellar: :any,                 arm64_sonoma:  "3a174f412cf8a3330503929a849710ffc39fbc9d284bf01564ac4bfe92d6d800"
-    sha256 cellar: :any,                 sonoma:        "62a71bec0d44fc1e749bd6057daf421c841ab0b3ab2579ddda62558a3bc2a4a4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b7d519b032ee340ad605d0ce1f72d6dbfe1402f6f68ac70bcb4d539e73352110"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "17b63e416112ab39a3cd942961dcd1deebf771a7709eac0b10285356e70ee500"
+    manifest_sha256 "dbeb3baa050fad83b850408a148401ee33cab93e4ef4d22d70cb78d5362ba95f"
+    sha256 cellar: :any, arm64_golden_gate: "c7bef74ab590bd606b11bc9b3da6234a5fb0564313ea762be3707ccb05b6a219"
+    sha256 cellar: :any, arm64_tahoe:       "5fb19b06755d9ed1aedd83ed3c3450efc6a8c248265670f00c0b7e02b8b69f64"
+    sha256 cellar: :any, arm64_sequoia:     "c527df2ccbb8e3603718b7cfc318fc8907ebbc898813832ee5cdaef3c953401a"
+    sha256 cellar: :any, arm64_sonoma:      "94cee1905a126e6eccf3505e0e7cf76c6743c40d26cf237f5f7baf420125d16f"
+    sha256 cellar: :any, arm64_linux:       "71fa82e82833c9ad18e166890efd226bb52494c62bb67f69155a068783d1d870"
+    sha256 cellar: :any, x86_64_linux:      "57b219c3bbf96111a57e2afaa052757b8697f268bc61944689eb9ae35829f1d0"
   end
 
   head do
@@ -38,6 +39,8 @@ class Libxml2 < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "autoreconf", "--force", "--install", "--verbose" if build.head?
@@ -72,7 +75,7 @@ class Libxml2 < Formula
 
     # Test build with pkg-config
     ENV.append_path "PKG_CONFIG_PATH", lib/"pkgconfig"
-    args = shell_output("#{Formula["pkgconf"].opt_bin}/pkgconf --cflags --libs libxml-2.0").split
+    args = shell_output("#{formula_opt_bin("pkgconf")}/pkgconf --cflags --libs libxml-2.0").split
     system ENV.cc, "test.c", "-o", "test", *args
     system "./test"
 

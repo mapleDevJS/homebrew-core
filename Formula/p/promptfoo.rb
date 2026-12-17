@@ -1,28 +1,31 @@
 class Promptfoo < Formula
   desc "Test your LLM app locally"
   homepage "https://promptfoo.dev/"
-  url "https://registry.npmjs.org/promptfoo/-/promptfoo-0.121.3.tgz"
-  sha256 "715a58483df1bbd174e2bc31e0b069c83c1bba25563c8adfba5796b2e161c7a9"
+  url "https://registry.npmjs.org/promptfoo/-/promptfoo-0.128.0.tgz"
+  sha256 "ea000ccdb429a93f0b8c38ab261c04534ce31a3c8870fa2aa4a89c69936498c4"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bd9e520d3bea79b2466e0da61d033ac143d8715afd66bcb53ad167077daeb14f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "072c955e8096ae9b9212cec0de15fe24d6a49a191c0dd34262ffbe31d29737ec"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b99405c799ca131470ca67d15277d64ea3328abb940f6de6984adaf2bbea9daa"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e35a4843f880d27efdb51c4092f5176402e4909a2860d96c47973c7378680c50"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "96a8c446539bebdc6de898fe8ab2d58d5cb011a0504ab64fdc456bb09e877b73"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "44b82ba8ecec4cf6c5017fe6c49aa71031ec235d200d3b219d782872b47afd1c"
+    manifest_sha256 "4e386962ac3998f0cb29cbda0a1af51f5791b77f11b7c09275ce6cd5396d304f"
+    sha256 cellar: :any, arm64_golden_gate: "db7e8a6a5ab283d6f5466834cef87f38169725ec56642e6ca3a8ae8daf732a15"
+    sha256 cellar: :any, arm64_tahoe:       "9d34f84b04a65b4546715d4ef8df56354ed6fc1b483bb4c6e3fabc252547a9a9"
+    sha256 cellar: :any, arm64_sequoia:     "e291ea58923e7d12d0dcb12d0710884f9e0afd34a8a77da7d6cf9a0fc59d3070"
+    sha256 cellar: :any, arm64_linux:       "191e44e4cf1c51a56916a77fb7c17d7c86c57e8de9aacd0bc912902b2cb02819"
+    sha256 cellar: :any, x86_64_linux:      "3db94039bcbc583db43ec907fbfc7c922ae47983ab2d791ccf9b740394c5a3c2"
   end
 
+  depends_on "cmake" => :build # for `libsql-js` > `libsql-ffi`
+  depends_on "rust" => :build # for `libsql-js`
   depends_on "node"
 
-  on_macos do
-    depends_on "llvm" => :build if DevelopmentTools.clang_build_version < 1700
-  end
+  resource "libsql-js" do
+    url "https://github.com/tursodatabase/libsql-js/archive/refs/tags/v0.5.29.tar.gz"
+    sha256 "e7ccf7f0ade06158bac3f5fffe69d9707741940678aadec75319713e21b57c21"
 
-  fails_with :clang do
-    build 1699
-    cause "better-sqlite3 fails to build"
+    livecheck do
+      url :url
+      regex(/^v?(\d+(:?\.\d+)+)$/i)
+    end
   end
 
   def install
@@ -32,7 +35,18 @@ class Promptfoo < Formula
     (libexec/"promptfoo").install buildpath.children
     cd libexec/"promptfoo" do
       system "npm", "install", "--omit=dev", "--omit=optional", *std_npm_args(prefix: false)
-      system "npm", "run", "--prefix=node_modules/better-sqlite3", "build-release"
+
+      resource("libsql-js").stage do
+        ENV.append_to_rustflags "--cfg tokio_unstable"
+        system "cargo", "build", "--lib", "--release"
+
+        arch = Hardware::CPU.arm? ? "arm64" : "x64"
+        libsql_target = OS.mac? ? "darwin-#{arch}" : "linux-#{arch}-gnu"
+        binding_dir = libexec/"promptfoo/node_modules/@libsql/#{libsql_target}"
+
+        binding_dir.install "target/release/#{shared_library("liblibsql_js")}" => "index.node"
+      end
+
       with_env(npm_config_prefix: libexec) do
         system "npm", "link"
       end

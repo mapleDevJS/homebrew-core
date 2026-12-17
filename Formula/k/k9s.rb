@@ -2,8 +2,8 @@ class K9s < Formula
   desc "Kubernetes CLI To Manage Your Clusters In Style!"
   homepage "https://k9scli.io/"
   url "https://github.com/derailed/k9s.git",
-      tag:      "v0.50.18",
-      revision: "6dbf571c59fd48dc5b384aa46ee7f3e5decfae2b"
+      tag:      "v0.60.0",
+      revision: "04f008ac9822ce10cac1483a45e372ae75a6208d"
   license "Apache-2.0"
   head "https://github.com/derailed/k9s.git", branch: "master"
 
@@ -13,19 +13,24 @@ class K9s < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "640c74ca18c9ccfbf9fc9f903223fb8b8acaefc07ed36e50c82324311b2dce95"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "bd8d2d9b3d1514a4ae71f441f42974e699bda7bbce9640621802a55b5b7b6ed6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f6b82ca069e6ff73a5ab7cb6732f1e64abfbc127a10958c9ccd55d0740d94110"
-    sha256 cellar: :any_skip_relocation, sonoma:        "48a6671360c2266758916b585748e18dfd2c359631c344cb0e005f4068d9be62"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "346696b92754e55d665b5c55ba3cca18b28b1c2696bbc331674b6502e5415b0b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d3752c9e54adb8cc77cf821ef3e952a89acac090681135bb2e42836515a2e20b"
+    manifest_sha256 "4a3d6760c9eb021952f64fc016409d0f4fb3f525eed29cdcbf4b4b81b19a6447"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "35890e4aa8243b26ff2135be446120c12890ba4944eb7c9d7c0e7a327937d5b3"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4ef8c942de3a799b8f0a44cab8f32992506ca57fbdbf7577259a50700f78c2b5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c420e9a4f3b018244b6752c91c5998c7c3179d6394368614107366954fddb1e5"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "233370f0c45414889e2836573ee81fed8a9d92786ff0db012cd24ef44586b1d3"
+    sha256 cellar: :any,                 x86_64_linux:      "fe64bd728cc2576c6d02c359fb16aa7b6499f5b4c6b4343e7a0eb7b5dc21eabb"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/derailed/k9s/cmd.version=#{version}
       -X github.com/derailed/k9s/cmd.commit=#{Utils.git_head}
     ]

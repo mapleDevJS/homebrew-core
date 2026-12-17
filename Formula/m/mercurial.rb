@@ -3,8 +3,8 @@
 class Mercurial < Formula
   desc "Scalable distributed version control system"
   homepage "https://mercurial-scm.org/"
-  url "https://www.mercurial-scm.org/release/mercurial-7.2.1.tar.gz"
-  sha256 "f750f86c5734a8df776a003db45e9a9df4e398a770479ea4cc19b61e9f3acd17"
+  url "https://www.mercurial-scm.org/release/mercurial-7.2.6.tar.gz"
+  sha256 "925cae0dda1a97406ef999e53c92a1d18ef375add42e2d35415bf48115a31799"
   license "GPL-2.0-or-later"
   compatibility_version 1
 
@@ -14,20 +14,19 @@ class Mercurial < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "c1e01ffba2cba593f92cbcc237cd240505bc5fe79450a31783d0cb2cc4259c84"
-    sha256 arm64_sequoia: "2e81ec73a58dd9baa092ceef91982aa83ccd2339be24576308f3a7febaca70a8"
-    sha256 arm64_sonoma:  "b7fc40a7bc93c71f02dbac91673ff199be7107fd993c71c663db794e46dc45d7"
-    sha256 tahoe:         "b2a63d68506cc4fdb5b53d752dea1e74147b0b7f90b74fd126fb6eac1ce6d4fa"
-    sha256 sequoia:       "ed556a41b308048e952c2bdddaee5fa7a9cca5901c341b9fc44545a3f9db64df"
-    sha256 sonoma:        "b597d2978873edeefb8f2064cf469afc1c0783bcec92397e1830181a71c1b23c"
-    sha256 arm64_linux:   "2b063d35baae67536b02ff614c49ff6b54079fbfe9804fed7376f24382ba7bbd"
-    sha256 x86_64_linux:  "5dbc2c85287e270559bf0a23c8d73db0ae4cd03cd40192b90fef93b45d8eb020"
+    manifest_sha256 "8606019bf521b44eac7637e680303c0717c9421e930633cc8818c2c4be2583e8"
+    sha256 arm64_golden_gate: "340a403c6f3565f55e4aa66bc3ffa2168e3eebdb302658d824931b3dff148deb"
+    sha256 arm64_tahoe:       "a0be301fbd844b7b21bf2708a26df58ddd4b71e60577fb6cc2c6d7be71e1dc92"
+    sha256 arm64_sequoia:     "d785fc477be2744916fa144b7062160cb432b0a5b098a0cc30e0900abd9b4ba5"
+    sha256 arm64_linux:       "d120e887b7e2de18324c4211624c7a2477f757977b26a10b3d1ce3de1791faaf"
+    sha256 x86_64_linux:      "d6eb02d35bb8261964b836009bc49cee83a722e776455f6d39dcf6283e57093f"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
+
+  allow_network_access! :build
 
   def install
-    python3 = "python3.14"
     system python3, "-m", "pip", "install", *std_pip_args(build_isolation: true), "."
 
     # Install chg (see https://www.mercurial-scm.org/wiki/CHg)
@@ -47,23 +46,6 @@ class Mercurial < Formula
 
     # Move the bash completion script
     bash_completion.install share/"bash-completion/completions/hg"
-  end
-
-  def post_install
-    return unless (opt_bin/"hg").exist?
-    return unless deps.all? { |d| d.build? || d.test? || d.to_formula.any_version_installed? }
-
-    cacerts_configured = `#{opt_bin}/hg config web.cacerts`.strip
-    return if cacerts_configured.empty?
-
-    opoo <<~EOS
-      Homebrew has detected that Mercurial is configured to use a certificate
-      bundle file as its trust store for TLS connections instead of using the
-      default OpenSSL store. If you have trouble connecting to remote
-      repositories, consider unsetting the `web.cacerts` property. You can
-      determine where the property is being set by running:
-        hg config --debug web.cacerts
-    EOS
   end
 
   test do

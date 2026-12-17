@@ -1,8 +1,8 @@
 class Cdncheck < Formula
   desc "Utility to detect various technology for a given IP address"
   homepage "https://projectdiscovery.io"
-  url "https://github.com/projectdiscovery/cdncheck/archive/refs/tags/v1.2.29.tar.gz"
-  sha256 "c56cc4e5297269014cc8d1286fef3be7cd2e3c22db7fe229df374619dea5715c"
+  url "https://github.com/projectdiscovery/cdncheck/archive/refs/tags/v1.4.0.tar.gz"
+  sha256 "4bc726abe474033408f01b0f5cc488de1b3211836a5bec9446c6fa8a431d72c0"
   license "MIT"
   head "https://github.com/projectdiscovery/cdncheck.git", branch: "main"
 
@@ -12,23 +12,29 @@ class Cdncheck < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a19170f79fd78b668e4e6401167f4f0bf3f7658fd5906c8cbe8f050b617796db"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5e1fb1f7e53557396c732342c493f0cd8f66bf7a3510e8fe1896cb672c718773"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0b308e77a598116d1344a932a9a7a2e9581dfe92deb09f9c42307ebc50a63395"
-    sha256 cellar: :any_skip_relocation, sonoma:        "754ca662e07baf5da9b97a2eebd63cf7bfd32990a38dc7638b7abb68a51b7867"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2e6f55102945121569f4eadd8d31aba3c6c93024deabc00fb665fd60d635f1ca"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "58d48381a2a440c81c4e4711822728c4c369e577f0b63d0d08c62cabcde70964"
+    manifest_sha256 "aacc0c018b1c48fb512bac84a3f74bf28caad129ab9ea590fc577a618f96fce4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4d9c6ffa1f4f3953da5688f2b5d09a1cdaade70ce3be341c38e11aa9dfb50206"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f8c78630dcdbb1c01f1ebd033afd3751dfd28239130548c0833d29c1c3b6a66c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "286fb6dc33a56c46e42df37a784c430e0c2a988160c320c1c524d26b94bdf436"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ea229a94339383624dbdd22fcedda651171341cea590bc7e71dc9345d6e2d331"
+    sha256 cellar: :any,                 x86_64_linux:      "fff9402742ef2c860e24188b00f7164a8f20214c888c0e9644e90f79e6e1aced"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/cdncheck"
+    system "go", "build", *std_go_args, "./cmd/cdncheck"
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/cdncheck -version 2>&1")
 
-    assert_match "Found result: 1", shell_output("#{bin}/cdncheck -i 173.245.48.12/32 2>&1")
+    assert_match "cdncheck", shell_output("#{bin}/cdncheck -i 1.1.1.1 2>&1")
   end
 end

@@ -1,30 +1,38 @@
 class Oha < Formula
   desc "HTTP load generator, inspired by rakyll/hey with tui animation"
   homepage "https://github.com/hatoo/oha/"
-  url "https://github.com/hatoo/oha/archive/refs/tags/v1.14.0.tar.gz"
-  sha256 "2f0448ccaf561a55b90da9dabe1707e4788dc0743dc34ab0621d99f60201c348"
+  url "https://github.com/hatoo/oha/archive/refs/tags/v1.17.0.tar.gz"
+  sha256 "cd869a518c11252b4aaf2c12dc0c64527df2b69bc8f55b104139814912e67817"
   license "MIT"
   head "https://github.com/hatoo/oha.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "54df364aa3c5fc5dde6796fe3c2544ed79937589c9fec975dee291632815ea2a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6910f582f4b962c2d3c7eab143491b6453c36938d85500d6164b6cec25f701c5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1566e0c623e509169050ee9cb180144d5c15889a3dad7e471f285a6190a55a6c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9df7eeb03187b9258dd06f627ed93567865315d5c99b3fa01682ba36efb972c7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9abd021241ca1cedd700471bdafc6ab19b2822ced8f2a6611d7c66cd2169d543"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2cdae1c9bc6797eda4e7a7384df7d65e62be88fac4bcd7ddcd75e29e18d61d7a"
+    manifest_sha256 "52a507c936bb4ef302f0a55a8072f60920b32b813efb33c1f5bea145cd71cbc4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d4a13fba7f72795e7a2ce5817558ffef55944a1a488fc8c0b72acc799d394a21"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e4956395053d93642c680e7a6bfa57893720a8988c9460f036c09e4d3086804b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "77c55016ffcde619acb6c58da9cd03d33adf96c93841b867b178c482265fe3d3"
+    sha256 cellar: :any,                 arm64_linux:       "fbb2e8f15a5bdfd671feb02204adf23a2cd54240eddfb3b5cd8b98651096a2c4"
+    sha256 cellar: :any,                 x86_64_linux:      "9f39b0b91ef34bdba5132bdf31c6ffa76341225085e96b91a259cb0090f26eb9"
   end
 
-  depends_on "cmake" => :build # for aws-lc-sys
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
 
+  uses_from_macos "sqlite"
+
   on_linux do
-    depends_on "openssl@3" # Uses Secure Transport on macOS
+    depends_on "openssl@4" # Uses Secure Transport on macOS
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
-    system "cargo", "install", *std_cargo_args
+    ENV["LIBSQLITE3_SYS_USE_PKG_CONFIG"] = "1"
+    system "cargo", "install", "--no-default-features", *std_cargo_args(features: "native-tls")
   end
 
   test do

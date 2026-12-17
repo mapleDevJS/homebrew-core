@@ -1,19 +1,18 @@
 class PinboardNotesBackup < Formula
   desc "Efficiently back up the notes you've saved to Pinboard"
   homepage "https://github.com/bdesham/pinboard-notes-backup"
-  url "https://github.com/bdesham/pinboard-notes-backup/archive/refs/tags/v1.0.7.1.tar.gz"
-  sha256 "8539a62b8a4a718a716ecc4bf17150d7cef8a358b43fbca458de3540db3d5177"
+  url "https://github.com/bdesham/pinboard-notes-backup/archive/refs/tags/v1.0.7.2.tar.gz"
+  sha256 "c3499d02171fadbb6104bd6559d3ca95a09217c78d056fe08f45be5dd50755ad"
   license "GPL-3.0-or-later"
   head "https://github.com/bdesham/pinboard-notes-backup.git", branch: "main"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "61ab93300efacf6806b22a12a68d41abb160245fbd468320985c72541e74c08a"
-    sha256 cellar: :any,                 arm64_sequoia: "bd015512bf68cff2cce03386ecd6a33a60eda0db5aa5dce024c069f245a57f7b"
-    sha256 cellar: :any,                 arm64_sonoma:  "7f2b54f27fc60f45bd2a54fe75c9c098ee16a2112ab7f323ee0cb618f0151636"
-    sha256 cellar: :any,                 sonoma:        "87d95a1410a2d5f7332b9a86b4b822ef00bec53b26b571be9573308304b44238"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "52b12aa0e866edb547e43aa8b3203a811cdab29f55b3860047a07f4f53bf9ba9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d6f27b387f833bca955fe44a98f07222cf8f31539067e5f6b538ad131df13c5a"
+    manifest_sha256 "f069da2f8e7cc94cb115099efd2510b961e3f7e70816e9ebb172f7e79f979ad4"
+    sha256 cellar: :any, arm64_golden_gate: "6bfac23b984fdfd44d10901e9d3e104a5ea5f2ebdf6b9570d2219b29713bb3d2"
+    sha256 cellar: :any, arm64_tahoe:       "bd2c56e222b2cb807951af276d1ac11be1606fed2e8eb72bcb4bfbb63820a761"
+    sha256 cellar: :any, arm64_sequoia:     "9af682e38cd19f166b21ee9bb3c3db0896ded9c895a732c3fc412c3fe28e46b2"
+    sha256 cellar: :any, arm64_linux:       "c4056dc3fc0e69137909a9d1dde7ebdcfcf2bf2c261358191319e8c662e201c9"
+    sha256 cellar: :any, x86_64_linux:      "af91351f430a18eedceb660cd872e32ed53829ef4a3bd38a2fdeeb2eb8e902b3"
   end
 
   depends_on "cabal-install" => :build
@@ -27,11 +26,8 @@ class PinboardNotesBackup < Formula
   end
 
   def install
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
-
     system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args
+    system "cabal", "v2-install", *std_cabal_v2_args
     man1.install "man/pnbackup.1"
   end
 

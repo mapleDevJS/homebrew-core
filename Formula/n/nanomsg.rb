@@ -1,9 +1,10 @@
 class Nanomsg < Formula
   desc "Socket library in C"
   homepage "https://nanomsg.org/"
-  url "https://github.com/nanomsg/nanomsg/archive/refs/tags/1.2.2.tar.gz"
-  sha256 "3ffeafa9335245a23a99827e8d389bfce5100610f44ebbe4bfaf47e8192d5939"
+  url "https://github.com/nanomsg/nanomsg/archive/refs/tags/1.3.0.tar.gz"
+  sha256 "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f"
   license "MIT"
+  compatibility_version 1
   head "https://github.com/nanomsg/nanomsg.git", branch: "master"
 
   livecheck do
@@ -12,15 +13,17 @@ class Nanomsg < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "236e9d3c6a8a96e0cab956bd5dfd22e598a0cde9648d9ca850e385aef13c876f"
-    sha256 cellar: :any,                 arm64_sequoia: "2d674ed0ff11c730865b07f3110d650d88e097d27ea0ce62f39d96d2a59a6367"
-    sha256 cellar: :any,                 arm64_sonoma:  "e9feaeab9e2f2b38117f1b62f682b6abeb86d41925bc329562c110e578c59f73"
-    sha256 cellar: :any,                 sonoma:        "e3ee4bae6bf7df70c071c32fd0d12470406e146af552ee4de7f7701016a6609a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b03db650de3044ee4d0ed1bce200947e1018f34f76d4d06b9362ccae87134fee"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "13450a2b72db7c3d7f91b65d2f8153d73caedecb378921d6cf9e386afea4d322"
+    manifest_sha256 "a2f81d29bc52ac7870ea6d3decea8e680cd2a450e1f9fa061254ddb254bd5be8"
+    sha256 cellar: :any, arm64_golden_gate: "118a329cf8fa7ba1413d3b4e56da306b43403110eb0a1ab0ce5234272b69756a"
+    sha256 cellar: :any, arm64_tahoe:       "28d2002dd4f7bab3b2046c2f01c9005329de6a175f2d78aaad73aa777b78e9dc"
+    sha256 cellar: :any, arm64_sequoia:     "4b1f8eb7f0c574600f37d1e9b712bb68e00922a9d957e726cae2369e0bb65289"
+    sha256 cellar: :any, arm64_linux:       "4b86a05b539399bd42b1c5a9278a048f52effe05f8d6712b430d47f4673564b5"
+    sha256 cellar: :any, x86_64_linux:      "bca470fa3dc0ff0013b3ea2630750601ca30381bddce692a17d8dc31476462df"
   end
 
   depends_on "cmake" => :build
+
+  allow_network_access! :test
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args
@@ -30,9 +33,10 @@ class Nanomsg < Formula
 
   test do
     bind = "tcp://127.0.0.1:#{free_port}"
-    spawn bin/"nanocat", "--rep", "--bind", bind, "--format", "ascii", "--data", "home"
-    sleep 2
-    output = shell_output("#{bin}/nanocat --req --connect #{bind} --format ascii --data brew")
-    assert_match "home", output
+    with_test_process(bin/"nanocat", "--rep", "--bind", bind, "--format", "ascii", "--data", "home") do
+      sleep 2
+      output = shell_output("#{bin}/nanocat --req --connect #{bind} --format ascii --data brew")
+      assert_match "home", output
+    end
   end
 end

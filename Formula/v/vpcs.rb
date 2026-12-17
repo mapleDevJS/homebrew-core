@@ -1,18 +1,20 @@
 class Vpcs < Formula
   desc "Virtual PC simulator for testing IP routing"
   homepage "https://vpcs.sourceforge.net/"
-  url "https://github.com/GNS3/vpcs/archive/refs/tags/v0.8.3.tar.gz"
-  sha256 "73018c923fdb8bbd7d76ddf4877bb7b3babbabed014f409f6b78a2e2b0a33da7"
+  url "https://github.com/GNS3/vpcs/archive/refs/tags/v0.8.6.tar.gz"
+  sha256 "01eb64be05b79601ff78e5e898ea08eabe16b9ba53ac89beceee6c27fb9511f2"
   license "BSD-2-Clause"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3b63b4dc350e0e33be9b151a3fe2a47385d4474fdc109087d8d04110dfd13aff"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d951f1bdd6279046aa0443e1c950eb60f3c6b144a84a9f20fa8e56f857dc1153"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "841d5350b1c1a9086bb1fe1ec5d443dbdfc79676fa98c33f3d070f19eceae858"
-    sha256 cellar: :any_skip_relocation, sonoma:        "27946758ffa7ab9b03d92439362bfdaf9b622ca71adf1aa36724afb774cf4da7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "558242139637e0815cdbfdaed4321ac10c971d349557432f72228f21798d0537"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d2a55d28182cfe00e2761fc39f7014cebf227cf98a019bca9cca6045de5529b2"
+    manifest_sha256 "6c49b0090dc5244787b6e0790a1cf03af14d287b5cf4792d8d582087054ee7b2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "073774a9ec2065d531af8f6b0923b6346195c7a49f4eba9711d742133104dd52"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c3e5258c42ed9bb625cbf32ddb4ad7127b536d39b2eeadf7896df5fe9fc23dca"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "947fc2302e42270f0bb475ec42c49c256d861bc68a0d05bdbb71282801722143"
+    sha256 cellar: :any,                 arm64_linux:       "f36c519311a6e7e081b21ab3e35f5a7d41fa98353980c5de8bbf99c02e50008c"
+    sha256 cellar: :any,                 x86_64_linux:      "9e8e11c192c01100b7f1444af67c4cc1e3c10c95ad90c41ad12af4230099862c"
   end
+
+  deny_network_access!
 
   def install
     os = OS.mac? ? "osx" : OS.kernel_name.downcase

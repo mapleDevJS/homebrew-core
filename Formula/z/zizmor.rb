@@ -1,22 +1,28 @@
 class Zizmor < Formula
   desc "Find security issues in GitHub Actions setups"
   homepage "https://docs.zizmor.sh/"
-  url "https://github.com/zizmorcore/zizmor/archive/refs/tags/v1.23.1.tar.gz"
-  sha256 "88c1b2cee85c7cbb3482bacce1b5721bb75ddd7701c37ac23eb0e96eff35bb69"
+  url "https://github.com/zizmorcore/zizmor/archive/refs/tags/v1.33.1.tar.gz"
+  sha256 "a31b5fe6252d58fac123731de4690bad14740ef61fc98689c4e9c91ce87b5a2c"
   license "MIT"
   head "https://github.com/zizmorcore/zizmor.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a298c25ff18133c3d9620a52362a47b01cdcf1fc58992145b2693fc9ef168a87"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "8056124f6865eb094c9c9d858875f7b922ebe645a5167bd7dd2f20d4fadba7d9"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3a28b426d4894c26235bee0300bef94cebfee97f3087ab14b9e3f98b565be6df"
-    sha256 cellar: :any_skip_relocation, sonoma:        "386d8c11d8aae9666f934904e07ec3c57d3c0870826ec415bafa79d2776dc8e0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1155743675c24c408588b8a98964e419fc037de34737fe0f088c2f475aab56e2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9f214e14d24b640545b1030731a27f531765c8cbd00a174baebec8ed1cf66b49"
+    manifest_sha256 "f1a72380f2b387d16204dd0e3740565fc763cc9a09f2085436f6abfae4a12040"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "db9cb37b917bf0a4fed5852e7b7464fe63c52c67373fd489a9644eddb276dd00"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "83d66f8050f7ab8e72c482cb3bccacc152c931a6d93af71cfaa1d7695eac15e5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f3135d526c7d556972674bb5ea8985dacb90511768c6a3142e4cf0263a4c961b"
+    sha256 cellar: :any,                 arm64_linux:       "7069e03547c9456224751fb6a5d127cb4bf995399ac9679e47279bdd6588777d"
+    sha256 cellar: :any,                 x86_64_linux:      "19b5fe138d5359603d2f0d210fd8848ddf497043fb0098f60aa09a621323f8e7"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "crates/zizmor")

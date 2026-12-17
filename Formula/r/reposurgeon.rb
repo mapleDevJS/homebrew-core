@@ -1,45 +1,36 @@
 class Reposurgeon < Formula
   desc "Edit version-control repository history"
   homepage "http://www.catb.org/esr/reposurgeon/"
-  url "https://gitlab.com/esr/reposurgeon/-/archive/5.3/reposurgeon-5.3.tar.gz"
-  sha256 "a13e758e6bba5f4d17cdfa0ad8956bb864f336ba248b175353f741c3e5d3b089"
+  url "https://gitlab.com/esr/reposurgeon/-/archive/5.12/reposurgeon-5.12.tar.gz"
+  sha256 "e9a6cce233e8f01e2b30882b7d6cc7aefd0d6683ab51b92e6bac582be36a8859"
   license "BSD-2-Clause"
   head "https://gitlab.com/esr/reposurgeon.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "889508d576ab7da93911aaa8975968101cb229b79f80f3d7ad1a9602d7759568"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "102e0f3f46f350bfd96d6568ad92250a6779ec45cb0608c5b96eeee7acb113e3"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5050fc7b8b308327099fc78cfffeff27c0e41f63db65eb8b5d94648c51f88983"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "f6045878a2a1f779ed09291a9c6d21eff4698be4377a7b6f958ef17faf3017c6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "479f8b063e2fb806b3b2585bb65fb65308b0209b3c7687d5d3bb44ff641d131f"
-    sha256 cellar: :any_skip_relocation, ventura:       "97eba5c7136a5397bdf4ed46af8a7068edf5710e1d0c893081078cc64eaf5fc8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "52b7350eaacb2a1a4203d7927265fad7e1f48f3abee399db014f357e7ef12b8b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d79f22e49216e32de6b2e6e1575dae5a1d3c7dc140bd672ecbe203862fa30b08"
+    manifest_sha256 "c5021eb0b6050b71947cd9ac4b395bf82798ea73e34e793ad343d99a95f37f84"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7e25c4ad5a8243a515843881bbfb999dc44eb5251eab12f5ed68d6ae359ee481"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "853a13c4063f954df4aa9f56ac94bcd0096840b8f86d9746771e1a375fe17bf2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a77759a15d1798f603fb64dc4938406bb0136f037bcd11cefa6d3f825bb4044d"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "85b762bbc886ad77564456037435492d7387a7ce81cd9379bfe55326b48403ed"
+    sha256 cellar: :any,                 x86_64_linux:      "7f714f7ab669ac1aabe7a22d9ed4c56b27f3560677836ace0560c8dd9a5d7e0d"
   end
 
   depends_on "asciidoctor" => :build
   depends_on "go" => :build
+  depends_on "ruby" => :build # same Ruby as asciidoctor
 
-  uses_from_macos "ruby"
-
-  on_system :linux, macos: :catalina_or_older do
+  on_linux do
     depends_on "gawk" => :build
   end
 
   def install
-    ENV.append_path "GEM_PATH", Formula["asciidoctor"].opt_libexec
-    ENV["XML_CATALOG_FILES"] = "#{etc}/xml/catalog"
+    ENV.append_path "GEM_PATH", formula_opt_libexec("asciidoctor")
     system "make"
-    system "make", "install", "prefix=#{prefix}"
+    system "make", "install", "PREFIX=#{prefix}"
     elisp.install "reposurgeon-mode.el"
   end
 
   test do
-    (testpath/".gitconfig").write <<~EOS
-      [user]
-        name = Real Person
-        email = notacat@hotmail.cat
-    EOS
     system "git", "init"
     system "git", "commit", "--allow-empty", "--message", "brewing"
 

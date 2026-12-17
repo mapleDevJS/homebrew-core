@@ -1,18 +1,10 @@
 class Dynare < Formula
   desc "Platform for economic models, particularly DSGE and OLG models"
   homepage "https://www.dynare.org/"
+  url "https://www.dynare.org/release/source/dynare-7.2.tar.xz"
+  sha256 "88204354739547117b315e8fa3f8780a7570c576efd12f6a292f2a2468bb7a3c"
   license "GPL-3.0-or-later"
-  revision 3
   head "https://git.dynare.org/Dynare/dynare.git", branch: "master"
-
-  stable do
-    url "https://www.dynare.org/release/source/dynare-6.5.tar.xz"
-    sha256 "56a6f934f5d2ded57206d2f109975324b39586394f4e8ce23b3c72aadcd5cd4a"
-
-    # backport fix for finding suite-sparse
-    # https://git.dynare.org/Dynare/dynare/-/commit/b3a50696bf7b8ef97cd8900c4941b479fd27dd2e
-    patch :DATA
-  end
 
   livecheck do
     url "https://www.dynare.org/download/"
@@ -20,12 +12,12 @@ class Dynare < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "c6d06691f1df3fad95b82da06060f6b8cd0540a5a55fb595e4958078448426ea"
-    sha256 cellar: :any, arm64_sequoia: "009776e9bbe11be7d8597277dff5094340832103c2ef8c4d9005dd07019b7144"
-    sha256 cellar: :any, arm64_sonoma:  "7181da19a9b60621d78978526b20cbcba254ebac89eae8a57f0581495db4d32e"
-    sha256 cellar: :any, sonoma:        "2636ef080cdd01465419438d0c0431c5911af60bc4e66966c44cf3a162f78b9d"
-    sha256               arm64_linux:   "29de507e86be91223ed947e504ab5e801911e8a7472d13db4376bdd5806142d8"
-    sha256               x86_64_linux:  "1331b5200bc99899977aa326bd212e05502a0000a7f527a01adbca11df5ebcc9"
+    manifest_sha256 "13e0c71fcd56c16987654971efb2f1796e63b32282d2a5a73828458603af0ec0"
+    sha256 cellar: :any, arm64_golden_gate: "d9d60b4eb9f0eaf743eb983afd8b40f67f28ac75a341629915185cc31a6cc952"
+    sha256 cellar: :any, arm64_tahoe:       "a7d679ac8ae6db252d57b08a64ab27c6f17c58b0dad96da0ddbde33ac1ea4e8f"
+    sha256 cellar: :any, arm64_sequoia:     "32945dee7315fb4ee957da7f6141d9fa11b9493de6902046d3e3cd72c42b57a0"
+    sha256 cellar: :any, arm64_linux:       "9dcfa28f62c487f2ae84a175f680a012c8c82e0c87859c16fc30a09bd4a76d24"
+    sha256 cellar: :any, x86_64_linux:      "d7286b476eb7f52e34c871205340786a4516d0d9cbbda5f50f83a3c457bbb106"
   end
 
   depends_on "bison" => :build
@@ -53,13 +45,13 @@ class Dynare < Formula
     # [^2]: https://git.dynare.org/Dynare/dynare/-/commit/6ff7d4c56c26a2b7546de633dbcfe2f163bf846d
     # [^3]: https://git.dynare.org/Dynare/dynare/-/issues/1977
     patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/c49717c390cb2e587793b2db757c1f445f096219/Patches/dynare/clang.diff"
-      sha256 "2d174336fc8db4d8989cda214a972ef49c6302bb12a64d717140869e546e17d0"
+      file "Patches/dynare/clang.diff"
+      type :unofficial
     end
   end
 
   on_sequoia do
-    depends_on xcode: ["26.0", :build] # for std::jthreads
+    depends_on xcode: ["26.0", :build] if DevelopmentTools.clang_build_version >= 1700 # for std::jthreads
   end
 
   fails_with :clang do
@@ -67,15 +59,36 @@ class Dynare < Formula
     cause "needs C++20 std::jthreads"
   end
 
+  fails_with :gcc do
+    version "12"
+    cause "needs GCC >= 13 for C++20 features"
+  end
+
+  resource "datatypes", :test do
+    url "https://github.com/pr0m1th3as/datatypes/releases/download/release-1.2.3/datatypes-1.2.3.tar.gz",
+        using: :nounzip
+    sha256 "2dbd6e0140354c069227412c495cbde975d088ca71d964117371735be4646c72"
+  end
+
+  resource "statistics", :test do
+    url "https://github.com/gnu-octave/statistics/archive/refs/tags/release-1.7.3.tar.gz", using: :nounzip
+    sha256 "570d52af975ea9861a6fb024c23fc0f403199e4b56d7a883ee6ca17072e26990"
+  end
+
+  deny_network_access!
+
   def install
     # This needs a bit of extra help in finding the Octave libraries on Linux.
     octave = Formula["octave"]
-    ENV.append "LDFLAGS", "-Wl,-rpath,#{octave.opt_lib}/octave/#{octave.version.major_minor_patch}" if OS.linux?
+    if OS.linux?
+      ENV.append "LDFLAGS", "-Wl,-rpath,#{octave.opt_lib}/octave/#{octave.version.major_minor_patch}"
+      ENV["BOOST_ROOT"] = formula_opt_prefix("boost").to_s
+    end
 
     system "meson", "setup", "build", "-Dbuild_for=octave", *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
-    (pkgshare/"examples").install "examples/bkk.mod"
+    (pkgshare/"examples").install "tests/model_info/bkk.mod"
   end
 
   def caveats
@@ -86,15 +99,12 @@ class Dynare < Formula
   end
 
   test do
-    resource "statistics" do
-      url "https://github.com/gnu-octave/statistics/archive/refs/tags/release-1.7.3.tar.gz", using: :nounzip
-      sha256 "570d52af975ea9861a6fb024c23fc0f403199e4b56d7a883ee6ca17072e26990"
-    end
-
     ENV.delete "CXX" # avoid overriding Octave flags
     ENV.delete "LDFLAGS" # avoid overriding Octave flags
 
+    datatypes = resource("datatypes")
     statistics = resource("statistics")
+    testpath.install datatypes
     testpath.install statistics
 
     cp pkgshare/"examples/bkk.mod", testpath
@@ -104,58 +114,12 @@ class Dynare < Formula
     (testpath/"dyn_test.m").write <<~MATLAB
       makeinfo_program true
       pkg prefix #{testpath}/octave
+      pkg install datatypes-#{datatypes.version}.tar.gz
       pkg install statistics-release-#{statistics.version}.tar.gz
       dynare bkk.mod console
     MATLAB
 
-    system Formula["octave"].opt_bin/"octave", "--no-gui",
+    system formula_opt_bin("octave")/"octave", "--no-gui",
            "--no-history", "--path", "#{lib}/dynare/matlab", "dyn_test.m"
   end
 end
-
-__END__
-diff --git a/meson.build b/meson.build
-index 435293bae021218d63aaf5c88e7ef8d9ad0a3762..7256ff96ff5693423099ae0e4d8143ceb7266194 100644
---- a/meson.build
-+++ b/meson.build
-@@ -260,21 +260,9 @@ else # Octave build
-   lapack_dep = declare_dependency(link_args : run_command(mkoctfile_exe, '-p', 'LAPACK_LIBS', check : true).stdout().split(),
-                                   dependencies : blas_dep)
- 
--  # Create a dependency object for UMFPACK.
--  # The dependency returned by find_library('umfpack') is not enough, because we also want the define
--  # that indicates the location of umfpack.h, so we construct a new dependency object.
--  if cpp_compiler.has_header('suitesparse/umfpack.h', args : octave_incflags)
--    umfpack_def = '-DHAVE_SUITESPARSE_UMFPACK_H'
--  elif cpp_compiler.has_header('umfpack.h', args : octave_incflags)
--    umfpack_def = '-DHAVE_UMFPACK_H'
--  else
--    error('Can’t find umfpack.h')
--  endif
-   # Do not enforce static linking even if prefer_static is true, since that library is shipped
-   # with Octave.
--  # The “dirs” argument is useful when cross-compiling.
--  umfpack_dep_tmp = cpp_compiler.find_library('umfpack', dirs : octlibdir / '../..', static : false)
--  umfpack_dep = declare_dependency(compile_args : umfpack_def, dependencies : [ umfpack_dep_tmp, blas_dep ])
-+  umfpack_dep = dependency('UMFPACK', static : false)
- 
-   # This library does not exist under Octave
-   ut_dep = []
-diff --git a/mex/sources/dynumfpack.h b/mex/sources/dynumfpack.h
-index ae3e11c94be51cbf9ee7249db80526712e55e469..c73fa5f8c0b1ab50b9e1b165719e27f1278f1ca8 100644
---- a/mex/sources/dynumfpack.h
-+++ b/mex/sources/dynumfpack.h
-@@ -25,12 +25,7 @@
- #define DYNUMFPACK_H
- 
- #ifdef OCTAVE_MEX_FILE
--# ifdef HAVE_SUITESPARSE_UMFPACK_H
--#  include <suitesparse/umfpack.h>
--# endif
--# ifdef HAVE_UMFPACK_H
--#  include <umfpack.h>
--# endif
-+# include <umfpack.h>
- #else
- 
- /* Under MATLAB, we have to provide our own header file for functions in

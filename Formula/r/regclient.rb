@@ -1,24 +1,31 @@
 class Regclient < Formula
   desc "Docker and OCI Registry Client in Go and tooling using those libraries"
   homepage "https://regclient.org/"
-  url "https://github.com/regclient/regclient/archive/refs/tags/v0.11.2.tar.gz"
-  sha256 "f09ccd1a9e9872cc3bff957a4a54729643f0869491932d2a074c2974f8e2cb70"
+  url "https://github.com/regclient/regclient/archive/refs/tags/v0.12.0.tar.gz"
+  sha256 "5da3b423ad9f0d2389a6f59ac3c000907317bdc019b7e61fc1e1bacc3b3b25b1"
   license "Apache-2.0"
+  compatibility_version 1
   head "https://github.com/regclient/regclient.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "0f3f7e04ff5eb537bbacaa2703e1a3cb382a7ed48ea3e1fbd447617a1585d271"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0f3f7e04ff5eb537bbacaa2703e1a3cb382a7ed48ea3e1fbd447617a1585d271"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0f3f7e04ff5eb537bbacaa2703e1a3cb382a7ed48ea3e1fbd447617a1585d271"
-    sha256 cellar: :any_skip_relocation, sonoma:        "44c276d25723f17b1043a7e269dccbd78dfd47ba8c8672e318e47037054377a0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "106b558c014ede4a167f553ab592286cd6e95bae0795d8c9a6c7cebca9130770"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e9f83a6ed6a56a2015323d437a95039d23f1f8c8f6a34f88451c67e8cd5d4cd0"
+    manifest_sha256 "1550488a5c94ab5b83d277fdaa319198361cdf582a8464640d562f225d1c01ef"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b7498f3882208fdb641f396d718baa38598261c517b490043a2d39fe9cd4f7d4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b7498f3882208fdb641f396d718baa38598261c517b490043a2d39fe9cd4f7d4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b7498f3882208fdb641f396d718baa38598261c517b490043a2d39fe9cd4f7d4"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ad6effeab701fe1857fb0bc62615841d74a75c6c5d2d57db1a189aa639b4df92"
+    sha256 cellar: :any,                 x86_64_linux:      "3b1410e7d248d5de6829cc8491bd97cf3e5595ac4f6287c8d337476ed91e4bf9"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/regclient/regclient/internal/version.vcsTag=#{version}"
+    ldflags = "-X github.com/regclient/regclient/internal/version.vcsTag=#{version}"
     ["regbot", "regctl", "regsync"].each do |f|
       system "go", "build", *std_go_args(ldflags:, output: bin/f), "./cmd/#{f}"
 

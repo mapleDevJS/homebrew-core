@@ -1,10 +1,11 @@
 class BoostPython3 < Formula
   desc "C++ library for C++/Python3 interoperability"
   homepage "https://www.boost.org/"
-  url "https://github.com/boostorg/boost/releases/download/boost-1.90.0/boost-1.90.0-b2-nodocs.tar.xz"
-  sha256 "9e6bee9ab529fb2b0733049692d57d10a72202af085e553539a05b4204211a6f"
+  url "https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-b2-nodocs.tar.xz"
+  sha256 "ea7b982002cc9dfbe59b0b217b206f470dc75f3de0bb2973d844118934d82411"
   license "BSL-1.0"
-  compatibility_version 1
+  revision 1
+  compatibility_version 2
   head "https://github.com/boostorg/boost.git", branch: "master"
 
   livecheck do
@@ -12,21 +13,19 @@ class BoostPython3 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "77000c87c322c35f47f19ba70d2ee7e96454858afcd319e40a3779752bf358a5"
-    sha256 cellar: :any,                 arm64_sequoia: "e38c32230702a701b9925647b7e60d1bdb4898f4f28edc385616677d12ae4248"
-    sha256 cellar: :any,                 arm64_sonoma:  "73034591865ce9f6f06788722f803643e3bb46c3f476efb9bca0a53326bde841"
-    sha256 cellar: :any,                 sonoma:        "4a0b132affb3cd982ee303ca1935260a3bd2f9cba79b08e50cb3c3ece1d47a80"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fc66b1167e63982f9b637a72b9f3aec2dfedd97796ee6cce51e8de491963f878"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "68d63c94b12444cb43b121226bd0e0c8d02e2a89f91ca18040601a2a83ea2292"
+    manifest_sha256 "e2a9e1e6f94cd2490b8d0b5cc93ce1061c041d962a21f0040d95f34fbf9f6e39"
+    sha256 cellar: :any, arm64_golden_gate: "6bb5059ac4bb4e34957bfd6f2a02670c2dd4fe25ffea6987992f2b8fdb0b2c30"
+    sha256 cellar: :any, arm64_tahoe:       "56e49a5b7ee435ec5379b9a3f73567e0d1724661433eaffea2e44ca7a2189184"
+    sha256 cellar: :any, arm64_sequoia:     "ed6d7e52dec067bcc3df8fe9efa5b9117f55359fe38b1bafae3a0c769cfb69b8"
+    sha256 cellar: :any, arm64_linux:       "dc07bad4ecb7765b37bb06418da7a6a091fc0c2f85bcabddd758edd7c6fc35c4"
+    sha256 cellar: :any, x86_64_linux:      "f612d076520472eab0d01f610e4122637c1c48469ea781f509faa54216a0a124"
   end
 
   depends_on "numpy" => :build
   depends_on "boost"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
-  def python3
-    "python3.14"
-  end
+  deny_network_access!
 
   def install
     # "layout" should be synchronized with boost
@@ -40,9 +39,8 @@ class BoostPython3 < Formula
       link=shared,static
     ]
 
-    # Boost is using "clang++ -x c" to select C compiler which breaks C++14
-    # handling using ENV.cxx14. Using "cxxflags" and "linkflags" still works.
-    args << "cxxflags=-std=c++14"
+    # Keep cxxflags aligned with `boost`
+    args << "cxxflags=-std=c++17"
     args << "cxxflags=-stdlib=libc++" << "linkflags=-stdlib=libc++" if ENV.compiler == :clang
 
     # Avoid linkage to boost container and graph modules
@@ -58,12 +56,13 @@ class BoostPython3 < Formula
     py_prefix = if OS.mac?
       Formula["python@#{pyver}"].opt_frameworks/"Python.framework/Versions"/pyver
     else
-      Formula["python@#{pyver}"].opt_prefix
+      formula_opt_prefix("python@#{pyver}")
     end
 
     # Force boost to compile with the desired compiler
+    toolset = OS.mac? ? "darwin" : "gcc"
     (buildpath/"user-config.jam").write <<~EOS
-      using #{OS.mac? ? "darwin" : "gcc"} : : #{ENV.cxx} ;
+      using #{toolset} : : #{ENV.cxx} ;
       using python : #{pyver}
                    : #{python3}
                    : #{py_prefix}/include/python#{pyver}
@@ -89,7 +88,7 @@ class BoostPython3 < Formula
     # Fix the path to headers installed in `boost` formula
     cmake_configs = lib.glob("cmake/boost_{python,numpy}*/boost_{python,numpy}-config.cmake")
     inreplace cmake_configs, '(_BOOST_INCLUDEDIR "${_BOOST_CMAKEDIR}/../../include/" ABSOLUTE)',
-                             "(_BOOST_INCLUDEDIR \"#{Formula["boost"].opt_include}/\" ABSOLUTE)"
+                             "(_BOOST_INCLUDEDIR \"#{formula_opt_include("boost")}/\" ABSOLUTE)"
   end
 
   test do
@@ -108,7 +107,7 @@ class BoostPython3 < Formula
     pylib = shell_output("#{python3}-config --ldflags --embed").chomp.split
     pyver = Language::Python.major_minor_version(python3).to_s.delete(".")
 
-    system ENV.cxx, "-shared", "-fPIC", "-std=c++14", "hello.cpp", "-L#{lib}", "-lboost_python#{pyver}",
+    system ENV.cxx, "-shared", "-fPIC", "-std=c++17", "hello.cpp", "-L#{lib}", "-lboost_python#{pyver}",
                     "-o", "hello.so", *pyincludes, *pylib
 
     output = <<~PYTHON

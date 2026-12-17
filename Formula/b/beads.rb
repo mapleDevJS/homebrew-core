@@ -1,24 +1,30 @@
 class Beads < Formula
   desc "Memory upgrade for your coding agent"
-  homepage "https://github.com/steveyegge/beads"
-  url "https://github.com/steveyegge/beads/archive/refs/tags/v1.0.0.tar.gz"
-  sha256 "db089aa41a3aa1f68f57ad72b632e2796dd5a045406366a68e001450889f0370"
+  homepage "https://github.com/gastownhall/beads"
+  url "https://github.com/gastownhall/beads/archive/refs/tags/v1.4.0.tar.gz"
+  sha256 "6894c1663886dfad7c55afca1ce2c1120344b88c4d8a3000637c602332ed0b69"
   license "MIT"
   compatibility_version 1
-  head "https://github.com/steveyegge/beads.git", branch: "main"
+  head "https://github.com/gastownhall/beads.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "75791a4f359e348d3c6d974d108591354fb81dff1b17450d7d4355453f92804e"
-    sha256 cellar: :any,                 arm64_sequoia: "fc69d08b4563a922af590eca4821a3d108bb69433f389bf7e1a6b5030199ed06"
-    sha256 cellar: :any,                 arm64_sonoma:  "cc158d34d4f543bd829696d104774671b2387f56f1e7d37b33771623e2a75782"
-    sha256 cellar: :any,                 sonoma:        "e2435ca8a160e696f5cd0ef7a5bbf3d9547fa0f070dad84d2b8d70a3aeede7f0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cfb7628fcef7779c73743bd8ff20af88713d4f933adea2652d68433fccee936c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "467163e52e379e7d5536b58e0f9b05817d1dc2a8c391897e3f66648441b843c5"
+    manifest_sha256 "3f8a3c8a32de10d64189671d87f379e90726dff8d8ce7ca6e5cad95bbbcfc95b"
+    sha256 cellar: :any, arm64_golden_gate: "32b0bcec2171b0782db699f7231b3f9cc5901acd7821a0b99de6e5fdb5b4f541"
+    sha256 cellar: :any, arm64_tahoe:       "31084d8aef7d61f53037b1954c53eba417d4948d0f5472221e6960271e1b4cf4"
+    sha256 cellar: :any, arm64_sequoia:     "62c7bd790410dc8f6a8286cc8c1bdcc25d6a86b5ea8967a5e7a595393d37e25e"
+    sha256 cellar: :any, arm64_linux:       "6a5b12bb21f5515343d3258ae9841ff2464a983605b14edb7e3f160f59e5dd4a"
+    sha256 cellar: :any, x86_64_linux:      "0abdac7bf9103dcf626903652217287ba361c050c130f243bc67987cee818ff2"
   end
 
   depends_on "go" => :build
   depends_on "dolt"
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     if OS.linux? && Hardware::CPU.arm64?
@@ -27,11 +33,11 @@ class Beads < Formula
       ENV.append "GOFLAGS", "-buildmode=pie"
     end
 
+    revision = build.head? ? "HEAD" : "v#{version}"
     ldflags = %W[
-      -s -w
       -X main.Version=#{version}
       -X main.Build=#{tap.user}
-      -X main.Branch=#{build.head? ? "HEAD" : "v#{version}"}
+      -X main.Branch=#{revision}
     ]
     system "go", "build", *std_go_args(ldflags:), "./cmd/bd"
     bin.install_symlink "beads" => "bd"
@@ -42,10 +48,9 @@ class Beads < Formula
   test do
     assert_match version.to_s, shell_output("#{bin}/bd --version")
 
-    system "git", "init"
-
-    shell_output("#{bin}/bd init -p homebrew-beads < /dev/null")
-    assert_path_exists testpath/"AGENTS.md"
+    system bin/"bd", "init", "--prefix", "homebrew-beads", "--non-interactive", "--stealth"
+    system bin/"bd", "setup", "claude"
+    assert_path_exists testpath/"CLAUDE.md"
     assert_path_exists testpath/".beads/config.yaml"
 
     output = shell_output("#{bin}/bd --db #{testpath}/.beads/dolt info")

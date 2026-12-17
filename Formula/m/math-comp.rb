@@ -1,19 +1,19 @@
 class MathComp < Formula
   desc "Mathematical Components for the Coq proof assistant"
   homepage "https://math-comp.github.io/math-comp/"
-  url "https://github.com/math-comp/math-comp/archive/refs/tags/mathcomp-2.5.0.tar.gz"
-  sha256 "3db2f4b1b7f9f5a12d3d0c4ba4e325a26a77712074200319660c0e67e25679f1"
+  url "https://github.com/math-comp/math-comp/archive/refs/tags/mathcomp-2.6.0.tar.gz"
+  sha256 "b2e8c5c93fdc9bb5ed9b8a06d1c028aa0096a45b1f3ac6c6509d7a6500c72253"
   license "CECILL-B"
-  revision 4
+  revision 8
   head "https://github.com/math-comp/math-comp.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "03645172fd12fc8a419b3220cc5b868dbfd5ca1a8a36e9866b0a1479f37a4a18"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "094a1eb55c62fd05623d5277b9b427d6f1809e458e4fd064844c12cf9b977ec7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f361bef7077775dbe45ca087dd332aec5727bb1c577549b9e373321241bfbb23"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f1b7e1c3a77f020fecae846ff27843f89fb7eb3f86a52cf9c3d74790219ba80e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "562db5b63ed008ca669ffbadb7c3623ffa85a0857507302045f115222f1781d2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cdd53214167d5ec66265df1a429cf0d2914b01337d530147ef0cc0e5178b7613"
+    manifest_sha256 "3fde5f7be21d6eb3d8a6133b5cc21a43bc5e3d2ba45ecee212940425eb473626"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "84d37a978db4c36eb42382681e30eeec08189cfb6b636474d01fee0ebc67fff3"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "69a5f971a12a280e1d493e7edf6b460ae77af20c664f03b0e2bc112f8d618526"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "62a5c69ba2ed66177aa6d3052d910f18731b85a0e73e61ab105dd7211a68dd2a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "075b5fbe071bd6a9ee8e4f81f6f8e75d1fb12dd9799d0b56c3314dbaa11ee37f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "2b185d984a1d2b3c6f112f7261cf0bef9f5589725994b0ec1ff92ce5f58a0f9f"
   end
 
   depends_on "ocaml" => :build
@@ -21,13 +21,16 @@ class MathComp < Formula
   depends_on "hierarchy-builder"
   depends_on "rocq"
   depends_on "rocq-elpi"
+  depends_on "rocq-micromega-plugin"
+
+  deny_network_access!
 
   def install
-    ENV["OCAMLFIND_CONF"] = Formula["rocq-elpi"].libexec/"lib/findlib.conf"
-    (buildpath/"Makefile.coq.local").append_lines "COQLIB=#{lib}/ocaml/coq\n"
+    ENV["OCAMLFIND_CONF"] = formula_opt_libexec("rocq-elpi")/"lib/findlib.conf"
+    ENV.prepend_path "OCAMLPATH", formula_opt_lib("rocq-micromega-plugin")/"ocaml"
 
     system "make"
-    system "make", "install"
+    system "make", "install", "COQLIBINSTALL=#{lib}/ocaml/coq/user-contrib"
   end
 
   test do
@@ -41,7 +44,8 @@ class MathComp < Formula
       Check test.
     ROCQ
 
-    ENV["OCAMLFIND_CONF"] = Formula["rocq-elpi"].libexec/"lib/findlib.conf"
-    assert_match(/\Atest\s+: forall/, shell_output("#{Formula["rocq"].bin}/rocq compile testing.v"))
+    ENV["OCAMLFIND_CONF"] = formula_opt_libexec("rocq-elpi")/"lib/findlib.conf"
+    ENV.prepend_path "OCAMLPATH", formula_opt_lib("rocq-micromega-plugin")/"ocaml"
+    assert_match(/\Atest\s+: forall/, shell_output("#{formula_opt_bin("rocq")}/rocq compile testing.v"))
   end
 end

@@ -1,10 +1,10 @@
 class Lutok < Formula
   desc "Lightweight C++ API for Lua"
   homepage "https://github.com/freebsd/lutok"
-  url "https://github.com/freebsd/lutok/releases/download/lutok-0.6.2/lutok-0.6.2.tar.gz"
-  sha256 "1ef51f3741d28e27b09dfaee61ab432966cff56f50940eca1cbacffc11baa2ad"
+  url "https://github.com/freebsd/lutok/releases/download/lutok-0.7.1/lutok-0.7.1.tar.gz"
+  sha256 "6a9a8b95515dee536d3ffc95f981f3060828eef543e2edfd54f795e7868a7455"
   license "BSD-3-Clause"
-  revision 1
+  compatibility_version 2
   head "https://github.com/freebsd/lutok.git", branch: "master"
 
   livecheck do
@@ -13,12 +13,12 @@ class Lutok < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "5375d9b2d49d55cda41f53ba11c44a47b6c9fe76e52a5b3592bf48afda9b9871"
-    sha256 cellar: :any,                 arm64_sequoia: "cf023d7cb40f5d1a0fbb65a3c937a1bca17828e2e2356960af0a119bfeca6e81"
-    sha256 cellar: :any,                 arm64_sonoma:  "02acd0a9b44150ba2297dddee6eb3ca10f244ca63a093e5a655e2cf8eec1fad6"
-    sha256 cellar: :any,                 sonoma:        "0f73bf9da21d6a0a923303f03d2ae52373a1885e39eb050ed291e35d33a1934a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6d750bc1a48d2b4b621462e267437c33c32b0305ad4acb72c51900759068f5a5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e216fa951f1f38a59d2a4962c6d58e61ec90ac9d7f27403940cbd9a79c06c4ad"
+    manifest_sha256 "a216e85871548c197e56424664f8866f88888380cb43c1d44d62b9e20ed1ba0c"
+    sha256 cellar: :any, arm64_golden_gate: "822aa20e6e7f5f22070e8c3478d4b75444f56b1c39b2771f3a3cb94b3e48d25a"
+    sha256 cellar: :any, arm64_tahoe:       "27cf74055b3a16efe5394262bff61dd9b72ceb3275f6135533fe0c2538030181"
+    sha256 cellar: :any, arm64_sequoia:     "9e175638bc78fd7ef76893bd256a8a80fabd8d001aaee785b14c8e06011828a5"
+    sha256 cellar: :any, arm64_linux:       "7e1ef29bd167f2e7597715d4204160b3241dcf3b28e15f64335a5c64251332f1"
+    sha256 cellar: :any, x86_64_linux:      "501b6c2c0832d4ba04f92fb6b6fc4bcb0428c16622388c8db9f22a9731776ea9"
   end
 
   depends_on "autoconf" => :build
@@ -27,6 +27,8 @@ class Lutok < Formula
   depends_on "pkgconf" => [:build, :test]
 
   depends_on "lua"
+
+  deny_network_access!
 
   def install
     system "glibtoolize", "--force", "--install"

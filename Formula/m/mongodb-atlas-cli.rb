@@ -1,29 +1,36 @@
 class MongodbAtlasCli < Formula
   desc "Atlas CLI enables you to manage your MongoDB Atlas"
   homepage "https://www.mongodb.com/docs/atlas/cli/stable/"
-  url "https://github.com/mongodb/mongodb-atlas-cli/archive/refs/tags/atlascli/v1.53.2.tar.gz"
-  sha256 "decbbad9e9c9513fef64edf6cb6394044700badce6827912d3b3ebfb9230031e"
+  url "https://github.com/mongodb/mongodb-atlas-cli/archive/refs/tags/v1.60.2.tar.gz"
+  sha256 "ff13f3b4c44c383f7081e1b5e1d3e5f43d659f6d8b81db423e8c8527f920e478"
   license "Apache-2.0"
   head "https://github.com/mongodb/mongodb-atlas-cli.git", branch: "master"
 
   livecheck do
     url :stable
-    regex(%r{^atlascli/v?(\d+(?:\.\d+)+)$}i)
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6de58b616cef403fb54bca971152d183f08843b282726ac13e566db1222b77e3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3d4eb7ab5ec4418c6f00c30284727be54b7e4a309df57c4d0c947067fd1ba2fe"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1b1cc2a00ca6e1164c03a7f54c675cbc652d3be61a5d8c955c57b37ff175cf68"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a583b3ae74001f5213880dfe0b0b980e2f7ccd8143256e08aee8b12cc015ad0e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5ae3423a535c8784d57435e3fbf3800213ddc6feb9450c8f06b35c6ce3b28af4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3c9caf27ddc26422b4005f973bfaa4e103e368edb716a1ad3cfd509465303150"
+    manifest_sha256 "28b1b23c35f9dc0f677694a81933f2738431530346c6682fe5da73dc5f877fb6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "59e8bfae19b2acd29f91c3b937aed148c3e833d111b3adb23ec66e04dd006a11"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d66da7ad822035bfd68aba17e9d6db711dc9ad1e96bcfcd8f5e3524ed78fb31c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a781480ce4a5da7e729de56491b1ae95d40788b3df94001c356784e21ad56603"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "a9ab233ceab5d9c3e654024400bef5750bcb00e0bb92c5ea22caa557f3ca2e5e"
+    sha256 cellar: :any,                 x86_64_linux:      "2b214267b82af4277fe540b26cb01a0a2d990f7f09ee1744a8a7475e3f228ad8"
   end
 
   depends_on "go" => :build
   depends_on "mongosh"
 
   conflicts_with "atlas", "nim", because: "both install `atlas` executable"
+
+  # `test do` block expects an `unauthorized` error from cloud.mongodb.com
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["ATLAS_VERSION"] = version.to_s

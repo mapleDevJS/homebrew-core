@@ -1,16 +1,19 @@
 class Nuxi < Formula
   desc "Nuxt CLI (nuxi) for creating and managing Nuxt projects"
   homepage "https://github.com/nuxt/cli"
-  url "https://registry.npmjs.org/nuxi/-/nuxi-3.34.0.tgz"
-  sha256 "af09d01172c94901849d0122217b840ca1caca0415522852dd9c85721d68b158"
+  url "https://registry.npmjs.org/nuxi/-/nuxi-4.2.0.tgz"
+  sha256 "60618018064e74e46560b653130e8b416b35f66233835eb98e73d5b3dd91bc08"
   license "MIT"
   head "https://github.com/nuxt/cli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "693089e936014cb5f35ad32e8e8a07a64ab9e5d2c7deb3e5089bc6c5823d6c62"
+    manifest_sha256 "ad7d20e03e9218127c3a7d0f8c0c7da4f49f336e1df7939f47587a4c3efb2df2"
+    sha256 cellar: :any_skip_relocation, all: "d6f0e2c85bc684d6a3fc95f0d032594d8714939e7ce144c19dd4f5cd7f706876"
   end
 
   depends_on "node"
+
+  allow_network_access! :test
 
   def install
     system "npm", "install", *std_npm_args

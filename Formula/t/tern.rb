@@ -11,18 +11,18 @@ class Tern < Formula
   no_autobump! because: "`update-python-resources` cannot determine dependencies"
 
   bottle do
-    rebuild 7
-    sha256 cellar: :any,                 arm64_tahoe:   "e46ade560dae11e2b9648e11376b4c52deea6dbd1bfe81be681d99dd62eeb4a5"
-    sha256 cellar: :any,                 arm64_sequoia: "6e712c642363091318a957abf67d61d74d889a0e212e4524341f47feaac722ce"
-    sha256 cellar: :any,                 arm64_sonoma:  "473fb5430e09556facd8d2addcca1a69f266485f5e73ff23f9b3eb15201ff7f9"
-    sha256 cellar: :any,                 sonoma:        "d46ed204d49b0670c2de94063662bda2fd7d9e20e07bd24625053bbdcc3f8dd5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9428d38d4d3b50c4f3ee0e9fc5799235f3a9215e5eec66b2c32716c1cfb5c0a3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "89d5aaf7868a4a9149f232f8bb253252dad574563fb983b98343527ac4fd9762"
+    rebuild 9
+    manifest_sha256 "ef397f12d10a687847e36e60e78209ef0b0774627c4d53e815937d629ddf27ee"
+    sha256 cellar: :any, arm64_golden_gate: "2f8792cc5564670b095695582ce7a5702484ad164d3e3283a6725cc00bc94294"
+    sha256 cellar: :any, arm64_tahoe:       "b2a51e8185c05364051f5ffdf3e8f25e8e63bbc287a1e17815d3929869870e6b"
+    sha256 cellar: :any, arm64_sequoia:     "972ece72a1d99c200037818cf0679bd045e328638eafc445c950bbe0b0bfeb83"
+    sha256 cellar: :any, arm64_linux:       "9d1abb7ded8c2df166775fa8344a7b650b945f4477259bb6b681b58325e124f3"
+    sha256 cellar: :any, x86_64_linux:      "1119bfbce0c1a337fa872cbc2fd90be8580f5d5837a85c458f762921d17d1b42"
   end
 
-  depends_on "certifi"
+  depends_on "certifi" => :no_linkage
   depends_on "libyaml"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   on_linux do
     depends_on "attr" # for `getfattr`
@@ -94,8 +94,8 @@ class Tern < Formula
   end
 
   resource "pbr" do
-    url "https://files.pythonhosted.org/packages/ad/8d/23253ab92d4731eb34383a69b39568ca63a1685bec1e9946e91a32fc87ad/pbr-7.0.1.tar.gz"
-    sha256 "3ecbcb11d2b8551588ec816b3756b1eb4394186c3b689b17e04850dfc20f7e57"
+    url "https://files.pythonhosted.org/packages/5e/ab/1de9a4f730edde1bdbbc2b8d19f8fa326f036b4f18b2f72cfbea7dc53c26/pbr-7.0.3.tar.gz"
+    sha256 "b46004ec30a5324672683ec848aed9e8fc500b0d261d40a3229c2d2bbfcedc29"
   end
 
   resource "prettytable" do
@@ -148,6 +148,16 @@ class Tern < Formula
     sha256 "3239df9f44da632f96012472805d40a23281a991027ce11d2f45a6f24ac4c3da"
   end
 
+  # `pkg_resources` is gone from setuptools 81, so use `importlib.resources`
+  patch do
+    url "https://github.com/tern-tools/tern/commit/f2546fa2d39468ed8c1fd3e7438955547b35182a.patch?full_index=1"
+    sha256 "f4940c919c07ab00fbebe9d6145cba4d6a69bc902ee512c2b21f0bc9726c1288"
+    type :unofficial
+    resolves "https://github.com/tern-tools/tern/pull/1261"
+  end
+
+  allow_network_access! :build
+
   def install
     virtualenv_install_with_resources
   end
@@ -160,11 +170,7 @@ class Tern < Formula
   end
 
   test do
-    output = if OS.mac?
-      shell_output("#{bin}/tern report --image alpine:3.13.5 2>&1", 1)
-    else
-      shell_output("#{bin}/tern report --image alpine:3.13.5 2>&1")
-    end
+    output = shell_output("#{bin}/tern report --image alpine:3.13.5 2>&1", 1)
     assert_match "rootfs - Running command", output
     assert_path_exists testpath/"tern.log"
 

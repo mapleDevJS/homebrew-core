@@ -9,17 +9,21 @@ class NlohmannJson < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "a725d616ec6b8e4b1d9964c5a10f41c1aac753101f3527e750de6064f6e774ee"
     sha256 cellar: :any_skip_relocation, all: "df65065eb8504f15f8802b7c681df015a592a68336db7fe290eeeda59fa1e440"
   end
 
   depends_on "cmake" => :build
 
   # Fix to error: unknown type name 'char8_t' for clang, remove in next release
-  # PR ref: https://github.com/nlohmann/json/pull/4736
   patch do
     url "https://github.com/nlohmann/json/commit/34868f90149de02432ea758a29227a6ad74f098c.patch?full_index=1"
     sha256 "fb4db3640ce333b145b53acc64c78eb3011f57012dc4b9c6689d5d485d2434cd"
+    type :backport
+    resolves "https://github.com/nlohmann/json/pull/4736"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build",

@@ -1,9 +1,10 @@
 class Gromacs < Formula
   desc "Versatile package for molecular dynamics calculations"
   homepage "https://www.gromacs.org/"
-  url "https://ftp.gromacs.org/pub/gromacs/gromacs-2026.1.tar.gz"
-  sha256 "d95a313f56db7e05ee3a21e50f582fdee5176c2f60b900bab2461fd95c5e81be"
+  url "https://ftp.gromacs.org/pub/gromacs/gromacs-2026.4.tar.gz"
+  sha256 "58eda60979b124fcf9dff8b1b63cedfbc72fdb36d99e921dc1bdc310571098b6"
   license "LGPL-2.1-or-later"
+  compatibility_version 1
 
   livecheck do
     url "https://ftp.gromacs.org/pub/gromacs/"
@@ -11,12 +12,12 @@ class Gromacs < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "a251cb841fbf8a2f3b67f236c310d9533512945b0fbeeec2ac1510e6b638a4c5"
-    sha256                               arm64_sequoia: "3130e7ee83d460bcd366a6dbca8db5ae353a2ca52c8f6d15bf0f6b42ec355417"
-    sha256                               arm64_sonoma:  "68027f2275bd6c37f3cf68089fdaa7385f9a2f0d542333ae3041f8b4e69d9dba"
-    sha256                               sonoma:        "ac0c6d551978b96551339ecb78cf4d34886030cb69b1fcdcee694493b7ab611f"
-    sha256                               arm64_linux:   "c6d9150209e24005c68959723ee18d56680dd97bd1d9a9ff59abb87151d961de"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2c3e5871f11f53468331f0d77d1c17bee72d75d7e495e2a0811ffa0b4d172daf"
+    manifest_sha256 "299feae3e563128fb1fcf3a8e555d5a41c93e928dc73f8e409b9d15e9e271d6f"
+    sha256               arm64_golden_gate: "5affba3979351ffa97c3ddf146a80674cf4291cefbf66937ab5d4fca9e8ec352"
+    sha256               arm64_tahoe:       "dcec9b86ecc7c34bdc5692506283e9edfc6517611e2e1b3dcad8c70cb30e8fdb"
+    sha256               arm64_sequoia:     "d836f7818ebbb58f8ac48c8f37087a7a60bf8a7e620ff9eb9d7b59015bea8fb5"
+    sha256               arm64_linux:       "cfda23ff93f5a6bd6238e4cee31dae4c236f85e965911dac94bfd9b9d3cbe635"
+    sha256 cellar: :any, x86_64_linux:      "8709ec05de0f35d03dda35872516eb0db384abc024d514223514b5beefbd02fb"
   end
 
   depends_on "cmake" => :build
@@ -34,10 +35,14 @@ class Gromacs < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     # Non-executable GMXRC files should be installed in DATADIR
     inreplace "scripts/CMakeLists.txt", "CMAKE_INSTALL_BINDIR",
                                         "CMAKE_INSTALL_DATADIR"
+    # Completion workaround
+    inreplace "scripts/GMXRC.bash.cmakein", "$GMXBIN/gmx-completion", bash_completion/"gmx-completion"
 
     # Avoid superenv shim reference
     cc = DevelopmentTools.locate(ENV.cc)
@@ -58,8 +63,6 @@ class Gromacs < Formula
 
     gmx_simd = if Hardware::CPU.arm?
       "ARM_NEON_ASIMD"
-    elsif OS.mac? && MacOS.version.requires_sse4?
-      "SSE4.1"
     else
       "SSE2"
     end
@@ -78,9 +81,9 @@ class Gromacs < Formula
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
 
-    bash_completion.install "build/scripts/GMXRC" => "gromacs-completion.bash"
     bash_completion.install bin/"gmx-completion-gmx.bash" => "gmx-completion-gmx.bash"
     bash_completion.install bin/"gmx-completion.bash" => "gmx-completion.bash"
+    bash_completion.install "build/scripts/GMXRC.bash" => "gromacs"
     zsh_completion.install "build/scripts/GMXRC.zsh" => "_gromacs"
   end
 

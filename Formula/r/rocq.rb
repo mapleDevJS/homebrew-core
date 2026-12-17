@@ -2,16 +2,15 @@ class Rocq < Formula
   desc "Proof assistant for higher-order logic"
   homepage "https://rocq-prover.org/"
   license "LGPL-2.1-only"
-  revision 1
-  compatibility_version 1
+  compatibility_version 4
 
   stable do
-    url "https://github.com/rocq-prover/rocq/releases/download/V9.1.1/rocq-9.1.1.tar.gz"
-    sha256 "35cd03fc4193969b1cce01190340e5c129c1ba8f02242a9e6dff4b83be118759"
+    url "https://github.com/rocq-prover/rocq/releases/download/V9.3.1/rocq-9.3.1.tar.gz"
+    sha256 "2faee603cb93d283558ece301961d06ded0cb60cdb27d312b18e03d7002f53c3"
 
     resource "stdlib" do
-      url "https://github.com/rocq-prover/stdlib/releases/download/V9.0.0/stdlib-9.0.0.tar.gz"
-      sha256 "1ab6adc42dfc651ddc909604bae1a54ff5623cda837f93677a8b12aab9eec711"
+      url "https://github.com/rocq-prover/stdlib/releases/download/V9.2.0/stdlib-9.2.0.tar.gz"
+      sha256 "f2ee1cb0b9af3e7b20625f0e9ec4becb7a27bb453d53b9bc0ea3d67bc8b3142c"
     end
   end
 
@@ -21,12 +20,12 @@ class Rocq < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "115c48fed35576b8543ee131ce2e7d76aacbaf41bf26ba748da6e91318ac47e6"
-    sha256 arm64_sequoia: "6189d339f699d4741e897e3dd72b5e1b3166882cb5f8daaa0ee1e51577a98c95"
-    sha256 arm64_sonoma:  "00d13e12440801af1ca6c5511d1d25ed42aced5b2bb42156ad115add4abfb76e"
-    sha256 sonoma:        "d8cc0cb44561d73766ce10cdc1bdf105d07f98d0ba1cc478ea97d199500e4da3"
-    sha256 arm64_linux:   "0444ebaece6e0db5bff8c49dccdff11aeda920b641f5bef478ee54a667f7f59b"
-    sha256 x86_64_linux:  "d260c686d4408133e018b5035683bd963f4b0844af66f9890307929965f908b1"
+    manifest_sha256 "0065639f07dd1bc5a118f3bb5e5a6826e76af31d81c0b3514fe0e7b80f19a109"
+    sha256 arm64_golden_gate: "622c9b6253a02421518e223554bffb951c842bccb80fe70342df5d54a3739f63"
+    sha256 arm64_tahoe:       "af54b771abdb10caf05f651b1dfe217f7e198ecea4500a3910433d5b8b6a0b83"
+    sha256 arm64_sequoia:     "00a91efe05f46ff2d99af207bb7719458dbbdb37fffe39f8551df3ab75c272dd"
+    sha256 arm64_linux:       "2b002ab6f12ccd5fcb716555b707e4f860242de7afcc47d71b355f9cdda7c7a1"
+    sha256 x86_64_linux:      "97ea927a482a49c73469127a0c287d3984ae7415ad9d5f1da3181baad0180551"
   end
 
   head do
@@ -46,18 +45,19 @@ class Rocq < Formula
   uses_from_macos "m4" => :build
   uses_from_macos "unzip" => :build
 
+  deny_network_access!
+
   def install
     # Work around for https://github.com/Homebrew/homebrew-test-bot/issues/805
     if ENV["HOMEBREW_GITHUB_ACTIONS"] && !(Formula["ocaml-findlib"].etc/"findlib.conf").exist?
-      ENV["OCAMLFIND_CONF"] = Formula["ocaml-findlib"].opt_libexec/"findlib.conf"
+      ENV["OCAMLFIND_CONF"] = formula_opt_libexec("ocaml-findlib")/"findlib.conf"
     end
-    ENV.prepend_path "OCAMLPATH", Formula["ocaml-zarith"].opt_lib/"ocaml"
-    ENV.prepend_path "OCAMLPATH", Formula["ocaml-findlib"].opt_lib/"ocaml"
+    ENV.prepend_path "OCAMLPATH", formula_opt_lib("ocaml-zarith")/"ocaml"
+    ENV.prepend_path "OCAMLPATH", formula_opt_lib("ocaml-findlib")/"ocaml"
 
     packages = %w[rocq-runtime coq-core rocq-core coqide-server]
 
     system "./configure", "-prefix", prefix,
-                          "-mandir", man,
                           "-libdir", HOMEBREW_PREFIX/"lib/ocaml/coq",
                           "-docdir", pkgshare/"latex"
     system "make", "dunestrap"
@@ -79,7 +79,7 @@ class Rocq < Formula
   test do
     # Work around for https://github.com/Homebrew/homebrew-test-bot/issues/805
     if ENV["HOMEBREW_GITHUB_ACTIONS"] && !(Formula["ocaml-findlib"].etc/"findlib.conf").exist?
-      ENV["OCAMLFIND_CONF"] = Formula["ocaml-findlib"].opt_libexec/"findlib.conf"
+      ENV["OCAMLFIND_CONF"] = formula_opt_libexec("ocaml-findlib")/"findlib.conf"
     end
     (testpath/"testing.v").write <<~ROCQ
       Require Stdlib.micromega.Lia.
@@ -108,7 +108,7 @@ class Rocq < Formula
     ROCQ
     system bin/"rocq", "compile", testpath/"testing.v"
     # test ability to find plugin files
-    output = shell_output("#{Formula["ocaml-findlib"].bin}/ocamlfind query rocq-runtime.plugins.ltac")
+    output = shell_output("#{formula_opt_bin("ocaml-findlib")}/ocamlfind query rocq-runtime.plugins.ltac")
     assert_equal "#{HOMEBREW_PREFIX}/lib/ocaml/rocq-runtime/plugins/ltac", output.chomp
   end
 end

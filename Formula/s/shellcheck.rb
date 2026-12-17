@@ -1,21 +1,19 @@
 class Shellcheck < Formula
   desc "Static analysis and lint tool, for (ba)sh scripts"
   homepage "https://www.shellcheck.net/"
-  url "https://github.com/koalaman/shellcheck/archive/refs/tags/v0.11.0.tar.gz"
-  sha256 "8b07554f92e4fbfc33f1539a1f475f21c6503ceae8f806efcc518b1f529f7102"
+  url "https://github.com/koalaman/shellcheck/archive/refs/tags/v0.12.0.tar.gz"
+  sha256 "613e86f171ea29e9078e0503c7a97e0059fec6f9d77f10e314d7c7aea81dac2a"
   license "GPL-3.0-or-later"
   compatibility_version 1
   head "https://github.com/koalaman/shellcheck.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a8c12e69512ed369ded8a58cfb81c8d42eea53d8ac51119fe3f83e050e6a6f4d"
-    sha256 cellar: :any,                 arm64_sequoia: "8cba28650eef6739b81380743c58c323a8846c6ff1cf6fd730e434b945244e5c"
-    sha256 cellar: :any,                 arm64_sonoma:  "606603b04a41787ecbafc31c4e769e190719e9a24fdd3fc181e7f10ac92cbd17"
-    sha256 cellar: :any,                 arm64_ventura: "55dc4f40dd13d13d1075910cf0791344f3d9018d04d6fe5c1686710829354d10"
-    sha256 cellar: :any,                 sonoma:        "3608bc5b421ad7cd939f3a8e3268a3c8f6369948ed555afb9d269134a0bfabe6"
-    sha256 cellar: :any,                 ventura:       "31533a851f7dbc8a808a0787dccd80ce0a22e30c099b49e5d588ec555b3d0d93"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9b6289eca1e028a336e6090a7ab42efb47993c51194941c43fbe7d156f9f4270"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e84559495ee8f9719be30a9d8139a3016d2f448d31fc79ac4d135ab86a228404"
+    manifest_sha256 "ed5439e00daf988d4ef31e173ec8500babbab66781b57dafeb47e155065671b1"
+    sha256 cellar: :any, arm64_golden_gate: "331c9a6569e280efe67a1af425c8d7fb2aad24d4a15ee2d485e640b3c9b7eef3"
+    sha256 cellar: :any, arm64_tahoe:       "f4bb7b15eea98c898c7d24c4b5fc5ae761051a78c19536329680098a0289a630"
+    sha256 cellar: :any, arm64_sequoia:     "13e470091ae07c804f7ac0dcfcea8045df825d06d3873f16ba1d654df48e4065"
+    sha256 cellar: :any, arm64_linux:       "87d8960b71213bb53c2bc2e6af1c8ec85594f1f3251ed8143cab5d55b51b77b7"
+    sha256 cellar: :any, x86_64_linux:      "7a4797d7b63302c66f30861ba87c3a084521a4e57fe3c6c5adcf4228c4bac8fd"
   end
 
   depends_on "cabal-install" => :build
@@ -25,12 +23,15 @@ class Shellcheck < Formula
 
   uses_from_macos "libffi"
 
-  def install
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
+  deny_network_access!
 
+  def fetch
     system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args
     system "./manpage"
     man1.install "shellcheck.1"
   end

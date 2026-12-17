@@ -21,11 +21,14 @@ class PariSeadataBig < Formula
 
   bottle do
     rebuild 2
+    manifest_sha256 "074e2915d6b5b85b54be29037303dc61c5da58e6affea51f550bf62042636b02"
     sha256 cellar: :any_skip_relocation, all: "8496957de3bd265c052909b4be4b66ab8e2e37133ccc50219600549293f5b6a1"
   end
 
   depends_on "pari"
   depends_on "pari-seadata"
+
+  deny_network_access!
 
   def install
     (share/"pari/seadata").install Dir["#{buildpath}/seadata/sea*"]
@@ -34,7 +37,7 @@ class PariSeadataBig < Formula
 
   test do
     term = "-812742150726123010437180630597083*y^19"
-    output = pipe_output("#{Formula["pari"].opt_bin}/gp -q", "ellmodulareqn(503)").chomp
+    output = pipe_output("#{formula_opt_bin("pari")}/gp -q", "ellmodulareqn(503)").chomp
     assert_match term, output
   end
 end

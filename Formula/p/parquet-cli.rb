@@ -1,13 +1,18 @@
 class ParquetCli < Formula
   desc "Apache Parquet command-line tools and utilities"
   homepage "https://parquet.apache.org/"
-  url "https://github.com/apache/parquet-java/archive/refs/tags/apache-parquet-1.17.0.tar.gz"
-  sha256 "01c6c901bc54ab730c0fcaf57372b90c2d176fab9b6e398372590d749f44c362"
+  url "https://github.com/apache/parquet-java/archive/refs/tags/apache-parquet-1.18.2.tar.gz"
+  sha256 "713252b84a1a1efb19bdaef1a36e8c2f49b7f2b4edc881f63f37e081a31c0938"
   license "Apache-2.0"
-  head "https://github.com/apache/parquet-mr.git", branch: "master"
+  head "https://github.com/apache/parquet-java.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "f9d7e23619cb97986ab5edc76d4f1941cc0729691f0b69404a6efbff0ee6cbfa"
+    manifest_sha256 "9aa2abc897f86177e3c70f202db391366dbbd1d97d9b1ea5d272ed6df7bcaf65"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8713f55ba235584eaf9f96d63bbb247307bd466c35f8c23cd79d352649f64b94"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8713f55ba235584eaf9f96d63bbb247307bd466c35f8c23cd79d352649f64b94"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8713f55ba235584eaf9f96d63bbb247307bd466c35f8c23cd79d352649f64b94"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "dce068d0bbfed40a698766c0d9fd393eb1f43044ee4caff0d60e9067f6d10d9e"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "dce068d0bbfed40a698766c0d9fd393eb1f43044ee4caff0d60e9067f6d10d9e"
   end
 
   depends_on "maven" => :build
@@ -22,11 +27,12 @@ class ParquetCli < Formula
       system "mvn", "dependency:copy-dependencies"
       libexec.install "target/parquet-cli-#{version}.jar"
       libexec.install Dir["target/dependency/*"]
-      (bin/"parquet").write <<~EOS
+      openjdk_bin = dep("openjdk").opt_bin
+      (bin/"parquet").write <<~SH
         #!/bin/sh
         set -e
-        exec "#{Formula["openjdk@21"].opt_bin}/java" -cp "#{libexec}/*" org.apache.parquet.cli.Main "$@"
-      EOS
+        exec "#{openjdk_bin}/java" -cp "#{libexec}/*" org.apache.parquet.cli.Main "$@"
+      SH
     end
 
     (pkgshare/"test").install "parquet-avro/src/test/avro/stringBehavior.avsc"

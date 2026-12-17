@@ -1,22 +1,28 @@
 class Jj < Formula
   desc "Git-compatible distributed version control system"
   homepage "https://github.com/jj-vcs/jj"
-  url "https://github.com/jj-vcs/jj/archive/refs/tags/v0.40.0.tar.gz"
-  sha256 "ca45f2b866ce2fa25c7fc485e6b168cf055a39b1eab0ea170738c0b7e86d3b33"
+  url "https://github.com/jj-vcs/jj/archive/refs/tags/v0.48.0.tar.gz"
+  sha256 "2d93a81fdec6ea90e40dc50f781bbdab0b91cfbf47724b37ffdfec23f8b71a52"
   license "Apache-2.0"
   compatibility_version 1
   head "https://github.com/jj-vcs/jj.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6a084677111387fae1fcefe58dbef9279fc64f538d947141e31dd66fe56d761a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f87a9ca6764b4f0a50a92e2177368cbc1b33185e7ff9f588ecf6039987cb325a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5840611c17062cf1e9c846562aade986f84a86c0fc1752e377532b2fcac5dc5e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "44aa5827cb460127edfefe89bed75999aa0d231ef3f7822680522c8f20ec24ff"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2f4006106855ee07ca69b4f8a9e8da228b1e0a9180cb6d3e208de151335f12e5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7bc31003d66b4b9e812e5a34cce03f1cd7405e7607ecbd09f5291b6e283a8885"
+    manifest_sha256 "9863bb634c22682fe3bca37d9924f6d602c29935618df5cbe7018ee098987da8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5609e575abee770467bddc678a293ab45df303048fc9fda60b85e29d55e2837f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ac1538951e330bf22226b6df75fa8ded663ef98f169e90b86e409aa90c86be5c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c1a6ecf520ed02246dcd0444f3b00ba01c6aa49987a7ecbc8aa4e560dc290d45"
+    sha256 cellar: :any,                 arm64_linux:       "e5b60e2fe58c044e746174a7397ad6ee0960181161b7e20166cf333b2d1a44e8"
+    sha256 cellar: :any,                 x86_64_linux:      "5712ed969b199f6aac300ce391b55ad15d725f211664c19ba20a62b7a8df650a"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "cli")

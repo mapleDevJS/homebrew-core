@@ -1,18 +1,18 @@
 class Secretspec < Formula
   desc "Declarative secrets management tool"
   homepage "https://secretspec.dev"
-  url "https://github.com/cachix/secretspec/archive/refs/tags/v0.8.2.tar.gz"
-  sha256 "bb93d9897f80592e249ea14b65bb2b3703c3cc97006c0497ef899681566f2181"
+  url "https://github.com/cachix/secretspec/archive/refs/tags/v0.22.0.tar.gz"
+  sha256 "e7f0cbf293a9ce97b7cb598a168d4f16d24adc8603a0d84a7c6404e52b0ed982"
   license "Apache-2.0"
   head "https://github.com/cachix/secretspec.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "971b57133919468a2c2b7c1cc60a342bfaf9f728b486cd8f5246e503da136262"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "9c1098450fce56543a74dd20a542e18197eab8ca4085e2c258337b65c5ad8fe8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2cec6fcc98a8810b7c0d3c76fe944cbf0b61cda114a09e4c126f3413710a0689"
-    sha256 cellar: :any_skip_relocation, sonoma:        "c0b55bdc6211ba63fec47c81951440e16ebeb7c90e2734cc5ba08bd08debbbb4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b5e4c1704e68f06a7d75ede413736e1d04cc996ce80c8af847692dd6a599ded8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "aefc6c87ee8d275078812f42aa1cba414e4e783a0ed292f850b2117da752bf28"
+    manifest_sha256 "0cba6476f2d7ab3f8ede41f4e6d079aa13af934aef8215312384c073c909cafc"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "28a7eec84590307d90ba9d6758608bbb5f83daa430beddb65190c809a7aea04f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a020227f3ad7d21491730454eeff5d968f0d9ce9fa56136b62b222c1550c6504"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "929273b88c142f927434200acbf4a1d72e17e1c49a24f0b15ad93cde40e7dba7"
+    sha256 cellar: :any,                 arm64_linux:       "671659ca0145b0f7013486a1dd487f9a408636ee9f417c55bbda339da0508d21"
+    sha256 cellar: :any,                 x86_64_linux:      "b4b22ef5ef64cd70f29b439116135243497d515c70221df81ef635f05945e5f5"
   end
 
   depends_on "pkgconf" => :build
@@ -22,8 +22,15 @@ class Secretspec < Formula
     depends_on "dbus"
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     system "cargo", "install", *std_cargo_args(path: "secretspec")
+    generate_completions_from_executable(bin/"secretspec", "completions")
   end
 
   test do

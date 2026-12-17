@@ -1,19 +1,20 @@
 class Taglib < Formula
   desc "Audio metadata library"
   homepage "https://taglib.org/"
-  url "https://taglib.github.io/releases/taglib-2.2.1.tar.gz"
-  sha256 "7e76b5299dcef427c486bffe455098470c8da91cf3ccb9ea804893df57389b5e"
-  license all_of: ["LGPL-2.1-only", "MPL-1.1"]
+  url "https://taglib.org/releases/taglib-2.3.2.tar.gz"
+  sha256 "3ca2d8afaa7f1cf7f6ed10e511ebc368bfacd6dcaa3dbfa690b89e502e8963dc"
+  license any_of: ["LGPL-2.1-only", "MPL-1.1"]
   compatibility_version 1
   head "https://github.com/taglib/taglib.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "9315a7d9f236c78d35ac88daee8705298e425718f97ce3494bde03bdb8506426"
-    sha256 cellar: :any,                 arm64_sequoia: "6d1d590a442ccc669c24fa9b8727962bab762682044cc321cca18fd5a739b005"
-    sha256 cellar: :any,                 arm64_sonoma:  "a0773f69906e88dc041d145156d5686e7737932081ddd98a2593ec3ef423d130"
-    sha256 cellar: :any,                 sonoma:        "24e7ccdd3c1259ccb23f4e2095171d26867721811bb140a5c9f863377e09debb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f6178db89831024c5de4baef2d8a1164a4959b744596bf1540b670d6da623ad9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4daf489c39964118ce9ce2d818ce33b672c31c56f656a8210865ce315bfb835c"
+    manifest_sha256 "e99b94b2c19e95cb265afd7a37437698f6774ec28c59e67122d3515826c39dd3"
+    sha256 cellar: :any, arm64_golden_gate: "b1f9a63c6bce451b0355942da7792231f2b4be533d5dbc1328888259939708d3"
+    sha256 cellar: :any, arm64_tahoe:       "d8c52b4c84c767b812813e014c4a4bf07d5906e281cc9d12c3e2a41d6de5b4a5"
+    sha256 cellar: :any, arm64_sequoia:     "d0c4b888ad066f830a5725ae3cee6c96b871193214303629fb9f484e15e519f0"
+    sha256 cellar: :any, arm64_sonoma:      "ce74ab9da6700f72cd203c363e942697dfe90b53973d9b0e83b9b908108c0102"
+    sha256 cellar: :any, arm64_linux:       "63a94c6608f23e771db76356722dd56e6af83504ebc6b39542577520b39c9a63"
+    sha256 cellar: :any, x86_64_linux:      "a7d97e83d422731fb5754c56db9cc0e861df08e319c92d51f6b4875a04322062"
   end
 
   depends_on "cmake" => :build
@@ -22,6 +23,8 @@ class Taglib < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     args = %w[-DWITH_MP4=ON -DWITH_ASF=ON -DBUILD_SHARED_LIBS=ON]

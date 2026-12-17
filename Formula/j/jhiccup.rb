@@ -1,7 +1,7 @@
 class Jhiccup < Formula
   desc "Measure pauses and stalls of an app's Java runtime platform"
   homepage "https://www.azul.com/products/components/jhiccup/"
-  url "https://www.azul.com/files/jHiccup-2.0.10-dist.zip"
+  url "https://www.azul.com/wp-content/uploads/jHiccup-2.0.10-dist.zip"
   sha256 "7bb1145d211d140b4f81184df7eb9cea90f56720ad7504fac43c0c398f38a7d8"
   license any_of: ["CC0-1.0", "BSD-2-Clause"]
 
@@ -12,19 +12,22 @@ class Jhiccup < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "d663ba0ac063cd3d3522f90cb7d0db50c2408b16167d0292bb36e32f73471564"
     sha256 cellar: :any_skip_relocation, all: "010529211ca43ed531a37e60a1c33ee7a38b823038d204992713461c4ef4b56c"
   end
+
+  deny_network_access!
 
   def install
     bin.install "jHiccup", "jHiccupLogProcessor"
 
     # Simple script to create and open a new plotter spreadsheet
-    (bin/"jHiccupPlotter").write <<~EOS
+    (bin/"jHiccupPlotter").write <<~SH
       #!/bin/sh
       TMPFILE="/tmp/jHiccupPlotter.$$.xls"
       cp "#{prefix}/jHiccupPlotter.xls" $TMPFILE
       open $TMPFILE
-    EOS
+    SH
 
     prefix.install "jHiccup.jar"
     prefix.install "jHiccupPlotter.xls"

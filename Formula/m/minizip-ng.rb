@@ -1,19 +1,21 @@
 class MinizipNg < Formula
   desc "Zip file manipulation library with minizip 1.x compatibility layer"
   homepage "https://github.com/zlib-ng/minizip-ng"
-  url "https://github.com/zlib-ng/minizip-ng/archive/refs/tags/4.1.0.tar.gz"
-  sha256 "85417229bb0cd56403e811c316150eea1a3643346d9cec7512ddb7ea291b06f2"
+  url "https://github.com/zlib-ng/minizip-ng/archive/refs/tags/4.2.2.tar.gz"
+  sha256 "71af7b9799856d8b03619df3949e9c1be9703f8de0795af71399ba283cb27aac"
   license "Zlib"
+  compatibility_version 1
   head "https://github.com/zlib-ng/minizip-ng.git", branch: "develop"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "1c5d344d8e472115ba7088e581d5db6e572a8a0552917df353380bcf5eb53b6a"
-    sha256 cellar: :any,                 arm64_sequoia: "c39144f2361315036eb8d8d2e921057258630455734966530a5ba5efb2c7ab6c"
-    sha256 cellar: :any,                 arm64_sonoma:  "cef7c1e74c9196b64aede7f40e391907a783738955c8f943b8be48e3fa6fb0cb"
-    sha256 cellar: :any,                 sonoma:        "cdf7ea3520821d64e900f83ecd91fcdf45f35c9094e044b9420bc41f82b60a5a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4374f85c5cfcc5f9ae93a213c482cd643b423416f3a3f27f6b5a297559df24c4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ca71475bc122013714a7ea36f94d6862368cc8a03ef6ae89631cec6743c6a6b0"
+    manifest_sha256 "0aee41f25106cfe84eb54604db5c1af59ba76011fe874d6d380d830e0633ce2a"
+    sha256 cellar: :any, arm64_golden_gate: "81460fc2051e9935453ba3a1f8aa8cceedf986ac71117c092fec33e31f1c9fff"
+    sha256 cellar: :any, arm64_tahoe:       "8cab9fe8070040f62235accd234ee50857f8499dc42866edbe6575e20899afe5"
+    sha256 cellar: :any, arm64_sequoia:     "a6bddf61850919db0f00c2db6e8df33b590b255765c26fe47fc7fd0dd314852c"
+    sha256 cellar: :any, arm64_sonoma:      "7341652834f05bd3a3e851e87c11ee30c63778b9b94afb1b5ba333414fe90882"
+    sha256 cellar: :any, sonoma:            "00adbf770209ca79b14e81a72b2e50098cc5fb16aeb0373e2713a52f95544e5a"
+    sha256 cellar: :any, arm64_linux:       "9a811e393d62ac722750aa8ff09ec1a2d3ede379e8eee27204409d37bfab2dfd"
+    sha256 cellar: :any, x86_64_linux:      "0f02d738511328c8c08a9a424bb06d44df5eaf23386767d815d45f02ba8be17e"
   end
 
   depends_on "cmake" => :build
@@ -24,15 +26,18 @@ class MinizipNg < Formula
   uses_from_macos "bzip2"
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     args = %w[
       -DMZ_FETCH_LIBS=OFF
       -DMZ_LIB_SUFFIX=-ng
       -DMZ_LIBCOMP=OFF
+      -DMZ_PPMD=OFF
       -DMZ_ZLIB=ON
     ]
 

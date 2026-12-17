@@ -1,8 +1,8 @@
 class Libcap < Formula
   desc "User-space interfaces to POSIX 1003.1e capabilities"
   homepage "https://sites.google.com/site/fullycapable/"
-  url "https://mirrors.edge.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.77.tar.xz"
-  sha256 "897bc18b44afc26c70e78cead3dbb31e154acc24bee085a5a09079a88dbf6f52"
+  url "https://mirrors.edge.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.78.tar.xz"
+  sha256 "0d621e562fd932ccf67b9660fb018e468a683d7b827541df27813228c996bb11"
   license all_of: ["BSD-3-Clause", "GPL-2.0-or-later"]
   compatibility_version 1
 
@@ -12,11 +12,15 @@ class Libcap < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "6cafec8e7f42270d9bb2c5dac6128cbbf9d0d09095aa3d39d63d23a92ec663c7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "564227961f58a88d94ddea146625a6aba87f456f8a66b06e005c0c6f53552956"
+    rebuild 1
+    manifest_sha256 "3fa68d31b5d9aeff97f8c251649842c0c0eeee53bcb5f578f306a00194da3084"
+    sha256 cellar: :any, arm64_linux:  "ace490a7344980dcb006d0f32699648006b8fdfd5ac51de04c6106d142ef467e"
+    sha256 cellar: :any, x86_64_linux: "18ad05f305a2ce9c296a0651d06a475788c435e10aec75924838d40fc67c516b"
   end
 
   depends_on :linux
+
+  deny_network_access!
 
   def install
     system "make", "install", "prefix=#{prefix}", "lib=lib", "RAISE_SETFCAP=no"

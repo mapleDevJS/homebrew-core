@@ -1,9 +1,10 @@
 class Rebar3 < Formula
   desc "Erlang build tool"
   homepage "https://rebar3.org"
-  url "https://github.com/erlang/rebar3/archive/refs/tags/3.27.0.tar.gz"
-  sha256 "985cae6e957334cfa549190b9f5efb9185c184a18fc181c87b8dde096ba79f38"
+  url "https://github.com/erlang/rebar3/archive/refs/tags/3.28.1.tar.gz"
+  sha256 "6f2200d770da84ddd9fee1509d5a0530179e69d286e2ac2b5fa21fbf88ec6ba7"
   license "Apache-2.0"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -11,19 +12,19 @@ class Rebar3 < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "94b3bd9f293d74e1dc1b73bfc720da505e1231e47a37dc16dcc0692a42841361"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ee39f3c79763195428824f9321846d9f06d87eeb55bb61e2fe8abbe28e7b046a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ceaf0897426411e3ca0d2d9b813c5a00b6258a3a79f0f6db5310102c317b09eb"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0530db6336388349156d54bd48dc901762e9e2400f3451672c06e5760fd6a79d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "085765e94871855b1b5234c97cf96deadb21fe3b34635e32f1310e40c0d70fc7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "959e9d042c97cb228e137556169daa64f8c8823a8127a0f0123db68f876eabfe"
+    manifest_sha256 "2e4b81e18f19c2b709e983cf71c539ca6e3a6a1f4847e00b557532851a41d723"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b4e422a7f41bd27cd324cea5c8d8c6e09eae42f929cc23e8c1e1d46f01d4860f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "949d32a14b575f94857cc7931312ffdcfa64cbeac8500f1e0277626e62bbf853"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "481044efa07f80d31b086770ddbeba3f2f8afa633d896c84bbc0b19a6f7a36af"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "aa87b510deaf1dd1d0f09ad7427ade4e1cfb52e988e4f5e997167419b1406ee0"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "c660dfba271980ee63c06e10d560f2e94c869ec688ece776c70e36d16976dc71"
   end
 
-  depends_on "erlang@26" => [:build, :test]
-  depends_on "erlang"
+  depends_on "erlang@27" => [:build, :test]
+  depends_on "erlang" => :test
 
   def install
-    erlang_build_dep = deps.find { |dep| dep.build? && dep.name.match?(/^erlang@\d+$/) }&.to_formula
+    erlang_build_dep = deps("erlang").build.first&.to_formula
     odie "Could not find build-time erlang!" if erlang_build_dep.blank?
 
     # To guarantee compatibility with various erlang versions, build with an older erlang.
@@ -35,7 +36,7 @@ class Rebar3 < Formula
     end
 
     # Ensure we're building with versioned `erlang`
-    ENV.remove "PATH", "#{Formula["erlang"].opt_bin}:"
+    ENV.remove "PATH", "#{formula_opt_bin("erlang")}:"
     system "./bootstrap"
     bin.install "rebar3"
 
@@ -45,14 +46,10 @@ class Rebar3 < Formula
   end
 
   test do
-    deps.each do |dep|
-      next unless dep.name.match?(/^erlang(@\d+)?$/)
-
+    deps("erlang").each do |dep|
       erlang = dep.to_formula
-      erlang_bin = erlang.opt_bin
-      erlang_version = erlang.version.major
-      with_env(PATH: "#{erlang_bin}:#{ENV["PATH"]}") do
-        assert_match "OTP #{erlang_version}", shell_output("#{bin}/rebar3 --version")
+      with_env(PATH: "#{erlang.opt_bin}:#{ENV["PATH"]}") do
+        assert_match "OTP #{erlang.version.major}", shell_output("#{bin}/rebar3 --version")
       end
     end
   end

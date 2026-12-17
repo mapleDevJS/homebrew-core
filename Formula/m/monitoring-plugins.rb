@@ -1,29 +1,27 @@
 class MonitoringPlugins < Formula
   desc "Plugins for nagios compatible monitoring systems"
   homepage "https://www.monitoring-plugins.org"
-  url "https://www.monitoring-plugins.org/download/monitoring-plugins-2.4.0.tar.gz"
-  sha256 "e5dfd4ad8fde0a40da50aab3aff6d9a27020b8f283e332bc4da6ef9914f4028c"
+  url "https://www.monitoring-plugins.org/download/monitoring-plugins-3.0.3.tar.gz"
+  sha256 "a1df32ef4791defd5418907b54be1549c81598fd02e339c4595d2d26107b3280"
   license "GPL-3.0-or-later"
+  revision 1
 
   livecheck do
-    url "https://www.monitoring-plugins.org/download/"
-    regex(/href=.*?monitoring-plugins[._-]v?(\d+(?:\.\d+)+)\.t/i)
+    url "https://github.com/monitoring-plugins/monitoring-plugins"
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:    "e611a641792258e275bfcf3d98669753a3740e5815ccfb6c7e0ef1cc104a13f4"
-    sha256 cellar: :any, arm64_sequoia:  "3e652bea8db767df61aa87f55194af9a9a181272681ddf7300ee4a8d5dde3468"
-    sha256 cellar: :any, arm64_sonoma:   "f8eee9b8e4b8300633bd73e365aa6e2daffcca7a58962ef7f20064b1bb378e12"
-    sha256 cellar: :any, arm64_ventura:  "0a6a841f7d31c47c25418a08bcbe3622e95ec5a9cdc31aef8f95c7630c64f3fd"
-    sha256 cellar: :any, arm64_monterey: "a5d15e7a30db8d11d30973cd12985e6fb62f95fa74c73696d960912f52492e40"
-    sha256 cellar: :any, sonoma:         "8e139e077e10f664e33c4dafa4bc404d6bf47bcf1e82bfa5c1a8daa481a85af3"
-    sha256 cellar: :any, ventura:        "3407ba5eda8acc2806ab7eec27af3f339852b857cf935954fca1c7ab38c75bf0"
-    sha256 cellar: :any, monterey:       "6879fa228c284f01e3688078e66b7a0374012e37147183cfa08c5d9ff1b0e47e"
-    sha256               arm64_linux:    "2caa7d52925b286737f83a15a800de15edbbc4d280756b9ab268cd4e810b42ba"
-    sha256               x86_64_linux:   "27b58371aa6e210a9510c9fd0b64ed2f0923425b336eeda2b5c9eb0fd08509ac"
+    manifest_sha256 "13805168032c13f6ac8b6cdaabc5cd6159e604fd1ba2a8ecc4fef193c2b97790"
+    sha256 arm64_golden_gate: "a7c52cb5aa2883a94632674f9c1da385c3df61f876efb983714477792a9e0334"
+    sha256 arm64_tahoe:       "c949d37e61b3d7f3ed660a6889dc83403db7371b23dbe56b5046e790ec9d8443"
+    sha256 arm64_sequoia:     "e227db34ff6033f9985616bec73395e2f5ff397916e1e42ce91ce3f876d69d79"
+    sha256 arm64_linux:       "f6788742b50736b09a571c0733f38f2b7f884b8a6c971f1414364fe217114979"
+    sha256 x86_64_linux:      "5f9570bf8d57e886a792ba905e858a2a795b9c289dad42c007882c66fb319292"
   end
 
-  depends_on "openssl@3"
+  depends_on "net-snmp"
+  depends_on "openssl@4"
 
   on_macos do
     depends_on "gettext"
@@ -35,13 +33,33 @@ class MonitoringPlugins < Formula
 
   conflicts_with "nagios-plugins", because: "both install their plugins to the same folder"
 
+  # Fix check_snmp build at the site upstream missed when renaming `USE_OPENSSL`
+  # Fix check_snmp build against net-snmp without the legacy `DEFAULT_SNMP_VERSION` alias
+  patch do
+    url "https://github.com/monitoring-plugins/monitoring-plugins/commit/09c05ab8d1838c7a39654cfef00eccfc105feb95.patch?full_index=1"
+    sha256 "a22583a8802126c2332179231d4f0fbda2c175e44d9830b9c88073624debf9c8"
+    type :backport
+    resolves "https://github.com/monitoring-plugins/monitoring-plugins/pull/2319"
+  end
+
+  # Backport support for OpenSSL 4
+  patch do
+    file "Patches/monitoring-plugins/openssl-4.0.diff"
+    type :backport
+    resolves "https://github.com/monitoring-plugins/monitoring-plugins/pull/2326"
+  end
+
+  allow_network_access! :test
+
   def install
     # workaround for Xcode 14.3
     ENV.append "CFLAGS", "-Wno-implicit-function-declaration" if DevelopmentTools.clang_build_version >= 1403
 
+    openssl_prefix = dep("openssl").opt_prefix
     args = %W[
       --libexecdir=#{libexec}/sbin
-      --with-openssl=#{Formula["openssl@3"].opt_prefix}
+      --with-openssl=#{openssl_prefix}
+      --with-netsnmpconfig-command=#{formula_opt_bin("net-snmp")}/net-snmp-config
     ]
 
     system "./configure", *args, *std_configure_args

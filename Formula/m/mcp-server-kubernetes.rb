@@ -1,20 +1,22 @@
 class McpServerKubernetes < Formula
   desc "MCP Server for kubernetes management commands"
   homepage "https://github.com/Flux159/mcp-server-kubernetes"
-  url "https://registry.npmjs.org/mcp-server-kubernetes/-/mcp-server-kubernetes-3.4.0.tgz"
-  sha256 "fdc8448856e2e5e23c9d141d1cc6aa823b7b6cc6721dd9a31d22435751f64d63"
+  url "https://registry.npmjs.org/mcp-server-kubernetes/-/mcp-server-kubernetes-4.2.5.tgz"
+  sha256 "2a6402035c9c21a04577466059d401e52347940b660cc3bee319d879334f044f"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "168bcd71f2d36cbf73ff8c851eb05e4aa8e1c7efb64d64425a5083c1aeb5d37b"
-    sha256 cellar: :any,                 arm64_sequoia: "061eda4cc8ba769c110cd47cec8cf6f627b9b076e780b2a5988db7dcfa0bc2c0"
-    sha256 cellar: :any,                 arm64_sonoma:  "061eda4cc8ba769c110cd47cec8cf6f627b9b076e780b2a5988db7dcfa0bc2c0"
-    sha256 cellar: :any,                 sonoma:        "d5b0e727a31e71db83021dfce3d3d5d4db3a77ff49a131c8442d5154a787886c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e88c1b5478c33f1b9b5ba41e129d465a027b82dc6b17ff86bb0eda9fd17a5a1d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c04500b78fea05dfd398d05cf4b2078b4b348e4aa847a8cd5255328e0f6726dc"
+    manifest_sha256 "55bc956c30b32baec7d85486fb757a6a0e7ef168fdccc5657de14f80631d43b7"
+    sha256 cellar: :any, arm64_golden_gate: "8be8508c7a18eb1ac242fcc8d9b3974bfdd65300950005a0c772d8c0c62e12f6"
+    sha256 cellar: :any, arm64_tahoe:       "8be8508c7a18eb1ac242fcc8d9b3974bfdd65300950005a0c772d8c0c62e12f6"
+    sha256 cellar: :any, arm64_sequoia:     "8be8508c7a18eb1ac242fcc8d9b3974bfdd65300950005a0c772d8c0c62e12f6"
+    sha256 cellar: :any, arm64_linux:       "b7a50395fbf52530a849fa3f1b6f2cafb44fe41133a550b6badb4f1e0d16d8ce"
+    sha256 cellar: :any, x86_64_linux:      "70f24016286a19601daa19dca80c8a2dea4272d4a1d6e10841393f3d1150fe7f"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args
@@ -24,7 +26,7 @@ class McpServerKubernetes < Formula
     os = OS.kernel_name.downcase
     arch = Hardware::CPU.intel? ? "x64" : Hardware::CPU.arch.to_s
     node_modules = libexec/"lib/node_modules/mcp-server-kubernetes/node_modules"
-    node_modules.glob("{bare-fs,bare-os,bare-url}/prebuilds/*")
+    node_modules.glob("{bare-buffer,bare-fs,bare-path,bare-os,bare-url}/prebuilds/*")
                 .each { |dir| rm_r(dir) if dir.basename.to_s != "#{os}-#{arch}" }
   end
 

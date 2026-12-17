@@ -1,30 +1,21 @@
 class Netpbm < Formula
   desc "Image manipulation"
   homepage "https://netpbm.sourceforge.net/"
-  # Maintainers: Look at https://sourceforge.net/p/netpbm/code/HEAD/tree/
-  # for stable versions and matching revisions.
-  url "https://svn.code.sf.net/p/netpbm/code/stable", revision: "5175"
-  version "11.02.23"
+  # We track "super stable" release series as subversion checkouts are not allowed for stable url
+  url "https://downloads.sourceforge.net/project/netpbm/super_stable/10.86.51/netpbm-10.86.51.tgz"
+  sha256 "17d41387e7343da10925690b813ba91c6bd901b417e51500ba4272556a4e5302"
   license "GPL-3.0-or-later"
-  version_scheme 1
-  compatibility_version 1
+  version_scheme 2
+  compatibility_version 2
   head "https://svn.code.sf.net/p/netpbm/code/trunk"
 
-  livecheck do
-    url "https://sourceforge.net/p/netpbm/code/HEAD/log/?path=/stable"
-    regex(/Release\s+v?(\d+(?:\.\d+)+)/i)
-    strategy :page_match
-  end
-
-  no_autobump! because: :incompatible_version_format
-
   bottle do
-    sha256 arm64_tahoe:   "9e1d26b1727bc4ebae91c3548b6c86c7834147816f9d57365262dd9b6d088ec7"
-    sha256 arm64_sequoia: "52ae7ab2ca13d4aa982c4d0967266a4fe2ea80d591147fc2eb5e22db379139a5"
-    sha256 arm64_sonoma:  "66056550ea849f60574e93ea65b4d3bcbda942e5c0fdfa8968ed9e74ce77f87f"
-    sha256 sonoma:        "85941e1440bb2be9ef240d164b5f2e5161daef73a4ecb6f277e88bd78bc49487"
-    sha256 arm64_linux:   "ef62b175b3168a6a263a6b366e1a2dcc2a5cebe7568d75aba59bcc7da058d797"
-    sha256 x86_64_linux:  "4a74682213e8d51885fd91fa2b107669ebbe06ee3f872ccd9d92208571457992"
+    manifest_sha256 "c68dc7e5168f5ae16a23ee2f6d56472e87df2cf4dbfa39b3985491eab3fabaa4"
+    sha256 arm64_golden_gate: "ed9cb4f4f4594ef2c5d2afd7e5ba7bea80bd9d1bbb8d042302385fdce5caa05e"
+    sha256 arm64_tahoe:       "3e19506a833bc9090193d61b2c19b348a02ab377d743824f9d16db9e57ea1726"
+    sha256 arm64_sequoia:     "5c3d55c105decbc650943223197f02a6a35d08c9011a3ed8ce537332a1ff842c"
+    sha256 arm64_linux:       "cb22b0c20d45f0a62b274b8ce0d7c30d1231142f110cd8260007b7bd3f1b8bf6"
+    sha256 x86_64_linux:      "4d4afc6d0bc8f5806f2128fd96e868047b5f75b79e90b38f9367d8bb2ea47f47"
   end
 
   depends_on "pkgconf" => :build
@@ -43,18 +34,7 @@ class Netpbm < Formula
 
   conflicts_with "jbigkit", because: "both install `pbm.5` and `pgm.5` files"
 
-  resource "html" do
-    # Rolling release, latest revision also documents previous software versions
-    # NOTE: Keep "revision" and "version" in sync
-    url "https://svn.code.sf.net/p/netpbm/code/userguide", revision: "5177"
-    version "5177"
-
-    livecheck do
-      url "https://sourceforge.net/p/netpbm/code/HEAD/log/?path=/userguide"
-      regex(/\[r?(\d+)\]/i)
-      strategy :page_match
-    end
-  end
+  deny_network_access!
 
   def install
     cp "config.mk.in", "config.mk"
@@ -66,7 +46,7 @@ class Netpbm < Formula
       s.change_make_var! "PNGLIB", "-lpng"
       s.change_make_var! "ZLIB", "-lz"
       s.change_make_var! "JASPERLIB", "-ljasper"
-      s.change_make_var! "JASPERHDR_DIR", Formula["jasper"].opt_include/"jasper"
+      s.change_make_var! "JASPERHDR_DIR", formula_opt_include("jasper")/"jasper"
       s.gsub! "/usr/local/netpbm/rgb.txt", prefix/"misc/rgb.txt"
 
       if OS.mac?
@@ -103,18 +83,6 @@ class Netpbm < Formula
     # Generate unversioned library symlink (upstream does not do this)
     libnetpbm = lib.glob(shared_library("libnetpbm", "*")).reject(&:symlink?).first.basename
     lib.install_symlink libnetpbm => shared_library("libnetpbm")
-
-    resource("html").stage buildpath/"userguide"
-    make_args = %W[
-      USERGUIDE=#{buildpath}/userguide
-      -f
-      #{buildpath}/buildtools/manpage.mk
-    ]
-    mkdir buildpath/"netpbmdoc" do
-      system "make", *make_args, "manpages"
-      [man1, man3, man5].map(&:mkpath)
-      system "make", "MANDIR=#{man}", *make_args, "installman"
-    end
   end
 
   test do
@@ -122,7 +90,7 @@ class Netpbm < Formula
     (testpath/"test.pam").write fwrite
     system bin/"pamdice", "test.pam", "-outstem", testpath/"testing"
     assert_path_exists testpath/"testing_0_0.pam"
-    (testpath/"test.xpm").write <<~EOS
+    (testpath/"test.xpm").write <<~XPM
       /* XPM */
       static char * favicon_xpm[] = {
       "16 16 4 1",
@@ -146,7 +114,7 @@ class Netpbm < Formula
       "oooooooooooooooo",
       "XXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXX"};
-    EOS
+    XPM
     ppmout = shell_output("#{bin}/xpmtoppm test.xpm")
     refute_predicate ppmout, :empty?
   end

@@ -1,22 +1,27 @@
 class Strace < Formula
   desc "Diagnostic, instructional, and debugging tool for the Linux kernel"
   homepage "https://strace.io/"
-  url "https://github.com/strace/strace/releases/download/v6.19/strace-6.19.tar.xz"
-  sha256 "e076c851eec0972486ec842164fdc54547f9d17abd3d1449de8b120f5d299143"
+  url "https://github.com/strace/strace/releases/download/v7.3/strace-7.3.tar.xz"
+  sha256 "529634c40910895a9a1f3c5c1e65da2ca9ed72fb158dfc4bcc89efdf05e39b72"
   license "LGPL-2.1-or-later"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "f62141e40b16421c2670fe54d40dca1144226058b247e341d66f82d40ed425e1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "fa3032d5b83560f504e2d961df94ccca05c77f9a2447f2cae0316a98b1d65f6d"
+    manifest_sha256 "1d9c9b3dd66a1ec013bb3e2d3e0474a7cb44360ea892714700de2a74fb234c4a"
+    sha256 cellar: :any, arm64_linux:  "8cad55fb8ea563d24c4a52bbdb4433c651197af9d1d1b4b2cf3179961c06165c"
+    sha256 cellar: :any, x86_64_linux: "fe3622f74dcfcc8ee78a3a7efd0b6f0e00540c1e2fe29928e8a1a88be57fef5d"
   end
 
   head do
     url "https://github.com/strace/strace.git", branch: "master"
+
     depends_on "autoconf" => :build
     depends_on "automake" => :build
   end
 
   depends_on :linux
+
+  deny_network_access!
 
   def install
     system "./bootstrap" if build.head?

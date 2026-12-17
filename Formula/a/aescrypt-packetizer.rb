@@ -8,6 +8,7 @@ class AescryptPacketizer < Formula
   license "GPL-2.0-or-later"
 
   bottle do
+    manifest_sha256 "92c8021c0fbcccfcf92d004d3d289943e89bceab7eb8c3e114f82e7bc79e0011"
     sha256 cellar: :any_skip_relocation, arm64_tahoe:    "f8ea5602c897a56c72464bea7b0de0b3e06694dae88df581be1e27aa6a67a2b2"
     sha256 cellar: :any_skip_relocation, arm64_sequoia:  "1039232a96b3efc3d8c4a1da6d48d8d37cc2991e8275dc467d0b8b16229ead5c"
     sha256 cellar: :any_skip_relocation, arm64_sonoma:   "d840ff8d10cb48274d58dac6bc26126ceba767c36e56b2e9e24f2b591dccca0d"
@@ -18,7 +19,6 @@ class AescryptPacketizer < Formula
     sha256 cellar: :any_skip_relocation, ventura:        "4ec24729c18720223c80a584f59f4603c8caa72e23c30c52462e2a7777cc9410"
     sha256 cellar: :any_skip_relocation, monterey:       "3e96703d06fcb1ac6114af1929f87cba2c6d04cb65f2d44aa4f51b56d28c04ac"
     sha256 cellar: :any_skip_relocation, big_sur:        "6ded6050675d0f771f473d5873bf897d0391859c9f9280362444f2189661ac3b"
-    sha256 cellar: :any_skip_relocation, catalina:       "d129279cb28702f27173f99338f5ffd08f042202f5cc3bf2fd71f9107155cc51"
     sha256 cellar: :any_skip_relocation, arm64_linux:    "64bf374350078c9e283cd1b4e283fc477f9c484ca0388eebf12a140d1f1fa999"
     sha256 cellar: :any_skip_relocation, x86_64_linux:   "3eddb8372fd630b7f93288f2fb19c3ec96a061b1de150918bee53d0a7a1d55ee"
   end
@@ -27,6 +27,8 @@ class AescryptPacketizer < Formula
   # v4 requires purchase of license (https://www.aescrypt.com/license.html)
   deprecate! date: "2025-03-17", because: "switched to a commercial license in v4"
   disable! date: "2026-03-17", because: "switched to a commercial license in v4"
+
+  allow_network_access! [:build, :test]
 
   def install
     if build.head?

@@ -1,9 +1,10 @@
 class Yaf < Formula
   desc "Yet another flowmeter: processes packet data from pcap(3)"
   homepage "https://tools.netsa.cert.org/yaf/"
-  url "https://tools.netsa.cert.org/releases/yaf-2.18.3.tar.gz"
-  sha256 "4cee46b11371fc5b7b76044c7efadb1e30043e699eb0d8d1aa4f1ca6436e8cdd"
+  url "https://tools.netsa.cert.org/releases/yaf-2.20.3.tar.gz"
+  sha256 "fb581317124a2a5064c17e211cc2a0226a41f606c2135a5a5c6f672ecf6e4c9f"
   license "GPL-2.0-only"
+  compatibility_version 1
 
   # NOTE: This should be updated to check the main `/yaf/download.html`
   # page when it links to a stable version again in the future.
@@ -13,12 +14,14 @@ class Yaf < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "fbdfcc645e3d97d078b53318943a5e44e86b6d2e3456180254057b16b577830e"
-    sha256 cellar: :any,                 arm64_sequoia: "55475eea5c3d1e4a10c92fa824a2a57e8caaf884af0b1717391d8cfada89af61"
-    sha256 cellar: :any,                 arm64_sonoma:  "af7898289f5b90c1a57294de12bc58fca05dab477084388fee266bce5abfb496"
-    sha256 cellar: :any,                 sonoma:        "bd00807ff0368600337f5ef1a940928c828ffa39912a9281534d9eb034094629"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9205bfd89e5f641d0d373e5a0efd86422a77a43319e10bd2bcbac84ea58b2fac"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9f861e973c78e50d22b0eb7153af58bab716a480eaedc37b866d39734d5f7b64"
+    manifest_sha256 "4ccfef9bc3783eeefea9dce655d08f6b41d2e21e3cd2257fbda39e6cddefc19b"
+    sha256 cellar: :any, arm64_golden_gate: "633a1b77ac1df3ceb191f08561ae9041819023a4f5b4bd11c36a63fb16f22849"
+    sha256 cellar: :any, arm64_tahoe:       "7d58b6b29ef0bdac04e40a4f9dbe5cdefec4681d2d164790fd6b1eb77468335f"
+    sha256 cellar: :any, arm64_sequoia:     "44f5446df10c09d8c593272f90eb1f601c42d450c97b052a543a7c9cd2876a53"
+    sha256 cellar: :any, arm64_sonoma:      "1a555454646cdab533b4eb2f39c55157797e99857f9137a00a470085c87d5609"
+    sha256 cellar: :any, sonoma:            "4cbac92c29d1eb92dd2ff4212594c833b4268ff0b6889b1f273045d9d60c142b"
+    sha256 cellar: :any, arm64_linux:       "cb70792aba44640ff604d804dd3867537337276e73236cc94800e802c2705357"
+    sha256 cellar: :any, x86_64_linux:      "1fa7b2898c187ae91606eba4d35aaba3bcca74a3120483a73e2c39c88ccc2406"
   end
 
   depends_on "pkgconf" => :build
@@ -30,25 +33,30 @@ class Yaf < Formula
 
   on_macos do
     depends_on "gettext"
-    depends_on "openssl@3"
+    depends_on "pcre2"
   end
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    system "./configure", *std_configure_args
+    # OpenSSL is disabled as Apache-2.0 is not compatible with GPL-2.0-only
+    # Ref: https://www.gnu.org/licenses/license-list.html#apache2
+    system "./configure", "--without-openssl", *std_configure_args
     system "make"
     system "make", "install"
   end
 
   test do
-    input = test_fixtures("test.pcap")
-    output = pipe_output("#{bin}/yafscii", shell_output("#{bin}/yaf --in #{input}"), 0)
+    # FIXME: yafscii 2.19.1 segfaults when reading stdin or writing stdout
+    system bin/"yaf", "--in", test_fixtures("test.pcap"), "--out", testpath/"flow.ipfix"
+    system bin/"yafscii", "--in", testpath/"flow.ipfix", "--out", testpath/"flow.txt"
     expected = "2014-10-02 10:29:06.168497 - 10:29:06.169875 (0.001378 sec) tcp " \
                "192.168.1.115:51613 => 192.168.1.118:80 71487608:98fc8ced " \
                "S/APF:AS/APF (7/453 <-> 5/578) rtt 451 us"
-    assert_equal expected, output.strip
+    assert_equal expected, (testpath/"flow.txt").read.strip
   end
 end

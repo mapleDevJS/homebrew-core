@@ -1,8 +1,8 @@
 class Jags < Formula
   desc "Just Another Gibbs Sampler for Bayesian MCMC simulation"
   homepage "https://mcmc-jags.sourceforge.io"
-  url "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/4.x/Source/JAGS-4.3.2.tar.gz"
-  sha256 "871f556af403a7c2ce6a0f02f15cf85a572763e093d26658ebac55c4ab472fc8"
+  url "https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/Source/JAGS-5.0.3.tar.gz"
+  sha256 "008af6ef47bc0e4407fc038f25f77dcb8c2fc561f93cd566f0a7411eab5f00a2"
   license "GPL-2.0-only"
 
   livecheck do
@@ -11,19 +11,19 @@ class Jags < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "cac7a756275255627578b03f0e89c7df5955b516b9b57b0475aaaf30ca5fe932"
-    sha256 cellar: :any,                 arm64_sequoia: "de0d1c33eb2f62ec580fb8b76727ba538bfe1f01a802240e3a96c6b7e31e1282"
-    sha256 cellar: :any,                 arm64_sonoma:  "a175a6e45539cfd77e34b8404ec1f0000bad131c5fd74f1317c80a9bbfd4396b"
-    sha256 cellar: :any,                 arm64_ventura: "809d732b7d3e75338f66314de253d729c80b599d720b3a8ed963552378a949f3"
-    sha256 cellar: :any,                 sonoma:        "6018f7174407683c3970770a7ece8fafb940d393ec7361426477cc390e857fcb"
-    sha256 cellar: :any,                 ventura:       "16f424522f064867861a0cdd680d2709fe7a8dacf9765876feb831e9c3731be7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f26c887dcbe69d7cec1ab2623118c55ae76ab9ab6e4526925d06835d63a19fb9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cb7357faec7f40014256713e322f796e39c5600cfe872753b2fc15b9f3dfefd2"
+    manifest_sha256 "10b6c5e61cf74bc55513291f810f661bc3d5892d111a8f95de0e0cfd002189e2"
+    sha256 cellar: :any, arm64_golden_gate: "9092c6714700f6238a7badd8749cf4761711a5eb3afb5fad60b3208215d4c539"
+    sha256 cellar: :any, arm64_tahoe:       "7bca1d966617b3cab8837b65668b20fda1d2f78eadaf6ec488ac40f8b9810db2"
+    sha256 cellar: :any, arm64_sequoia:     "7915d60842612b5ce718c1431f64fb881bcb289f4ef9336fdff8fa9e3e2f67ec"
+    sha256 cellar: :any, arm64_linux:       "4dea572fee8026df9f7b1849408f637054b94e1352b6fd71ef096009eefcbf8a"
+    sha256 cellar: :any, x86_64_linux:      "795742bf1ef162043f20fdd79531788acba0cbf0109fa339e5be4915e4303770"
   end
 
-  depends_on "gcc" => :build # for gfortran
+  depends_on "pkgconf" => :build
+  depends_on "gcc"
   depends_on "openblas"
+
+  deny_network_access!
 
   def install
     system "./configure", *std_configure_args

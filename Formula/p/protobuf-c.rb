@@ -4,16 +4,16 @@ class ProtobufC < Formula
   url "https://github.com/protobuf-c/protobuf-c/releases/download/v1.5.2/protobuf-c-1.5.2.tar.gz"
   sha256 "e2c86271873a79c92b58fef7ebf8de1aa0df4738347a8bd5d4e65a80a16d0d24"
   license "BSD-2-Clause"
-  revision 13
+  revision 21
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "3a33506851ee7cd58481af48b15a49bae8618f86e90e4d1a0be8e711cb01a817"
-    sha256 cellar: :any, arm64_sequoia: "eee12301464448819eb1c0052df63c18fb45adccf5e27135f232662552adfcb3"
-    sha256 cellar: :any, arm64_sonoma:  "7e827adb8a62a0d40fa19f65f177986dcf5c40615582ef3d85e60a1acb4c3a87"
-    sha256 cellar: :any, sonoma:        "e5636f30eb752a3155c38e974dda38734c5ddcc59947564a439670d4a3656bee"
-    sha256               arm64_linux:   "0184eb879a953953c2397218f68f1b86b6d1493766c6f555c92bb5da53240c73"
-    sha256               x86_64_linux:  "78e9b6bd905c1531f3ad143541a5d568a9e513c1c67a660e3f1af837c52bd9e0"
+    manifest_sha256 "829f62adbb1f7729435e9cc6cae8cb6e04e0ea5cb96ea7e0f24b2982088eb84e"
+    sha256 cellar: :any, arm64_golden_gate: "bafb38ba415518ca491eda5068bc7d6387f6f9d03a1e32b3a363249b9dcaf9f9"
+    sha256 cellar: :any, arm64_tahoe:       "783d2de6a8200a1d752411959bae644cdbef807b53b0fee811a769d86e8e93ba"
+    sha256 cellar: :any, arm64_sequoia:     "5bcbd8203cfd82b4c83f9d6eb103979702c9cada544e431e364a6ccd76e21756"
+    sha256               arm64_linux:       "cc05d68ed1dc43967fafb950e07774df3aeb20e08abe60cae2d16701dfa76f72"
+    sha256               x86_64_linux:      "14922b2e828e0305bb64504b7ff291a5ba88301361fed73c054a69e157dc7732"
   end
 
   head do
@@ -30,11 +30,14 @@ class ProtobufC < Formula
   depends_on "protobuf"
 
   # Apply commit from open PR to support Protobuf 34
-  # PR ref: https://github.com/protobuf-c/protobuf-c/pull/797
   patch do
     url "https://github.com/protobuf-c/protobuf-c/commit/d39f001b4578966600de0aaf7fc665eec6e057e5.patch?full_index=1"
     sha256 "10b5ea9c08f62be10ceb1df24a3211118a94cb0d09efcdf043ac3542368915fb"
+    type :unofficial
+    resolves "https://github.com/protobuf-c/protobuf-c/pull/797"
   end
+
+  deny_network_access!
 
   def install
     system "autoreconf", "--force", "--install", "--verbose" if build.head?
@@ -54,7 +57,7 @@ class ProtobufC < Formula
       }
     PROTO
     (testpath/"test.proto").write testdata
-    system Formula["protobuf"].opt_bin/"protoc", "test.proto", "--c_out=."
+    system formula_opt_bin("protobuf")/"protoc", "test.proto", "--c_out=."
 
     testpath.glob("test.pb-c.*").map(&:unlink)
     system bin/"protoc-c", "test.proto", "--c_out=."

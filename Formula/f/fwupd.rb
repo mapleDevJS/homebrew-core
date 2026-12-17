@@ -3,18 +3,18 @@ class Fwupd < Formula
 
   desc "Firmware update daemon"
   homepage "https://github.com/fwupd/fwupd"
-  url "https://github.com/fwupd/fwupd/releases/download/2.1.1/fwupd-2.1.1.tar.xz"
-  sha256 "0ae697f1f2011571310cef5d96429d8a5d541f73b0025bd2b622c9c7f4fe05b6"
+  url "https://github.com/fwupd/fwupd/releases/download/2.1.10/fwupd-2.1.10.tar.xz"
+  sha256 "cb23ab505cabaf616dacfc199f710f883329e8782ca3aa67548bdb7181d62fab"
   license "LGPL-2.1-or-later"
   head "https://github.com/fwupd/fwupd.git", branch: "main"
 
   bottle do
-    sha256 arm64_tahoe:   "78b0a4e435cba73b480495b554ddc03141e8faad8e51610e3173c75220d10bc1"
-    sha256 arm64_sequoia: "0c4de2faf2e4d18be5565846ca391d0448e25c137b3607d1e41b83a16bef29de"
-    sha256 arm64_sonoma:  "f311aa82bccc6fb683b7abfd0833a0d9ee97a524f680635af4da56f4322d220d"
-    sha256 sonoma:        "36b3d2a6996c800b1039827469aa6a6845f2f2ef6268d32732a1b3c2094b0e63"
-    sha256 arm64_linux:   "87a4a084eda8deab87794d7d895ff86daad0dce9744b67936d330f40d1c49942"
-    sha256 x86_64_linux:  "a31c8b63590dec1fe0abea7b1ba9ddb0b454b201e79023ad4dedf08233ee6461"
+    manifest_sha256 "4332c817cb68e931a8c24554133ac0a61747b9b485aa48add36d9a3a4425d9d8"
+    sha256 arm64_golden_gate: "e4fd71b1c53999fdeb720ecc39a6c6d06da841691e41f09e06b9e8a6616c77bc"
+    sha256 arm64_tahoe:       "470ab3b92d3c0c6c6b8ff277b46822bcae2c84ce714a6c4176c253d2dd43656f"
+    sha256 arm64_sequoia:     "8a99217b06ab51d145bcb532bfeb3374b67d2f519600d87f9f461991f569db2d"
+    sha256 arm64_linux:       "2184942e0f6903c60ebfd088c6802b3bd09e6b76c204a9c23bc37149c64506ca"
+    sha256 x86_64_linux:      "603caafbe0b2addf42a46d63cb5a8156fb43f0ae3ed9e9f94b7180c3459e6e17"
   end
 
   depends_on "gettext" => :build # for msgfmt
@@ -22,7 +22,7 @@ class Fwupd < Formula
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => [:build, :test]
-  depends_on "python@3.14" => :build
+  depends_on "python@3.15" => :build
   depends_on "vala" => :build
 
   depends_on "glib"
@@ -56,30 +56,32 @@ class Fwupd < Formula
   end
 
   resource "markupsafe" do
-    url "https://files.pythonhosted.org/packages/7e/99/7690b6d4034fffd95959cbe0c02de8deb3098cc577c67bb6a24fe5d7caa7/markupsafe-3.0.3.tar.gz"
-    sha256 "722695808f4b6457b320fdc131280796bdceb04ab50fe1795cd540799ebe1698"
+    url "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz"
+    sha256 "2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6"
   end
 
-  def python3
-    "python3.14"
-  end
+  allow_network_access! :build
 
   def install
     venv = virtualenv_create(buildpath/"venv", python3)
     venv.pip_install resources
-    ENV.prepend_path "PYTHONPATH", venv.root/Language::Python.site_packages(python3)
+    ENV.prepend_path "PYTHONPATH", venv.site_packages
 
-    system "meson", "setup", "build",
-                    "-Dbuild=standalone", # this is used as PolicyKit is not available on macOS
-                    "-Dpython=#{which(python3)}",
-                    "-Dsupported_build=enabled",
-                    "-Dplugin_flashrom=disabled",
-                    "-Dplugin_modem_manager=disabled",
-                    "-Dplugin_uefi_capsule_splash=false",
-                    "-Dtests=false",
-                    "-Ddocs=disabled",
-                    "-Dvendor_ids_dir=#{Formula["usb.ids"].opt_share}/misc/usb.ids",
-                    *std_meson_args
+    args = [
+      "-Dbuild=standalone", # this is used as PolicyKit is not available on macOS
+      "-Dpython=#{python3}",
+      "-Dsupported_build=enabled",
+      "-Dopenssl=disabled", # GnuTLS already provides crypto; avoid linking an indirect `openssl@4`
+      "-Dplugin_modem_manager=disabled",
+      "-Dplugin_uefi_capsule_splash=false",
+      "-Dtests=false",
+      "-Ddocs=disabled",
+      "-Dvendor_ids_dir=#{Formula["usb.ids"].opt_share}/misc/usb.ids",
+    ]
+    # avoid installing into systemd's read-only Cellar
+    args << "-Dsystemd=disabled" if OS.linux?
+
+    system "meson", "setup", "build", *args, *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
   end

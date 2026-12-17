@@ -1,25 +1,37 @@
 class GitGraph < Formula
   desc "Command-line tool to show clear git graphs arranged for your branching model"
-  homepage "https://github.com/mlange-42/git-graph"
-  url "https://github.com/mlange-42/git-graph/archive/refs/tags/v0.7.0.tar.gz"
-  sha256 "105980d19b93324e27ee714abde35cb05b29e21d3c42cd972afe4d4500af05ee"
+  homepage "https://github.com/git-bahn/git-graph"
+  url "https://github.com/git-bahn/git-graph/archive/refs/tags/v0.9.1.tar.gz"
+  sha256 "11a3e73f778e1553082937035f4ddcf8c354eaafdff34d59a7f17d65f681d266"
   license "MIT"
-  head "https://github.com/mlange-42/git-graph.git", branch: "master"
+  head "https://github.com/git-bahn/git-graph.git", branch: "master"
+
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1048c932a8deab74c8eb90e4cdae3a4a4b63fd73f945607a85ae507fcc89a043"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "17350cc0ec47ea241a5c3a99448f0aa6960615cefb7bf83c639fe17a8a4f423e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "43198bde0bdccff80d898f21481970b18ebf67073982e9c5eb1d1ddbd7ee3b83"
-    sha256 cellar: :any_skip_relocation, sonoma:        "138badaf5ce366f4c77866725e3b367eb706ba8d6a1d309c5e8d58c4ced62f2c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "62c0d6fd0d897f0ae8825a34463d50c764f5942c80c8106a255c5ae9b879261e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7b7173c050dfb74dd21608c3fd490921e68219491015baa161cf66153dea32ae"
+    manifest_sha256 "0a966e72426fe3fac3c900a21890d07a4730181ec00308403aa52b187b8087b3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7310340300988ea1e941426ab9e71d8d5748e6c927df7cbb0dd6f95d91196bf7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f8bb33755d58ff0e138198e5309ebfc20bd23a535b26e59973043fe0c7a01733"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "416c84dc0e8f0cf20c6eb242c885099db0d3fc8e469f58166899244a3d421f47"
+    sha256 cellar: :any,                 arm64_linux:       "ce0b850b7e0ed2d84bafd39396dba5235a2d6689a9b093e2d1288a435834d217"
+    sha256 cellar: :any,                 x86_64_linux:      "2931a698ff71b437f818bdd4ddfd7d00ef6756d16afc65d0598bbf54b4fa4566"
   end
 
   depends_on "rust" => :build
 
   on_linux do
     depends_on "zlib-ng-compat"
+  end
+
+  deny_network_access!
+
+  def fetch
+    # Refresh the release's lockfile while retaining existing dependency versions.
+    system "cargo", "update", "--workspace"
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
@@ -32,14 +44,10 @@ class GitGraph < Formula
     system "git", "init"
     system "git", "commit", "--allow-empty", "-m", "Initial commit"
 
-    begin
-      output_log = testpath/"output.log"
-      pid = spawn bin/"git-graph", [:out, :err] => output_log.to_s
+    output_log = testpath/"output.log"
+    with_test_process(bin/"git-graph", [:out, :err] => output_log.to_s) do
       sleep 1
       assert_match "Initial commit", output_log.read
-    ensure
-      Process.kill("TERM", pid)
-      Process.wait(pid)
     end
   end
 end

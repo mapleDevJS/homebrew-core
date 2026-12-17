@@ -1,8 +1,8 @@
 class Stunnel < Formula
   desc "SSL tunneling program"
   homepage "https://www.stunnel.org/"
-  url "https://www.stunnel.org/downloads/stunnel-5.77.tar.gz"
-  sha256 "ec026f4fae4e0d25b940cc7a9451d925e359e7fd59e9edad20baea66ce45f263"
+  url "https://www.stunnel.org/downloads/stunnel-5.82.tar.gz"
+  sha256 "8e7438ccd6b3a2ab05182d0846e112a56a7f557ecdee40de07bf67820008bef7"
   license "GPL-2.0-or-later"
 
   livecheck do
@@ -11,33 +11,36 @@ class Stunnel < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ac74092907babf1f1a5f40745d61cc2c8ea2df2ede28ca17ed922342bcaba2c3"
-    sha256 cellar: :any,                 arm64_sequoia: "2f9afc595da6206042e9562ee2bdd619df7cd674a924a06451893090094ee066"
-    sha256 cellar: :any,                 arm64_sonoma:  "ac4c9155cbdef0590034c2a4489e887392f653a7a31a223617b6f0cfa36e9f75"
-    sha256 cellar: :any,                 sonoma:        "4316263bd80f6627cb4a92de46eac2eed50dd039b3079043cb7f00abfba96445"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cdda7e79c931dad1a231b0329227f0f4946f9aceaed127bdc7041bfe641a83d8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bf84a75ce8992b9842965c10e2f3a82e52c52576f853e01e81f89d2d46fff99c"
+    rebuild 1
+    manifest_sha256 "305ee84977d28175336064bb3bac292d31b271de6d9025b75bba873df3ef5329"
+    sha256 cellar: :any, arm64_golden_gate: "4044153e9399a0fb0b9cef7909bbd2af734d8544b7ad9f97df792cb33673ae11"
+    sha256 cellar: :any, arm64_tahoe:       "03ff961d9d1484ef6c5ec0102d2d8ce0ea63c9e79289a04d131507aa94dd1bf3"
+    sha256 cellar: :any, arm64_sequoia:     "2ca637904a66de67e377c34661fd60702398032ff1a71805e021e755bc1a9066"
+    sha256 cellar: :any, arm64_linux:       "70353f0367b261072717e6a4b7e8fd1269682f5d488503733055fd27ff89ee1b"
+    sha256 cellar: :any, x86_64_linux:      "3d092ce85bba5c37aae0be718e3f4dfe10530468281f6deadafcf0375b89f17d"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  deny_network_access!
 
   def install
-    system "./configure", "--disable-dependency-tracking",
+    openssl = dep("openssl")
+    system "./configure", "--disable-libwrap",
                           "--disable-silent-rules",
-                          "--prefix=#{prefix}",
+                          "--disable-systemd",
                           "--sysconfdir=#{etc}",
                           "--localstatedir=#{var}",
                           "--mandir=#{man}",
-                          "--disable-libwrap",
-                          "--disable-systemd",
-                          "--with-ssl=#{Formula["openssl@3"].opt_prefix}"
+                          "--with-ssl=#{openssl.opt_prefix}",
+                          *std_configure_args
     system "make", "install"
 
     # This programmatically recreates pem creation used in the tools Makefile
     # which would usually require interactivity to resolve.
     cd "tools" do
       system "dd", "if=/dev/urandom", "of=stunnel.rnd", "bs=256", "count=1"
-      system "#{Formula["openssl@3"].opt_bin}/openssl", "req",
+      system "#{openssl.opt_bin}/openssl", "req",
         "-new", "-x509",
         "-days", "365",
         "-rand", "stunnel.rnd",
@@ -77,7 +80,7 @@ class Stunnel < Formula
     else
       ENV["USER"]
     end
-    (testpath/"tstunnel.conf").write <<~EOS
+    (testpath/"tstunnel.conf").write <<~CONF
       cert = #{etc}/stunnel/stunnel.pem
 
       setuid = #{user}
@@ -90,7 +93,7 @@ class Stunnel < Formula
       [imaps]
       accept  = 993
       connect = 143
-    EOS
+    CONF
 
     assert_match "successful", pipe_output("#{bin}/stunnel #{testpath}/tstunnel.conf 2>&1")
   end

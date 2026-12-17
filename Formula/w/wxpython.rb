@@ -1,18 +1,17 @@
 class Wxpython < Formula
   desc "Python bindings for wxWidgets"
   homepage "https://www.wxpython.org/"
-  url "https://files.pythonhosted.org/packages/22/43/81657a6b126ffc19163500a8184d683cec08eb4e1d06905cd0c371c702d0/wxpython-4.2.5.tar.gz"
-  sha256 "44e836d1bccd99c38790bb034b6ecf70d9060f6734320560f7c4b0d006144793"
+  url "https://files.pythonhosted.org/packages/1d/2c/d37d8283387cf3a288300b7c5e2e84e754e4c6a91b6ff221591b5497baac/wxpython-4.4.0.tar.gz"
+  sha256 "0495b4b2cbcf575c3e623ad8953118521a8df7a4e277111055936a331b0a5983"
   license "LGPL-2.0-or-later" => { with: "WxWindows-exception-3.1" }
-  revision 1
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "f386143a6e4461fde98aaa60c28f8dc1c87270ad53aaef1fc3b059753ca7d04b"
-    sha256 cellar: :any, arm64_sequoia: "101056218733233f473e26ed0836b3c385fc55a8cb6653ab4840241df62c444e"
-    sha256 cellar: :any, arm64_sonoma:  "1d8b4b5e2a4548a25fd602ceca03f1d217a508f6160b528c88cabd5da92379ac"
-    sha256 cellar: :any, sonoma:        "fb2da74fde2f55b27d36418a776ed1a3a3f884319d406618d022f8e409450ba6"
-    sha256               arm64_linux:   "4321aecdd3168f3f2bb0ae102d2f93da7449c0f4968f5c746f18e2e25feabf39"
-    sha256               x86_64_linux:  "8b3b5bea2efe6ccac67b575e3d308d9d5688120e9da07693be91c47ff5f6f0c5"
+    manifest_sha256 "e4552ae796eac0a07a849e5164e3ea22a7fc2b0b091cc5b0918690e334b16ffd"
+    sha256 cellar: :any, arm64_golden_gate: "a453f53b06fa495bb9f67b7da1f2cf02ea564f0c3bff8560956f02d4723e7d12"
+    sha256 cellar: :any, arm64_tahoe:       "cd7a0e85be69cc8017e8c9fe198c836e17932e1463ccac8eaabf0404402d901b"
+    sha256 cellar: :any, arm64_sequoia:     "d3863878461beddde0ca835f53028022895e28ee7a7d6934d40d8d5c9f9be53a"
+    sha256               arm64_linux:       "fa4a22c1b9ce831b76a6031c01c6b8c0dcf262c13741a068f721c94bb83e0014"
+    sha256               x86_64_linux:      "6a4bf848112a7af5b9eaa4a3cfae95c29f1068541d90d6d3576e14d20c165934"
   end
 
   depends_on "cython" => :build
@@ -21,8 +20,8 @@ class Wxpython < Formula
   depends_on "sip" => :build
   depends_on "numpy"
   depends_on "pillow"
-  depends_on "python@3.14"
-  depends_on "wxwidgets@3.2" # issue ref: https://github.com/wxWidgets/Phoenix/issues/2764
+  depends_on "python@3.15"
+  depends_on "wxwidgets"
 
   on_linux do
     depends_on "pkgconf" => :build
@@ -31,30 +30,47 @@ class Wxpython < Formula
 
   pypi_packages exclude_packages: %w[numpy pillow]
 
-  def python
-    "python3.14"
-  end
+  # Upstream pins Doxygen 1.9.1, which keeps `constexpr` in the XML type; ours is newer
+  # and reports it as an attribute, so `constexpr` members get a setter and fail to build.
+  patch :DATA
+
+  deny_network_access!
 
   def install
-    wxwidgets = deps.find { |dep| dep.name.match?(/^wxwidgets(@\d+(\.\d+)*)?$/) }.to_formula
+    wxwidgets = dep("wxwidgets").to_formula
     wx_config = wxwidgets.opt_bin/"wx-config-#{wxwidgets.version.major_minor}"
     ENV["WX_CONFIG"] = wx_config.to_s
 
-    ENV.append_path "PYTHONPATH", Formula["cython"].opt_libexec/Language::Python.site_packages(python)
+    ENV.append_path "PYTHONPATH", formula_opt_libexec("cython")/Language::Python.site_packages(python3)
     ENV.cxx11
-    ENV["DOXYGEN"] = Formula["doxygen"].opt_bin/"doxygen"
-    system python, "-u", "build.py", "dox", "touch", "etg", "sip", "build_py",
+    ENV["DOXYGEN"] = formula_opt_bin("doxygen")/"doxygen"
+    system python3, "-u", "build_wxpy.py", "dox", "touch", "etg", "sip", "build_py",
                    "--release",
                    "--use_syswx",
                    "--prefix=#{prefix}",
                    "--jobs=#{ENV.make_jobs}",
                    "--verbose",
                    "--nodoc"
-    system python, "-m", "pip", "install", "--config-settings=--build-option=--skip-build", *std_pip_args, "."
+    system python3, "-m", "pip", "install", "--config-settings=--build-option=--skip-build", *std_pip_args, "."
   end
 
   test do
-    output = shell_output("#{python} -c 'import wx ; print(wx.__version__)'")
+    output = shell_output("#{python3} -c 'import wx ; print(wx.__version__)'")
     assert_match version.to_s, output
   end
 end
+
+__END__
+diff --git a/etgtools/extractors.py b/etgtools/extractors.py
+index 5c3b1d4..b6e9b2d 100644
+--- a/etgtools/extractors.py
++++ b/etgtools/extractors.py
+@@ -222,6 +222,8 @@ class VariableDef(BaseDef):
+     def extract(self, element):
+         super(VariableDef, self).extract(element)
+         self.type = flattenNode(element.find('type'))
++        if element.get('constexpr') == 'yes' and not self.type.startswith('const'):
++            self.type = 'const ' + self.type
+         self.definition = element.find('definition').text
+         self.argsString = element.find('argsstring').text
+ 

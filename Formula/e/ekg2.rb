@@ -12,14 +12,15 @@ class Ekg2 < Formula
     # Fix the build on OS X 10.9+
     # bugs.ekg2.org/issues/152 [LOST LINK]
     patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/ekg2/0.3.1.patch"
-      sha256 "6efbb25e57581c56fe52cf7b70dbb9c91c9217525b402f0647db820df9a14daa"
+      file "Patches/ekg2/0.3.1.patch"
+      type :unofficial
     end
 
     # Upstream commit, fix build against OpenSSL 1.1
     patch do
       url "https://github.com/ekg2/ekg2/commit/f05815.patch?full_index=1"
       sha256 "207639edc5e6576c8a67301c63f0b28814d9885f0d4fca5d9d9fc465f4427cd7"
+      type :backport
     end
   end
 
@@ -30,6 +31,7 @@ class Ekg2 < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "384b9ff4652dcfe01b34a370130c2e446ec135553946957aad8786d6e3012258"
     sha256 arm64_tahoe:    "a7cbb93dd8788ed190854be1563c1643bda0e79d4373f095ef76811c37f1fff7"
     sha256 arm64_sequoia:  "093e0e759abe9e253507d69e7a3008e5384ab7726caed5e008ef668d0a88703e"
     sha256 arm64_sonoma:   "dd46d5621d18a8186375e940e644acba80e3be9b4a94ac5a4d517d3b4f90dd6f"
@@ -62,10 +64,13 @@ class Ekg2 < Formula
   # ekg2 was also removed from other major distros like Debian/Ubuntu and Gentoo.
   # Last release on 2011-03-17 and last commit on 2019-03-15.
   deprecate! date: "2025-09-13", because: :unmaintained
+  disable! date: "2026-05-18", because: :unmaintained
 
   depends_on "pkgconf" => :build
   depends_on "openssl@3"
   depends_on "readline"
+
+  allow_network_access! [:build, :test]
 
   def install
     # Workaround for Xcode 15
@@ -79,7 +84,7 @@ class Ekg2 < Formula
 
     args = %W[
       --enable-unicode
-      --with-readline=#{Formula["readline"].opt_prefix}
+      --with-readline=#{formula_opt_prefix("readline")}
       --without-gtk
       --without-libgadu
       --without-perl
@@ -90,7 +95,7 @@ class Ekg2 < Formula
       # Newer ncurses has opaque structures so old plugin code no longer works
       args << "--without-ncurses"
       # Help old config scripts identify arm64 linux
-      args << "--build=aarch64-unknown-linux-gnu" if Hardware::CPU.arm? && Hardware::CPU.is_64_bit? && build.stable?
+      args << "--build=aarch64-unknown-linux-gnu" if Hardware::CPU.arm64? && build.stable?
     end
 
     configure = build.head? ? "./autogen.sh" : "./configure"

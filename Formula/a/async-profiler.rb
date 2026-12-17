@@ -1,22 +1,24 @@
 class AsyncProfiler < Formula
   desc "Sampling CPU & HEAP profiler for Java using AsyncGetCallTrace + perf_events"
   homepage "https://github.com/async-profiler/async-profiler"
-  url "https://github.com/async-profiler/async-profiler/archive/refs/tags/v4.3.tar.gz"
-  sha256 "50f65033df0b999d0ae80c82d09827b595ad06051406ff7ec322fd1a40c1d328"
+  url "https://github.com/async-profiler/async-profiler/archive/refs/tags/v4.6.tar.gz"
+  sha256 "f1c8d0a1afac4330d1b4d1bc911874516bc06109d1f5c87d2ff699d9ef4b39cb"
   license "Apache-2.0"
   head "https://github.com/async-profiler/async-profiler.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a22cc696b639d326786fb71cd8a1dc121aba26962aaa87e5ec68057795edccc2"
-    sha256 cellar: :any,                 arm64_sequoia: "c339e4e5c3463a45ecdb4a93633854559e40ff128ba3eaa7dae2665935d8285f"
-    sha256 cellar: :any,                 arm64_sonoma:  "976d7a9057d97a490aaa95ea0e908f8066ce0629114cdc64f25ba4df7e7495b6"
-    sha256 cellar: :any,                 sonoma:        "eaa11bd51896193995a0902f7bc5ad698154169cc01920793d1270f95bce7fce"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cb5b1bb4f00674a12985f31b5aa79f9fd9a33f62b96a640c3b57bfdcfe877ba4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e2b7eb1b4d1c8704e028f8e4ea609de3b94c84348da76d65d765b525a4904f93"
+    manifest_sha256 "15e91d655a71160df67521e475a2f3b30d2ca6b59fe968efedb4f4919f577442"
+    sha256 cellar: :any, arm64_golden_gate: "7c23638889a7f7adaf509a9f97cc9db2247596d06088f498ff51aaf1d5395dea"
+    sha256 cellar: :any, arm64_tahoe:       "c5339c2ba41d116da1ff5947e3a02d472ac9883c938d65741cfb15b9d8661770"
+    sha256 cellar: :any, arm64_sequoia:     "8db797e09b9abb6fc5387f6676cd476397f64c3b5c56f7966ac3a077a8323c7d"
+    sha256 cellar: :any, arm64_linux:       "07d282fe7938f23dafefeba388a5f168f175f7010dd20712bb064e09e7b4ab2e"
+    sha256 cellar: :any, x86_64_linux:      "d67d6f9a28314ac1e9509615abd607fecf11a06f0bd202f4faca38b1cb24ab55"
   end
 
   depends_on "cmake" => :build
   depends_on "openjdk" => [:build, :test]
+
+  deny_network_access!
 
   def install
     args = []
@@ -31,7 +33,7 @@ class AsyncProfiler < Formula
 
   test do
     # Set JAVA_HOME for tools that need it (like jfrconv)
-    ENV["JAVA_HOME"] = Formula["openjdk"].opt_prefix
+    ENV["JAVA_HOME"] = formula_opt_prefix("openjdk")
 
     # Verify version output
     output = shell_output("#{bin}/asprof --version")
@@ -49,7 +51,7 @@ class AsyncProfiler < Formula
 
     # The profiler can begin started as a JVMTI agent
     agent_lib = shared_library("libasyncProfiler")
-    system Formula["openjdk"].bin/"java",
+    system formula_opt_bin("openjdk")/"java",
            "-agentpath:#{lib}/#{agent_lib}=start,event=cpu,lock=10ms,file=test-profile-via-lib.jfr",
            testpath/"Main.java", "2"
     assert_path_exists testpath/"test-profile-via-lib.jfr"

@@ -1,9 +1,10 @@
 class Faiss < Formula
   desc "Efficient similarity search and clustering of dense vectors"
-  homepage "https://github.com/facebookresearch/faiss"
-  url "https://github.com/facebookresearch/faiss/archive/refs/tags/v1.14.1.tar.gz"
-  sha256 "fa61ba99973fc3f5cd8f54b112b02d9be162bf29c6cc7c393604cda2d11e0446"
+  homepage "https://faiss.ai"
+  url "https://github.com/facebookresearch/faiss/archive/refs/tags/v1.16.1.tar.gz"
+  sha256 "a52b76b2648c129c0d771ec281d5e3c9ecb8e91ea27b4169ec6845e748557d6d"
   license "MIT"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -11,12 +12,12 @@ class Faiss < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f9f8ae843b91c46fba4ae7ac8f5e863721099aa7db6c84ef9ac5840f69e43a7c"
-    sha256 cellar: :any,                 arm64_sequoia: "7e6f2343b410ba2648a3d8cf5ddb5019906cf335bb98670b585d0f9e2c03b282"
-    sha256 cellar: :any,                 arm64_sonoma:  "8c31b9cc01b4e4f349700bdf89fda46bf08fd1350a2d05f0b43ad80f3b6b9328"
-    sha256 cellar: :any,                 sonoma:        "dc01d70a4338c134bf51277cc3e23e3e721224fe36c8b67e7b4b6f6294edcc0c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ca531cb4ccab1ce090f96146d862af48057f1110a827230bb0e71d1c7241b2eb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a789aa1e023671b4c02894871f5a4c63f7886e8586cdabf60b4f0f792751ec75"
+    manifest_sha256 "0fa8d9e60b7c6a29bda693ad26a4a9653e0118035ca1ddc49228e092e5c1c2cd"
+    sha256 cellar: :any, arm64_golden_gate: "9bce01ac6c21d21034e18e154bdf3974526278688a8e559a86adfc53a5f501b3"
+    sha256 cellar: :any, arm64_tahoe:       "1367eeb32f06b5b35f5624fa54b55aae1d41129922c0fbf1871c5d61d32ec9a0"
+    sha256 cellar: :any, arm64_sequoia:     "fd420265628ffcac1d9d081472fcadc67512eeeb6f5166205d29eae4e7d85ff2"
+    sha256 cellar: :any, arm64_linux:       "8c35b884b3c34b05d5df511d04ffcb5316c4d556ad16ab22b2e30195df5a7544"
+    sha256 cellar: :any, x86_64_linux:      "b784887888fdd32a355599b49abd0d4e00d210537f1f137a435ba4bd16801caf"
   end
 
   depends_on "cmake" => :build
@@ -25,6 +26,8 @@ class Faiss < Formula
   on_macos do
     depends_on "libomp"
   end
+
+  deny_network_access!
 
   def install
     args = %W[
@@ -42,7 +45,7 @@ class Faiss < Formula
 
   test do
     cp pkgshare/"demos/demo_imi_flat.cpp", testpath
-    system ENV.cxx, "-std=c++11", "demo_imi_flat.cpp", "-L#{lib}", "-lfaiss", "-o", "test"
+    system ENV.cxx, "-std=c++17", "demo_imi_flat.cpp", "-L#{lib}", "-lfaiss", "-o", "test"
     assert_match "Query results", shell_output("./test")
   end
 end

@@ -1,10 +1,9 @@
 class Openmsx < Formula
   desc "MSX emulator"
   homepage "https://openmsx.org/"
-  url "https://github.com/openMSX/openMSX/releases/download/RELEASE_21_0/openmsx-21.0.tar.gz"
-  sha256 "28838bfa974a0b769b04a8820ad7953a7ad0835eb5d1764db173deac75984b6f"
+  url "https://github.com/openMSX/openMSX/releases/download/RELEASE_22_0/openmsx-22.0.tar.gz"
+  sha256 "f6d5ff89c62d32447dd5f731ff653d26a2a3c4ac6e86ea4f1bda3c4f8ad98c5d"
   license "GPL-2.0-or-later"
-  revision 1
   head "https://github.com/openMSX/openMSX.git", branch: "master"
 
   livecheck do
@@ -19,13 +18,12 @@ class Openmsx < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "e5ae1c09d02fecd72160c6d855f89a4deba2bb7e772bbc2786de450ecb4c9fa5"
-    sha256 cellar: :any,                 arm64_sequoia: "4f595788d6873c14cfa8466a1c20ea54a5e126fa9ec5eb22324062360ce31ea1"
-    sha256 cellar: :any,                 arm64_sonoma:  "239315047c4a68e4c4dc241791cfdd50491c4423ed61177cc751f13482df41c0"
-    sha256 cellar: :any,                 sonoma:        "79258e774e8e2ab3b893546a75ef070bc40ff80cae847619c47b4a8405f00923"
-    sha256                               arm64_linux:   "b40df8913652a5d810da13e575a6c3a32293ecbc9310e7be18c12090c7dbda10"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c5879ce754cabf63705ab53bbf4620d882611e4106b87bca5567f818db5d4b97"
+    manifest_sha256 "305a863c024acc8b544a07f8ad3ed08126309e8e15c98773d0ed4a1f97fc0b06"
+    sha256 cellar: :any, arm64_golden_gate: "2ae66970aac4664f3373b1b892da9efabc19ed01193dabf4c09ac8fd3261ec68"
+    sha256 cellar: :any, arm64_tahoe:       "23a7bb25f72ddfe64eed971fdaa8b1fd566f49dcadfe6eadcaa888e760b1c988"
+    sha256 cellar: :any, arm64_sequoia:     "13d30058a4ea35d335fb7346384ed4a55a4b3c5c7577c15b30b296c2b65228af"
+    sha256               arm64_linux:       "630da52fe283a2255a4f519e7b89b59af4c014699a8c48d14cfe3dce053a66b7"
+    sha256 cellar: :any, x86_64_linux:      "33c9c41de524de68fb790f3cb56557443403888299bfc68bbb68ea29911c5a46"
   end
 
   depends_on "freetype"
@@ -33,7 +31,7 @@ class Openmsx < Formula
   depends_on "libogg"
   depends_on "libpng"
   depends_on "libvorbis"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "sdl2_ttf"
   depends_on "tcl-tk"
   depends_on "theora"
@@ -59,12 +57,14 @@ class Openmsx < Formula
     cause "Requires C++20"
   end
 
+  deny_network_access!
+
   def install
     if OS.mac? && MacOS.version <= :ventura
-      ENV.prepend "LDFLAGS", "-L#{Formula["llvm"].opt_lib}/unwind -lunwind"
+      ENV.prepend "LDFLAGS", "-L#{formula_opt_lib("llvm")}/unwind -lunwind"
       # When using Homebrew's superenv shims, we need to use HOMEBREW_LIBRARY_PATHS
       # rather than LDFLAGS for libc++ in order to correctly link to LLVM's libc++.
-      ENV.prepend_path "HOMEBREW_LIBRARY_PATHS", Formula["llvm"].opt_lib/"c++"
+      ENV.prepend_path "HOMEBREW_LIBRARY_PATHS", formula_opt_lib("llvm")/"c++"
     end
 
     # Hardcode prefix
@@ -73,10 +73,16 @@ class Openmsx < Formula
     inreplace "build/probe.py", "/usr/local", HOMEBREW_PREFIX
 
     # Help finding Tcl (https://github.com/openMSX/openMSX/issues/1082)
-    ENV["TCL_CONFIG"] = Formula["tcl-tk"].opt_lib
+    ENV["TCL_CONFIG"] = formula_opt_lib("tcl-tk")
+
+    args = %W[
+      CXX=#{ENV.cxx}
+      LDFLAGS=#{ENV.ldflags}
+    ]
+    args << "OSX_VER=#{MacOS.version}" if OS.mac?
 
     system "./configure"
-    system "make", "CXX=#{ENV.cxx}", "LDFLAGS=#{ENV.ldflags}"
+    system "make", *args
 
     if OS.mac?
       prefix.install Dir["derived/**/openMSX.app"]

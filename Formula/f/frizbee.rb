@@ -1,24 +1,30 @@
 class Frizbee < Formula
   desc "Throw a tag at and it comes back with a checksum"
   homepage "https://github.com/stacklok/frizbee"
-  url "https://github.com/stacklok/frizbee/archive/refs/tags/v0.1.10.tar.gz"
-  sha256 "e52ccdd77b3c6c71bf4b38163df451b550beda279643b071eae9df96b53a455e"
+  url "https://github.com/stacklok/frizbee/archive/refs/tags/v0.1.12.tar.gz"
+  sha256 "bc4129f8650f76fad90dc754a746927f3c13fcd62bf6e332cf1c6f9a3ef252b4"
   license "Apache-2.0"
   head "https://github.com/stacklok/frizbee.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "07c65e819a36178726e14a5c1dfd614c54c3471cf1a88e2d4e885c2022520cf6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "07c65e819a36178726e14a5c1dfd614c54c3471cf1a88e2d4e885c2022520cf6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "07c65e819a36178726e14a5c1dfd614c54c3471cf1a88e2d4e885c2022520cf6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7a768bb4744e281e1c04147c9e858d71a736f0ac25fb30f7d04b567accb36f6b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "faed5b12b9b9520de98d4e29626443aaa7dbe7fa94f04fe64918943cd0e2d988"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d4bbec3f991158720335c1566a0e43d9741d0f1ef1205c9aefca50aaffa46267"
+    manifest_sha256 "d6620adc71efdd12c9d810ea2b37e9e8359c55457739b3fa0557a6f048917c3d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "29f72e88e376dcc681fe7a13fa675ae5f56a0c7f047e058102c8d43f85dcd871"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "29f72e88e376dcc681fe7a13fa675ae5f56a0c7f047e058102c8d43f85dcd871"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "29f72e88e376dcc681fe7a13fa675ae5f56a0c7f047e058102c8d43f85dcd871"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e9fb102cbb9e874f12f03b6353d00e6e49a7a621992c27ef243b4f7994fa6054"
+    sha256 cellar: :any,                 x86_64_linux:      "0db6590c90b455cd477a0f902a7756da3e2ccd342c9158e172e5d3bd8dda9236"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/stacklok/frizbee/internal/cli.CLIVersion=#{version}"
+    ldflags = "-X github.com/stacklok/frizbee/internal/cli.CLIVersion=#{version}"
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"frizbee", shell_parameter_format: :cobra)

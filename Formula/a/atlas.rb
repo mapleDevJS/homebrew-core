@@ -3,29 +3,32 @@ class Atlas < Formula
   homepage "https://atlasgo.io/"
   # Upstream may not mark patch releases as latest on GitHub; it is fine to ship them.
   # See https://github.com/ariga/atlas/issues/1090#issuecomment-1225258408
-  url "https://github.com/ariga/atlas/archive/refs/tags/v1.1.0.tar.gz"
-  sha256 "ab15ecd8ad713ff8edbb3cdfd6025417ee3bc539f1594431ed744b0b16102e55"
+  url "https://github.com/ariga/atlas/archive/refs/tags/v1.4.0.tar.gz"
+  sha256 "572e85b029682e628475b4b8dfc330e10644810a4d7cba3daaa0cd7d7bdc8f34"
   license "Apache-2.0"
   head "https://github.com/ariga/atlas.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b5f2097d31ddefa63bd8ff6c37112d164c639d85096bf433d0983129d9795396"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ca356bca17f03f6246cd71dccb179fa1767077db489bd0b1c437c1fa76a9270b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "04741f004b5e51d6b205ef20dfcb900ea6ac951a89944c6375b4c2942fa5b41d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "495dcf514d848e5fac7e92565e523bb9b4a9a1bc98ae70ff7a7e57d76e0f75e0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bbeb0003802e61293bc9622a90fa18761f5980a6754392acdba835e998f4b92b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6b69686cdfb127d6653aebb8bc94b22b7d2ad50dae95f7bf05255dcd0ae8408f"
+    manifest_sha256 "e46c480fe831159975b00e708e0f9445535c7db0cb94a7a63f86eb8c72203369"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b25d6869b2a7a4f6da59d0a017a239907f352e557fd1a3d61617d9ded12ad412"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c2a98d7d13fff6203313a365a1379cbbec5c764c5560bd78eb1f7b364c2ff3df"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5c8040c7f64aeb85040ec47b206e6d53a616404f4db54e1069457e249d4d754f"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0f8bddb46cccc5bbdbdf2cd9997844a65ce8f56db7f29dcb34d1dde7deecdcdf"
+    sha256 cellar: :any,                 x86_64_linux:      "cbb98fc4a7bd019415a220cdc4f7b46db94e5f7b9a919670f2537b5751ed72bb"
   end
 
   depends_on "go" => :build
 
   conflicts_with "mongodb-atlas-cli", "nim", because: "both install `atlas` executable"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download", "-C", "cmd/atlas"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X ariga.io/atlas/cmd/atlas/internal/cmdapi.version=v#{version}
-    ]
+    ldflags = %W[-X ariga.io/atlas/cmd/atlas/internal/cmdapi.version=v#{version}]
     cd "./cmd/atlas" do
       system "go", "build", *std_go_args(ldflags:)
     end

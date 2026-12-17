@@ -1,25 +1,30 @@
 class Berglas < Formula
   desc "Tool for managing secrets on Google Cloud"
   homepage "https://github.com/GoogleCloudPlatform/berglas"
-  url "https://github.com/GoogleCloudPlatform/berglas/archive/refs/tags/v2.0.11.tar.gz"
-  sha256 "88d11ad79663672fd3166661bdebfee67f2d3dc014d00c99c9cd9c99a651c2f7"
+  url "https://github.com/GoogleCloudPlatform/berglas/archive/refs/tags/v2.0.21.tar.gz"
+  sha256 "0c5405b23949d99e7620eff94b943cf5fae7d2c6025367cf8ed3fdb006647a3f"
   license "Apache-2.0"
   head "https://github.com/GoogleCloudPlatform/berglas.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8b89331ead5790c01aebd1da50b8ecfb1709512e2f2eee17925c3248ed60cf25"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "8b89331ead5790c01aebd1da50b8ecfb1709512e2f2eee17925c3248ed60cf25"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8b89331ead5790c01aebd1da50b8ecfb1709512e2f2eee17925c3248ed60cf25"
-    sha256 cellar: :any_skip_relocation, sonoma:        "da055b85ee3b67027afa73f2e0699f1fd560ac7f31440506fb18c45f2ea222e9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a615dd68fb03a54c29759fb596859b56436b74b90a6127e3193a0fe036cff527"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0880f79dcb1d49aad99e637db036e2faad141e10f19d844e97d4498b637e467e"
+    manifest_sha256 "2abfde08a876e60168d50584dd9590a07567afcac69198b37f95db61a4c59cf5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "376253482aa1ee139666b0098a8e70b12f5102442a295e730b76ac1566978978"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "376253482aa1ee139666b0098a8e70b12f5102442a295e730b76ac1566978978"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "376253482aa1ee139666b0098a8e70b12f5102442a295e730b76ac1566978978"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "430126697547fb12d4813e9f075e0c4305337e54f2bcb80737c43c6d0bdee476"
+    sha256 cellar: :any,                 x86_64_linux:      "d2023e77d214bb26a8903c42728a709b9e9d75e02a6b4946a4254b6e6bbcc725"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/GoogleCloudPlatform/berglas/v2/internal/version.name=berglas
       -X github.com/GoogleCloudPlatform/berglas/v2/internal/version.version=#{version}
     ]

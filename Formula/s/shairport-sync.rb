@@ -1,8 +1,8 @@
 class ShairportSync < Formula
   desc "AirTunes emulator that adds multi-room capability"
   homepage "https://github.com/mikebrady/shairport-sync"
-  url "https://github.com/mikebrady/shairport-sync/archive/refs/tags/5.0.2.tar.gz"
-  sha256 "1fe2394d2ded30017ca1038a46d4261b4983d94d98b8dadc7bca64431b27bd08"
+  url "https://github.com/mikebrady/shairport-sync/archive/refs/tags/5.8.2.tar.gz"
+  sha256 "076aa6f2231a48d7b88687ae9c083028eec357bdad7031e736282b5f1d061b84"
   license "MIT"
   head "https://github.com/mikebrady/shairport-sync.git", branch: "master"
 
@@ -12,24 +12,27 @@ class ShairportSync < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "100c7c7245317c1bd2001b86fd14f55d67cbe39005fc0a085e235a5746f17a73"
-    sha256 arm64_sequoia: "6e5a3b57c7a640cb4cdccd345e78babe2a072ecd984b509fee9e6907b528e086"
-    sha256 arm64_sonoma:  "7cb0284ee2fcb64966525c6ac9ec73bf266d149fdf165908c42854746e4eaf17"
-    sha256 sonoma:        "7f5ae7695e28e83617327577a64ee4bbd281175525b6dc3a88be7123e5ce78a7"
-    sha256 arm64_linux:   "7b785dc908b01f750c209371c0aa154473f701802778533da2cad3c4dd601fd6"
-    sha256 x86_64_linux:  "eb7e702e7dcce7411e448f6b9336aceb71f49fd5e7895d50cac12df03e774dfc"
+    manifest_sha256 "acfabc2168d2e1e5720cb393a56256e1af2906b448e2306d81313113bfb6866d"
+    sha256 arm64_golden_gate: "39db390dc05cb217bc104ba976ecd5418e9a7d61da00dcbc71646421b74dc656"
+    sha256 arm64_tahoe:       "2380d7f654e502b2dc1149c46c0d2b1093019458e67ff55dd15c48a54d2a1bc7"
+    sha256 arm64_sequoia:     "69300d6099e6b8245db86de053c955d4a9ec26dd4ffc1e65684e47947de8f630"
+    sha256 arm64_linux:       "018aa4df867ab022d0642579216882c990255d720f6474d1ef6a4843accde8d2"
+    sha256 x86_64_linux:      "2c2dbcb570f7d32ee722fa1b8b7ac21941cb806f67113b61f81c7a1c2607ae24"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "pkgconf" => :build
+  depends_on "ffmpeg"
   depends_on "libao"
   depends_on "libconfig"
   depends_on "libdaemon"
   depends_on "libsoxr"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "popt"
   depends_on "pulseaudio"
+
+  deny_network_access!
 
   def install
     system "autoreconf", "--force", "--install", "--verbose"

@@ -1,9 +1,9 @@
 class MariadbConnectorOdbc < Formula
   desc "Database driver using the industry standard ODBC API"
   homepage "https://mariadb.org/download/?tab=connector&prod=connector-odbc"
-  url "https://archive.mariadb.org/connector-odbc-3.2.8/mariadb-connector-odbc-3.2.8-src.tar.gz"
-  mirror "https://fossies.org/linux/misc/mariadb-connector-odbc-3.2.8-src.tar.gz/"
-  sha256 "9968979aae46a1750452eb934558af81c6eda957eaee00f7ec72b24ee8ead547"
+  url "https://archive.mariadb.org/connector-odbc-3.2.10/mariadb-connector-odbc-3.2.10-src.tar.gz"
+  mirror "https://fossies.org/linux/misc/mariadb-connector-odbc-3.2.10-src.tar.gz/"
+  sha256 "ee8b3472f9d7c19b50458893a958556a38f3d7900f91f97012a59bc2ab6f8869"
   license "LGPL-2.1-or-later"
 
   livecheck do
@@ -18,48 +18,39 @@ class MariadbConnectorOdbc < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6503f5e12ba9a93fe77b5e3c3531da76a86250f87fb4213334e16cdfca4c9198"
-    sha256 cellar: :any,                 arm64_sequoia: "e60dd366ab6cad4d935fe9ed114ad12ff3747a53404bc77fab2b45d6633430d4"
-    sha256 cellar: :any,                 arm64_sonoma:  "80f260c40418203e6e9c5cdeb8e2b317f71d47c2dab4ab7206ae77f4c0e63f7f"
-    sha256 cellar: :any,                 sonoma:        "e34194f7649b50234942d6b531a73720d2a1d4b61895dc5856f9bf6f70c27313"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3c4da9595f5dd992339dd64d9edc7c017dbb59e880cf315385fc6d4471ee2468"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0a136c005bebcf4467b18b05958444557bb152c016a3d74fd4e2d60b00cc331f"
+    manifest_sha256 "e1b64e3f8e4a8275b13a9141eb4da7139bdd9bdbcc7df3e404884d40ae307bdc"
+    sha256 cellar: :any, arm64_golden_gate: "f9abf981a59eaaca8e7e8ab3ac893b51ff0adf9bee36cbaf816affa28ad89e5f"
+    sha256 cellar: :any, arm64_tahoe:       "47ed6682dfdf175ac189bba8855fbedc4474f6fbc98c3fe0de333d0a7fc96a24"
+    sha256 cellar: :any, arm64_sequoia:     "5adc3518e66d8c5060fe847b40dcaaa2ad4f591c9fba5a2994fce457ed0b5d65"
+    sha256 cellar: :any, arm64_linux:       "8dab92b09683f1bf99f65e6ad8dc399d8fc22083f673e1895b3b7a0185a5c5ac"
+    sha256 cellar: :any, x86_64_linux:      "60339d93d34e7d95cc53382193a76a485f26ce76b8e02d966e89c9d677edca69"
   end
 
   depends_on "cmake" => :build
   depends_on "mariadb-connector-c"
-  depends_on "openssl@3"
   depends_on "unixodbc"
 
+  deny_network_access!
+
   def install
-    ENV.append_to_cflags "-I#{Formula["mariadb-connector-c"].opt_include}/mariadb"
-    ENV.append "LDFLAGS", "-L#{Formula["mariadb-connector-c"].opt_lib}/mariadb"
-    ENV.append "LDFLAGS", "-Wl,-rpath,#{Formula["mariadb-connector-c"].opt_lib}/mariadb" if OS.linux?
-    args = [
-      "-DMARIADB_LINK_DYNAMIC=1",
-      "-DWITH_SSL=OPENSSL",
-      "-DOPENSSL_ROOT_DIR=#{Formula["openssl@3"].opt_prefix}",
-      "-DWITH_IODBC=0",
-      "-DICONV_INCLUDE_DIR=/usr/include",
+    ENV.append_to_cflags "-I#{formula_opt_include("mariadb-connector-c")}/mariadb"
+    args = %w[
+      -DMARIADB_LINK_DYNAMIC=ON
+      -DWITH_IODBC=OFF
+      -DWITH_SSL=OPENSSL
     ]
 
-    if OS.mac?
-      # Workaround 3.1.11 issues finding system's built-in -liconv
-      # See https://jira.mariadb.org/browse/ODBC-299
-      args << "-DICONV_LIBRARIES=#{MacOS.sdk_path}/usr/lib/libiconv.tbd"
-    end
-
-    system "cmake", ".", *args, *std_cmake_args
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
 
     # By default, the installer pkg is built - we don't want that.
     # maodbc limits the build to just the connector itself.
     # install/fast prevents an "all" build being invoked that a regular "install" would do.
-    system "make", "maodbc"
-    system "make", "install/fast"
+    system "cmake", "--build", "build", "--target", "maodbc"
+    system "cmake", "--build", "build", "--target", "install/fast"
   end
 
   test do
-    output = shell_output("#{Formula["unixodbc"].opt_bin}/dltest #{lib}/mariadb/#{shared_library("libmaodbc")}")
+    output = shell_output("#{formula_opt_bin("unixodbc")}/dltest #{lib}/mariadb/#{shared_library("libmaodbc")}")
     assert_equal "SUCCESS: Loaded #{lib}/mariadb/#{shared_library("libmaodbc")}", output.chomp
   end
 end

@@ -1,9 +1,9 @@
 class Ngircd < Formula
   desc "Lightweight Internet Relay Chat server"
   homepage "https://ngircd.barton.de/"
-  url "https://ngircd.barton.de/pub/ngircd/ngircd-27.tar.xz"
-  mirror "https://ngircd.sourceforge.io/pub/ngircd/ngircd-27.tar.xz"
-  sha256 "6897880319dd5e2e73c1c9019613509f88eb5b8daa5821a36fbca3d785c247b8"
+  url "https://arthur.barton.de/pub/ngircd/ngircd-29.tar.xz"
+  mirror "https://ngircd.sourceforge.io/pub/ngircd/ngircd-29.tar.xz"
+  sha256 "4d681074619284c230842f865a2586e49e166a352de6e577feca692d21b2d5f5"
   license "GPL-2.0-or-later"
 
   livecheck do
@@ -12,21 +12,22 @@ class Ngircd < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "5427f5fc9fd0c74ef8f81724a119409ea2dae4d6f69c645ed3320eb5172631f1"
-    sha256 arm64_sequoia: "275f0535d103dcf449280ca69691707072a6f2679056aa3a1a46a98688d735ad"
-    sha256 arm64_sonoma:  "f2d08b20a4d7d93166f5ab9e47835f16901ed30e885e2b3d70c54306668bc80b"
-    sha256 sonoma:        "c9e2d378750febc17b6e379d8bda929925c19aefa676d491b5aeb0fbcefe0a49"
-    sha256 arm64_linux:   "02fa316807955b6296b0a9b6eade6a813a62b6f327e9afddc89e306b9130d295"
-    sha256 x86_64_linux:  "bf948fd7fa99293c8df2802456e83da3f0c85c5e709308b7af323663b96726f5"
+    manifest_sha256 "6691aefe9f5f81d36f14827c63d1a7b09607ff294bb745d99d899ef22d96b0ab"
+    sha256 arm64_golden_gate: "56f14ab9a074587f4d39529d62c31d0b2fbd2b256b2e4bda751def6cc9c8c087"
+    sha256 arm64_tahoe:       "2df323d33b0203f8453a37401526db1e5e8dc3c17a6cc7bef50e3e5bf9535d3c"
+    sha256 arm64_sequoia:     "4c8b43195e0a89611d251fe1c2dd0ab2f1df8059e4ba0a09f71a85101d8ceb4c"
+    sha256 arm64_linux:       "65339d1c54a01fa8d145c04fb9a326d6809e1f7a8911fbf0ce0caeabc521b638"
+    sha256 x86_64_linux:      "682b5e11e7a4a93f0878394ac9eb79494a18a42cb1975329931541f8de155513"
   end
 
   depends_on "libident"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--disable-silent-rules",

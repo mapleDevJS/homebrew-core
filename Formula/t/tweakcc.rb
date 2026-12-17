@@ -1,20 +1,22 @@
 class Tweakcc < Formula
   desc "Customize your Claude Code themes, thinking verbs, and more"
   homepage "https://github.com/Piebald-AI/tweakcc"
-  url "https://registry.npmjs.org/tweakcc/-/tweakcc-4.0.11.tgz"
-  sha256 "81d408b1158bfacd9e4bed24d3c34bababe74e9221339e1655cb5951e29fcb51"
+  url "https://registry.npmjs.org/tweakcc/-/tweakcc-4.5.0.tgz"
+  sha256 "145d7f646f1309852bb9d606191db40a30e198470d41fec0681200dc5435ba94"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "3098213e27ec252b44f39452571a1a9a11b52921c20748ba510da1b8f8e554c9"
-    sha256 cellar: :any,                 arm64_sequoia: "6203455b408b203e7491be0ba07e0ca1e83ec6e47e6c230ac845d457d484df17"
-    sha256 cellar: :any,                 arm64_sonoma:  "6203455b408b203e7491be0ba07e0ca1e83ec6e47e6c230ac845d457d484df17"
-    sha256 cellar: :any,                 sonoma:        "6b69333096876f591e7134f3969e5565c671c41013c972bcee97dffd37d8ade5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "002bf695f71a950f250cffe0fa8ff7b2ffd83f6aae4a3c313f5a7f8d1a75a69c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "eaa7f9069ce85480aba65f896f49f01a2994353ac7813d41f91cfb02e635b725"
+    manifest_sha256 "0ebe6adf7a64bac879d641a627066dbfefd457718efbb2044081231964cf4de8"
+    sha256 cellar: :any,                 arm64_golden_gate: "efb8c7c223b49c4c3562f92908219f28653c51ef7dbc88d75c0f204630b8c249"
+    sha256 cellar: :any,                 arm64_tahoe:       "efb8c7c223b49c4c3562f92908219f28653c51ef7dbc88d75c0f204630b8c249"
+    sha256 cellar: :any,                 arm64_sequoia:     "efb8c7c223b49c4c3562f92908219f28653c51ef7dbc88d75c0f204630b8c249"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "248ea1c8c78e850ac81a6c170dc21fbc373b1f6e1beb8771ed1f0554a346a52c"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "571a663b5f9ac8be2eee8a8c2dc5b06b602014421dbe188a2caa557c3390b339"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

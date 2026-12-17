@@ -1,36 +1,43 @@
 class Noir < Formula
   desc "Attack surface detector that identifies endpoints by static analysis"
   homepage "https://owasp.org/www-project-noir/"
-  url "https://github.com/owasp-noir/noir/archive/refs/tags/v0.29.1.tar.gz"
-  sha256 "a7e3703d71acc0736effe71d3b7ee973ce0f49d03546501bd3e354f2bcf40065"
+  url "https://github.com/owasp-noir/noir/archive/refs/tags/v1.6.0.tar.gz"
+  sha256 "50df85aeb8d191e8bd76b92478e89bc25e3247c285421634530fdb3a7f594337"
   license "MIT"
   head "https://github.com/owasp-noir/noir.git", branch: "main"
 
   no_autobump! because: :bumped_by_upstream
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "09deb3040aa035a7c48438f87e94fddd7bf3482f75dba8035214bab221e366f4"
-    sha256 cellar: :any,                 arm64_sequoia: "a4da490d5f5db6398884ddf68edf1329a79022641dd064152d64b03f22cb2605"
-    sha256 cellar: :any,                 arm64_sonoma:  "fd814218db44d32ed1e3e2dee26aa4205f16398690ca90f838078563fa72c92f"
-    sha256 cellar: :any,                 sonoma:        "16c367765a4230a251d182e71fb90eea84d50495463a1306362890df3c9f26b1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a886eae8cfad285aa9044167d379afeaec0730935009fdaa9cb93649b2fb53c7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "20f1fc248edbabcf6a7a2df91b1eeb9acd3f2220e01e34bfbd81e52cedc32a44"
+    manifest_sha256 "05ca01f505c12f765339e39a9d45a0258abea0e3092c621e8ee5a401a726066e"
+    sha256 cellar: :any, arm64_golden_gate: "ced06209a1b32eb42f65dc1ed6c2a2fa366311e998b88b85eacd0f57a22861e5"
+    sha256 cellar: :any, arm64_tahoe:       "499e3d579c817e898b52e11cf3eff7c5e265ced3cd11cbc7ace6be8c7e4784b2"
+    sha256 cellar: :any, arm64_sequoia:     "2f5c07f64d253cc9d5a366e1a385a1bddc4f322a30e79daa250b5d31331b2e26"
+    sha256 cellar: :any, arm64_linux:       "b63b56b01e4185b9f68caf173e4a3a87f040c0153d9949d8948ab166fdd25ab8"
+    sha256 cellar: :any, x86_64_linux:      "974bb3af0ad99cd510a328e1ae8087c8978429f03f69702380d58db22f6afacb"
   end
 
   depends_on "crystal" => :build
   depends_on "pkgconf" => :build
   depends_on "bdw-gc"
-  depends_on "libevent"
   depends_on "libyaml"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
+
+  uses_from_macos "libxml2"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
+  def fetch
+    system "shards", "install", "--production", "--skip-postinstall"
+  end
+
   def install
-    system "shards", "build", "--production", "--release", "--no-debug"
+    system "shards", "build", *std_shards_args
     bin.install "bin/noir"
 
     generate_completions_from_executable(bin/"noir", "--generate-completion")
@@ -49,7 +56,7 @@ class Noir < Formula
           return {"Hello": "World"}
     PYTHON
 
-    output = shell_output("#{bin}/noir --no-color --base-path . 2>&1")
+    output = shell_output("#{bin}/noir scan --no-color . 2>&1")
     assert_match "Generating Report.", output
     assert_match "GET /hello", output
   end

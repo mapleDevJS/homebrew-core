@@ -1,23 +1,27 @@
 class Kubecfg < Formula
   desc "Manage complex enterprise Kubernetes environments as code"
   homepage "https://github.com/kubecfg/kubecfg"
-  url "https://github.com/kubecfg/kubecfg/archive/refs/tags/v0.36.0.tar.gz"
-  sha256 "0f135465c512f8d5017f30f595669bed6a1c65b39b10178ede6989e15cbc84a9"
+  url "https://github.com/kubecfg/kubecfg/archive/refs/tags/v0.43.0.tar.gz"
+  sha256 "b71f195e575d46488f90042ebcd8ff947465a121b41265523393dd2c344b415e"
   license "Apache-2.0"
   head "https://github.com/kubecfg/kubecfg.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "dafc40beef50da4e6258e2650d4e74d9038b8b47ac36d607937c2ae468d1e682"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5d7373d5b92e6d7fa40d26f346278f9946d7ddf773c8312ca49b1e13d06a85df"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "895b4c9f01632ae07409dee040f42fb73ee784a6726cdfbcf22bced5beeb3718"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "0910ce4d7d1fe0cedfa2c3947b21e1b53a88a863ccbb97e42dafb05abccc12f2"
-    sha256 cellar: :any_skip_relocation, sonoma:        "afcc53d1d2bdae49341594f9eaf3741194d1ba7b918a4a65aa21ef4ba39e5110"
-    sha256 cellar: :any_skip_relocation, ventura:       "f693e55e6ca8a34c770b67807e92969817a2a4ee015c84d07057285779d57249"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "03813301e8958ac9dfb657e548d38d919609aef21593df3bcc9917adccfa27bf"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b82e88d3134489324a448c33bed9315a57878b9aab5b2508ce678a6e2be31a5a"
+    manifest_sha256 "a5085a270bb824a1169aa999367cea72e65237d705f980e8468a95c35497fc20"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "617145ca626af6bfbea695192dba5d84b39cd57de8899af119a5a2ee523209dd"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "77c8441a2601f511a927c3af21e36bea92ae40ada39af42dc8a4e1f521ec1100"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "82206c027cb9fd10662443b66bb241da43dec501384d07f2a690e4bd06c202a4"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "fdc06fd07d3eb54ea5125f2fd837786d734c9d3fa9c71acb000264e586cf58a8"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "b6437c02c751907b7a1f4618d57cde779a3d841167e65223435015ffb16c9930"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "make", "VERSION=v#{version}"

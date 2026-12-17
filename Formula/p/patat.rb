@@ -12,17 +12,18 @@ class Patat < Formula
     patch do
       url "https://github.com/jaspervdj/patat/commit/16d568bc414f4f0ced8b4f897c3584fd82a7797a.patch?full_index=1"
       sha256 "1a0f9aa653b9dd8b47acbdaabee3b50b557b87ca8d2c364a85a8f8b8ec637abc"
+      type :backport
     end
   end
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any,                 arm64_tahoe:   "5078a6ef677ef802f2f78ca950c5e0d756ec8058a00ac43c990af4cc42b641e5"
-    sha256 cellar: :any,                 arm64_sequoia: "a959da2b101e50e8066aa852735b17ef36976a7d72bcd6af8c8e069e02352b79"
-    sha256 cellar: :any,                 arm64_sonoma:  "bb22958819bdc12b2d484ebfd732513d7f370f096d460f5010bdd029967a7d3c"
-    sha256 cellar: :any,                 sonoma:        "027fcd9e810e61b16f996ba16d4406b56c77f0928db0001eea1c2a1904e40fcd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bddf7b47c06f8906f627ef84ff4105e87e75777f4e6d6cdc3f834804e5702813"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fb2810208b1abbb9b541d3eb0d576bce58c57e4af2c0b1ddad3dd465138dc962"
+    rebuild 4
+    manifest_sha256 "ffd7affbf029afbb3613b87e2be9c9f1025815b1a497edfca73a5682e3adbb1d"
+    sha256 cellar: :any, arm64_golden_gate: "0e21e288e97e2358636d601234e4c055867d22329ff69093baf24a17fb0bba18"
+    sha256 cellar: :any, arm64_tahoe:       "4fd23fd901cada4a5a611017722b264ec3aaad52d9a7fee52a5f9169a845ffef"
+    sha256 cellar: :any, arm64_sequoia:     "3a5e539e08244cb453925382268686897d1b1f8d6fa3bf2c5951edd1cf38eea9"
+    sha256 cellar: :any, arm64_linux:       "354314595265118589665d89b47da25afc637467f0c52818e9147f63c224fd69"
+    sha256 cellar: :any, x86_64_linux:      "4697aa11b3e07f896f3a06b0238fcfeada9820c2564ff44be249a453728373cf"
   end
 
   depends_on "cabal-install" => :build
@@ -30,6 +31,7 @@ class Patat < Formula
   depends_on "pandoc" => :build
   depends_on "pkgconf" => :build
   depends_on "gmp"
+  depends_on "libyaml"
 
   uses_from_macos "libffi"
 
@@ -37,12 +39,16 @@ class Patat < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
+  deny_network_access!
 
+  def fetch
+    system "cabal", "v2-configure", "--constraint=libyaml +system-libyaml"
     system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args
   end
 
   test do

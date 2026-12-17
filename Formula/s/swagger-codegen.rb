@@ -1,28 +1,34 @@
 class SwaggerCodegen < Formula
   desc "Generate clients, server stubs, and docs from an OpenAPI spec"
   homepage "https://swagger.io/tools/swagger-codegen/"
-  url "https://github.com/swagger-api/swagger-codegen/archive/refs/tags/v3.0.77.tar.gz"
-  sha256 "0bfe29217773f4b64f516867ff421e11ec427b93d5506967751a948cddb73ac4"
+  url "https://github.com/swagger-api/swagger-codegen/archive/refs/tags/v3.0.86.tar.gz"
+  sha256 "fb42b7ec133d8e7dec056f8c3d0e79a27f132304ce4c1bfe9897d48c0d2ce891"
   license "Apache-2.0"
   head "https://github.com/swagger-api/swagger-codegen.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e7494d145a4cfd809b2e0ea179e8a096f8677f69dc15c783b4cec42d63ee23ea"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e5d75fea4218598ca688c54852808a8fc86e5a10785529ed3085db06fe745607"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cba27e0839a0bb170921d3847a3be2507665a7d5ccbdd5cf05fe738df0085d0f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "54a512516e1b285952b5fca3fcc519f217d992593422f1d7ff8fb76040dc57fd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "88989b571e7712f32b3adc8e9e3518933393225184f870e663a4660075a91213"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "554ce515903dee75a1b28d9180993b60f20d555466a986d3c706a43090d7d8af"
+    manifest_sha256 "37d55b790ec6c5a8a7dbae297f28be4683c308417ce371c8fa8d23193ef84f16"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ccc099bf3b4adfaa9ff4ced89260d0e2b712cf7fe25e02b2fbfd0a5aa52efc06"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ccc099bf3b4adfaa9ff4ced89260d0e2b712cf7fe25e02b2fbfd0a5aa52efc06"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ccc099bf3b4adfaa9ff4ced89260d0e2b712cf7fe25e02b2fbfd0a5aa52efc06"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "882317a1287688243dbf7ae0e1e69a4a416c328537b3a3f200cf388270804b8f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "882317a1287688243dbf7ae0e1e69a4a416c328537b3a3f200cf388270804b8f"
   end
 
   depends_on "maven" => :build
   depends_on "openjdk"
 
+  deny_network_access!
+
+  def fetch
+    system "mvn", "dependency:go-offline", "-pl", "modules/swagger-codegen-cli", "-am"
+  end
+
   def install
     # Need to set JAVA_HOME manually since maven overrides 1.8 with 1.7+
     ENV["JAVA_HOME"] = Language::Java.java_home
 
-    system "mvn", "clean", "package"
+    system "mvn", "clean", "package", "-pl", "modules/swagger-codegen-cli", "-am"
     libexec.install "modules/swagger-codegen-cli/target/swagger-codegen-cli.jar"
     bin.write_jar_script libexec/"swagger-codegen-cli.jar", "swagger-codegen"
   end

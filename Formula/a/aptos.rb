@@ -1,8 +1,8 @@
 class Aptos < Formula
   desc "Layer 1 blockchain built to support fair access to decentralized assets for all"
-  homepage "https://aptosfoundation.org/"
-  url "https://github.com/aptos-labs/aptos-core/archive/refs/tags/aptos-cli-v9.1.0.tar.gz"
-  sha256 "940db44e50d90386af61ba00495dc7329f6aafa3f5168473c65472c85a3e3c1b"
+  homepage "https://aptosnetwork.com/", browsed: "2026-11-22"
+  url "https://github.com/aptos-labs/aptos-core/archive/refs/tags/aptos-cli-v9.7.0.tar.gz"
+  sha256 "76b05cafc6985c0a0ce4d993e637aad542380cce8c9164a14dfc4ec7144fb47d"
   license "Apache-2.0"
   head "https://github.com/aptos-labs/aptos-core.git", branch: "main"
 
@@ -14,24 +14,24 @@ class Aptos < Formula
   no_autobump! because: :bumped_by_upstream
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f001d517b9296cf5612b805effdcb2ce9a51bc75fc297d70808babd5861e30c9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3bce37f656e96afd28de4fdbf21ddc156c5db395866d5124ab7a77902eb621db"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c553b9dabd105bb3d6f64be90c37504ed8e4c9d79f274588e79ace842609cb44"
-    sha256 cellar: :any_skip_relocation, sonoma:        "14d84766dd23760095a5d66d806184a5e4248ce884416256ddc656d68d35b7ab"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e7d3b7240a67c52fc1d0fdcd7139192396666604146d9916c7f9633979c76b98"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a7d55faac0071adedc40c6f23ffc0613db4148f6dd9fa71ef2720d5cfaf4eda0"
+    manifest_sha256 "ed45e161733d792a2acb6985eaff81855742fa1c52479daafd69630fd2b2578d"
+    sha256 cellar: :any, arm64_golden_gate: "1aa785e8b7bdaa782ccf5d65ef7c558d1be7549e58cb3aec6e8b9f8d5e80d0bf"
+    sha256 cellar: :any, arm64_tahoe:       "34f7b1569e2da0813675e51ca7274aa3a23b8cf0928b238b7118415c57eb7b05"
+    sha256 cellar: :any, arm64_sequoia:     "d30a1b0712fa6ff67696fbed2b8d540e36d3cdcda6999257c4f4aa1b337ac75b"
+    sha256 cellar: :any, arm64_linux:       "deb86d85eaa0153731c935cbe23a657152be846758e60ea5b70df10ad2cb4877"
+    sha256 cellar: :any, x86_64_linux:      "ed95c17c995897cd438a9c9713cbca1752c6fefba2a915bb8f3b6977b3660f2f"
   end
 
   depends_on "cmake" => :build
   depends_on "rust" => :build
+  depends_on "rocksdb"
 
   uses_from_macos "llvm" => :build
 
   on_linux do
     depends_on "pkgconf" => :build
-    depends_on "zip" => :build
     depends_on "elfutils"
-    depends_on "openssl@3"
+    depends_on "openssl@4"
     depends_on "systemd"
 
     on_intel do
@@ -39,11 +39,28 @@ class Aptos < Formula
     end
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     # Remove optimization to allow bottles to be run on our minimum supported CPUs
     inreplace ".cargo/config.toml", /,\s*"-C",\s*"target-cpu=x86-64-v3"/, ""
 
+    ENV["ROCKSDB_LIB_DIR"] = formula_opt_lib("rocksdb")
+
     system "cargo", "install", *std_cargo_args(path: "crates/aptos"), "--profile=cli"
+
+    # stdout is not supported, so install manually
+    %w[bash zsh fish powershell].each do |shell|
+      system bin/"aptos", "config", "generate-shell-completions", "--shell", shell, "--output-file", "aptos.#{shell}"
+    end
+    bash_completion.install "aptos.bash" => "aptos"
+    zsh_completion.install "aptos.zsh" => "_aptos"
+    fish_completion.install "aptos.fish"
+    pwsh_completion.install "aptos.powershell" => "_aptos.ps1"
   end
 
   test do

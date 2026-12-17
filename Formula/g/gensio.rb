@@ -1,17 +1,18 @@
 class Gensio < Formula
   desc "Stream I/O Library"
   homepage "https://github.com/cminyard/gensio"
-  url "https://github.com/cminyard/gensio/releases/download/v3.0.2/gensio-3.0.2.tar.gz"
-  sha256 "f05e96d3497c4085c5493b36a3a6d5e25d8787a3de220135335f1ec93fca3637"
+  url "https://github.com/cminyard/gensio/releases/download/v3.0.5/gensio-3.0.5.tar.gz"
+  sha256 "8e25f62e7fe3873daad8f81dd9a3e2a73dc6fb5337e17716b57f3bc3323d999e"
   license all_of: ["LGPL-2.1-only", "GPL-2.0-only", "Apache-2.0"]
+  compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "0db89caf2ed24a6fe56baad6d75e2c330f3d844615476130ed40c96886ce1d8e"
-    sha256 arm64_sequoia: "68e9064b1dc71ee980b5249fe7c30dab5b48234b5be64bd6ef51c9e7cd097cbe"
-    sha256 arm64_sonoma:  "8f5754c49d927f54546913cba4c3187df1b60a2e18672541c1d51d3738adc92a"
-    sha256 sonoma:        "33301c2bd0538d62b33f72ab6ab7356b0de2d95416f2f85bad06467f3a87b072"
-    sha256 arm64_linux:   "d28a9500f998e1e699484373c0044827613b2dc4e4707b6814fec1603604272b"
-    sha256 x86_64_linux:  "0d72619224d245f776aa9866523a636f1546e1479fea40f928fde9e5af98961e"
+    manifest_sha256 "c47131621d2e0880fa5194b3c865079ef0adc2132246a4dc0757fa127cee1227"
+    sha256 arm64_golden_gate: "bd0527aff30e5a4e1343330e1680f1ba4931702e702ea256750ca6cab78c7b8f"
+    sha256 arm64_tahoe:       "f872347d278c0f6879c3560a3a3714e49b7ce67dd22c8bff9ae887b88315a8c3"
+    sha256 arm64_sequoia:     "6abb3b3a4c2a6c9bd7694e3bbfbb2e970fdd44c456acf2b9500281c5479e4b9c"
+    sha256 arm64_linux:       "1263a0836c145a6962d14164c5c3aff06fc5a8b88ae8de7a65d962af54fa5b33"
+    sha256 x86_64_linux:      "8e1dc3eb8d6991a8a394378e1afe9957ba7443a30b6d0ac22232ca9d25f2b35d"
   end
 
   depends_on "go" => :build
@@ -19,8 +20,8 @@ class Gensio < Formula
   depends_on "swig" => :build
 
   depends_on "glib"
-  depends_on "openssl@3"
-  depends_on "python@3.14"
+  depends_on "openssl@4"
+  depends_on "python@3.15"
   depends_on "tcl-tk"
 
   on_macos do
@@ -35,9 +36,7 @@ class Gensio < Formula
     depends_on "systemd"
   end
 
-  def python3
-    "python3.14"
-  end
+  deny_network_access!
 
   def install
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
@@ -45,7 +44,7 @@ class Gensio < Formula
     tcltk = Formula["tcl-tk"]
     args = %W[
       --disable-silent-rules
-      --with-python=#{which(python3)}
+      --with-python=#{python3}
       --with-pythoninstall=#{lib}/gensio-python
       --with-tclcflags=-I#{tcltk.opt_include}/tcl-tk
       --with-tcllibs=-ltcl#{tcltk.version.major_minor}

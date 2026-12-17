@@ -1,13 +1,14 @@
 class Sshfs < Formula
   desc "File system client based on SSH File Transfer Protocol"
   homepage "https://github.com/libfuse/sshfs"
-  url "https://github.com/libfuse/sshfs/archive/refs/tags/sshfs-3.7.5.tar.gz"
-  sha256 "b975121189cb82ed4c675320155a855adf7632abfd7fbdc385ca448d214b581f"
+  url "https://github.com/libfuse/sshfs/archive/refs/tags/sshfs-3.7.7.tar.gz"
+  sha256 "3f2873a2b7e7bdd3179ce2a5ee00d219a043cbd75d5be42ccb9707123a90418f"
   license any_of: ["LGPL-2.1-only", "GPL-2.0-only"]
 
   bottle do
-    sha256 arm64_linux:  "6237fd00c727ad8fe85a3e6c0e6986b07cba640c35cb40db58cc76817313f8a5"
-    sha256 x86_64_linux: "1589c3db81b505fb0f853475346572d40bf1d35951578df1da2813dddd84d47b"
+    manifest_sha256 "d22268b33f8a0c4bf928bf6cf5a428857f26a3ce8a5ee1f4640b4f3043f3bd6f"
+    sha256 cellar: :any, arm64_linux:  "66f3b0019089bb79136502cc506345337218e47c3ccc9c172a3629bf02c20fcb"
+    sha256 cellar: :any, x86_64_linux: "98dc4a697717c8ff30e89775dd14345531123372d1fcfb6925f3fa01274fd9e7"
   end
 
   depends_on "meson" => :build
@@ -16,6 +17,8 @@ class Sshfs < Formula
   depends_on "glib"
   depends_on "libfuse"
   depends_on :linux # on macOS, requires closed-source macFUSE
+
+  deny_network_access!
 
   def install
     system "meson", "setup", "build", *std_meson_args

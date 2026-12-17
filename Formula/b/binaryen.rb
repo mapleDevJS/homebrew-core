@@ -1,9 +1,10 @@
 class Binaryen < Formula
   desc "Compiler infrastructure and toolchain library for WebAssembly"
   homepage "https://webassembly.org/"
-  url "https://github.com/WebAssembly/binaryen/archive/refs/tags/version_129.tar.gz"
-  sha256 "326f03e3a8b9eddc63cd9d6ff943bee86dae6f736c9f217e58530350381b011a"
+  url "https://github.com/WebAssembly/binaryen/archive/refs/tags/version_134.tar.gz"
+  sha256 "009e0f68a5a9a688f56c78e0af1610b47cfb7439d7e2eee7791deb63c8eddbcd"
   license "Apache-2.0"
+  compatibility_version 1
   head "https://github.com/WebAssembly/binaryen.git", branch: "main"
 
   livecheck do
@@ -12,15 +13,17 @@ class Binaryen < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "62f236956783f0acb1846eabe1a74fdff6199fe39bcb1168dec4a183f7de0b02"
-    sha256 cellar: :any,                 arm64_sequoia: "1b10ced6728968be30b291524fb53b55feaa411a49b95b1403d657e86405485f"
-    sha256 cellar: :any,                 arm64_sonoma:  "665475a0a58387e3055e7a8441c5d4c2af861dcb1128671668bf5624781b8d39"
-    sha256 cellar: :any,                 sonoma:        "b58c190f68b72e017bfa64a1c3f997e7b9385be986e3fa2a9b3cd451e9ce2501"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0f0aa2afab9f0bd16a5fb44cdc03fdbfd6ba637e1da7978fde2511ef1a81331c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "060f1a6e3cfa3d8318782812eeb3bf107ce3598d738df87468fbe515f8026100"
+    manifest_sha256 "a9badb4b3ec82c0332e0243e82d4f68c227639870dbc3763f52d9ec0e7eb11fc"
+    sha256 cellar: :any, arm64_golden_gate: "d2e517fddf20873cfbece21b33868a6453b6cbec4b6576919603ec84eafda4fe"
+    sha256 cellar: :any, arm64_tahoe:       "7bea0f280649767e3cfef1da0615bdf21f3dcc9a8ba5130abe024a5c7ce11eb7"
+    sha256 cellar: :any, arm64_sequoia:     "50a0db23ecdfc177c7ea8d3fc7a58400fd1e6335766481fc095bb9923862969b"
+    sha256 cellar: :any, arm64_linux:       "96f1d673df15fe38b6ab8afa6ade10f48331c21b6fa184d767ef3a6c2ff5f482"
+    sha256 cellar: :any, x86_64_linux:      "20417622eaaac66ed7b29385be8bc947b37f5845af007473d84322e4bc339efa"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DBUILD_TESTS=false", *std_cmake_args

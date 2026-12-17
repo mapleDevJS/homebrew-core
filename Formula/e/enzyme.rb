@@ -1,26 +1,33 @@
 class Enzyme < Formula
   desc "High-performance automatic differentiation of LLVM"
   homepage "https://enzyme.mit.edu"
-  url "https://github.com/EnzymeAD/Enzyme/archive/refs/tags/v0.0.256.tar.gz"
-  sha256 "9334895dc805bf9089709587d66212a96d7612bc2d6ad0c670d95fcc904496d7"
+  url "https://github.com/EnzymeAD/Enzyme/archive/refs/tags/v0.0.318.tar.gz"
+  sha256 "168da68003c0b256e11a9a8eed71a8bf94a1bb2e786e45436cac6480bfda4248"
   license "Apache-2.0" => { with: "LLVM-exception" }
   head "https://github.com/EnzymeAD/Enzyme.git", branch: "main"
 
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+  end
+
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "cc6cce42711ccfabebcfc637c204c8a84cb655fe945b4b9351164d08d0fb7f3c"
-    sha256 cellar: :any,                 arm64_sequoia: "9a9940a1f6ba2d91e52e56a093b4f50980a100cfdf9454391b09231a3d4876d9"
-    sha256 cellar: :any,                 arm64_sonoma:  "a205dfe5f1d477e8d7e2e54714cb2136112defbaa447a3045528828d72f81fc2"
-    sha256 cellar: :any,                 sonoma:        "c3346e9400b39a0846903339516b56d5fca37c74c4ec93bd3b73d3b46cd5b85b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "82467d86c829986f128fbda8b3fca3252599bfaef05955945700799998c6b260"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fabe2f36526dc316b3cb632eac975d1db5d19be7212c7162357905b8ced7353a"
+    manifest_sha256 "3df23eb2a0b44ef3ced48807540efe94ef971480d06419c6230b11c5a7e0823f"
+    sha256 cellar: :any, arm64_golden_gate: "0525e554fd4bd570952a459202245a54e4b96acc5c0273452a0ec98800a6b5fb"
+    sha256 cellar: :any, arm64_tahoe:       "1b7928cbd6a0fd5b792fe651b8a71777527b7e71256138c7e2d8b298bc437cbe"
+    sha256 cellar: :any, arm64_sequoia:     "19877f287b110de037ed1406db2aff3763a12b5903e73e74543966ccf9976830"
+    sha256 cellar: :any, arm64_linux:       "b3dbfdf16d0351689ba42d1e71df155c5a65bff9eb4d147d8650f6154f4194ab"
+    sha256 cellar: :any, x86_64_linux:      "0072b83ccca18cfbe198d814ef501c2e29170e13c4315ac4872f24f632f54836"
   end
 
   depends_on "cmake" => :build
   depends_on "llvm"
 
   def llvm
-    deps.map(&:to_formula).find { |f| f.name.match?(/^llvm(@\d+)?$/) }
+    dep("llvm").to_formula
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", "enzyme", "-B", "build", "-DLLVM_DIR=#{llvm.opt_lib}/cmake/llvm", *std_cmake_args

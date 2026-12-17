@@ -1,24 +1,32 @@
 class Ingress2gateway < Formula
   desc "Convert Kubernetes Ingress resources to Kubernetes Gateway API resources"
   homepage "https://github.com/kubernetes-sigs/ingress2gateway"
-  url "https://github.com/kubernetes-sigs/ingress2gateway/archive/refs/tags/v1.0.0.tar.gz"
-  sha256 "741f21ed50470f531d474e35253b8ba5aff6fc13e1ad8ca64049ece5cf1faae1"
+  url "https://github.com/kubernetes-sigs/ingress2gateway/archive/refs/tags/v1.2.0.tar.gz"
+  sha256 "881f2599b39d29f14c07e1ae12c60ffbbe636ae07a7ca6e1491d70bb8ab37c5f"
   license "Apache-2.0"
   head "https://github.com/kubernetes-sigs/ingress2gateway.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "201b988b580c4e42c48e08760988334468e3826cb699be2f174e7162b083776c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "201b988b580c4e42c48e08760988334468e3826cb699be2f174e7162b083776c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "201b988b580c4e42c48e08760988334468e3826cb699be2f174e7162b083776c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "eae6ceed87bec26779eb52c1198d4dc312f60ffbe0fc1924f1116fa24c3678be"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8c1b42a27918c80219820e78b83967a75fa852431dc1a3a6be75532c6d9dd232"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7054cb26468e37aa3310911a43bda1c8a17ad8c336def48e6094d8bf674f7b67"
+    manifest_sha256 "f6345e561ddb31300309a5d9709dbfd2f88375ad11e828c9f7b861925d65c383"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4094fa8098bb209ee2320b706cfafc3426f2b13e09c106065285b55bef2b79e0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c666d46833c0a2649f64984d970ceb1b1ee40f7d8edf20306872017b169f7b7d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c666d46833c0a2649f64984d970ceb1b1ee40f7d8edf20306872017b169f7b7d"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "c666d46833c0a2649f64984d970ceb1b1ee40f7d8edf20306872017b169f7b7d"
+    sha256 cellar: :any_skip_relocation, sonoma:            "4649d41cf12024af7467b36081fd7030936b0c73b8f58bb80594eb17c09e54e7"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "a5719790e6916160dfc6ad57e3ff613808fbe25609d0431e626f6e29a4268b8f"
+    sha256 cellar: :any,                 x86_64_linux:      "a5935e8ded9b3f9ab4c0ad1e6dc804a5ed0ecd25fca384330ff890b9ce07dc29"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/kubernetes-sigs/ingress2gateway/pkg/i2gw.Version=#{version}"
+    ldflags = "-X github.com/kubernetes-sigs/ingress2gateway/pkg/i2gw.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"ingress2gateway", shell_parameter_format: :cobra)
@@ -86,7 +94,6 @@ class Ingress2gateway < Formula
           - path:
               type: PathPrefix
               value: /
-          name: rule-0
       status:
         parents: []
     YAML

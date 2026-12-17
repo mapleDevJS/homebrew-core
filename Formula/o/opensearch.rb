@@ -1,26 +1,28 @@
 class Opensearch < Formula
   desc "Open source distributed and RESTful search engine"
   homepage "https://github.com/opensearch-project/OpenSearch"
-  url "https://github.com/opensearch-project/OpenSearch/archive/refs/tags/3.5.0.tar.gz"
-  sha256 "b57b3bf4945d6759f31fbc76042c8ffdb5159bd12caf7738865f1b08d93f55c6"
+  url "https://github.com/opensearch-project/OpenSearch.git",
+      tag:      "3.10.1",
+      revision: "8f41a7a09efd4fc25dfb52f8fa392a1bb930c260"
   license "Apache-2.0"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "86ef68a72cdf2c2195157289cfe84b40c25907a8dac42440455eb7a671ec4ff9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "df1fae55af0a3745c82d5ec3ad43702b30cc13142de0f1537390c83b37ae7460"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d40b37789f2608a23b35850c845849909665c8a2a8f86e5da50dae0200bd9ca9"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d2ffadce6eb4d5fbf29d006f5e0fcbcf03f3192a96f2fb3bd78e4a36b9eed9f7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d4c7449efd06d179d4b505fb21e6919d32310e0003aae71d56574feaa1671b80"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1be1ab2eb8ab7c984570e732f6a9476236c603d7a46950e93053d568d216b12d"
+    manifest_sha256 "f24ac1e31001dd225799a4b8275042fd5186dda8675b69d4c5bc828ae504a4f6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d5e966d1dc0af2e08d7e5ffd25cf3786103f23e87fb22aedf4629364d30a2daa"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4d65215427f7732e51a418f704de7cae35f2a4a62ecbca3b0e3689f81b125363"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2aec53381ea372fe440bd82537e894c59d852a1a644f283e9a97712db437a90a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "8220f6b16426ec5722a178112288d243139bb09542d9d395b13084ddfd106b9e"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "b4af1c7cc1f01ffbb3d268e82b3ad1bad60cbb25249ada97af0ce3027dab63e9"
   end
 
-  depends_on "gradle@8" => :build
-  depends_on "openjdk"
+  # TODO: Use the vendored Gradle wrapper until its minor version matches Homebrew's `gradle`.
+  depends_on "openjdk@25"
 
   def install
     platform = OS.kernel_name.downcase
     platform += "-arm64" if Hardware::CPU.arm?
-    system "gradle", "-Dbuild.snapshot=false", ":distribution:archives:no-jdk-#{platform}-tar:assemble"
+    system "./gradlew", "-Dbuild.snapshot=false", ":distribution:archives:no-jdk-#{platform}-tar:assemble"
 
     mkdir "tar" do
       # Extract the package to the tar directory
@@ -46,7 +48,7 @@ class Opensearch < Formula
       touch "config/jvm.options.d/.keepme"
 
       # Move config files into etc
-      (etc/"opensearch").install Dir["config/*"]
+      pkgetc.install Dir["config/*"]
     end
 
     inreplace libexec/"bin/opensearch-env",
@@ -57,20 +59,21 @@ class Opensearch < Formula
                 libexec/"bin/opensearch-keystore",
                 libexec/"bin/opensearch-plugin",
                 libexec/"bin/opensearch-shard"
-    bin.env_script_all_files(libexec/"bin", JAVA_HOME: Formula["openjdk"].opt_prefix)
-  end
+    bin.env_script_all_files(libexec/"bin", JAVA_HOME: dep("openjdk").opt_prefix)
 
-  def post_install
-    # Make sure runtime directories exist
     (var/"lib/opensearch").mkpath
     (var/"log/opensearch").mkpath
-    ln_s etc/"opensearch", libexec/"config" unless (libexec/"config").exist?
     (var/"opensearch/plugins").mkpath
-    ln_s var/"opensearch/plugins", libexec/"plugins" unless (libexec/"plugins").exist?
     (var/"opensearch/extensions").mkpath
-    ln_s var/"opensearch/extensions", libexec/"extensions" unless (libexec/"extensions").exist?
-    # fix test not being able to create keystore because of sandbox permissions
-    system bin/"opensearch-keystore", "create" unless (etc/"opensearch/opensearch.keystore").exist?
+    libexec.install_symlink pkgetc => "config"
+    libexec.install_symlink var/"opensearch/plugins"
+    libexec.install_symlink var/"opensearch/extensions"
+  end
+
+  post_install_steps do
+    unless_path_exists "{{etc}}/opensearch/opensearch.keystore" do
+      run "opensearch-keystore", args: ["create"], base: :bin
+    end
   end
 
   def caveats
@@ -93,13 +96,14 @@ class Opensearch < Formula
     port = free_port
     (testpath/"data").mkdir
     (testpath/"logs").mkdir
-    spawn bin/"opensearch", "-Ehttp.port=#{port}",
-                            "-Epath.data=#{testpath}/data",
-                            "-Epath.logs=#{testpath}/logs"
-    sleep 60
-    output = shell_output("curl -s -XGET localhost:#{port}/")
-    assert_equal "opensearch", JSON.parse(output)["version"]["distribution"]
+    with_test_process(bin/"opensearch", "-Ehttp.port=#{port}",
+                      "-Epath.data=#{testpath}/data",
+                      "-Epath.logs=#{testpath}/logs") do
+      sleep 30
+      output = shell_output("curl -s -XGET localhost:#{port}/")
+      assert_equal "opensearch", JSON.parse(output)["version"]["distribution"]
 
-    system bin/"opensearch-plugin", "list"
+      system bin/"opensearch-plugin", "list"
+    end
   end
 end

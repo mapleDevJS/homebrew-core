@@ -1,10 +1,9 @@
 class QtMysql < Formula
   desc "Qt SQL Database Driver"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtbase-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtbase-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtbase-everywhere-src-6.11.0.tar.xz"
-  sha256 "231ad85979864d914dc9568a1b71c91d6cf20d7b2021d059103bf0eb51cb755e"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.tar.xz"
+  sha256 "cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53"
   license any_of: ["GPL-2.0-only", "GPL-3.0-only", "LGPL-3.0-only"]
 
   livecheck do
@@ -12,12 +11,12 @@ class QtMysql < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "7896886b32b4a0f6d5fb81da1464859416992167a862360898156717ad15e8c8"
-    sha256 cellar: :any,                 arm64_sequoia: "52ee1db47641840c3fde6ce35254c62b01c1e0843f9239479271367a82cb6212"
-    sha256 cellar: :any,                 arm64_sonoma:  "c8a518e69af443ac1d7c20707a2bf91d9ce09ad14ece7a5f2311211a7c7f71e0"
-    sha256 cellar: :any,                 sonoma:        "13e9f9d105e9c7f225ba155faf2b1f82a8aa4751c5dc055f8da2e881cb44fcc7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1cc4a582808b962eceb4caa3d7d52731aea8b08cbc01bd4c1cf7a0defd5eb255"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8f69a6797b3805cdeff8e556c6b12d6eeabfcda19e58cea516dfdcefc6f3fda9"
+    manifest_sha256 "78159b62adeef1776486829e9211861943b12bb0ebebd1a0ba7762ef62b87532"
+    sha256 cellar: :any, arm64_golden_gate: "fb619adc6f784df4662641d5d97a2482c20f43feea036d11a3d9ca60803660b8"
+    sha256 cellar: :any, arm64_tahoe:       "f852e6f0d271afc75a588e8d460795321ca8035b4e59bd2f23b7565699b60dce"
+    sha256 cellar: :any, arm64_sequoia:     "c1ba026f5a807fd06df15bab50c63ffef9a2cefaf70c5dd2146b1d07f945d75e"
+    sha256 cellar: :any, arm64_linux:       "9ef0418a67e9e720a9663a1947dfcc4f9bf01da1d94c676d0e24c88636967f67"
+    sha256 cellar: :any, x86_64_linux:      "a7c32f9d11a9a392cca9a3c0694a006895186400e37bc4be6a8ba9aa690027e0"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -27,6 +26,8 @@ class QtMysql < Formula
   depends_on "qtbase"
 
   conflicts_with "qt-mariadb", "qt-percona-server", because: "both install the same binaries"
+
+  deny_network_access!
 
   def install
     args = %W[

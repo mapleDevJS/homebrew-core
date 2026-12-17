@@ -1,8 +1,8 @@
 class Pcb2gcode < Formula
   desc "Command-line tool for isolation, routing and drilling of PCBs"
   homepage "https://github.com/pcb2gcode/pcb2gcode"
-  url "https://github.com/pcb2gcode/pcb2gcode/archive/refs/tags/v3.0.3.tar.gz"
-  sha256 "a565905652963e5486a2e611e927550715fe59ea7a84b4bf8eceb03cbf72f574"
+  url "https://github.com/pcb2gcode/pcb2gcode/archive/refs/tags/v3.3.0.tar.gz"
+  sha256 "61b49d45a1abc236021cb06d94402bc834e2575ea47e6afb4bdb158b641b6ef4"
   license "GPL-3.0-or-later"
   head "https://github.com/pcb2gcode/pcb2gcode.git", branch: "master"
 
@@ -12,35 +12,32 @@ class Pcb2gcode < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "79f6821c5f0c9b9aab253f4cdb3e36802e75d368cb16690aeccb84a0313f63fc"
-    sha256 cellar: :any,                 arm64_sequoia: "9263e3befe02cb621424fec0e20362dcd51a034fe5384d3a3bbad6b2b2c6f292"
-    sha256 cellar: :any,                 arm64_sonoma:  "140b0609ab0daea91c53a2d56fc8cf4a815e9ecd4a7136be1d830e2fa9b39c72"
-    sha256 cellar: :any,                 sonoma:        "c73ca51c2d9130503f4548c47056a86ce4184ad10212f2e0142e33849612593a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "de4cdfcd61ac455579ff0cec8631304122bb65ea68fb201442af778d5a66e3c1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b043174ffef39a89c0b672c263edd7de8feb4445cee66cad8eb54937d26338db"
+    manifest_sha256 "ce73daefee643cda01c197752b087885f5cd20d4e61d811662b061e33d54b305"
+    sha256 cellar: :any, arm64_golden_gate: "1e539e4140c67de3878df64924d2d57b812a56ce78fb87218050a55fc7568a2f"
+    sha256 cellar: :any, arm64_tahoe:       "82b806aef71b91a85d6822f5a74c01a02fddeaf97b44fe3bf053b7245724c936"
+    sha256 cellar: :any, arm64_sequoia:     "754b9fc3ace9835df97c70a48d745a7dea4f5c5a505fe336ca54cdb5747f1486"
+    sha256 cellar: :any, arm64_linux:       "c82255f4ab635b2fc8095043d7c626710d9fdc5edfe2c97f296100239e0fdb5a"
+    sha256 cellar: :any, x86_64_linux:      "ea406021d4eefcf05d6b4ddf1ecd282056cc3e8cafccd1ddcbb70a63ffda68e4"
   end
 
-  depends_on "cairomm@1.14" => :build
+  deprecate! date: "2026-08-28", because: "uses deprecated `gerbv` which needs EOL `gtk+`"
+  disable! date: "2027-08-28", because: "uses deprecated `gerbv` which needs EOL `gtk+`"
+
   depends_on "cmake" => :build
-  depends_on "glibmm@2.66" => :build
-  depends_on "gtkmm" => :build
-  depends_on "librsvg" => :build
-  depends_on "libsigc++@2" => :build
-  depends_on "pangomm@2.46" => :build
+  depends_on "nlohmann-json" => :build
   depends_on "pkgconf" => :build
-  depends_on "at-spi2-core"
   depends_on "boost"
-  depends_on "cairo"
-  depends_on "gdk-pixbuf"
+  depends_on "geos"
   depends_on "gerbv"
-  depends_on "gettext"
   depends_on "glib"
-  depends_on "gtk+"
-  depends_on "harfbuzz"
-  depends_on "pango"
+
+  deny_network_access!
 
   def install
-    system "cmake", "-S", ".", "-B", "build", *std_cmake_args
+    args = ["-DPCB2GCODE_USE_CCACHE=OFF"]
+    args << "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-dead_strip_dylibs" if OS.mac?
+
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end

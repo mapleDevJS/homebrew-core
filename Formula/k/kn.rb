@@ -2,27 +2,32 @@ class Kn < Formula
   desc "Command-line interface for managing Knative Serving and Eventing resources"
   homepage "https://github.com/knative/client"
   url "https://github.com/knative/client.git",
-      tag:      "knative-v1.21.0",
-      revision: "382000a93f176980bf5ef182d4f8a2682a167e65"
+      tag:      "knative-v1.24.1",
+      revision: "1730e403d2a3607050602e8ac08eab4320eb93cd"
   license "Apache-2.0"
   head "https://github.com/knative/client.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cf30b69b4f1c305714768b732015dd7a703bd536e4a0a5021274fc0f17a991a3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "438be7588ddfd635912a6130d68de906cf7db3f8c655a5f97b990d892a6ece55"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "4e51cc4c2f46c0eda809247edb27dee4c010994858051362e70721758e8ab5f9"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5ff6f8b240ea7e60bf2b022b6cc9d65ae7ec8506cc190465eafa34ce48312283"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2d3c49ba8034b4b91f75e8427d829f9d470506c5cbeacae309a8083f52f3bbb9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d74f940af91492cee17f8547b8fe03a0805e1d32858604326bc20bfd932b8bba"
+    manifest_sha256 "64002d7882e8beba61ac415991a59a358d8a282bceb858522f6fb7df000b8ca5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a21863e18867ae4bf54f042df5073a777a8b018c8afe0891273c6a3f81bb7af7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4a69b108aafe4b98092f4f5a9ddf193b082540514166537c403a2e28d5eec2a7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "fd366ddce67d97f65f91f35b49de6130f89569b99cbcfd92df59a07553498b57"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d54930c72ac2259f9dfa486366593f19d476f4b3031abe92707536b272ad27f1"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "1ba92a92a1c8ef330876f458dfdf3eb2ac8ef8111833734a03340ade58d3586f"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["CGO_ENABLED"] = OS.mac? ? "1" : "0"
 
     ldflags = %W[
-      -s -w
       -X knative.dev/client/pkg/commands/version.Version=v#{version}
       -X knative.dev/client/pkg/commands/version.GitRevision=#{Utils.git_head(length: 8)}
       -X knative.dev/client/pkg/commands/version.BuildDate=#{time.iso8601}

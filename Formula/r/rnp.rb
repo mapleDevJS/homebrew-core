@@ -1,10 +1,10 @@
 class Rnp < Formula
   desc "High performance C++ OpenPGP library used by Mozilla Thunderbird"
-  homepage "https://github.com/rnpgp/rnp"
+  homepage "https://www.rnpgp.org"
   url "https://github.com/rnpgp/rnp/releases/download/v0.18.1/rnp-v0.18.1.tar.gz"
   sha256 "423c8e32e1e591462f759adf8441b1c44bca96d9f5daff13b82e81a79f18ecfd"
   license all_of: ["MIT", "BSD-2-Clause", "BSD-3-Clause"]
-  revision 1
+  revision 4
   head "https://github.com/rnpgp/rnp.git", branch: "main"
 
   livecheck do
@@ -13,12 +13,12 @@ class Rnp < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "47196b99e7ce95c4321785266f05084c18f935efcab165b7d78612c6556c6332"
-    sha256 cellar: :any,                 arm64_sequoia: "fc1b11f0ac1e476f6fbe0f19637b1a301f0090455148bb2441f0add820a0a548"
-    sha256 cellar: :any,                 arm64_sonoma:  "7b942b2d37b54d5252440ba931502a312c676c35b5ed52b6452464687162693b"
-    sha256 cellar: :any,                 sonoma:        "dc917f41e573c19a3255a8649f24957bbd8717dcd80417ee475214da896e5505"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "64ebe0a2a1390be568fbe20ae76808f1853353af20cf2f63b3687c93b152a8c2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8bdd2d6cae58daf0287d95bbc2ef321976091e628fcfba2b9eff2356e13109a9"
+    manifest_sha256 "a1ad4e77becb329b272662d67e36afd47fd1bc7ada04756ce8512bb917a4706e"
+    sha256 cellar: :any, arm64_golden_gate: "daafa7c464a3339103e4643094028c08a9a6443a21bd0887d64da2d656e5094d"
+    sha256 cellar: :any, arm64_tahoe:       "4964361b5ed77d10a016384d47afbfee1e2e7542221346c6584689ac693a7266"
+    sha256 cellar: :any, arm64_sequoia:     "3fab1d7a26b52b094c17977ca50cc3961ab725ad281488a0250adbe4b3da2c4e"
+    sha256 cellar: :any, arm64_linux:       "75be327927324dd1cf42f2afcab1109fdae77691a8f85d272b11b0867cf94a87"
+    sha256 cellar: :any, x86_64_linux:      "118f0e30273e9a3d157d4faa295a7d8529a9d6c0dfb4aff72569584548843326"
   end
 
   depends_on "cmake" => :build
@@ -30,11 +30,15 @@ class Rnp < Formula
     depends_on "zlib-ng-compat"
   end
 
-  # Backport upstream fix for the missing standard header with Botan 3.11. upstream pr ref, https://github.com/rnpgp/rnp/pull/2382
+  # Backport upstream fix for the missing standard header with Botan 3.11
   patch do
-    url "https://github.com/chenrui333/rnp/commit/29758631b5dde64b0059abe226c86c24ea08c3ce.patch?full_index=1"
+    url "https://github.com/rnpgp/rnp/commit/29758631b5dde64b0059abe226c86c24ea08c3ce.patch?full_index=1"
     sha256 "f8903db07fd136c54932c088da92ef87e1c8091936c9301f416361d04c1d31e8"
+    type :backport
+    resolves "https://github.com/rnpgp/rnp/pull/2387"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

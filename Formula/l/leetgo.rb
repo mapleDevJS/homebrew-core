@@ -1,25 +1,30 @@
 class Leetgo < Formula
   desc "CLI tool for LeetCode"
   homepage "https://github.com/j178/leetgo"
-  url "https://github.com/j178/leetgo/archive/refs/tags/v1.4.17.tar.gz"
-  sha256 "e5319326ad10bd0de452e5ec027e2c8f83ac05eea25662ca3e98658cc4798c16"
+  url "https://github.com/j178/leetgo/archive/refs/tags/v1.5.2.tar.gz"
+  sha256 "d196b7daa0f5ecd49a9dfb735650d7ff8f4ab2df4ce8e3b4d0ec1cd00a457c61"
   license "MIT"
   head "https://github.com/j178/leetgo.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d513da08f10a465c62eea61bd9cf0c770d3b82a8310ab8c788d2ee4ac88d20ea"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "11a62fd439fe559d59c0de6f4fcc270bd024d897fd33ac804d396869f81a752f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f9c731806de9feb62d6db878df5da632a27980c58274a39c6a92ed740d50653d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "82101eda9995fdd25417518c5ba71ad0180b70d098cf3737bc1d4913a24c80d8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3457c3699d9f33385fa0359a4e809b44287a1fa6f65c1065ac28fe84798b8174"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "510997fbadc32f9759af0046a52029e2a7f02fb74519a67429bc2d68f7e8de28"
+    manifest_sha256 "316a4adf612b04ab86b7d63740a37c03467a5f0439b382a05ef27971e45f7e7e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ccd2f3d722fae5a3724b2b21dde7ca0763b080fb9f6832ade261e7f98e2f8340"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9d6791f18f2bc8fa5eb8c7602b0e365fd61e33c33e87e123558b203fd41745a7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3cd3f961c6f8aa4c9aaa6a586f08635930a94052d9ca8b9d0247eef8bbcf1ce5"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "db51ef3d2d1b5852c8639d0fa0d075b6162ecd10ead1d2c23ec04a5acde6a3c7"
+    sha256 cellar: :any,                 x86_64_linux:      "3f557ad6a9cd57eb779dfd4c490f6614dc3d2f7aa8fd35158510b3f5a574b397"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/j178/leetgo/constants.Version=#{version}
       -X github.com/j178/leetgo/constants.Commit=#{tap.user}
       -X github.com/j178/leetgo/constants.BuildDate=#{time.iso8601}

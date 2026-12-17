@@ -1,23 +1,29 @@
 class Templ < Formula
   desc "Language for writing HTML user interfaces in Go"
   homepage "https://templ.guide"
-  url "https://github.com/a-h/templ/archive/refs/tags/v0.3.1001.tar.gz"
-  sha256 "aa79ec1738beaa271cdc5a470176b6e2cf84c6db94b748e1e31d0628e9baf565"
+  url "https://github.com/a-h/templ/archive/refs/tags/v0.3.1118.tar.gz"
+  sha256 "b4c5560a8148634e37030c3bce1a9d64a7f75657480a2725c3bd7b25f3aab5ad"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f2546912280488c8997ea7740e74b20167ff665b1f715fbd946640989a3685f1"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f2546912280488c8997ea7740e74b20167ff665b1f715fbd946640989a3685f1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f2546912280488c8997ea7740e74b20167ff665b1f715fbd946640989a3685f1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "836c8a67faa74a942231212f562dd5b28b51b297b4d6abe8a778e7008291e8d6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1deda54c5e55e21dafac6f0a2a3be3422fb6e9270d3286b48956d5e90466c6d6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e81c30ee347d543627fdd10dbbba838b47b1446944e175badc542f53a56627ac"
+    manifest_sha256 "db930d345da306e75753811d526a9139daa2ea9051eb73adc777aca8338d6f4e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f477fade0e1ab89ea6cfb55707c00d142172bd32aadddad09d84e6ee21fc8582"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f477fade0e1ab89ea6cfb55707c00d142172bd32aadddad09d84e6ee21fc8582"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f477fade0e1ab89ea6cfb55707c00d142172bd32aadddad09d84e6ee21fc8582"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "9db93e6208ca2000a4e4975bde6a7f3693ea596cd0ad204c40f92ad4df0f5ab8"
+    sha256 cellar: :any,                 x86_64_linux:      "f7f2ceedf55ce2045cf2349505aef0af522d9cea6e84c1f4a1e24c774dd4720e"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/templ"
+    system "go", "build", *std_go_args, "./cmd/templ"
   end
 
   test do

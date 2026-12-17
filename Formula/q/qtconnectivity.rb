@@ -1,15 +1,14 @@
 class Qtconnectivity < Formula
   desc "Provides access to Bluetooth hardware"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtconnectivity-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtconnectivity-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtconnectivity-everywhere-src-6.11.0.tar.xz"
-  sha256 "c0f0c124c849ef811a873bf1a0123e3feabac6e9ca3ea7e7ac7a40543ec6193a"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtconnectivity-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtconnectivity-everywhere-src-6.12.1.tar.xz"
+  sha256 "e0319d2f365bc128b45b051ac9de54240279d26188256bb9b1e89d3a99f3be62"
   license all_of: [
     { any_of: ["LGPL-3.0-only", "GPL-2.0-only", "GPL-3.0-only"] },
     "BSD-3-Clause", # *.cmake
   ]
-  compatibility_version 1
+  compatibility_version 2
   head "https://code.qt.io/qt/qtconnectivity.git", branch: "dev"
 
   livecheck do
@@ -17,12 +16,12 @@ class Qtconnectivity < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b1fcb6648492903998833037fa2b8c89f4f45ee2a3b896fd764871daee1cd145"
-    sha256 cellar: :any,                 arm64_sequoia: "3b18ca7fe92c516d4860f1c31da9c4910f0a66a2bbe88afd20e2b46701d98890"
-    sha256 cellar: :any,                 arm64_sonoma:  "24aed9fdf6500ee924b1c204ba268b170117e19d544535576e299595e1bf6803"
-    sha256 cellar: :any,                 sonoma:        "af9e88625d568043eee9394b3e6e190388c10fee2f585baeed421201fd711be4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f34b7631a365f1454dfbf06ef04cee91852015a2ff2ba89cfcb980ae31f57941"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8d5c0d0a431f8d942894a8996eb5398640acd6bf50dc05f80177eb98744bd0be"
+    manifest_sha256 "0c055c1e9c6d61b8279678fa86a0ec6b288c08550585253e3e65669e80d787b9"
+    sha256 cellar: :any, arm64_golden_gate: "6c60c6f5c30a472a59a36bd1ce83c21097f5275e2985e10f54a572e5ec7837f0"
+    sha256 cellar: :any, arm64_tahoe:       "3173dedc6241b04efeb451e5a3bbeffe2ce1f3065353030cb02c82f5bf37cc41"
+    sha256 cellar: :any, arm64_sequoia:     "715a8becd3817c175c9295f48f06bdb35094dc7acb38491575e53ed6bd421cc1"
+    sha256 cellar: :any, arm64_linux:       "cecd845c9135e77bb90189a085b17472f767dd9d90cc606e7b56b4b96cc49ed5"
+    sha256 cellar: :any, x86_64_linux:      "d23900c0f1e7a1023f61d55933deac8d361616f245b197b1964f06d60a1fc28b"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -37,6 +36,10 @@ class Qtconnectivity < Formula
     depends_on "pkgconf" => :build
     depends_on "bluez"
   end
+
+  conflicts_with "qt@5", because: "both link conflicting binaries"
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -95,7 +98,7 @@ class Qtconnectivity < Formula
 
     ENV.delete "CPATH" if OS.mac?
     mkdir "qmake" do
-      system Formula["qtbase"].bin/"qmake", testpath/"test.pro"
+      system formula_opt_bin("qtbase")/"qmake", testpath/"test.pro"
       system "make"
       system "./test" if run_executable
     end

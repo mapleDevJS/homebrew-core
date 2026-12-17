@@ -2,8 +2,8 @@ class Flyctl < Formula
   desc "Command-line tools for fly.io services"
   homepage "https://fly.io"
   url "https://github.com/superfly/flyctl.git",
-      tag:      "v0.4.29",
-      revision: "c5059d177859cf6dfdd5538d59ff8313d01fce7d"
+      tag:      "v0.5.36",
+      revision: "dce695713e839890b12d39d047195fdbec1d5132"
   license "Apache-2.0"
   head "https://github.com/superfly/flyctl.git", branch: "master"
 
@@ -18,20 +18,25 @@ class Flyctl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "93643dc2a1ed8b6eb162e43a1e2a6ef8feef6882f4ac0f06c2136341d69590f3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "93643dc2a1ed8b6eb162e43a1e2a6ef8feef6882f4ac0f06c2136341d69590f3"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "93643dc2a1ed8b6eb162e43a1e2a6ef8feef6882f4ac0f06c2136341d69590f3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a9752923e7740a1e19da7a11accd335386a4f8865c9b4f7c643295a09d4eeace"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7e5e1d482a7a051c5a5dde3955802845be1c15e7427f65589be6d3b1d288b840"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0968a6b8d7512f5b69d10b20090cc7ab57871f4db7bf0a86228127f0e7977e12"
+    manifest_sha256 "866ba6d34ae6c230ecaf4f139c7a3d1b7381e7d95b748219ecd2c8bf74a07d3e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5a25ee1d60214778e08864dacef3d85c1eccdf3a4624ec3410a33bd3549150c2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5a25ee1d60214778e08864dacef3d85c1eccdf3a4624ec3410a33bd3549150c2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5a25ee1d60214778e08864dacef3d85c1eccdf3a4624ec3410a33bd3549150c2"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "a84f3f87dec2fb50b0845e689d9aa11b4d152501a0fa1abc8ef00c021b8c4ce8"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "ba2fab8cece4ca68b2dbb10a362a121c84d75556329d1f8f659ade7cf3aece84"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = "0"
     ldflags = %W[
-      -s -w
       -X github.com/superfly/flyctl/internal/buildinfo.buildDate=#{time.iso8601}
       -X github.com/superfly/flyctl/internal/buildinfo.buildVersion=#{version}
       -X github.com/superfly/flyctl/internal/buildinfo.commit=#{Utils.git_short_head}

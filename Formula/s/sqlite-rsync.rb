@@ -1,9 +1,9 @@
 class SqliteRsync < Formula
   desc "SQLite remote copy tool"
   homepage "https://www.sqlite.org/"
-  url "https://sqlite.org/2026/sqlite-src-3510300.zip"
-  version "3.51.3"
-  sha256 "f8a67a1f5b5cae7c6d42f0994ca7bf1a4a5858868c82adc9fc1340bed5eb8cd2"
+  url "https://www.sqlite.org/2026/sqlite-src-3550000.zip"
+  version "3.55.0"
+  sha256 "253298b330bb5c78035db3334610b7aad3f03f92f6079a667ab22d58e3c91a8f"
   license "blessing"
 
   livecheck do
@@ -13,24 +13,24 @@ class SqliteRsync < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256                               arm64_tahoe:   "c57a2ca27f068f2250eba95765cd85d9900c24f39b2d013a7b0e2b36f079d602"
-    sha256                               arm64_sequoia: "3fa2b08eb9020585cfc5bb0a3ccd049b59760aa9837fcc1b4cdab8e49c22c512"
-    sha256                               arm64_sonoma:  "814f07f546dce89b23700d2bb15ca22ab79bb9084d65657fdcba78970909afc3"
-    sha256 cellar: :any,                 tahoe:         "22659b2584507871de33c5461b44bc73a9e12a719584e00aacc8ca9c7a097b3e"
-    sha256 cellar: :any,                 sequoia:       "0a2737259d95f6522392e2435cc624995693d31b33a7be302addc0047b5986cc"
-    sha256 cellar: :any,                 sonoma:        "ea1998cd7270b65ccadfebdef673658937b2a660eb0b54af6aa3b07d1b40fd76"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7da897e4351e8f463f4e989c0e77c104bd7b18ebc31cdf524e355fb2e6709cdd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "98cd63f64373ad7a0df564bbd9b09ccbf9ba1abf718afff959eda9975833ea66"
+    manifest_sha256 "875d0f14c375cc2f938209b526f8256670cff62f751edcc0e6d9ecd922d0064e"
+    sha256               arm64_golden_gate: "89db6131457821379eb7214c33f9108d5290514eca94261d85367c7dd009c4c6"
+    sha256               arm64_tahoe:       "832e55e4ba313285ab3f368133c33d8ba49f9c42779510b7a8e46cc341b314d1"
+    sha256               arm64_sequoia:     "9c699877382ffde6518927a35b201bd326f503c18edd73eb184f8241cc0889d8"
+    sha256 cellar: :any, arm64_linux:       "6e603e4cb981f57b10972139fd974e0064cbf4e0e9eceef78afd00f52453c58e"
+    sha256 cellar: :any, x86_64_linux:      "9f54d18c37af351153401a63c32a3f88b8a99f69b421134439ebe11280bb9e69"
   end
 
   uses_from_macos "tcl-tk" => :build
   uses_from_macos "sqlite" => :test
 
+  deny_network_access!
+
   def install
     tcl = if OS.mac?
       MacOS.sdk_path/"System/Library/Frameworks/Tcl.framework"
     else
-      Formula["tcl-tk"].opt_lib
+      formula_opt_lib("tcl-tk")
     end
 
     system "./configure", "--disable-debug",

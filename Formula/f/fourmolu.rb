@@ -1,28 +1,34 @@
 class Fourmolu < Formula
   desc "Formatter for Haskell source code"
-  homepage "https://github.com/fourmolu/fourmolu"
-  url "https://hackage.haskell.org/package/fourmolu-0.19.0.1/fourmolu-0.19.0.1.tar.gz"
-  sha256 "957b7ff7681411bf4872120fcfef6a9182fe15a6d655a6db6c5a06f726935cf5"
+  homepage "https://fourmolu.github.io/"
+  url "https://hackage.haskell.org/package/fourmolu-0.21.1.0/fourmolu-0.21.1.0.tar.gz"
+  sha256 "5c7e4cb1b5933c0c158ab177baa43b19e8d9ab71ff4106ee0f7e2ee7a7f7717e"
   license "BSD-3-Clause"
   head "https://github.com/fourmolu/fourmolu.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "27d7f072d6628f3d209134278bea538caaed202d84f64179bc0f36b34916489c"
-    sha256 cellar: :any,                 arm64_sequoia: "5eb6b8b769a6e7474f437fc138c5ee83c8f47063b0e1dca017cae628c0a78ba7"
-    sha256 cellar: :any,                 arm64_sonoma:  "5514f5d8b1c487d4c6a91cd5d03adfbb80035b8441b53af7b1935f10e67e9e5f"
-    sha256 cellar: :any,                 sonoma:        "74be792a2b287d7cecd14f6573a015744bc54aa3a90e2932509a3ccf8a8346fb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7781851b29b380175699e0985fada369c6d693ed5ca576ee39a9f425f60fd913"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6c33d9448da66ef7ef6b2336442fb7b925ea62dbbec8713cd337040f27bc0ba6"
+    manifest_sha256 "5a806012d9e546171c5b76a7346ca7dad25ae44e9cc1592fae4be56d18793ba0"
+    sha256 cellar: :any, arm64_golden_gate: "31b7346d236728b8b47157267bc376b3dab2ab6a2f8c029f03db0ef328a359dd"
+    sha256 cellar: :any, arm64_tahoe:       "5d411e643be8f0a58f888f2f455de641c54d3eecbbc4ef29601aaed86570ec55"
+    sha256 cellar: :any, arm64_sequoia:     "67993f1ebf462ff53bb1dd7e4107e7243a32bf6a5d6a4a9e770640117fb5a5e8"
+    sha256 cellar: :any, arm64_linux:       "597a73bfe8dabfa6718a344f75c150028f175889eb88affa8b1c49fd393107f4"
+    sha256 cellar: :any, x86_64_linux:      "061ab564ba9f58fda32cc2193304926dcbb025112aaa60f2eb47286fec67464c"
   end
 
   depends_on "cabal-install" => :build
-  depends_on "ghc@9.12" => :build
+  depends_on "ghc" => :build
   depends_on "gmp"
 
   uses_from_macos "libffi"
 
-  def install
+  deny_network_access!
+
+  def fetch
     system "cabal", "v2-update"
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
     system "cabal", "v2-install", *std_cabal_v2_args
   end
 

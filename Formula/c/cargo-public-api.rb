@@ -1,8 +1,8 @@
 class CargoPublicApi < Formula
   desc "List and diff the public API of Rust library crates"
   homepage "https://github.com/cargo-public-api/cargo-public-api"
-  url "https://github.com/cargo-public-api/cargo-public-api/archive/refs/tags/v0.51.0.tar.gz"
-  sha256 "7fab168d6d60de8ff04b97fb25f2fc5f677d65344540b567ab6967c3418ff60a"
+  url "https://github.com/cargo-public-api/cargo-public-api/archive/refs/tags/v0.53.0.tar.gz"
+  sha256 "e536a7cd57b4dbe153185225f92a7280d30a40e130d212c7cb4041070bc0d346"
   license "MIT"
   head "https://github.com/cargo-public-api/cargo-public-api.git", branch: "main"
 
@@ -12,12 +12,12 @@ class CargoPublicApi < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "52d7d7529e138b1c18c273f6ef717d7584a0b71793531b410690af248fa382fc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b46863155bb564a1738e7f408cde099a13722d073ec55ae748d3e316b0b0bcbf"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6e0534d89d251906db9224e140ecd50c9eb8152b224bd4799e3a9e9a9783dd60"
-    sha256 cellar: :any_skip_relocation, sonoma:        "909c2aa1edff92218561f4b0fe70aa9dcc101ab9a6c0c96af6f04a80041b4f0d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "917174fc92c6b0d7bb585660e3178fcb59b8f1e39fc1f060e353879a5ed91334"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ed09e185db1f6e309f8818185003679d77670b5a8cbe0014914c463f9d863de8"
+    manifest_sha256 "fc4d6d20c498d5687e4fab41f329ba8f357050347eb18905aebbe888568e4459"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d07ed4e1ca055af125b4a3438c74642adc40a0c118a692ec42071f9a920511d6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "268ce5f7164825e89191f6d2782f7822fa37549c95e0faed2703f2b0a7bffdcd"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ba5a16696f721bc982ded19153c1305f08cddf882258b9a25757c273966a0ba8"
+    sha256 cellar: :any,                 arm64_linux:       "ea34f07ad09fdaf699bd8356198aebc3913615bc75952a0c7cbccb515fa37446"
+    sha256 cellar: :any,                 x86_64_linux:      "d07d626d04f78a984dda833ed62fb90ac8db0df9821bcd1cff38e89ed129d43c"
   end
 
   depends_on "pkgconf" => :build
@@ -27,7 +27,13 @@ class CargoPublicApi < Formula
   uses_from_macos "curl"
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4" => :build
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
@@ -39,7 +45,7 @@ class CargoPublicApi < Formula
   test do
     # Show that we can use a different toolchain than the one provided by the `rust` formula.
     # https://github.com/Homebrew/homebrew-core/pull/134074#pullrequestreview-1484979359
-    ENV.prepend_path "PATH", Formula["rustup"].bin
+    ENV.prepend_path "PATH", formula_opt_bin("rustup")
     system "rustup", "set", "profile", "minimal"
     system "rustup", "default", "beta"
     system "rustup", "toolchain", "install", "nightly"

@@ -1,11 +1,11 @@
 class CadenceWorkflow < Formula
   desc "Distributed, scalable, durable, and highly available orchestration engine"
   homepage "https://cadenceworkflow.io/"
-  url "https://github.com/uber/cadence.git",
-      tag:      "v1.4.0",
-      revision: "1a42a949010b4257020c0641f88cbcd385184bb8"
+  url "https://github.com/cadence-workflow/cadence.git",
+      tag:      "v1.4.5",
+      revision: "ecd2b70caf1fe9921aca19b00eb0b2905a3cc602"
   license "Apache-2.0"
-  head "https://github.com/uber/cadence.git", branch: "master"
+  head "https://github.com/cadence-workflow/cadence.git", branch: "master"
 
   # Upstream creates releases that use a stable tag (e.g., `v1.2.3`) but are
   # labeled as "pre-release" on GitHub before the version is released, so it's
@@ -16,17 +16,24 @@ class CadenceWorkflow < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c8a3964e7a66146c41e9513dc6c9a1186595e2e80e58ab4b008e146c4d2716b5"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3e2b72d6ad8a73fb6e918794eaaa96d599d51efeffbade48ed933e77bf2f39c3"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "168814777006447c91ae02f9aa9a6549b4949c6a00f44e1f578f7b16f1fe3d9f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "95c75946272ffdeb70ce9265054e41845b8741da3f25b65df63f03adc05aed81"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "980bb6386730269f3e5e4c8907cef1f1539e46aa82b908f93db1a54cfde78cda"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "91650d5bac50e659793533f28ab8fc036b77734fc30237d73061be3e6df5b41d"
+    manifest_sha256 "8a5ac87d8acc6329e06beb9b46a2dfd48caa43f4204791bc2847e8e6fde19fcf"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9652c8cdaf0d32cdfbf81524c3d4e994a707b724a9d2a7eb5380021184d40696"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2d06c497e25d8a0cfc5537f659fcd6f7c55070bc76748040c0385442674bc581"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9a4bbe545636bc16509ca5f70ce70b4fa16d6aa7573bfb5180e35a6d6b2cf240"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ba840612c097a477bf0efaa23fdcd1e50ff88a80c9d80553c12dd1f446befbf0"
+    sha256 cellar: :any,                 x86_64_linux:      "f0608915915baecc3d1b0c7dc6000d808a7ea3b64e5d3499ee1ceae84ee2d983"
   end
 
   depends_on "go" => :build
 
   conflicts_with "cadence", because: "both install an `cadence` executable"
+
+  # `test do` block binds a local port
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "make", ".just-build"

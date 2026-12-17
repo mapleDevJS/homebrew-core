@@ -1,8 +1,8 @@
 class Jruby < Formula
   desc "Ruby implementation in pure Java"
   homepage "https://www.jruby.org/"
-  url "https://search.maven.org/remotecontent?filepath=org/jruby/jruby-dist/10.0.4.0/jruby-dist-10.0.4.0-src.zip"
-  sha256 "14970303abd383e5cbdd62fc12240fc500ca56ac67043fdab12acd12c0bc33e1"
+  url "https://search.maven.org/remotecontent?filepath=org/jruby/jruby-dist/10.1.3.1/jruby-dist-10.1.3.1-src.zip"
+  sha256 "9ff3566481d109d841eef07a1b82bb61d878285bb0c9ca20db6c3c5a49f374e4"
   license any_of: ["EPL-2.0", "GPL-2.0-only", "LGPL-2.1-only"]
 
   livecheck do
@@ -11,12 +11,12 @@ class Jruby < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6bb65182d298172002cf8f395d0608edefa6222e827575e5849e1ad51dee865a"
-    sha256 cellar: :any,                 arm64_sequoia: "c933a215eb77587117a4bfa0b7c47aa4cd12add469ddbd195c4707d6860369e8"
-    sha256 cellar: :any,                 arm64_sonoma:  "15a760ae69f18d4ab4e802803bcedc4660696345e0a9cddf2ccd9db51809a5c0"
-    sha256 cellar: :any,                 sonoma:        "cd35107cc3ba2df332a350399a2c1ee6c591ca3f138efd22bc1679829ef83b48"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f0139a9da688e5abf02eeb8bad825e4d41649c8178aa6a15f960e5ec4383ec57"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bd5d25230676021c5e8cf6d7ed6854122a9d132ec297b07974255d93ea71c083"
+    manifest_sha256 "7f7fc1f06c06c8a888aa3d9567e54db38290bda804fbf01028b0779aa3b4276d"
+    sha256 cellar: :any, arm64_golden_gate: "6a1f63f649053b7df5651a028000ea45bcf54c5100ce0feb56286261e88964bc"
+    sha256 cellar: :any, arm64_tahoe:       "fa6ee8434741da5f04281c5ddc032da598dde735dc90a1f78561dc5e4689d0bb"
+    sha256 cellar: :any, arm64_sequoia:     "02f0a689f9ce1d3d5b15a2359f61b663ee884818fad93d7bc8552ff34efc18ad"
+    sha256 cellar: :any, arm64_linux:       "9660e24561132dcd87086b5c418529d4a8f743cf25a5249f9d606e0aa1610836"
+    sha256 cellar: :any, x86_64_linux:      "2ed62b4ac6b890a378f62151083474e62091a1f4c07ce52e2e6d990eea6c47df"
   end
 
   depends_on "ant" => :build # for jffi
@@ -30,8 +30,8 @@ class Jruby < Formula
   uses_from_macos "libffi" # for jffi
 
   resource "jffi" do
-    url "https://github.com/jnr/jffi/archive/refs/tags/jffi-1.3.14.tar.gz"
-    sha256 "dfc120bc832cd81940fb785bef2987bd3f54199fddbed0e62145718d5a3d3b95"
+    url "https://github.com/jnr/jffi/archive/refs/tags/jffi-1.4.7.tar.gz"
+    sha256 "be9b8369acac1baa1b08872ecfd64c7d8fe00206ad65bca830881edbb3293e52"
 
     livecheck do
       url "https://raw.githubusercontent.com/jruby/jruby/refs/tags/#{LATEST_VERSION}/pom.xml"
@@ -52,15 +52,23 @@ class Jruby < Formula
       ENV["LIBFFI_LIBS"] = if OS.mac?
         MacOS.sdk_for_formula(self).path/"usr/lib/libffi.tbd"
       else
-        Formula["libffi"].opt_lib/shared_library("libffi")
+        formula_opt_lib("libffi")/shared_library("libffi")
       end
 
       # Avoid building universal binaries. Cannot use change_make_var! due to indentation
       inreplace "jni/GNUmakefile", "ARCHES = x86_64 arm64", "ARCHES = #{Hardware::CPU.arch}"
 
+      # Compile the sun.misc.Unsafe-using class with -source/-target (like jffi 1.3)
+      inreplace "pom.xml" do |s|
+        s.gsub!(%r{<configuration>(\s+)<jdkToolchain>\s+<version>8</version>\s+</jdkToolchain>},
+                "<configuration combine.self=\"override\">\\1<source>8</source>\\1<target>8</target>")
+      end
+
       system "ant", "-Duse.system.libffi=1", "jar"
       system "ant", "-Duse.system.libffi=1", "archive-platform-jar"
-      system "mvn", "package"
+      # jnr-parent sets `maven.compiler.release` to 8, which hides `sun.misc` from the class above.
+      # Javadoc is not needed and fails without that release value.
+      system "mvn", "package", "-Dmaven.compiler.release=", "-Dmaven.javadoc.skip=true"
 
       # Install JARs into local repository to be used by Maven when building JRuby
       system "mvn", "install:install-file", "-Dfile=target/jffi-#{r.version}.jar"
@@ -99,6 +107,8 @@ class Jruby < Formula
   end
 
   test do
+    ENV["JRUBY_JSA"] = testpath/"jruby.jsa"
+
     assert_equal "hello\n", shell_output("#{bin}/jruby -e 'puts :hello'")
 
     ENV["GEM_HOME"] = testpath

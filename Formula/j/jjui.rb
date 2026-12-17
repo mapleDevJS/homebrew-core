@@ -1,25 +1,31 @@
 class Jjui < Formula
   desc "TUI for interacting with the Jujutsu version control system"
-  homepage "https://github.com/idursun/jjui"
-  url "https://github.com/idursun/jjui/archive/refs/tags/v0.10.2.tar.gz"
-  sha256 "31cd605acc0cdacfb15ad00f5f78efaaa4f16b9aee38c13aeb532dd141f28590"
+  homepage "https://idursun.github.io/jjui/"
+  url "https://github.com/idursun/jjui/archive/refs/tags/v0.10.14.tar.gz"
+  sha256 "d0bcace1a7ace6c4690bcb314ddee37d0612192ef658d8ec30bd4f826d98f170"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e942961088d0ee328a49a8673148da16c054a563f9404460845a7d5d1384e549"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e942961088d0ee328a49a8673148da16c054a563f9404460845a7d5d1384e549"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e942961088d0ee328a49a8673148da16c054a563f9404460845a7d5d1384e549"
-    sha256 cellar: :any_skip_relocation, sonoma:        "28328e6dcf191363ed9ca04710b5890fe8cedb3e3d94bf11001f0fec66a50ef8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "88efad7dcf7855d1e33c1b36a121909d17b5b7c650c8bbb62e23c612b0e40a20"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "853609cf9907b36c220332693835e52c492756caa9ae1ee92fcfe36155a7c973"
+    manifest_sha256 "a84ccbb105a7f6422dd542140b921d12e979767354317926de9f9658a1b56e66"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "23d6b6e4ec3b0b6d5d25527ed959e78616e33630f7dabee9598c7e1496f7e467"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "23d6b6e4ec3b0b6d5d25527ed959e78616e33630f7dabee9598c7e1496f7e467"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "23d6b6e4ec3b0b6d5d25527ed959e78616e33630f7dabee9598c7e1496f7e467"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "8d389dc320b71d0f5f09cb3968ba4c27ff628ed7b2b9a1ddeea95bcaa1400122"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "77bf8d7df344a8e4114365d145e7377f0305362354eb620f9980cb83bd49af45"
   end
 
   depends_on "go" => :build
   depends_on "jj"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = OS.mac? ? "1" : "0"
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.Version=#{version}"), "./cmd/jjui"
+    system "go", "build", *std_go_args(ldflags: "-X main.Version=#{version}"), "./cmd/jjui"
   end
 
   test do

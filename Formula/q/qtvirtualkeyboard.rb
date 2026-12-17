@@ -1,10 +1,9 @@
 class Qtvirtualkeyboard < Formula
   desc "Provides an input framework and reference keyboard frontend"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtvirtualkeyboard-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtvirtualkeyboard-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtvirtualkeyboard-everywhere-src-6.11.0.tar.xz"
-  sha256 "d88a4b1713a313e3ac06c32837b5d00724d1dcf7b44c2594f1029f7c74a8e686"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtvirtualkeyboard-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtvirtualkeyboard-everywhere-src-6.12.1.tar.xz"
+  sha256 "cafb30cf36bc67c486911da05f04ddc8f2e2965540999078aeff7ed809d1803c"
   license all_of: [
     "GPL-3.0-only",
     "Apache-2.0",   # bundled openwnn, pinyin and tcime
@@ -18,12 +17,12 @@ class Qtvirtualkeyboard < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "85d54ee498d6a1dccd74b7c621e59be0e1b96b390f5d2f4c276512da5f9f2555"
-    sha256 cellar: :any,                 arm64_sequoia: "406ba562e2bc0909368513f508fa063f0d446343f76cb10fb9bdb74ac601819c"
-    sha256 cellar: :any,                 arm64_sonoma:  "7787419d7ddc8bc629c559b7c1561203b9aab9c722d0b9a2b40950071d5d558b"
-    sha256 cellar: :any,                 sonoma:        "a60c2edaebe98b7d096aa9328457228bb07465af9c6dba605afc0e711be22236"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3f28d48c5d031753769766edb997cdc27b46cdca78813d94abc807beb2e3ec80"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "40a48084da7320176855e46781716c6cec3cecf60af60f28d37814f47ce1e938"
+    manifest_sha256 "b31350e8e63494cea77554ac874d7dc7b3e5d90265304d6309b9a6213e9a825e"
+    sha256 cellar: :any, arm64_golden_gate: "17d79300ecdbaa11e4f4ce9aeb473dd6785e0d81b2acc06c9839a8298295344b"
+    sha256 cellar: :any, arm64_tahoe:       "cf25ca6ce09e0039e23f4b9338f1e1b986a3838d3f6bb68a6aea2eb690c18b9b"
+    sha256 cellar: :any, arm64_sequoia:     "ecc6ce415ea19bf33358341c0481220232bfd32755e242be0c507ad1ea9311ab"
+    sha256 cellar: :any, arm64_linux:       "1a593135f1c86118665607eabcbc54c922bf1b4190e43a1ab5ab55585a4a3807"
+    sha256 cellar: :any, x86_64_linux:      "da00eb0bb0448a5b179f239e848e25985cc87921e835150fac8a79d772259d92"
   end
 
   depends_on "cmake" => :build
@@ -35,6 +34,8 @@ class Qtvirtualkeyboard < Formula
   depends_on "qtdeclarative"
   depends_on "qtmultimedia"
   depends_on "qtsvg"
+
+  deny_network_access!
 
   def install
     rm_r("src/plugins/hunspell/3rdparty/hunspell")
@@ -80,7 +81,7 @@ class Qtvirtualkeyboard < Formula
     QML
 
     ENV["LC_ALL"] = "en_US.UTF-8"
-    ENV["QT_QPA_PLATFORM"] = "minimal" if OS.linux?
-    system Formula["qtdeclarative"].bin/"qml", "test.qml"
+    ENV["QT_QPA_PLATFORM"] = "minimal"
+    system formula_opt_bin("qtdeclarative")/"qml", "test.qml"
   end
 end

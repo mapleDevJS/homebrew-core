@@ -1,21 +1,27 @@
 class Parqeye < Formula
   desc "Peek inside Parquet files right from your terminal"
   homepage "https://github.com/kaushiksrini/parqeye"
-  url "https://github.com/kaushiksrini/parqeye/archive/refs/tags/v0.0.2.tar.gz"
-  sha256 "67f896a9fe53a9f85022bdaf2042ae196feb784d2073df7d25eb37648d620139"
+  url "https://github.com/kaushiksrini/parqeye/archive/refs/tags/v0.2.0.tar.gz"
+  sha256 "142fb53d92be4f65888cd463b2bae52d0aa23fab12aad2fbb2ae059f69b9978d"
   license "MIT"
   head "https://github.com/kaushiksrini/parqeye.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bcdbc3ffdc5238b1d30348983dcc47c1c25a59a1d6a386869780cc99eb3faa98"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "16711b77ea4001da10c1fbd696f74c4e37704059556327a70ac8e1ebd065cd0f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "69dfee9b1c5cebbdeab45ff50f14d450cc582f04e19ef8dbae922b9f7c3e32bb"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4f58d4d3834b9dd677ea7f720bcfe4c02dd36c65f28fa8231a227743830041fb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9384c8f25f40c24911f5329fa86ade59496a29b95de02028c4f6c063e96589c0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "06ba0ddaec37c77ebe2260ff8aee31a0537e540bd1f0495742209c514b296417"
+    manifest_sha256 "257567d5180e18d2655cee89a37d3c332b361cfc4e49d99ab0d4cd61f4349b9d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "16c83459fd4b340717e1bb37fd61a112932dee6fa12036446e4f11a0bafa6bae"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7c039bbf9f1e135278183c63a5e6e986af2ac374e422da55db395018803cfecd"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2050ec690944a6603f878d44f4204d8e07c1f5c2308fdf2d58b4a5383982f509"
+    sha256 cellar: :any,                 arm64_linux:       "6c7a480adf7b6e5e47cfd8d0a84f52bb95823c04de0c990dbc501ff0f5d1fb5a"
+    sha256 cellar: :any,                 x86_64_linux:      "c81845adaf21855a76eda8e140a528922dc5e7f14754722d0b6d8a3f763b10e5"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

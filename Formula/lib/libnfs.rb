@@ -1,24 +1,25 @@
 class Libnfs < Formula
   desc "C client library for NFS"
   homepage "https://github.com/sahlberg/libnfs"
-  url "https://github.com/sahlberg/libnfs/archive/refs/tags/libnfs-6.0.2.tar.gz"
-  sha256 "4e5459cc3e0242447879004e9ad28286d4d27daa42cbdcde423248fad911e747"
+  url "https://github.com/sahlberg/libnfs/archive/refs/tags/libnfs-8.1.0.tar.gz"
+  sha256 "7a8c39bed7678b84ac0ab4607b64b5ce44e14c1bbe463cc072314ff4e75754ae"
   license "LGPL-2.1-or-later"
+  compatibility_version 5
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "49434cf4624dd2870f29010e9732abf65b3fac22346ebdc1fab0fc6c76b89a59"
-    sha256 cellar: :any,                 arm64_sequoia: "2e9065bfd3abd3ffe1d38f5637551210ee628b9512eedeb4d30ec5889c2cd346"
-    sha256 cellar: :any,                 arm64_sonoma:  "146e3c3bff06a7f0235889cc38a392f4fa2a0371a03523f697a764b2c59ee770"
-    sha256 cellar: :any,                 arm64_ventura: "d7e4428a240be4fd0c4fec619de6b93846305156b054b8e813917a2a70a17a26"
-    sha256 cellar: :any,                 sonoma:        "4509c2de7ad0dc7583d3d4ad6f17719eaf306adf33dcc5e8b272a69c153aa276"
-    sha256 cellar: :any,                 ventura:       "15287f2942eb74117211df3c6b6bdb9bda26755f4d725c6e355bde38e162e7ba"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d4e709afbb129aa4d910765a61d1c6ad522a793d864d2fc23b42300573a933cf"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0477428f6b57eb2ebc18e86a9c62951d42623dfb516b6f8e6b409625f943a233"
+    manifest_sha256 "53215eede3f7f955e7a7c04d4854369d70af827e1793af135991058f5ad09471"
+    sha256 cellar: :any, arm64_golden_gate: "ce03871a2b1e7ca9003f64f8496a98f9fb9ef1e1703585ebfe51e22438a469f8"
+    sha256 cellar: :any, arm64_tahoe:       "e4ec8be7b787f8882d5fa9875755decdcfdb6d05674f7be8dedb2ec8bade3d7e"
+    sha256 cellar: :any, arm64_sequoia:     "658cfe5d9957efeab49b514e03cd22b325c10a3fbf81286e0d73f68e93760b9f"
+    sha256 cellar: :any, arm64_linux:       "ef27403cd8a3ddb415598de0e8ba9761346e5d3cf3b1dc2f784ffa6992b5b3f0"
+    sha256 cellar: :any, x86_64_linux:      "76a84ec4b3d5b8530f8f398ae5cb83762e9dca96c01c2d6e0a8389571187bc78"
   end
 
   depends_on "cmake" => :build
   depends_on "docbook" => :build
   depends_on "docbook-xsl" => :build
+
+  deny_network_access!
 
   def install
     ENV["XML_CATALOG_FILES"] = "#{etc}/xml/catalog"

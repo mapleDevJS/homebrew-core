@@ -1,22 +1,28 @@
 class Veilid < Formula
   desc "Peer-to-peer network for easily sharing various kinds of data"
   homepage "https://veilid.com/"
-  url "https://gitlab.com/veilid/veilid/-/archive/v0.5.3/veilid-v0.5.3.tar.bz2"
-  sha256 "ed8b79c4420ec0f804b3d7a6638ead3787f65728144c663ef62eddf1d48e1806"
+  url "https://gitlab.com/veilid/veilid/-/archive/v0.6.0/veilid-v0.6.0.tar.bz2"
+  sha256 "66c5d837ab29b27041090489e504e7826e954af475ace01a203b9f7099c2145c"
   license "MPL-2.0"
   head "https://gitlab.com/veilid/veilid.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "daa6dcca09445d167b04dd5053970e2361793952faaec863a41c15aa41b8d4a0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d7b1c3db7bf6f6f0c96f6be0aca226991d357ca777693ee186bc943a304a068d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bf148cc4007c6285a82a25da525e42034435681564ef3363d64f93053f3480ef"
-    sha256 cellar: :any_skip_relocation, sonoma:        "468ab16a232a7613ed12cbba5b3309a6353a6692c47da5005a910e571aed4d8a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9af0bed410375ccb67df0d770874802736cbe0bfc8984efbb9b08c9da32ba738"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "450238886cc05682c8d32b4a1fb411e016ca07b77dffa99a28b7666728500e75"
+    manifest_sha256 "97b3ce3bed3d801c03d3708e3e8092fcb6fc17cd2c0bdda348f79d45228aa5ca"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c046b51659598f60254100f3c321a880057e08196fbfced037d28fba9222344c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1879d6106c744e662d3179ee54846153d4ca6fd1c2f305e1aa18b99f5cef803d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d93265876c6ab810b25ed87f9bd04af97ba7e6a01f727aa34b43912752407efa"
+    sha256 cellar: :any,                 arm64_linux:       "d5947533179c0b652f129394051d92c01088662ac703ebee141337c3c85eb156"
+    sha256 cellar: :any,                 x86_64_linux:      "f941d0e9417c0f483a71ee61574d47625c67eea56193f7503ed3dddbc3707fa1"
   end
 
   depends_on "cmake" => :build
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     ENV["SDKROOT"] = MacOS.sdk_path if OS.mac?

@@ -1,9 +1,9 @@
 class Pay < Formula
   desc "HTTP client that automatically handles 402 Payment Required"
-  homepage "https://github.com/solana-foundation/pay"
-  url "https://github.com/solana-foundation/pay/archive/refs/tags/pay-v0.3.0.tar.gz"
-  sha256 "ed812fdc44bd2b21d6fae583ec1c030e4b4e54848e766a2cebcd21122afac6e8"
-  license "Apache-2.0"
+  homepage "https://pay.sh"
+  url "https://github.com/solana-foundation/pay/archive/refs/tags/pay-v0.30.0.tar.gz"
+  sha256 "8d3ba79f8553193d35ba419dcc20c968a069c51cfc497e3d84047285d6276ebf"
+  license "MIT"
   head "https://github.com/solana-foundation/pay.git", branch: "main"
 
   livecheck do
@@ -12,23 +12,35 @@ class Pay < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "05f87eb967163bf8edcd83fb4c62c59796fa2bada3917ec64b3e1eed1b210aa2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "eee6c58b393fbae826dddc3831b5c8b9746568398760fc1748f8cf0aa12cb287"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d0c57a13c735b574df5908022fd56f56b5c5b91e3659509ec3b46df4eee4236e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f04cf8eb3490f7c0170c47b6f68369dc7097d4fdfc8a6444918d8c43119be771"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2f15123a92ab5eba29b5de1e7f4d0484c04d25f7bd14b4def152e6fc96e54fcc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "273a428f8a630a8eada4920e8a8afde02698705111b1c42c0cce1c87f2ea4519"
+    manifest_sha256 "25453becba82d749577e95e038c4ff506d1f63196b800b118b4fb556020f0c1e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "27cd48ffbf394edeac0ba104ce51b88b289abcdae1f277dd4a2a1dd72f14b647"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "46a81cfcb524956fa6e29a3916de97f0c38bceefabd0f73a0b9cc6bab7a5f7c4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "16a7012f872d061960e9e5e98b7539e71cee083d173d1cd200c00f386ac55879"
+    sha256 cellar: :any,                 arm64_linux:       "9b2c13f6090c13da36e2107499bfc40170df49f59e85d1a968a8c16408e7920f"
+    sha256 cellar: :any,                 x86_64_linux:      "5fc400ebac38ddcdd0fc204353f2b5aac84f983d55cb047473048d11a957f104"
   end
 
+  depends_on "cmake" => :build
+  depends_on "just" => :build
+  depends_on "node" => :build
   depends_on "pkgconf" => :build
+  depends_on "pnpm@11" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
+  uses_from_macos "python" => :build
+
+  on_linux do
+    depends_on "openssl@4"
+  end
 
   def install
-    system "cargo", "install", *std_cargo_args(path: "rust/crates/cli")
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix if OS.linux?
+    system "just", "install", "pay", *std_cargo_args(path: "rust/crates/cli")
   end
 
   test do
-    assert_match "No wallet configured", shell_output("#{bin}/pay fetch https://httpbin.org/get 2>&1", 1)
+    assert_match version.to_s, shell_output("#{bin}/pay --version")
+
+    expected = "No pay account configured"
+    assert_match expected, shell_output("#{bin}/pay --no-dna fetch https://httpbin.org/status/402 2>&1", 1)
   end
 end

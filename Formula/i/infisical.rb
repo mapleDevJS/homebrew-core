@@ -1,27 +1,30 @@
 class Infisical < Formula
   desc "CLI for Infisical"
   homepage "https://infisical.com/docs/cli/overview"
-  url "https://github.com/Infisical/cli/archive/refs/tags/v0.43.69.tar.gz"
-  sha256 "7c952a53fa2a5ecbabdbc80688cb49dc417fbcb5c5eb10ab2b9b55f9366d4dcc"
+  url "https://github.com/Infisical/cli/archive/refs/tags/v0.46.1.tar.gz"
+  sha256 "b31881f0168bd43fbefbebafd7def50ad954ec50990c9e2ab381fb318f875466"
   license "MIT"
   head "https://github.com/Infisical/cli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "285a92331d12feaeb5dff24559b504ca514daee1ffa88f10c504e457e24f764d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "285a92331d12feaeb5dff24559b504ca514daee1ffa88f10c504e457e24f764d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "285a92331d12feaeb5dff24559b504ca514daee1ffa88f10c504e457e24f764d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5db934d32b3355d7a08b096fff57bbf0fb081b2e137c7ff1acd5de59a8bf7201"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8726974860de44f14eff125b9fd3ed0d66635c7228af5aec19243ff927043d20"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "50105366d346271035ebcedd9966aeec82e18fe9f9023a9628b6b64e05a04daf"
+    manifest_sha256 "90c331ddc0b5d2fc6298d9c286adf28934a99132f4c9916ba8c9473767b1cc14"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "27a8b452e590f6cba4fcd849530d0044e28a482495e29b27c0764a19135d0b25"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "27a8b452e590f6cba4fcd849530d0044e28a482495e29b27c0764a19135d0b25"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "27a8b452e590f6cba4fcd849530d0044e28a482495e29b27c0764a19135d0b25"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "c8278e65aadee2c7c496811d0d305619e19984b170f31fb4ae622f8f6ed876fd"
+    sha256 cellar: :any,                 x86_64_linux:      "2d65d796aef34e2b01aeda9922a8e41c2e922b88440d77c90319f09870e6576e"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X github.com/Infisical/infisical-merge/packages/util.CLI_VERSION=#{version}
-    ]
+    ldflags = %W[-X github.com/Infisical/infisical-merge/packages/util.CLI_VERSION=#{version}]
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"infisical", shell_parameter_format: :cobra)

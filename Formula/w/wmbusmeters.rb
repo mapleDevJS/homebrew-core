@@ -1,30 +1,29 @@
 class Wmbusmeters < Formula
   desc "Read wired or wireless mbus protocol to acquire utility meter readings"
   homepage "https://github.com/wmbusmeters/wmbusmeters"
-  url "https://github.com/wmbusmeters/wmbusmeters/archive/refs/tags/2.0.0.tar.gz"
-  sha256 "600beb099bc1ac1d4fd7a78dde89bb753b033cfd9de54ed6f25d3fc705c38042"
+  url "https://github.com/wmbusmeters/wmbusmeters/archive/refs/tags/3.1.1.tar.gz"
+  sha256 "973278c4febc57faa15854879d12c0e36beebea9ea5374f15717d7f727b6b246"
   license "GPL-3.0-or-later"
   head "https://github.com/wmbusmeters/wmbusmeters.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "48ed2b6256fd4de5aae0ba88f168edff789455ebeddb45ec2c0b02dcf023ef50"
-    sha256 cellar: :any,                 arm64_sequoia: "d9e5e3b1e49de985190abb8b617f48a0f25fde23de7006bdf7fba515b33bccc4"
-    sha256 cellar: :any,                 arm64_sonoma:  "914a69c5bd54cc032acf7ea11da5d527e9767fd8028a9c9fc320cde7615bf486"
-    sha256 cellar: :any,                 sonoma:        "d6d9021668bcf95ff563644a53219ada239edea1f9b7985f4869855cf74f5f82"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5418013076180919d6d8beae685569da60970b1006ddb28d9c6304bd35156a3a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a8eb65c9637ca3517a45909a2ba750ea4c9c6bd3e11d41a90f9edcc818f971bd"
+    manifest_sha256 "35708588a7e0b2f8c26d40e85b58577f7e24c123e7cccc24db6612ca363e3e14"
+    sha256 cellar: :any, arm64_golden_gate: "e2fd559d09ce4b94e64365709bd53698458bc7311b72e018cd49d1c31638d789"
+    sha256 cellar: :any, arm64_tahoe:       "165c7c7669b9723691e0b865a970bc87361181b8baaea3d235604f7b16c74451"
+    sha256 cellar: :any, arm64_sequoia:     "3839673c5bfcee34e30287bd63423d54f4afbbadd489331c516d4c1e5a63969f"
+    sha256 cellar: :any, arm64_linux:       "ef2840dcfb127f700e435959666ff59b85cc685cb46381a36d5a12511f800a62"
+    sha256 cellar: :any, x86_64_linux:      "b6d9f2355e80f75641e8463c9b0013106e967421c619e34fa2f9f7ff6bd3e1f8"
   end
 
   depends_on "pkgconf" => :build
   depends_on "librtlsdr"
   depends_on "libusb"
+
   uses_from_macos "libxml2"
 
+  deny_network_access!
+
   def install
-    # TODO: remove on next version bump; fixed upstream in commit e9ef936d6f18f8
-    # Prevent configure from running `find /` to locate libxml2 headers
-    inreplace "configure", "LIBXML2INC=$(find / -name xpath.h)", "LIBXML2INC="
     system "./configure", *std_configure_args
     system "make", "TAG=#{version}", "BRANCH=", "COMMIT_HASH=", "CHANGES="
     bin.install "build/wmbusmeters"

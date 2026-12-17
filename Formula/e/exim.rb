@@ -1,8 +1,9 @@
 class Exim < Formula
   desc "Complete replacement for sendmail"
   homepage "https://exim.org"
-  url "https://ftp.exim.org/pub/exim/exim4/exim-4.99.1.tar.xz"
-  sha256 "eae967bd49a5f879933b8c6ec88c30475a1c6646232135f37f05b55dbc4e3447"
+  url "https://ftp.exim.org/pub/exim/exim4/exim-4.100.3.tar.xz"
+  mirror "https://ftp.exim.org/pub/exim/exim4/old/exim-4.100.3.tar.xz"
+  sha256 "7eb66eb6b66bbf521e4bc3e30df6e4d8d7773447853916c0e0b4f290ad2a8086"
   license "GPL-2.0-or-later"
 
   # Maintenance releases are kept in a `fixes` subdirectory, so it's necessary
@@ -29,30 +30,31 @@ class Exim < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "f30b5fb4ddfe468ff0fce759bf838f4a76aec6fd314e3ca9786888b58f536641"
-    sha256 arm64_sequoia: "4d32185f2ae6fbb94dee3225296bd5299dd104abe2224fa702cfded059625cb6"
-    sha256 arm64_sonoma:  "927bcf3c9e21ab0fcde29d977b9ddec1d705c2baec59b1c8d786f8ec9281ac00"
-    sha256 sonoma:        "65e07005ecf7768db165df514066c69fa528bb1cfdd337b0aa66c5013ee946e1"
-    sha256 arm64_linux:   "153c3b6bd5c6a987b040b2146627c7cbde3ed124d14c9c070ed0e973ec081b6a"
-    sha256 x86_64_linux:  "bd001246d091daf1f2016aa7168dda7afb9e626496b8286c6b6cb422d9fb9094"
+    manifest_sha256 "7f2a44a3505a1a665b506d90ae980c5bbd126c6cdba7a27e541bf9de2b3c92a7"
+    sha256 arm64_golden_gate: "ad1d1dbb06853005bcf9e7f0771f5e76c2e6a1b9808d95eb0c83b9c57ba9a785"
+    sha256 arm64_tahoe:       "5911727b595f059f3c2b73b03eb40fcd4ed5addb14f36208523fa200318d4d7e"
+    sha256 arm64_sequoia:     "17481c9563d90b3ebdd208b1bb89518a40c23212c7ec160cb09896919c0c0910"
+    sha256 arm64_linux:       "35f8552a5f9bed0b41ddaa307a31feff0ef3b86f3c376e2d483042b79acdc25e"
+    sha256 x86_64_linux:      "85ab00cd5a58813853d65bc6ebed0f19eeb120c9f23b042d5c3f8d5c6d018c07"
   end
 
-  depends_on "berkeley-db@5"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
 
   uses_from_macos "libxcrypt"
   uses_from_macos "perl"
-
-  resource "File::Next" do
-    url "https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/File-Next-1.18.tar.gz"
-    sha256 "f900cb39505eb6e168a9ca51a10b73f1bbde1914b923a09ecd72d9c02e6ec2ef"
-  end
+  uses_from_macos "sqlite"
 
   resource "File::FcntlLock" do
     url "https://cpan.metacpan.org/authors/id/J/JT/JTT/File-FcntlLock-0.22.tar.gz"
     sha256 "9a9abb2efff93ab73741a128d3f700e525273546c15d04e7c51c704ab09dbcdf"
+
+    livecheck do
+      url :url
+    end
   end
+
+  deny_network_access!
 
   def install
     # Fix compile with newer Clang
@@ -62,7 +64,7 @@ class Exim < Formula
     ENV["TZ"] = "UTC"
 
     ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"
-    inreplace "OS/Makefile-Default", "/usr/bin/perl", Formula["perl"].opt_bin/"perl" if OS.linux?
+    inreplace "OS/Makefile-Default", "/usr/bin/perl", formula_opt_bin("perl")/"perl" if OS.linux?
 
     resources.each do |r|
       r.stage do
@@ -73,7 +75,11 @@ class Exim < Formula
 
     cp "src/EDITME", "Local/Makefile"
     inreplace "Local/Makefile" do |s|
-      s.change_make_var! "EXIM_USER", ENV["USER"]
+      # Defer uid lookup on Linux to runtime
+      exim_user = ENV["USER"]
+      exim_user = "ref:#{exim_user}" if build.bottle? && OS.linux?
+
+      s.change_make_var! "EXIM_USER", exim_user
       s.change_make_var! "SYSTEM_ALIASES_FILE", etc/"aliases"
       s.gsub! "/usr/exim/configure", etc/"exim.conf"
       s.gsub! "/usr/exim", prefix
@@ -91,17 +97,20 @@ class Exim < Formula
       # For non-/usr/local HOMEBREW_PREFIX
       s << "LOOKUP_INCLUDE=-I#{HOMEBREW_PREFIX}/include\n"
       s << "LOOKUP_LIBS=-L#{HOMEBREW_PREFIX}/lib\n"
-    end
 
-    bdb5 = Formula["berkeley-db@5"]
+      # Use sqlite rather than unmaintained Berkeley DB. This is the same choice
+      # made by Debian while Arch Linux uses `gdbm` and Alpine uses `tdb`.
+      s << "USE_SQLITE=yes\n"
+      s << "DBMLIB=-lsqlite3\n"
+
+      # Can enable sqlite feature as we already pull in sqlite dependency above
+      s << "LOOKUP_SQLITE=yes\n"
+    end
 
     cp "OS/unsupported/Makefile-Darwin", "OS/Makefile-Darwin"
     cp "OS/unsupported/os.h-Darwin", "OS/os.h-Darwin"
     inreplace "OS/Makefile-Darwin" do |s|
       s.remove_make_var! %w[CC CFLAGS]
-      # Add include and lib paths for BDB 5
-      s.gsub! "# Exim: OS-specific make file for Darwin (Mac OS X).", "INCLUDE=-I#{bdb5.include}"
-      s.gsub! "DBMLIB =", "DBMLIB=#{bdb5.lib}/libdb-5.dylib"
     end
 
     # The compile script ignores CPPFLAGS
@@ -111,12 +120,8 @@ class Exim < Formula
     system "make"
     system "make", "INSTALL_ARG=-no_chown", "install"
     man8.install "doc/exim.8"
-    (bin/"exim_ctl").write startup_script
-  end
-
-  # Inspired by MacPorts startup script. Fixes restart issue due to missing setuid.
-  def startup_script
-    <<~EOS
+    # Inspired by MacPorts startup script. Fixes restart issue due to missing setuid.
+    (bin/"exim_ctl").write <<~SH
       #!/bin/sh
       PID=#{var}/spool/exim/exim-daemon.pid
       case "$1" in
@@ -137,7 +142,7 @@ class Exim < Formula
         exit 1
         ;;
       esac
-    EOS
+    SH
   end
 
   def caveats

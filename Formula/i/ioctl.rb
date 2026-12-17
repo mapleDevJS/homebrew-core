@@ -1,8 +1,8 @@
 class Ioctl < Formula
   desc "Command-line interface for interacting with the IoTeX blockchain"
   homepage "https://docs.iotex.io/"
-  url "https://github.com/iotexproject/iotex-core/archive/refs/tags/v2.3.8.tar.gz"
-  sha256 "a49ce532d3b6e7041c8a636991766e4babe5d43c77f20dbce93f136a289f6b7e"
+  url "https://github.com/iotexproject/iotex-core/archive/refs/tags/v2.5.3.tar.gz"
+  sha256 "82b42fd82138faa9923081e7fda3f9cfba479ceabdd11c4b3800ed2e8aa7f510"
   license "Apache-2.0"
   head "https://github.com/iotexproject/iotex-core.git", branch: "master"
 
@@ -12,20 +12,25 @@ class Ioctl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "83bd38d0e5a579c1ebd497083b513c9baf763ea3d866c3350c1275e195c09529"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7ebccd46d8e88820a20e36a5d6082fba477362241742a44af49e6c5116a969d4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c74adbf1d64c56b134b6bab9ae84cec66cb0c576806297d9b7e0c2e3b4c22d8c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8a2927f7b63abca16082557b9daabf41832fad490d90872b989aacd2e165a8f9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "531600fcccb7e8c8be9d281bd259762d66571109ae5fbc07a91898884194c699"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8fee6acb62f0fcf259beb939662c4b5c1f72ebf17fee7177fa74a2303c3e21ff"
+    manifest_sha256 "0e27a1cedd77c647b93e2277bc8c99a3f6fbcfb70ebbf48e8e9ca7c7a818b296"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d266b61334a45c52a22496392921fa2a199461a88cbaaac30b3759583432ccfe"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "90ad15014b8e27e64b5a33ef69af37e923f771ee212d6573887365b7635c2325"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1f94aa6cb94f630134d5c9c4f974c5050790e71f4a3e2c436e20d67d68b967da"
+    sha256 cellar: :any,                 arm64_linux:       "bc71dbaf4d5053831d81c73eaee1ba064b045a77a965b013fd970b14296db992"
+    sha256 cellar: :any,                 x86_64_linux:      "22a28044df5e19f3e686fce948e6612c76bf0bc44dcfe1e9e86443517de57a3a"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = "1"
     ldflags = %W[
-      -s -w
       -X github.com/iotexproject/iotex-core/v2/pkg/version.PackageVersion=#{version}
       -X github.com/iotexproject/iotex-core/v2/pkg/version.PackageCommitID=#{tap.user}
       -X github.com/iotexproject/iotex-core/v2/pkg/version.GitStatus=clean

@@ -2,8 +2,8 @@ class Rdkit < Formula
   desc "Open-source chemoinformatics library"
   homepage "https://rdkit.org/"
   # NOTE: Make sure to update RPATHs if any "@rpath-referenced libraries" show up in `brew linkage`
-  url "https://github.com/rdkit/rdkit/archive/refs/tags/Release_2026_03_1.tar.gz"
-  sha256 "715e0d069416fc1643404df0d8ab969636cfd2c85c13e4f7cc55e4118ce10055"
+  url "https://github.com/rdkit/rdkit/archive/refs/tags/Release_2026_09_3.tar.gz"
+  sha256 "3c7c113ccd3e9196f7914d895839e23a3c937da1228b9e0c1c4b50558fe17d75"
   license "BSD-3-Clause"
   head "https://github.com/rdkit/rdkit.git", branch: "master"
 
@@ -16,12 +16,12 @@ class Rdkit < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "52b7b9cdd45e1608a46944ff59341d8267b3da53b9528d24ca92f99b7c3fcc18"
-    sha256                               arm64_sequoia: "3ccc7f633ece1ce408685f97d6d28c19c5e634c33e646c580f1465a9025aa137"
-    sha256                               arm64_sonoma:  "5fc637c51044caf9b47c25e628fa03f3883564e4f93f237ab44e53c65f147635"
-    sha256 cellar: :any,                 sonoma:        "1097710e468657edc39b583f9f63cb5dbcd07af2e440afffcb069ff4c8f6297d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "902a013f1dcf1f94fa2d5885dde0267d326340977ce2cee729c6fa08f9445560"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "68f0765568815e699522a337d4c08fba763706f0fc91e9051c9aa3a4dd056c19"
+    manifest_sha256 "e27682971ddd118672eae5647b494b4224eb045858dc10b407d188dd3dae60e2"
+    sha256 cellar: :any, arm64_golden_gate: "e86c1140eede5ff97d878ced120e48b78b215003101c77f5dfeff84ea6dd98a4"
+    sha256 cellar: :any, arm64_tahoe:       "f155149a33d4ffcd46cb23fb429ed1382d403997027a4fb062996196686dfa48"
+    sha256 cellar: :any, arm64_sequoia:     "1068408ad61215dd68ee717333707eaa3c616f4f7fe4cfe0b4f54d32d50777b5"
+    sha256 cellar: :any, arm64_linux:       "0b98c8e1b0382c34dcd42a1e64701097f3b8248a368d815adf360c311e2ded25"
+    sha256 cellar: :any, x86_64_linux:      "ae53d2b11a8029eb366033e7ed93eea26e2f976f493cad78395b62afc0b8788d"
   end
 
   depends_on "catch2" => :build
@@ -39,20 +39,17 @@ class Rdkit < Formula
   depends_on "maeparser"
   depends_on "numpy"
   depends_on "py3cairo" => :no_linkage
-  depends_on "python@3.14"
+  depends_on "python@3.15"
+
+  uses_from_macos "expat", since: :sequoia # minimum macOS due to python
 
   resource "better_enums" do
     url "https://github.com/aantron/better-enums/archive/refs/tags/0.11.3.tar.gz"
     sha256 "1b1597f0aa5452b971a94ab13d8de3b59cce17d9c43c8081aa62f42b3376df96"
   end
 
-  def python3
-    "python3.14"
-  end
-
   def postgresqls
-    deps.filter_map { |f| f.to_formula if f.name.start_with?("postgresql@") }
-        .sort_by(&:version)
+    deps("postgresql").map(&:to_formula).sort_by(&:version)
   end
 
   def install
@@ -61,15 +58,16 @@ class Rdkit < Formula
 
     python_rpath = rpath(source: lib/Language::Python.site_packages(python3))
     python_rpaths = [python_rpath, "#{python_rpath}/..", "#{python_rpath}/../.."]
+    rpath_flags = python_rpaths.map { |path| "-Wl,-rpath,#{path}" }.join(" ")
     args = %W[
       -DCMAKE_INSTALL_RPATH=#{rpath}
-      -DCMAKE_MODULE_LINKER_FLAGS=#{python_rpaths.map { |path| "-Wl,-rpath,#{path}" }.join(" ")}
-      -DCMAKE_PREFIX_PATH='#{Formula["maeparser"].opt_lib};#{Formula["coordgen"].opt_lib}'
+      -DCMAKE_MODULE_LINKER_FLAGS=#{rpath_flags}
+      -DCMAKE_PREFIX_PATH='#{formula_opt_lib("maeparser")};#{formula_opt_lib("coordgen")}'
       -DCMAKE_REQUIRE_FIND_PACKAGE_coordgen=ON
       -DCMAKE_REQUIRE_FIND_PACKAGE_maeparser=ON
       -DCMAKE_REQUIRE_FIND_PACKAGE_Inchi=ON
       -DFETCHCONTENT_SOURCE_DIR_BETTER_ENUMS=#{buildpath}/better_enums
-      -DINCHI_INCLUDE_DIR=#{Formula["inchi"].opt_include}/inchi
+      -DINCHI_INCLUDE_DIR=#{formula_opt_include("inchi")}/inchi
       -DRDK_INSTALL_INTREE=OFF
       -DRDK_BUILD_SWIG_WRAPPERS=OFF
       -DRDK_BUILD_AVALON_SUPPORT=ON
@@ -80,11 +78,8 @@ class Rdkit < Formula
       -DRDK_BUILD_CAIRO_SUPPORT=ON
       -DRDK_BUILD_YAEHMOP_SUPPORT=ON
       -DRDK_BUILD_FREESASA_SUPPORT=ON
-      -DPython3_EXECUTABLE=#{which(python3)}
+      -DPython3_EXECUTABLE=#{python3}
     ]
-    if build.bottle? && Hardware::CPU.intel? && (!OS.mac? || !MacOS.version.requires_sse42?)
-      args << "-DRDK_OPTIMIZE_POPCNT=OFF"
-    end
     system "cmake", "-S", ".", "-B", "build", "-DRDK_BUILD_PGSQL=OFF", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
@@ -97,8 +92,6 @@ class Rdkit < Formula
       s.sub!(/^find_package\(PostgreSQL/, "find_package(Cairo REQUIRED)\nfind_package(rdkit REQUIRED)\n\\0")
       s.sub! 'set(pgRDKitLibs "${pgRDKitLibs}${pgRDKitLib}', 'set(pgRDKitLibs "${pgRDKitLibs}RDKit::${pgRDKitLib}'
       s.sub! ";${INCHI_LIBRARIES};", ";"
-      # Add RPATH for PostgreSQL cartridge
-      s.sub! '"-Wl,-dead_strip_dylibs ', "\\0-Wl,-rpath,#{loader_path}/.. "
     end
     ENV["DESTDIR"] = "/" # to force creation of non-standard PostgreSQL directories
 
@@ -115,8 +108,6 @@ class Rdkit < Formula
       system "cmake", "--build", "#{builddir}/Code/PgSQL/rdkit"
       system "cmake", "--install", builddir, "--component", "pgsql"
     end
-
-    rm lib/"libexpat.a" # conflicts with `expat` formula
   end
 
   def caveats
@@ -143,13 +134,14 @@ class Rdkit < Formula
 
       datadir = testpath/postgresql.name
       system pg_ctl, "initdb", "-D", datadir
-      (datadir/"postgresql.conf").write <<~EOS, mode: "a+"
+      (datadir/"postgresql.conf").write <<~CONF, mode: "a+"
 
         port = #{port}
-      EOS
+        unix_socket_directories = '#{testpath}'
+      CONF
       system pg_ctl, "start", "-D", datadir, "-l", testpath/"log-#{postgresql.name}"
       begin
-        system psql, "-p", port.to_s, "-c", "CREATE EXTENSION \"rdkit\";", "postgres"
+        system psql, "-h", testpath, "-p", port.to_s, "-c", "CREATE EXTENSION \"rdkit\";", "postgres"
       ensure
         system pg_ctl, "stop", "-D", datadir
       end

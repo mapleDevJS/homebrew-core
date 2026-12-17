@@ -1,24 +1,31 @@
 class Httpx < Formula
   desc "Fast and multi-purpose HTTP toolkit"
   homepage "https://github.com/projectdiscovery/httpx"
-  url "https://github.com/projectdiscovery/httpx/archive/refs/tags/v1.9.0.tar.gz"
-  sha256 "4e24f4d877d4951525954352a81d9b5a29a6a784b48a9aa66a3c9e1f92b3a1fd"
+  url "https://github.com/projectdiscovery/httpx/archive/refs/tags/v1.13.1.tar.gz"
+  sha256 "5328233f37ca60c7078a9113f43794ada660b7af76b3db59d5d29c917923a5c0"
   license "MIT"
   head "https://github.com/projectdiscovery/httpx.git", branch: "dev"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7987afba78eed331caa1e98202be1aa8627951e7ed6d39a28b606d4f1731a24e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7d8b19a1623a47f37c0075b387b7981530fe5fecef632ff3cabbd75ae32e6cff"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6ee7b434669383bda6d2ecf5440171da466149ff95c1eb945c1ffb1c88494629"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a3716c1e1f58c7d7885500d45ccb937fe39e7aef7a70d7a6f2df9b9e8d9f56af"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ab30fed23c3987757f83508078aa871ef97cb610a567187200735e882a4174a1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ed81c71788dcffb3f6169171d9a47da3d3a8be873edf99a6db7256fd514d28a1"
+    manifest_sha256 "95edad3fc649e8abd935428b6afbe9335db1ffadaa1080f17d5145072145742d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a4be0470f5a74b5b881d652d6091d03c20e8f4cfccda90ea2482e481752e7811"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b566e3afd298b8c6cc60413f7400d92b8a0a647a2df72fa0251f0a37c33c829c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5f6e428beb90cd2ae3664f6d1d8e28361bb49f3943ff7338b261ca1db43303ae"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "7a67dd9e573d70e0475c4001be6c975c92825b5c9a31c239102d4cb344d70903"
+    sha256 cellar: :any,                 x86_64_linux:      "4d7eff1de22a6e60d3fd0ef9172e2de9b68accad4c525d7bbc9fde9d8b82e906"
   end
 
   depends_on "go" => :build
 
+  # `test do` block probes example.org
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/httpx"
+    system "go", "build", *std_go_args, "./cmd/httpx"
   end
 
   test do

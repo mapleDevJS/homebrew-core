@@ -1,8 +1,8 @@
 class DatadogStaticAnalyzer < Formula
   desc "Static analysis tool for code quality and security"
   homepage "https://docs.datadoghq.com/security/code_security/static_analysis/"
-  url "https://github.com/DataDog/datadog-static-analyzer/archive/refs/tags/0.7.9.tar.gz"
-  sha256 "8847ae9f4e20378d015755f1a6408f5da42f18c244dca3e149083db15800e190"
+  url "https://github.com/DataDog/datadog-static-analyzer/archive/refs/tags/0.9.13.tar.gz"
+  sha256 "67e6377e7a8b6958a5501c8e8d29c21319f05e1f671e9ac6c3a85ca63f30278a"
   license "Apache-2.0"
   head "https://github.com/DataDog/datadog-static-analyzer.git", branch: "main"
 
@@ -12,23 +12,25 @@ class DatadogStaticAnalyzer < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "cada71c9a09d11e16f6cf2173adcaf9a6688043d1362ab5af97ccf95959a6709"
-    sha256 cellar: :any,                 arm64_sequoia: "cbe6978c266a448216204761d6d2eba453ebc6451c8f7e5bf72f60aa6f8f582e"
-    sha256 cellar: :any,                 arm64_sonoma:  "67a870265dc236ad45b444105dd87f0ffef6a53958acf4ab727af4ea91a1c188"
-    sha256 cellar: :any,                 sonoma:        "bb595af72d4266a4ee526e4fcd82e9076807243438dbaef7c95ce007d9da8951"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f450c7ded456dde2fb662dd781d5f58a903a2829249664633acf5cbb12fda0de"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "df76e303b8332d0b6efee7df7a1b430607f357fb908867aeb40bd8c674d84e23"
+    manifest_sha256 "f7b7296fc9d6614e1439a83bd8171bfcb5592a9ff2c07737c6abcee4d6ee99f9"
+    sha256 cellar: :any, arm64_golden_gate: "66d410b21ea24101eaa4bac6a48b0b79b76ebcfada5552a76649103684f72aab"
+    sha256 cellar: :any, arm64_tahoe:       "15b898b26fe65516b1f10a9bf9a314e8a2c57652270ba911cfcf63e208af184c"
+    sha256 cellar: :any, arm64_sequoia:     "f153578ef428650470a0781b0f5b3680719d283f5a942fa07559d4290eb4b78d"
+    sha256 cellar: :any, arm64_linux:       "3cee499019f2eb679f2de9e582879a4563171c4c0e43b6911afc1e48213cdad7"
+    sha256 cellar: :any, x86_64_linux:      "7e60697de5a942662ee6bbeabf4a9720c7424d39547340de85b56255e8f4050f"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
   def install
+    # Ensure that the `openssl` crate picks up the intended library.
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
     system "cargo", "install", "--bin", "datadog-static-analyzer",
                                "--bin", "datadog-static-analyzer-git-hook",
                                *std_cargo_args(path: "crates/bins")
@@ -44,7 +46,7 @@ class DatadogStaticAnalyzer < Formula
     YAML
     output = shell_output("#{bin}/datadog-static-analyzer -i #{testpath} -f sarif " \
                           "-o #{testpath}/output.sarif")
-    assert_match "Found", output
+    assert_match "Static Analysis Summary", output
     assert_path_exists testpath/"output.sarif"
   end
 end

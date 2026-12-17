@@ -1,8 +1,8 @@
 class Lilypond < Formula
   desc "Music engraving system"
   homepage "https://lilypond.org"
-  url "https://lilypond.org/download/sources/v2.24/lilypond-2.24.4.tar.gz"
-  sha256 "e96fa03571c79f20e1979653afabdbe4ee42765a3d9fd14953f0cd9eea51781c"
+  url "https://lilypond.org/download/sources/v2.26/lilypond-2.26.0.tar.gz"
+  sha256 "bbe82dbeba7f7f99ddcd8d1fa134a0d89cafa6e8f815fde5bb01f4208b06fe05"
   license all_of: [
     "GPL-3.0-or-later",
     "GPL-3.0-only",
@@ -13,6 +13,7 @@ class Lilypond < Formula
     "AGPL-3.0-only",
     "LPPL-1.3c",
   ]
+  revision 1
 
   livecheck do
     url "https://lilypond.org/source.html"
@@ -20,25 +21,18 @@ class Lilypond < Formula
   end
 
   bottle do
-    rebuild 2
-    sha256 arm64_tahoe:   "08e195be137c3be99594e3277083e3a87a1ddb795770df30a2c87054b5a8994f"
-    sha256 arm64_sequoia: "5013c14b99b247ed68522f21c35bd688e32b6b6a14d4db0a37224bc47d25da58"
-    sha256 arm64_sonoma:  "0641f300ee72f3f31a31b868fb7093e5eb5bb98479fd89a4de493f5076b2a6a0"
-    sha256 sonoma:        "793294ac152b0b61343a9d38852246c995d12a6c12e445e2f928bb961b36cb1f"
-    sha256 arm64_linux:   "5924a471b8630d1dee04084de229ba6423e1b7ceb4609cbe609592a8a07ddb93"
-    sha256 x86_64_linux:  "295fc0a3f0be89287c2856b2d7fbcc639a444f5d694ebe47e4af952c75b6029b"
+    manifest_sha256 "1290e6d22ea0255212097ad0c3a3f391efd9d6b92479542a911a68c05fc78548"
+    sha256 arm64_golden_gate: "2d6b242b5afb5565e67b319a22e05cd97b631302c99ce0afa4566f2d06415495"
+    sha256 arm64_tahoe:       "e9516501362b90f45cb9a4fcf9dda925317257daacccc86de6a1752fe04dc79a"
+    sha256 arm64_sequoia:     "02c983c870f58c9a83fbb56bf97c2187dbea7b93b86a4f05bc73326d50554e03"
+    sha256 arm64_linux:       "97dc4c26299c1fc4af9dbe41687f58a22265e16d79ae3dd642b58930ad61a9f2"
+    sha256 x86_64_linux:      "e9bfa1adfa1bd0b804c87efd6cabdf8f2992ef07e85bfd32c48dcf228c1c5add"
   end
 
   head do
     url "https://gitlab.com/lilypond/lilypond.git", branch: "master"
-    mirror "https://github.com/lilypond/lilypond.git"
-    mirror "https://git.savannah.gnu.org/git/lilypond.git"
 
     depends_on "autoconf" => :build
-
-    on_macos do
-      depends_on "make" => :build # make >= 4.2 is required
-    end
   end
 
   depends_on "bison" => :build # bison >= 2.4.1 is required
@@ -49,20 +43,27 @@ class Lilypond < Formula
   depends_on "texinfo" => :build # makeinfo >= 6.1 is required
   depends_on "texlive" => :build
   depends_on "bdw-gc"
+  depends_on "cairo"
   depends_on "fontconfig"
   depends_on "freetype"
   depends_on "ghostscript"
   depends_on "glib"
   depends_on "guile"
+  depends_on "libpng"
   depends_on "pango"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   uses_from_macos "flex" => :build
   uses_from_macos "perl" => :build
 
   on_macos do
+    depends_on "make" => :build # make >= 4.2 is required
     depends_on "gettext"
     depends_on "harfbuzz"
+  end
+
+  on_linux do
+    depends_on "zlib-ng-compat"
   end
 
   resource "font-urw-base35" do
@@ -70,14 +71,18 @@ class Lilypond < Formula
     sha256 "e0d9b7f11885fdfdc4987f06b2aa0565ad2a4af52b22e5ebf79e1a98abd0ae2f"
   end
 
+  deny_network_access!
+
   def install
     system "./autogen.sh", "--noconfigure" if build.head?
 
-    system "./configure", "--datadir=#{share}",
-                          "--disable-documentation",
-                          *("--with-flexlexer-dir=#{Formula["flex"].include}" if OS.linux?),
-                          "GUILE_FLAVOR=guile-3.0",
-                          *std_configure_args
+    args = [
+      "--datadir=#{share}",
+      "--disable-documentation",
+    ]
+    args << "--with-flexlexer-dir=#{formula_opt_include("flex")}" if OS.linux?
+
+    system "./configure", *args, *std_configure_args
 
     system "make"
     system "make", "install"
@@ -87,7 +92,7 @@ class Lilypond < Formula
 
     elisp.install share.glob("emacs/site-lisp/*.el")
 
-    fonts = pkgshare/(build.head? ? File.read("out/VERSION").chomp : version)/"fonts/otf"
+    fonts = pkgshare/File.read("out/VERSION").chomp/"fonts/otf"
 
     resource("font-urw-base35").stage do
       ["C059", "NimbusMonoPS", "NimbusSans"].each do |name|
@@ -107,7 +112,7 @@ class Lilypond < Formula
     system bin/"lilypond", "--loglevel=ERROR", "test.ly"
     assert_path_exists testpath/"test.pdf"
 
-    output = shell_output("#{bin}/lilypond --define-default=show-available-fonts 2>&1")
+    output = shell_output("#{bin}/lilypond --define-default=show-available-fonts")
              .encode("UTF-8", invalid: :replace, replace: "\ufffd")
     common_styles = ["Regular", "Bold", "Italic", "Bold Italic"]
     {

@@ -1,21 +1,23 @@
 class CriTools < Formula
   desc "CLI and validation tools for Kubelet Container Runtime Interface (CRI)"
   homepage "https://github.com/kubernetes-sigs/cri-tools"
-  url "https://github.com/kubernetes-sigs/cri-tools/archive/refs/tags/v1.35.0.tar.gz"
-  sha256 "0edaa2bd4a6d44fc0406e1b4f45421e17b2ff7d49b2d76e57aba15eef25580bd"
+  url "https://github.com/kubernetes-sigs/cri-tools/archive/refs/tags/v1.38.0.tar.gz"
+  sha256 "5ade7257a6fdb2f6b46fa2af3fc087059eb37f07dd62facebc7a8d62ac10e96a"
   license "Apache-2.0"
   head "https://github.com/kubernetes-sigs/cri-tools.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "081c6255d0a264ebcc8e7a866b5df76b0d60af736284db53c60098b7451f064f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "081c6255d0a264ebcc8e7a866b5df76b0d60af736284db53c60098b7451f064f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "081c6255d0a264ebcc8e7a866b5df76b0d60af736284db53c60098b7451f064f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "53c1383942263cc214bd212545267ca9054ddd6808f94e4d8d407c3115ce6e43"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1d2c23cc4b59dda6b7f6e4f267d86adff7dcf5faa21e9368650e6ef5dbb8b0e3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "779e6eac1bebe02029a5acfd586423d8a7b58428dc836780714d1bb3c6bd6a45"
+    manifest_sha256 "d1c86d6313740012184139d5537d359195c30f7921a591106bbe8ad603c52f29"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "767367cf44a6313392b4f411ed8d9169992f5376422c64fd6651c956b06ab4e5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "767367cf44a6313392b4f411ed8d9169992f5376422c64fd6651c956b06ab4e5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "767367cf44a6313392b4f411ed8d9169992f5376422c64fd6651c956b06ab4e5"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1023f1f39f59f37595148138ad560014976455e754f437120016ff8d2fba54d1"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "4c9bb01d315e3f1f176bd20ffb6bbc31995613d2cf51450062744a7948cd2c15"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
 
   def install
     ENV["BINDIR"] = bin

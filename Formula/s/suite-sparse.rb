@@ -1,8 +1,8 @@
 class SuiteSparse < Formula
   desc "Suite of Sparse Matrix Software"
   homepage "https://people.engr.tamu.edu/davis/suitesparse.html"
-  url "https://github.com/DrTimothyAldenDavis/SuiteSparse/archive/refs/tags/v7.12.2.tar.gz"
-  sha256 "679412daa5f69af96d6976595c1ac64f252287a56e98cc4a8155d09cc7fd69e8"
+  url "https://github.com/DrTimothyAldenDavis/SuiteSparse/archive/refs/tags/v7.14.1.tar.gz"
+  sha256 "81e560e1f74546df139edb765b3f5bc865866da23062312ffe8fd821063c8397"
   license all_of: [
     "BSD-3-Clause",
     "LGPL-2.1-or-later",
@@ -19,26 +19,26 @@ class SuiteSparse < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "79e167c31cb17d1157e7a8ebad8acf1f78d35b2e9a470c6144f1a0863498e9f9"
-    sha256                               arm64_sequoia: "44ec09106c538e4b149c48e96f493296372da13795b4871b14565bb0307f5e95"
-    sha256                               arm64_sonoma:  "14901a3ce909aa7eb2ee0e5e3acf36f0bd1e1c7644e96c7176b7e556ab2033c7"
-    sha256                               sonoma:        "3e193abe3edb85fd4b3d71dd576851713ed35609334a05dc1bd3ab1142ea0887"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a010fa4a7196e0f9f87df5b26918b0ad8c3454bfeeaeb30d3b2dff751d4f09f0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "257a2b7d9c80846940af149b3b139ff6e77dbd4dd150c14d467ca751d9834910"
+    rebuild 1
+    manifest_sha256 "f934abd7079e87eefb86ba37db04f405e261382e7da237e21af4f39ef4405ea9"
+    sha256               arm64_golden_gate: "3687826825b545464078a37d460a688d755a0de50b5a8d44cf32761d3b7a3053"
+    sha256               arm64_tahoe:       "24fd62080d97f076644e233dde12b587a2ec1e0078ffd515dc391c82c96e7cc7"
+    sha256               arm64_sequoia:     "40786ce8e8f632b4536bfd9970d4a3ff5f476cc79e482702875e982001b27d4b"
+    sha256 cellar: :any, arm64_linux:       "968b1b4e76b0377ece9888becfd3b3abd8d19e6777eee5e50b34d7f089b78f13"
+    sha256 cellar: :any, x86_64_linux:      "a31d90920987265a2621624b15a831d33ea4ac7eb68288c0397cef30dc3fa1cb"
   end
 
   depends_on "cmake" => :build
   depends_on "gcc" # for gfortran
   depends_on "gmp"
   depends_on "mpfr"
+  depends_on "openblas"
 
   on_macos do
     depends_on "libomp"
   end
 
-  on_linux do
-    depends_on "openblas"
-  end
+  deny_network_access!
 
   def install
     # CMake FortranCInterface_VERIFY fails with LTO on Linux due to different GCC and GFortran versions
@@ -65,7 +65,7 @@ class SuiteSparse < Formula
     if OS.mac?
       # Avoid mixed OpenMP linkage
       require "utils/linkage"
-      libgomp = Formula["gcc"].opt_lib/"gcc/current/libgomp.dylib"
+      libgomp = formula_opt_lib("gcc")/"gcc/current/libgomp.dylib"
       lib.glob("*.dylib").map(&:realpath).uniq.each do |dylib|
         refute Utils.binary_linked_to_library?(dylib, libgomp), "Unwanted linkage to libgomp in #{dylib.basename}!"
       end

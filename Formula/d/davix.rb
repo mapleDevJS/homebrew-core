@@ -1,10 +1,11 @@
 class Davix < Formula
   desc "Library and tools for advanced file I/O with HTTP-based protocols"
   homepage "https://github.com/cern-fts/davix"
-  url "https://github.com/cern-fts/davix/releases/download/R_0_8_10/davix-0.8.10.tar.gz"
-  sha256 "66aa9adadee6ff2bae14caba731597ba7a7cd158763d9d80a9cfe395afc17403"
+  url "https://github.com/cern-fts/davix/releases/download/R_0_9_0/davix-0.9.0.tar.gz"
+  sha256 "cf68461550fcd8fd88320658a42c55c7e7f6653e2be1461dfa95013adc56cced"
   license "LGPL-2.1-or-later"
   revision 1
+  compatibility_version 1
   head "https://github.com/cern-fts/davix.git", branch: "devel"
 
   livecheck do
@@ -16,17 +17,17 @@ class Davix < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "147668e36df19a8719d55dbb89b1e3e2cdd0d8c024e945986ff606182570db6e"
-    sha256 cellar: :any,                 arm64_sequoia: "8af6cc245e2a0e7b318bca8641aef15155c836c36d308eb872b139c7e338e90c"
-    sha256 cellar: :any,                 arm64_sonoma:  "02c4ea3debe63de32221f93acc59efbd82e86c6615e52a91b97fbbf27eb6c29a"
-    sha256 cellar: :any,                 sonoma:        "ca1f0617f83aa057c573860e846f9805f789b8ddbfa6bbcc4d5686b11b534406"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "90ba00d5d1122350f59985e06eee426689bf071bfb4afbfc1b1fcf039d2e3d8b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e8097034116f7ade56b9aa9206c51d823ddb1b687dd7c7d38eaf300fa25caa17"
+    manifest_sha256 "2bc40251c997a385ed286ab17ca3278a9d076274e9600dde5f2bb1043ad909b2"
+    sha256 cellar: :any, arm64_golden_gate: "d4d7f8c10dbc10d91414afc02a67cc8d6e26accce634872cc51af610f58ca8d4"
+    sha256 cellar: :any, arm64_tahoe:       "7b741a287cb9064e54af4f07d8c6a6377733b1bb2222fc0a4e1160b4a76d73f7"
+    sha256 cellar: :any, arm64_sequoia:     "8e75f4bbfa7dc97c3f389dcc417000fa4f1bf55a282e4825ffc4817f9615dc9d"
+    sha256 cellar: :any, arm64_linux:       "f547ec51dcb73fe92bb17f5b3bd87a5fb8830059885f2313f9e554853a39d4d6"
+    sha256 cellar: :any, x86_64_linux:      "b138417ed53c63ac93f20c822309d482ad4d584da210cb45228f9277c5d02f41"
   end
 
   depends_on "cmake" => :build
-  depends_on "doxygen" => :build
-  depends_on "openssl@3"
+  depends_on "nlohmann-json" => :build
+  depends_on "openssl@4"
 
   uses_from_macos "python" => :build
   uses_from_macos "curl", since: :monterey # needs CURLE_AUTH_ERROR, available since curl 7.66.0
@@ -35,6 +36,16 @@ class Davix < Formula
   on_linux do
     depends_on "util-linux"
   end
+
+  # Apply open PR from Fedora to support OpenSSL 4
+  patch do
+    url "https://github.com/cern-fts/davix/commit/5223f92a8472489acb427552317b160facccec2b.patch?full_index=1"
+    sha256 "77a143f47564cb2f8020d4bffe2754593e160512a52b6240f76ce5acb981a956"
+    type :unofficial
+    resolves "https://github.com/cern-fts/davix/pull/151"
+  end
+
+  allow_network_access! :test
 
   def install
     # Remove `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` once fixed upstream

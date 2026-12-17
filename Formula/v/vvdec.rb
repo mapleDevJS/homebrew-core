@@ -1,23 +1,33 @@
 class Vvdec < Formula
   desc "Fraunhofer Versatile Video Decoder"
-  homepage "https://github.com/fraunhoferhhi/vvdec"
-  url "https://github.com/fraunhoferhhi/vvdec/archive/refs/tags/v3.1.0.tar.gz"
-  sha256 "e3e5093acfdcbfd2159f3d0166d451d7ccabd293ed30f3762b481c9c6c0a7512"
+  homepage "https://www.hhi.fraunhofer.de/en/departments/vca/technologies-and-solutions/h266-vvc.html"
+  url "https://github.com/fraunhoferhhi/vvdec/archive/refs/tags/v3.3.0.tar.gz"
+  sha256 "8b09dbd3e3ea76972a6a2fb59e96b81a9c953f414e69f8a1b5a23eeca5bc2600"
   license "BSD-3-Clause-Clear"
   head "https://github.com/fraunhoferhhi/vvdec.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "c75e17e8c9fb124b6c6fb2f85a14e594db0fad6c28e3369f532435cb81972db9"
-    sha256 cellar: :any,                 arm64_sequoia: "b7387bb4fb91bee15576802e176c48a98f0057314a88e23ba22a34cda0e698e4"
-    sha256 cellar: :any,                 arm64_sonoma:  "1baa30743fbc7da43f56a1414449fde505d52c5fefbd0f40f708d8234608ebd9"
-    sha256 cellar: :any,                 sonoma:        "4efbd249e28c544c82677e60af0a71e40b58c06d6141532f8b90414383f62ec6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ca300e6bae34c24004cad069751444ea2b7b6747478700261a2ee9518e2ff277"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "293646906147b719adf026300bd74aa3904f8f69451f49571b175a71dddfba1e"
+    manifest_sha256 "3380b0f601acfdb038072b90bfa299243223493397a455e81996c2bdfd590ff5"
+    sha256 cellar: :any, arm64_golden_gate: "3dda1e912c843aadec9e67b16ede9f8253250f3b1ff45bca2a788532f9c1b12a"
+    sha256 cellar: :any, arm64_tahoe:       "6221a50ee5cd77e9ebb307854029dab189a80bf96de86149e3b1ca0773a60d8e"
+    sha256 cellar: :any, arm64_sequoia:     "568e0a69764622a88b31db393ade2aad0903985b742545425afe345fd9aad458"
+    sha256 cellar: :any, arm64_linux:       "d84d9111fc92cfe888034c70919bab92e4ab6e38c0a99fbfe125041b5f99161b"
+    sha256 cellar: :any, x86_64_linux:      "80bf80167a0d2308a01b4a794d45d9b9c90fcbdbcf076240ce14377e117ff659"
   end
 
   depends_on "cmake" => :build
 
+  resource "homebrew-test-video", :test do
+    url "https://archive.org/download/testvideo_20230410_202304/test.vvc"
+    sha256 "753261009b6472758cde0dee2c004ff712823b43e62ec3734f0f46380bec8e46"
+  end
+
+  allow_network_access! :test
+
   def install
+    # SIMD implementations behind the per-source `-march` flags are chosen at runtime.
+    ENV.runtime_cpu_detection
+
     system "cmake", "-S", ".", "-B", "build",
            "-DBUILD_SHARED_LIBS=1",
            "-DVVDEC_INSTALL_VVDECAPP=1",
@@ -27,11 +37,6 @@ class Vvdec < Formula
   end
 
   test do
-    resource "homebrew-test-video" do
-      url "https://archive.org/download/testvideo_20230410_202304/test.vvc"
-      sha256 "753261009b6472758cde0dee2c004ff712823b43e62ec3734f0f46380bec8e46"
-    end
-
     resource("homebrew-test-video").stage testpath
     system bin/"vvdecapp", "-b", testpath/"test.vvc", "-o", testpath/"test.yuv"
     assert_path_exists testpath/"test.yuv"

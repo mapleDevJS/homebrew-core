@@ -1,54 +1,55 @@
 class Lakekeeper < Formula
   desc "Apache Iceberg REST Catalog"
-  homepage "https://github.com/lakekeeper/lakekeeper"
-  url "https://github.com/lakekeeper/lakekeeper/archive/refs/tags/v0.12.0.tar.gz"
-  sha256 "0831ebb452f0dd0ddd678b0970b2ad1ead7ce2945da622997cd13f91e8cead1d"
+  homepage "https://docs.lakekeeper.io"
+  url "https://github.com/lakekeeper/lakekeeper/archive/refs/tags/v0.15.3.tar.gz"
+  sha256 "57c97268ee65e7ff88ac0f98ddd536c10c221e67f89d880c3d12b6bb1939c455"
   license "Apache-2.0"
   head "https://github.com/lakekeeper/lakekeeper.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "7a8924951600ecf35f81fa63fcb3e67bdf56c1bda649db6c1a14fa53dc40e131"
-    sha256 cellar: :any,                 arm64_sequoia: "d11a44df64540a2286d0e8436c1ba8ba0b43d40c417a6ac174bd977521dac722"
-    sha256 cellar: :any,                 arm64_sonoma:  "8177264f539c7be17c7654ed105a61faacff0a42e9aadee1a7f570b4e7ee29de"
-    sha256 cellar: :any,                 sonoma:        "a0005ccc9e68c91cdc5d38526da8af9bfa6f09689123f3a4ed33be0995b6f9ba"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "372008f206ec3186c1a74dd2a18cc7d8485a0c13abbce406a35dfb9e14e2eb4f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "478cb48065afb02a043597135ad9f687cb5e80d112b6f75d90c048368acc0a05"
+    manifest_sha256 "d8ec2de872fd4f02bd1f1c101e9d1f8b04bd414c9b5b629107dd026f70ebacf1"
+    sha256 cellar: :any, arm64_golden_gate: "cf898c81d6b49daa2bb204e91e9a07176f9acec06004fe89c3833ca63a422457"
+    sha256 cellar: :any, arm64_tahoe:       "67f9fd66b1db14d143faac6418b5939e628291e4b1dbe1eb3b1b6431c753d0f8"
+    sha256 cellar: :any, arm64_sequoia:     "155a3746ac48209d3a94816696bc97130f8dbb82ef4cb4393065432615badf0a"
+    sha256 cellar: :any, arm64_linux:       "cf2c48ca9d4ea97de821fb12562c6f8e8a83b1cbe1bd8776e8605f156ec52dcb"
+    sha256 cellar: :any, x86_64_linux:      "6cefcfaaba848006237782e17c5caf0761d5431722f754551fe9e82b22e6fb07"
   end
 
   depends_on "cmake" => :build
   depends_on "rust" => :build
-  depends_on "postgresql@18" => :test
-  depends_on "openssl@3"
+  depends_on "postgresql@19" => :test
+  depends_on "openssl@4"
 
   uses_from_macos "llvm" => :build # for libclang
 
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     # Ensure that the `openssl` crate picks up the intended library.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
 
     system "cargo", "install", *std_cargo_args(path: "crates/lakekeeper-bin")
   end
 
   test do
     ENV["LC_ALL"] = "C"
+    ENV["PGDATA"] = testpath/"test"
 
-    postgresql = Formula["postgresql@18"]
-    pg_ctl = postgresql.opt_bin/"pg_ctl"
+    postgresql = dep("postgresql").name
+    pg_ctl = formula_opt_bin(postgresql)/"pg_ctl"
     port = free_port
 
-    system pg_ctl, "initdb", "-D", testpath/"test", "-o", "-E UTF-8"
-    (testpath/"test/postgresql.conf").write <<~EOS, mode: "a+"
-      port = #{port}
-    EOS
-    system pg_ctl, "start", "-D", testpath/"test", "-l", testpath/"log"
+    system pg_ctl, "initdb", "--options=-E UTF-8 -U postgres -c port=#{port}"
+    system pg_ctl, "start", "--log=#{testpath}/log"
 
-    begin
-      ENV["LAKEKEEPER__PG_DATABASE_URL_WRITE"] = "postgres://localhost:#{port}/postgres"
-      output = shell_output("#{bin}/lakekeeper migrate")
-      assert_match "Database migration complete", output
+    with_env(LAKEKEEPER__PG_DATABASE_URL_WRITE: "postgres://postgres@localhost:#{port}/postgres") do
+      assert_match "Database migration complete", shell_output("#{bin}/lakekeeper migrate")
     ensure
-      system pg_ctl, "stop", "-D", testpath/"test"
+      system pg_ctl, "stop"
     end
   end
 end

@@ -1,19 +1,28 @@
 class Virtuoso < Formula
   desc "High-performance object-relational SQL database"
   homepage "https://virtuoso.openlinksw.com"
-  url "https://github.com/openlink/virtuoso-opensource/releases/download/v7.2.16.1/virtuoso-opensource-7.2.16.tar.gz"
-  version "7.2.16.1"
-  sha256 "7e1d5842840f0b4d967c6c668187959a62414f39698e6ee53793c24594f7bbe7"
-  license "GPL-2.0-only" => { with: "openvpn-openssl-exception" }
+  license "GPL-2.0-only" => { with: "x11vnc-openssl-exception" }
+
+  stable do
+    url "https://github.com/openlink/virtuoso-opensource/releases/download/v7.2.17/virtuoso-opensource-7.2.17.tar.gz"
+    sha256 "41e0afd6d37c1c41b993282ce11c5cf68f7bb7c0bd7887ef2ff558c452570216"
+
+    # Backport for OpenSSL 4 support
+    patch do
+      url "https://github.com/openlink/virtuoso-opensource/commit/8a6ae8fe8d93076ac151dffcfb4c5c1ecbd61860.patch?full_index=1"
+      sha256 "12d8e6e18d22153b91d1eeac111a071b0e067b6fe8338867b70ebf79271fdca2"
+      type :backport
+    end
+  end
 
   bottle do
     rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "124db9abc6fb578c856559f376a79ef4c24935256fb8c64cd765b87123365f00"
-    sha256 cellar: :any,                 arm64_sequoia: "3bcc3cfdf19576a1890aa35ca987172d5e327c37c6e3f15f787e562e46c5aca4"
-    sha256 cellar: :any,                 arm64_sonoma:  "e20f3e3d0619edabc99bd4c345bb9f2638541c52621a661b4fa97acfc46c186e"
-    sha256 cellar: :any,                 sonoma:        "cb48dfa38804d73c29f23f6a07d022b11bebf62f55cf522f5ae8b7ba93f8ec7e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "54033ce5c9971b061dc154ce4c6bfeaab5e55add60176420d61e9410e682a855"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b252f86f5451180e49ed9329fa33723217618ff199260d8f71e50060cdcc18fe"
+    manifest_sha256 "820526c00e4b6b3fcea5f0f6e733a1688fdc80c67649b8b1d8e9b88a78791e48"
+    sha256 cellar: :any, arm64_golden_gate: "3b6bc9a6c291d222e83fa65a6bfd9dc13f0b808c5307b22d0de497ff6e3d670d"
+    sha256 cellar: :any, arm64_tahoe:       "a01d634fc0a122c2e133dcfb55143d72a2c34b861133061604772f792d0cf46f"
+    sha256 cellar: :any, arm64_sequoia:     "a4378e99e79e94f8f373027cdb1f9c682dc6277f8d7eb8b9748e67d284e2dd63"
+    sha256 cellar: :any, arm64_linux:       "7c11994fb8bf5f06fca3bf50b5059173b8ef9a5faf57efc1fa4073190bfe7970"
+    sha256 cellar: :any, x86_64_linux:      "c6b665b0b846ddf64865d1734b8b06526349e8ff6a8455d4df38d3e85702874f"
   end
 
   head do
@@ -26,7 +35,7 @@ class Virtuoso < Formula
 
   # If gawk isn't found, make fails deep into the process.
   depends_on "gawk" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "bison" => :build
   uses_from_macos "flex" => :build
@@ -44,11 +53,16 @@ class Virtuoso < Formula
 
   skip_clean :la
 
-  # Support openssl 3.6, upstream pr ref, https://github.com/openlink/virtuoso-opensource/pull/1364
-  patch :DATA
+  deny_network_access!
 
   def install
     system "./autogen.sh" if build.head?
+
+    # Ignore overly restrictive OpenSSL upper bound check. Same as Debian patch:
+    # https://sources.debian.org/patches/virtuoso-opensource/7.2.12+dfsg-2/openssl-upper-bound.patch/
+    # Can be removed if upstream allows version of OpenSSL we want
+    inreplace "configure", "#error OpenSSL version too new", "//\\0"
+
     system "./configure", "--disable-silent-rules",
                           "--without-internal-zlib",
                           *std_configure_args
@@ -66,20 +80,3 @@ class Virtuoso < Formula
     system bin/"virtuoso-t", "+checkpoint-only"
   end
 end
-
-__END__
-diff --git a/configure b/configure
-index 2953300..a4c8766 100755
---- a/configure
-+++ b/configure
-@@ -23182,8 +23182,8 @@ main (void)
- 	/* LibreSSL defines OPENSSL_VERSION_NUMBER 0x20000000L but uses a compatible API to OpenSSL v1.0.x */
- 	#elif OPENSSL_VERSION_NUMBER < 0x1020000fL
- 	/* OpenSSL versions 0.9.8e - 1.1.1 are supported */
--       #elif OPENSSL_VERSION_NUMBER < 0x30600000L
--       /* OpenSSL versions 3.0.x - 3.5.x are supported */
-+       #elif OPENSSL_VERSION_NUMBER < 0x30700000L
-+       /* OpenSSL versions 3.0.x - 3.6.x are supported */
- 	#else
- 	#error OpenSSL version too new
- 	#endif

@@ -6,21 +6,22 @@ class CloudflareCli4 < Formula
   url "https://files.pythonhosted.org/packages/77/fd/87b3e026dcee2a6b891f2b6c98b8f0bc98a175c4b731c046b528298c07c5/cloudflare_cli4-2.19.4.post3.tar.gz"
   sha256 "36efe09d188678e8c99e654b79162758594107342d11f88192423aa47fd6c0b8"
   license "MIT"
-  revision 3
+  revision 6
   head "https://github.com/cloudflare/python-cloudflare-cli4.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "50ba9abb0b3335aaa5dc9dbe8760a714621f9acbf097e0cd77dd986ac3af4fea"
-    sha256 cellar: :any,                 arm64_sequoia: "b2978a27a34ea052c89aace4befd96837e8f237d1a8abfadcc8677f018a1dadc"
-    sha256 cellar: :any,                 arm64_sonoma:  "48bf8b68decbadfbf970c6d2fe916bf6ed67b1eecb3253357e662758e2f52e9d"
-    sha256 cellar: :any,                 sonoma:        "3f97c7252b537789b295aebe1bf69f7d2bb240d225aba1301fe4bf4e094e339e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f30ea74570fbea3f7ccb754d20c4feb05dea930c41947ab24b638d477c759246"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "172349783f328752daac78327d7782214aec5a43999a14a16757b97c8f6d26d4"
+    rebuild 1
+    manifest_sha256 "9cd77a88f54178c983d1662261bab1a78284f8fac644b973d3f37ad61db33b00"
+    sha256 cellar: :any, arm64_golden_gate: "66b7debc1448f7e784080a6e9e5fd5e1dac0f370dcd44590d56c1c8832c0dadc"
+    sha256 cellar: :any, arm64_tahoe:       "08a8f55475eb70c4ab1776e55d8a2e944555740acb0799718f1921bc8be60649"
+    sha256 cellar: :any, arm64_sequoia:     "26cb0ff5ee86c2de8b6edbe8793625740067340a4cea28c87b23d1f130dabc94"
+    sha256 cellar: :any, arm64_linux:       "10c6ddf7003ce614357e856bb9cfd862358e4f9c0f0fef836300634c6e192b7e"
+    sha256 cellar: :any, x86_64_linux:      "bb9007a2bc430c4dae0bd589974d9b4bd09f3e26af45dc9d5bef2eadbc373434"
   end
 
   depends_on "certifi" => :no_linkage
   depends_on "libyaml"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   pypi_packages exclude_packages: ["certifi"]
 
@@ -30,13 +31,13 @@ class CloudflareCli4 < Formula
   end
 
   resource "charset-normalizer" do
-    url "https://files.pythonhosted.org/packages/7b/60/e3bec1881450851b087e301bedc3daa9377a4d45f1c26aa90b0b235e38aa/charset_normalizer-3.4.6.tar.gz"
-    sha256 "1ae6b62897110aa7c79ea2f5dd38d1abca6db663687c0b1ad9aed6f6bae3d9d6"
+    url "https://files.pythonhosted.org/packages/33/1c/f41d4e74c28ab327ff3acd36053f7ea506c55872d7a90b0fa71aa3ab0c89/charset_normalizer-3.5.2.tar.gz"
+    sha256 "39de2a259fc954455c57274dc94c79d5842774e1247a016aff30bc0efed0f4ef"
   end
 
   resource "idna" do
-    url "https://files.pythonhosted.org/packages/6f/6d/0703ccc57f3a7233505399edb88de3cbd678da106337b9fcde432b65ed60/idna-3.11.tar.gz"
-    sha256 "795dafcc9c04ed0c1fb032c2aa73654d8e8c5023a7df64a53f39190ada629902"
+    url "https://files.pythonhosted.org/packages/f5/08/8eea9d4b8302028f3abb2c0813953f7aec26d33b7a8960ed760e65ff29fa/idna-3.20.tar.gz"
+    sha256 "a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44"
   end
 
   resource "jsonlines" do
@@ -50,14 +51,16 @@ class CloudflareCli4 < Formula
   end
 
   resource "requests" do
-    url "https://files.pythonhosted.org/packages/34/64/8860370b167a9721e8956ae116825caff829224fbca0ca6e7bf8ddef8430/requests-2.33.0.tar.gz"
-    sha256 "c7ebc5e8b0f21837386ad0e1c8fe8b829fa5f544d8df3b2253bff14ef29d7652"
+    url "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz"
+    sha256 "f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed"
   end
 
   resource "urllib3" do
-    url "https://files.pythonhosted.org/packages/c7/24/5f1b3bdffd70275f6661c76461e25f024d5a38a46f04aaca912426a2b1d3/urllib3-2.6.3.tar.gz"
-    sha256 "1b62b6884944a57dbe321509ab94fd4d3b307075e0c2eae991ac71ee15ad38ed"
+    url "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz"
+    sha256 "63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"
   end
+
+  allow_network_access! [:build, :test]
 
   def install
     virtualenv_install_with_resources

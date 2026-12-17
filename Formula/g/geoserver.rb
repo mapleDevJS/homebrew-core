@@ -1,8 +1,8 @@
 class Geoserver < Formula
   desc "Java server to share and edit geospatial data"
   homepage "https://geoserver.org/"
-  url "https://downloads.sourceforge.net/project/geoserver/GeoServer/2.28.3/geoserver-2.28.3-bin.zip"
-  sha256 "8d7bee210be93981a745371d1f06bea7c95b31a6aa8850cc2d1473a71b3ac0b8"
+  url "https://downloads.sourceforge.net/project/geoserver/GeoServer/3.0.3/geoserver-3.0.3-bin.zip"
+  sha256 "9a12cf66c564b55d6834c94946351ced8ace42ca5b1505afbeec296e1ff1d476"
   license "GPL-2.0-or-later"
 
   # GeoServer releases contain a large number of files for each version, so the
@@ -15,19 +15,22 @@ class Geoserver < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "b327834f032f6526ce651e66a3af14da83c9e1b21ff7bb0c8df502655a31affc"
+    manifest_sha256 "c6b4c03ea41d9e0ef41091fc534a9e0013f2ee355dedac7d193c591a2f3bd9e5"
+    sha256 cellar: :any_skip_relocation, all: "59d1cbec1327b36e2998d03ab11726462dbdf231677a0ea8331f168813e33af5"
   end
+
+  deny_network_access!
 
   def install
     libexec.install Dir["*"]
-    (bin/"geoserver").write <<~EOS
+    (bin/"geoserver").write <<~SH
       #!/bin/sh
       if [ -z "$1" ]; then
         echo "Usage: $ geoserver path/to/data/dir"
       else
         cd "#{libexec}" && java -DGEOSERVER_DATA_DIR=$1 -jar start.jar
       fi
-    EOS
+    SH
   end
 
   def caveats

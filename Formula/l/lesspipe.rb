@@ -1,8 +1,8 @@
 class Lesspipe < Formula
   desc "Input filter for the pager less"
-  homepage "https://www-zeuthen.desy.de/~friebel/unix/lesspipe.html"
-  url "https://github.com/wofr06/lesspipe/archive/refs/tags/v2.24.tar.gz"
-  sha256 "e8c3ac4c5954252ab72ae9e70d28ca1dff866b193a713bc67e2ad9f37ff6cec3"
+  homepage "https://lesspipe.org"
+  url "https://github.com/wofr06/lesspipe/archive/refs/tags/v2.30.tar.gz"
+  sha256 "c54867a84b91acce772d24728c97c142b4b9a02034e322ed2d2a5755745b621d"
   license all_of: [
     "GPL-2.0-only",
     "GPL-2.0-or-later", # sxw2txt
@@ -11,7 +11,8 @@ class Lesspipe < Formula
   ]
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "202c2d3610027b128c843aeba33549666c672bd0b715f5528c31359e1f3b3bea"
+    manifest_sha256 "ef9e817bfaf2a7aca5a9965d88bf622e1ff48ecbdcd1a79ff2bcfc4481764f40"
+    sha256 cellar: :any_skip_relocation, all: "3f7a41d7b2e81d5c61ce8d32985035a498ec1cfdf104e5c93163c7c52f367645"
   end
 
   uses_from_macos "zsh" => :build # needed to guarantee installation of zsh completions
@@ -20,6 +21,8 @@ class Lesspipe < Formula
   on_macos do
     depends_on "bash"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--prefix=#{prefix}", "--shell=bash"

@@ -1,23 +1,23 @@
 class Libcbor < Formula
   desc "CBOR protocol implementation for C and others"
   homepage "https://github.com/PJK/libcbor"
-  url "https://github.com/PJK/libcbor/archive/refs/tags/v0.13.0.tar.gz"
-  sha256 "95a7f0dd333fd1dce3e4f92691ca8be38227b27887599b21cd3c4f6d6a7abb10"
+  url "https://github.com/PJK/libcbor/archive/refs/tags/v0.15.1.tar.gz"
+  sha256 "c91d9ecbb5c85a019a0529350e5fc6c9b93375f39ae16b337059ca4fa520bc53"
   license "MIT"
-  compatibility_version 1
+  compatibility_version 3
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f5c20790e57a940c90412368e2b013905e348111d24c3c1094b216d78aa5e79e"
-    sha256 cellar: :any,                 arm64_sequoia: "84fbaeb706c5bade3a0ec2aa6be556b7545e85a5460be62cb3103d023c0ad07c"
-    sha256 cellar: :any,                 arm64_sonoma:  "279cb56460419e5db108f86468657903311097eaec5936d628d8e52e0f619ef9"
-    sha256 cellar: :any,                 arm64_ventura: "5347e4152dffb63f01f26460af587f182e55278fc515ab91490309412e319fd1"
-    sha256 cellar: :any,                 sonoma:        "46da1181ecfad81747ba251a7bb0c386d2e96138c91b4b2317224e4e2d8f33a7"
-    sha256 cellar: :any,                 ventura:       "2024a6093106cb35a6b490c0ddb2d93aef72a604ee0763c55f4a7fe86373019c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7b3d54923878f373a76b6d36c4ecd15923fea36bb794485d7121e901110ac830"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "18293a2b5aa8a0212b281cd516ab49a9b50238e2a0d32d287757800aea89d0bc"
+    manifest_sha256 "6f3d705eef1e970020d58a1f98b86a77bfe116801075c3c694578fed1925b785"
+    sha256 cellar: :any, arm64_golden_gate: "c33676bdb94b36db66c14ec4bdc3e7256c7bebc3a1f8ae0759ae13ceb075f78c"
+    sha256 cellar: :any, arm64_tahoe:       "505d0cbe465fd0b1ca7771477061ab984cefe943bb798a73b4d205546aaac947"
+    sha256 cellar: :any, arm64_sequoia:     "756f13000e889e809db55d603e533796e971eff2a0065eec144aaa5373eac163"
+    sha256 cellar: :any, arm64_linux:       "340aebf61e96d7bd1a62d72ea18792f668549f0dbe14959d1ef17c9c6cfaba0b"
+    sha256 cellar: :any, x86_64_linux:      "1109fe4ee9e59e97ec27aa8a3bb69cb06bdfcaffbe79768c21a868720a6c5e81"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     args = %w[

@@ -1,9 +1,10 @@
 class Gambit < Formula
   desc "Software tools for game theory"
   homepage "https://www.gambit-project.org/"
-  url "https://github.com/gambitproject/gambit/archive/refs/tags/v16.6.0.tar.gz"
-  sha256 "5d0ac6809841b02347b31accfb6ee31d6ae0593f33dcf58b71b9ca543b465fd9"
+  url "https://github.com/gambitproject/gambit/releases/download/v16.7.0/gambit-16.7.0.tar.gz"
+  sha256 "35a2d7df4f8181cb216ce9a2b10ca820724768d8c69787a608a4a2725a745278"
   license all_of: ["GPL-2.0-or-later", "Zlib"]
+  revision 2
 
   livecheck do
     url :stable
@@ -11,23 +12,22 @@ class Gambit < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1981b508d7ec1e7f9bd9abd0f9cc604e1f0953b1261b9ad5478ab74dc13aff3c"
-    sha256 cellar: :any,                 arm64_sequoia: "ca7a9c1c14a39a81072f117e3f4ccc89a41f1502d5be242c3aaea9574982eceb"
-    sha256 cellar: :any,                 arm64_sonoma:  "917c3966b4a0b41a0e4dc605430eb816da5d48bc5bd585c45b96925e1c9f88da"
-    sha256 cellar: :any,                 sonoma:        "04f5090eea9d0a69cf46f6e6c0f868394ab5470032b426b387accfb13d876b4b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8bdcb2fd44695f5fe0ede13b74a9fb25bf400b5785de2c01eac50d9e6d98ecbe"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0e73a3408e96fa4501a02949808f405324017d2acb50415cc11c77c252a2cb33"
+    manifest_sha256 "cb7b00294564a5fc29a84c675fc7ef9c2349edbf35a89c74433e712394b702a3"
+    sha256 cellar: :any, arm64_golden_gate: "328cf0fca238abb6531e64d4469c556b906e6ae4898d79db540d7909e20c597a"
+    sha256 cellar: :any, arm64_tahoe:       "b7f4f23a9caf98011d4c5b35e962505b8126a8cd5a974ff7b04d53003203e379"
+    sha256 cellar: :any, arm64_sequoia:     "338422417725ed37d2153a304b1d80eb3de7a969182c8326f0cc31ece13a7851"
+    sha256 cellar: :any, arm64_linux:       "87d33d2b3bed2e2abf44e9caf0d8957b60899a9a2153a23238cd3e1e52407e1b"
+    sha256 cellar: :any, x86_64_linux:      "910b32c3e094afd2503e9afe13429172fa3d8f9946b8b0447f02f2ebc32b9e40"
   end
 
-  depends_on "autoconf" => :build
-  depends_on "automake" => :build
-  depends_on "libtool" => :build
   depends_on "wxwidgets"
 
+  deny_network_access!
+
+  def wxwidgets = dep("wxwidgets").to_formula
+
   def install
-    wxwidgets = deps.find { |dep| dep.name.match?(/^wxwidgets(@\d+(\.\d+)*)?$/) }.to_formula
     wx_config = wxwidgets.opt_bin/"wx-config-#{wxwidgets.version.major_minor}"
-    system "autoreconf", "--force", "--install", "--verbose"
     system "./configure", "--disable-silent-rules",
                           "--with-wx-config=#{wx_config}",
                           *std_configure_args

@@ -1,15 +1,18 @@
 class YamlLanguageServer < Formula
   desc "Language Server for Yaml Files"
   homepage "https://github.com/redhat-developer/yaml-language-server"
-  url "https://registry.npmjs.org/yaml-language-server/-/yaml-language-server-1.21.0.tgz"
-  sha256 "624eea621cfd66c43b5ef949c935ff8663b50bd2a977e77db1ab2df6c6876cd8"
+  url "https://registry.npmjs.org/yaml-language-server/-/yaml-language-server-2.0.0.tgz"
+  sha256 "8dcd68cc8bcdde719def62e651de9744576d3227de2e4ab85961603c92a52423"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "bb2b785956d677a0b86ae7188c0f88cb8396889e6f7b2ed57086b59373a0582b"
+    manifest_sha256 "dd28b977c0620a934559d573b0def374af43b55119254c804ad73b14f191a82c"
+    sha256 cellar: :any_skip_relocation, all: "bdab92505aedea21a2257d99978063fc0303a85041898ea3d39d5ac611061bff"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

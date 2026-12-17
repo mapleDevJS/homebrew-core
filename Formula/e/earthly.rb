@@ -8,6 +8,7 @@ class Earthly < Formula
   head "https://github.com/earthly/earthly.git", branch: "main"
 
   bottle do
+    manifest_sha256 "4c4cffec02c07765f1e6ff338547c6aaed8d9e1c9cbb76cd13d4e211ae0f6a34"
     sha256 cellar: :any_skip_relocation, arm64_tahoe:   "10fb027ed13b35dd1086731fcd7d2cb12576e3cc5ca4e39b9de0b90320108f7e"
     sha256 cellar: :any_skip_relocation, arm64_sequoia: "f4c91d647c2b928deac976cdb3f939bcdf71b8d567de1bc80bc2177d4a91bc51"
     sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f4c91d647c2b928deac976cdb3f939bcdf71b8d567de1bc80bc2177d4a91bc51"
@@ -20,13 +21,19 @@ class Earthly < Formula
 
   # https://github.com/earthly/earthly/commit/9e553bc2905da5fa4f39ad327b80fefed178f70a
   deprecate! date: "2025-06-29", because: :unmaintained
+  disable! date: "2026-06-29", because: :unmaintained
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["CGO_ENABLED"] = "0"
     ldflags = %W[
-      -s -w
       -X main.DefaultBuildkitdImage=earthly/buildkitd:v#{version}
       -X main.Version=v#{version}
       -X main.GitSha=#{Utils.git_head}

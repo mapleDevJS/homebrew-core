@@ -1,8 +1,8 @@
 class Rgbds < Formula
   desc "Rednex GameBoy Development System"
   homepage "https://rgbds.gbdev.io"
-  url "https://github.com/gbdev/rgbds/archive/refs/tags/v1.0.1.tar.gz"
-  sha256 "193469d38229a653bb33a25ebb73fd0ae33da4be80191d83bce8d427d23b7704"
+  url "https://github.com/gbdev/rgbds/archive/refs/tags/v1.0.4.tar.gz"
+  sha256 "8608aa597bed638f37af6d1cc0752d5e1e02c549f28e3c887fb3e7326cc06351"
   license "MIT"
   head "https://github.com/gbdev/rgbds.git", branch: "master"
 
@@ -12,12 +12,12 @@ class Rgbds < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "fedb922933f87988dedef927823d41d3426509ab9b203baab00747ec86bb227e"
-    sha256 cellar: :any,                 arm64_sequoia: "b7da5ca6fb3eb3d3a9016e9089a7e6ee8f05b59717503faddb49e8b4ea76bbc6"
-    sha256 cellar: :any,                 arm64_sonoma:  "ee01628a3b4b7e3af26905957aa60d41bff57e45ada79ca1ea43f80587534f19"
-    sha256 cellar: :any,                 sonoma:        "4b787f2390864c7d1fe0aff76137fd0ee77e74320100925813b81a672c988561"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5dacc9e6e1a2791f7dbfcea1e34a6bd178b767664d21b225527247044e9b401c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a835c2383da7339dbd7d22dd817484207a7a04e0e26fd664c7068cfcb5dd0de6"
+    manifest_sha256 "81033dbd08dbcecd866f06dcfe735aedf2de78b95e8ce4ef6c85d6c658b745a8"
+    sha256 cellar: :any, arm64_golden_gate: "a16a3ea9decfdc52a4ca1d90dfb14b311ca61170c3c7af40f9d6d7581b804d70"
+    sha256 cellar: :any, arm64_tahoe:       "8f0dcf9b69f106ad28c2b0b6e8fb047754923d23e54adf5a183dcd9ff739a674"
+    sha256 cellar: :any, arm64_sequoia:     "61c018e5c904c7541904849bd315eb9c69a7efbcb1a9bdaeee868858a4a6e258"
+    sha256 cellar: :any, arm64_linux:       "f4ca356a08d43636716cd63e545af105097c1445f617c6f53045a5ec0ff0d8e7"
+    sha256 cellar: :any, x86_64_linux:      "d94507151784598b70aa56ba406b9c49d41195e77585190c5ccbb9d145906e2c"
   end
 
   depends_on "bison" => :build
@@ -26,13 +26,30 @@ class Rgbds < Formula
   depends_on "rust" => :build
   depends_on "libpng"
 
+  on_linux do
+    depends_on "zlib-ng-compat" => :build
+  end
+
   resource "rgbobj" do
     url "https://github.com/gbdev/rgbobj/archive/refs/tags/v1.0.0.tar.gz"
     sha256 "9078bfff174b112efa55fa628cbbddaa2aea740f6b2f75a1debe2f35534f424e"
   end
 
+  deny_network_access!
+
+  def fetch
+    resource("rgbobj").stage do
+      system "cargo", "fetch", *std_cargo_fetch_args
+    end
+  end
+
   def install
-    system "cmake", "-S", ".", "-B", "build", *std_cmake_args
+    args = %w[
+      -DHOMEBREW_ALLOW_FETCHCONTENT=ON
+      -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+      -DFETCHCONTENT_TRY_FIND_PACKAGE_MODE=ALWAYS
+    ]
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
     resource("rgbobj").stage do

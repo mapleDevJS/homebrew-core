@@ -1,47 +1,41 @@
 class Edbrowse < Formula
   desc "Command-line editor and web browser"
   homepage "https://edbrowse.org"
-  url "https://github.com/edbrowse/edbrowse/archive/refs/tags/v3.8.16.tar.gz"
-  sha256 "7593e7ebd4ab0cff05c8d1a6cfb72c667a62aaffa2d84e0d4d29b8ab68459d0e"
+  url "https://github.com/edbrowse/edbrowse/archive/refs/tags/v3.8.19.tar.gz"
+  sha256 "8ebfd92b5200e8b2190e104b9ce4edd6e3c38276449716cfc69705bf71c891a3"
   license "GPL-2.0-or-later"
   head "https://github.com/edbrowse/edbrowse.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8d82e9caa53a4306edf1ed0e546117cf2179fdfa681502ae2b2a32f0e3307cd9"
-    sha256 cellar: :any,                 arm64_sequoia: "09f7024c882858624755ed25225a0325a4c3aea8026fc473031830c10d759c41"
-    sha256 cellar: :any,                 arm64_sonoma:  "5abb19a1db5e992ffb4ade30a1c0dd6e0badf248c8df67ff345a3566c2a68226"
-    sha256 cellar: :any,                 sonoma:        "fa1a0e8cf537963ab2d68728962453403b50f762be723cdf2320d90340cd8255"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d2875b7495df6a8bdc65c7fec1c1f1788be6b5aa04583703f62358d421dbc8da"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "58489129de776b9a31a00852fa8e939e29685c2ae857cea281d8c7329044a380"
+    manifest_sha256 "83c2935a435859ae531ff2adc3916aa9a2b8f4cf133066612fe69d5ae4fac9ab"
+    sha256 cellar: :any, arm64_golden_gate: "eabfa6d7248309229f53a8a741ecfe6e0f17c4e4b0f2755452e611cbb1e1c834"
+    sha256 cellar: :any, arm64_tahoe:       "b7c09aa2a5a9b9571b538c521dbc14fbaaca6345918a91ce028eeb0aef96a32b"
+    sha256 cellar: :any, arm64_sequoia:     "3f944dba1a34bed36269aaeebfdb8c8c4121ebae945bb44d6cd9189efadebb16"
+    sha256 cellar: :any, arm64_linux:       "7ade4310f8c98639c4558c7bf056c0bd9198da3d475abe70519b4707506745bf"
+    sha256 cellar: :any, x86_64_linux:      "3df0d1bedb1a06a4a6be76223cc4206e527e5e68b87384466bb5ee94a359c611"
   end
 
   depends_on "pkgconf" => :build
-  depends_on "quickjs" => :build
   depends_on "curl"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
+  depends_on "quickjs-ng"
   depends_on "readline"
   depends_on "unixodbc"
 
-  # guard JS_GetVersion for Q_NG builds, upstream pr ref, https://github.com/edbrowse/edbrowse/pull/121
-  patch do
-    url "https://github.com/edbrowse/edbrowse/commit/fd684cc8bc25376b97ee5ea688ca733ab5ac3564.patch?full_index=1"
-    sha256 "3fde047573230d924ca6271c89bed6a1aca3071900bbd53e76e5c8df69aeaded"
-  end
-  # make install portability fix, upstream pr ref, https://github.com/edbrowse/edbrowse/pull/122
-  patch do
-    url "https://github.com/edbrowse/edbrowse/commit/e6389a12504d386f97493b91c5f920fafa00c627.patch?full_index=1"
-    sha256 "cc30cfe785f138fcc741c3184cbae17a44a7be564442c28ea6821f34687c41fc"
-  end
+  deny_network_access!
 
   def install
-    ENV.append_to_cflags "-DQ_NG=0"
+    # :: is a GNU make operator, but BSD make doesn't support it
+    inreplace "src/makefile", "::=", ":="
+
+    # `malloc_size` is declared in <malloc/malloc.h> on macOS
+    inreplace "src/jseng-quick.c", "#include <malloc.h>", "#include <malloc/malloc.h>" if OS.mac?
 
     cd "src" do
       make_args = [
-        "QUICKJS_INCLUDE=#{Formula["quickjs"].opt_include}/quickjs",
-        "QUICKJS_LIB=#{Formula["quickjs"].opt_lib}/quickjs",
-        "QUICKJS_LIB_NAME=quickjs",
+        "QUICKJS_INCLUDE=#{formula_opt_include("quickjs-ng")}",
+        "QUICKJS_LIB=#{formula_opt_lib("quickjs-ng")}",
       ]
 
       system "make", *make_args

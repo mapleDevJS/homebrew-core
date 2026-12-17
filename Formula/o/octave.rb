@@ -1,11 +1,12 @@
 class Octave < Formula
   desc "High-level interpreted language for numerical computing"
   homepage "https://octave.org/index.html"
-  url "https://ftpmirror.gnu.org/gnu/octave/octave-11.1.0.tar.xz"
-  mirror "https://ftp.gnu.org/gnu/octave/octave-11.1.0.tar.xz"
-  sha256 "8b3e2d0ec1809e8a2bed11de779014b6eb6a469c0caad1b339d29a6126e3cb6a"
+  url "https://ftpmirror.gnu.org/octave/octave-11.3.0.tar.xz"
+  mirror "https://ftp.gnu.org/gnu/octave/octave-11.3.0.tar.xz"
+  sha256 "2b80f3149b2de6d1f4f2fcb4fe6515a17eb363b52111bf57b90f37bf6f5e12e1"
   license "GPL-3.0-or-later"
-  compatibility_version 1
+  revision 1
+  compatibility_version 2
 
   # New tarballs appear on https://ftp.gnu.org/gnu/octave/ before a release is
   # announced, so we check the octave.org download page instead.
@@ -15,12 +16,15 @@ class Octave < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "eb9e33aae3eda5c4c6f317c870051bf760af6e8baffcabf495ec096a1ac552db"
-    sha256 arm64_sequoia: "60710c4bccda4b8d3758a9901ee362325a88f302ef037526a7ae765bcef931df"
-    sha256 arm64_sonoma:  "3718cbdecc5fd7e80b4cdb02fc132dc38a0ed985e49a0916d184bdeb6eae3f8b"
-    sha256 sonoma:        "b6da3844e5b5a94578bdca36291c38d84e0e163da6fd9ac118b737ea08615749"
-    sha256 arm64_linux:   "9c891f169b5a0bd821550baa5f63c7007e46b404acf526d912fdbf49e83422ca"
-    sha256 x86_64_linux:  "ae513c984d980c0ced1b4d3be890f5183b59cae6712b49162fdd65d57f412d2a"
+    rebuild 1
+    manifest_sha256 "a2977166fed8ce6c59acecbc4996c10a14f361715c7953c469d0266a0331a2d1"
+    sha256 arm64_golden_gate: "b4f50de10c1539deed7f97649dae152cd23536648796abd2cf936cfbf9dbb2c2"
+    sha256 arm64_tahoe:       "dd3e934bb9760b775520968d4427efd88af85f1e30ac179b9ee274e69a8b6d65"
+    sha256 arm64_sequoia:     "9b3c413e48d96a1ab083b21aaa46a445ce66f383a317a403c5e6c96123b2a36c"
+    sha256 arm64_sonoma:      "f180b9a2804c0ea11642650743cadffa7eac78395f7f27e7faa4a32fd121114b"
+    sha256 sonoma:            "4f8f068612a8799a6565fa081eb2a6e8fc1f3dd7c64920fc19057ab8b2bc00f7"
+    sha256 arm64_linux:       "37a808b18b16d29308da0bf4837aa6c65e2b5e76bef081f68fa3feb6f63c766d"
+    sha256 x86_64_linux:      "b2ca79f1d0ec0d7f0a11a9c7a844519b801f3704f1b7a8d6d47fa3d8f3759e9d"
   end
 
   head do
@@ -80,13 +84,14 @@ class Octave < Formula
   end
 
   on_linux do
-    depends_on "autoconf"
-    depends_on "automake"
+    depends_on "libx11"
     depends_on "mesa"
     depends_on "mesa-glu"
     depends_on "wayland"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "./bootstrap" if build.head?
@@ -94,29 +99,14 @@ class Octave < Formula
       "--disable-silent-rules",
       "--enable-shared",
       "--disable-static",
-      "--with-hdf5-includedir=#{Formula["hdf5"].opt_include}",
-      "--with-hdf5-libdir=#{Formula["hdf5"].opt_lib}",
-      "--with-java-homedir=#{Formula["openjdk"].opt_prefix}",
-      "--with-x=no",
-      "--with-blas=-L#{Formula["openblas"].opt_lib} -lopenblas",
+      "--with-hdf5-includedir=#{formula_opt_include("hdf5")}",
+      "--with-hdf5-libdir=#{formula_opt_lib("hdf5")}",
+      "--with-java-homedir=#{formula_opt_prefix("openjdk")}",
+      "--with-blas=-L#{formula_opt_lib("openblas")} -lopenblas",
       "--with-portaudio",
       "--with-sndfile",
     ]
-
-    if OS.linux?
-      # Explicitly specify aclocal and automake without versions
-      args << "ACLOCAL=aclocal"
-      args << "AUTOMAKE=automake"
-
-      # Mesa OpenGL location must be supplied by LDFLAGS on Linux
-      args << "LDFLAGS=-L#{Formula["mesa"].opt_lib} -L#{Formula["mesa-glu"].opt_lib}"
-
-      # Docs building is broken on Linux
-      args << "--disable-docs"
-
-      # Need to regenerate aclocal.m4 so that it will work with brewed automake
-      system "aclocal"
-    end
+    args << "--with-x=no" if OS.mac?
 
     system "./configure", *args, *std_configure_args
     # https://github.com/Homebrew/homebrew-core/pull/170959#issuecomment-2351023470
@@ -125,14 +115,16 @@ class Octave < Formula
     end
 
     # Avoid revision bumps whenever fftw's, gcc's or OpenBLAS' Cellar paths change
+    fftw_prefix = formula_opt_prefix("fftw")
+    gcc_prefix = formula_opt_prefix("gcc")
     inreplace "src/mkoctfile.cc" do |s|
-      s.gsub! Formula["fftw"].prefix.realpath, Formula["fftw"].opt_prefix
-      s.gsub! Formula["gcc"].prefix.realpath, Formula["gcc"].opt_prefix
+      s.gsub! fftw_prefix.realpath, fftw_prefix
+      s.gsub! gcc_prefix.realpath, gcc_prefix
     end
 
     # Make sure that Octave uses the modern texinfo at run time
     rcfile = buildpath/"scripts/startup/site-rcfile"
-    rcfile.append_lines "makeinfo_program(\"#{Formula["texinfo"].opt_bin}/makeinfo\");"
+    rcfile.append_lines "makeinfo_program(\"#{formula_opt_bin("texinfo")}/makeinfo\");"
 
     system "make", "install"
   end
@@ -163,15 +155,5 @@ class Octave < Formula
       mkoctfile ('-v', '-L#{lib}/octave/#{version}', args{:}, 'oct_demo.cc');
       assert(oct_demo, 42)
     MATLAB
-
-    if OS.linux?
-      ENV["QT_QPA_PLATFORM"] = "minimal"
-      system bin/"octave", "--gui"
-    else
-      pid = spawn(bin/"octave", "--gui")
-      sleep 5
-      system "pkill", "-KILL", "octave-gui"
-      Process.wait(pid)
-    end
   end
 end

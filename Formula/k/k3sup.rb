@@ -2,8 +2,8 @@ class K3sup < Formula
   desc "Utility to create k3s clusters on any local or remote VM"
   homepage "https://k3sup.dev"
   url "https://github.com/alexellis/k3sup.git",
-      tag:      "0.13.12",
-      revision: "ce927dd148cbc42f75fb3dd44f8836b4d3f9a0e0"
+      tag:      "0.13.14",
+      revision: "07ee3911f65dc978899f036586c7a99317a31996"
   license "MIT"
   head "https://github.com/alexellis/k3sup.git", branch: "master"
 
@@ -13,19 +13,20 @@ class K3sup < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "28a9ee3f378c4c3d7779394f1874f928c4cf5998e5872b6cedc81b368e632a6c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "28a9ee3f378c4c3d7779394f1874f928c4cf5998e5872b6cedc81b368e632a6c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "28a9ee3f378c4c3d7779394f1874f928c4cf5998e5872b6cedc81b368e632a6c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ccfabb4d5060daf24b3be3459208a056ea73a7e2dd05d6bfb4dbcf7c050e180d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ca5bcf145ad386bf836f92cfdd57aeae600d146bf6b9de7b57d7be4a4d5b900a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f0a1700b591de02276fcb18db949915000da6612f72a954c127fc49a1344e5a7"
+    manifest_sha256 "7ae6ebcc8877c2ddd332d0b0ff908ba92d351dfb50057f405df26b5b157f39d8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b87a1bf12fc9ee451a0b53a25cfc4310d661c5dd07948b7b21b79ae9b7dba2fb"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b87a1bf12fc9ee451a0b53a25cfc4310d661c5dd07948b7b21b79ae9b7dba2fb"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b87a1bf12fc9ee451a0b53a25cfc4310d661c5dd07948b7b21b79ae9b7dba2fb"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e7645f21da208f50a433e710f270217848e817d2afdfd2c94952e9e8f0b16778"
+    sha256 cellar: :any,                 x86_64_linux:      "00e3e322c3b6b653fec8845dc1a177f80e82b10d7c1224b4c32cbdee84a41746"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/alexellis/k3sup/cmd.Version=#{version}
       -X github.com/alexellis/k3sup/cmd.GitCommit=#{Utils.git_short_head}
     ]

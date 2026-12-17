@@ -1,10 +1,9 @@
 class Aravis < Formula
   desc "Vision library for genicam based cameras"
   homepage "https://github.com/AravisProject/aravis"
-  url "https://github.com/AravisProject/aravis/releases/download/0.8.35/aravis-0.8.35.tar.xz"
-  sha256 "8089af991fc3a2644ab04b2ddf82623cd663d80c7ebbdefa93ddbc17ea702ddb"
+  url "https://github.com/AravisProject/aravis/releases/download/0.8.37/aravis-0.8.37.tar.xz"
+  sha256 "231d22a63d3f8bcd0aa7868c05210b6ab532ea73a04c969fa8c9c643eff9a60c"
   license "LGPL-2.1-or-later"
-  revision 1
 
   livecheck do
     url :stable
@@ -12,44 +11,37 @@ class Aravis < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "492161d546798277f669e70c6f78ac95077a13c894763f8c065659ef74d13084"
-    sha256 arm64_sequoia: "cb3a147a799c2cdb9b63908ea49e2c4ffd0bf104b0d0ef4bf19f6bc8881c7efc"
-    sha256 arm64_sonoma:  "07bd55beb08861d9fdec88a7dc05a036a296803f9ec6641b24b3a3f6751edf75"
-    sha256 sonoma:        "a7186ae6439613f44eda3f24a922aec342fd2698a54106b1e83ebee24452e7c1"
-    sha256 arm64_linux:   "940d5509ecceedb89321147d1ead8f983fc2da277f9942dde3ba1e4e262781e3"
-    sha256 x86_64_linux:  "514c289ee6432c01ea54e3577ac3ea47849389e1ea848549cc99b29037619e9f"
+    manifest_sha256 "6f026451074b41e1e7c367dab033eadc14f8bc6b3405339b173b990ef96686ed"
+    sha256 arm64_golden_gate: "32d05ebf43e0a79d09f121c0a7ade9e99e237c363fac70ef3e9b1d04492784b6"
+    sha256 arm64_tahoe:       "e754299ca0333c6eabfcf76fa59d666c6473ce345b8635818b8c78b499738e2d"
+    sha256 arm64_sequoia:     "4d3a32a6bb474dee4948c3df3a5afe4ac59d74131c7a756e9d578d809fc15baf"
+    sha256 arm64_linux:       "5d11b6bb82d86826ee0a969576eba63d2b9826357b13f3333958fa8611ec2bec"
+    sha256 x86_64_linux:      "e1c5f1bbddb434a97ad90603daccca211c4f6ae0c41d862774da74033819ea45"
   end
 
   depends_on "gettext" => :build
   depends_on "gobject-introspection" => :build
-  depends_on "gtk-doc" => :build
   depends_on "meson" => :build
   depends_on "ninja" => :build
-  depends_on "pkgconf" => :build
+  depends_on "pkgconf" => [:build, :test]
 
   depends_on "adwaita-icon-theme"
   depends_on "glib"
   depends_on "gstreamer"
   depends_on "gtk+3"
-  depends_on "intltool"
-  depends_on "libnotify"
   depends_on "libusb"
 
   uses_from_macos "libxml2"
 
   on_macos do
-    depends_on "at-spi2-core"
-    depends_on "cairo"
-    depends_on "gdk-pixbuf"
     depends_on "gettext"
-    depends_on "harfbuzz"
-    depends_on "pango"
   end
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     ENV["XML_CATALOG_FILES"] = "#{etc}/xml/catalog"
@@ -59,8 +51,8 @@ class Aravis < Formula
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system "#{Formula["gtk+3"].opt_bin}/gtk3-update-icon-cache", "-f", "-t", "#{HOMEBREW_PREFIX}/share/icons/hicolor"
+  post_install_steps do
+    update_gtk_icon_cache
   end
 
   def caveats
@@ -71,14 +63,29 @@ class Aravis < Formula
   end
 
   test do
-    # The initial plugin load takes a long time without extra permissions on
-    # macOS, which frequently causes the slower Intel macOS runners to time out.
-    #
-    # Ref: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/issues/1119
-    ENV["GST_PLUGIN_SYSTEM_PATH"] = testpath if OS.mac? && Hardware::CPU.intel? && ENV["HOMEBREW_GITHUB_ACTIONS"]
+    (testpath/"test.c").write <<~'C'
+      #include <arv.h>
+      #include <stdlib.h>
+      #include <stdio.h>
 
-    lib_ext = OS.mac? ? "dylib" : "so"
-    output = shell_output("gst-inspect-1.0 #{lib}/gstreamer-1.0/libgstaravis.#{version.major_minor}.#{lib_ext}")
-    assert_match(/Description *Aravis Video Source/, output)
+      int main(void) {
+        ArvCamera *camera;
+        ArvBuffer *buffer;
+        GError *error = NULL;
+        camera = arv_camera_new (NULL, &error);
+        if (ARV_IS_CAMERA (camera)) {
+          printf ("Found camera '%s'\n", arv_camera_get_model_name (camera, NULL));
+          g_clear_object (&camera);
+        }
+        if (error != NULL) {
+          printf ("No camera found: %s\n", error->message);
+        }
+        return 0;
+      }
+    C
+
+    flags = shell_output("pkgconf --cflags --libs aravis-#{version.major_minor}").chomp.split
+    system ENV.cc, "test.c", "-o", "test", *flags
+    system "./test"
   end
 end

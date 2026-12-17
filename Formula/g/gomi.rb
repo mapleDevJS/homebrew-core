@@ -1,25 +1,30 @@
 class Gomi < Formula
   desc "Functions like rm but with the ability to restore files"
   homepage "https://gomi.dev"
-  url "https://github.com/babarot/gomi/archive/refs/tags/v1.6.3.tar.gz"
-  sha256 "7a1c7962d4e33b5a80133119330bfc21b13ae805c0e7d2862d73c36ffac9fbb9"
+  url "https://github.com/babarot/gomi/archive/refs/tags/v1.14.1.tar.gz"
+  sha256 "c93afd2aaf191d332a0c57da5503b37f36907c805716718071b3b1fcf15263ca"
   license "MIT"
   head "https://github.com/babarot/gomi.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ded41d13d8a6f36622607150d47235c6e508ce5d9bc2cecaf24519ce828f3506"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ded41d13d8a6f36622607150d47235c6e508ce5d9bc2cecaf24519ce828f3506"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ded41d13d8a6f36622607150d47235c6e508ce5d9bc2cecaf24519ce828f3506"
-    sha256 cellar: :any_skip_relocation, sonoma:        "be76fbedc938009d975403b07195b29d9d7436125e8b7c3a016f4cfeec94d8ce"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2057ca7d2e1c6edc7b0ab4c1092e6af1a3308537637fc77ebb350959d8b44903"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "02e8c178d9bd76dc0267847d3b5570ad1096a0185b370827e7f260bbcef2dad2"
+    manifest_sha256 "a3b8bdac25ea38426bd26c0604c0fb0124fb74d7dd0920d4f49be6f41b1e9c4b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "26a5fdbb6cdc406be390b42de22d152a7ceeed5c5b16881fbfee48227cfd1327"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "26a5fdbb6cdc406be390b42de22d152a7ceeed5c5b16881fbfee48227cfd1327"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "26a5fdbb6cdc406be390b42de22d152a7ceeed5c5b16881fbfee48227cfd1327"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "c750d36b0148931215d1cbe35c5b9ef32851f9c7b03562b26c92d21eb75487d3"
+    sha256 cellar: :any,                 x86_64_linux:      "69470918a2baf4801c0e24164c76e72ffe9d20c40461261affdff74efbce433a"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X main.version=v#{version}
       -X main.revision=#{tap.user}
       -X main.buildDate=#{time.iso8601}
@@ -28,6 +33,8 @@ class Gomi < Formula
   end
 
   test do
+    ENV["TMPDIR"] = testpath
+
     # Create a trash directory
     mkdir ".gomi"
 

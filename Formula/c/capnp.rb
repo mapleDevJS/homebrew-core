@@ -1,10 +1,10 @@
 class Capnp < Formula
   desc "Data interchange format and capability-based RPC system"
   homepage "https://capnproto.org/"
-  url "https://github.com/capnproto/capnproto/archive/refs/tags/v1.3.0.tar.gz"
-  sha256 "01ab2ba7f52fcc3c51a10e22935aae56f3bc5e99b726b7e507fe6700cb12147d"
+  url "https://github.com/capnproto/capnproto/archive/refs/tags/v1.6.1.tar.gz"
+  sha256 "b293b30426b0cb7cf528a24c118ba484aaf9fbed887b723aded02ce4f369bfa2"
   license "MIT"
-  compatibility_version 1
+  compatibility_version 5
   head "https://github.com/capnproto/capnproto.git", branch: "v2"
 
   livecheck do
@@ -13,21 +13,22 @@ class Capnp < Formula
   end
 
   bottle do
-    rebuild 2
-    sha256 arm64_tahoe:   "7cc44347381c8fe4c691bb7684f1664ebc47c3f5ded704604e9f5ddf09445754"
-    sha256 arm64_sequoia: "3127500be3b5b7ec1dc964ceb15cf49911a22e47295c622299114e25ba45cbf5"
-    sha256 arm64_sonoma:  "820d5befe53e826fb307ecac9cc045c9e6391019bcb715d55a7a7180f6f156b9"
-    sha256 sonoma:        "607ed6bed655af9a7dd6b13a4941bcd3ce36342254dddeda7a442c9f9ba545cc"
-    sha256 arm64_linux:   "fa02acb983940b8eb6354198371ee5533b4a2144e0a0699e9c4ec11e5cc1aa92"
-    sha256 x86_64_linux:  "15fa47fde394d8b2b443338a89bc5893539dc79da5aa593e24c9cfab433b0939"
+    manifest_sha256 "e3336aa5038247f9fce6365a6f7b795bd4ff3eb4027a82ce731d34c526f4d554"
+    sha256 arm64_golden_gate: "28f1483ddffc1244d05c573842624c354b2ac8b46c4c36181c1c6bf5520b26e9"
+    sha256 arm64_tahoe:       "849e7be93e3c32829cd24477a83893c33eaefd40e633af0527266838ceb99229"
+    sha256 arm64_sequoia:     "f997ea52ad6a412f2f0570616c9e7644023034721dbac209a573b218839f4893"
+    sha256 arm64_linux:       "e6878becdc40a56a75f613f6faa61d36560d4b6ce3c705a99b6bc5a42931878c"
+    sha256 x86_64_linux:      "7cdad3dafeb3740844e17ef07d36ddafd65037c7e9c26d3ec2580d9373fb6f7a"
   end
 
   depends_on "cmake" => :build
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     # Build shared library

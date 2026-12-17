@@ -1,22 +1,25 @@
 class Riscv64ElfBinutils < Formula
   desc "GNU Binutils for riscv64-elf cross development"
   homepage "https://www.gnu.org/software/binutils/"
-  url "https://ftpmirror.gnu.org/gnu/binutils/binutils-2.46.0.tar.bz2"
-  mirror "https://ftp.gnu.org/gnu/binutils/binutils-2.46.0.tar.bz2"
-  sha256 "0f3152632a2a9ce066f20963e9bb40af7cf85b9b6c409ed892fd0676e84ecd12"
+  url "https://ftpmirror.gnu.org/binutils/binutils-2.47.tar.bz2"
+  mirror "https://ftp.gnu.org/gnu/binutils/binutils-2.47.tar.bz2"
+  sha256 "3068128c75cda9f898ccb4211d360246e8e195ffcc9dfb655b23ae23a54800e8"
   license "GPL-3.0-or-later"
+  compatibility_version 1
 
   livecheck do
     formula "binutils"
   end
 
   bottle do
-    sha256 arm64_tahoe:   "d37df2f1817b189621420013525be45c9b1a9186b0bc17beb35595ceeda44a07"
-    sha256 arm64_sequoia: "f899cf838014e5644b80e7878792305b7cc707c806ee9fd973d4dcdeddba9d67"
-    sha256 arm64_sonoma:  "320d51e1e896e66f428893c90badbc072e624b02498fbf700d47cb0404403a7b"
-    sha256 sonoma:        "26d02e863630ff329c19f8d39564304bad95d7ca51c341d7af04dae0f86e080e"
-    sha256 arm64_linux:   "47489b6cccf3482cc9b883688e71b72962864725bbda63970b9abb2ea441db3e"
-    sha256 x86_64_linux:  "bfbdc564238f10a6d02c7c7d40a9a2369291b248134d479914bf57b630ad9029"
+    manifest_sha256 "95d9c6bcc8b8c223ead13b4fd8cc6cdaad196fecf50f3f2465d5271c90d6c763"
+    sha256 arm64_golden_gate: "d53630c7c279aa81cdfacc3cb364e2a04c0a6354a173cfcb7b8b2a57410e9ba1"
+    sha256 arm64_tahoe:       "aea21c1219539fcea27983817f48cbcbb654b87c1c212504d61fb04725a08615"
+    sha256 arm64_sequoia:     "acac25b80fedf3dd292f6e972e83451b12148fd436117837d52c34dbd9f58719"
+    sha256 arm64_sonoma:      "b4c630c7b6745af567e2418c87c514afcfce51b982249516bdc9d352ad87cbb5"
+    sha256 sonoma:            "9a2505a4fd66ada2606b91f436a9a5119ff069db53e24ac4fcca3447d2ae334f"
+    sha256 arm64_linux:       "27f39b4aff2e100825ac30353fc241a0091fee631f04d89e6e8aad9f691ff58b"
+    sha256 x86_64_linux:      "0f956bf769438213b7ea9bc36c79b7748eaebd76024b9f8f20f0e0c3e46d1572"
   end
 
   depends_on "pkgconf" => :build
@@ -29,6 +32,8 @@ class Riscv64ElfBinutils < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     target = "riscv64-elf"

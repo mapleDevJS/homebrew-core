@@ -1,20 +1,20 @@
 class Gawk < Formula
   desc "GNU awk utility"
   homepage "https://www.gnu.org/software/gawk/"
-  url "https://ftpmirror.gnu.org/gnu/gawk/gawk-5.4.0.tar.xz"
-  mirror "https://ftp.gnu.org/gnu/gawk/gawk-5.4.0.tar.xz"
-  sha256 "3dd430f0cd3b4428c6c3f6afc021b9cd3c1f8c93f7a688dc268ca428a90b4ac1"
+  url "https://ftpmirror.gnu.org/gawk/gawk-5.4.2.tar.xz"
+  mirror "https://ftp.gnu.org/gnu/gawk/gawk-5.4.2.tar.xz"
+  sha256 "b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a"
   license "GPL-3.0-or-later"
   compatibility_version 1
   head "https://git.savannah.gnu.org/git/gawk.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "e1bc77dcb48a44183688670a386ee6a3cd715eab698ee0b80ee31137315142f1"
-    sha256 arm64_sequoia: "aa754b38ca8ca0faf881045cf942b830c133b1cea8070e0c236219e7833b347d"
-    sha256 arm64_sonoma:  "34ef779d06ace9e63586abd8e2e8d8c53e4b2ee8127de6c6a85281d0c8bb8740"
-    sha256 sonoma:        "5d049a18eed72add370ea73a187e7ee23521321f0b56a228eca4fb32b4e7704d"
-    sha256 arm64_linux:   "7d360bbda03e7212c6c001dfbb9b6dc97fb0c2117f001e7dafffc119f1016c3c"
-    sha256 x86_64_linux:  "299c7fbc71fe23b5c30380b6cc6419536183cd53769630bce5f86fc3311b586b"
+    manifest_sha256 "8fc7c4cfbae3a2be8ab1566ab9b97616dfe0d3aa4846ecb5a1c4021893969581"
+    sha256 arm64_golden_gate: "0a94ede15d069d023cd4f20d27553b8f8684e9ab44e7465686a5f94c3005b9b7"
+    sha256 arm64_tahoe:       "935d146fe6c6da7c4b1d33ab7b9801dc8deb5d176e828436a84e7646bf8f70fe"
+    sha256 arm64_sequoia:     "25cc590e0c007f8cd1b5776bfdd1fe336c4aec347bae63152bb5756d52ce3bfc"
+    sha256 arm64_linux:       "9487ee062c40c01b54e699d13be30398d2a3772bf3692cfeee149a106b4a3c7f"
+    sha256 x86_64_linux:      "74c368417239487510bbe5ff89e6769dbcf4d11ac0ba1681492769bebed4c6e8"
   end
 
   depends_on "gmp"
@@ -29,8 +29,15 @@ class Gawk < Formula
     conflicts_with "awk", because: "both install an `awk` executable"
   end
 
+  deny_network_access!
+
   def install
     system "./bootstrap.sh" if build.head?
+
+    # case-check needs libc to fold ẞ (U+1E9E) to ß, which Sonoma lacks
+    if OS.mac? && MacOS.version <= :sonoma
+      inreplace "test/Makefile.in", "callparam case-check childin", "callparam childin"
+    end
 
     args = %w[
       --disable-silent-rules

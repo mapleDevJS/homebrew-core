@@ -2,11 +2,11 @@ class GoAT122 < Formula
   desc "Open source programming language to build simple/reliable/efficient software"
   homepage "https://go.dev/"
   url "https://go.dev/dl/go1.22.12.src.tar.gz"
-  mirror "https://fossies.org/linux/misc/go1.22.12.src.tar.gz"
   sha256 "012a7e1f37f362c0918c1dfa3334458ac2da1628c4b9cf4d9ca02db986e17d71"
   license "BSD-3-Clause"
 
   bottle do
+    manifest_sha256 "810cb6f7ca892f0496d59eef0d311d54af8a6651205d17322bd267ba67603fbd"
     sha256 cellar: :any_skip_relocation, arm64_tahoe:   "acc7ca078e496fe975c4a46a2d56c70071b84aee83afa23661f54df536bf5aa7"
     sha256 cellar: :any_skip_relocation, arm64_sequoia: "af5d726bee9702a638b3d311f14be29925d351537b861673710b68facfac9b8c"
     sha256 cellar: :any_skip_relocation, arm64_sonoma:  "095b712e18e4f6893d3a0e205c4b72bfa25854fd4fe56af648f182f1f8cb91cb"
@@ -25,6 +25,8 @@ class GoAT122 < Formula
   disable! date: "2026-02-16", because: :unsupported
 
   depends_on "go" => :build
+
+  allow_network_access! [:build, :test]
 
   def install
     libexec.install Dir["*"]

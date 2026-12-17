@@ -1,15 +1,18 @@
 class Wuchale < Formula
   desc "Protobuf-like i18n from plain code"
   homepage "https://wuchale.dev/"
-  url "https://registry.npmjs.org/wuchale/-/wuchale-0.22.8.tgz"
-  sha256 "c4a5ce7ceb95c69ac2bdaee0740f11d3fd0e39a97fd6a978d3bcd42b548f4814"
+  url "https://registry.npmjs.org/wuchale/-/wuchale-0.26.7.tgz"
+  sha256 "f3ee8f54491ebca2438f8f22e1db675890547dc38bbc5d985494e1662e1a2900"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "63adbba30187a2452ed4dd4af38775ad32e7eb6fac6c2deff8ea41ad97bfc5d2"
+    manifest_sha256 "951e14b8e4c98b4e43a8350b5d308da9fd4ff4f8d3f84361140ebc14a620147a"
+    sha256 cellar: :any_skip_relocation, all: "a852fad3c08ebc0c362e8517e2bad7ccb8256bf01b39a162604c0007ce3242b8"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

@@ -1,9 +1,9 @@
 class Spidermonkey < Formula
   desc "JavaScript-C Engine"
   homepage "https://spidermonkey.dev"
-  url "https://archive.mozilla.org/pub/firefox/releases/140.9.0esr/source/firefox-140.9.0esr.source.tar.xz"
-  version "140.9.0"
-  sha256 "b972b2a4c17244d51c10123cbd6c936e2cf26ebc29eb724570d285c283e9e92c"
+  url "https://archive.mozilla.org/pub/firefox/releases/153.9.0esr/source/firefox-153.9.0esr.source.tar.xz"
+  version "153.9.0"
+  sha256 "ddfc6ee6a3c1ee1af70630a09e1273325dfaec3de3ee42dd56e0c5397b04fd56"
   license "MPL-2.0"
   compatibility_version 1
   head "https://hg.mozilla.org/mozilla-central", using: :hg
@@ -16,24 +16,30 @@ class Spidermonkey < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "8094f46e9b9fa2b910f5e1e2cf6ed7996052ca21fd81754d898b6e1fb2f77496"
-    sha256 cellar: :any, arm64_sequoia: "ab98ead74434fff0efd4906769a4d6d4084b538ef95cef14c1903685054d616d"
-    sha256 cellar: :any, arm64_sonoma:  "62721a6e5cbeb2dd4d06a032cbdc4646a27846aa9064b27a3ddb7cb114d29f42"
-    sha256 cellar: :any, sonoma:        "c9c1fb867c8065b57bb9f4c6820e73fbfaa9ca62dbb4d15fc0575ae6c81e2a7b"
-    sha256               arm64_linux:   "c953febb7f74bcbeba1b0b3a45d316c9bfbe2735809a2a7b15ba7cfffe7adc23"
-    sha256               x86_64_linux:  "91ca3b4499a8c8759947636c7b0c92aec73b2179be0b77b802e221cad8bc5d4f"
+    manifest_sha256 "f0f6f0f7585fd265149987132def43fd6dcff05d1a61ced21f1f22df7a34ff22"
+    sha256 cellar: :any, arm64_golden_gate: "dc76343c8e5f786af553b2e0e857f429a9f3fd917a01fd6c51e1850c251ef949"
+    sha256 cellar: :any, arm64_tahoe:       "aaad1352f5c42178b5628b5cc77e5268d59d76dd9de432b312d2c87773269e64"
+    sha256 cellar: :any, arm64_sequoia:     "40283bede7a23961d908641bb6355817545fbe033ed14e5a3f9869e7cd55bc28"
+    sha256               arm64_linux:       "18ad4e7db91447140e7c287268f77df782118aed7ad2359a46b1a5405b88e25b"
+    sha256               x86_64_linux:      "5d92138a3084aba8f057633699f09bf51ec569b0ce6aeb7d772322d727f3a92b"
   end
 
   depends_on "cbindgen" => :build
   depends_on "pkgconf" => :build
-  depends_on "python@3.14" => :build
+  depends_on "python@3.15" => :build
   depends_on "rust" => :build
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "nspr"
   depends_on "readline"
 
   uses_from_macos "llvm" => :build # for llvm-objdump
   uses_from_macos "m4" => :build
+
+  on_macos do
+    # Use LLD to work around lack of support for modern Apple ld
+    # Issue ref: https://bugzilla.mozilla.org/show_bug.cgi?id=1844694
+    depends_on "lld" => :build if DevelopmentTools.clang_build_version >= 1500
+  end
 
   on_linux do
     depends_on "zlib-ng-compat"
@@ -49,12 +55,13 @@ class Spidermonkey < Formula
   # ERROR: *** The pkg-config script could not be found. Make sure it is
   # *** in your path, or set the PKG_CONFIG environment variable
   # *** to the full path to pkg-config.
-  # Ref: https://bugzilla.mozilla.org/show_bug.cgi?id=1783570
   # Ref: https://discourse.gnome.org/t/gnome-45-to-depend-on-spidermonkey-115/16653
   patch do
     on_macos do
       url "https://github.com/ptomato/mozjs/commit/c82346c4e19a73ed4c7f65a6b274fc2138815ae9.patch?full_index=1"
       sha256 "0f1cd5f80b4ae46e614efa74a409133e8a69fff38220314f881383ba0adb0f87"
+      type :unofficial
+      resolves "https://bugzilla.mozilla.org/show_bug.cgi?id=1783570"
     end
   end
 
@@ -62,22 +69,16 @@ class Spidermonkey < Formula
   patch do
     url "https://github.com/ptomato/mozjs/commit/9aa8b4b051dd539e0fbd5e08040870b3c712a846.patch?full_index=1"
     sha256 "5c2a8c804322ccacbc37f152a4a3d48a5fc2becffb1720a41e32c03899af0be6"
-  end
-
-  # Backport support for Python 3.14
-  patch do
-    url "https://github.com/mozilla-firefox/firefox/commit/d497aa4f770ca02f6083e93b94996a8fe32c2ff4.patch?full_index=1"
-    sha256 "026f91a56cd60907a87c62dd4143eac8300d6fc7433b94888229c632a43c34bf"
+    type :unofficial
+    resolves "https://bugzilla.mozilla.org/show_bug.cgi?id=1973994"
   end
 
   def install
     ENV.runtime_cpu_detection
+    ENV.O3 if DevelopmentTools.clang_build_version >= 1500 # lld doesn't support -Os
 
     if OS.mac?
       inreplace "build/moz.configure/toolchain.configure" do |s|
-        # Help the build script detect ld64 as it expects logs from LD_PRINT_OPTIONS=1 with -Wl,-version
-        # Issue ref: https://bugzilla.mozilla.org/show_bug.cgi?id=1844694
-        s.sub! '"-Wl,--version"', '"-Wl,-ld_classic,-v"' if DevelopmentTools.clang_build_version >= 1500
         # Allow using brew libraries on macOS (not officially supported)
         s.sub!(/^(\s*def no_system_lib_in_sysroot\(.*\n\s*if )bootstrapped and value:/, "\\1False:")
         # Work around upstream only allowing build on limited macOS SDK (14.4 as of Spidermonkey 128)
@@ -85,28 +86,32 @@ class Spidermonkey < Formula
       end
     end
 
-    mkdir "brew-build" do
-      args = %W[
-        --prefix=#{prefix}
-        --enable-hardening
-        --enable-optimize
-        --enable-readline
-        --enable-release
-        --enable-rust-simd
-        --enable-shared-js
-        --disable-bootstrap
-        --disable-debug
-        --disable-jemalloc
-        --with-intl-api
-        --with-system-icu
-        --with-system-nspr
-        --with-system-zlib
-      ]
+    # https://firefox-source-docs.mozilla.org/js/build.html
+    ENV["MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE"] = "none"
+    ENV["MOZCONFIG"] = mozconfig = buildpath/"mozconfig"
+    mozconfig.write <<~EOS
+      # Build the JS shell and shared library
+      ac_add_options --enable-project=js
+      ac_add_options --enable-shared-js
+      ac_add_options --prefix=#{prefix}
 
-      system "../js/src/configure", *args
-      ENV.deparallelize { system "make" }
-      system "make", "install"
-    end
+      # Features, optimisations, etc.
+      ac_add_options --disable-bootstrap
+      ac_add_options --disable-debug
+      ac_add_options --disable-jemalloc
+      ac_add_options --enable-hardening
+      ac_add_options --enable-optimize
+      ac_add_options --enable-readline
+      ac_add_options --enable-release
+      ac_add_options --enable-rust-simd
+      ac_add_options --with-intl-api
+      ac_add_options --with-system-icu
+      ac_add_options --with-system-nspr
+      ac_add_options --with-system-zlib
+    EOS
+
+    system "./mach", "build"
+    system "./mach", "install"
 
     rm(lib/"libjs_static.ajs")
 
@@ -114,9 +119,8 @@ class Spidermonkey < Formula
     bin.install_symlink "js#{version.major}" => "js"
 
     # Avoid writing nspr's versioned Cellar path in js*-config
-    inreplace bin/"js#{version.major}-config",
-              Formula["nspr"].prefix.realpath,
-              Formula["nspr"].opt_prefix
+    nspr_prefix = formula_opt_prefix("nspr")
+    inreplace bin/"js#{version.major}-config", nspr_prefix.realpath, nspr_prefix
   end
 
   test do

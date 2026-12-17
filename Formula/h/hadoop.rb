@@ -1,10 +1,11 @@
 class Hadoop < Formula
   desc "Framework for distributed processing of large data sets"
   homepage "https://hadoop.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=hadoop/common/hadoop-3.4.3/hadoop-3.4.3.tar.gz"
-  mirror "https://archive.apache.org/dist/hadoop/common/hadoop-3.4.3/hadoop-3.4.3.tar.gz"
-  sha256 "ca65b67a9cdad27b3aa1cb81496a3136de572bab3e8f2289c2aade965f687353"
+  url "https://www.apache.org/dyn/closer.lua?path=hadoop/common/hadoop-3.5.0/hadoop-3.5.0.tar.gz"
+  mirror "https://archive.apache.org/dist/hadoop/common/hadoop-3.5.0/hadoop-3.5.0.tar.gz"
+  sha256 "82b9c2b89c2c903dc1047b1297da42ae5bcbf4a3e7355940c337eb5a51404850"
   license "Apache-2.0"
+  compatibility_version 1
 
   livecheck do
     url "https://hadoop.apache.org/releases.html"
@@ -12,21 +13,24 @@ class Hadoop < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "c2857c82afa8e3d419db199214486108eb2a3169f207940ad3ba71e3f2028763"
+    manifest_sha256 "61567d615e6a75bf1a93bfa52c06feaec87990c300cd130782d697ea75522481"
+    sha256 cellar: :any_skip_relocation, all: "7ed2ca815df59d77574e8d86b9e66a5283c565e39b75e71b1c242e94c881565f"
   end
 
-  # WARNING: Check https://cwiki.apache.org/confluence/display/HADOOP/Hadoop+Java+Versions before updating JDK version
-  depends_on "openjdk@11"
+  # WARNING: Check https://hadoop.apache.org/docs/current/ before updating JDK version
+  depends_on "openjdk@17"
 
   conflicts_with "corepack", because: "both install `yarn` binaries"
   conflicts_with "yarn", because: "both install `yarn` binaries"
+
+  allow_network_access! :test
 
   def install
     rm(Dir["bin/*.cmd", "sbin/*.cmd", "libexec/*.cmd", "etc/hadoop/*.cmd"])
     rm ["bin/container-executor", "bin/oom-listener", "bin/test-container-executor"]
     libexec.install %w[bin sbin libexec share etc]
 
-    hadoop_env = Language::Java.overridable_java_home_env("11")
+    hadoop_env = Language::Java.overridable_java_home_env("17")
     hadoop_env[:HADOOP_LOG_DIR] = var/"hadoop"
 
     (libexec/"bin").each_child do |path|
@@ -38,9 +42,6 @@ class Hadoop < Formula
     libexec.glob("libexec/*.sh").each do |path|
       (libexec/File.basename(path)).write_env_script path, hadoop_env
     end
-
-    # Temporary fix until https://github.com/Homebrew/brew/pull/4512 is fixed
-    chmod 0755, libexec.glob("*.sh")
   end
 
   test do
@@ -64,9 +65,9 @@ class Hadoop < Formula
     ].map { |path| libexec/path }
 
     pid = Process.spawn({
-      "JAVA_HOME" => Language::Java.java_home("11"),
+      "JAVA_HOME" => Language::Java.java_home("17"),
       "CLASSPATH" => classpaths.join(":"),
-    }, Formula["openjdk@11"].opt_bin/"java", "org.apache.hadoop.yarn.server.resourcemanager.ResourceManager",
+    }, dep("openjdk").opt_bin/"java", "org.apache.hadoop.yarn.server.resourcemanager.ResourceManager",
                                              "-Dyarn.resourcemanager.webapp.address=127.0.0.1:#{port}")
     sleep 15
 

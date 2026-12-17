@@ -1,10 +1,21 @@
 class Kitex < Formula
   desc "Golang RPC framework for microservices"
-  homepage "https://github.com/cloudwego/kitex"
-  url "https://github.com/cloudwego/kitex/archive/refs/tags/v0.16.1.tar.gz"
-  sha256 "ac045e616b4e92c64eca73c0eefdea1ef33b54de04cd2c9c407ef87ad2510a4d"
+  homepage "https://www.cloudwego.io/docs/kitex/"
   license "Apache-2.0"
   head "https://github.com/cloudwego/kitex.git", branch: "main"
+
+  stable do
+    url "https://github.com/cloudwego/kitex/archive/refs/tags/v0.16.4.tar.gz"
+    sha256 "db369c6387af3d29e1037adf31edf556356502b1e406bc056b448c24acce18fa"
+
+    # Fix the reported version, upstream PR ref, https://github.com/cloudwego/kitex/pull/2009
+    patch do
+      url "https://github.com/cloudwego/kitex/commit/e136273bd4fce56882cc3f59efa5cbf55170892f.patch?full_index=1"
+      sha256 "17bb2821c34139f8111e921b261f696d80aab95888abc44beee3158c59aee9d9"
+      type :unofficial
+      resolves "https://github.com/cloudwego/kitex/pull/2009"
+    end
+  end
 
   livecheck do
     url :stable
@@ -12,24 +23,29 @@ class Kitex < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "72528a1d6f60169697b598b8809e847bb184618686c3bc617e5860777c6114d4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "72528a1d6f60169697b598b8809e847bb184618686c3bc617e5860777c6114d4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "72528a1d6f60169697b598b8809e847bb184618686c3bc617e5860777c6114d4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a5fb2ceaa564e3b9b2b3ef4bd25d795ada625315e5187e4a0b9c59c91f4f5d5a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e1d1373c2cb7e37cf1e82155f1b8f57526ef0710170e871f193542dd379e95d1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0cc9645cf6f285447d780760dfb5daa4f2492d29bdd0c08dda106193d2a51131"
+    manifest_sha256 "8818b3166ff11a0908ae68a32f34804c8d8620e879018a669620e84a879741c4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7716007a4332f6c906d96e19c327d6d845590127772b7aaa82d085549f4f52c5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7716007a4332f6c906d96e19c327d6d845590127772b7aaa82d085549f4f52c5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7716007a4332f6c906d96e19c327d6d845590127772b7aaa82d085549f4f52c5"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "7c44ef269e7a959d8f93b81de9067fcabf0ea3a7296aa842f29d3d5e47d40351"
+    sha256 cellar: :any,                 x86_64_linux:      "0c7f056e36e2c322f143cc015d2a2f117f809a1736cd5d835605f21e14c13b5a"
   end
 
   depends_on "go" => [:build, :test]
   depends_on "thriftgo" => :test
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./tool/cmd/kitex"
+    system "go", "build", *std_go_args, "./tool/cmd/kitex"
   end
 
   test do
-    output = shell_output("#{bin}/kitex --version 2>&1")
-    assert_match "v#{version}", output
+    assert_match "v#{version}", shell_output("#{bin}/kitex --version 2>&1")
 
     thriftfile = testpath/"test.thrift"
     thriftfile.write <<~EOS

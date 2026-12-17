@@ -1,8 +1,8 @@
 class CargoAudit < Formula
   desc "Audit Cargo.lock files for crates with security vulnerabilities"
   homepage "https://rustsec.org/"
-  url "https://github.com/rustsec/rustsec/archive/refs/tags/cargo-audit/v0.22.1.tar.gz"
-  sha256 "262d42fcca5db8629b6220d84e62e7ffda913846a36089a847ffe276e6b09446"
+  url "https://github.com/rustsec/rustsec/archive/refs/tags/cargo-audit/v0.23.0.tar.gz"
+  sha256 "9d3950c98058e14c3ee82d73632581dc12d2e0f655c270169ce95ab3bc9d0cc7"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/rustsec/rustsec.git", branch: "main"
 
@@ -12,21 +12,20 @@ class CargoAudit < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b863761905e89bd87009f738a06311ff12c071952b249998a3cfa422da221583"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0a3da87bd00d58d6b9fca96be4ed12ce9fc6d44ae6807de7bc5e20da3b66cddc"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b3aa29e243612911982cb490c5805e4632082661241b9e9596da606ef3364332"
-    sha256 cellar: :any_skip_relocation, sonoma:        "96c9f3e94687aea1e65ae80ca447e78319125e643019995cec756deec3832244"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bc4d22172c227e91f20053e8bd799969b9e01c8d413d2d9ed0011367622414ac"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "303b9c4ba7517e22b93399a9876b8bd69307165ac9eae534db83852e449bbfb9"
+    manifest_sha256 "62f8980d27e762feb30e45bcc5e8b6511012abdd06f68d471d4c65726378e801"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "26c2e643ca2abb08b56753b1a28cec486037824e7748b24d9e272047ad24d5c5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1c08a2fae8ff011004dd9ea11e52477b73b4e018311df0d71d8f4cec98ee5d12"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a342d6b5697760b0bceecdda756fdb471863bf4a5696c353e7307a91de185ea9"
+    sha256 cellar: :any,                 arm64_linux:       "5583125dd151ff69ff640d254660bc9af32ce1820021f6caed439837fe431241"
+    sha256 cellar: :any,                 x86_64_linux:      "77f81635a0a6acd3315533a78717bf8b1ac010513da3b5dcc01bbeff53d20f45"
   end
 
-  depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
 
-  on_linux do
-    depends_on "zlib-ng-compat"
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

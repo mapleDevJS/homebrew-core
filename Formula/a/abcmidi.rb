@@ -1,9 +1,10 @@
 class Abcmidi < Formula
   desc "Converts abc music notation files to MIDI files"
-  homepage "https://ifdo.ca/~seymour/runabc/top.html"
-  url "https://ifdo.ca/~seymour/runabc/abcMIDI-2026.04.01.zip"
-  sha256 "5ee2e87240315215948a40ba7e03a297171c0d902d88803a62294757fe9833a1"
+  homepage "https://ifdo.ca/~seymour/runabc/"
+  url "https://ifdo.ca/~seymour/runabc/abcMIDI-2026.11.20.zip"
+  sha256 "24c10331dbb1681f10a121b95d3a676c45f0478f91760fa2c74290e8985b556f"
   license "GPL-2.0-or-later"
+  head "https://github.com/sshlien/abcmidi.git", branch: "master"
 
   livecheck do
     url :homepage
@@ -11,15 +12,18 @@ class Abcmidi < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "0df5eee7321031cfa3fb9beea8046bc4f79b5a034caa29ab599e2676ff63cfbb"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c335ae99f5eb5719fd9f580bdaa0dcffe8361d4f6c5a10df3d65f58ed511877c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bf74268a101a6923b1d5fb7f69b2357085537737ebdcc2188e3ffe2256809125"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8ad3322aa6deddfab95b927932f25146b3abe7861c2bdf134b6e9b291aa1b8bf"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c729182f530a897b9c952537fd260cf45866add67028efcd24b09199da9039d4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "77216cac062da1c21fd618ca44bc5d7dfffb91f6c24d6bfed0efb7d5f76a6d69"
+    manifest_sha256 "f939f43b0a5d9007b69927384f5a11391a5983dede8a2ec8ed34b6638c4e48ec"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f1e1cdc4d8ca3ac9e40b42debf021837a993eba184132777e7e5212a4f1236e0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "64dc1bc87163c6a37b37efc8ec766262546cd21f01c18f9cf689b05db05359d8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "45bee19f75d2636e4977c3802e68e64f8d07250ea6af1dae12624373b8d49834"
+    sha256 cellar: :any,                 arm64_linux:       "5ce03a501d068918495af3f037ca679bc8d2b23143a2271d1e4cf7a815e8454e"
+    sha256 cellar: :any,                 x86_64_linux:      "ad598a1f47eba41e36e602f0e3976757460a92aa1f28ce211305afb3cd2e6dc7"
   end
 
+  deny_network_access!
+
   def install
+    chmod "+x", "configure"
     system "./configure", *std_configure_args
     system "make", "install"
   end

@@ -1,9 +1,10 @@
 class Yara < Formula
   desc "Malware identification and classification tool"
-  homepage "https://github.com/VirusTotal/yara/"
-  url "https://github.com/VirusTotal/yara/archive/refs/tags/v4.5.5.tar.gz"
-  sha256 "d38e30fd9c1e1c7921d1c4568262d94f5c2d6b5da139fe49572a43ffbc5c53f6"
+  homepage "https://virustotal.github.io/yara/"
+  url "https://github.com/VirusTotal/yara/archive/refs/tags/v4.6.0.tar.gz"
+  sha256 "61ab80084e3f83e1b73a95057058e2ae1db5f87f291e32654e191d410297f0e5"
   license "BSD-3-Clause"
+  compatibility_version 2
   head "https://github.com/VirusTotal/yara.git", branch: "master"
 
   # Upstream sometimes creates releases that use a stable tag (e.g., `v1.2.3`)
@@ -15,12 +16,12 @@ class Yara < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f50c08d6d468502fb468d9401c8087a31ed6e2193b518d9f2497e5306dac3df5"
-    sha256 cellar: :any,                 arm64_sequoia: "bed2c8becb6623fc30f867d7399b9b1c8847a0ec40c740cf041ed99adc249aa0"
-    sha256 cellar: :any,                 arm64_sonoma:  "320fd862a8a32c5ad2ed2b58c6db1dba4ff1869cab0b9f5b0998a1d8b255c4e7"
-    sha256 cellar: :any,                 sonoma:        "df647efb738f895f459dce114d2f5cd2add6b0013ef1b754256fcd695064ed1d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "dd2508d80b2e65d4e31548677fc7376e225498b09928b1ef3938bc08fc39f801"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b76a81e19bf1ca4a3f073e9c1811107b61b341e4d3bbd7ed2002cbb9c106c13c"
+    manifest_sha256 "5e604aa03febd9e11bcfd97b7e5bcf789bb8615e8a20cc277fe60f2a2bbbd648"
+    sha256 cellar: :any, arm64_golden_gate: "0b6a8506b19961ad592de58a159e7536f342f0757ab571b70f8d55ae682b2b67"
+    sha256 cellar: :any, arm64_tahoe:       "006d93d63ba1ebbcdd7847324807e228d7af5f7b92fdfc65b4a24ac8ce474a75"
+    sha256 cellar: :any, arm64_sequoia:     "04400495022f7b652a9106d68b11a4e3cdd0bca047d88bcea5836c07009d61b2"
+    sha256 cellar: :any, arm64_linux:       "533a98575a135a89f9eb17fcb948227411754ff33cf5cbfac512d943d431e24d"
+    sha256 cellar: :any, x86_64_linux:      "d835f34553f142ef6bf31c5192be2841095905fccf44b78e0ab2a038d50c5c3c"
   end
 
   depends_on "autoconf" => :build
@@ -29,8 +30,10 @@ class Yara < Formula
   depends_on "pkgconf" => :build
   depends_on "jansson"
   depends_on "libmagic"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "protobuf-c"
+
+  deny_network_access!
 
   def install
     system "./bootstrap.sh"

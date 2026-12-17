@@ -1,23 +1,23 @@
 class Mongosh < Formula
   desc "MongoDB Shell to connect, configure, query, and work with your MongoDB database"
-  homepage "https://github.com/mongodb-js/mongosh"
-  url "https://registry.npmjs.org/@mongosh/cli-repl/-/cli-repl-2.8.2.tgz"
-  sha256 "0755e3ecbd9c0c701ceda2ac7cc09abd115488d51d81b35ee1b3059624847cb4"
+  homepage "https://www.mongodb.com/try/download/shell"
+  url "https://registry.npmjs.org/@mongosh/cli-repl/-/cli-repl-2.14.4.tgz"
+  sha256 "dc3be9ae51c4346644261ddfd4c2339b540a132e7006bb6f14e0cb3f61ddb00e"
   license "Apache-2.0"
   compatibility_version 1
 
-  no_autobump! because: :bumped_by_upstream
-
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d67cc5c70961c77a5c3ecf6aeac41082d7623310f1458f00ce5e55b625e2a0a6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d67cc5c70961c77a5c3ecf6aeac41082d7623310f1458f00ce5e55b625e2a0a6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d67cc5c70961c77a5c3ecf6aeac41082d7623310f1458f00ce5e55b625e2a0a6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "483a78843385fe722bf8c07ac6e936f90ce4f3ed0b59a1295a8cb8b950047b57"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0d38657b01483b66c75e0d436ec172972b6d2c2e33eb2e4876bae098048b549d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0d38657b01483b66c75e0d436ec172972b6d2c2e33eb2e4876bae098048b549d"
+    manifest_sha256 "653f02354341861edcbf7332f4bcdabe8002fa044dc00f00ac90d6d778f8ff10"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "af92d8968a86b772839e1c42a1bb176719d8e49fdd3a0226ceb93889f23222ef"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "af92d8968a86b772839e1c42a1bb176719d8e49fdd3a0226ceb93889f23222ef"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "af92d8968a86b772839e1c42a1bb176719d8e49fdd3a0226ceb93889f23222ef"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "3b9d8e1ca981caf6eb888a9a5832274e6f86e1f16b695495678750690321cf0f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "3b9d8e1ca981caf6eb888a9a5832274e6f86e1f16b695495678750690321cf0f"
   end
 
   depends_on "node"
+
+  allow_network_access! [:build, :test]
 
   def install
     system "npm", "install", *std_npm_args

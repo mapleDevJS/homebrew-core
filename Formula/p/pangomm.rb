@@ -1,19 +1,18 @@
 class Pangomm < Formula
   desc "C++ interface to Pango"
   homepage "https://www.gtk.org/docs/architecture/pango"
-  url "https://download.gnome.org/sources/pangomm/2.56/pangomm-2.56.1.tar.xz"
-  sha256 "539f5aa60e9bdc6b955bb448e2a62cc14562744df690258040fbb74bf885755d"
+  url "https://download.gnome.org/sources/pangomm/2.58/pangomm-2.58.0.tar.xz"
+  sha256 "217514c1a65035c2fce6e69e33b0d92bafa2594cc474e995a4473441b10f3a33"
   license "LGPL-2.1-only"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "47f6a5d2a8b3d0ba246aae39234a138ce18d1004ec35607b18f22f203b250171"
-    sha256 cellar: :any, arm64_sequoia: "fc97b28b6c7113305951d34c674a9f7a3eb480fe22e934258e1224da19ac8863"
-    sha256 cellar: :any, arm64_sonoma:  "110fdbe5d554355086809c40170027d39daaf2adde15e25dd43001ea968c1303"
-    sha256 cellar: :any, arm64_ventura: "51147a02ebc43f6a0123d07c680512e7135750f0bfe1175217556f578f17ad3b"
-    sha256 cellar: :any, sonoma:        "1bc3b3ef3f4502d595eec7787bc1464723abfdae305ed2b4118c5d1bce59a61d"
-    sha256 cellar: :any, ventura:       "c57567987e6f32bbf3a1cd9860c52df97753f34eaab7dcb5b72539f0a57c0fdc"
-    sha256               arm64_linux:   "2ba333c4cb46d9e32440117b87ca21123dda59066c5edf1120ab77e98c9e1289"
-    sha256               x86_64_linux:  "4defbd47ef262aaf9aa021ab3da046d717848c61679f0f412278d74c1877d6f7"
+    manifest_sha256 "25b10b0bcae2cded133b9ce1569a00561e009e3067317837689b57179ca4fff1"
+    sha256 cellar: :any, arm64_golden_gate: "4ed7a8fd20c2c4b23080fc8881e107499f3a51e3347c854a77ef3051a090e6e7"
+    sha256 cellar: :any, arm64_tahoe:       "af63e35822fdec3f914dba2af313c621d34b0c2d123714c2a5408aed2caa571e"
+    sha256 cellar: :any, arm64_sequoia:     "1ee24cf248414829a0bd416ca6774bd230f92c214470a36f061eb2bd707a06cf"
+    sha256 cellar: :any, arm64_linux:       "f9da19ee46804e872edd1066cab040e1f85b42e0d9ae62a9c0ae39887bd57f34"
+    sha256 cellar: :any, x86_64_linux:      "e15b8ad21c1571af43370a0243481d9dd73b0b8fab14b9d5b822441b39a885d1"
   end
 
   depends_on "meson" => :build
@@ -25,6 +24,8 @@ class Pangomm < Formula
   depends_on "glibmm"
   depends_on "libsigc++"
   depends_on "pango"
+
+  deny_network_access!
 
   def install
     system "meson", "setup", "build", *std_meson_args

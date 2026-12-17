@@ -8,6 +8,7 @@ class Pcp < Formula
   head "https://github.com/dennis-tra/pcp.git", branch: "main"
 
   bottle do
+    manifest_sha256 "b1e71152f7aee001cb3ea8121de47e823e3988394ad4558a6978d8e4734ce7a5"
     sha256 cellar: :any_skip_relocation, arm64_tahoe:    "04541e8deed7d35083d097a27b11789caacd0807c092a924bcfb20f926c08a1e"
     sha256 cellar: :any_skip_relocation, arm64_sequoia:  "b70326a9568fb548f3ce008619104436192af8cd247f06eb722057d8188e828d"
     sha256 cellar: :any_skip_relocation, arm64_sonoma:   "1aaac9b306226ce54909757ccdb10996d84803605c1e01f6f08e907ba7b30ec0"
@@ -18,20 +19,25 @@ class Pcp < Formula
     sha256 cellar: :any_skip_relocation, ventura:        "57e0f9db54f3539e0ef5a09bc957ca39e03fd8bd1db1764c47c06a13d7fc52a2"
     sha256 cellar: :any_skip_relocation, monterey:       "37aa1824b66b4581a3c2054c26731ee41ab757e3d768399ec43dedbfe2bc183e"
     sha256 cellar: :any_skip_relocation, big_sur:        "7fec012a0331f8ded437d4af20dd6ff527ca0b10ca8cfba73a40aa637358ec54"
-    sha256 cellar: :any_skip_relocation, catalina:       "672ebdfce1cb30d596792cdc8652b1b2f00e19a66f9266a7796cf6b7b6d25a9f"
     sha256 cellar: :any_skip_relocation, arm64_linux:    "7ec19afb01280000925b73e81a3ae8de97e7bc31a6bbd9b2b1403a674a7c3942"
     sha256 cellar: :any_skip_relocation, x86_64_linux:   "be128448d96fd7005c9cbda1c1ba2c71e7f7a58468c1c5bb3ec7a1f75c5109c5"
   end
 
   deprecate! date: "2025-05-17", because: :repo_archived
+  disable! date: "2026-05-17", because: :repo_archived
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     # TODO: remove `-checklinkname=0` workaround when fixed
     # https://github.com/dennis-tra/pcp/issues/30
     ldflags = %W[
-      -s -w
       -X main.RawVersion=#{version}
       -X main.ShortCommit=#{Utils.git_short_head(length: 7)}
       -checklinkname=0

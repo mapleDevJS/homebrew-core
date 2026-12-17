@@ -1,24 +1,39 @@
 class Ladybug < Formula
   desc "Embedded graph database built for query speed and scalability"
   homepage "https://ladybugdb.com/"
-  url "https://github.com/LadybugDB/ladybug/archive/refs/tags/v0.15.3.tar.gz"
-  sha256 "5549b5a50a84f61cb18c35a964ee8c9b26c56952905f9e108ad58fe33fb9a5c6"
+  url "https://github.com/LadybugDB/ladybug/archive/refs/tags/v0.23.1.tar.gz"
+  sha256 "32e5105a49cbd2a4e55e23d0ed0d12bf89019c4d7d3c94f4332fa88d710c1def"
   license "MIT"
 
+  # There can be a notable gap between when a version is tagged and a
+  # corresponding release is created, so we check the "latest" release instead
+  # of the Git tags.
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f87b1de983a4628da1c4816b421b95ae6a9bc1325630c19089c84d47e297d5f8"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "8c4c0fb4948eff902a22b44b2707021d3c765f92d39ddd9654480de1d84e3f6e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1db58efa79850da4608f923eb0ca0ff84ed5c9617e3e73d9f07bb5aa6a763793"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ee943343ef0ae1d768c1b40450eb885f0998130ab255195ec592c1a8a253e407"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5fa4c11881612858bdda650677927ed731c081b3347125312640e4a8c9af2d5d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e7cc19c09379647d54a1486acb69fbbd15af94db87c3d33f689831f615a4130e"
+    manifest_sha256 "497dcc392d082bb00c8a735e6df36208895df3b37fc0512f269c4b195521378d"
+    sha256 cellar: :any, arm64_golden_gate: "7d1bd9008289ff7edb3979d536a8cf6058243571748cad86c2dd64c68b484cc8"
+    sha256 cellar: :any, arm64_tahoe:       "129b0aeb98f4fd797bededc45dd5eed45b623299eb9ccc6a75a4bbbba5343feb"
+    sha256 cellar: :any, arm64_sequoia:     "fa8a31703624fae6451624df19c6d4a5ad4525e05263c39f009efc2f2ea10158"
+    sha256 cellar: :any, arm64_linux:       "7ac9e84b76d853c31bcebe8765cdbaa1d80b8e9979258c6070cb624f6c21d779"
+    sha256 cellar: :any, x86_64_linux:      "f024357fe24f459ba9d14ec8123437f9e75ac149199abfea468167eb71e29df5"
   end
 
   depends_on "cmake" => :build
+  depends_on "openssl@4"
+
   uses_from_macos "python" => :build
 
-  on_linux do
-    depends_on "gcc"
+  on_macos do
+    depends_on "llvm" => :build if DevelopmentTools.clang_build_version <= 1600
+  end
+
+  fails_with :clang do
+    build 1600
+    cause "Requires C+++20 support for `std::atomic_ref`"
   end
 
   fails_with :gcc do
@@ -26,18 +41,25 @@ class Ladybug < Formula
     cause "Requires C++20 std::format, https://gcc.gnu.org/gcc-13/changes.html#libstdcxx"
   end
 
+  deny_network_access!
+
   def install
-    args = %W[
-      -DCMAKE_INSTALL_RPATH=#{rpath}
-    ]
+    # Upstream pins OpenSSL 3 only for their CI `-Werror` and wheel packaging, while the code supports OpenSSL 4
+    inreplace "CMakeLists.txt", 'if (NOT CMAKE_MATCH_1 STREQUAL "3")', "if (CMAKE_MATCH_1 LESS 3)"
+
+    args = %W[-DCMAKE_INSTALL_RPATH=#{rpath}]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
-    bin.install "build/tools/shell/lbug"
+    system "cmake", "--install", "build"
+
+    # Remove unwanted headers and libraries for `cppjieba`
+    rm_r Dir["{#{include},#{share}}/cppjieba/*"]
   end
 
   test do
-    assert_match version.to_s, shell_output("#{bin}/lbug --version")
+    # Upstream versioning up to patch version, so skip for 4th number in version
+    assert_match version.major_minor_patch.to_s, shell_output("#{bin}/lbug --version")
 
     # Test basic query functionality
     output = pipe_output("#{bin}/lbug -m csv -s", "UNWIND [1, 2, 3, 4, 5] as i return i;")

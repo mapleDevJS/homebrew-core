@@ -1,20 +1,26 @@
 class Zoxide < Formula
   desc "Shell extension to navigate your filesystem faster"
   homepage "https://github.com/ajeetdsouza/zoxide"
-  url "https://github.com/ajeetdsouza/zoxide/archive/refs/tags/v0.9.9.tar.gz"
-  sha256 "eddc76e94db58567503a3893ecac77c572f427f3a4eabdfc762f6773abf12c63"
+  url "https://github.com/ajeetdsouza/zoxide/archive/refs/tags/v0.11.0.tar.gz"
+  sha256 "86f29b85c02341f05d41407357bb061934ad0e9cb4c620cb14be39bf45a36508"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a82505577d2966650cc8627de4017a136a93b47878292bd655f0e88599220f66"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d65d45c8afa409ab16b6ebb5408f5ad351467cb61dfc34b10489f4763bc856dc"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5c86d40f6688a7c7d1716b474d97b09900709ef842215106e4458d8c495a62df"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6f35975692aa8c38f9ae6b3868122ed8710cb35b3c470844b32cf246cbd80944"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "aa8fb13ba0cd9a26df2de6472b1d6eb944eee0fcde663b0cffd69dc171a9c2ca"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7aa96060fdfce45c0347eccb89f3d9b5cdaf97d43fc71c0f376867d8a26d942e"
+    manifest_sha256 "3c7fac0fb3c95c36397e64878ab7ee9a3ebaae6247b9be716a0611b848b1f0cf"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f7015dac31d6f50c588bb2faccef09aaf9e535514aec5e66df4ed924c35c6d4b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6cf03ddd9921e1d0d0b958b49340b1e0e769f353d2fa073c6ed0fd504b7580aa"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b748347b19fb400e69717371344091bfc5045a8875135b138c2c4d01230ebc0f"
+    sha256 cellar: :any,                 arm64_linux:       "84958f86ac703d04d0a2eb109f3ba1a02e6caf5ee501d209a4eaf055b06f1207"
+    sha256 cellar: :any,                 x86_64_linux:      "e1752a343c80ad12ec435a7275bd97cb689f65ca96d4e1f540533f0d1f46a75a"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

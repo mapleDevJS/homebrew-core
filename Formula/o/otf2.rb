@@ -1,8 +1,8 @@
 class Otf2 < Formula
   desc "Open Trace Format 2 file handling library"
   homepage "https://www.vi-hps.org/projects/score-p/overview/overview.html"
-  url "https://perftools.pages.jsc.fz-juelich.de/cicd/otf2/tags/otf2-3.1.1/otf2-3.1.1.tar.gz"
-  sha256 "5a4e013a51ac4ed794fe35c55b700cd720346fda7f33ec84c76b86a5fb880a6e"
+  url "https://perftools.pages.jsc.fz-juelich.de/cicd/otf2/tags/otf2-3.2/otf2-3.2.tar.gz"
+  sha256 "82b3a88a550cb8c3cec8fd45eca82cdcbaf945209977482471b4b5e430d64a8d"
   license "BSD-3-Clause"
 
   livecheck do
@@ -11,38 +11,34 @@ class Otf2 < Formula
   end
 
   bottle do
-    rebuild 2
-    sha256 arm64_tahoe:   "76c5a0d7064c8b0d2b4feba19fba8ae8843e3085f37be9c9c6010d944496fa65"
-    sha256 arm64_sequoia: "d170f775b42d56dc661464910a75dc8f2a1eb5cf5af8324b6eee25aeb753129b"
-    sha256 arm64_sonoma:  "187ee8044d67eef1e06e8acc1d13753741f69653cc7c4939fca07df504dfc092"
-    sha256 sonoma:        "1eb5144ac0c5dce41f43eadefccd0f0139da021e427021e0686ed160598d755d"
-    sha256 arm64_linux:   "db40af1b5f5e1d6e05658e4d98cb35bf87af8fd2c6e02ee26b5906034a8bd611"
-    sha256 x86_64_linux:  "68b504e18ca81ea5cf975e01c12db1df9d8e54a049612a478f627672159bd9fc"
+    rebuild 1
+    manifest_sha256 "49bb007b13883d831494788ac81ba152c3e205d665e6c0d376b54fd2ec73c1ee"
+    sha256 arm64_golden_gate: "ed969eb7ea11f1b0dae92542ba35a95bb0a2490ad5122246a5e7848802ff39f1"
+    sha256 arm64_tahoe:       "19832cc78f09c74fcb2302f1bfca65b009ef5792b7652436b329af2d3743e0b1"
+    sha256 arm64_sequoia:     "7b055aa1059dabf91b8d3a2355898d2c9aaaaf1a6e2704feba854948f97febc0"
+    sha256 arm64_linux:       "e443aa8afa6f2d35aef845dcfaad48a6fda64216109cfdc92c9150adc7ceba54"
+    sha256 x86_64_linux:      "1d970892175c67b95c36013f00f33a36200a64b031277c88ad6086db07e03e5b"
   end
 
   depends_on "sphinx-doc" => :build
   depends_on "open-mpi"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   # Fix -flat_namespace being used on Big Sur and later.
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/libtool/configure-big_sur.diff"
-    sha256 "35acd6aebc19843f1a2b3a63e880baceb0f5278ab1ace661e57a502d9d78c93c"
+    file "Patches/libtool/configure-big_sur.diff"
     directory "build-frontend"
+    type :unofficial
   end
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/libtool/configure-big_sur.diff"
-    sha256 "35acd6aebc19843f1a2b3a63e880baceb0f5278ab1ace661e57a502d9d78c93c"
+    file "Patches/libtool/configure-big_sur.diff"
     directory "build-backend"
-  end
-
-  def python3
-    "python3.14"
+    type :unofficial
   end
 
   def install
-    ENV["PYTHON"] = which(python3)
-    ENV["SPHINX"] = Formula["sphinx-doc"].opt_bin/"sphinx-build"
+    ENV["PYTHON"] = python3
+    ENV["SPHINX"] = formula_opt_bin("sphinx-doc")/"sphinx-build"
 
     system "./configure", "--disable-silent-rules", *std_configure_args
     system "make"
@@ -69,12 +65,12 @@ class Otf2 < Formula
       assert_path_exists workdir/"ArchivePath/ArchiveName.otf2"
       system "./otf2_reader_example"
       rm_r("./ArchivePath")
-      system Formula["open-mpi"].opt_bin/"mpirun", "-n", "2", "./otf2_mpi_writer_example"
+      system formula_opt_bin("open-mpi")/"mpirun", "-n", "2", "./otf2_mpi_writer_example"
       assert_path_exists workdir/"ArchivePath/ArchiveName.otf2"
       2.times do |n|
         assert_path_exists workdir/"ArchivePath/ArchiveName/#{n}.evt"
       end
-      system Formula["open-mpi"].opt_bin/"mpirun", "-n", "2", "./otf2_mpi_reader_example"
+      system formula_opt_bin("open-mpi")/"mpirun", "-n", "2", "./otf2_mpi_reader_example"
       system "./otf2_reader_example"
       rm_r("./ArchivePath")
       system "./otf2_pthread_writer_example"

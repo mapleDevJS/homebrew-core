@@ -1,24 +1,30 @@
 class GiteaMcpServer < Formula
   desc "Interactive with Gitea instances with MCP"
   homepage "https://gitea.com/gitea/gitea-mcp"
-  url "https://gitea.com/gitea/gitea-mcp/archive/v1.1.0.tar.gz"
-  sha256 "2dbb255f28a68d5489251164acf930bce803f5d16836dcc50c0c004864dbf826"
+  url "https://gitea.com/gitea/gitea-mcp/archive/v1.14.0.tar.gz"
+  sha256 "0199f4463be8d1507b44fe0a0c00e28ee3afd488762cf3a11103fa319e462496"
   license "MIT"
   head "https://gitea.com/gitea/gitea-mcp.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "38f0b6d12b3536ae3cc565705c9b62c1f79888ea3704286e2d8b4cf591c76e45"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "38f0b6d12b3536ae3cc565705c9b62c1f79888ea3704286e2d8b4cf591c76e45"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "38f0b6d12b3536ae3cc565705c9b62c1f79888ea3704286e2d8b4cf591c76e45"
-    sha256 cellar: :any_skip_relocation, sonoma:        "548fdbb7ea3e3beba9475d26ce6eca7669556e2bca19ad3a115326f36452fc92"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "55ed2dd1ea5317c4cbf09fb476493eeee64e7b01b504e453e62eb5a6120e0558"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ce74ad87d08a9e8f5ec4a6d063967441e9383b8c61f2fde16a23aa9000c49a23"
+    manifest_sha256 "8f335709bc06f7d5518eaffa916f2dd58facbc9aab3c47f599b37b38bb987567"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "afb94f82403c4207fd5e5393683271177421894f17bf969c02b12078c168afa8"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "afb94f82403c4207fd5e5393683271177421894f17bf969c02b12078c168afa8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "afb94f82403c4207fd5e5393683271177421894f17bf969c02b12078c168afa8"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0fd45be50186a1cc4a4ef4e3802263e8a89fc7a1f1c414c436c9e90e89b65cf1"
+    sha256 cellar: :any,                 x86_64_linux:      "3bd7af52c94e4b14585661db271418468653fab247f34cfadc4b54ab2d12c029"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.version=#{version}")
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}")
   end
 
   test do
@@ -27,6 +33,11 @@ class GiteaMcpServer < Formula
       {"jsonrpc":"2.0","id":2,"method":"tools/list"}
     JSON
 
-    assert_match "Gitea MCP Server", pipe_output("#{bin}/gitea-mcp-server stdio", json, 0)
+    # Read the reply before closing stdin: 1.7.0 exits non-zero on EOF without flushing
+    output = IO.popen("#{bin}/gitea-mcp-server stdio", "r+") do |io|
+      io.write json
+      io.readline
+    end
+    assert_match "Gitea MCP Server", output
   end
 end

@@ -1,21 +1,27 @@
 class Comrak < Formula
   desc "CommonMark + GFM compatible Markdown parser and renderer"
-  homepage "https://github.com/kivikakk/comrak"
-  url "https://github.com/kivikakk/comrak/archive/refs/tags/v0.52.0.tar.gz"
-  sha256 "2321a3f9f23feae95402234fa02e71cad2a902583fdfa7097b7da0717fdad49b"
+  homepage "https://comrak.ee"
+  url "https://github.com/kivikakk/comrak/archive/refs/tags/v1.4.0.tar.gz"
+  sha256 "3987c0f16bd07f5dc1aaf7744f8a2190e2320892070dcd03f2c130dc51fc7129"
   license "BSD-2-Clause"
   head "https://github.com/kivikakk/comrak.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "458b7362de1e7569b17eadfc98e96c8a27ce45be410f0e15fd0d36999b21541d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "228413d6efaf04a404b29bfa3388e05822197cad6ee110c0e41aa9be8a4e7cf4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "74e5b89289339dd7901cca7001a359ca65c1391e6f5a9f32eceebf122845dc25"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a1c079ec7302083e2b5afca320a11d74bba371f18c714f5a7b9d40ad43604d80"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4a35929fa19e3148c32fd4af8a02c08fa59af9b7f51ff4cb267e1c359b4c2fd0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "82cff07791f5c57388f30d991d0055cf71cd1aa3ecd5f8eefa8acc8841b7835a"
+    manifest_sha256 "591ea464a2bb0a04663ddbefb858c0787dbe5de67080dd717b09ce77d57a50a8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6842b7ccaa93158e29f783f44a293f5fe6b6d70a61ab1ce5a0fdbf8ed326532f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ac30c1bf559598549d750bada2b473e7522b11103a84bc83e86ee2e2118e1b3a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "16b707739732bbf734c7dcd5ee82167fb330c30b4fa0d460032fbb9096d613cd"
+    sha256 cellar: :any,                 arm64_linux:       "240f29079c240c355eea849b699d65de1a50e6d18e181b638eb833f9dbfbac05"
+    sha256 cellar: :any,                 x86_64_linux:      "24bf936a61bbfe1c16f7a75049c49dd765fd969882508565b3deeb6ab7b1847c"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

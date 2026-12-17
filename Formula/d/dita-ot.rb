@@ -1,8 +1,8 @@
 class DitaOt < Formula
   desc "DITA Open Toolkit is an implementation of the OASIS DITA specification"
   homepage "https://www.dita-ot.org/"
-  url "https://github.com/dita-ot/dita-ot/releases/download/4.4/dita-ot-4.4.zip"
-  sha256 "598b9d405ed88112abb08a41189d750584e7eece86e89e97787777dea19401a0"
+  url "https://github.com/dita-ot/dita-ot/releases/download/4.4.2/dita-ot-4.4.2.zip"
+  sha256 "9b2b2a1d883cf25eb690eb7fa2386d37c04ce4fd55f606dd853660c45d18c3a3"
   license "Apache-2.0"
 
   livecheck do
@@ -11,15 +11,18 @@ class DitaOt < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "b3cc98aec54980cbeecbb3a2054744ec4e15cd61bc8c7585b711d14796439ee2"
+    manifest_sha256 "f52534c976dc23ed1e63d845fe9e54bff50c0e4ef699a99220ddd962038629d9"
+    sha256 cellar: :any_skip_relocation, all: "2076ab664f3e13559d159294c268578a5f08bc019f0c006d44e17da6b6953e22"
   end
 
   depends_on "openjdk"
 
+  deny_network_access!
+
   def install
     rm(Dir["bin/*.bat", "config/env.bat", "startcmd.*"])
     libexec.install Dir["*"]
-    (bin/"dita").write_env_script libexec/"bin/dita", JAVA_HOME: Formula["openjdk"].opt_prefix
+    (bin/"dita").write_env_script libexec/"bin/dita", JAVA_HOME: formula_opt_prefix("openjdk")
 
     # Build an `:all` bottle by removing doc file.
     rm libexec/"docsrc/topics/installing-via-homebrew.dita"

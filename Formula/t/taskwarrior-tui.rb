@@ -1,8 +1,8 @@
 class TaskwarriorTui < Formula
   desc "Terminal user interface for taskwarrior"
   homepage "https://kdheepak.com/taskwarrior-tui/"
-  url "https://github.com/kdheepak/taskwarrior-tui/archive/refs/tags/v0.26.10.tar.gz"
-  sha256 "7b78c15ff8f5e565b8928e63942c2ca207b65ea0b327bf4df00d0e1e3679bb9c"
+  url "https://github.com/kdheepak/taskwarrior-tui/archive/refs/tags/v0.27.0.tar.gz"
+  sha256 "e4f5d10428dc1917b6084b5b0ed502ffe691cb14908cedd04ffff3940f9ffceb"
   license "MIT"
   head "https://github.com/kdheepak/taskwarrior-tui.git", branch: "main"
 
@@ -12,17 +12,25 @@ class TaskwarriorTui < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8a17a4abc24a415b9e1ade5ac4f71a6e9127611bba58425d66125fbbd6c426f2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f39584c14a6d34c65bfda37b507314aca590659e9b5fe967d35d324ee7390425"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5ffbb5b723a040eca15b2e19aa33538446a3b57ffa7a24edfcc8f2d1fbfbecd2"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4290b8070faeaa1834414887c8ba6beb87b54598b0d6f2809d011038f1af6587"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "625a42fa3d043198ac1b34e875cd2e248a2fdcdbdf62d21b9c727e4dead27d3b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "da7c5d3afc3eaefc21d5dbe7c5a4772ca5b5fe7d3047baa7bf62338691973946"
+    manifest_sha256 "61b23c0a9b1d74777ead17c4ef8d0c5ba12fa410de0796613f55c1692006bf06"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ec300ac02791bbcb0f999ab152cacec17ea42f5318793871e92bff9b3efc6d88"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "96fa2c2c88328272ecf5576f66421c7ff5d3b0d83b134e1902dce92aa6fb4820"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "74b3d43a88bfe85b4ede427d3ad6f6853ec45bace2b77f9370bbe1c29366f5a8"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "95d5f87930adca5ebdd842a0f4e1bde95bfd8e8ac45c5dab5f6caa61161fcd34"
+    sha256 cellar: :any_skip_relocation, sonoma:            "e41e2ed971eb6cbcb10d174ce289d86b22ca355da8b33596055762338073cfd1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d20bb60227e589b1256b2cc2836b24dabb5b6da7338de4eca7789c4a111b69c9"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "c13a3a3ea04834d7bb9148fea311d340cb9c55940af512cf18835647795484ef"
   end
 
   depends_on "pandoc" => :build
   depends_on "rust" => :build
   depends_on "task"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

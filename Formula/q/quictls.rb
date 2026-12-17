@@ -12,6 +12,7 @@ class Quictls < Formula
   end
 
   bottle do
+    manifest_sha256 "41ebb69370b26554a87e46f9814fdbd89ef1348ce7bbe2cfb7ecc651df915efd"
     sha256 arm64_tahoe:   "7d899abd908cd31282776b93be0a4b8d573d906669496b6b5a2fc7eb73059ae2"
     sha256 arm64_sequoia: "d23ad26d2efb1dc8f1a9030696fe96ed1f39df568093ef64fa9c264c28da574a"
     sha256 arm64_sonoma:  "a2b2a74d18ef19a9753296517bd60b9e26c4139238f76f4f252dd8ee4656beca"
@@ -25,6 +26,7 @@ class Quictls < Formula
   keg_only "it conflicts with OpenSSL"
 
   deprecate! date: "2025-10-02", because: :repo_archived
+  disable! date: "2026-05-19", because: :repo_archived
 
   depends_on "ca-certificates"
 
@@ -45,6 +47,8 @@ class Quictls < Formula
     end
   end
 
+  allow_network_access! [:build, :test]
+
   def install
     if OS.linux?
       ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"
@@ -64,7 +68,7 @@ class Quictls < Formula
     # This ensures where Homebrew's Perl is needed the Cellar path isn't
     # hardcoded into OpenSSL's scripts, causing them to break every Perl update.
     # Whilst our env points to opt_bin, by default OpenSSL resolves the symlink.
-    ENV["PERL"] = Formula["perl"].opt_bin/"perl" if which("perl") == Formula["perl"].opt_bin/"perl"
+    ENV["PERL"] = formula_opt_bin("perl")/"perl" if which("perl") == formula_opt_bin("perl")/"perl"
 
     # SSLv2 died with 1.1.0, so no-ssl2 no longer required.
     # SSLv3 & zlib are off by default with 1.1.0 but this may not
@@ -104,9 +108,8 @@ class Quictls < Formula
     etc/"quictls"
   end
 
-  def post_install
-    rm(quictlsdir/"cert.pem") if (quictlsdir/"cert.pem").exist?
-    quictlsdir.install_symlink Formula["ca-certificates"].pkgetc/"cert.pem"
+  post_install_steps do
+    symlink "{{etc}}/ca-certificates/cert.pem", "{{pkgetc}}/cert.pem", overwrite: true
   end
 
   def caveats

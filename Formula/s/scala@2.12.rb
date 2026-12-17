@@ -2,7 +2,6 @@ class ScalaAT212 < Formula
   desc "JVM-based programming language"
   homepage "https://www.scala-lang.org/"
   url "https://github.com/scala/scala/releases/download/v2.12.21/scala-2.12.21.tgz"
-  mirror "https://www.scala-lang.org/files/archive/scala-2.12.21.tgz"
   sha256 "13bad6399f433ae244e98834aa79f393cb43b46b94ec34662d50d678cb4009ea"
   license "Apache-2.0"
 
@@ -12,12 +11,15 @@ class ScalaAT212 < Formula
   end
 
   bottle do
+    manifest_sha256 "01ec10428485b175534f9d81c94fb4b57b8703c58a9faf13cf577fa6c889d2cc"
     sha256 cellar: :any_skip_relocation, all: "48f14673e7538c7586c25225e850c0a74da39d21a34d8aa15e5a1331565c9ae3"
   end
 
   keg_only :versioned_formula
 
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     rm(Dir["bin/*.bat"])

@@ -1,11 +1,12 @@
 class MbedtlsAT2 < Formula
   desc "Cryptographic & SSL/TLS library"
-  homepage "https://tls.mbed.org/"
+  homepage "https://www.trustedfirmware.org/projects/mbed-tls/"
   url "https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/mbedtls-2.28.10.tar.gz"
   sha256 "c785ddf2ad66976ab429c36dffd4a021491e40f04fe493cfc39d6ed9153bc246"
   license "Apache-2.0"
 
   bottle do
+    manifest_sha256 "815c57730fdb4b954e2548347928a6821e9d23d992ee53351238fa7f95186ace"
     sha256 cellar: :any,                 arm64_tahoe:   "5464397f0b136439069dd2c763b20192d423cd5c1c2f0771b031656a660e75a8"
     sha256 cellar: :any,                 arm64_sequoia: "1ac6bd9c970e98200758af383b9e8295387bd7b4c247dcdcb16cb05521b39607"
     sha256 cellar: :any,                 arm64_sonoma:  "194e03a15d26c9c866962875b2d1e5ccedab9e10f7ad9d60e01a155c88fdc2b6"
@@ -26,6 +27,8 @@ class MbedtlsAT2 < Formula
   depends_on "cmake" => :build
   depends_on "python@3.12" => :build
 
+  allow_network_access! [:build, :test]
+
   def install
     inreplace "include/mbedtls/config.h" do |s|
       # enable pthread mutexes
@@ -36,7 +39,7 @@ class MbedtlsAT2 < Formula
 
     args = %W[
       -DUSE_SHARED_MBEDTLS_LIBRARY=On
-      -DPython3_EXECUTABLE=#{which("python3.12")}
+      -DPython3_EXECUTABLE=#{python3}
       -DCMAKE_INSTALL_RPATH=#{rpath}
     ]
     # Workaround for CMake 4 compatibility

@@ -14,29 +14,32 @@ class Chakra < Formula
     # Fix build with modern compilers.
     # Remove with 1.12.
     patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/chakra/clang10.patch"
-      sha256 "5337b8d5de2e9b58f6908645d9e1deb8364d426628c415e0e37aa3288fae3de7"
+      file "Patches/chakra/clang10.patch"
     end
 
     # Support Python 3.
     # Remove with 1.12.
     patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/chakra/python3.patch"
-      sha256 "61c61c5376bc28ac52ec47e6d4c053eb27c04860aa4ba787a78266840ce57830"
+      file "Patches/chakra/python3.patch"
     end
 
     # Backport fixes needed to build with newer Clang on Linux
     patch do
       url "https://github.com/chakra-core/ChakraCore/commit/a2aae95cfb16cda814c557cc70c4bdb5156fd30f.patch?full_index=1"
       sha256 "07c94241591be4f8c30b5ea68d7fa08e8e71186f26b124ee871eaf17b2590a28"
+      type :backport
+      resolves "https://github.com/chakra-core/ChakraCore/pull/6983"
     end
     patch do
       url "https://github.com/chakra-core/ChakraCore/commit/46af28eb9e01dee240306c03edb5fa736055b5b7.patch?full_index=1"
       sha256 "d59f8bb5bbf716e4971b3a50d5fe2ca84c5901b354981e395a6c37adad8b2bb2"
+      type :backport
+      resolves "https://github.com/chakra-core/ChakraCore/pull/6985"
     end
   end
 
   bottle do
+    manifest_sha256 "5a0141f3b05e2af411f42568cd316a7edd1c8601943db5b0c60a7368a76d6b50"
     sha256 cellar: :any,                 sonoma:       "7b16aa6c8b2677f2dba55987d78f4cc867d357aeba2b6b3d97e76e42c6c69c4b"
     sha256 cellar: :any,                 ventura:      "dc7589f199baf02f63525cd1b5adb4e971d87b9c2369eb3e031dd4234acefac6"
     sha256 cellar: :any_skip_relocation, x86_64_linux: "cb090973883ca8832598f8d020bb6c3454567a7a1dd8537325a636be45fb0300"
@@ -56,15 +59,17 @@ class Chakra < Formula
     cause "requires Clang, see https://github.com/chakra-core/ChakraCore/issues/2038"
   end
 
+  allow_network_access! [:build, :test]
+
   def install
     # Use ld_classic to work around 'ld: Assertion failed: (0 && "lto symbol should not be in layout")'
     ENV.append "LDFLAGS", "-Wl,-ld_classic" if DevelopmentTools.clang_build_version >= 1500
     # Workaround to build with ICU 76+
     ENV.append_to_cflags "-DU_SHOW_CPLUSPLUS_HEADER_API=0"
 
-    icu4c_dep = deps.find { |dep| dep.name.match?(/^icu4c(@\d+)?$/) }
+    icu4c_include = dep("icu4c").opt_include
     args = %W[
-      --custom-icu=#{icu4c_dep.to_formula.opt_include}
+      --custom-icu=#{icu4c_include}
       --jobs=#{ENV.make_jobs}
       -y
     ]

@@ -2,8 +2,8 @@ class Fernflower < Formula
   desc "Advanced decompiler for Java bytecode"
   homepage "https://github.com/JetBrains/fernflower"
   # This project employs synchronized versioning so the sha256 may not change on version bumps
-  url "https://www.jetbrains.com/intellij-repository/releases/com/jetbrains/intellij/java/java-decompiler-engine/261.22158.277/java-decompiler-engine-261.22158.277.jar"
-  sha256 "42c80bd7ffbd27f156f949040da2db04c5d1c230a05931cc4bf75d10adeb1cb0"
+  url "https://www.jetbrains.com/intellij-repository/releases/com/jetbrains/intellij/java/java-decompiler-engine/263.8311.190/java-decompiler-engine-263.8311.190.jar"
+  sha256 "e7e9182257e976ce54f820e08b075f6a65b17128334e14f6c3eb70d3ce8b742b"
   license "Apache-2.0"
 
   livecheck do
@@ -12,10 +12,13 @@ class Fernflower < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "7f44110be6fcc71295f18f9be76bb937f5091d5cb4c54c14d782b0a1328f27c3"
+    manifest_sha256 "560ac271cc8fc0b0d9c5ca55ea7fe23599f870c2a97a40f3ffdced7942dd1f49"
+    sha256 cellar: :any_skip_relocation, all: "e61260b431d17bfe4f712eba70a848ea50ebd7f642bc3d72417133a0a6205379"
   end
 
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     libexec.install "java-decompiler-engine-#{version}.jar"
@@ -29,7 +32,7 @@ class Fernflower < Formula
       }
     JAVA
 
-    system Formula["openjdk"].opt_bin/"javac", "Main.java"
+    system formula_opt_bin("openjdk")/"javac", "Main.java"
     (testpath/"out").mkpath
     system bin/"fernflower", "Main.class", "out"
 

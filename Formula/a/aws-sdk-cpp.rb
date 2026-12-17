@@ -1,23 +1,23 @@
 class AwsSdkCpp < Formula
   desc "AWS SDK for C++"
   homepage "https://github.com/aws/aws-sdk-cpp"
-  url "https://github.com/aws/aws-sdk-cpp/archive/refs/tags/1.11.780.tar.gz"
-  sha256 "e24d30f78843021a00293ac3689b3e5a4a5188d2f7bec602322be36e680a49e7"
+  url "https://github.com/aws/aws-sdk-cpp/archive/refs/tags/1.11.952.tar.gz"
+  sha256 "e1fadb6610805a0980074c91535de442691224af3ee724331357aedf6c46bbc6"
   license "Apache-2.0"
-  compatibility_version 1
+  compatibility_version 3
   head "https://github.com/aws/aws-sdk-cpp.git", branch: "main"
 
   livecheck do
-    throttle 15
+    throttle days: 1
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "afacffff5a1212baa37e588f678afaf1db0122601e0a6ab60e4a35acd5bfef50"
-    sha256                               arm64_sequoia: "9b8560ffb9b265129eb2da188f640f65d20f695c126d62caf93bc0b30d1b7a2c"
-    sha256                               arm64_sonoma:  "265f087ee5bf630c2bf4919fdc8f25b148335d461d92eadb83a2d588e705eb1c"
-    sha256 cellar: :any,                 sonoma:        "b4d2e548d25c8efde4ddcfc77a3c6ef9497fb4a4331c4c54c80fe30a54ff169c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c9803c1ec51abd21541434014ba92bfe4f6bcc724f0bf3aadb93189acc819f30"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a6e8ed7c8ce88ab6b1d6d2ad9a76239e01397fe8f107ce3007d6096017ee5f20"
+    manifest_sha256 "f4e5622c2a060c9d6baacefaa33eb8baa5b741802964cee9bac0cf04b7e8a3a0"
+    sha256 cellar: :any, arm64_golden_gate: "5e64cf6e896e207d8b39817bde23b022b54d5afd16b0c610f45a98ee400b478d"
+    sha256 cellar: :any, arm64_tahoe:       "6c33d2cdc4ee7401d6a97f6b0de4aaf56f99b45196cdb37cee4004ccb2d3ab89"
+    sha256 cellar: :any, arm64_sequoia:     "92fa203ec7609a5a983746db7ae0ac37c6d6c9bca4348b505791dec3335f412d"
+    sha256 cellar: :any, arm64_linux:       "3e6aad1bca9f3d89390517bf78dbb2999f7bfd9f62597e1b6fa9af847d54513f"
+    sha256 cellar: :any, x86_64_linux:      "2a45c6ae7ce84653c94cdd3ddc064f8bd38de854045c8caa1d7cfd3b234b5956"
   end
 
   depends_on "cmake" => :build
@@ -35,6 +35,8 @@ class AwsSdkCpp < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     # Avoid OOM failure on Github runner
     ENV.deparallelize if OS.linux? && ENV["HOMEBREW_GITHUB_ACTIONS"].present?
@@ -45,7 +47,7 @@ class AwsSdkCpp < Formula
 
     args = %W[
       -DBUILD_DEPS=OFF
-      -DCMAKE_MODULE_PATH=#{Formula["aws-c-common"].opt_lib}/cmake/aws-c-common/modules
+      -DCMAKE_MODULE_PATH=#{formula_opt_lib("aws-c-common")}/cmake/aws-c-common/modules
       -DCMAKE_SHARED_LINKER_FLAGS=#{linker_flags.join(" ")}
       -DENABLE_TESTING=OFF
     ]

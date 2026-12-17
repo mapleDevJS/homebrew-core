@@ -4,15 +4,17 @@ class Osmcoastline < Formula
   url "https://github.com/osmcode/osmcoastline/archive/refs/tags/v2.5.0.tar.gz"
   sha256 "7980c77acbbf460d6de7df1d30b2f2d9da550db1512d0e828623851c687b238a"
   license "GPL-3.0-or-later"
+  revision 1
 
   bottle do
     rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "c594f9f9ef9f7dd27e3decdc3e17f52b040836ba8574901414134d1c94666ac0"
-    sha256 cellar: :any,                 arm64_sequoia: "be34804e33a4dc5106e58b9e97eecefb2cd162842c8106bf19d51b36976fceb1"
-    sha256 cellar: :any,                 arm64_sonoma:  "711e33588946976ca7e2e68e9f1f42f6ac5975e9c814f62ab126a224610776da"
-    sha256 cellar: :any,                 sonoma:        "d3d8c1f5652b522195c764a951abf041b962308757953c45caac2ec79195f15f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c251ca8a96cb5020fa83e406ed3aaccf1ff5c93d43284a86876ef62475cfc1af"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bc4f8e794f3b8619d5dd0c24c61b75077cb775849cbc1442b9bd9fb07d36f744"
+    manifest_sha256 "1b8a79cbcfbf9b38b210239a3919dcc07af58b1d088afba4bd877b22e24c316f"
+    sha256 cellar: :any, arm64_golden_gate: "4cd52230b1216d6acef0934bca869eb23747a44209cc2da04191c97356bf5ba6"
+    sha256 cellar: :any, arm64_tahoe:       "43029b1819d7e6a373bd2280387982a6c02c9421cc5104042477687f535249ca"
+    sha256 cellar: :any, arm64_sequoia:     "01a61cb2c86972c45dde929b7cb24412a6964ec4ee1cfe8c775d7879e5e369ef"
+    sha256 cellar: :any, arm64_sonoma:      "b125a0f6c67d15d90035ac32a75dfa94a910ec057549b1da4a1c053c3f0ef2dc"
+    sha256 cellar: :any, arm64_linux:       "30a27759d711597426727f060ae0a24cf601f81ae2408c4d9fcf47e96ed941af"
+    sha256 cellar: :any, x86_64_linux:      "5e7a7447a8be61b59459b52868df6dbc3a97458e48aac84456f7cff1ae040156"
   end
 
   depends_on "cmake" => :build
@@ -24,28 +26,18 @@ class Osmcoastline < Formula
   depends_on "lz4"
 
   uses_from_macos "bzip2"
-  uses_from_macos "expat"
+  uses_from_macos "expat", since: :sequoia
   uses_from_macos "sqlite"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
-  # Work around superenv to avoid mixing `expat` usage in libraries across dependency tree.
-  # Brew `expat` usage in Python has low impact as it isn't loaded unless pyexpat is used.
-  # TODO: Consider adding a DSL for this or change how we handle Python's `expat` dependency
-  def remove_brew_expat
-    env_vars = %w[CMAKE_PREFIX_PATH HOMEBREW_INCLUDE_PATHS HOMEBREW_LIBRARY_PATHS PATH PKG_CONFIG_PATH]
-    ENV.remove env_vars, /(^|:)#{Regexp.escape(Formula["expat"].opt_prefix)}[^:]*/
-    ENV.remove "HOMEBREW_DEPENDENCIES", "expat"
-  end
+  deny_network_access!
 
   def install
-    remove_brew_expat if OS.mac? && MacOS.version < :sequoia
-
-    protozero = Formula["protozero"].opt_include
     args = %W[
-      -DPROTOZERO_INCLUDE_DIR=#{protozero}
+      -DPROTOZERO_INCLUDE_DIR=#{formula_opt_include("protozero")}
     ]
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"

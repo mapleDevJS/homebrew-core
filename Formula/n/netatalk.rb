@@ -1,28 +1,31 @@
 class Netatalk < Formula
   desc "File server for Macs, compliant with Apple Filing Protocol (AFP)"
   homepage "https://netatalk.io"
-  url "https://github.com/Netatalk/netatalk/releases/download/netatalk-4-4-1/netatalk-4.4.1.tar.xz"
-  sha256 "8fcab0bf3b39cd8a94fe3ee7a8264c6000515a3af377da3416696609ab13316d"
+  url "https://github.com/Netatalk/netatalk/releases/download/netatalk-4-6-2/netatalk-4.6.2.tar.xz"
+  sha256 "4384768e6f3cdc714fc2069a93647be33cb41c786d3d617783e758dce7bb87ad"
   license all_of: [
-    "GPL-2.0-only",
     "GPL-2.0-or-later",
-    "LGPL-2.0-only",
-    "LGPL-2.1-or-later",
-    "BSD-2-Clause",
-    "BSD-3-Clause",
-    "MIT",
+
+    # Licenses covering individual source files or modules. MIT is omitted because we don't install Webmin module
+    "BSD-2-Clause",      # config/pap.in
+    "BSD-3-Clause",      # bin/nad/nad_{cp,util}.c, etc/afpd/nfsquota.c, etc/papd/{lp,printcap}.c, ...
+    "HPND",              # COPYRIGHT (Regents of The University of Michigan)
+    "HPND-Pbmplus",      # COPYRIGHT (Adrian Sun)
+    "Kazlib",            # etc/afpd/hash.*, include/atalk/hash.h
+    "LGPL-2.0-or-later", # libatalk/unicode/charsets/mac_{centraleurope,cyrillic,greek,hebrew,turkish}.h
+    "LGPL-2.1-or-later", # bin/nad/ftw.*
   ]
   head "https://github.com/Netatalk/netatalk.git", branch: "main"
 
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256 arm64_tahoe:   "a035b13e47aa4e8c0b69b8c8d1349fdbd1770498742d4355c34fdfa8438ea6dd"
-    sha256 arm64_sequoia: "9d836b99af5ab42bba289f88704e773fbf7b943a88460d3b356cb3598fac4f46"
-    sha256 arm64_sonoma:  "00c9b000cfc0f11c3818ed4f569f23e43c2b248a954cc63ebfbaf38910d848be"
-    sha256 sonoma:        "c60acf3487cac5ef372d67eeab9f23083ff8c6812e8a039d8abfec4d72176606"
-    sha256 arm64_linux:   "ebbf5e06fe8b5d04eafee507c8be83d68ea8fc18e8c2822e1dddd3826fc37f96"
-    sha256 x86_64_linux:  "b0b70664aa88aaf213ba4d943c5f5fc0034fd5d67143ba638c4cbb7139c51046"
+    manifest_sha256 "096f6c1b254a685a058deef741e3c788b9c05165bcd4e626abc22d74af5eab55"
+    sha256 arm64_golden_gate: "37d98613ecc26f6612b2e3752eefb5f70240c207b521b9c97dc6bbd748bb6b7e"
+    sha256 arm64_tahoe:       "e2f98d8c77cfd47b940eb67e6504b6be18d15f24a389c14408413010686880a2"
+    sha256 arm64_sequoia:     "a862e9c736c27ca989af9d9025bbdecde85360786bd06c0ac2fa2bcabf9377d3"
+    sha256 arm64_linux:       "afd635adf423348334f744250a20b5e1ba6304b239933b6e965fffee089f3603"
+    sha256 x86_64_linux:      "ecbcef4af023215b86a2a06bd21d696c11da63d4816a461c0876bfc9825c17cd"
   end
 
   depends_on "cmark-gfm" => :build
@@ -38,6 +41,7 @@ class Netatalk < Formula
   depends_on "libgcrypt"
   depends_on "mariadb-connector-c"
   depends_on "openldap" # macOS LDAP.Framework is not fork safe
+  depends_on "talloc"
 
   uses_from_macos "krb5"
   uses_from_macos "libxcrypt"
@@ -51,17 +55,19 @@ class Netatalk < Formula
     depends_on "linux-pam"
   end
 
+  allow_network_access! :test
+
   def install
     inreplace "distrib/initscripts/macos.netatalk.in", "@sbindir@", opt_sbin
     inreplace "distrib/initscripts/macos.netatalk.plist.in", "@bindir@", opt_bin
     inreplace "distrib/initscripts/macos.netatalk.plist.in", "@sbindir@", opt_sbin
     inreplace "distrib/initscripts/systemd.netatalk.service.in", "@sbindir@", opt_sbin
-    bdb5_rpath = rpath(target: Formula["berkeley-db@5"].opt_lib)
+    bdb5_rpath = rpath(target: dep("berkeley-db").opt_lib)
     ENV.append "LDFLAGS", "-Wl,-rpath,#{bdb5_rpath}" if OS.linux?
+    berkeley_db_prefix = dep("berkeley-db").opt_prefix
     args = [
-      "-Dwith-afpstats=false",
       "-Dwith-appletalk=#{OS.linux?}", # macOS doesn't have an AppleTalk stack
-      "-Dwith-bdb-path=#{Formula["berkeley-db@5"].opt_prefix}",
+      "-Dwith-bdb-path=#{berkeley_db_prefix}",
       "-Dwith-cups-libdir-path=#{libexec}",
       "-Dwith-cups-pap-backend=#{OS.linux?}",
       "-Dwith-docs=man,readmes,html_manual",
@@ -72,7 +78,7 @@ class Netatalk < Formula
       "-Dwith-lockfile-path=#{var}/run",
       "-Dwith-pam-config-path=#{etc}/pam.d",
       "-Dwith-pkgconfdir-path=#{pkgetc}",
-      "-Dwith-spotlight=false",
+      "-Dwith-spotlight=true",
       "-Dwith-statedir-path=#{var}",
       "-Dwith-testsuite=true",
     ]
@@ -105,15 +111,16 @@ class Netatalk < Formula
   end
 
   test do
-    pidfile = var/"run/netatalk#{".pid" if OS.mac?}"
+    pid_suffix = ".pid" if OS.mac?
+    pidfile = var/"run/netatalk#{pid_suffix}"
     port = free_port
-    (testpath/"afp.conf").write <<~EOS
+    (testpath/"afp.conf").write <<~CONF
       [Global]
       afp port = #{port}
       log file = #{testpath}/afpd.log
       log level = default:info
       signature = 1234567890ABCDEF
-    EOS
+    CONF
     fork do
       system sbin/"netatalk", "-d", "-F", testpath/"afp.conf"
     end

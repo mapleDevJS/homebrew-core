@@ -1,25 +1,25 @@
 class Opencolorio < Formula
   desc "Color management solution geared towards motion picture production"
   homepage "https://opencolorio.org/"
-  url "https://github.com/AcademySoftwareFoundation/OpenColorIO/archive/refs/tags/v2.5.1.tar.gz"
-  sha256 "08cb6213ea4edee550ab050509d38204004bee6742c658166b1cf825d0a9381b"
+  url "https://github.com/AcademySoftwareFoundation/OpenColorIO/archive/refs/tags/v2.6.0.tar.gz"
+  sha256 "784ac37bde5b9c6e5dc15f23d1235bd1452d376cdc03627d6d6dd310f375a735"
   license "BSD-3-Clause"
-  revision 1
+  compatibility_version 1
   head "https://github.com/AcademySoftwareFoundation/OpenColorIO.git", branch: "main"
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any,                 arm64_tahoe:   "0ca624f3788e11cefd2b246e8154b85a819c2a40ed83e618abdb93c00dbedc16"
-    sha256 cellar: :any,                 arm64_sequoia: "a253b7d210772a5f07acdae83b8707e2c27da64f5dd883f5428e6b5e72afd456"
-    sha256 cellar: :any,                 arm64_sonoma:  "24f7868c7417b93233c10265dc9f594e07331d9a00c515a63d27c3baffb339ab"
-    sha256 cellar: :any,                 sonoma:        "c1b9c2d7eda1ec4613cd573a4c16414f286155f91f25715f7e0c204053e85fa3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9169481ded19f10e1b7c82e7c694d34c30dd78e0ab44107149b303208d869fd1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5d91f280ab35dd2bfb6c30bf2480f9370fb33fd44aec3b542d2fd28ccd4680f2"
+    rebuild 1
+    manifest_sha256 "5832158fa13bc6bf4c72c2d25b26d4d9036058c3aed31e25756665407b6c4779"
+    sha256 cellar: :any, arm64_golden_gate: "1875fc9c938fc6d92a14e6737f2916a22f61ddc4d6c86c138de626ff1e37a3ea"
+    sha256 cellar: :any, arm64_tahoe:       "d810e410ab8cc4a5f070e328bf1242a474b7ec1e45c741d7e555fea37a988247"
+    sha256 cellar: :any, arm64_sequoia:     "b07a8386e0461ee5ab116478e538b2a4e954a05bad8398e3df63586c5ee0e38a"
+    sha256 cellar: :any, arm64_linux:       "9e15fb67bd4414dd06611faced4217391703cec9f0099eb70d9bd04cae3d76da"
+    sha256 cellar: :any, x86_64_linux:      "76a59ba4315208961b26efe3d92c15e5643c3c301e06df689b1cfbc6aceab115"
   end
 
   depends_on "cmake" => :build
   depends_on "pybind11" => :build
-  depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
   depends_on "imath"
   depends_on "little-cms2"
   depends_on "minizip-ng"
@@ -34,9 +34,7 @@ class Opencolorio < Formula
     depends_on "sse2neon" => :build
   end
 
-  def python3
-    "python3.14"
-  end
+  deny_network_access!
 
   def install
     args = %W[
@@ -45,7 +43,7 @@ class Opencolorio < Formula
       -DOCIO_BUILD_TESTS=OFF
       -DOCIO_INSTALL_EXT_PACKAGES=NONE
       -DOCIO_PYTHON_VERSION=#{Language::Python.major_minor_version python3}
-      -DPython_EXECUTABLE=#{which(python3)}
+      -DPython_EXECUTABLE=#{python3}
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args

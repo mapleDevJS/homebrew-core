@@ -1,9 +1,10 @@
 class Tevent < Formula
   desc "Event system based on the talloc memory management library"
   homepage "https://tevent.samba.org"
-  url "https://www.samba.org/ftp/tevent/tevent-0.17.1.tar.gz"
-  sha256 "1be2dea737cde25fe06621f84945e63eb71259e0c43e9f8f5da482dab1a7be92"
+  url "https://www.samba.org/ftp/tevent/tevent-0.17.4.tar.gz"
+  sha256 "ffe5eff04c26fba4f710942635a4e520f9000c96cf1ad0c7cab16a516d93c852"
   license "LGPL-3.0-or-later"
+  compatibility_version 1
 
   livecheck do
     url "https://www.samba.org/ftp/tevent/"
@@ -11,14 +12,12 @@ class Tevent < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e7447eb820e3be9a34b7dece613895a67f10de300bb30d0e59322467591f3edf"
-    sha256 cellar: :any,                 arm64_sequoia: "cf0a28518720b3c7c49c61ab6c9022cae01592fd4080679182cb7b8540f85155"
-    sha256 cellar: :any,                 arm64_sonoma:  "d6842bb23c4ce73840132be51a67414f3351c6a6f1aeb8a4f0c4a2c39b2a4853"
-    sha256 cellar: :any,                 arm64_ventura: "35724246e278253aa0f95ca74069a1349748379fc0559d00a1ffba72a5178399"
-    sha256 cellar: :any,                 sonoma:        "e6a681b4cf04d84f7b6a8ef3f446f9d798238fa38034594194cd777e5f4ff623"
-    sha256 cellar: :any,                 ventura:       "a33ba3c6e7c392e14b4f3793449a38b74294b1556b74564eaba98fbcbde7a931"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8ff33cd50247ce9a038e70ad4b99e91e4fe5b71d2127297f0f313188b51733ad"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2030d92ac3d56d9387cbf24abb485f6699c557f39fce15d6f46b1ea7e03ad6c2"
+    manifest_sha256 "a73913631920bdade32e7b568a65a95a7391eece9e92fcebe2f5a80412b0f591"
+    sha256 cellar: :any, arm64_golden_gate: "539b9e5c2b7dce61575153fb563b436f23e8972d73225c61bd3ef450685488f2"
+    sha256 cellar: :any, arm64_tahoe:       "8d4391131337d1f4f35f27d45a34c5bca34f671898f8334a5708740ae84d274b"
+    sha256 cellar: :any, arm64_sequoia:     "90d30b87939a52d65bf537ca2bc21b93f3078b9afdab9eb0c8fc2ecff7b28b5a"
+    sha256 cellar: :any, arm64_linux:       "df7514f8a9e49222e043c149b4396a698cc3b4eb9e49f3dbe9c39be5268a4970"
+    sha256 cellar: :any, x86_64_linux:      "b089f6ce88081c17127ab173e02f42eb20ec7991139b54974c313918ea26d68d"
   end
 
   depends_on "cmocka" => :build
@@ -26,6 +25,8 @@ class Tevent < Formula
   depends_on "talloc"
 
   uses_from_macos "python" => :build
+
+  deny_network_access!
 
   def install
     system "./configure", "--bundled-libraries=NONE",
@@ -71,7 +72,7 @@ class Tevent < Formula
       }
     C
 
-    system ENV.cc, "test.c", "-o", "test", "-L#{lib}", "-ltevent", "-L#{Formula["talloc"].opt_lib}", "-ltalloc"
+    system ENV.cc, "test.c", "-o", "test", "-L#{lib}", "-ltevent", "-L#{formula_opt_lib("talloc")}", "-ltalloc"
     system "./test"
   end
 end

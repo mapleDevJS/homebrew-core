@@ -1,17 +1,17 @@
 class Nco < Formula
   desc "Command-line operators for netCDF and HDF files"
   homepage "https://nco.sourceforge.net/"
-  url "https://github.com/nco/nco/archive/refs/tags/5.3.7.tar.gz"
-  sha256 "f1103219bfddd838b80a326793c165a17f21ec612c9520342e34d556a6d012e5"
+  url "https://github.com/nco/nco/archive/refs/tags/5.4.2.tar.gz"
+  sha256 "082a483ec08a8afe91a645cc2fcabae01c2070ae0cec9218c4ad43760dae4e5c"
   license "BSD-3-Clause"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "71963f6ced2c7aaa0489fe9a31499e51a5d61247e2045e252d6a99ac1e7593e3"
-    sha256 cellar: :any,                 arm64_sequoia: "e587c456a259fe4ec796e22ba6f3c3c4a83eca33a5eda341ba848dda0c0b9289"
-    sha256 cellar: :any,                 arm64_sonoma:  "f3d89ce1a56f542f844be21ca37d7de74fbe6856e7a9e948d60a918942368010"
-    sha256 cellar: :any,                 sonoma:        "847655ae095d5e542b51994f3514ef52557bba1196bd701187a4e067c547d290"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "73e6f342a7074146e94ea9585e4a5282afbed7a5509ad9a22ce46374a29e470f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a370c1d3599ea8cd8db4742691b0bff653f356bd256d21e98d4b1e09d4c6a102"
+    manifest_sha256 "f6cb7807d72223379583f45152c61191ed6317379ecabd0d369d602de6889d05"
+    sha256 cellar: :any, arm64_golden_gate: "fd26c8c8c15b786adb7588e0f323aefc577a8fbac765b0d4ebf01d4839c431b2"
+    sha256 cellar: :any, arm64_tahoe:       "40ae870583aab298536760e056df85fb26fe72ac0fec431bc48b293433f9a708"
+    sha256 cellar: :any, arm64_sequoia:     "b750d736ffa12aca36030f65b6080b28eacc949f99631728c8a0376beb227094"
+    sha256 cellar: :any, arm64_linux:       "213f8cf7f409ff34df9888875807c9f54d15e6185fecc6503e4efb1b3d68b13d"
+    sha256 cellar: :any, x86_64_linux:      "6a583b2ce403b92c7eef3cd00fd9d0ccbefedaa7480d441f25c0c2a3ed678ab6"
   end
 
   head do
@@ -38,11 +38,18 @@ class Nco < Formula
     sha256 "d06e0ae7a0380c806321045d045ccacac92071f0f843aeef7bdf5841d330a989"
   end
 
+  resource "homebrew-example_nc", :test do
+    url "https://archive.unidata.ucar.edu/software/netcdf/examples/WMI_Lear.nc"
+    sha256 "e37527146376716ef335d01d68efc8d0142bdebf8d9d7f4e8cbe6f880807bdef"
+  end
+
+  deny_network_access!
+
   def install
     resource("antlr2").stage do
       args = ["--disable-csharp"]
       # Help old config scripts identify arm64 linux
-      args << "--build=aarch64-unknown-linux-gnu" if OS.linux? && Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
+      args << "--build=aarch64-unknown-linux-gnu" if OS.linux? && Hardware::CPU.arm64?
 
       system "./configure", *args, *std_configure_args(prefix: buildpath)
       system "make"
@@ -53,7 +60,7 @@ class Nco < Formula
 
       (buildpath/"bin/antlr").write <<~SH
         #!/bin/sh
-        exec "#{Formula["openjdk"].opt_bin}/java" -classpath "#{buildpath}/libexec/antlr.jar" antlr.Tool "$@"
+        exec "#{formula_opt_bin("openjdk")}/java" -classpath "#{buildpath}/libexec/antlr.jar" antlr.Tool "$@"
       SH
 
       chmod 0755, buildpath/"bin/antlr"
@@ -70,13 +77,8 @@ class Nco < Formula
   end
 
   test do
-    resource "homebrew-example_nc" do
-      url "https://archive.unidata.ucar.edu/software/netcdf/examples/WMI_Lear.nc"
-      sha256 "e37527146376716ef335d01d68efc8d0142bdebf8d9d7f4e8cbe6f880807bdef"
-    end
-
     testpath.install resource("homebrew-example_nc")
     output = shell_output("#{bin}/ncks --json -M WMI_Lear.nc")
-    assert_match "\"time\": 180", output
+    assert_match '"time": 180', output
   end
 end

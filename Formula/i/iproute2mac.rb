@@ -3,16 +3,19 @@ class Iproute2mac < Formula
 
   desc "CLI wrapper for basic network utilities on macOS - ip command"
   homepage "https://github.com/brona/iproute2mac"
-  url "https://github.com/brona/iproute2mac/releases/download/v1.7.4/iproute2mac-1.7.4.tar.gz"
-  sha256 "8850fb1e0e18f525bd4f4b43d9e2a072a730b8f19e9a24b00713f8e43c1e1392"
+  url "https://github.com/brona/iproute2mac/releases/download/v1.7.7/iproute2mac-1.7.7.tar.gz"
+  sha256 "dcbad9b9d6d26e9683c0bbad5a21477558e4df4df8810ddba79005fdca84a67e"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "73a5c180e64746ede5cf8d531bcaeb0d0f52bf19a7e2401c12dc02dbd5b3ad9b"
+    manifest_sha256 "7294cd79dee67224ab06ab8cb13c9436bb60916a849101c01f752e00f28053c9"
+    sha256 cellar: :any_skip_relocation, all: "0725ab2a73a1de64f38b5befe4c57a9f512c10a2e0ad6402717f5191d6df0572"
   end
 
   depends_on :macos
-  depends_on "python@3.14"
+  depends_on "python@3.15"
+
+  deny_network_access!
 
   def install
     libexec.install "src/iproute2mac.py"

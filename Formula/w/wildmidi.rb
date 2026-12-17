@@ -1,21 +1,19 @@
 class Wildmidi < Formula
   desc "Simple software midi player"
   homepage "https://github.com/Mindwerks/wildmidi"
-  url "https://github.com/Mindwerks/wildmidi/archive/refs/tags/wildmidi-0.4.6.tar.gz"
-  sha256 "051b8c51699af594ddd3e4e3b06bad3564e9499c3c6b9e6f880cb2f92bcfa9c8"
+  url "https://github.com/Mindwerks/wildmidi/archive/refs/tags/wildmidi-0.5.1.tar.gz"
+  sha256 "89d3230f75449283f4d8e5ab203e3abb937ecba8b854090384e08586b2676496"
   license all_of: ["GPL-3.0-only", "LGPL-3.0-only"]
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:    "fec3c0e1391b9ddce5df2c213ace4a11edf804189f70699e4f333fcd1e642abb"
-    sha256 cellar: :any,                 arm64_sequoia:  "bb7178ae28716d1596dc04796b86318c2b96c3d5fc19a013fb63f3755aeccf7f"
-    sha256 cellar: :any,                 arm64_sonoma:   "1957eaf82b32edbcd7efb37a209ccd6e2ceee82ec576e29b6d1666fc5e05945b"
-    sha256 cellar: :any,                 arm64_ventura:  "5bda39b9e4b7c069bc80baa25a31dba900a78f2cc79f47d798a554e2670fe9e0"
-    sha256 cellar: :any,                 arm64_monterey: "6dfb03870142cd1ca7496d24056f3dd6b501bf58c395e270b0261391fcc7ca40"
-    sha256 cellar: :any,                 sonoma:         "42a524ea0a68475608e63e99e3d2c975f17c5d79d680fadafd17b371acba84ed"
-    sha256 cellar: :any,                 ventura:        "8578920cfff7dc9afb7deecd7397922ebcbd8092cba2bdb55aa830593c56f9de"
-    sha256 cellar: :any,                 monterey:       "eb9ba5cb84a6a5105da658c4f3930f0d3d2c22e4caf39790c261912b48b7cc21"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "c0e66dee3078f0f1c1fa2c727d2af4194da035eb0fb80e9b8be240fd8665a30a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "440af3c41c5ff0b321a6508dc0e531e2518cd78bad6b8ba5467ff65c25d5eb73"
+    rebuild 1
+    manifest_sha256 "ced67420bd541493fd9cb2ead195fc74d1f53e538db7d5161f970b57101e56d5"
+    sha256 cellar: :any, arm64_golden_gate: "f1f69f84533d28ab2c324f96bebb1311f1f5d48b322efd021a89d4fe2431e554"
+    sha256 cellar: :any, arm64_tahoe:       "34c592d60d1c424ada4290ab53c684f528a37fca3e661e71ef8f1cccb0c74cb4"
+    sha256 cellar: :any, arm64_sequoia:     "fe7eefea03c20d2aae0eab7fbc0dadc63a75219e2b827bf522152e062bab16e3"
+    sha256 cellar: :any, arm64_linux:       "0b1c84f76b270c1386cfc39e12bc8c6eadcae4926d239ee74a8dae62e600a87a"
+    sha256 cellar: :any, x86_64_linux:      "b0077933d168cd9fa7ef31e8b84cf59ef5a6844f7d6bd15fb30844693fc0bef8"
   end
 
   depends_on "cmake" => :build
@@ -23,6 +21,8 @@ class Wildmidi < Formula
   on_linux do
     depends_on "alsa-lib"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args, "-DCMAKE_INSTALL_RPATH=#{rpath}"

@@ -1,33 +1,39 @@
 class CargoFlamegraph < Formula
   desc "Easy flamegraphs for Rust projects and everything else"
   homepage "https://github.com/flamegraph-rs/flamegraph"
-  url "https://github.com/flamegraph-rs/flamegraph/archive/refs/tags/v0.6.11.tar.gz"
-  sha256 "371f81e674abe70cdaf3478d7d6ab04cee0b5af174767a858f45c5c42206089e"
+  url "https://github.com/flamegraph-rs/flamegraph/archive/refs/tags/v0.6.15.tar.gz"
+  sha256 "794bf93418378a96358de2fcc6eeb82eed28b2fc7b8b019da0bd5b0427e452a5"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/flamegraph-rs/flamegraph.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ae0959bdde7eee2a73cca05edb1a9417522ec8dd7c58f406625fdf6ef5cde5c3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7285c8a79648b93876b6013c4ae1e1c615a09b6722e123b6a7470db110b59e79"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c73837d2112ba60af980e04502bf9a77ee3cd71a8a7c0297df07b9477b287e49"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e4ac8faf0ea320f484b299bdb2919efc9f6c779134174d32333bd335d0223857"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3efffd53380a13ba48f38fe4ba6ac87e38c941bebed189af5d641dfc9dbbb742"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6c1cdce6946ebe6b39185c46e4442eb98bd4e3621074137304a6610796898494"
+    manifest_sha256 "f9d2c961dcd6606915357149edff3992dedd40feec6f201ecb044d3cee0f0e7e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a87c24899d33404aea909639570ae76f44e4f9dbb7bdd99e901f6598324be3b7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "86bd98f347477ac69457d1105949e3c770cdfd7659aa5cd20d36b043322039d1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d869a661e92b2b078f128d62a828ca025b485acdbd22d1c605c0a685f6372859"
+    sha256 cellar: :any,                 arm64_linux:       "5dd93a2d4483ff739af46d15c02da9d21b5a0b39e8d5089a9f4146085eaa9d3e"
+    sha256 cellar: :any,                 x86_64_linux:      "8f4200132bb905e2eb40a19cb24af8a2e4975156832b16a3006694b7a4839c25"
   end
 
   depends_on "rust" => :build
   depends_on "rustup" => :test
 
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     system "cargo", "install", *std_cargo_args
 
-    generate_completions_from_executable(bin/"flamegraph", "--completions")
+    generate_completions_from_executable(bin/"flamegraph", shell_parameter_format: "--completions=")
   end
 
   test do
     # Show that we can use a different toolchain than the one provided by the `rust` formula.
     # https://github.com/Homebrew/homebrew-core/pull/134074#pullrequestreview-1484979359
-    ENV.prepend_path "PATH", Formula["rustup"].bin
+    ENV.prepend_path "PATH", formula_opt_bin("rustup")
     system "rustup", "set", "profile", "minimal"
     system "rustup", "default", "beta"
 

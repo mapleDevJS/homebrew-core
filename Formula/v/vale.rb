@@ -1,26 +1,29 @@
 class Vale < Formula
   desc "Syntax-aware linter for prose"
   homepage "https://vale.sh/"
-  url "https://github.com/errata-ai/vale/archive/refs/tags/v3.14.1.tar.gz"
-  sha256 "2b56cb18274a881c8d18d4751cd8c05283529ca8e4934fc0ff8f059113131c86"
+  url "https://github.com/vale-cli/vale/archive/refs/tags/v3.32.0.tar.gz"
+  sha256 "a0b9b8cb49a2df1c3970b21c9a2cb9f86367bb1ba443f81bfcf908d0837479f9"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6619a7bc66253b207fafdffa6b28df6d4aa1378f1f4ee54ae4f27bcf1b8a960e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c104224bef2de6a2b088c9937b783a5829e49a7e9753f18ee106221b239d9a27"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6a85e4120641673acdfe27ffa108fdf8a9c3ec8fdcb0aafeecd010fd2cc1087e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "02374cad828327521c74a84913e65f6e95411b55e2cb100176488f2aba11d8ac"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6875424c14089f3588dca004379e3b61f1b6164b9c1046c844b5afe677f7c34c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b9d077e7fd506ffd74bbb83897d58798762202d3af03e0d511243e15d69565cc"
+    manifest_sha256 "59d65052943c14aa5fb9d74ffaafb5d078daf7c2cfa07bcad5ad86adca708717"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "06efd197d3c3584f519133b9239ba90b8c9826d8dc73f35a98436d00aa950d8d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "06efd197d3c3584f519133b9239ba90b8c9826d8dc73f35a98436d00aa950d8d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "06efd197d3c3584f519133b9239ba90b8c9826d8dc73f35a98436d00aa950d8d"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "7de13688d0c39fff3c47c82eab7da87ebe3f62b06b7e6693dc25b36b93d2a560"
+    sha256 cellar: :any,                 x86_64_linux:      "6732bd368361acc2d317fccc6f883178dd9211c9ae09a475beef60dee533c979"
   end
 
   depends_on "go" => :build
 
-  def install
-    ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
+  deny_network_access!
 
-    ldflags = "-X main.version=#{version} -s -w"
-    system "go", "build", *std_go_args, "-ldflags=#{ldflags}", "./cmd/vale"
+  def fetch
+    system "go", "mod", "download"
+  end
+
+  def install
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}"), "./cmd/vale"
   end
 
   test do

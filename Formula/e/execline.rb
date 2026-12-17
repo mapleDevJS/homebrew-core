@@ -1,30 +1,38 @@
 class Execline < Formula
   desc "Interpreter-less scripting language"
   homepage "https://skarnet.org/software/execline/"
-  url "https://skarnet.org/software/execline/execline-2.9.8.1.tar.gz"
-  sha256 "23350d10797909636060522607591cb4a2118328cb58c5e65fb19a2c0d47264e"
+  url "https://skarnet.org/software/execline/execline-2.10.0.0.tar.gz"
+  sha256 "561be2ce578604644e2263a889bbdf4736e7980401ee88556a7f9017c166dbab"
   license "ISC"
+  compatibility_version 1
   head "git://git.skarnet.org/execline", branch: "main"
 
+  livecheck do
+    url :homepage
+    regex(/href=.*?execline[._-]v?(\d+(?:\.\d+)+)\.t/i)
+  end
+
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1821cb1a1f4cb4563107a96a6e4226fbb19f71e2b4f4958ba3072e2320d3cde8"
-    sha256 cellar: :any,                 arm64_sequoia: "7e85921f90d391666a22e1daf7b572164be83fc0bccf6d716afa70eb590ae347"
-    sha256 cellar: :any,                 arm64_sonoma:  "b87efb740ad77909dbcd391cf64b3f258e8de85d88e9222c54a6199e8ec870bb"
-    sha256 cellar: :any,                 sonoma:        "02723eef03476c8dcd5448899b4717e06d9c4c3b94e2d39b4421dc730e27da4e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "49daa9344067f4534f19592352185b0b5a573f2e8420929d65238294770723ef"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7ecaef5ce93cc303329fc01de0290f3b4bd4c7c3b2ef7510eefa5d60b1869ca1"
+    manifest_sha256 "e038dd5916b1e1b935a6b7315a78734d3dc84ec32d018d5146b7916bb93f70e3"
+    sha256 cellar: :any, arm64_golden_gate: "1beaa54d4fce539e9d73b51061b85a96547f963eab99c1e27077112bfd26d260"
+    sha256 cellar: :any, arm64_tahoe:       "ba5af333c7b57916d7973b957f2a228dc3cb06f127460c8230e1f64d5e8003e5"
+    sha256 cellar: :any, arm64_sequoia:     "c6d8358a272179ca4f0a75674b7c7adb51f00b9a2b5a5598f2947838e985edaf"
+    sha256 cellar: :any, arm64_linux:       "a6a362e8309c4b786acdaf5c11804690847eb4fb802c1e4b804ee4a057ec4cfb"
+    sha256 cellar: :any, x86_64_linux:      "d259e9a2fa51e59dc07fa2bf30fcf93d4dffbf89bf09bc12775d2f2d3e77a300"
   end
 
   depends_on "pkgconf" => :build
   depends_on "skalibs"
+
+  deny_network_access!
 
   def install
     args = %W[
       --disable-silent-rules
       --enable-shared
       --enable-pkgconfig
-      --with-pkgconfig=#{Formula["pkgconf"].opt_bin}/pkg-config
-      --with-sysdeps=#{Formula["skalibs"].opt_lib}/skalibs/sysdeps
+      --with-pkgconfig=#{formula_opt_bin("pkgconf")}/pkg-config
+      --with-sysdeps=#{formula_opt_lib("skalibs")}/skalibs/sysdeps
     ]
     system "./configure", *args, *std_configure_args
     system "make", "install"

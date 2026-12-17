@@ -2,20 +2,26 @@ class Pylint < Formula
   include Language::Python::Virtualenv
 
   desc "It's not just a linter that annoys you!"
-  homepage "https://github.com/pylint-dev/pylint"
-  url "https://files.pythonhosted.org/packages/e4/b6/74d9a8a68b8067efce8d07707fe6a236324ee1e7808d2eb3646ec8517c7d/pylint-4.0.5.tar.gz"
-  sha256 "8cd6a618df75deb013bd7eb98327a95f02a6fb839205a6bbf5456ef96afb317c"
+  homepage "https://pylint.readthedocs.io/en/latest/"
+  url "https://files.pythonhosted.org/packages/30/5e/5a1e8c476c1a5905cbd7bc19057e1e21bab8d24dc3e6379538ad77351728/pylint-4.2.0.tar.gz"
+  sha256 "6549f5534b6236aaa0848657a049b1a87cf95613f2bc7927aeb8301f744307d2"
   license "GPL-2.0-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "0dca7577ab14d501bddfc63c63bcfc56c872df55b7385d4d403712af1afd1cc8"
+    manifest_sha256 "fcaf6b0d75508be4464a52587c3c79362e756eb93a8d21693d6794c2d8ab4a58"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "52f508f3dc29fefbe84e2386d496218f328307cc5b43097a509179869f67e227"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "52f508f3dc29fefbe84e2386d496218f328307cc5b43097a509179869f67e227"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "52f508f3dc29fefbe84e2386d496218f328307cc5b43097a509179869f67e227"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "03ea32bbbe1c2bc37135342fb0d8f1e2fd7169d6d5cc187cbb4c27f61cdf3a02"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "03ea32bbbe1c2bc37135342fb0d8f1e2fd7169d6d5cc187cbb4c27f61cdf3a02"
   end
 
-  depends_on "python@3.14"
+  depends_on "rust" => :build # for `isort`
+  depends_on "python@3.15"
 
   resource "astroid" do
-    url "https://files.pythonhosted.org/packages/07/63/0adf26577da5eff6eb7a177876c1cfa213856be9926a000f65c4add9692b/astroid-4.0.4.tar.gz"
-    sha256 "986fed8bcf79fb82c78b18a53352a0b287a73817d6dbcfba3162da36667c49a0"
+    url "https://files.pythonhosted.org/packages/81/eb/733b277584a6b87059e42b97891eb34a5c347589cddd010636231ac6a5a4/astroid-4.4.1.tar.gz"
+    sha256 "952df3bf8027f232a88cbb723d76add49f3f1a6a6876052489154b835095c82b"
   end
 
   resource "dill" do
@@ -24,8 +30,8 @@ class Pylint < Formula
   end
 
   resource "isort" do
-    url "https://files.pythonhosted.org/packages/bf/e3/e72b0b3a85f24cf5fc2cd8e92b996592798f896024c5cdf3709232e6e377/isort-8.0.0.tar.gz"
-    sha256 "fddea59202f231e170e52e71e3510b99c373b6e571b55d9c7b31b679c0fed47c"
+    url "https://files.pythonhosted.org/packages/da/cf/068066b8fdab91cd40bcd63e483137908710a3d25a4d3a01b538be45d9d6/isort-9.0.2.tar.gz"
+    sha256 "d2298980ce44350f11d9d24c8150eaef1883431ec203dddbb4e9b5c3ceb54c70"
   end
 
   resource "mccabe" do
@@ -33,15 +39,22 @@ class Pylint < Formula
     sha256 "348e0240c33b60bbdf4e523192ef919f28cb2c3d7d5c7794f74009290f236325"
   end
 
+  resource "mypy-extensions" do
+    url "https://files.pythonhosted.org/packages/d0/6f/43edf3be2748d0e40974a5ee046a8bb4c9961a4bdd3e7d5c6dcbf32d1af6/mypy_extensions-1.2.0.tar.gz"
+    sha256 "c6e275a07f1c2fc096b62940452d0eaa3f3af7de45d704787866240a7c6d5a51"
+  end
+
   resource "platformdirs" do
-    url "https://files.pythonhosted.org/packages/1b/04/fea538adf7dbbd6d186f551d595961e564a3b6715bdf276b477460858672/platformdirs-4.9.2.tar.gz"
-    sha256 "9a33809944b9db043ad67ca0db94b14bf452cc6aeaac46a88ea55b26e2e9d291"
+    url "https://files.pythonhosted.org/packages/d5/be/01f40680d6981259c43e296bcd52145da40fdeca1899878df8c744165430/platformdirs-4.14.10.tar.gz"
+    sha256 "4c3da89ceb5c706064290a7c1e38bda618f8efeeecb10b738312a35ed6d9e2f0"
   end
 
   resource "tomlkit" do
-    url "https://files.pythonhosted.org/packages/c3/af/14b24e41977adb296d6bd1fb59402cf7d60ce364f90c890bd2ec65c43b5a/tomlkit-0.14.0.tar.gz"
-    sha256 "cf00efca415dbd57575befb1f6634c4f42d2d87dbba376128adb42c121b87064"
+    url "https://files.pythonhosted.org/packages/c9/85/4a7c68111c057a6498f5bc721ef93b388b420bb31d7020759f18a5f0c2ec/tomlkit-0.15.3.tar.gz"
+    sha256 "b3c3020ec1a4bd469d12e31fb4da938e7f6ba758cdbec3fd9047db63120eaf81"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

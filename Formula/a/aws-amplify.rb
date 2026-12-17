@@ -1,20 +1,22 @@
 class AwsAmplify < Formula
   desc "Build full-stack web and mobile apps in hours. Easy to start, easy to scale"
   homepage "https://aws.amazon.com/amplify/"
-  url "https://registry.npmjs.org/@aws-amplify/cli-internal/-/cli-internal-14.3.0.tgz"
-  sha256 "0faac850f382f03be4206fc4400bb872c4b4a11d1b3b367c5890c8a9330c8c3b"
+  url "https://registry.npmjs.org/@aws-amplify/cli-internal/-/cli-internal-14.7.0.tgz"
+  sha256 "81b667a485c031cd04929d5d5407dbbe713559caaa640076a3e6a0b61f0b049b"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "3650225f3b138d6f107bd3e6e3a2006d1f08cc1fbe8e52f4d526f2563ba75977"
-    sha256 cellar: :any,                 arm64_sequoia: "7910699097650f4e46e999bcd48782fcd9208d313a2f5b02be169bf34f8e5588"
-    sha256 cellar: :any,                 arm64_sonoma:  "7910699097650f4e46e999bcd48782fcd9208d313a2f5b02be169bf34f8e5588"
-    sha256 cellar: :any,                 sonoma:        "2d2e40643abffabac5675e365c9a54283566472f0a4ff752344aad9c8b139055"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ab0d244175ce168f230bf42e688f0ad116c47d1b506759588f13f3aa6eddad38"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c5f68f143e3f8759752acd44028f818bee90113739f7b0901649e9d4f54f5983"
+    manifest_sha256 "a2d8ad4cd71772d2b0c73555cc9c49b6d24ad29059e8ee5dc4f2f19fe91abc79"
+    sha256 cellar: :any, arm64_golden_gate: "1dafff4525722b702acdffc7606b2bf8e9cd0a146c8ddd1ad8023b68182f86cc"
+    sha256 cellar: :any, arm64_tahoe:       "1dafff4525722b702acdffc7606b2bf8e9cd0a146c8ddd1ad8023b68182f86cc"
+    sha256 cellar: :any, arm64_sequoia:     "1dafff4525722b702acdffc7606b2bf8e9cd0a146c8ddd1ad8023b68182f86cc"
+    sha256 cellar: :any, arm64_linux:       "8e1e5ec48250ce0546cf2acecc921147d215a2ef0fd64843cdcfbc0a6d968678"
+    sha256 cellar: :any, x86_64_linux:      "971fbc811bbf23e402ca99123a61036bc11130a5cf7dde4d4cd5abc8e2198f3e"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args
@@ -30,7 +32,7 @@ class AwsAmplify < Formula
     # Remove incompatible pre-built `bare-fs`/`bare-os`/`bare-url` binaries
     os = OS.kernel_name.downcase
     arch = Hardware::CPU.intel? ? "x64" : Hardware::CPU.arch.to_s
-    node_modules.glob("{bare-fs,bare-os,bare-url}/prebuilds/*")
+    node_modules.glob("bare-{buffer,fs,os,path,url}/prebuilds/*")
                 .each { |dir| rm_r(dir) if dir.basename.to_s != "#{os}-#{arch}" }
 
     # Remove non-native libsqlite4java files

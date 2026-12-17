@@ -1,24 +1,30 @@
 class Algolia < Formula
-  desc "CLI for Algolia"
+  desc "Command-line tool to manage Algolia applications, accounts, and search resources"
   homepage "https://www.algolia.com/doc/tools/cli/get-started"
-  url "https://github.com/algolia/cli/archive/refs/tags/v1.8.1.tar.gz"
-  sha256 "7dd953bb70b59246e30b4721f34cda3f424d5b6461fe63686ccd52af4bbcb87d"
+  url "https://github.com/algolia/cli/archive/refs/tags/v1.18.0.tar.gz"
+  sha256 "aaf4870c8b64e4c3a3fbbd3a6650424924e5dac2b3a9900ce7b96f89905a751b"
   license "MIT"
   head "https://github.com/algolia/cli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f1e48eb2b05cf70ab2c182b18c6e14007a21051a73c606b00bba0fec52132f70"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f1e48eb2b05cf70ab2c182b18c6e14007a21051a73c606b00bba0fec52132f70"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f1e48eb2b05cf70ab2c182b18c6e14007a21051a73c606b00bba0fec52132f70"
-    sha256 cellar: :any_skip_relocation, sonoma:        "69af07e6d5f63dcabbee22347fcaf486d9681c1a01062517a3db7e4fe93ed196"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "67314a506eb1b38c47633ec97657ebf7595c2b493e3d0f12775fe58495030fbd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "68a0aef7f8dc9867c831fcf9139cc20cd895ece8e79363fccba8e303ffea9381"
+    manifest_sha256 "67d3ba536439ae0d76cf82071bb5e7e489f4a2b53ac0a7879c7dd10b8270930f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "20384d59e998742f5cd6f428188bddac97b7a65631180510740961f05c2e150e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "20384d59e998742f5cd6f428188bddac97b7a65631180510740961f05c2e150e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "20384d59e998742f5cd6f428188bddac97b7a65631180510740961f05c2e150e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "9166e69884021e3c86bae6d3bbf987b07974716f7206373e442103897000b75b"
+    sha256 cellar: :any,                 x86_64_linux:      "84319373e6fbcc15a3b259c48029aaabbbda4418a8051a6071725a12e7844fc3"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/algolia/cli/pkg/version.Version=#{version}"
+    ldflags = "-X github.com/algolia/cli/pkg/version.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:), "./cmd/algolia"
 
     generate_completions_from_executable(bin/"algolia", shell_parameter_format: :cobra)

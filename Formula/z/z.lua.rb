@@ -1,16 +1,19 @@
 class ZLua < Formula
   desc "New cd command that helps you navigate faster by learning your habits"
   homepage "https://github.com/skywind3000/z.lua"
-  url "https://github.com/skywind3000/z.lua/archive/refs/tags/v1.8.25.tar.gz"
-  sha256 "625197abaddb7c89367133260f8e39851377f21221a544b2a5f213af51cfa822"
+  url "https://github.com/skywind3000/z.lua/archive/refs/tags/1.8.27.tar.gz"
+  sha256 "914959da3b5c856e65734f1368e47af06ad1202b2775f17bd6bc14200d935984"
   license "MIT"
   head "https://github.com/skywind3000/z.lua.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "a4482ab7f0dc350b1e47d732450f522519d5623b63ffea54a488cc46277a0b3b"
+    manifest_sha256 "3e149b41ede8e76e47365f6421aad81adeb47b636ce508464c9e8d7bc814e039"
+    sha256 cellar: :any_skip_relocation, all: "d45da6722d2637b25699b95da9720778cb07711c16e674a376502aeb11e1e395"
   end
 
   depends_on "lua"
+
+  deny_network_access!
 
   def install
     # Avoid using Cellar paths at runtime. This breaks when z.lua is upgraded.

@@ -1,9 +1,10 @@
 class Moarvm < Formula
   desc "VM with adaptive optimization and JIT compilation, built for Rakudo"
   homepage "https://moarvm.org"
-  url "https://github.com/MoarVM/MoarVM/releases/download/2026.03/MoarVM-2026.03.tar.gz"
-  sha256 "67fdab474d0041df7003235108a4c31bbb0e4b5c7c88bba204520e6488aefcb6"
+  url "https://github.com/MoarVM/MoarVM/releases/download/2026.11/MoarVM-2026.11.tar.gz"
+  sha256 "75d3ebf889351294fab7222ad4eb966c74cefbef4cbe0073e397083394a663d4"
   license "Artistic-2.0"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -11,12 +12,12 @@ class Moarvm < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "f3899928a2b821b2dad5f1daed17e3f51449a1def3f44aa3ee107c8140aefacb"
-    sha256 arm64_sequoia: "4755af140ba43eb0486984a8a7c696e471d3e7131347780037e4581d97fdc924"
-    sha256 arm64_sonoma:  "b9c5ae0521b7a981688df0c0671a61e7f3a42bd0c51ba0608c35b5f3567c9563"
-    sha256 sonoma:        "3434d742fa3a5b27886196fef7f17d230cecc56be35c5fb63568fcfcf856b707"
-    sha256 arm64_linux:   "6a9f0ac8e418ca7db456d4f42a7adf32eb90ef95608ee43af4a477256b7da340"
-    sha256 x86_64_linux:  "f4a17c949516ddf38f6706d60e73db413c3da71441ac5f5a639d34cd051c7e85"
+    manifest_sha256 "76d0e23b3e69b9e0cd60eabb036f5460434a094a6e9f720a7fce9f6c4b1692cb"
+    sha256 arm64_golden_gate: "67b458811eafd8b591b4e453485db99ebda781210c68f9280e8d9ed050df749d"
+    sha256 arm64_tahoe:       "7c745a7aa6c4e637ae74ed2f9a920ad83047f0049b4727801a8969605095689c"
+    sha256 arm64_sequoia:     "8828a9bbea189206c61fc38c5afeca18489df9aaf76efaf1e53545eb227c66d8"
+    sha256 arm64_linux:       "59692298507854d661a9d0f73a6ff61bf54f781358c14e86bececf6fc647a0c0"
+    sha256 x86_64_linux:      "09e48ca379307ee147ac5ee33c07a53751c9df03ed5a5fc403b7a88b1f99be9c"
   end
 
   depends_on "pkgconf" => :build
@@ -34,14 +35,16 @@ class Moarvm < Formula
   conflicts_with "moor", because: "both install `moar` binaries"
   conflicts_with "rakudo-star", because: "rakudo-star currently ships with moarvm included"
 
-  resource "nqp" do
-    url "https://github.com/Raku/nqp/releases/download/2026.03/nqp-2026.03.tar.gz"
-    sha256 "e7c15fcb5a77a6b5295dba68a9bd3a2d3151a66851e1f82f7e8e701741c97da5"
+  resource "nqp", :test do
+    url "https://github.com/Raku/nqp/releases/download/2026.11/nqp-2026.11.tar.gz"
+    sha256 "a40d60b0062925e6e09d4fed219dafb2b9d23df22052a445a61790aa0bdbaad5"
 
     livecheck do
       formula :parent
     end
   end
+
+  deny_network_access!
 
   def install
     # Remove bundled libraries
@@ -53,7 +56,7 @@ class Moarvm < Formula
       --has-libtommath
       --has-mimalloc
       --optimize
-      --pkgconfig=#{Formula["pkgconf"].opt_bin}/pkgconf
+      --pkgconfig=#{formula_opt_bin("pkgconf")}/pkgconf
       --prefix=#{prefix}
     ]
     # FIXME: brew `libuv` causes runtime failures on Linux, e.g.

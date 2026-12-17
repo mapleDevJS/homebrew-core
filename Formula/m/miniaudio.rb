@@ -1,26 +1,30 @@
 class Miniaudio < Formula
   desc "Audio playback and capture library"
   homepage "https://miniaud.io"
-  url "https://github.com/mackron/miniaudio/archive/refs/tags/0.11.25.tar.gz"
-  sha256 "b900edcffe979816e2560a0580b9b1216d674b4f17fbadeca8f777a7f8ab0274"
+  url "https://github.com/mackron/miniaudio/archive/refs/tags/0.11.26.tar.gz"
+  sha256 "838ba55a21c9142adf7b76bdc4351e5cd8b7ae128f46b25ec25f94ae9969c600"
   license any_of: [:public_domain, "MIT-0"]
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "12948d6a45969c48fd0abfe17aa631da268ba423f8271c160ed6cc31e8ccf363"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4e7372e92b813a137f0e372f653252daab3530e55e3d9a032ee1941049a44f75"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9fd4e9ad49caca0aa1ee4da2e8dbb7edf5b003b8a7eda1da73105f8e16a5ee59"
-    sha256 cellar: :any_skip_relocation, sonoma:        "312733a8e74e4b4cded6e2429cfc4860c2eaec1a9d4bdbc6d184daa4bfcc5cdf"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f18fa4627bcae27e0bdf8a6f904d371f3e620666ba6e8ecb1826b95d9fbf4b51"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a0642c4bea6189bbef7f56daf9428cf3a832104ff2e5eea66a657af2b1bad8dd"
+    manifest_sha256 "35c76167933bbd5f6e110e16eb3c190a5153b8508a00ab13d003835dff608d6f"
+    sha256 cellar: :any, arm64_golden_gate: "35da367e53c5b09407e19cfa2c328cd043fdaf167926c6fbe3281c198d3c68c9"
+    sha256 cellar: :any, arm64_tahoe:       "69502d44ca9d5ef01d1e00ae6912cd9eb99278c27ec0927a53d123abef985aa1"
+    sha256 cellar: :any, arm64_sequoia:     "e498ec72443c3ceec337043699d48f4add0114803fef7ed1c79be7edd608c233"
+    sha256 cellar: :any, arm64_linux:       "ee09e86c9f13023461a571beb394fd1b780948bdd2ef6f651c3fe77fbe04f13e"
+    sha256 cellar: :any, x86_64_linux:      "93f9e07afff8e46ca8131cbdf092e469f19e3661fa5b3dff58b46bb99bdb5e63"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     args = %w[
       -DMINIAUDIO_BUILD_EXAMPLES=OFF
       -DMINIAUDIO_BUILD_TESTS=OFF
       -DMINIAUDIO_INSTALL=ON
+      -DBUILD_SHARED_LIBS=ON
+      -DMINIAUDIO_NO_EXTRA_NODES=ON
     ]
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
@@ -38,15 +42,7 @@ class Miniaudio < Formula
       }
     C
 
-    args = %W[
-      test.c
-      -I#{include}
-      -L#{lib}
-      -lminiaudio
-      -lm
-    ]
-    args += %w[-o test]
-    system ENV.cc, *args
+    system ENV.cc, "test.c", "-o", "test", "-I#{include}", "-L#{lib}", "-lminiaudio", "-lm"
     system "./test"
   end
 end

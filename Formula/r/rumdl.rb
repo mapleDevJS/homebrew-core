@@ -1,8 +1,8 @@
 class Rumdl < Formula
   desc "Markdown Linter and Formatter written in Rust"
   homepage "https://github.com/rvben/rumdl"
-  url "https://github.com/rvben/rumdl/archive/refs/tags/v0.1.66.tar.gz"
-  sha256 "7ba9665935bf993cdaf18ff722441b690c0a1a6682c4192fb07356684ddb945c"
+  url "https://github.com/rvben/rumdl/archive/refs/tags/v0.4.2.tar.gz"
+  sha256 "f63a7466e20af1d7ed1eb58122ea550f46ec63c8aff7557b6cd1ab40445d9c3d"
   license "MIT"
 
   livecheck do
@@ -11,15 +11,21 @@ class Rumdl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "42be9219bb081f0fde9ecd14ebb985ca524cad606780d4be8289ca48c7820940"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cc4dc40848889c37ec4e9a5d6eb178fcf3a9722f1c242e2e99ad2fc3f70732b7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b2b2b6e3d81fb5cb8ca759ab7f27918dc40d054e10d1cda48acd6bac9e8fb229"
-    sha256 cellar: :any_skip_relocation, sonoma:        "009b6d0b67c1e794c89c43e9ea76cce0bb42934572d84b0fe8164eb1005cde40"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c5f829f80115437b16f3c9fe9668a4ed65a5ebca8fd7d26d6e18102777992a95"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c9af38a83424e48fcd079c0d7e47520a2416574d94aa5a4c17f282b7674b611c"
+    manifest_sha256 "8b72f26d29d09ffb27ce790d53c1a42115faf1065fef7156548bff2d428f40eb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "51e4ce55763727b80a5b8351acb9aafb80e91d36dc50993b0004e59d14d0dff9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "589a3921c5e0c6f02e96c8b418eb4620578f58a452272ad21ff68f3aac24199d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7f6e5b1b1cca13ad579e7b2ef52458d16bd9eb54897ce82ced3bdef69dfeece9"
+    sha256 cellar: :any,                 arm64_linux:       "e1584d09c4f233ebfd17d286f485d96664497ba6ff48184ffc05871b386f0108"
+    sha256 cellar: :any,                 x86_64_linux:      "96770e1930752a37e9e8052a6ac94d675266be7fcf77c53f328ccb99c482f203"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

@@ -4,15 +4,16 @@ class Bnfc < Formula
   url "https://github.com/BNFC/bnfc/archive/refs/tags/v2.9.6.3.tar.gz"
   sha256 "f8d7356adcf8f068e6ae253402623cec0f19f1554c341f7346687a9654f5e109"
   license "BSD-3-Clause"
+  revision 1
   head "https://github.com/BNFC/bnfc.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f7b90ec3d33b10d90034d85689577e54bcc5e3db9bb8dcf41362e1db32dc1189"
-    sha256 cellar: :any,                 arm64_sequoia: "a568100d6ca5ce75083ca8bcacaf4a760da3a37eae4eefdb37b35060aa8e56ce"
-    sha256 cellar: :any,                 arm64_sonoma:  "5cffb67a370c5d6f721c18547c6143e8b045f507142c4ee09a77834bd05302b7"
-    sha256 cellar: :any,                 sonoma:        "eed6cb1992d5de939a39615237832798890693ae694708decf151d979cb9ac73"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d31cddc0a99c2922f41d1aa90c78692b94a0ecb2a3af63785544cb8fbd261f8d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8e14bac7434cc480ce0e47aeedd0cec60ea8288669acb1335975004e8c319167"
+    manifest_sha256 "83b29d6e619533b9834f86619b1b0b047ce16e22109f68c5902bdb61c1881c56"
+    sha256 cellar: :any, arm64_golden_gate: "6fd85907cb50f3463bf13fa3d8bdddc929c01ebee99371444f880c48bd9e773c"
+    sha256 cellar: :any, arm64_tahoe:       "f14747d259ec8e3859ccfa58b2eaf863fc3b9a862a41c0d207aa28f0221e8b75"
+    sha256 cellar: :any, arm64_sequoia:     "01ddae81af55eaf4ab355e5fc8935b2a72c57d4ff506957cbc915323c5f131bf"
+    sha256 cellar: :any, arm64_linux:       "35842bb24671fe0c339ec591086de0f6e27513fc14ab43b82a0a3e9c02b94284"
+    sha256 cellar: :any, x86_64_linux:      "f8a9ecaa4511f9ba879b97926ab826c04c2a8daa62d3e280ad08c46bfb38d185"
   end
 
   depends_on "cabal-install" => [:build, :test]
@@ -27,13 +28,29 @@ class Bnfc < Formula
 
   uses_from_macos "libffi"
 
-  def install
+  # Keep Flex buffer types private to generated scanners.
+  patch do
+    url "https://github.com/BNFC/bnfc/commit/00b6d08901f11d4e3a407ecabb2626e6025f763d.patch?full_index=1"
+    sha256 "db02606640140364851f0ae061181ca0921b8da569f3e1eb050f1be0e9cb81eb"
+    type :unofficial
+    resolves "https://github.com/BNFC/bnfc/pull/576"
+  end
+
+  allow_network_access! :test
+
+  def fetch
     rm "cabal.project" # avoid resolving test dependencies
     cd "source" do
       system "cabal", "v2-update"
+      system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+    end
+  end
+
+  def install
+    cd "source" do
       system "cabal", "v2-install", *std_cabal_v2_args
     end
-    system "make", "-C", "docs", "text", "man", "SPHINXBUILD=#{Formula["sphinx-doc"].bin}/sphinx-build"
+    system "make", "-C", "docs", "text", "man", "SPHINXBUILD=#{formula_opt_bin("sphinx-doc")}/sphinx-build"
 
     man1.install "docs/_build/man/bnfc.1"
     doc.install "docs/_build/text" => "manual"
@@ -71,7 +88,7 @@ class Bnfc < Formula
 
     EOS
     check_out_hs = <<~EOS
-      #{testpath/"test.calc"}
+      #{testpath}/test.calc
 
       Parse Successful!
 
@@ -101,7 +118,7 @@ class Bnfc < Formula
       14 * (3 + 2 / 5 - 8)
     EOS
 
-    flex_bison_args = ["FLEX=#{Formula["flex"].bin}/flex", "BISON=#{Formula["bison"].bin}/bison"]
+    flex_bison_args = ["FLEX=#{formula_opt_bin("flex")}/flex", "BISON=#{formula_opt_bin("bison")}/bison"]
 
     mkdir "c-test" do
       system bin/"bnfc", "-m", "-o.", "--c", testpath/"calc.cf"
@@ -118,15 +135,16 @@ class Bnfc < Formula
     mkdir "agda-test" do
       system bin/"bnfc", "-m", "-o.", "--haskell", "--text-token",
              "--generic", "--functor", "--agda", "-d", testpath/"calc.cf"
-      system "make"
+      # The Haskell and Agda targets race to compile the same modules
+      system "make", "-j1"
       assert_equal check_out_hs, shell_output("./Calc/Test #{testpath}/test.calc") # Haskell
       assert_equal check_out_agda, shell_output("./Main #{testpath}/test.calc") # Agda
     end
 
     ENV.deparallelize do # only the Java test needs this
       mkdir "java-test" do
-        jdk_dir = Formula["openjdk"].bin
-        antlr_bin = Formula["antlr"].bin/"antlr"
+        jdk_dir = formula_opt_bin("openjdk")
+        antlr_bin = formula_opt_bin("antlr")/"antlr"
         antlr_jar = Formula["antlr"].prefix.glob("antlr-*-complete.jar").first
         ENV["CLASSPATH"] = ".:#{antlr_jar}"
         system bin/"bnfc", "-m", "-o.", "--java", "--antlr4", testpath/"calc.cf"

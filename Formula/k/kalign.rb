@@ -1,21 +1,26 @@
 class Kalign < Formula
   desc "Fast multiple sequence alignment program for biological sequences"
   homepage "https://github.com/TimoLassmann/kalign"
-  url "https://github.com/TimoLassmann/kalign/archive/refs/tags/v3.5.1.tar.gz"
-  sha256 "983bfd7da76010d59c3de3bae3d977cac78642c5eb061009dd12b11b9db5190d"
+  url "https://github.com/TimoLassmann/kalign/archive/refs/tags/v4.0.1.tar.gz"
+  sha256 "336703918b3ccb20d976940aca302887604e97b5dcfaf1bf0fbef80cc33be671"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8f71e40d9b45732086ee415ec130e03e09db751f393cffb319bc842992ea28b2"
-    sha256 cellar: :any,                 arm64_sequoia: "2358d378a572b07517447d5211684f215a6b6f5b406c976c1b4db4cbc5a78379"
-    sha256 cellar: :any,                 arm64_sonoma:  "9e6edbd6b9e00a838c9ab9183cd9a0664c2ba097d3beffc7b8d5389f77ecea58"
-    sha256 cellar: :any,                 sonoma:        "10acec6e6df25811d99e0719a143a5a7c7bba1e1c223baf2e249b942c3dfb0f0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "86fb9adacf8e8c08495cf7c8673618272540df6c7b26cc4d584d850b066b1d64"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f797b66afe74876d22fb87c3e59b2d0ba9f004873d2127e631a4026178409e5f"
+    manifest_sha256 "4262b2cf1a73417b17bdf7992c92f563ccf15e74574586724018876b987b3768"
+    sha256 cellar: :any, arm64_golden_gate: "af9805725ac69dddf6d0d07ca50d43cc5866064ec6dba08c67f497dad4f10392"
+    sha256 cellar: :any, arm64_tahoe:       "3830afb12800e4fb620d6539a83b7d9e26560bbcc2036ee9b754e36a31fed601"
+    sha256 cellar: :any, arm64_sequoia:     "10a02d5d1e335150902169210e5c6907510a95c53bf28d14f69dc0e43682aad8"
+    sha256 cellar: :any, arm64_linux:       "d901052afe62cc5990680fc4713a1b90f7cbaa642a4ccdaa7c21f2271bbd52ae"
+    sha256 cellar: :any, x86_64_linux:      "4bb44f52635ece95283560812cd5c897c2614e5a2faadeff11696e1ea2d0228d"
   end
 
   depends_on "cmake" => :build
-  depends_on "libomp"
+
+  on_macos do
+    depends_on "libomp"
+  end
+
+  deny_network_access!
 
   def install
     args = %w[

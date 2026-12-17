@@ -1,8 +1,8 @@
 class Dwarfs < Formula
   desc "Fast high compression read-only file system for Linux, Windows, and macOS"
   homepage "https://github.com/mhx/dwarfs"
-  url "https://github.com/mhx/dwarfs/releases/download/v0.15.3/dwarfs-0.15.3.tar.xz"
-  sha256 "2a9c6b7cb2841f3c7b75839da9326724a2817e4467b20e79e3e24c3eefc13eca"
+  url "https://github.com/mhx/dwarfs/releases/download/v0.15.10/dwarfs-0.15.10.tar.xz"
+  sha256 "036109bc210b5afa593a005f798918aacdd412a3d9dbf703bed2e70477454027"
   license "GPL-3.0-or-later"
 
   livecheck do
@@ -12,12 +12,12 @@ class Dwarfs < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "eb0df7e1ff55f49ac73430d2fba04f51783356ed5a4637150ace7ff4cfa39681"
-    sha256                               arm64_sequoia: "1fb61e84be8e29a982e9640037fe3d1918b8f2f3f98f414d50c79a8565477b2d"
-    sha256                               arm64_sonoma:  "7d02a75fd7989d7e563b6c7fa01be879c731ce8eeea9ca1fb2146b725f1d6409"
-    sha256 cellar: :any,                 sonoma:        "0621cdb883746e82f746782af5626cc72962b3a45c6addb2ec803d7a33cc444e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ca1dc50195afd13e63856de31e0d25933703adbe012edecfd01f41a4e075d187"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "225a82a5cc48d2014732c1dbb2dabbbddeeeb3dfe74cf99feb44abe0f9ac82b3"
+    manifest_sha256 "434b906c662850d294346e91a8f9fa1bc5f8e2f487d80d82049a003ca67dec0e"
+    sha256 cellar: :any, arm64_golden_gate: "5e05181690b5a7811e445cb5787654a8c89afce6afbaa4ed7ef77f9b907c027b"
+    sha256 cellar: :any, arm64_tahoe:       "c6144bd876c57ab6f34ed5624ac9a5f7f05d49d672d5d7d1f905901c5bc97923"
+    sha256 cellar: :any, arm64_sequoia:     "7eea38c0156f1e1e550a9cfbb3e0eccb728ec12f1bbd8e6551a86509826e9af6"
+    sha256 cellar: :any, arm64_linux:       "ca85e61ee50e4a2242c64e941705e704c11b3efbf46bfef9ee6dc794154dc876"
+    sha256 cellar: :any, x86_64_linux:      "3aec23fcf8b88f99a86af1927b4cd7076d7df2366d6f898ea4ef9ec5aaded565"
   end
 
   depends_on "cmake" => :build
@@ -31,7 +31,7 @@ class Dwarfs < Formula
   depends_on "libarchive"
   depends_on "lz4"
   depends_on "nlohmann-json"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "parallel-hashmap"
   depends_on "range-v3"
   depends_on "utf8cpp"
@@ -51,6 +51,8 @@ class Dwarfs < Formula
     build 1500
     cause "Not all required C++23 features are supported"
   end
+
+  deny_network_access!
 
   def install
     args = %W[

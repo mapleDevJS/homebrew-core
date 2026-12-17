@@ -1,43 +1,40 @@
 class Gurk < Formula
   desc "Signal Messenger client for terminal"
   homepage "https://github.com/boxdot/gurk-rs"
-  url "https://github.com/boxdot/gurk-rs/archive/refs/tags/v0.9.1.tar.gz"
-  sha256 "7947407eb548bb660227eb03987f7214a48bc92ce48e65ff88cf89ac94461a34"
+  url "https://github.com/boxdot/gurk-rs/archive/refs/tags/v0.11.0.tar.gz"
+  sha256 "b5e5d40a03a9b96795c406824fabd9feed281e8a4d5b49235bd75f1d06edcc9f"
   license "AGPL-3.0-only"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fb13b0ce2df0b87689ce9eb1ef24d53c0f7afbd38ef9bbb18b2b8ac8667402a2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1d6b5443f82ee030b60cfb7a7f1d16136aad597db7dae46de25419787eb4bfdf"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3724671b80098c974edd99588f92c4645c9d7157b49cfbd15d744ea0442cd1b3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e4920cf2ba637f27fd67a2a016847abc90ca000c9763ecb6514c392eb4589c57"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c6f66cb0837deeef53c8f9cef6e93ecc90702512ee12dd65700e82f6e880b858"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "716705c2c7d0635637562df3b714a14a826ce71ec306d8e2d83d1d41b6aa3ea3"
+    manifest_sha256 "247cfb913cff1462132134db7939aec1c98e74f154828e3b24a36c56b888d056"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "eeb799b1a836dfba06d1432264f0582c109ac61846d6016d7f360a90429252f2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d3716480f831ddc84851640edcbe9f46cb1960ae9bd668eb6d3c4960520f721b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "dc03d4ad8248a84fc4e0f189610269a6c939c9533d382181a0bf66694a9b8c6c"
+    sha256 cellar: :any,                 arm64_linux:       "563f48430584de1d074abcb69da08e93b6e4e5a3a7bf7360239848462c259a08"
+    sha256 cellar: :any,                 x86_64_linux:      "0cce3cad9107a445c05838aa89a51a98f7e1f9d972e391bb5ce8aa4480adde3b"
   end
 
   depends_on "pkgconf" => :build
   depends_on "protobuf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
-    # Ensure that the `openssl` crate picks up the intended library.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
-
     system "cargo", "install", *std_cargo_args
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/gurk --version")
 
-    begin
-      output_log = testpath/"output.log"
-      pid = spawn bin/"gurk", "--relink", [:out, :err] => output_log.to_s
+    output_log = testpath/"output.log"
+    with_test_process(bin/"gurk", "--relink", [:out, :err] => output_log.to_s) do
       sleep 2
       assert_match "Please enter your display name", output_log.read
-    ensure
-      Process.kill("TERM", pid)
-      Process.wait(pid)
     end
   end
 end

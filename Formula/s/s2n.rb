@@ -1,9 +1,10 @@
 class S2n < Formula
   desc "Implementation of the TLS/SSL protocols"
-  homepage "https://github.com/aws/s2n-tls"
-  url "https://github.com/aws/s2n-tls/archive/refs/tags/v1.7.2.tar.gz"
-  sha256 "3ca5361dabd2b041ba6d8c3fe73d1bc5a721dc5f62bbf71838010d1eddaa0cfd"
+  homepage "https://aws.github.io/s2n-tls/usage-guide/"
+  url "https://github.com/aws/s2n-tls/archive/refs/tags/v1.7.16.tar.gz"
+  sha256 "2e67f618d42bb03c9b96ce6caf071efbba48359bb9c9d65fe1d7ccb3ec301185"
   license "Apache-2.0"
+  compatibility_version 1
   head "https://github.com/aws/s2n-tls.git", branch: "main"
 
   livecheck do
@@ -12,16 +13,18 @@ class S2n < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "bda1015c8f5a962250b5afa5028d369a84ab36550db6e5ecc258f4a1121ab2e7"
-    sha256 cellar: :any,                 arm64_sequoia: "5a3ce251c964e7995a66c1c841d68542153abd8a16ae3a2a46a13cb9707d08e7"
-    sha256 cellar: :any,                 arm64_sonoma:  "d88902d8d819034f96d813a5d61f98a71969bcba0861fb938ca692808d2d9757"
-    sha256 cellar: :any,                 sonoma:        "9ca264364cf92994378a3b26ee38e939523e5c54f9e4253cac2df7053a96f93a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7d3db02f51cb8d2c4e9696bc00fc71aa6dd1d1cec60478ec980edf94b020aa85"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "68a49c44117a72ce8b6e7aad8abb5f7ccf518b1b48033adfc7562f25dea5429a"
+    manifest_sha256 "90f0b7268653137cceba9dbb564e5f70bfe8966a94219c9efb23bc9831fc1c24"
+    sha256 cellar: :any, arm64_golden_gate: "cdc3b09ba360555115abb18faed9685b372b830b901a535419d313be97659bb9"
+    sha256 cellar: :any, arm64_tahoe:       "95a190b7c6c1d6a0b1123e1aaa45bb9412c5be0f4e66321529d82e68750fc9b5"
+    sha256 cellar: :any, arm64_sequoia:     "d1752442ac904635bf3d74c61f5ae1a3404859b560c856e74102424d9d335b05"
+    sha256 cellar: :any, arm64_linux:       "3709f004b3ff211c7e6a33dc4c4072f3a4133f04645fe7549b4fbbf9b9014742"
+    sha256 cellar: :any, x86_64_linux:      "096f8c13dcd27e38ec822e2b2154fb0f7580ed007f407be45470e1963125f0e0"
   end
 
   depends_on "cmake" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build_static", "-DBUILD_SHARED_LIBS=OFF", *std_cmake_args

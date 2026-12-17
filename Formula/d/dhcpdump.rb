@@ -1,34 +1,38 @@
 class Dhcpdump < Formula
   desc "Monitor DHCP traffic for debugging purposes"
-  homepage "https://github.com/bbonev/dhcpdump"
-  url "https://github.com/bbonev/dhcpdump/releases/download/v1.10/dhcpdump-1.10.tar.xz"
-  sha256 "939bbf429cf46425cdd912486d0c2e25041ca4e7b6bd5bcf0f839e61a43a8604"
+  homepage "https://github.com/dhcpdump-org/dhcpdump"
+  url "https://github.com/dhcpdump-org/dhcpdump/releases/download/v2.02/dhcpdump-2.02.tar.xz"
+  sha256 "1ebf9e83258a3d4b2d32f6a58957efd2c1044a8bde90baed88eb7d65975aa6d7"
   license "BSD-2-Clause"
 
   livecheck do
     url :stable
     regex(/^v?(\d+(?:\.\d+)+)$/i)
+    strategy :github_latest
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "39614d4823ce76fbc86945ccc49f928fafe40feb69db968be35e344277e56238"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "64423f71b7329c84e68c15c5bcfafffd2320c1e162217fcc64708f2fed3a8c5c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "37c3d73c5be91e2e18e83f167978b9df24a909967ddc428e22377a969e8a2cf2"
-    sha256 cellar: :any_skip_relocation, sonoma:        "64a003cda0caa278f470e4372026370677e51d0fbd7fe480007b63057704e0b0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "db8fb7e6d259eafa1889dab5548fa25fa4daf47518d4e3eb9eefe7dce61d93b5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "088e0cfb92a8985ce563e6ec7c95df6eb39c3f7b1a18acd45464ec136a161cbd"
+    manifest_sha256 "9fc142d9bce552d7b7c10d2c4629ce228e565d1a09cac2845571dfaad4a39936"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "eab688432be1d7d822edae74a607cbea3f9e62267bb8f1d1c08a94687d9effc5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9373de2ece1b517793e5069d3b1e2f0f806da67e8482c1456e9164686f078d4b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "04ae7c8c07db75673776f0721b14472a1bf47204351f079b336aad5709889dd7"
+    sha256 cellar: :any,                 arm64_linux:       "35ad2c32c2979383bb676407ec85e0a6894ca5601489b9f2753a9644307553e0"
+    sha256 cellar: :any,                 x86_64_linux:      "251d0aa9c751182b50387dc07b1d8def16153885d730546326edd3130a4a6d8d"
   end
 
   uses_from_macos "libpcap"
 
+  deny_network_access!
+
   def install
-    inreplace "Makefile", "-Wl,-z,relro -Wl,-z,now", "" if OS.mac?
-    system "make", "CFLAGS=-DHAVE_STRSEP"
+    # the interactive TUI (-t) needs yascreen, which isn't packaged
+    system "make", "NO_TUI=1"
     bin.install "dhcpdump"
     man8.install "dhcpdump.8"
   end
 
   test do
-    system bin/"dhcpdump", "-h"
+    # live capture needs root; this capture holds no DHCP traffic, so nothing is printed
+    assert_empty shell_output("#{bin}/dhcpdump -r #{test_fixtures("test.pcap")} 2>&1")
   end
 end

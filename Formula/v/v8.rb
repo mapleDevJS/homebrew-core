@@ -3,8 +3,8 @@ class V8 < Formula
   homepage "https://v8.dev/docs"
   # Track V8 version from Chrome stable: https://chromiumdash.appspot.com/releases?platform=Mac
   # Check `brew livecheck --resources v8` for any resource updates
-  url "https://github.com/v8/v8/archive/refs/tags/14.6.202.26.tar.gz"
-  sha256 "9967736b8381fdf34de72c3f84eebbdb30a867cb94d9a8ff6993504549cc65b5"
+  url "https://github.com/v8/v8/archive/refs/tags/16.0.141.27.tar.gz"
+  sha256 "5404d96937279ca3b933aa025822e0a6c637ad93f90f6be4fc83ba689dd50c4b"
   license "BSD-3-Clause"
 
   livecheck do
@@ -24,19 +24,22 @@ class V8 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "c2c4b350695dfd65277a690d9b178ed22062cdea0d23730022836e1d347dd2bb"
-    sha256 cellar: :any,                 arm64_sequoia: "392d31610bd1b0177b666fe95dcf2125c751abc8e732b978b668c81043516842"
-    sha256 cellar: :any,                 arm64_sonoma:  "3710210fb8be5b3f5766556ce2d8178bd1c8911b87fa89850d16b9e82477193e"
-    sha256 cellar: :any,                 sonoma:        "3dca0f9ac63bd56cbfff5d20f49f71e0fbf7d6a3797874105244909cbd4b9875"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2bf0ab7ec28c0aff19bef09a399a1e752ae559374a8849236d103f0d329c6a50"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "855f737f074644ae183b72f05dee11416db263baae8eea8a12cb51ccd6529208"
+    manifest_sha256 "41d804c49fd6e4c5329d19691c5e44781b73f1ef17d85e8b90e29d091f3e7fc0"
+    sha256 cellar: :any, arm64_golden_gate: "8c8e23bec3a53fe7a5b7b9c17ae5bba1ceb0512a140b7a460c787efb20dc313d"
+    sha256 cellar: :any, arm64_tahoe:       "724a047976eeb4ebb4dad0c5fea9293b11df1297b21c3165f00c3c4715267958"
+    sha256 cellar: :any, arm64_sequoia:     "caf6c08eb0c8353b72b6e2e7947331d385815e039090048f5f0180d310d24379"
+    sha256 cellar: :any, arm64_linux:       "92a3b21545d470621d904618f322da4fe419ee92f99880ee4bebcfd386a87cd6"
+    sha256 cellar: :any, x86_64_linux:      "56c980a27f1395f509cc47194536a4e9cc6222e8f2e089d1580a923c64888edf"
   end
 
   depends_on "llvm" => :build
   depends_on "ninja" => :build
-  depends_on xcode: ["10.0", :build] # for xcodebuild, min version required by v8
 
   uses_from_macos "python" => :build
+
+  on_macos do
+    depends_on xcode: ["10.0", :build] # for xcodebuild, min version required by v8
+  end
 
   on_linux do
     depends_on "lld" => :build
@@ -53,48 +56,59 @@ class V8 < Formula
   end
 
   # Look up the correct resource revisions in the DEP file of the specific releases tag
-  # e.g. for CIPD dependency gn: https://chromium.googlesource.com/v8/v8.git/+/refs/tags/<version>/DEPS#74
+  # e.g. for CIPD dependency gn: https://chromium.googlesource.com/v8/v8.git/+/refs/tags/<version>/DEPS#99
   resource "gn" do
     url "https://gn.googlesource.com/gn.git",
-        revision: "103f8b437f5e791e0aef9d5c372521a5d675fabb"
-    version "103f8b437f5e791e0aef9d5c372521a5d675fabb"
+        revision: "5471d5170db5af2d4254ee982a969a06a460aedb"
+    version "5471d5170db5af2d4254ee982a969a06a460aedb"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(/["']gn_version["']:\s*["']git_revision:([0-9a-f]+)["']/i)
+      regex(/["']gn_version["']:\s*["']git_revision:(\h+)["']/i)
     end
   end
 
   resource "build" do
     url "https://chromium.googlesource.com/chromium/src/build.git",
-        revision: "483cecced32ce8b098d65eb08eb77925afa90bec"
-    version "483cecced32ce8b098d65eb08eb77925afa90bec"
+        revision: "0e7665318ab25500acb6694530da656387a5b9e8"
+    version "0e7665318ab25500acb6694530da656387a5b9e8"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/chromium/src/build\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/chromium/src/build\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
   resource "buildtools" do
     url "https://chromium.googlesource.com/chromium/src/buildtools.git",
-        revision: "6a18683f555b4ac8b05ac8395c29c84483ac9588"
-    version "6a18683f555b4ac8b05ac8395c29c84483ac9588"
+        revision: "828c029ac3a096297bb43eab03549e904a5fe488"
+    version "828c029ac3a096297bb43eab03549e904a5fe488"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/chromium/src/buildtools\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/chromium/src/buildtools\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
   resource "third_party/abseil-cpp" do
     url "https://chromium.googlesource.com/chromium/src/third_party/abseil-cpp.git",
-        revision: "6d5ac0f7d3f0af5d13b78044fc31c793aa3549f8"
-    version "6d5ac0f7d3f0af5d13b78044fc31c793aa3549f8"
+        revision: "0ae72b8d8f558a4e711d087951c107033ddfcc45"
+    version "0ae72b8d8f558a4e711d087951c107033ddfcc45"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/chromium/src/third_party/abseil-cpp\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/chromium/src/third_party/abseil-cpp\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
+    end
+  end
+
+  resource "third_party/boringssl/src" do
+    url "https://boringssl.googlesource.com/boringssl.git",
+        revision: "a003590712db258f80de823b660ee788589c98cf"
+    version "a003590712db258f80de823b660ee788589c98cf"
+
+    livecheck do
+      url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
+      regex(%r{["']/boringssl\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
@@ -105,73 +119,84 @@ class V8 < Formula
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/external/github\.com/jk-jeon/dragonbox\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/external/github\.com/jk-jeon/dragonbox\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
   resource "third_party/fast_float/src" do
     url "https://chromium.googlesource.com/external/github.com/fastfloat/fast_float.git",
-        revision: "cb1d42aaa1e14b09e1452cfdef373d051b8c02a4"
-    version "cb1d42aaa1e14b09e1452cfdef373d051b8c02a4"
+        revision: "517e6b8e008341fc4ebf80cc709d8b51610a888e"
+    version "517e6b8e008341fc4ebf80cc709d8b51610a888e"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/external/github.com/fastfloat/fast_float\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/external/github.com/fastfloat/fast_float\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
   resource "third_party/fp16/src" do
     url "https://chromium.googlesource.com/external/github.com/Maratyszcza/FP16.git",
-        revision: "3d2de1816307bac63c16a297e8c4dc501b4076df"
-    version "3d2de1816307bac63c16a297e8c4dc501b4076df"
+        revision: "782eea126dc5c755827be751a099eb01826175cf"
+    version "782eea126dc5c755827be751a099eb01826175cf"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/external/github.com/Maratyszcza/FP16\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/external/github.com/Maratyszcza/FP16\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
   resource "third_party/googletest/src" do
     url "https://chromium.googlesource.com/external/github.com/google/googletest.git",
-        revision: "4fe3307fb2d9f86d19777c7eb0e4809e9694dde7"
-    version "4fe3307fb2d9f86d19777c7eb0e4809e9694dde7"
+        revision: "29c6d63146d587e062217a5dfbbbaaedfab04f9e"
+    version "29c6d63146d587e062217a5dfbbbaaedfab04f9e"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/external/github.com/google/googletest\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/external/github.com/google/googletest\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
   resource "third_party/highway/src" do
     url "https://chromium.googlesource.com/external/github.com/google/highway.git",
-        revision: "84379d1c73de9681b54fbe1c035a23c7bd5d272d"
-    version "84379d1c73de9681b54fbe1c035a23c7bd5d272d"
+        revision: "2607d3b5b0113992fe84d3848859eae13b3b52c1"
+    version "2607d3b5b0113992fe84d3848859eae13b3b52c1"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/external/github.com/google/highway\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/external/github.com/google/highway\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
   resource "third_party/icu" do
     url "https://chromium.googlesource.com/chromium/deps/icu.git",
-        revision: "a86a32e67b8d1384b33f8fa48c83a6079b86f8cd"
-    version "a86a32e67b8d1384b33f8fa48c83a6079b86f8cd"
+        revision: "d3c612f4414600bd06a68db89944df130b5bc248"
+    version "d3c612f4414600bd06a68db89944df130b5bc248"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/chromium/deps/icu\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/chromium/deps/icu\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
   resource "third_party/jinja2" do
     url "https://chromium.googlesource.com/chromium/src/third_party/jinja2.git",
-        revision: "c3027d884967773057bf74b957e3fea87e5df4d7"
-    version "c3027d884967773057bf74b957e3fea87e5df4d7"
+        revision: "fde3c16799bd5937e4f15aedc9037c89f96236b9"
+    version "fde3c16799bd5937e4f15aedc9037c89f96236b9"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/chromium/src/third_party/jinja2\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/chromium/src/third_party/jinja2\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
+    end
+  end
+
+  resource "third_party/llvm-libc/src" do
+    url "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libc.git",
+        revision: "e729ea8b8892a6ad7274c685b5a20ac94a213d2f"
+    version "e729ea8b8892a6ad7274c685b5a20ac94a213d2f"
+
+    livecheck do
+      url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
+      regex(%r{["']/external/github.com/llvm/llvm-project/libc\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
@@ -182,48 +207,56 @@ class V8 < Formula
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/chromium/src/third_party/markupsafe\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/chromium/src/third_party/markupsafe\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
   resource "third_party/partition_alloc" do
     url "https://chromium.googlesource.com/chromium/src/base/allocator/partition_allocator.git",
-        revision: "936619c71ecb17c0e2482cf86be3f3f417b2f683"
-    version "936619c71ecb17c0e2482cf86be3f3f417b2f683"
+        revision: "808d505d06473f797f233cfbb3158939a3c52a3d"
+    version "808d505d06473f797f233cfbb3158939a3c52a3d"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(/["']partition_alloc_version["']:\s*["']([0-9a-f]+)["']/i)
+      regex(/["']partition_alloc_version["']:\s*["'](\h+)["']/i)
     end
   end
 
   resource "third_party/simdutf" do
     url "https://chromium.googlesource.com/chromium/src/third_party/simdutf.git",
-        revision: "93b35aec29256f705c97f675fe4623578bd7a395"
-    version "93b35aec29256f705c97f675fe4623578bd7a395"
+        revision: "f7356eed293f8208c40b3c1b344a50bd70971983"
+    version "f7356eed293f8208c40b3c1b344a50bd70971983"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/chromium/src/third_party/simdutf["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/chromium/src/third_party/simdutf["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
   resource "third_party/zlib" do
     url "https://chromium.googlesource.com/chromium/src/third_party/zlib.git",
-        revision: "980253c1cc835c893c57b5cfc10c5b942e10bc46"
-    version "980253c1cc835c893c57b5cfc10c5b942e10bc46"
+        revision: "02826dbec8efeccfcd8960142c75fd704f0ddd03"
+    version "02826dbec8efeccfcd8960142c75fd704f0ddd03"
 
     livecheck do
       url "https://raw.githubusercontent.com/v8/v8/refs/tags/#{LATEST_VERSION}/DEPS"
-      regex(%r{["']/chromium/src/third_party/zlib\.git["']\s*\+\s*["']@["']\s*\+\s*["']([0-9a-f]+)["']}i)
+      regex(%r{["']/chromium/src/third_party/zlib\.git["']\s*\+\s*["']@["']\s*\+\s*["'](\h+)["']}i)
     end
   end
 
-  def install
-    # Workaround for an error: no member named 'powl' in namespace 'std'
-    inreplace "src/objects/js-duration-format.cc", "std::powl", "powl"
+  deny_network_access!
 
+  def install
     resources.each { |r| r.stage(buildpath/r.name) }
+
+    # `internal_allocator_forward.h` uses `size_t` without <cstddef>, which libstdc++ doesn't provide via <new>.
+    # Remove when partition_alloc includes it.
+    inreplace "third_party/partition_alloc/src/partition_alloc/internal_allocator_forward.h",
+              "#include <new>\n", "#include <cstddef>\n#include <new>\n"
+
+    # `-fno-module-local-hints` is newer than the latest `llvm` release
+    # Remove when `llvm` includes https://github.com/llvm/llvm-project/pull/228074
+    inreplace "build/config/compiler/BUILD.gn", "cflags += [ \"-fno-module-local-hints\" ]", ""
 
     # Build gn from source and add it to the PATH
     cd "gn" do
@@ -253,26 +286,24 @@ class V8 < Formula
       enable_rust:                  false,
       use_sysroot:                  false,
       v8_enable_temporal_support:   false,
+      v8_enable_ecma402_icu4x:      false, # requires the Rust `icu_capi` crate
+      v8_enable_sandbox:            false, # sandbox is not supported by use_custom_libcxx: false
+      v8_use_metagen:               false, # metagen needs the unvendored `llvm-libclang`
     }
 
-    # workaround to use shim to compile v8
-    llvm = Formula["llvm"]
-    clang_base_path = buildpath/"clang"
-    clang_base_path.install_symlink (llvm.opt_prefix.children - [llvm.opt_bin])
-    (clang_base_path/"bin").install_symlink llvm.opt_bin.children
-    %w[clang clang++].each do |compiler|
-      rm(clang_base_path/"bin"/compiler)
-      (clang_base_path/"bin"/compiler).write_env_script Superenv.shims_path/"llvm_#{compiler}", _skip: ""
-      chmod "+x", clang_base_path/"bin"/compiler
-    end
-
     # uses Homebrew clang instead of Google clang
-    gn_args[:clang_base_path] = "\"#{clang_base_path}\""
+    llvm = Formula["llvm"]
+    gn_args[:clang_base_path] = "\"#{llvm.opt_prefix}\""
     gn_args[:clang_version] = "\"#{llvm.version.major}\""
 
     if OS.linux?
-      ENV["AR"] = DevelopmentTools.locate("ar")
-      ENV["NM"] = DevelopmentTools.locate("nm")
+      ENV["AR"] = llvm.opt_bin/"llvm-ar"
+      ENV["NM"] = llvm.opt_bin/"llvm-nm"
+      # unbundle toolchain uses separate host toolchain and reads BUILD_* variables
+      ENV["BUILD_CC"]  = ENV["CC"]
+      ENV["BUILD_CXX"] = ENV["CXX"]
+      ENV["BUILD_AR"]  = ENV["AR"]
+      ENV["BUILD_NM"]  = ENV["NM"]
       gn_args[:use_sysroot] = false # don't use sysroot
       gn_args[:custom_toolchain] = "\"//build/toolchain/linux/unbundle:default\"" # uses system toolchain
       gn_args[:host_toolchain] = "\"//build/toolchain/linux/unbundle:default\"" # to respect passed LDFLAGS
@@ -288,8 +319,8 @@ class V8 < Formula
     # Transform to args string
     gn_args_string = gn_args.map { |k, v| "#{k}=#{v}" }.join(" ")
 
-    # Build with gn + ninja
-    system "gn", "gen", "--args=#{gn_args_string}", "out.gn"
+    # Build with gn + ninja, using system Python instead of the hermetic CPython CIPD package
+    system "gn", "gen", "--args=#{gn_args_string}", "--script-executable=python3", "out.gn"
     system "ninja", "-j", ENV.make_jobs, "-C", "out.gn", "-v", "d8"
 
     # Install libraries and headers into libexec so d8 can find them, and into standard directories
@@ -326,8 +357,8 @@ class V8 < Formula
       }
     CPP
 
-    # link against installed libc++
-    system ENV.cxx, "-std=c++20", "test.cpp",
+    # link against installed libc++; V8 15.4 headers require the CppGC microtask queue define
+    system ENV.cxx, "-std=c++20", "-DV8_CPPGC_MICROTASK_QUEUE", "test.cpp",
                     "-I#{include}", "-L#{lib}",
                     "-Wl,-rpath,#{libexec}",
                     "-lv8", "-lv8_libplatform"

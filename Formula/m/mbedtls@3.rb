@@ -1,8 +1,8 @@
 class MbedtlsAT3 < Formula
   desc "Cryptographic & SSL/TLS library"
-  homepage "https://tls.mbed.org/"
-  url "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.6/mbedtls-3.6.6.tar.bz2"
-  sha256 "8fb65fae8dcae5840f793c0a334860a411f884cc537ea290ce1c52bb64ca007a"
+  homepage "https://www.trustedfirmware.org/projects/mbed-tls/"
+  url "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2"
+  sha256 "bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b"
   license "Apache-2.0"
   compatibility_version 1
 
@@ -12,12 +12,12 @@ class MbedtlsAT3 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a363a40850d5eb49bd11028879d2b312eafb9b7b38fefb5cf089014ae3e428f7"
-    sha256 cellar: :any,                 arm64_sequoia: "b3485e10f62304b4b61af65f7b4e0fa9331687b0c74642e50019adf2e7c7ffd2"
-    sha256 cellar: :any,                 arm64_sonoma:  "14ce5476ba9ec9c22b163ef50ae17b89500716d1084a1c6d893ccd9935713011"
-    sha256 cellar: :any,                 sonoma:        "6dad4026c51512381cab9ac7a82e041a2a1cee120c23b869c97822b45e20daa7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3a416c0fe1570337994e7ad7c5bbb6e1110c81abac768fc0a8837e60f9ae9426"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "78735c99e399005253f01a93ed4beab4e30600a749f96c4641309b4a1c5d89d2"
+    manifest_sha256 "7d14daab28c0620ef31cf2172d35bb3889070dd8aa7705b5ec3704c1d789ee65"
+    sha256 cellar: :any, arm64_golden_gate: "fd87eb9ce5612a9510d85130b036d8c2b34798d3128f53d992702c2f8276e5f5"
+    sha256 cellar: :any, arm64_tahoe:       "962810743b805cd8ddadc42b8e3c202463d521557a23b7ea972fa9ee2375989f"
+    sha256 cellar: :any, arm64_sequoia:     "4f12bfd22f62f27d11001294032c6e5fc6fa0ff4e2709c8bee29680765ffe787"
+    sha256 cellar: :any, arm64_linux:       "43a259f6d0dad1e677718e88b5a53e96f254a7bb3a9263890f368020e6098157"
+    sha256 cellar: :any, x86_64_linux:      "b9d85d0e42808636ae73d62a8a3245e9b97ebc4dcc6391b5a9a53bad3d34f327"
   end
 
   keg_only :versioned_formula
@@ -29,6 +29,8 @@ class MbedtlsAT3 < Formula
   depends_on "cmake" => :build
 
   uses_from_macos "python" => :build
+
+  deny_network_access!
 
   def install
     inreplace "include/mbedtls/mbedtls_config.h" do |s|

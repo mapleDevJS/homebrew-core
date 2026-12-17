@@ -21,10 +21,13 @@ class PariGalpol < Formula
 
   bottle do
     rebuild 3
+    manifest_sha256 "34357f75b011739edcd72a4fe701513cbeaf655bc556590a162d397a231e5d08"
     sha256 cellar: :any_skip_relocation, all: "4ebe913118141c4a65980a4c7f80106939b7ae2d7f1d0471535f7edcc36b24af"
   end
 
   depends_on "pari"
+
+  deny_network_access!
 
   def install
     Dir.glob("galpol/*/**/*").each do |path|
@@ -36,7 +39,7 @@ class PariGalpol < Formula
   end
 
   test do
-    assert_equal "5", pipe_output("#{Formula["pari"].opt_bin}/gp -q", "galoisgetpol(8)").chomp
-    assert_equal "\"C3 : C4\"", pipe_output("#{Formula["pari"].opt_bin}/gp -q", "galoisgetname(12,1)").chomp
+    assert_equal "5", pipe_output("#{formula_opt_bin("pari")}/gp -q", "galoisgetpol(8)").chomp
+    assert_equal "\"C3 : C4\"", pipe_output("#{formula_opt_bin("pari")}/gp -q", "galoisgetname(12,1)").chomp
   end
 end

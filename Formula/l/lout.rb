@@ -1,18 +1,20 @@
 class Lout < Formula
   desc "Text formatting like TeX, but simpler"
   homepage "https://savannah.nongnu.org/projects/lout"
-  url "https://github.com/william8000/lout/archive/refs/tags/3.43.3.tar.gz"
-  sha256 "e46c086277c421953bb4a63f7d5f4b2b892db1e31d59bde9ce2a14d082abfab0"
+  url "https://github.com/william8000/lout/archive/refs/tags/3.43.5.tar.gz"
+  sha256 "4fad5c0a23d42e05e127fa236b1bd60693829d61d98dcf2bec5d80b1a212bdaf"
   license "GPL-3.0-or-later"
 
   bottle do
-    sha256 arm64_tahoe:   "a1afa5a52f5b999a4faedd548c53df1ee3d17e47f6f32031e2b056334e738a82"
-    sha256 arm64_sequoia: "3c17b8b0e86ff28cb12003b6bfbb99d446b28ae0bc4aec34d1fe6a4e34b53d22"
-    sha256 arm64_sonoma:  "52bfa6645aeb972c156d84e136ff9fc6087afb403ac2cf5a50d886e7821409ed"
-    sha256 sonoma:        "4962fe83929db8cfa8e540db1895aa4af1fc15332aace87eb4349446d872fd3d"
-    sha256 arm64_linux:   "47228ee2a75ab6708d6223724920b60c530d321e5cd7da70d237aea3bf909730"
-    sha256 x86_64_linux:  "d1e920405f03ab021f8b7f4a00cb04891e7d60791255349a3e91921ad89ac35c"
+    manifest_sha256 "6e04355635f8a19818405582ae5cc3fdff379a40d6ad76463e8bed9006cf42f8"
+    sha256 arm64_golden_gate: "a90921901e3a5630133c727943b19f8143a6752aff153c630dfbd1de14169d2e"
+    sha256 arm64_tahoe:       "b7af67416857be3856f6cd8257ceb82d5668f54c2489f06674d160282ffbaee1"
+    sha256 arm64_sequoia:     "665f45abfea4ae42da28e05992734db9151094b20a834a1a908d6ff192886fbc"
+    sha256 arm64_linux:       "c71425ce3c6d3a0167e8033fe6b8998da0e438a17797801da5610b097a3391cf"
+    sha256 x86_64_linux:      "84f904b29fde26f1b1b7f19f4a30070adad9bd3036b1ec820b04af25814895cc"
   end
+
+  deny_network_access!
 
   def install
     bin.mkpath

@@ -1,30 +1,32 @@
 class Ldcli < Formula
   desc "CLI for managing LaunchDarkly feature flags"
   homepage "https://launchdarkly.com/docs/home/getting-started/ldcli"
-  url "https://github.com/launchdarkly/ldcli/archive/refs/tags/v2.2.0.tar.gz"
-  sha256 "71c2547ec091fec2fa481a36d64114dff767a80503dbbfb49b94bae41fafd496"
+  url "https://github.com/launchdarkly/ldcli/archive/refs/tags/v3.16.0.tar.gz"
+  sha256 "ac06d967db75d1256cd73b88fabc41bdae20b57efeea148dd13611c9b740e566"
   license "Apache-2.0"
   head "https://github.com/launchdarkly/ldcli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6bad3091ff64b14a85e1cb2e2009a63e52e3dd048fa17325ea8467467a2ea243"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e65dd7657534c820928935f70ca48238ab97fcbb2807661f98115a69ed9a92fc"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d3e828cb0555e5bf11fb85df4466703de215c9c07e62a3a2063308e74b6d0c3d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0abf051719a2d28229b843a07d485b784b1b228c3c1c97cd566ead38565926fa"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "934b9872ee56dfaa26efd4f3d7353047023f226fa337a90f3af281640a594967"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "84099d8090c65abb09415a06268f76a3852cf02aec83a1a3b99c64f8d0934ddd"
+    manifest_sha256 "a5ec64fa27538fdc54fbb5779c734f000bb27c4dd765784c6d7732644071c8f7"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0013fb183656c7240e560cd14bbcebacf2319e8904b678c21f8c659c01103c52"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5d4c3f785c670b68276ddc6ff46f64e65bc4e04afeac0c2eb83d36a51c6b78f5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4ae2aa72aec5b87a5efdbacfd60d79d343242009212dbac3250994b5c5453715"
+    sha256 cellar: :any,                 arm64_linux:       "2cb52f4d52275a16d688434feeeeb644e77d011999344170575278ed8b2a67a1"
+    sha256 cellar: :any,                 x86_64_linux:      "b98da6cc7cecb326a08ac9867e9e34fe674503ab5ce31a57e5b0894fa321dfbd"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = "1"
 
-    ldflags = %W[
-      -s -w
-      -X main.version=#{version}
-    ]
-    system "go", "build", *std_go_args(ldflags:)
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}")
 
     generate_completions_from_executable(bin/"ldcli", shell_parameter_format: :cobra)
   end

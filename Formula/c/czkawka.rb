@@ -1,18 +1,19 @@
 class Czkawka < Formula
   desc "Duplicate file utility"
   homepage "https://github.com/qarmin/czkawka"
-  url "https://github.com/qarmin/czkawka/archive/refs/tags/11.0.1.tar.gz"
-  sha256 "8a6e3f634bfd2b6ed9b7f8634e7405ebb6d756f20bcdd99d15028ffb6b030eca"
+  url "https://github.com/qarmin/czkawka/archive/refs/tags/12.0.2.tar.gz"
+  sha256 "b9e1722ac2625aa0c5861eac6499cafe9e4e7cc0bc9a429c8c3ad6c1e8cd68f1"
   license all_of: ["MIT", "CC-BY-4.0"]
   head "https://github.com/qarmin/czkawka.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1b1137ad14a3250af05268e885371bb199becdfe7d32284446071073771e755e"
-    sha256 cellar: :any,                 arm64_sequoia: "be7130f184c8c7971eb969f8e498c18f773a6ad108bfaeb5e30b20940c752be6"
-    sha256 cellar: :any,                 arm64_sonoma:  "e480ebc78cc41f7661215626ebb0d17e6246aa2f228f70176800b1d6bca5a68f"
-    sha256 cellar: :any,                 sonoma:        "2ecd2be335f5e988461b7808eae9d0834ab5b6c0c8a397fbac9c3f7b8a8c306f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "95d0d648452d82c9faf8b2a72871dfa0d5ceb94118cc029f76ce3e548503390c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f642d209d45b9316ca74edeb7f8da1b31ebfd0867471fa0d78381590fa604590"
+    manifest_sha256 "b943e05da11d6e6eae3b7116e07d67c1510590b2e615125ec4d0394334c6fe4d"
+    sha256 cellar: :any, arm64_golden_gate: "11a32f82785ff96537f5bb64a72be6b1829f585e137e786375bd8d483e96e4f8"
+    sha256 cellar: :any, arm64_tahoe:       "513666a7487a0ab16a9818e1daa75cc045279ad7d742b4de45380e6871a84f9c"
+    sha256 cellar: :any, arm64_sequoia:     "3f92eaea49acc4c8e885f7ff3ff363761337d09a82e4f95725d0aa9eb8694229"
+    sha256 cellar: :any, arm64_sonoma:      "300e57b54a53c1f781b83df2cf3a5ecdde4005e834e53e0ed8bcf6965f9b38b7"
+    sha256 cellar: :any, arm64_linux:       "ba3de80035aeeb5ce460bce3c5385facdcca2e7ca41671db4335219a49de561e"
+    sha256 cellar: :any, x86_64_linux:      "bf79065804f142f0270c8c03ce8214ae295b0fb52d31e8f910a9688f00f8f70a"
   end
 
   depends_on "rust" => :build
@@ -37,6 +38,12 @@ class Czkawka < Formula
     depends_on "harfbuzz"
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     features = %w[heif libraw libavif]
     %w[czkawka_cli czkawka_gui krokiet].each do |cmd|
@@ -44,9 +51,8 @@ class Czkawka < Formula
     end
   end
 
-  def post_install
-    system "#{Formula["glib"].opt_bin}/glib-compile-schemas", "#{HOMEBREW_PREFIX}/share/glib-2.0/schemas"
-    ENV.prepend_path "XDG_DATA_DIRS", HOMEBREW_PREFIX/"share"
+  post_install_steps do
+    compile_gsettings_schemas
   end
 
   def caveats

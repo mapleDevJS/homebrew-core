@@ -1,30 +1,40 @@
 class Vapor < Formula
   desc "Command-line tool for Vapor (Server-side Swift web framework)"
   homepage "https://vapor.codes"
-  url "https://github.com/vapor/toolbox/archive/refs/tags/20.0.0.tar.gz"
-  sha256 "b3b215a69ae8b5235d4f37229313ee1947de5c5b9ad2142a76b17c105dd758cf"
+  url "https://github.com/vapor/toolbox/archive/refs/tags/20.0.2.tar.gz"
+  sha256 "7891c84f8d58fb4724054c69feb803181c27238579f4554ce8e300228004df14"
   license "MIT"
   head "https://github.com/vapor/toolbox.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ad33e861b01620717b6a38a87ff83fe4b79e3447067be1eede4db6d2fa544bc0"
-    sha256 cellar: :any,                 arm64_sequoia: "9db6e2d0f5e2c9d5dea8f930db379e2f8a899d5af09f402d29521074cb05afdd"
-    sha256                               arm64_linux:   "b91ac9e335b8342682cf2032ea9a91336c870f01ebad067ce2bb1523ada305aa"
-    sha256                               x86_64_linux:  "7d4caa94d7be2095ee335b2c954bea42d308e4f79aa641bf4d345671bb8445f1"
+    rebuild 1
+    manifest_sha256 "63c1d6a3a2ffad0e21a7b3693f12262f39f7ccde74d645548bb9633619ee194a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "648947c1a7ee2636b801057f502e529edac0aa87cf1f37c96508abcaa0f43fe4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6d7141680a4ae37fc708f0c89a13e3e3f80d24133f951514042ce9b2e724960d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "46f4b86f2f0e4ac77a3c4f83951fb044a4ce019372fe0a74f45b961f13df05c6"
+    sha256 cellar: :any,                 arm64_linux:       "4259332f366f8de7c4852127f4f13f443db6ca6a1ac11d74ea77010d22990db0"
+    sha256 cellar: :any,                 x86_64_linux:      "a0780e507e178ee981f0d5afaa9d83ae752890e3a7832f7f4e1ae2f7a34fd9f4"
   end
 
   depends_on xcode: ["26.0", :build]
-  depends_on macos: :sequoia
 
   uses_from_macos "swift" => :build
 
+  on_macos do
+    depends_on macos: :sequoia
+  end
+
+  # Test clones the project template from GitHub
+  allow_network_access! :test
+
+  def fetch
+    # SwiftPM tries to apply its own sandbox, which cannot nest inside the
+    # build sandbox; Homebrew's sandbox still confines the whole process.
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
+
   def install
-    args = if OS.mac?
-      ["--disable-sandbox"]
-    else
-      ["--static-swift-stdlib"]
-    end
-    system "swift", "build", *args, "-c", "release", "-Xswiftc", "-cross-module-optimization"
+    system "swift", "build", *std_swift_args
     bin.install ".build/release/vapor"
   end
 

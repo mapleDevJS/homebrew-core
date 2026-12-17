@@ -1,17 +1,19 @@
 class FfcH < Formula
   desc "Single-header C99 accelerated float/double parsing"
   homepage "https://github.com/kolemannix/ffc.h"
-  url "https://github.com/kolemannix/ffc.h/archive/refs/tags/v26.03.4-test.tar.gz"
-  version "26.03.4-test"
-  sha256 "2a89445d5d29e4a24e00eb9b0c7167286a6d38216c238069b6be512fe0568f95"
+  url "https://github.com/kolemannix/ffc.h/archive/refs/tags/v26.09.01.tar.gz"
+  sha256 "ad5c2fa0dd980aa40eb1cb78bad333387d4b8f14f6300d66063c533430faa618"
   license "Apache-2.0"
   head "https://github.com/kolemannix/ffc.h.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "3f9022900ce2b6a548287f7842ab9dfde151058c9c4edfce2fc89ed0689538b6"
+    manifest_sha256 "7add57c0b72c60a7786bf7e8e6790434251961726b54b8ee07e2d02e1172d28e"
+    sha256 cellar: :any_skip_relocation, all: "1f1690dcf82b6729b44e933db4aeb0b75a119d4726b35965c16c66ac6849cf10"
   end
 
   depends_on "cmake" => [:build, :test]
+
+  deny_network_access!
 
   def install
     args = %w[-DFETCHCONTENT_SOURCE_DIR_SUPPLEMENTAL_TEST_FILES=/dev/null] # unused
@@ -59,8 +61,8 @@ class FfcH < Formula
       target_link_libraries(ffc_install_test PRIVATE ffc::ffc)
     CMAKE
     ENV.prepend_path "CMAKE_PREFIX_PATH", prefix
-    system "cmake", "."
-    system "cmake", "--build", "."
-    system "./ffc_install_test"
+    system "cmake", "-S", ".", "-B", "build"
+    system "cmake", "--build", "build"
+    system "build/ffc_install_test"
   end
 end

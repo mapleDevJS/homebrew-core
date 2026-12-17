@@ -1,8 +1,8 @@
 class TyposCli < Formula
   desc "Source code spell checker"
   homepage "https://github.com/crate-ci/typos"
-  url "https://github.com/crate-ci/typos/archive/refs/tags/v1.45.0.tar.gz"
-  sha256 "f7bd2b353818b4e6a2710c30b11f9d4ec62672d6f0c0f7186f6e84140f290d2a"
+  url "https://github.com/crate-ci/typos/archive/refs/tags/v1.53.0.tar.gz"
+  sha256 "ff47281e0ca32edd8489910d5e34c74236b65ccb271acc5f92c7d32eff8012a4"
   license any_of: ["Apache-2.0", "MIT"]
 
   livecheck do
@@ -11,15 +11,21 @@ class TyposCli < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e832487f8d6375f335a0949b9f586575d569015c546df81f9b0991d16fffd90e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a6b4dfa758f9ba4d29a8791e70e5f15a74e7d8ebdde0746fa1c26af7d06467c4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "158896f6c20fc15486b8dcfec4514b1170cd829a662cfc3ab7929c806d682cf8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f64b8bf29794d660a41e32ce3f4b4c3dcacf763506a545f753e59a6cbe720083"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "53229bbdec7035124289024a5beb2c007feec85e6d386329cf769f7de7e6843b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1ede29533307ce09fc83b6bc7245afb5e848f0389841b3adc9c884f55a61615b"
+    manifest_sha256 "630682d1ae01bdd59bb8e4e7ded337d31392a6bdb716762658e55e63a038b0bf"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a59b4b8b506f79ee20162d651db2f4c71aa53e20818d935f6f9d8b6dc5a173ef"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ec466231ff8e95f0efd66f90b1aee285c7eac7d2221f832db9f65aa993cdbe27"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ed4063f8e15ff1310fc899a607b020cf6c6088097fd9373c9051bcb7c8406d68"
+    sha256 cellar: :any,                 arm64_linux:       "2bc286dce5eda62eae31d17e00e82af5511a1ebd067c1626632d25de06da1621"
+    sha256 cellar: :any,                 x86_64_linux:      "5d7741624fdec92afdfc71f6f361e1b8ed2c7e46c3ecd103bb74b835363b2e4c"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "crates/typos-cli")

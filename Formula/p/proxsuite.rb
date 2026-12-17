@@ -1,36 +1,44 @@
 class Proxsuite < Formula
   desc "Advanced Proximal Optimization Toolbox"
   homepage "https://github.com/Simple-Robotics/proxsuite"
-  url "https://github.com/Simple-Robotics/proxsuite/releases/download/v0.7.2/proxsuite-0.7.2.tar.gz"
-  sha256 "dedda8e06b2880f99562622368abb0c0130cc2ab3bff0dc0b26477f88458a136"
+  url "https://github.com/Simple-Robotics/proxsuite/archive/refs/tags/v0.8.4.tar.gz"
+  sha256 "54e1a9722786e7c064834677ba05d4708d523fbc8533adea9effa9c4451579a3"
   license "BSD-2-Clause"
   head "https://github.com/Simple-Robotics/proxsuite.git", branch: "devel"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "2912fb63e15581feb0bb390fd5ed3e525c46bcb7b6781d12bd813dfe6282ce59"
-    sha256 cellar: :any,                 arm64_sequoia: "493ab8fd75c3da238ccf667516e248abfde1a8feb04ab5a6ce6813c7f35631ad"
-    sha256 cellar: :any,                 arm64_sonoma:  "d0484ed787682b90d87bfb5bb834b88e68ea04ac9d9fed36f27defa821469225"
-    sha256 cellar: :any,                 sonoma:        "3ff24000da0064252d189835999b4775042709339922ac3891c75c7201a91a08"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "696c5bd08330dba311f390d3aa3be29016d4d74ebc7d714bf2aee89c31580537"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bd84dda9a674cf2ff721ce5cd3a2b62d03977601306072a905adec2559de78e2"
+    manifest_sha256 "428963f2a9885e87dae6180cfeed63ae8787d9a6375f052e6d971d1296fc02e0"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e8ddb605f47a24575a901c3c8a5f4013cb332b9fa4a1d941243482d916ff7956"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f0d1e1392c544c2d48c43031e1ae22ef305037b6bf872aca784982088ea08916"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b493370fe4b4b45f6cb2e862eef1771e678a48c501252b1ee2131e09597c9a42"
+    sha256 cellar: :any,                 arm64_linux:       "7310dbd6bf2ae99edd0edf908931225398a62b4693003358afbe98db70b21185"
+    sha256 cellar: :any,                 x86_64_linux:      "9e1173b88e6d589c4f0c364723185fdd63c7d2c258eb3d2e61c792b20764eb1c"
   end
 
   depends_on "cmake" => :build
   depends_on "doxygen" => :build
+  depends_on "nanobind" => :build
   depends_on "pkgconf" => :build
-  depends_on "eigen"
-  depends_on "numpy"
-  depends_on "python@3.14"
+  depends_on "cereal" => :no_linkage
+  depends_on "eigen" => :no_linkage
+  depends_on "numpy" => :no_linkage
+  depends_on "python@3.15"
   depends_on "scipy" => :no_linkage
-  depends_on "simde"
+  depends_on "simde" => :no_linkage
 
-  def python3
-    "python3.14"
+  resource "jrl-cmakemodules" do
+    url "https://github.com/jrl-umi3218/jrl-cmakemodules/archive/refs/tags/v2.4.0.tar.gz"
+    sha256 "1e810d43d471e9a172458187fd5ec0746d3155e173f4fb387e6c7fb56906d359"
+
+    livecheck do
+      url :url
+    end
   end
 
+  deny_network_access!
+
   def install
-    system "git", "submodule", "update", "--init", "--recursive" if build.head?
+    resource("jrl-cmakemodules").stage buildpath/"jrl-cmakemodules"
 
     # Workaround to fix error: a template argument list is expected after
     # a name prefixed by the template keyword [-Wmissing-template-arg-list-after-template-kw]
@@ -39,10 +47,11 @@ class Proxsuite < Formula
     end
 
     args = %W[
-      -DPYTHON_EXECUTABLE=#{which(python3)}
+      -DPYTHON_EXECUTABLE=#{python3}
       -DBUILD_UNIT_TESTS=OFF
       -DBUILD_PYTHON_INTERFACE=ON
       -DINSTALL_DOCUMENTATION=ON
+      -DJRL_CMAKEMODULES_SOURCE_DIR=#{buildpath}/jrl-cmakemodules
     ]
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"

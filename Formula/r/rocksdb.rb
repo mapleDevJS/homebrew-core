@@ -1,19 +1,19 @@
 class Rocksdb < Formula
   desc "Embeddable, persistent key-value store for fast storage"
   homepage "https://rocksdb.org/"
-  url "https://github.com/facebook/rocksdb/archive/refs/tags/v10.10.1.tar.gz"
-  sha256 "df2ff348f3fac8578fd4b727eee7267aaf90cd403c99b55e898d1db63fa8cff5"
+  url "https://github.com/meta/rocksdb/archive/refs/tags/v11.14.0.tar.gz"
+  sha256 "a3a87c445afaa04f4ba3b3d748c2034f1d63a70ae21bcd02c072f7b30e79f5ae"
   license any_of: ["GPL-2.0-only", "Apache-2.0"]
-  head "https://github.com/facebook/rocksdb.git", branch: "main"
+  compatibility_version 1
+  head "https://github.com/meta/rocksdb.git", branch: "main"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "d1614d2a4c5acb5bf39aebcb2792717cff23ef9d8dd761cbc4c03f42227a44f3"
-    sha256 cellar: :any,                 arm64_sequoia: "fbd10ebeaf9b1518d3af65eec5ba4bbf9a71dfe53f6022163af62068dfcfa72f"
-    sha256 cellar: :any,                 arm64_sonoma:  "5fcd71d99272f69748d20547639cd29f8b74eee68c7cbdcc965f64c1c79c54ac"
-    sha256 cellar: :any,                 sonoma:        "04b506ca88a63e1f6f17d9710c175642b139f570d4601c2062403e0a2483eccc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ad10f71bedbadd5f0cd51bc782704e0e10d710ee1599500916331d79d1af7d9e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "90c4057d4b34589ce782a576fca13702246c2f9bb94cb421930f7dd1e9b45f93"
+    manifest_sha256 "fd462b19b5410d2ab67b3147beda8c7ee42e5a41c9f9f6783d3c393697f5b2d7"
+    sha256 cellar: :any, arm64_golden_gate: "68a4e1cc4542ff4f9c33f470b76c89fd5060b1fdcf7ff469f59b8e21ad4f5af4"
+    sha256 cellar: :any, arm64_tahoe:       "d1cf08a2b651bd4480d87f75742101975ff3d1c4985a35ab75c5f22fb1fb4f9f"
+    sha256 cellar: :any, arm64_sequoia:     "6c53838d5748decd884868eb876cbb7448ff7abff1d42213b3ba205e1b3a2833"
+    sha256 cellar: :any, arm64_linux:       "df2c3193a7799e912a354dca0c29cc382b1dfd5f75b3f12c84754ebaaf6c9ad9"
+    sha256 cellar: :any, x86_64_linux:      "fd3c8cf976f281657c4cd562f94e14386c1f36f98cf3831319cdb747ddd5b875"
   end
 
   depends_on "cmake" => :build
@@ -28,6 +28,8 @@ class Rocksdb < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     args = %W[
       -DPORTABLE=ON
@@ -40,7 +42,7 @@ class Rocksdb < Formula
       -DWITH_ZSTD=ON
       -DROCKSDB_BUILD_SHARED=ON
       -DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,#{rpath}
-      -DZSTD_INCLUDE_DIRS=#{Formula["zstd"].include}
+      -DZSTD_INCLUDE_DIRS=#{formula_opt_include("zstd")}
     ]
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
@@ -80,9 +82,9 @@ class Rocksdb < Formula
                                 *extra_args,
                                 "-lz", "-lbz2",
                                 "-L#{lib}", "-lrocksdb",
-                                "-L#{Formula["snappy"].opt_lib}", "-lsnappy",
-                                "-L#{Formula["lz4"].opt_lib}", "-llz4",
-                                "-L#{Formula["zstd"].opt_lib}", "-lzstd"
+                                "-L#{formula_opt_lib("snappy")}", "-lsnappy",
+                                "-L#{formula_opt_lib("lz4")}", "-llz4",
+                                "-L#{formula_opt_lib("zstd")}", "-lzstd"
     system "./db_test"
 
     assert_match "sst_dump <db_dirs_OR_sst_files...>", shell_output("#{bin}/rocksdb_sst_dump --help 2>&1")

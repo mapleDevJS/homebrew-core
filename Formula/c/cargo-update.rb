@@ -1,18 +1,18 @@
 class CargoUpdate < Formula
   desc "Cargo subcommand for checking and applying updates to installed executables"
   homepage "https://github.com/nabijaczleweli/cargo-update"
-  url "https://github.com/nabijaczleweli/cargo-update/archive/refs/tags/v19.0.1.tar.gz"
-  sha256 "3f71d07f20bc8fe46f8b37a59dd414412e62b5ba01738a384d3c9c0e93d63676"
+  url "https://github.com/nabijaczleweli/cargo-update/archive/refs/tags/v22.1.7.tar.gz"
+  sha256 "4b660af764afb26fbb31f2a74d2ef353dda810ba629c421c0ace3ff693bc4fec"
   license "MIT"
   head "https://github.com/nabijaczleweli/cargo-update.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d05c66a788b82dc2d7a5115989dd178228b7a66669eae145bfb4413eaa608767"
-    sha256 cellar: :any,                 arm64_sequoia: "8369d287b75aeca29bc69d2f19df639115f235fdfefffacd0d278666657eba95"
-    sha256 cellar: :any,                 arm64_sonoma:  "390aedf00c7af89ee310b2a090cf2db1dbf9db27b6c1396ccfd71c9532c6e267"
-    sha256 cellar: :any,                 sonoma:        "260037fdfb46777606c117c61a11bc368a25330a2d1621b9b27ed4a012ddd351"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4dd30596cd823d9e41530964d5a3d69be477fe48741e782f65881c43cd06e698"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6fadb436fe80d08a454877baf24ae13210a99b9ff5c1dc6767adb55977dbc3d0"
+    manifest_sha256 "d4bf59bfe31eb317743a0b236360bec9b484382831c690fce7354bcbdee51fc6"
+    sha256 cellar: :any, arm64_golden_gate: "9ca7e8aa97f4dce96c2414f788eebbf9b757d7e9b1a0de503e32072fe7019df6"
+    sha256 cellar: :any, arm64_tahoe:       "75b7bc64c1db22a7c6023e38e0e8c612adf904acaf53b22ea27008a1b3fb83ef"
+    sha256 cellar: :any, arm64_sequoia:     "18e02b737f72a0a303dcda0da844a64f8c3f6bdfa99baeddec8e9110a07a1e30"
+    sha256 cellar: :any, arm64_linux:       "4f57df75fd3a9358b7ac715e115cf12526e402db7b7a4c4e35478be69f778358"
+    sha256 cellar: :any, x86_64_linux:      "f47dc2666f7e4e1af349d7eba34df41589b13f04ed6273185e7f3ac630ed3e13"
   end
 
   depends_on "pkgconf" => :build
@@ -21,7 +21,7 @@ class CargoUpdate < Formula
 
   depends_on "libgit2"
   depends_on "libssh2"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "curl"
 
@@ -29,12 +29,20 @@ class CargoUpdate < Formula
     depends_on "zlib-ng-compat"
   end
 
+  # The test downloads the beta toolchain using rustup.
+  allow_network_access! :test
+
+  def fetch
+    # The release does not include a `Cargo.lock`.
+    system "cargo", "generate-lockfile"
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     ENV["LIBGIT2_NO_VENDOR"] = "1"
     ENV["LIBSSH2_SYS_USE_PKG_CONFIG"] = "1"
     # Ensure the correct `openssl` will be picked up.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
 
     system "cargo", "install", *std_cargo_args
   end
@@ -42,7 +50,7 @@ class CargoUpdate < Formula
   test do
     # Show that we can use a different toolchain than the one provided by the `rust` formula.
     # https://github.com/Homebrew/homebrew-core/pull/134074#pullrequestreview-1484979359
-    ENV.prepend_path "PATH", Formula["rustup"].bin
+    ENV.prepend_path "PATH", formula_opt_bin("rustup")
     system "rustup", "set", "profile", "minimal"
     system "rustup", "default", "beta"
 

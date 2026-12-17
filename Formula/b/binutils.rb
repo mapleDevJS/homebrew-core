@@ -1,22 +1,24 @@
 class Binutils < Formula
   desc "GNU binary tools for native development"
   homepage "https://www.gnu.org/software/binutils/binutils.html"
-  url "https://ftpmirror.gnu.org/gnu/binutils/binutils-2.46.0.tar.bz2"
-  mirror "https://ftp.gnu.org/gnu/binutils/binutils-2.46.0.tar.bz2"
-  sha256 "0f3152632a2a9ce066f20963e9bb40af7cf85b9b6c409ed892fd0676e84ecd12"
+  url "https://ftpmirror.gnu.org/binutils/binutils-2.47.tar.bz2"
+  mirror "https://ftp.gnu.org/gnu/binutils/binutils-2.47.tar.bz2"
+  sha256 "3068128c75cda9f898ccb4211d360246e8e195ffcc9dfb655b23ae23a54800e8"
   license all_of: ["GPL-2.0-or-later", "GPL-3.0-or-later", "LGPL-2.0-or-later", "LGPL-3.0-only"]
   compatibility_version 1
 
   bottle do
-    sha256                               arm64_tahoe:   "274e1e41ddb008e2089fe5faaa832a0383abdda48acf26134ee59510cb8aac63"
-    sha256                               arm64_sequoia: "79e6d99c1d38ad33264131e8a7cc37e897416aeb39a099a62dd92f3c09fc59bd"
-    sha256                               arm64_sonoma:  "b2e3b4aa403f52a721ccd90ec6b71fdb0546280f20dfc117d158e6de527fdfc3"
-    sha256                               sonoma:        "9f4c9c9923a27f2be826e8d20d16ff9c1de50cd87aab5b10a1bd0e2641028d5d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f8ffe8d70c5462a8cd0364aa70ceb484707683e1a87e2f56d8315820ddf5beb5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "016d03201f1fa5f3c65a17a041f176f2e9037ae6a9c888dcad56b4710aa629c1"
+    manifest_sha256 "c14b62addc11505284464f90aba86589be365bbdeffd030e8e2c8b6bc39ba779"
+    sha256               arm64_golden_gate: "ce37cd2ad2a4525011a99648d6265b2cabc0fe1464f528a52fe4dbd9db9d9929"
+    sha256               arm64_tahoe:       "3453a1b0d79fcf2f8cdb994352a7a0c42f075027df3c5af9cd3b59e48d925217"
+    sha256               arm64_sequoia:     "d5a0fc7a1ecde47af381298523ee64c9072041531634e405e2adac034d73095d"
+    sha256               arm64_sonoma:      "8ffc2a8bcba52c6a839432faeeab5fff00beb60bd7d9c4bf26cfa057e595ebaf"
+    sha256               sonoma:            "eb444e609e4d81b3f61af7fb251fda61c3a1980cc7c0461c6e9cee1c240af2c9"
+    sha256 cellar: :any, arm64_linux:       "09c7c1414fee9ff82848c4e7711fce85d2506555dd4a62a3d69e199736cb5113"
+    sha256 cellar: :any, x86_64_linux:      "69509d3a474bc6c043fdc1e50a447b973813d8646405bcbbb764a4935696b1b7"
   end
 
-  keg_only "it shadows the host toolchain"
+  keg_only :shadowed_by_macos, "Apple's CLT provides the same tools"
 
   depends_on "pkgconf" => :build
   depends_on "zstd"
@@ -31,41 +33,49 @@ class Binutils < Formula
 
   link_overwrite "bin/dwp"
 
-  def install
-    # Workaround https://sourceware.org/bugzilla/show_bug.cgi?id=28909
-    touch "gas/doc/.dirstamp", mtime: Time.utc(2022, 1, 1)
-    make_args = OS.mac? ? [] : ["MAKEINFO=true"] # for gprofng
+  deny_network_access!
 
+  def install
     args = %W[
+      --disable-default-execstack
+      --disable-nls
+      --disable-werror
+      --enable-64-bit-bfd
+      --enable-default-hash-style=gnu
       --enable-deterministic-archives
+      --enable-multilib
+      --enable-new-dtags
+      --enable-plugins
+      --enable-relro
+      --enable-shared
+      --enable-targets=all
       --infodir=#{info}
       --mandir=#{man}
-      --disable-werror
-      --enable-interwork
-      --enable-multilib
-      --enable-64-bit-bfd
-      --enable-plugins
-      --enable-targets=all
+      --with-bugurl=#{tap.issues_url}
       --with-system-zlib
       --with-zstd
-      --disable-nls
     ]
+
     system "./configure", *args, *std_configure_args
-    system "make", *make_args
-    system "make", "install", *make_args
+    system "make", "tooldir=#{prefix}"
+    system "make", "tooldir=#{prefix}", "install"
+
+    # libbfd and libopcodes shouldn't be dynamically linked by external binaries.
+    # This modification is similar to the decision made by Arch Linux and Fedora.
+    rm([lib/shared_library("libbfd"), lib/shared_library("libopcodes")])
 
     if OS.mac?
-      Dir["#{bin}/*"].each do |f|
-        bin.install_symlink f => "g" + File.basename(f)
+      bin.each_child do |f|
+        bin.install_symlink f => "g#{f.basename}"
       end
     else
       # Reduce the size of the bottle.
       bin_files = bin.children.select(&:elf?)
       system "strip", *bin_files, *lib.glob("*.a")
-    end
 
-    # Allow ld to find brew glibc. A broken symlink falls back to /etc/ld.so.conf
-    (prefix/"etc").install_symlink etc/"ld.so.conf" if OS.linux?
+      # Allow ld to find brew glibc. A broken symlink falls back to /etc/ld.so.conf
+      (prefix/"etc").install_symlink etc/"ld.so.conf"
+    end
   end
 
   test do

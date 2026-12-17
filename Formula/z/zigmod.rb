@@ -1,54 +1,66 @@
 class Zigmod < Formula
   desc "Package manager for the Zig programming language"
   homepage "https://nektro.github.io/zigmod/"
-  url "https://github.com/nektro/zigmod/archive/refs/tags/r99.tar.gz"
-  sha256 "b2bb91cfae4cb470c6b5e461f6a8bc33b0d4df8a8b0ddf35505ac9bf42b76072"
+  url "https://github.com/nektro/zigmod/archive/refs/tags/r108.tar.gz"
+  version "r108"
+  sha256 "fdf2cd806c810858aedc9bb36d3ca055f5664c52966800154b0def18f9dafe7c"
   license "MIT"
+  version_scheme 1
 
   livecheck do
     url :stable
-    regex(/^r(\d+)$/i)
+    regex(/^(r\d+)$/i)
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fcd2ad3392aae6c20b201de6a0ae1885d1d05e6ab2fb1c9166a3c258d92dd1c3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "72f2899614daf31c4786d3bb3c9df2aac398ff49f150c87c8fc1d80b4f8d6ee7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d7fb4c072fbe0055ecdcd5420c8ab54b9fc50fcaa3dfb24c5f6d76326253e278"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ae568a5381dbba1ca1dd0e8864cf4cd3d098d5e1b65bdc507706e7bb99e653ab"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c6667190a84c317f48674c5ea1c9d67c7f0c2267d1c407ffc24acafae5c241e0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "404076d214fae1b64dcc4f17ec37606fc303fa18f475342933cfd93331817323"
+    manifest_sha256 "6a165a9291b5be2cc5f8655ad56a4fe53d9951ea3d5c07ada3e796168ee8ec6d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "01c307610766390ff554a5963cb2b28d9202cb1d6b2f907c366fd50a17884531"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "094ee70ac4800a172d93ccfedaf9ccc8298f91c444aac417565b6ef345c3f0aa"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "abc524cb6249b4ad16dd0a075f5533df69316bdf3e4db3d74f932f14364c9ece"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "8d50ae042edb8ee6387d910a42db667f7359b67dad181c59934e36321b89c603"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "edd926ff1fabbc44b9919a7765283b4713f49253c357f7a714a6a63afc2cae58"
   end
 
-  # Aligned to `zig@0.14` formula. Can be removed if upstream updates to newer Zig.
-  deprecate! date: "2026-08-19", because: "does not build with Zig >= 0.15"
+  depends_on "git" => :build # `zig build fetch` runs `git clone --revision` (git 2.49+)
+  depends_on "zig"
 
-  depends_on "pkgconf" => :build
-  depends_on "zig@0.14" # https://github.com/nektro/zigmod/issues/113
+  deny_network_access!
+
+  def fetch
+    system "zig", "build", "fetch", "-Dtag=#{version}"
+  end
 
   def install
-    # Fix illegal instruction errors when using bottles on older CPUs.
-    # https://github.com/Homebrew/homebrew-core/issues/92282
-    cpu = case Hardware.oldest_cpu
-    when :arm_vortex_tempest then "apple_m1" # See `zig targets`.
-    when :armv8 then "xgene1" # Closest to `-march=armv8-a`
-    else Hardware.oldest_cpu
-    end
-
-    # do not use std_zig_args
-    # https://github.com/nektro/zigmod/pull/109
     args = %W[
-      --prefix #{prefix}
-      -Dtag=r#{version}
-      -Dmode=ReleaseSafe
+      -Dtag=#{version}
       -Dstrip=true
-      -fno-rosetta
     ]
 
-    args << "-Dcpu=#{cpu}" if build.bottle?
-    system "zig", "build", *args
+    system "zig", "build", *args, *std_zig_args
   end
 
   test do
+    (testpath/"dependency/src").mkpath
+    (testpath/"dependency/zigmod.yml").write <<~YAML
+      id: 8w9skd2bi3x7vh6z6xcu3taaz1tww2ghbjt5p1e9fyj1pgsu
+      name: zigmod-test-dependency
+      main: src/lib.zig
+      license: MIT
+      description: Test zig.mod dependency
+      min_zig_version: 0.11.0
+      min_zigmod_version: #{version}
+      dependencies:
+    YAML
+    (testpath/"dependency/src/lib.zig").write <<~ZIG
+      pub fn message() []const u8 {
+        return "Hello from zigmod dependency!";
+      }
+    ZIG
+    system "git", "-C", testpath/"dependency", "init"
+    system "git", "-C", testpath/"dependency", "add", "."
+    system "git", "-C", testpath/"dependency", "-c", "user.name=Homebrew",
+                  "-c", "user.email=brew@test-bot.local", "commit", "-m", "init"
+
     (testpath/"zigmod.yml").write <<~YAML
       id: 89ujp8gq842x6mzok8feypwze138n2d96zpugw44hcq7406r
       name: zigmod
@@ -57,7 +69,7 @@ class Zigmod < Formula
       description: Test zig.mod
       min_zig_version: 0.11.0
       dependencies:
-        - src: git https://github.com/nektro/zig-yaml
+        - src: git #{testpath}/dependency
     YAML
 
     (testpath/"src/lib.zig").write <<~ZIG

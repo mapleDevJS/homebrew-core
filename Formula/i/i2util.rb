@@ -1,9 +1,10 @@
 class I2util < Formula
   desc "Internet2 utility tools"
   homepage "https://github.com/perfsonar/i2util"
-  url "https://github.com/perfsonar/i2util/archive/refs/tags/v5.2.4.tar.gz"
-  sha256 "c6d9063bc302160889e4f751f00818bbf3488f70056a4f9a8276213f971c3018"
+  url "https://github.com/perfsonar/i2util/archive/refs/tags/v5.2.6.tar.gz"
+  sha256 "8e9e15f6ccf7b7c5edd509350de6f7507b3f8121f09d9f9de4439d18e4026ea0"
   license "Apache-2.0"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -11,16 +12,20 @@ class I2util < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "135a65518f90e04d0de2d93bcdc9b7b5f6af6d164ea7197b9a134a4eaa32dd71"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a10c737b26381ce2e88a8713f54b1ae3e00b9ceb6fda33843fc1ca4d19aa1047"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "20a896f77935355887f0746e189a25b6c4e3f06b3d46fc1a6c3e6a6bac5c79e1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "fced07b9b2bbe56dbed13925ae0678d6136f7b21085aa3c0fa1b6fe581f884a4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7a257fe712d830069dc6d84914e0680170891131a989f668e117ec7963715095"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ad8a6e1703fd59f08d3aeb9269740f5a80f61a58218f32959608bc9d31b7f765"
+    manifest_sha256 "9d31bdccc76553604c56d3171cf4e402c4bb866e9d52160733ea8d94158e83e0"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "55e6498addc059188a5110d83e0300b4402c547b4e520252e58a99e5275b27f7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3c96db26d6b8b745ce518cdcf0fc8cce58cf28e7c24f297f23109f3a456a5d3f"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "bd21bc4ade8f7f27ff994db78401d0446eb0f0a8ae004c32d0356b2a9a521571"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "e20d2e9f814df8076dab2acba0752286ba4f06f86a5f67ceb9fac04ae6c7d2e9"
+    sha256 cellar: :any_skip_relocation, sonoma:            "68c9b6889c197f540ffe6da0a856b8230757e525c5fe1888225bfcb65893108b"
+    sha256 cellar: :any,                 arm64_linux:       "ac7f625e99eb5be3d9d96343d152bb5f62f632adb8819d5575a2d4b2f51bf790"
+    sha256 cellar: :any,                 x86_64_linux:      "f49bc0d2e186c8720a3dd716f6bbe159a4a11f4d2cf222e013fcbc529844b52b"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
+
+  deny_network_access!
 
   def install
     cd "I2util/I2util" do

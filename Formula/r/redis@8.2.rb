@@ -1,8 +1,8 @@
 class RedisAT82 < Formula
   desc "Persistent key-value database, with built-in net interface"
   homepage "https://redis.io/"
-  url "https://download.redis.io/releases/redis-8.2.5.tar.gz"
-  sha256 "68de6b8c7665ac7f5ddea026745515ea027a1e233d3ed413f67134333c0e611b"
+  url "https://download.redis.io/releases/redis-8.2.13.tar.gz"
+  sha256 "34b9e449ed87a2ff452ad703a52823248a2b5d14c4652d401d99a71e5f42dacf"
   license all_of: [
     "AGPL-3.0-only",
     "BSD-2-Clause", # deps/jemalloc, deps/linenoise, src/lzf*
@@ -17,17 +17,19 @@ class RedisAT82 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "98dc91477160c0076ecf6f93f3ff2a7d03738838fb4e27aecebed92ce3e91859"
-    sha256 cellar: :any,                 arm64_sequoia: "152bc3912ec0ea39058032fd6315ef6a87c03077276102a997d72d2a1380392b"
-    sha256 cellar: :any,                 arm64_sonoma:  "20c76d7eafbb04762e8c405220786ff87dea7f3f84c5edee7828e942e2da2f8a"
-    sha256 cellar: :any,                 sonoma:        "3038cf858b7ddb8ce320e5ee8acec1e63c789539765575670d4c26a460061679"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b613fe46b6da065b5c5b3bee18d5f3597197d12c91d39a7d7a067eb1ca5bf715"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "752002b1aa5a779970903a2849d29d4e16bc205db89b107d45adf8400d3e77a5"
+    manifest_sha256 "7f7348e2d4bbee4f51932bc89b40be145992d209167894e086ec107b2f21ff21"
+    sha256 cellar: :any, arm64_golden_gate: "e3ccb89606297760cf27c19738e5513221402ab684bf3db752f83d18b1bf90e0"
+    sha256 cellar: :any, arm64_tahoe:       "3dfedbbf510b88755eb9e4942f09f07d8b0aeb3482db9479e8998deebc7b621b"
+    sha256 cellar: :any, arm64_sequoia:     "a31fe51a6b408f74c24a5f74bcc2cf2c775fc043325e15d4c29be8389aefc4dc"
+    sha256 cellar: :any, arm64_linux:       "35d8e419fd86ccfe87cae5086d524cf24319958388898f1909078822d0019e81"
+    sha256 cellar: :any, x86_64_linux:      "f2e85dbf74edfe00bf4ebe8676bf1e9c50e5e74d87bcd83b6156c95bca71c9af"
   end
 
   keg_only :versioned_formula
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  allow_network_access! :test
 
   def install
     system "make", "install", "PREFIX=#{prefix}", "CC=#{ENV.cc}", "BUILD_TLS=yes"
@@ -55,6 +57,6 @@ class RedisAT82 < Formula
 
   test do
     system bin/"redis-server", "--test-memory", "2"
-    %w[run db/redis log].each { |p| assert_path_exists var/p, "#{var/p} doesn't exist!" }
+    %w[run db/redis log].each { |p| assert_path_exists var/p, "#{var}/#{p} doesn't exist!" }
   end
 end

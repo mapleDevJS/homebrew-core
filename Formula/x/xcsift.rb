@@ -1,33 +1,36 @@
 class Xcsift < Formula
   desc "Swift tool to parse xcodebuild output for coding agents"
-  homepage "https://github.com/ldomaradzki/xcsift"
-  url "https://github.com/ldomaradzki/xcsift/archive/refs/tags/v1.2.0.tar.gz"
-  sha256 "b5e9540d505f7aa1fd1069bb637884a66b178f801cf5ee8086ec68ab923173c8"
+  homepage "https://ldomaradzki.github.io/xcsift/"
+  url "https://github.com/ldomaradzki/xcsift/archive/refs/tags/v1.7.6.tar.gz"
+  sha256 "6002ea03adbcff1e002766455925aa34c6fd196864118b5f7d4923615feed981"
   license "MIT"
   head "https://github.com/ldomaradzki/xcsift.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2b0c637d527f25851ce40e076af35b2ff8fb5c3efcaf5c22a1dc6f8482858c01"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1308356636baf20a53c6dafd36b6b43ffa401e5e5788e8e199e1fca0a800b900"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "30b8ff57e0780c9ecafdaa09d8f24fc84ae38448815edc722c66d91232acaa3c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ed0d6321296d6b1b28dadab7257fab56c3eed6a78764ebaa1ae230bde02f5da8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2c3785be540c89595a35c3d3fd880b7220bc8315860d28d739f0f2ac37535b49"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a8eef65dc9f662041abdc63ee7519b70876792365a819e94e80fa4dfe6fd952b"
+    manifest_sha256 "e2e6722316d02dac46b879f3e465d4ce17172df9a959e10b42d8bffc25c3021e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7ffebba80dab6da45021be48e72c6e43e55bb6a99031735f9a9b8627de503dd4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8dfddbc11401b98b84e906ed2a2bfdcf0335e28e89e70cbae86b0889db6935e5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f7476ccc96cecb95312966cb247009c3e019bf7711093826bda0fbcc68eb21b3"
+    sha256 cellar: :any,                 arm64_linux:       "c1b1e87f89acf22a24c8185b14965c4860df9cb502b4690e71f104043d3a9cc6"
+    sha256 cellar: :any,                 x86_64_linux:      "5a4dea931f6dda4070a3f7b57fe5e4bdbafe30ab82171b31163c9dd6285b3eef"
   end
 
-  depends_on xcode: ["16.0", :build]
   uses_from_macos "swift" => :build, since: :sonoma
 
+  on_macos do
+    depends_on xcode: ["16.0", :build]
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
+
   def install
-    inreplace "Sources/main.swift", "VERSION_PLACEHOLDER", version.to_s
+    inreplace "Sources/xcsift/main.swift", "VERSION_PLACEHOLDER", version.to_s
 
-    args = if OS.mac?
-      ["--disable-sandbox"]
-    else
-      ["--static-swift-stdlib"]
-    end
-
-    system "swift", "build", *args, "-c", "release"
+    system "swift", "build", *std_swift_args
     bin.install ".build/release/xcsift"
   end
 

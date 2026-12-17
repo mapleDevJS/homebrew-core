@@ -1,8 +1,8 @@
 class Gpredict < Formula
   desc "Real-time satellite tracking/prediction application"
   homepage "https://oz9aec.dk/gpredict/"
-  url "https://github.com/csete/gpredict/releases/download/v2.5.1/gpredict-2.5.1.tar.bz2"
-  sha256 "c26ff5f9bfe9468bd48426dac4782f860c208960b0551feba3e38e364fbcd797"
+  url "https://github.com/csete/gpredict/releases/download/v2.7/gpredict-2.7.tar.bz2"
+  sha256 "1d58b0fc4f13173cde6f64277a8b2e36e84cf0f2a27d8b8d0e48b76780b1236c"
   license "GPL-2.0-or-later"
 
   livecheck do
@@ -11,12 +11,12 @@ class Gpredict < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "1a47866daea3fd50e4c2996d322b071620254d5735c6c7f27f3fd79ef4565d89"
-    sha256 arm64_sequoia: "acb958de628380732cd372d06f0051c365fa51bfa700a61a48fbe4a3a4eaa358"
-    sha256 arm64_sonoma:  "8db3e7f3c3878078f8e31900719e66f23af0f38c3c243214dba7ad88ba140594"
-    sha256 sonoma:        "af3b1cd8cc2473b646ce470e35b2b73bd0d58674b6e1e5eea275efa05d768b3f"
-    sha256 arm64_linux:   "e0def017a93ad0ac1a26c49d61cf1c43c714d6fe09f7833c2a4db655c13dd35b"
-    sha256 x86_64_linux:  "ea1a04cd9761d0a09bd50ad5ab0c616765835ad38b6b87e46133286366b63f5d"
+    manifest_sha256 "5b1b0b93b47632655cae8a1a4da53b9622e60e829882cf4ed0c9e8269960490b"
+    sha256 arm64_golden_gate: "853ff92e19db578d2daab8f38e1b836ef37b62db6d5ccc98085a25225cc17a8b"
+    sha256 arm64_tahoe:       "ca08f60f1d77d7d11636c8a866792e03d6035bbc94eaf4b0bc686fef0e8bd443"
+    sha256 arm64_sequoia:     "36d1de6214f153295991fe9be7e4fa8cc61fb433d01c9f305932f53719b6f97d"
+    sha256 arm64_linux:       "d8d2cebac568a0361b3fe44c262ca858e3172da6fe425ebf0959cba4ede27cfe"
+    sha256 x86_64_linux:      "9e0d73f9c585f31f5ce74f0b9820e09ff1cde0f7289e634bed0b3f868fe587f0"
   end
 
   head do
@@ -35,7 +35,6 @@ class Gpredict < Formula
   depends_on "cairo"
   depends_on "gdk-pixbuf"
   depends_on "glib"
-  depends_on "goocanvas"
   depends_on "gtk+3"
   depends_on "hamlib"
   depends_on "pango"
@@ -54,6 +53,8 @@ class Gpredict < Formula
     depends_on "xorg-server" => :test
   end
 
+  deny_network_access!
+
   def install
     if build.head?
       inreplace "autogen.sh", "libtoolize", "glibtoolize"
@@ -66,7 +67,7 @@ class Gpredict < Formula
 
   test do
     cmd = "#{bin}/gpredict -h"
-    cmd = "#{Formula["xorg-server"].bin}/xvfb-run #{cmd}" if OS.linux? && ENV.exclude?("DISPLAY")
+    cmd = "#{formula_opt_bin("xorg-server")}/xvfb-run #{cmd}" if OS.linux? && ENV.exclude?("DISPLAY")
     assert_match "real-time", shell_output(cmd)
   end
 end

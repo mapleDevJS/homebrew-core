@@ -1,8 +1,8 @@
 class Gpgmepp < Formula
   desc "C++ bindings for gpgme"
   homepage "https://www.gnupg.org/related_software/gpgme/"
-  url "https://www.gnupg.org/ftp/gcrypt/gpgmepp/gpgmepp-2.0.0.tar.xz"
-  sha256 "d4796049c06708a26f3096f748ef095347e1a3c1e570561701fe952c3f565382"
+  url "https://www.gnupg.org/ftp/gcrypt/gpgmepp/gpgmepp-2.2.0.tar.xz"
+  sha256 "6651c5f7f801543d5b676719df9fec8053b0a6f5aba40b98ca0d2bee11136f30"
   license "LGPL-2.1-or-later"
   compatibility_version 1
 
@@ -12,19 +12,20 @@ class Gpgmepp < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a92d04950e7ed7477e8e2f6323eee90f2f07acd03c374561e614c0c1b7d0207e"
-    sha256 cellar: :any,                 arm64_sequoia: "13e6462a3ff4e89c924f8e023b151a0721907d716707daf04b28656173edc732"
-    sha256 cellar: :any,                 arm64_sonoma:  "01f07cfcb3f93b7bc6609fc3399e45bddd7e1e9343d8f11378b8edec0b9abec7"
-    sha256 cellar: :any,                 arm64_ventura: "3f6762cbcae50c7f780889beabfeae5b74df50657181e5aeadfc2da8cf0ad0cb"
-    sha256 cellar: :any,                 sonoma:        "d34c39da789e4b801fe5885fc6b11ee105d92f01336e12e78c2bc918c569d8a0"
-    sha256 cellar: :any,                 ventura:       "71643216cf7c6ab93f6b3728613741b58908386ab67ebaa3d7ddc52796c14172"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0cce58bc668ff2554392efd5d00861871edad5a3904a193405d6524a14639cc4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0b9eee0c77dff5bb7ae714c7976b05d4277198eb467afec6ddcec64029918730"
+    manifest_sha256 "252568ffb77f6db66b000cd4af3599e8488d47a925471fc815aaf563c861693a"
+    sha256 cellar: :any, arm64_golden_gate: "e9d5d7f67a5806f6b0ad13d61c991d608f6e6f0db03b9c69eb9294c6d5e5db30"
+    sha256 cellar: :any, arm64_tahoe:       "e182e7620bfe67c8ff4d39eb3061cbd7dcff08bc3ec7d51435f6575d07426897"
+    sha256 cellar: :any, arm64_sequoia:     "bc1ad2a64e672863fe6501a4877e9f2f5d7cabdd4111cf4093badfa1e6928e3a"
+    sha256 cellar: :any, arm64_sonoma:      "ee685b491a5ad9bc01f2ad9922991fad349e9f9518cb6dae24bcb0fc5ce40f5d"
+    sha256 cellar: :any, arm64_linux:       "4c4ea2ca39fa1c05c89246467da34a2cf09d78f747eba8e238629f9a00987825"
+    sha256 cellar: :any, x86_64_linux:      "704771d1593f60d76a471cd903fd09b672c7c8fddad84dc8de7eed2efff0c012"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => [:build, :test]
   depends_on "gpgme"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

@@ -1,8 +1,8 @@
 class Minuit2 < Formula
   desc "Physics analysis tool for function minimization"
   homepage "https://root.cern.ch/doc/master/Minuit2Page.html"
-  url "https://root.cern.ch/download/root_v6.38.04.source.tar.gz"
-  sha256 "1ca561d03b3addae00cb76af57f8c75d3c229e8bd6939bdd408ec33fda9d3487"
+  url "https://root.cern.ch/download/root_v6.42.02.source.tar.gz"
+  sha256 "84d504194a60e1261ef268a28ade03b87ba25492695b781f91a3a2f5ef1522bd"
   license "LGPL-2.1-or-later"
   head "https://github.com/root-project/root.git", branch: "master"
 
@@ -11,15 +11,17 @@ class Minuit2 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "2d54068117e8154f7776195ae733e3e84248b1ce299bce5cf9db862785375313"
-    sha256 cellar: :any,                 arm64_sequoia: "739ca6a23c37bf68510c2aa5f64576e31d93e9f5d4f4bbf7aab17e55c62effb7"
-    sha256 cellar: :any,                 arm64_sonoma:  "5346bd0a6cd0a0cdaee3c96217b67aed8f117ef75a84dd45976034092da28906"
-    sha256 cellar: :any,                 sonoma:        "6a3c7b50bdb7a0378e5c57cf9e4e8529fcdcfbde148c1aab8f9f8317ff6fd831"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "046ee37136a470df335fd6a5601c0c17ebeac20230b40b3e5793c2ef817830c8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9674d3dc7961fdee7ab64a87d54b61ce05c88dbcb5491540f59ce92a9e6af116"
+    manifest_sha256 "4c2e4bcea0f0334b0714a5cd409ddf164d168c3a90422c68aed7629f0ae210da"
+    sha256 cellar: :any, arm64_golden_gate: "e48ea79ce3a124da9207dd9f9eb69c4f8cca7c4807d30237f7f3306d06a6e14f"
+    sha256 cellar: :any, arm64_tahoe:       "8c2ba0ddf7a9475652447903015fe1dd25b2b52c4aa57da7720674c764967fcb"
+    sha256 cellar: :any, arm64_sequoia:     "a459cc146689f5c88d792e55513274e83647af5041b98f4f53b83d1328f073fb"
+    sha256 cellar: :any, arm64_linux:       "0d2af177c48f9ee8bf060c7f1ee8250d1dc3eb13f2ac3540fcdafa5185104c54"
+    sha256 cellar: :any, x86_64_linux:      "d2c4ff2acc54bd4615175df9dbde59fdfc4ca846a2df14bc35c467bae4ab469a"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", "math/minuit2", "-B", "build/shared", *std_cmake_args,

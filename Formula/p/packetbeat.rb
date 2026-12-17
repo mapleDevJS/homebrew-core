@@ -2,24 +2,30 @@ class Packetbeat < Formula
   desc "Lightweight Shipper for Network Data"
   homepage "https://www.elastic.co/products/beats/packetbeat"
   url "https://github.com/elastic/beats.git",
-      tag:      "v9.3.2",
-      revision: "45ad74566fce5c8c6f1df8a6b90cfa76310cfcfb"
+      tag:      "v9.6.0",
+      revision: "65c673ed2474c0d30a862712d7d5289c0f169e9a"
   license "Apache-2.0"
   head "https://github.com/elastic/beats.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6f04563afdcda1bcfa87cd75e9a70fa0d1c8572c49c304df301ed4c373317ade"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5a434784b9614670f7c4fc018db993cb23126ab11abb351532cd5b382e47864d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0f189487504d17ff1cdb0b17387e38b93369665e182ff64af1efd2410f423185"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7a8138d20eba855d95406eb0bde7f9bbf67ee519c72d68912e4e01e4a4b597d8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5f3d23cb83c0488ce800fe792dc35b4e57454ab79cb4b7db15f8bda44250cbc4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1e150eb129d94a5d5be900667edf6b7bb30ed27bb207ac9f5f76092da3271699"
+    manifest_sha256 "c0e5c8f41039d817a10960046f40750397afedbdc6d6d4b7087975ae47d4abeb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "77f7e416f3ec5b1bea335f7e1aba0b47dc7e4e43b374e3dcae9875003aade105"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f83b2539cb4c624dced2f076d696e6a673e718d11dcb9dd09b5b12346ad34b9a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d8dd5b533c5fda05268827b2d4461bce08993df516e5d7c8c46a81ad27f8d516"
+    sha256 cellar: :any,                 arm64_linux:       "3267e9e944bd94a8233daaef66b30d2a42de1b366eebedec1ff098871d09c38e"
+    sha256 cellar: :any,                 x86_64_linux:      "8aa7414d0fab69bf56bd9e6498e35046b64266b1730909cd04fcf629e73d0a79"
   end
 
   depends_on "go" => :build
   depends_on "mage" => :build
 
   uses_from_macos "libpcap"
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?

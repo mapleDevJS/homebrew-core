@@ -1,16 +1,19 @@
 class TomeeWebprofile < Formula
   desc "All-Apache Java EE 7 Web Profile stack"
   homepage "https://tomee.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=tomee/tomee-10.1.4/apache-tomee-10.1.4-webprofile.tar.gz"
-  mirror "https://archive.apache.org/dist/tomee/tomee-10.1.4/apache-tomee-10.1.4-webprofile.tar.gz"
-  sha256 "388b1e351ab92e50c1100bbdc1a208352359111a994b40b837300f44ca95b389"
+  url "https://www.apache.org/dyn/closer.lua?path=tomee/tomee-10.3.0/apache-tomee-10.3.0-webprofile.tar.gz"
+  mirror "https://archive.apache.org/dist/tomee/tomee-10.3.0/apache-tomee-10.3.0-webprofile.tar.gz"
+  sha256 "66735d3ae0c48deb41d44d2c8f3c6c475a929eed9bfc96eaf7b1c89ff8ddef43"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "8f63dd87a921a725e0aabddd6b8fe36af6865b1a3ff4bdf23e779c28c79ba612"
+    manifest_sha256 "faed49f5e76ad6c11e63b2420ebf5c43e4f62ec52d967d7a37f2ca1491516293"
+    sha256 cellar: :any_skip_relocation, all: "0d2995674cd8bfb16791039e145fe442832414d3870102d0c78fd640cc81f32b"
   end
 
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     # Remove Windows scripts
@@ -35,7 +38,7 @@ class TomeeWebprofile < Formula
   end
 
   test do
-    ENV["JAVA_HOME"] = Formula["openjdk"].opt_prefix
+    ENV["JAVA_HOME"] = formula_opt_prefix("openjdk")
     system "#{opt_libexec}/bin/configtest.sh"
   end
 end

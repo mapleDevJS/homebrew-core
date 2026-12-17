@@ -1,9 +1,20 @@
 class Podofo < Formula
   desc "Library to work with the PDF file format"
   homepage "https://github.com/podofo/podofo"
-  url "https://github.com/podofo/podofo/archive/refs/tags/1.0.3.tar.gz"
-  sha256 "02815b21a51632c2849d41b067597e9356bbc54bad0efcd84c902b555c203ce7"
-  license all_of: ["LGPL-2.0-only", "GPL-2.0-only"]
+  url "https://github.com/podofo/podofo/archive/refs/tags/1.1.3.tar.gz"
+  sha256 "9fe13b87148cd9691dc7f5b40dca9ce789576c131fe65e90a09e163a4fb25c31"
+  license all_of: [
+    { any_of: ["LGPL-2.0-or-later", "MPL-2.0"] },
+    "GPL-2.0-or-later", # tools/
+
+    # Additional licenses used in specific files
+    "Apache-2.0", # src/podofo/private/FontUtils*
+    "MIT",        # src/podofo/private/SASLprep*
+    any_of: [     # src/podofo/private/OpenSSLInternal*
+      { "LGPL-2.0-or-later" => { with: "cryptsetup-OpenSSL-exception" } },
+      "MPL-2.0",
+    ],
+  ]
   head "https://github.com/podofo/podofo.git", branch: "master"
 
   livecheck do
@@ -12,13 +23,12 @@ class Podofo < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "9a6e4ab30d6d9c3f4048d2e50af123295fe41aabf46f8cdf04fda16b80634f5b"
-    sha256 cellar: :any,                 arm64_sequoia: "dc1910830503d893481807302ab276b8c7b6af2a2eb5f2b037a2fde24a6f869d"
-    sha256 cellar: :any,                 arm64_sonoma:  "8af3bbe091cd5fcd623fd26fe720bbc4d43c2fd1d83d54ddbfd2b84b753788b5"
-    sha256 cellar: :any,                 sonoma:        "1e8b850aa39280bcd77c5c008f2a40368155dc1010d7ec2bf02a17b8b3f1c24c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ff0ffddeb53e9590f5ae388f4c33a79ff51b66604fa74f058b182d09b423006c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "312f1f9db2bb46c3de26b0062ea1316d641ecf47705c47f223ba99870eb37a96"
+    manifest_sha256 "e51463dc747eb596bddfc68655c99869455066ac52bd037c7e47aaeb0c74153d"
+    sha256 cellar: :any, arm64_golden_gate: "9e11b51e2e308ca45fb0c483d8adbaaf8272043bb7bd631c12762e92494ce977"
+    sha256 cellar: :any, arm64_tahoe:       "f22d4674d26b4f003513bd2a6e44567e71cd0645f356defffe5d71ed03da07d2"
+    sha256 cellar: :any, arm64_sequoia:     "369f6c7df2f1be6a619ca173743da48a3a80522de1fe12908d26c6e9641d1b83"
+    sha256 cellar: :any, arm64_linux:       "b078619aafb24a3a58c73d02df87614bcc0725db98b6b124ecf670626cb585a8"
+    sha256 cellar: :any, x86_64_linux:      "09772d6811fd33b614e42a5a80b9a13bff7add415117f311b13fd7e50051639a"
   end
 
   depends_on "cmake" => :build
@@ -29,7 +39,7 @@ class Podofo < Formula
   depends_on "jpeg-turbo"
   depends_on "libpng"
   depends_on "libtiff"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "libxml2"
 
@@ -45,11 +55,13 @@ class Podofo < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     if OS.mac? && MacOS.version <= :ventura
       # When using Homebrew's superenv shims, we need to use HOMEBREW_LIBRARY_PATHS
       # rather than LDFLAGS for libc++ in order to correctly link to LLVM's libc++.
-      ENV.prepend_path "HOMEBREW_LIBRARY_PATHS", Formula["llvm"].opt_lib/"c++"
+      ENV.prepend_path "HOMEBREW_LIBRARY_PATHS", formula_opt_lib("llvm")/"c++"
       # Workaround for error: call to 'from_chars' is ambiguous
       inreplace "src/podofo/private/charconv_compat.h", "#define WANT_FROM_CHARS", ""
     end

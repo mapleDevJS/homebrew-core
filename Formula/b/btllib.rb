@@ -1,34 +1,40 @@
 class Btllib < Formula
   desc "Bioinformatics Technology Lab common code library"
-  homepage "https://github.com/bcgsc/btllib"
-  url "https://github.com/bcgsc/btllib/releases/download/v1.7.7/btllib-1.7.7.tar.gz"
-  sha256 "9e81a509f60d5bf7f19d5e5d052248a92425fec5809d0d31368537660336247a"
+  homepage "https://github.com/BirolLab/btllib"
+  url "https://github.com/BirolLab/btllib/releases/download/v1.8.0/btllib-1.8.0.tar.gz"
+  sha256 "c78449648f9a512ceb2bc4e95ee349bad4edd864197a63fd6d399e759018eb91"
   license "GPL-3.0-or-later"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6c80e5b9c4f2998ee7216c2854bceec4f391416569bad982b51692eefa389ebe"
-    sha256 cellar: :any,                 arm64_sequoia: "f103f3a8bb10fabf57746de55432fda7f27590b5b1a683d161d23412be1521b6"
-    sha256 cellar: :any,                 arm64_sonoma:  "ac1372fd0b2573f0f154a8d2400ff0908d99768a49c3e6efb7d19256335b5779"
-    sha256 cellar: :any,                 sonoma:        "1f2ccf4565f213d1939870be4752e048c8abba6c1a5833e20093ba628e0a7f3f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "688e643a5c17de084209b3a1d26edb5d91067a0f39397df9a4cae8dcbef09d91"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "16983204f5bc2d14d99d4f43df2482c974bdc39e3a0549d51f1b8d7f150e307b"
+    manifest_sha256 "4f7baf62828bd1644bd49c4c3c0a96f227baf67fe9214990acaae365f6e2a5d1"
+    sha256 cellar: :any, arm64_golden_gate: "c0362c25bef5d56648e63f8bf50456eeb46e3420a8edd4507e0e14f909f39ea0"
+    sha256 cellar: :any, arm64_tahoe:       "15384b54b309de50ffdc7ff08201cc226a4be0ac53b3da42d2af487339ed8add"
+    sha256 cellar: :any, arm64_sequoia:     "e91b803f0a1aaa9620df553db4aadf18603a015eb0620152ecd2c182bcf07c77"
+    sha256 cellar: :any, arm64_linux:       "ba3dbf67c5756ad5ebb2e42d702a10df5cd1a33c522f38b670b76e6175094aa2"
+    sha256 cellar: :any, x86_64_linux:      "4877868f7d2238b0f33db9036d4b96bde72d9c6e42e3c2c5efa54b872adf79b6"
   end
 
   depends_on "cmake" => :build
   depends_on "meson" => :build
   depends_on "ninja" => :build
-  depends_on "python@3.14" => :build
+
+  uses_from_macos "python" => :build
 
   on_macos do
     depends_on "libomp"
   end
 
-  # Apply FreeBSD patch to fix build with newer Clang, https://github.com/simongog/sdsl-lite/issues/462
+  # Apply FreeBSD patch to fix build with newer Clang
   patch :p0 do
     url "https://raw.githubusercontent.com/freebsd/freebsd-ports/af74f60a871e4a5aa7aea787fc235a2cb760e764/devel/sdsl-lite/files/patch-include_sdsl_louds__tree.hpp"
     sha256 "84aef67058947044c40032ac39d9b6d1b8a285c581f660d565cd23aaa4beade7"
     directory "subprojects/sdsl-lite"
+    type :unofficial
+    resolves "https://github.com/simongog/sdsl-lite/issues/462"
   end
+
+  deny_network_access!
 
   def install
     # Workaround for CMake 4 compatibility

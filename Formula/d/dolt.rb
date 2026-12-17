@@ -1,10 +1,11 @@
 class Dolt < Formula
   desc "Git for Data"
-  homepage "https://github.com/dolthub/dolt"
-  url "https://github.com/dolthub/dolt/archive/refs/tags/v1.85.0.tar.gz"
-  sha256 "e5535ddf3b044ff0b34b7676fc30ad5561211758e2359aeaf63d1dfd4dfae17b"
+  homepage "https://www.dolthub.com"
+  url "https://github.com/dolthub/dolt/archive/refs/tags/v2.8.4.tar.gz"
+  sha256 "d32d61714abd40ac99cca3d6579c9df2bd6e0d91a956bafc29c68ebc7a8a4d20"
   license "Apache-2.0"
   version_scheme 1
+  compatibility_version 1
   head "https://github.com/dolthub/dolt.git", branch: "main"
 
   livecheck do
@@ -13,24 +14,28 @@ class Dolt < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "679820ff0fd076d0992198fdc7a7764db7429c03d1eb93091be3efd4864db753"
-    sha256 cellar: :any,                 arm64_sequoia: "b1cfe5580bab7f190c825ef769b91bc3053e8ecb15282b1c2a7e7d3a0a52f1b0"
-    sha256 cellar: :any,                 arm64_sonoma:  "73e430921084681826a7452f21052566c718457bc7f6dfd60f3fa8ecdfc174e5"
-    sha256 cellar: :any,                 sonoma:        "9b93b420fe77cb9d25767b55ef87e58576d32af56a0f937bd2ee9a30c03168cd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "dfee3c3673f422fd69b92e95c2da1e75ff6c1f8fe2a0e885707205461dbf7453"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ce691ba3d492e6eee6844622ddc215245c5ee32849eb4ca154dc57f0ad07e22a"
+    manifest_sha256 "d4f2004e3e0d4ecea5dbaa847086697b5f695efa644284f52a4028da9be8a17b"
+    sha256 cellar: :any, arm64_golden_gate: "e30bb560528f962e96f2877e01458681acd599a823f318e3d56a9673865b7d3b"
+    sha256 cellar: :any, arm64_tahoe:       "824bce1f7396075f81d665377d91822557600c9aad44df75b192206f3338b561"
+    sha256 cellar: :any, arm64_sequoia:     "2fded2a606e7b1aca57d4fb80f14bcfe5184e30aed15cdfda094a519037c5afe"
+    sha256 cellar: :any, arm64_linux:       "1090ecf4c7a7103889a61c18bbe27dfc04e9774b0c5c1bbd7794fb0d0a500f24"
+    sha256 cellar: :any, x86_64_linux:      "b7c4c63862b80268670a71b06d79bd4d31b1b69b5b3288e58ae780272e9f5b26"
   end
 
   depends_on "go" => :build
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download", "-C", "go"
+  end
 
   def install
     ENV["CGO_ENABLED"] = "1"
 
-    system "go", "build", "-C", "go", *std_go_args(ldflags: "-s -w"), "./cmd/dolt"
+    system "go", "build", "-C", "go", *std_go_args, "./cmd/dolt"
 
-    (var/"log").mkpath
-    (var/"dolt").mkpath
     (etc/"dolt").mkpath
     touch etc/"dolt/config.yaml"
   end

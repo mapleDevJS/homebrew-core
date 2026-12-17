@@ -4,19 +4,19 @@ class Global < Formula
 
   desc "Source code tag system"
   homepage "https://www.gnu.org/software/global/"
-  url "https://ftpmirror.gnu.org/gnu/global/global-6.6.14.tar.gz"
-  mirror "https://ftp.gnu.org/gnu/global/global-6.6.14.tar.gz"
-  sha256 "f6e7fd0b68aed292e85bb686616baf6551d5c9424adcddca11d808ba318cb320"
+  url "https://ftpmirror.gnu.org/global/global-6.7.tar.gz"
+  mirror "https://ftp.gnu.org/gnu/global/global-6.7.tar.gz"
+  sha256 "fdab590c9bda2d68d55e99c51c7e60c2c8595ae4dcebab9bbbb0795f2a5c8bf7"
   license "GPL-3.0-or-later"
 
   bottle do
     rebuild 1
-    sha256 arm64_tahoe:   "b884d740578dfdf370db6be152ac4ff53275510655a410b6c26695fe39a04647"
-    sha256 arm64_sequoia: "5972c7d546969d7d2ee6e0d02577ba94bafbabf2164f1879401253258cff172d"
-    sha256 arm64_sonoma:  "78add68231154b5b542fea243ca477b70f9f463657d8c2160ebc4e2fe6007445"
-    sha256 sonoma:        "27d376cc93ba0f337c9f8d7525e638725e973a6e2cbaaf457429d6fae9534942"
-    sha256 arm64_linux:   "b549bfed30abc349916b71082aed65114fcecb0b29629d8d4791b43290c1162f"
-    sha256 x86_64_linux:  "d88551b141765a2eaa063a2e446036b9530a0b389f02c818669cc0264298a090"
+    manifest_sha256 "5f7f4080ede0eb5eea0f26cf7db718ab35a217cb64c68d54103372c04028f50a"
+    sha256 arm64_golden_gate: "659d46ce7d1b8e3bd9c91a497af921cc6d0b9107f1038abbb399a254be4499cb"
+    sha256 arm64_tahoe:       "a323d15234aa887ab706d85c97a18166ee7e6a9fba7052709234528e927a631f"
+    sha256 arm64_sequoia:     "de5bb9af0b57a012e6d305a648d0e772b1f4daec89a5ba823497fab11bf420cd"
+    sha256 arm64_linux:       "4d24c39aab61adf5ff043c2d9532d132bdfd0eaa145e7fada1907674a66a557c"
+    sha256 x86_64_linux:      "dad9cc3baab9bec8e98f7497eb258a3dc9b7a3ae70833f4881222c0e5a80cd25"
   end
 
   head do
@@ -32,20 +32,18 @@ class Global < Formula
 
   depends_on "libtool"
   depends_on "ncurses"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
   depends_on "sqlite"
   depends_on "universal-ctags"
 
   skip_clean "lib/gtags"
 
   resource "pygments" do
-    url "https://files.pythonhosted.org/packages/8e/62/8336eff65bcbc8e4cb5d05b55faf041285951b6e80f33e2bff2024788f31/pygments-2.18.0.tar.gz"
-    sha256 "786ff802f32e91311bff3889f6e9a86e81505fe99f2735bb6d60ae0c5004f199"
+    url "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz"
+    sha256 "610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c"
   end
 
-  def python3
-    "python3.14"
-  end
+  allow_network_access! :build
 
   def install
     system "sh", "reconf.sh" if build.head?
@@ -56,9 +54,9 @@ class Global < Formula
     args = %W[
       --disable-dependency-tracking
       --sysconfdir=#{etc}
-      --with-sqlite3=#{Formula["sqlite"].opt_prefix}
+      --with-sqlite3=#{formula_opt_prefix("sqlite")}
       --with-python-interpreter=#{venv.root}/bin/python
-      --with-universal-ctags=#{Formula["universal-ctags"].opt_bin}/ctags
+      --with-universal-ctags=#{formula_opt_bin("universal-ctags")}/ctags
     ]
 
     system "./configure", *args, *std_configure_args

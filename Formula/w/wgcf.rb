@@ -1,24 +1,30 @@
 class Wgcf < Formula
   desc "Generate WireGuard profile from Cloudflare Warp account"
   homepage "https://github.com/ViRb3/wgcf"
-  url "https://github.com/ViRb3/wgcf/archive/refs/tags/v2.2.30.tar.gz"
-  sha256 "91dae7e063476486643bc20005fa764380e2a3b38f42002b4c5e17da637bafba"
+  url "https://github.com/ViRb3/wgcf/archive/refs/tags/v2.3.1.tar.gz"
+  sha256 "993b39e3085c9b53556af0e8297859c36ef1a5aeebf51378dabde49479ec1b7d"
   license "MIT"
   head "https://github.com/ViRb3/wgcf.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "09a2d9d054df9f938a6ba1a2c6e78fef704c042cefa20d624d30814cffb1d659"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "09a2d9d054df9f938a6ba1a2c6e78fef704c042cefa20d624d30814cffb1d659"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "09a2d9d054df9f938a6ba1a2c6e78fef704c042cefa20d624d30814cffb1d659"
-    sha256 cellar: :any_skip_relocation, sonoma:        "abfb16110ebfe84fe340587f1e8f3e674094c468b4b14a6159325667e899dbe0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "11e09aea187b8d8e88cc2c4846cf3c49aab45e900922b56b32cc78f3485e8079"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9ae80ab0bb56632e4a8249c291db64c5143968422ec9548c7f87fe371d52b05b"
+    manifest_sha256 "87bcd51e24113298902ab5b3a5b632bbdd370e42b6b44666a08ce4459c5d6620"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "54f47568f26fa2c43b9b3853adba6b1ef1b9be846a5a365b9051e6a42a7c82ff"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "54f47568f26fa2c43b9b3853adba6b1ef1b9be846a5a365b9051e6a42a7c82ff"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "54f47568f26fa2c43b9b3853adba6b1ef1b9be846a5a365b9051e6a42a7c82ff"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d9efcb3adfe11f89422fea6d4e0a8478f2da5eb347a0eb84f21ccf6d901297f5"
+    sha256 cellar: :any,                 x86_64_linux:      "9e60d67323de335b376b60671707e1de68578b97916f7d25e13ce455fcd63722"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
 
     generate_completions_from_executable(bin/"wgcf", shell_parameter_format: :cobra)
   end

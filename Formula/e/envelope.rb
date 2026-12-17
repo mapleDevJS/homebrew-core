@@ -1,23 +1,29 @@
 class Envelope < Formula
   desc "Environment variables CLI tool"
   homepage "https://github.com/mattrighetti/envelope"
-  url "https://github.com/mattrighetti/envelope/archive/refs/tags/0.7.1.tar.gz"
-  sha256 "acfe66da7cb2f346b77a5765f9654ab006202ca1b9a8ebff962b197b20991bde"
+  url "https://github.com/mattrighetti/envelope/archive/refs/tags/0.8.1.tar.gz"
+  sha256 "1c26bfa03ecc9326c3b3095e3b432adcc68dae5f0f7aa118e77211cba88949cd"
   license any_of: ["MIT", "Unlicense"]
   head "https://github.com/mattrighetti/envelope.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "76a6b6c0ea646684b375b7798200bc90eacf4f6969330b029cc736f6c5eeddd5"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "397564db114f78927734ed5c189e403273bf4e20355b05b240d9056489ebc786"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f88e468a799162b506357bc487300f8f87e68af18c40db1ed7fb98be40c0b002"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ff370cd34b277ccecd78aca77658ebefee23ba07420f804bd4dc23fa695a5a38"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "166d27bb96f2f000afe1370ba515376166ebaeb49e46ddf2d1c56ad6a9d55212"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "117b3382613bd3dc89aea606c566619890c9b0d3c2ca401d26c097c7d8eaff59"
+    manifest_sha256 "bab8a9b1164765217fcd8f508c93e369f6c339997702a1245d39b1021176f8bc"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d2007742a8dec2324db789f6be4aa2fce8a670a9a256a77f76a3544f1d924ced"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5c78e1cb7b0f4243005ad306712befd7c831451cbd51d1c3d14dcfa24cbf3e58"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9d863abc6c6052ce1796467ea4a0fb02d603906b3ce60a5242686f88f9dca280"
+    sha256 cellar: :any,                 arm64_linux:       "cf26d5f471fc79bcbb4c655e2d57fe3f0ef1056c87eb2df1131f3b0e229efa65"
+    sha256 cellar: :any,                 x86_64_linux:      "8d56e4ba67856801032584f246364840ef3ab75c5cd34142394055cf4dfae7c6"
   end
 
   depends_on "pandoc" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

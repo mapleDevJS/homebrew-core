@@ -1,28 +1,30 @@
 class Opkssh < Formula
   desc "Enables SSH to be used with OpenID Connect"
   homepage "https://eprint.iacr.org/2023/296"
-  url "https://github.com/openpubkey/opkssh/archive/refs/tags/v0.13.0.tar.gz"
-  sha256 "7b0180c8bda0df15c627a99a105e41f76d421c19a8f7f8f256da7eb2fec991b5"
+  url "https://github.com/openpubkey/opkssh/archive/refs/tags/v0.20.0.tar.gz"
+  sha256 "3cd05f22e2ed2293b28c3223d1482502ce14b9e5e12ef5d54b68855566cfb33e"
   license "Apache-2.0"
   head "https://github.com/openpubkey/opkssh.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a43e1383a77a301720e1ec28afc701d701c64ee4bd2fcf59fcf5a3b6c8d665aa"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a43e1383a77a301720e1ec28afc701d701c64ee4bd2fcf59fcf5a3b6c8d665aa"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a43e1383a77a301720e1ec28afc701d701c64ee4bd2fcf59fcf5a3b6c8d665aa"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4f3f2fd6232596799d4da2f93ac34faf9afb04cd75adb0140d83aa5cf10dbce6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c372830f1d4187c754ef016e740f767829f5aef3d2597f68939d790980d24219"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2bfc92e40fcdf687c0a7bb28b654900c81a598c6e263014c34b785cc69d92475"
+    manifest_sha256 "34b36133738166387eb66a7719040a906cefb2cd9b49e74f56b0ad8e3304b96b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d08fb6876cd0621504b1c88e67e00a4a2de5e50b903232cb16ae01ec01863176"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d08fb6876cd0621504b1c88e67e00a4a2de5e50b903232cb16ae01ec01863176"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d08fb6876cd0621504b1c88e67e00a4a2de5e50b903232cb16ae01ec01863176"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "9e6ae416e4b81b101648059e527ad0e7a87ff50d3bd83b88840981c2905a0253"
+    sha256 cellar: :any,                 x86_64_linux:      "7d095e4155157293a1e0720710386607851142dbbe886bef488da8679218eec2"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X main.Version=#{version}
-    ]
-    system "go", "build", *std_go_args(ldflags:)
+    system "go", "build", *std_go_args(ldflags: "-X main.Version=#{version}")
   end
 
   test do

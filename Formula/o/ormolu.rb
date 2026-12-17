@@ -1,22 +1,24 @@
 class Ormolu < Formula
   desc "Formatter for Haskell source code"
-  homepage "https://github.com/tweag/ormolu"
-  url "https://hackage.haskell.org/package/ormolu-0.8.0.2/ormolu-0.8.0.2.tar.gz"
-  sha256 "4d89f82ee87c3e4b4cafa490a1a8260ed3f5af1a81a48a43ddfd6fe435a902ba"
+  homepage "https://ormolu-live.tweag.io"
+  url "https://hackage.haskell.org/package/ormolu-0.9.0.0/ormolu-0.9.0.0.tar.gz"
+  sha256 "212ee5ec17638f802a406122c8b839e3e6aa05d9b5886bfeb46cc90935f0bc6f"
   license "BSD-3-Clause"
   head "https://github.com/tweag/ormolu.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "455d08345efdd35bd58fbc526d4fbeaa8591537350e526728340bf5df683e29e"
-    sha256 cellar: :any,                 arm64_sequoia: "1217747b904943cb0fe3c5c8925fd1c384df538b1f578defc9d9dbb3458a5a54"
-    sha256 cellar: :any,                 arm64_sonoma:  "2ea9791458ca9d85d257a6e6048772303b102ede366a7c58b8cc2d4908ac68c7"
-    sha256 cellar: :any,                 sonoma:        "6be2df16ae9c2f99a69a414352b65edf125df8864ca4e0dfba63adde85c5698c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "312a416de29164e83c1fd85910ecf0d3568f27e4f9bdee3b7bde2b0ec103d7bb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e633c8de861af86457fb1af18577f7cdadca5fa8ca247e66803d38966c50350e"
+    manifest_sha256 "6838db76bdc5554c822702cb4ac319fd0a532ec5fbaf1a31bde4012aac96d9da"
+    sha256 cellar: :any, arm64_golden_gate: "2558826f48d733147fbe77cdeda70972c43789ce90536efd1e682ad66fa409ad"
+    sha256 cellar: :any, arm64_tahoe:       "a0d2968ad5d9a2144cc94351275ce28b9af5f6dff6517f14da77fe6ebdbf2251"
+    sha256 cellar: :any, arm64_sequoia:     "72c109afa8ebc7bc4556d4c71d5a3a2fd0e05636b7eae53239b2c747a0e26f7a"
+    sha256 cellar: :any, arm64_sonoma:      "e51526f5bc4986724a7fbee4ba107e73013d1d229738c116c638027ac441d47f"
+    sha256 cellar: :any, sonoma:            "16dc3c3f910761a01c85f21456bed4ce421d9d0a4a3a24e9a3b74bd4a3c46e18"
+    sha256 cellar: :any, arm64_linux:       "45e819a6c660aab72f9718146de53ef3ba8951ea174fe4f956280508bd8dbac7"
+    sha256 cellar: :any, x86_64_linux:      "2b8544e19ff689de38a3c156c04270fd575552aecec73516a70e3e3a5b29661e"
   end
 
   depends_on "cabal-install" => :build
-  depends_on "ghc@9.12" => :build # GHC 9.14 PR: https://github.com/tweag/ormolu/pull/1175
+  depends_on "ghc" => :build
   depends_on "gmp"
 
   uses_from_macos "libffi"

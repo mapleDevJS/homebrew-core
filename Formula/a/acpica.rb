@@ -1,28 +1,33 @@
 class Acpica < Formula
   desc "OS-independent implementation of the ACPI specification"
   homepage "https://github.com/acpica/acpica"
-  url "https://github.com/acpica/acpica/releases/download/20251212/acpica-unix2-20251212.tar.gz"
-  sha256 "4376bf16787a321e39dd3d88523314985d5e7fa6e3123f790390d26496d63615"
+  url "https://github.com/acpica/acpica/releases/download/20260408/acpica-unix2-20260408.tar.gz"
+  sha256 "5fcef9f0d00ffaffaaa82aa49c5ea9687986e8a7bd60929e298cc99a6741ae24"
   license any_of: ["Intel-ACPI", "GPL-2.0-only", "BSD-3-Clause"]
   head "https://github.com/acpica/acpica.git", branch: "master"
 
   livecheck do
-    url "https://www.intel.com/content/www/us/en/download/776303/acpi-component-architecture-downloads-unix-format-source-code-and-build-environment-with-an-intel-license.html"
+    url "https://www.intel.com/content/www/us/en/download/776303/acpi-component-architecture-downloads-unix-format-source-code-and-build-environment-with-an-intel-license.html",
+        user_agent: :browser
     regex(/href=.*?acpica-unix[._-]v?(\d+(?:\.\d+)*)\.t/i)
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c85f3de1cd6566556c244b0dca84c06cc7c29b53ec1eef0be2202037c5aac87e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "dd24e50694592713ffb98e41bc6d0d0db4dd797af82deedb230a7b76eba8ac1f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d3cd2cc9c20a3875d93722b401c9dd7bb67577e9e6a1a23240d78a1556104101"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1778c83883cb32166a2386afbbfe234f62449fb7ff71f9e239975211b63e7c2d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "edd8b386141067242c82079e32793613adefb98ce73a7fe47c6a538c972a730b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b700c0658a887d7643a4d56ec457f121c4f22579e07c0956c2b8e557601dfc31"
+    manifest_sha256 "369280a6181aab9d0db048bb3d4a1d8c28724b61d7eb741f89f4d3a2140f0ae5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a7e2fb29d02e6e6414598a46cf2e72cf289b385491681bd16e43e2bae8310f6f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "93063d10f57ed6b6b5803892fc39a0dc8db3b7952114bb7a5edb414c6e4b1b27"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5944c5ef47c213f2eb1dd1d7278397c2e5c3131d295c1124c744611d32ece414"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "501c4183fbe8ead59efb205280f4478e1f075b3f8da4e1642781ad8c793848cd"
+    sha256 cellar: :any_skip_relocation, sonoma:            "6b9e1d1110bfba1109e1414a60f935f367b7dcb5123c706da37bcf5a560a963f"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "518e03cb95755a74daa688af925052098664a3c302c108eee03383979b87b348"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "f274a730f1b55c7f96e2d937b7cc4ad6e20a0a37a5da4e31afeba96bd705aae6"
   end
 
   uses_from_macos "bison" => :build
   uses_from_macos "flex" => :build
   uses_from_macos "m4" => :build
+
+  deny_network_access!
 
   def install
     # ACPI_PACKED_POINTERS_NOT_SUPPORTED:

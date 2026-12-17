@@ -1,23 +1,21 @@
 class Lcov < Formula
   desc "Graphical front-end for GCC's coverage testing tool (gcov)"
   homepage "https://github.com/linux-test-project/lcov"
-  url "https://github.com/linux-test-project/lcov/releases/download/v2.4/lcov-2.4.tar.gz"
-  sha256 "3457825c6b2fe4ef77c782b82a23875c84a3c955243823f05d8f2dec0d455820"
+  url "https://github.com/linux-test-project/lcov/releases/download/v2.6/lcov-2.6.tar.gz"
+  sha256 "67a45db99b8ef0260c3fac9a2e3749fd8fa350a15e235dd3c29b356d97755c75"
   license "GPL-2.0-or-later"
-  revision 1
   head "https://github.com/linux-test-project/lcov.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "31751d5ba63f010f5ba85d996f2a487d8f66210650a95c2bd125af69cb949fc3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c2f081ff0b4cf0a8e8a41476760f10518a66790a623fb8dc627beff0758eca06"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7d1de024109c448c5537e2c33d6a30a63b80a77ae195e2cbabc50f94f36152bf"
-    sha256 cellar: :any_skip_relocation, tahoe:         "bdcbbe5a978af3066860282aa095d8a2b983f965cb9a86600d29080ffdd18ea3"
-    sha256 cellar: :any_skip_relocation, sequoia:       "e502c2fdbc44d07e6873634afb31a5c76d499b7a1c39020906a82669ce2b2040"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0dc40bdeba6332fb11f88a4230ca213c9dba83f397fe0da67ca7aba08cf3f0ec"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d79b0f67be549e9cc3bcff583fc5502c4384f5b3bb071035049cbb328ad20e23"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "07128bf10fbe19a6fd27aab9739d6a5e55eccfaaa4c2d2c842961944fc70750f"
+    manifest_sha256 "32383cf27cd5141828f8e17bf909d983ddcbe6b4d5c91722292b96570c74e8fb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5b4d31d0b102db3d36832c1c97304ee2b38bf3ce0c2a444084403faa1e3c2b5d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0273a9b6e2d9a07f1051916bf3815d06bb6a2a5b665a2bc4c882aa8eb094db68"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3a76c9453e453f1ef5f998c8858337fc7cc1307d8e09ccd8dea2a46958a9c848"
+    sha256 cellar: :any,                 arm64_linux:       "dbf53669b6622217982a3e4c4a3400fa298f76eeb5f57512485f274b6004d469"
+    sha256 cellar: :any,                 x86_64_linux:      "1fca26be18586438421135b815e35493b9b69811cf5dc3fdde33b67ed7252e20"
   end
+
+  depends_on "sphinx-doc" => :build
 
   uses_from_macos "perl"
 
@@ -50,8 +48,8 @@ class Lcov < Formula
     end
 
     resource "DateTime::TimeZone" do
-      url "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/DateTime-TimeZone-2.66.tar.gz"
-      sha256 "6fbd61b2d5d7563a8e738341c3790e0d4302dffd4a879b9c268812fe44b54dc1"
+      url "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/DateTime-TimeZone-2.68.tar.gz"
+      sha256 "1c1285d911027d276f235b32a888ee7425c9ab356ee62cd126c4b3ee3ea659b3"
     end
 
     resource "namespace::autoclean" do
@@ -125,8 +123,8 @@ class Lcov < Formula
     end
 
     resource "Role::Tiny" do
-      url "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Role-Tiny-2.002004.tar.gz"
-      sha256 "d7bdee9e138a4f83aa52d0a981625644bda87ff16642dfa845dcb44d9a242b45"
+      url "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Role-Tiny-2.002005.tar.gz"
+      sha256 "4618ec524618c104dc28a8cc86af129a00cad282aea7f4c75060ba05d4c8f4d7"
     end
 
     resource "Eval::Closure" do
@@ -165,8 +163,8 @@ class Lcov < Formula
     end
 
     resource "Clone" do
-      url "https://cpan.metacpan.org/authors/id/A/AT/ATOOMIC/Clone-0.47.tar.gz"
-      sha256 "4c2c0cb9a483efbf970cb1a75b2ca75b0e18cb84bcb5c09624f86e26b09c211d"
+      url "https://cpan.metacpan.org/authors/id/A/AT/ATOOMIC/Clone-0.50.tar.gz"
+      sha256 "f9732a4a857974db30905233589113003301b585b0cecda29a21cfba5bb014f9"
     end
 
     resource "Clone::PP" do
@@ -176,14 +174,24 @@ class Lcov < Formula
   end
 
   resource "JSON" do
-    url "https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/JSON-4.10.tar.gz"
-    sha256 "df8b5143d9a7de99c47b55f1a170bd1f69f711935c186a6dc0ab56dd05758e35"
+    url "https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/JSON-4.11.tar.gz"
+    sha256 "713bdbe724dbb915ed50265ffe47e079a511980cb2427aa19076788bb64c3182"
   end
 
   resource "PerlIO::gzip" do
     url "https://cpan.metacpan.org/authors/id/N/NW/NWCLARK/PerlIO-gzip-0.20.tar.gz"
     sha256 "4848679a3f201e3f3b0c5f6f9526e602af52923ffa471a2a3657db786bd3bdc5"
   end
+
+  # Fix macOS XS build and install, upstream PR ref, https://github.com/linux-test-project/lcov/pull/549
+  patch do
+    url "https://github.com/linux-test-project/lcov/commit/761a5a42479f2c347caa2e9ec9447fcfad498309.patch?full_index=1"
+    sha256 "b1e89199ef09bfc8330d7d6c8226b54e9ab7821f4fdeb60e1b257a5c638f4051"
+    type :unofficial
+    resolves "https://github.com/linux-test-project/lcov/pull/549"
+  end
+
+  deny_network_access!
 
   def install
     ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"
@@ -202,7 +210,9 @@ class Lcov < Formula
       end
     end
 
-    system "make", "PREFIX=#{prefix}", "install"
+    # Build only the man pages; the HTML docs need the unpackaged sphinx_rtd_theme.
+    system "make", "RELEASE=#{version}", "-C", "docs", "man"
+    system "make", "PREFIX=#{prefix}", "--old-file=doc", "install"
     bin.env_script_all_files(libexec/"bin", PERL5LIB: ENV["PERL5LIB"])
   end
 

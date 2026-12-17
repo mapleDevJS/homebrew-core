@@ -7,12 +7,13 @@ class Urweb < Formula
   revision 13
 
   bottle do
-    sha256 arm64_tahoe:   "8b031e47b232c74fa4994071892ef48350072c23d10fba176c57940b14f3df2e"
-    sha256 arm64_sequoia: "d2a2bae377f073fe2d317e51597f35f71c806eb738ea9c33c406104185c21a30"
-    sha256 arm64_sonoma:  "8cc9db7c2cba0f618994c6efbf153f156179740a159dab9aff5dfe6fbb8fd5ba"
-    sha256 sonoma:        "7c962c412b3828ad46562de8d648c24f18670905e246c6eecf56d43527a5ff09"
-    sha256 arm64_linux:   "c872e4e66a9f806ea027dae1921c13fb265805085aaed54c6d709c5f444ac427"
-    sha256 x86_64_linux:  "93493a6d29c5fe0043e32c74b35ca935c29b2f9faac7e7cae7ea50c46801bc83"
+    rebuild 3
+    manifest_sha256 "519defeb32258105fc999304de020e872df9d20a089cd7d220a0491590b1cf32"
+    sha256 arm64_golden_gate: "85fe75f9c21273edbc5bfb1f496d229826dd87b2d97e9d63d7897ce2980ed1fc"
+    sha256 arm64_tahoe:       "79dfe35abdcaf3f9be1986272952f8c09e02ebf0c0a1caa632592666259aa71c"
+    sha256 arm64_sequoia:     "84d7b02b05ddcae5bfeb4c0c48cf973aebbf58e43ef62ba8fbec8a199ae3969b"
+    sha256 arm64_linux:       "57976ec45c07ca3d1098d2012452c106d430fff21eba36ac924304000a918a81"
+    sha256 x86_64_linux:      "38d159c35a80ea70441e2c6109d709a690ee69bd926ae85be545b6db1c24b3fc"
   end
 
   depends_on "autoconf" => :build
@@ -20,27 +21,29 @@ class Urweb < Formula
   depends_on "libtool" => :build
   depends_on "mlton" => :build
   depends_on "gmp"
-  depends_on "icu4c@78"
-  depends_on "openssl@3"
+  depends_on "icu4c@79"
+  depends_on "openssl@4"
 
   # Patch to fix build for icu4c 68.2
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/urweb/icu4c68-2.patch"
-    sha256 "8ec1ec5bec95e9feece8ff4e9c0435ada0ba2edbe48439fb88af4d56adcf2b3e"
+    file "Patches/urweb/icu4c68-2.patch"
+    type :unofficial
   end
 
   # Fix -flat_namespace being used on Big Sur and later.
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/libtool/configure-big_sur.diff"
-    sha256 "35acd6aebc19843f1a2b3a63e880baceb0f5278ab1ace661e57a502d9d78c93c"
+    file "Patches/libtool/configure-big_sur.diff"
+    type :unofficial
   end
 
+  deny_network_access!
+
   def install
-    icu4c = deps.find { |dep| dep.name.match?(/^icu4c(@\d+)?$/) }
-                .to_formula
+    openssl_prefix = dep("openssl").opt_prefix
+    icu4c = dep("icu4c")
     system "./configure", *std_configure_args,
                           "--disable-silent-rules",
-                          "--with-openssl=#{Formula["openssl@3"].opt_prefix}",
+                          "--with-openssl=#{openssl_prefix}",
                           "SITELISP=$prefix/share/emacs/site-lisp/urweb",
                           "ICU_INCLUDES=-I#{icu4c.opt_include}",
                           "ICU_LIBS=-L#{icu4c.opt_lib}"
@@ -48,17 +51,17 @@ class Urweb < Formula
   end
 
   test do
-    (testpath/"hello.ur").write <<~EOS
+    (testpath/"hello.ur").write <<~URS
       fun target () = return <xml><body>
         Welcome!
       </body></xml>
       fun main () = return <xml><body>
         <a link={target ()}>Go there</a>
       </body></xml>
-    EOS
-    (testpath/"hello.urs").write <<~EOS
+    URS
+    (testpath/"hello.urs").write <<~URS
       val main : unit -> transaction page
-    EOS
+    URS
     (testpath/"hello.urp").write "hello"
     system bin/"urweb", "hello"
     system "./hello.exe", "-h"

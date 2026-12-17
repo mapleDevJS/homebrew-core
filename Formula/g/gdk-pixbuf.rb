@@ -1,18 +1,20 @@
 class GdkPixbuf < Formula
   desc "Toolkit for image loading and pixel buffer manipulation"
   homepage "https://gtk.org"
-  url "https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.6.tar.xz"
-  sha256 "140c2d0b899fcf853ee92b26373c9dc228dbcde0820a4246693f4328a27466fa"
+  url "https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.8.tar.xz"
+  sha256 "919f529512961a12e81cd4b4b466a48c3933469e7f9a310c6513cd4fb252ba3c"
   license "LGPL-2.1-or-later"
   compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "023b480ec88e40ba0b7879663177a7baaa009d93853cf74b313ce1029f8e7c5b"
-    sha256 arm64_sequoia: "eed711bc1bc0a308e57ddcdcb0c5ab3e40cd03d47ecf82f344b508e1f4317475"
-    sha256 arm64_sonoma:  "f05616e33ac2730638a5e31d6f2835b05b17b08d94feabf773e8c3a92322016a"
-    sha256 sonoma:        "af601b57fead60ddd3d08af5025d41876d37d6f1cf9348bd79e03611b6d56ff7"
-    sha256 arm64_linux:   "2cf25e29b84262b52aa087c5ea8d8f113160e1ed107f50410203cd4d3244e7aa"
-    sha256 x86_64_linux:  "de021570fbdc6b613d5d620620f8ca735371d7fd5f442fbb127eb2e0331a56df"
+    manifest_sha256 "869f1195929ee1d6cc04c9147447863c670d6f4e8abe4b9a24a865acdaa84919"
+    sha256               arm64_golden_gate: "63f967fabe4c5f6af2ce033e907938c7942b726c2cfbf4101c6d6650935ca0b3"
+    sha256               arm64_tahoe:       "f0ac042950d94a60fac215407e17eb883fbc9881c2943d972b947512d7b981aa"
+    sha256               arm64_sequoia:     "78528797c7e12036f457417018122651f151ad84e40e5a94dab06ab4c928ab90"
+    sha256               arm64_sonoma:      "023a3064bdb11d805971bc221046448ede9aacd21f87d9a2b888ce95f83e5838"
+    sha256 cellar: :any, sonoma:            "311c6af6afa4d53a01cf0834288928254a6131eb249d6bbc1171574dade7928d"
+    sha256               arm64_linux:       "be7d9919b3b9b9df245240ec0451ab0cf5118c31f5b476ae0e2f1cdeaa901ac3"
+    sha256               x86_64_linux:      "13498f2cb02bb122c7befb4e3eaa4a79aca7d736f1c5cb68c85088fc70f37f24"
   end
 
   depends_on "docutils" => :build # for rst2man
@@ -34,24 +36,14 @@ class GdkPixbuf < Formula
     depends_on "shared-mime-info"
   end
 
-  # gdk-pixbuf has an internal version number separate from the overall
-  # version number that specifies the location of its module and cache
-  # files, this will need to be updated if that internal version number
-  # is ever changed (as evidenced by the location no longer existing)
-  def gdk_so_ver
-    "2.0"
-  end
-
-  def gdk_module_ver
-    "2.10.0"
-  end
+  deny_network_access!
 
   def install
-    inreplace "gdk-pixbuf/meson.build",
-              "-DGDK_PIXBUF_LIBDIR=\"@0@\"'.format(gdk_pixbuf_libdir)",
-              "-DGDK_PIXBUF_LIBDIR=\"@0@\"'.format('#{HOMEBREW_PREFIX}/lib')"
+    # Use HOMEBREW_PREFIX to find modules installed by dependents without
+    # needing environment variables or inreplaces. In order to support this,
+    # we need install into a staging directory.
+    ENV["DESTDIR"] = buildpath/"stage"
 
-    ENV["DESTDIR"] = "/"
     system "meson", "setup", "build", "-Drelocatable=false",
                                       "-Dnative_windows_loaders=false",
                                       "-Dtests=false",
@@ -64,26 +56,14 @@ class GdkPixbuf < Formula
                                       "-Dothers=enabled",
                                       "-Dintrospection=enabled",
                                       "-Dglycin=disabled",
-                                      *std_meson_args
+                                      *std_meson_args(prefix: HOMEBREW_PREFIX)
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
-
-    # Other packages should use the top-level modules directory
-    # rather than dumping their files into the gdk-pixbuf keg.
-    inreplace lib/"pkgconfig/gdk-pixbuf-#{gdk_so_ver}.pc" do |s|
-      s.change_make_var! "prefix", HOMEBREW_PREFIX
-    end
+    prefix.install Pathname(File.join("stage", HOMEBREW_PREFIX)).children
   end
 
-  # The directory that loaders.cache gets linked into, also has the "loaders"
-  # directory that is scanned by gdk-pixbuf-query-loaders in the first place
-  def module_dir
-    "#{HOMEBREW_PREFIX}/lib/gdk-pixbuf-#{gdk_so_ver}/#{gdk_module_ver}"
-  end
-
-  def post_install
-    ENV["GDK_PIXBUF_MODULEDIR"] = "#{module_dir}/loaders"
-    system bin/"gdk-pixbuf-query-loaders", "--update-cache"
+  post_install_steps do
+    update_gdk_pixbuf_loaders_cache
   end
 
   test do
@@ -95,8 +75,17 @@ class GdkPixbuf < Formula
         return 0;
       }
     C
-    flags = shell_output("pkgconf --cflags --libs gdk-pixbuf-#{gdk_so_ver}").chomp.split
+
+    gdk_pixbuf_pc = lib.glob("pkgconfig/gdk-pixbuf-*.pc").first.basename(".pc")
+    flags = shell_output("pkgconf --cflags --libs #{gdk_pixbuf_pc}").chomp.split
     system ENV.cc, "test.c", "-o", "test", *flags
     system "./test"
+
+    # Check that HOMEBREW_PREFIX paths are used
+    gdk_pixbuf_cache_file = shell_output("pkgconf --variable=gdk_pixbuf_cache_file #{gdk_pixbuf_pc}").chomp
+    loaders = shell_output(bin/"gdk-pixbuf-query-loaders")
+    assert_match "#{HOMEBREW_PREFIX}/lib/", gdk_pixbuf_cache_file
+    assert_match "LoaderDir = #{HOMEBREW_PREFIX}/lib/gdk-pixbuf-", loaders
+    refute_match prefix.realpath.to_s, loaders
   end
 end

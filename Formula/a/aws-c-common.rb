@@ -1,21 +1,23 @@
 class AwsCCommon < Formula
   desc "Core c99 package for AWS SDK for C"
   homepage "https://github.com/awslabs/aws-c-common"
-  url "https://github.com/awslabs/aws-c-common/archive/refs/tags/v0.12.6.tar.gz"
-  sha256 "138822ecdcaff1d702f37d4751f245847d088592724921cc6bf61c232b198d6b"
+  url "https://github.com/awslabs/aws-c-common/archive/refs/tags/v1.0.8.tar.gz"
+  sha256 "b7942da05040ff10d14eabda68af03dfa75f20b483a88a58a06a8c0267fbcecb"
   license "Apache-2.0"
-  compatibility_version 1
+  compatibility_version 2
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "2d0343c9653e92155e51a9ed8c832b3092f308b6f94f472f2e902c1976f3f463"
-    sha256 cellar: :any,                 arm64_sequoia: "904e876238629c69c369e96cc94b36f66f563bf4a17194b989174a81b8b210e4"
-    sha256 cellar: :any,                 arm64_sonoma:  "442efd831ca5723844a129955e26d34850cd2154e10a6a6e3caa338e3533be52"
-    sha256 cellar: :any,                 sonoma:        "36dfa3d4cc1268257c2e9c05cf18c678f20a9650e03201cfb115f187bac4cde9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "67702cb1299ad594a38bf8ac8a5f28926cd9aa1aa60faa75270037120ff064d5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "51c47099203ac0e0e63c6efdfb31097882df14b68f8817417eff2dbc2567fa8f"
+    manifest_sha256 "639081b23820b3a4022f7b9539e7042eff086141d3789b9a24e77be51e3c5e93"
+    sha256 cellar: :any, arm64_golden_gate: "b9cd25fd24fc436735fd354d9485ef4322ffc142170b04deec5c152591a80480"
+    sha256 cellar: :any, arm64_tahoe:       "f7d2d868a0738581f5e0c58ed25bd0fc59b0b61f5292149c61046ddf93b6a65c"
+    sha256 cellar: :any, arm64_sequoia:     "bb86525de499ceec401649c1a79797f023fe5ba7bcd2444c7329c56fd33ec654"
+    sha256 cellar: :any, arm64_linux:       "d155ada3394619ffd4952e620dedc5bfcceec224d67d80748d703c97fd28e4d6"
+    sha256 cellar: :any, x86_64_linux:      "771be287d97b2366c4a134eeaecbb03e5b0f197a36f42f61c5bef6f28a3c885e"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DBUILD_SHARED_LIBS=ON", *std_cmake_args

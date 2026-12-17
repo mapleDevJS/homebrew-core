@@ -1,24 +1,30 @@
 class Harsh < Formula
   desc "Habit tracking for geeks"
   homepage "https://github.com/wakatara/harsh"
-  url "https://github.com/wakatara/harsh/archive/refs/tags/v0.14.1.tar.gz"
-  sha256 "1e96f112fb90093d8ac6a7cf62436dadd0b1f420f8ac26632950e6e8afc35c67"
+  url "https://github.com/wakatara/harsh/archive/refs/tags/v0.14.7.tar.gz"
+  sha256 "fe2b6c1f086fa838e5a8c0f546fc070500a010d59ed58d40c50d1b23420ac158"
   license "MIT"
   head "https://github.com/wakatara/harsh.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4dca9f99419f0f2edb1591d6035293b5a0b4c1480b7b32f6dd7895f1ffa383e3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4dca9f99419f0f2edb1591d6035293b5a0b4c1480b7b32f6dd7895f1ffa383e3"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "4dca9f99419f0f2edb1591d6035293b5a0b4c1480b7b32f6dd7895f1ffa383e3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "836ff5dc2b743b9b032864d25e1bdee23436d7a7f4ecd09b5220b3f01a8b6e11"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3fce27d0563f62966ca018304df7e334b4715dcebea1156696d517123bef5ba9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "add41f1a727d9ca6e52dae4f668241ad8ffed12ca3aa7d348a42dc45a9135b94"
+    manifest_sha256 "bb4e3440c7de747e70a13be641d59a63890b2430887778f020d6b1d64c941b61"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "14c3e3689d8e18ff2edbebc94758138f578d489b07e75cc721c4734dbb754665"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "14c3e3689d8e18ff2edbebc94758138f578d489b07e75cc721c4734dbb754665"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "14c3e3689d8e18ff2edbebc94758138f578d489b07e75cc721c4734dbb754665"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2e3542fc7c2825130cab04275dbd8996b2e5a378c902c2b1a24b5010cc9cac60"
+    sha256 cellar: :any,                 x86_64_linux:      "34caf87452d479b150f7d23f06f64fc763cb6736bd8701496273d29fed764924"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X github.com/wakatara/harsh/cmd.version=#{version}")
+    system "go", "build", *std_go_args(ldflags: "-X github.com/wakatara/harsh/cmd.version=#{version}")
     generate_completions_from_executable(bin/"harsh", shell_parameter_format: :cobra)
   end
 

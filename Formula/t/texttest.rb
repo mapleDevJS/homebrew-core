@@ -3,28 +3,30 @@ class Texttest < Formula
 
   desc "Tool for text-based Approval Testing"
   homepage "https://www.texttest.org/"
-  url "https://files.pythonhosted.org/packages/59/56/76dde8ff62bd8cf7025d3bd9dd2a021391b4aa8e449496c2aa2c5e0a75e7/texttest-4.4.6.tar.gz"
-  sha256 "ddf2210f9b774f43702d1f3204e69ec908db642d10412a55cf5f6c3f72de1f8b"
+  url "https://files.pythonhosted.org/packages/c4/9c/cadeaa5532612a66269139e4826cbbbd9c646c228ec4caf2efb0c35591d3/texttest-4.5.0.tar.gz"
+  sha256 "1b8f5c4b456a6a2decb5a3e68e976768d1b37201893251ec11f332a0b1767e31"
   license "LGPL-2.1-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "436a8ff3d8efc9ce3572fa6c92a2c8fe10a0988a66fca562f9df1e2d19ac0be8"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a9704e045db66ccbb3ba47e19e3bd6e42a1a0bb172b29d56d0c0156124fbeb2a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "87d492f3eac297e328f7568feaeb0a1c12352abff053315dd34978edc9b9d4d1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "282d47d8bcc5d9df1319d15fc4ac3cd70853fe26fdecc85614083d7b41742527"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a9112d710cf89b3dd3c43e6e44e4a81cdfeb52fe320775faa3b27dd3ba188e05"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b73ee0045cb722f2d9e007b980f539caeca17e5d83ab87cfeb5a6d7e8fbfdaa8"
+    manifest_sha256 "12ff2946d5d576dd0998c222c65dc3deec8b295ee52dc0751954da345b2eb360"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "fa1007d83c48d8627d455e6299fe1da658e14dc1bec1111cb468f513be65815b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "16694653bea05b57e9be062591117d97f9e968bb867a19e91b17a8d1d534a4c4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "76e652c0964ec5c757e15f5499b5df2f7dfea3344be4ddb6fffbcc402b5d06fb"
+    sha256 cellar: :any,                 arm64_linux:       "8dd781b0a93e356034d24543e44ecd512232e5cc62c202bd486f9523a738bd4e"
+    sha256 cellar: :any,                 x86_64_linux:      "1af31e2617568659a625e715f5e00cca684d145c74f775b73f60111bf423f80d"
   end
 
   depends_on "adwaita-icon-theme"
   depends_on "gtk+3"
   depends_on "pygobject3"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   resource "psutil" do
-    url "https://files.pythonhosted.org/packages/73/cb/09e5184fb5fc0358d110fc3ca7f6b1d033800734d34cac10f4136cfac10e/psutil-7.2.1.tar.gz"
-    sha256 "f7583aec590485b43ca601dd9cea0dcd65bd7bb21d30ef4ddbf4ea6b5ed1bdd3"
+    url "https://files.pythonhosted.org/packages/aa/c6/d1ddf4abb55e93cebc4f2ed8b5d6dbad109ecb8d63748dd2b20ab5e57ebe/psutil-7.2.2.tar.gz"
+    sha256 "0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372"
   end
+
+  allow_network_access! [:build, :test]
 
   def install
     virtualenv_install_with_resources

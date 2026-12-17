@@ -1,9 +1,10 @@
 class Msgpack < Formula
   desc "Library for a binary-based efficient data interchange format"
   homepage "https://msgpack.org/"
-  url "https://github.com/msgpack/msgpack-c/releases/download/c-6.1.0/msgpack-c-6.1.0.tar.gz"
-  sha256 "674119f1a85b5f2ecc4c7d5c2859edf50c0b05e0c10aa0df85eefa2c8c14b796"
+  url "https://github.com/msgpack/msgpack-c/releases/download/c-7.0.2/msgpack-c-7.0.2.tar.gz"
+  sha256 "6ae50f69612871aa01de76bec904165cd2a2fc30ff9f653f2f60a663c5c1a86c"
   license "BSL-1.0"
+  compatibility_version 1
   head "https://github.com/msgpack/msgpack-c.git", branch: "c_master"
 
   livecheck do
@@ -12,19 +13,19 @@ class Msgpack < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:    "5a412a93e8367e656022e5c0810632cba0d5c924e1cdf5f5bc64f1a0501a6aa9"
-    sha256 cellar: :any,                 arm64_sequoia:  "fef7b080476f8c2ea5d3478775fb8ba7861cb2c5b25a5c06a575eabf303d6085"
-    sha256 cellar: :any,                 arm64_sonoma:   "7a4291f35809d557ff65bdec687fc12468b557d8c27499fad634b84fc27c6a65"
-    sha256 cellar: :any,                 arm64_ventura:  "9798f9eb15c335c663271387feedb42a24953c8a869d657e1b3d58868fb97177"
-    sha256 cellar: :any,                 arm64_monterey: "eb59d97db589ebe5afa0c0ae7f8ac4f07ae39433c323e6d90532301ff19a6c69"
-    sha256 cellar: :any,                 sonoma:         "f8a10c653f0e071f725866c790eebef4161f4c172315388aefdada07682c46bd"
-    sha256 cellar: :any,                 ventura:        "c7e8c2eddc2b55a71e6e6a6a3f63c90cb66369727b990cc553470b7b91ceb599"
-    sha256 cellar: :any,                 monterey:       "0c0c337dad512678ec60426c448aded9965daef3b4ee89eec9f98faad1789012"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "07097acd7e8f4e885cf3917b684a45721344db7aa38edea9ad01c8c6acdbe141"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "95d7d9a41f1c13c5ce0e1a2ec77f119a3b55e2ad88f0f98d3e5a04d323896171"
+    manifest_sha256 "520047865f917449740724bed697826d4ed7ce4a99d6e04e218c8fba30ecd575"
+    sha256 cellar: :any, arm64_golden_gate: "29aed8bdee290649c3f15afa65d03d506f1993b1a7745f499b4bb88706340c35"
+    sha256 cellar: :any, arm64_tahoe:       "0256ac35fddc2e310727c2ebe9303775de6bfa54e71dde35a2c99f3c5e03f651"
+    sha256 cellar: :any, arm64_sequoia:     "e096ebf62c431777d00dde83182ee02212b2f0053d5dbb7abbff5800832771b9"
+    sha256 cellar: :any, arm64_sonoma:      "a556ce7e3d22d2d64815e9aedb508b89b4a7f674f14bc1b33f41dc1d4bc828aa"
+    sha256 cellar: :any, sonoma:            "e558e2f6d522fb6a298a375e4a93333344342370b69e31d87ca478445d80acc3"
+    sha256 cellar: :any, arm64_linux:       "a584537e1d1b3e013c83a88a34eb4dfe68aea696617538c349c9c0bb1885930a"
+    sha256 cellar: :any, x86_64_linux:      "d40b5a46ed029404c3d7c820c5b0126d3f776966f8edd8defda0d1405dafa698"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     # C++ Headers are now in msgpack-cxx

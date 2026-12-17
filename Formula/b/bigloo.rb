@@ -1,24 +1,24 @@
 class Bigloo < Formula
   desc "Scheme implementation with object system, C, and Java interfaces"
   homepage "https://www-sop.inria.fr/indes/fp/Bigloo/"
-  url "https://www-sop.inria.fr/indes/fp/Bigloo/download/bigloo-4.6a.tar.gz"
-  sha256 "6772f6a17b7f002171d433f1270344a6bbbefb17e2718b0456656aa8c0b0d9c1"
+  url "https://www-sop.inria.fr/indes/fp/Bigloo/download/bigloo-4.7b.tar.gz"
+  sha256 "06271cc3da5c164d7fb4a5dc29c442f13d4f4b48319e63c40f8bfa12dc39f22c"
   license "GPL-2.0-or-later"
   head "https://github.com/manuel-serrano/bigloo.git", branch: "master"
 
   livecheck do
-    url "https://www-sop.inria.fr/indes/fp/Bigloo/download.html"
-    regex(/bigloo-latest\.t.+?\(([^)]+?)\)/i)
+    url "https://www-sop.inria.fr/indes/fp/Bigloo/download/"
+    regex(/href=.*?bigloo-(\d+(?:\.\d+)*[a-z]?(?:-\d+)?)\.t/i)
   end
 
   bottle do
-    rebuild 2
-    sha256 arm64_tahoe:   "58fd054dced50f890349a99de351aba43c55166c09535636547b5ba901266281"
-    sha256 arm64_sequoia: "94b9559cbc116e2f6c197b2b656f257dd67a8b5a989c1795cd2bbe81056bfcb7"
-    sha256 arm64_sonoma:  "f0c10fd7976cb0eac42f37408ac7672199a5ef17306720b33bba8f4c5ab0ec6f"
-    sha256 sonoma:        "1ce2fd31a7a7d39ca08dd51e888ab21d6aa0b82e747e97eaa9349cca4970888a"
-    sha256 arm64_linux:   "dec793d2615180d1e9174f4c89083d8ab77195c6cbb5589a2ee2952dde557687"
-    sha256 x86_64_linux:  "a56a68b65951a1ce99b2f4615929f6ef4c8f9b5dbb80348cbcfc94ba17da5e4c"
+    rebuild 1
+    manifest_sha256 "513b19e1cc3fbf3bf2088b48fbbc70297cc54be4c78f0d984370a6e3b3c614e9"
+    sha256 arm64_golden_gate: "d4a98348d2651cdb124603b9032418875b906dfc443f206abbe38dd8c9a40f7e"
+    sha256 arm64_tahoe:       "a75e58d36fd68cac86fc79db90752199ba7cb5726c033441b0242a0635d7e135"
+    sha256 arm64_sequoia:     "b9d60b1a1aafabfc1ade5ff39f9a2a87b6fc1aff1809ad331d92a9938ec9dbf5"
+    sha256 arm64_linux:       "c53fb3352cd374d23be5286bbc00f3b254f8233412fc8a51a60fc22edcaf369d"
+    sha256 x86_64_linux:      "c808ccc3d85e2544761b7723959a76b0e1052d99ae1be40e31a10daf709ac040"
   end
 
   depends_on "autoconf" => :build
@@ -27,27 +27,46 @@ class Bigloo < Formula
   depends_on "pkgconf" => :build
 
   depends_on "bdw-gc"
-  depends_on "gmp"
   depends_on "libunistring"
   depends_on "libuv"
-  depends_on "openjdk"
-  depends_on "openssl@3"
+  # configure runs `java -noverify`, which JDK 27 removed
+  # https://github.com/manuel-serrano/bigloo/pull/157
+  depends_on "openjdk@25"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "sqlite"
 
+  uses_from_macos "zip" => :build
+
   on_linux do
     depends_on "alsa-lib"
+    depends_on "gmp"
   end
+
+  deny_network_access!
 
   def install
     # Force bigloo not to use vendored libraries
-    inreplace "configure", /(^\s+custom\w+)=yes$/, "\\1=no"
+    inreplace "configure", /(^\s+custom\w+)=yes(;?)$/, "\\1=no\\2"
+    rm_r(%w[
+      gc
+      gmp
+      libbacktrace
+      libunistring
+      libuv
+      pcre
+      pcre2
+    ])
 
-    # configure doesn't respect --mandir or MANDIR
-    inreplace "configure", "$prefix/man/man1", "$prefix/share/man/man1"
+    openssl = dep("openssl")
+    ENV.append_to_cflags "-I#{openssl.opt_include}"
+    ENV.append "LDFLAGS", "-L#{openssl.opt_lib}"
 
-    # configure doesn't respect --infodir or INFODIR
-    inreplace "configure", "$prefix/info", "$prefix/share/info"
+    # These need to be passed after --prefix
+    install_args = %W[
+      --infodir=#{info}
+      --mandir=#{man}
+    ]
 
     args = %w[
       --customgc=no
@@ -59,6 +78,9 @@ class Bigloo < Formula
       --disable-flac
       --jvm=yes
     ]
+    # Record the keg-only JDK so the JVM backend does not depend on `PATH`
+    openjdk_bin = dep("openjdk").opt_bin
+    args << "--javaprefix=#{openjdk_bin}"
 
     if OS.mac?
       args << "--os-macosx"
@@ -67,7 +89,9 @@ class Bigloo < Formula
       args << "--disable-libbacktrace"
     end
 
-    system "./configure", *args, *std_configure_args
+    # configure reads the Java version from the first line of `javac -version`, which `_JAVA_OPTIONS` pushes down
+    with_env(_JAVA_OPTIONS: nil) { system "./configure", *args, *std_configure_args, *install_args }
+    ENV.deparallelize
     system "make"
     system "make", "install"
 

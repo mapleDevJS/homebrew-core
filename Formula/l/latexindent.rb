@@ -1,17 +1,17 @@
 class Latexindent < Formula
   desc "Add indentation to LaTeX files"
   homepage "https://latexindentpl.readthedocs.io"
-  url "https://github.com/cmhughes/latexindent.pl/archive/refs/tags/V4.0.tar.gz"
-  sha256 "dc1ab6766897487650623c74cd2c44f570d277e4fd6a66f8b32b1e2427e27170"
+  url "https://github.com/cmhughes/latexindent.pl/archive/refs/tags/V4.0.3.tar.gz"
+  sha256 "80aef9350a404b03b2cb367e6f1321976b906aaa0ca61fcfaa4c82c82204bbf5"
   license "GPL-3.0-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "11726a10a306ffa7fd669bdd69e9acefc83b479e4a0581d1b40dbcc483ef67d2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cddaf1088d512cfb36221920996dfc451afdbafec4b7b7f5bdcfee2329be906f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5327cfff2d622d1c4b5e51e93c32c45187f48a326f819fb35a99209e063c7ea3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "afefdac361789a102f03dfea77643256073a75e79798b8c19d1fc16e53cd2fda"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "74c8080017cfb0f32b781b5e2fca9600999b3efc93e84896c9086600745293cb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "54f09117ac095a46f2db783f7392be98b04ec960828c74c49e24153b06b9fc0c"
+    manifest_sha256 "9cc1ed03257003867e23074c116b9f9a23831def3430003bc078ecf209a3b672"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c93e6c51534a030e542eb8fd82df7bc247ce4d9977b69ebadd035eff5a86d70d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e440fa2b59881913020b6a4bda2f2722f4724f384cc7c2b671e2e65a0700a349"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6ffdaca71c671b5872e7a0144fd58232e09a316f040b70810e06e9d9924a6107"
+    sha256 cellar: :any,                 arm64_linux:       "f94061cfaf38655a81c672593d8f24e046f05cbd35a3042d2683bcf26338e13c"
+    sha256 cellar: :any,                 x86_64_linux:      "03002705d4c18aa8250b95ad5fec1d4b8c18a8275b2897f568d6dd455a1d3d45"
   end
 
   depends_on "perl"
@@ -119,13 +119,13 @@ class Latexindent < Formula
   end
 
   resource "Role::Tiny" do
-    url "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Role-Tiny-2.002004.tar.gz"
-    sha256 "d7bdee9e138a4f83aa52d0a981625644bda87ff16642dfa845dcb44d9a242b45"
+    url "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Role-Tiny-2.002005.tar.gz"
+    sha256 "4618ec524618c104dc28a8cc86af129a00cad282aea7f4c75060ba05d4c8f4d7"
   end
 
   resource "Specio" do
-    url "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/Specio-0.52.tar.gz"
-    sha256 "aa770a8f5f61af37cd34b81b6ea8039e431b0e3b070f251617024abacdfadbdc"
+    url "https://cpan.metacpan.org/authors/id/D/DR/DROLSKY/Specio-0.53.tar.gz"
+    sha256 "0d0eecfb9e89bd0f5f710fac42e1200a882d513a862f98497eaef5927ac6c183"
   end
 
   resource "Sub::Exporter::Progressive" do
@@ -139,13 +139,13 @@ class Latexindent < Formula
   end
 
   resource "Sub::Quote" do
-    url "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Sub-Quote-2.006008.tar.gz"
-    sha256 "94bebd500af55762e83ea2f2bc594d87af828072370c7110c60c238a800d15b2"
+    url "https://cpan.metacpan.org/authors/id/H/HA/HAARG/Sub-Quote-2.006009.tar.gz"
+    sha256 "967282d54d2d51b198c67935594f93e4dea3e54d1e5bced158c94e29be868a4b"
   end
 
   resource "Test::Fatal" do
-    url "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Test-Fatal-0.017.tar.gz"
-    sha256 "37dfffdafb84b762efe96b02fb2aa41f37026c73e6b83590db76229697f3c4a6"
+    url "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Test-Fatal-0.018.tar.gz"
+    sha256 "b8d2cccf9ee467271bc478f9cf7eba49545452be9302ae359bc538b8bf687cd6"
   end
 
   resource "Try::Tiny" do
@@ -182,6 +182,8 @@ class Latexindent < Formula
     url "https://cpan.metacpan.org/authors/id/R/RI/RIBASUSHI/namespace-clean-0.27.tar.gz"
     sha256 "8a10a83c3e183dc78f9e7b7aa4d09b47c11fb4e7d3a33b9a12912fd22e31af9d"
   end
+
+  deny_network_access!
 
   def install
     ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"

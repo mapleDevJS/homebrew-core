@@ -1,33 +1,37 @@
 class Sfcgal < Formula
   desc "C++ wrapper library around CGAL"
   homepage "https://sfcgal.gitlab.io/SFCGAL/"
-  url "https://gitlab.com/sfcgal/SFCGAL/-/archive/v2.2.0/SFCGAL-v2.2.0.tar.gz"
-  sha256 "bb6bb77ddb58523d8c229764de23699f99c1a7011d873419afd2a67df85602a2"
+  url "https://gitlab.com/sfcgal/SFCGAL/-/archive/v2.3.0/SFCGAL-v2.3.0.tar.gz"
+  sha256 "5f6aa1838e5ae31523ebf410cde0240b7a88d7e062b7ffff945e4fae2aaba0fa"
   license "LGPL-2.0-or-later"
-  revision 2
+  revision 1
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e9c0f30ae28d7d8ef18675126864cc80f7806ecf8fefa079f29e9215c2c319c4"
-    sha256 cellar: :any,                 arm64_sequoia: "2d8f5fb00b500b9bc05b286393ca03e6814c0764fe7c3b214fc6386e17f3adde"
-    sha256 cellar: :any,                 arm64_sonoma:  "3d78c85d04cbf3032c2c61ae4bdebd921346635ecb1994b80a3e91daf5b115c5"
-    sha256 cellar: :any,                 sonoma:        "401ad303e69a6465a0f0bef39fa8f562dbe9bdba48334648f01021b442d0f1a6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5031bd5b692ff5c189cf13c444788ef9609f26b2553fbc5de60ee1d341927e6d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a690b79a1a0d1170b952c122f419b4ec3889a69e2f431d7a68fb4cb4774091a4"
+    manifest_sha256 "33ba046c60f516166c1059a52a53ec4aebb5cb4ae656bd0b593916c226c6aded"
+    sha256 cellar: :any, arm64_golden_gate: "2074a64bbff4044ce3a5077b638fa2e850cbc6db25b19e7c46a61980dae1036a"
+    sha256 cellar: :any, arm64_tahoe:       "db74c9aca42ddbe59b08e178673d939fe9f8a6ad5b6c88fa3f091fa31beeb30c"
+    sha256 cellar: :any, arm64_sequoia:     "5025298f7c948a1032271d10dab015ca661a2142573c005cfe89958c8d6f8454"
+    sha256 cellar: :any, arm64_sonoma:      "a4b5d99028fbc0ce19aa4bbff6166c3472f5ec53e0e2b22747ca14b2535e9bd9"
+    sha256 cellar: :any, sonoma:            "98d28a19be0ab74b4e81f3a32be12f392cb6a9dd995418a6a9a750b62f7f29b2"
+    sha256 cellar: :any, arm64_linux:       "218dfcd3098a775a7308c5e6054ff31a1453b93bab71a82c3a151f12db53cb2a"
+    sha256 cellar: :any, x86_64_linux:      "631f71a2b0cb80fa65a9f222ddff8cde1bb9096ee0b5df4cc765131e845414be"
   end
 
   depends_on "cmake" => :build
+  depends_on "eigen" => :build
+  depends_on "nlohmann-json" => :build
   depends_on "boost"
   depends_on "cgal"
   depends_on "gmp"
   depends_on "mpfr"
 
-  def install
-    # Workaround for Boost 1.89.0 until fixed upstream
-    # Issue ref: https://gitlab.com/sfcgal/SFCGAL/-/issues/306
-    inreplace "CMakeLists.txt", " SFCGAL_Boost_COMPONENTS thread system ", " SFCGAL_Boost_COMPONENTS thread "
+  deny_network_access!
 
-    system "cmake", "-S", ".", "-B", "build", *std_cmake_args
+  def install
+    # TODO: Drop SFCGAL_WITH_EIGEN=ON once SFCGAL enbles it when Eigen is detected
+    # See: https://gitlab.com/sfcgal/SFCGAL/-/merge_requests/778
+    system "cmake", "-S", ".", "-B", "build", "-DSFCGAL_WITH_EIGEN=ON", *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end

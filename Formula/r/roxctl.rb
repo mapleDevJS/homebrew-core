@@ -1,8 +1,8 @@
 class Roxctl < Formula
   desc "CLI for Stackrox"
   homepage "https://www.stackrox.io/"
-  url "https://github.com/stackrox/stackrox/archive/refs/tags/4.10.0.tar.gz"
-  sha256 "859b52c9193942fcc55c3e83170765ca21843a0c33071dd9e924630d023ef353"
+  url "https://github.com/stackrox/stackrox/archive/refs/tags/5.0.2.tar.gz"
+  sha256 "1a379d32ba1ce06b56dd62e5ac9997216f25793724fd761b448e00f2a177a259"
   license "Apache-2.0"
   head "https://github.com/stackrox/stackrox.git", branch: "master"
 
@@ -15,18 +15,24 @@ class Roxctl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b5af6316a5661f1ee34dca21c17d961806eed69cccdc1a1766dd959a074d74fa"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "68759f77e8d18f9173b29751d912b7476235d35ed5286a2fc7cd050b83072c0b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9eb800d2d43f969513b2cf37f3927a8b703210c8dd2c7f398292a8e0c2beaa5f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7368b968824bb43eca4442b21572dfd99c41d93e865268706491e43b594230f9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4fde6de66deddc6a9e41ace3608989452ea8b27291d1ef273afd0f38c7950442"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7c47d13b2545c582c0aeb61f7198988cab7544902d587eb3ef5dbcc246db0fdf"
+    manifest_sha256 "fa087fe88c19af059ab8fc749ccbdef3dd17d0695feba159229285f6bbcb11fb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "274f86fc6ae6a4d11ec4afa6f4438f6b5847283f2e20d909808c33b8a9fe1f3b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "bfcb66e6697ea01bff20b21f4d05e6a78af2faeaed0e39da9e1ef0a407565763"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9835657a11436b7dc848d046007a5d7bf6db37832c17d24456f160129dc1771c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0c5411a7f2957083d168650a101d531edf2504c3c39870689437b1561f15565c"
+    sha256 cellar: :any,                 x86_64_linux:      "52808a182c1f141a6d4e25fcecdc8d16571bea27880391e44ff8d60fa69a51dc"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./roxctl"
+    system "go", "build", *std_go_args, "./roxctl"
 
     generate_completions_from_executable(bin/"roxctl", shell_parameter_format: :cobra)
   end

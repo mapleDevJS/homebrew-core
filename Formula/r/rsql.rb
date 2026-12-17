@@ -1,28 +1,40 @@
 class Rsql < Formula
   desc "CLI for relational databases and common data file formats"
-  homepage "https://github.com/theseus-rs/rsql"
-  url "https://github.com/theseus-rs/rsql/archive/refs/tags/v0.19.3.tar.gz"
-  sha256 "37ec3b5b364d0444657116babf6969c0cf2d071debea4558f90d3173ab685f73"
+  homepage "https://theseus-rs.github.io/rsql/rsql_cli/"
+  url "https://github.com/theseus-rs/rsql/archive/refs/tags/v0.21.0.tar.gz"
+  sha256 "d5e89676f8c172f7e3782232fade71eaeaa3a4f8b823be764b04236579751582"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/theseus-rs/rsql.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a439617bc4d7b2d9ad8cd1e7b4f77bbad1d3d40049b8f0f048b172087f12289f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "262c9edff604425b3f151d2a3e5f62e07a0aa51659feb22a735dc363568a4eed"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bb6ac41df16e3d7a8e14ca9fdd8b4da2df57a4bc37f61546acc8015e619d9574"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9a1f0469221de743364b2be13b241dde7b91fb3c795feeec8367e5032b52710b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0cfdf02e32c0a6fd49011ddcd752ea8a6ebc9ab5b61a6e820981afbec92162ef"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0cac0bccdc5b023c6d1ae310b3fe3190acaf40fa704a84b7660a81aa5aaef995"
+    manifest_sha256 "1da790430b127c85e3d9d7cb4008d8eeba312ea7af4e1684ba46e2283e52f41e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4aa81270cd942a716e593c5969547919037dc450355b1f4f972036cd40ce5402"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "370688aff3e6650c19c54f335ba5f70e0358189ed548f8a03bad30a23139a2c2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "87b7f40d08a67490bbeed96864ff711c897921229dd62fd15fa9ab9ab615ac9c"
+    sha256 cellar: :any,                 arm64_linux:       "b42429ea9788d9d3ed074dc78195279914a2ff37b22fbfcf78017035269d2086"
+    sha256 cellar: :any,                 x86_64_linux:      "825ba844420236ad6dba89bee3e4911e17dcf9e1943639dd4cf70de83862307c"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
+    # Fat LTO exceeds the memory available on hosted Linux ARM64 builders.
+    github_arm64_linux = OS.linux? && Hardware::CPU.arm? &&
+                         ENV["HOMEBREW_GITHUB_ACTIONS"].present? &&
+                         ENV["GITHUB_ACTIONS_HOMEBREW_SELF_HOSTED"].blank?
+    ENV["CARGO_PROFILE_RELEASE_LTO"] = "thin" if github_arm64_linux
+
     system "cargo", "install", *std_cargo_args(path: "rsql_cli")
   end
 

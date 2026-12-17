@@ -1,18 +1,18 @@
 class Futhark < Formula
   desc "Data-parallel functional programming language"
   homepage "https://futhark-lang.org/"
-  url "https://github.com/diku-dk/futhark/archive/refs/tags/v0.25.37.tar.gz"
-  sha256 "2b793dcfa6273d0a42449ad3777ebcd54abfe2b756afcc322d95849b8d6b57c9"
+  url "https://github.com/diku-dk/futhark/archive/refs/tags/v0.30.1.tar.gz"
+  sha256 "ba508f6e703722cd8c6d1b92e17f37ac14cfb2d2597177c0bb300c2a12beb608"
   license "ISC"
   head "https://github.com/diku-dk/futhark.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1e25f708464a1e6b0a0e7e6eb74ad785d7830b9ae6c9976b38da1b6d920a8df2"
-    sha256 cellar: :any,                 arm64_sequoia: "0217c57b93676babdf85e02057c75e844df4080c51c5d29e931a7482239c7f16"
-    sha256 cellar: :any,                 arm64_sonoma:  "283beff38c7ce55d7ca1b2487827c688a8e82b08f026800cca1ac4e028373914"
-    sha256 cellar: :any,                 sonoma:        "79ed078d51abfcd9a75999e6700ae50660d2537e3f859e9be49bb18e1dc89b22"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "076625a07bf44e52ed2912fb844ac0cccf1c1f71bf340083a15db9cb93437ca2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e3cb68108a94bca17ef144d95c028882f6da1dab8b97f41055eb121de0d56286"
+    manifest_sha256 "73544e887ec7fc24cd44cf8b59f47ce168476e89cc67b6739965adb437df9b02"
+    sha256 cellar: :any, arm64_golden_gate: "3bfdf67c9d538ff61faa9b78b052dd1c87c65e9ab78ee91adf293c8703ec1363"
+    sha256 cellar: :any, arm64_tahoe:       "2852478e52b96e300f71131dd35af92425ac1a9ff219e84b7d552d3ab9ec5370"
+    sha256 cellar: :any, arm64_sequoia:     "26b50b3efea564760b6b839aeae0f4d239af6bf675089d906380c3eef022aa94"
+    sha256 cellar: :any, arm64_linux:       "33ac628755aa6ce55b92e768dc501bb7776a23b0e9e01e7fd44535a81dea71fc"
+    sha256 cellar: :any, x86_64_linux:      "f7fabb2d98fe679f44ddec225f9c040dad9445119a97e17477717a98b0113649"
   end
 
   depends_on "cabal-install" => :build
@@ -27,8 +27,14 @@ class Futhark < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
+  deny_network_access!
+
+  def fetch
     system "cabal", "v2-update"
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
     system "cabal", "v2-install", *std_cabal_v2_args
 
     system "make", "-C", "docs", "man"

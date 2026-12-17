@@ -1,18 +1,19 @@
 class GitDelta < Formula
   desc "Syntax-highlighting pager for git and diff output"
-  homepage "https://github.com/dandavison/delta"
-  url "https://github.com/dandavison/delta/archive/refs/tags/0.19.2.tar.gz"
-  sha256 "f59b86f8c8dda4d76a3ba34b8553777a20c3b461646917d8e480fac6531bba9f"
+  homepage "https://dandavison.github.io/delta/"
+  url "https://github.com/dandavison/delta/archive/refs/tags/0.24.0.tar.gz"
+  sha256 "52b415a1a25a65d571ac1e40c1b104a03e2fc7c3e017da5947cda426367505e5"
   license "MIT"
   compatibility_version 1
   head "https://github.com/dandavison/delta.git", branch: "main"
+
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "c35e06abe0161e57beb2d763cb43ce0beccf024613dbcfb92b31a39093b3397d"
-    sha256 cellar: :any,                 arm64_sequoia: "b45a48b049ca24a824a3f870a467412e3119dac4746f1c13443082bac9d9895f"
-    sha256 cellar: :any,                 arm64_sonoma:  "fa7ed02ac2fcbed7247f3fc58012c5e7cafdc609a849cd4295529c750a5b7df7"
-    sha256 cellar: :any,                 sonoma:        "f0aba2898cd9d587f33b330905c621c75e9230ba27f0ed249d0860fd3f641e46"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "622e704b1cfc9f303fabce8859215b32ce6871e30efbd7da80084709afa0d48c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4ef78e0c387f35781bb09dcbbadee5d2d10c7b21f00e6107962d1843fac73a5a"
+    manifest_sha256 "1b04d0c8ba1721a52e860846d2f84a12c79ff46fc77c02094f4a10b9c49c4daf"
+    sha256 cellar: :any, arm64_golden_gate: "b9b4cc87e183cf79c37bac3fb37a564837ecc9e0f5ce5ea02d03e381bb2db09c"
+    sha256 cellar: :any, arm64_tahoe:       "7d4dd60883969ac6c3c9c01619cc6c2c97abbcdb891e67781167691f54920d81"
+    sha256 cellar: :any, arm64_sequoia:     "85aa87c42245832f37355d1f9479d0694ea2ccce4571a0be63fcbc09c8f92f44"
+    sha256 cellar: :any, arm64_linux:       "d51e2896d5e5973483a95926b635e1c29b6325f42ee26222470918508803877f"
+    sha256 cellar: :any, x86_64_linux:      "b2c3f4bca332f4c951c6234cdc058979731025bf26fe28eae6ed800c4e209b08"
   end
 
   depends_on "pkgconf" => :build
@@ -22,6 +23,12 @@ class GitDelta < Formula
 
   on_linux do
     depends_on "zlib-ng-compat"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

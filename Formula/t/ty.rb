@@ -1,26 +1,33 @@
 class Ty < Formula
   desc "Extremely fast Python type checker, written in Rust"
   homepage "https://docs.astral.sh/ty/"
-  url "https://files.pythonhosted.org/packages/19/c2/a60543fb172ac7adaa3ae43b8db1d0dcd70aa67df254b70bf42f852a24f6/ty-0.0.28.tar.gz"
-  sha256 "1fbde7bc5d154d6f047b570d95665954fa83b75a0dce50d88cf081b40a27ea32"
+  url "https://files.pythonhosted.org/packages/3a/3f/e5348491139b71df5383b220ab11980edecd9c833cd81c65bc964f46f5b7/ty-1.4.0.tar.gz"
+  sha256 "7e738ecdbb2de185d18b42d3ee615d8d9d3b2df321d2339d6f701516cc593731"
   license "MIT"
   head "https://github.com/astral-sh/ty.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7666b6645069de6ce121d921734f611d2bd3de1653c4903818bbea0020c0fc9e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fec9b98d5128ee73417b58cbaae6d46ea8b46182b1e5fb8f03ac68bd0c81a955"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d0940f9eda55c71c1293c407bb44d123bba48b7e955fac02d7fcb7ffa4e05c86"
-    sha256 cellar: :any_skip_relocation, sonoma:        "dadf06720b22f3d1e3b7cd3b45171c8f4dd706edaf10de613acb0771ce8be7c2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e27fa2694f459639848dbf2615237dcb80337f478510f79d8de84f64332f1427"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c18f2f1fd2d952e936a5136f9d68d390a659817885912d0efbac07bfd123fd2a"
+    manifest_sha256 "4a4354cf3ab986c515cfb7a042d8514ae3c871bd1bdfde2a8f510cb3aec1f418"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ee3e200f387e1da4137dc61e09192d979faa2a2f48f5ca58230ae090bcb8f7a0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1536d32e571c069c0983d7f70cf946cec363842992d760585a36b491ae580131"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "be53a40418089debd35594eebb266f1df11ad905facb81b1416b659603a15d77"
+    sha256 cellar: :any,                 arm64_linux:       "dd3f8dd917f8e92d1b57be9660d9955c0c174bbb57b6794e1e6b19aa0dc40ca4"
+    sha256 cellar: :any,                 x86_64_linux:      "d5a855f9d2b70a48379169cd667c3e674666db500c1fe905cdfb1e35e120c753"
   end
 
   depends_on "rust" => :build
 
+  deny_network_access!
+
+  def fetch
+    # The sdist prunes some `ruff` workspace members but ships the full repo
+    # Cargo.lock, so `cargo fetch --locked` would refuse to shrink it.
+    system "cargo", "fetch", "--target", "host-tuple", "--manifest-path", "ruff/Cargo.toml"
+  end
+
   def install
     ENV["TY_COMMIT_SHORT_HASH"] = tap.user
-    # Not using `time` since SOURCE_DATE_EPOCH is set to 2006
-    ENV["TY_COMMIT_DATE"] = Time.now.utc.strftime("%F")
+    ENV["TY_COMMIT_DATE"] = time.strftime("%F")
     system "cargo", "install", *std_cargo_args(path: "ruff/crates/ty")
     generate_completions_from_executable(bin/"ty", "generate-shell-completion")
   end
@@ -28,12 +35,17 @@ class Ty < Formula
   test do
     assert_match version.major_minor_patch.to_s, shell_output("#{bin}/ty --version")
 
-    (testpath/"bad.py").write <<~PY
+    (testpath/"bad.py").write <<~PYTHON
       def f(x: int) -> str:
           return x
-    PY
+    PYTHON
 
-    output = shell_output("#{bin}/ty check #{testpath} 2>&1", 1)
-    assert_match "error[invalid-return-type]: Return type does not match returned value", output
+    shell_output("#{bin}/ty check #{testpath} 2>&1", 1)
+
+    (testpath/"good.py").write <<~PYTHON
+      def f(x: int) -> str:
+          return str(x)
+    PYTHON
+    system bin/"ty", "check", testpath/"good.py"
   end
 end

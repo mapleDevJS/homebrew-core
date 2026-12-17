@@ -1,35 +1,34 @@
 class Pyrefly < Formula
   desc "Fast type checker and IDE for Python"
   homepage "https://pyrefly.org/"
-  url "https://github.com/facebook/pyrefly/archive/refs/tags/0.59.1.tar.gz"
-  sha256 "bcc435521c0801d5db0d19f872fbb6ebf26973f3e162ff66ed6ccddba17bdf41"
+  url "https://github.com/pyrefly-org/pyrefly/archive/refs/tags/1.5.3.tar.gz"
+  sha256 "57687cdca896e12a40bf0044c44b60f7d0b6459f65bb6b979dca7dc41674b2e8"
   license "MIT"
-  head "https://github.com/facebook/pyrefly.git", branch: "main"
+  head "https://github.com/pyrefly-org/pyrefly.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "67bea78f26b685099c42c74bad40d1a47d7bd89baf0d3beddfc90800a4d0c844"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "02f0ba6f0f1c192b99ba3b3a20f547f364f1527d67446fd29100539a1b03b231"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "107f5ad10689dad5a4e0342b8627abbae94d6c71fb5a5552c005a0b0c37468b0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9f998e4f41ed4c70c619f9947ed4d2bc100c548d9734ed1cf30c912de0b4f261"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9d6197bfbf77837662411d267583e3f03de95f6052f2562b76059ec085d5fd0b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e5ae84712e1c06c5a02daaae43871cc23b8c221b0650ad2f3d8787a2c24aa0c7"
+    manifest_sha256 "f102e992cbb954cd16710d509c5a49da9d7601d72033a524e3015fc016c0e8e9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "19aa0cf4e005d95b330a3f6f51d9f2a0352fb0bcec8373e030b3e3d79f813aaf"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "bb9275232de9f74bc06d2aa1987b7b9e391d2c99b9666ee852bd7a4af0c8448e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "bb3d3ee2a00128ac879ff1158915a2257faf2b03a76695a5557d4085932cbcba"
+    sha256 cellar: :any,                 arm64_linux:       "7189ad1766618421e3bd0e21464f8195b3a6198e2e57a30105a14b54495b652d"
+    sha256 cellar: :any,                 x86_64_linux:      "ec4025cdca649d95751615c43819f5c8e02b93295c295056efec05b2f49fbde5"
   end
 
   depends_on "rust" => :build
 
-  def install
-    # Currently uses nightly rust features. Allow our stable rust to compile
-    # these unstable features to avoid needing a rustup-downloaded nightly.
-    # See https://rustc-dev-guide.rust-lang.org/building/bootstrapping/what-bootstrapping-does.html#complications-of-bootstrapping
-    # Remove when fixed: https://github.com/facebook/pyrefly/issues/374
-    ENV["RUSTC_BOOTSTRAP"] = "1"
-    # Set JEMALLOC configuration for ARM builds
-    ENV["JEMALLOC_SYS_WITH_LG_PAGE"] = "16" if Hardware::CPU.arm?
+  deny_network_access!
 
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
+  def install
     system "cargo", "install", *std_cargo_args(path: "pyrefly")
   end
 
   test do
+    system bin/"pyrefly", "init"
     (testpath/"test.py").write <<~PYTHON
       def hello(name: str) -> int:
           return f"Hello, {name}!"

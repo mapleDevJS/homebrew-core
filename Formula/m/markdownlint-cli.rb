@@ -1,15 +1,18 @@
 class MarkdownlintCli < Formula
   desc "CLI for Node.js style checker and lint tool for Markdown files"
   homepage "https://github.com/igorshubovych/markdownlint-cli"
-  url "https://registry.npmjs.org/markdownlint-cli/-/markdownlint-cli-0.48.0.tgz"
-  sha256 "c4a73b6974539dc6c5624bccf7c18d4613531a34af237f2c4a29e86c07741e1a"
+  url "https://registry.npmjs.org/markdownlint-cli/-/markdownlint-cli-0.50.1.tgz"
+  sha256 "abb8b417ec71583123911a886975aba8c127ce8c6cbec04a6b404cec486c2ebe"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "7d99e76b57c93e820efd0ed6d0547c863ddff30cabf387fe30e99a9d7fa5d644"
+    manifest_sha256 "83a251221d7c600f665c5b0dbb4f0cfce74234ce62ce87c6028318e65a8a07b6"
+    sha256 cellar: :any_skip_relocation, all: "847fe36c1dc6d9f911e683cdafbb05d6b5bbf85b24f4576671cba67c691d7560"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

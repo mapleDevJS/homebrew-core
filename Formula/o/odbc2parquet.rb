@@ -1,23 +1,31 @@
 class Odbc2parquet < Formula
   desc "CLI to query an ODBC data source and write the result into a Parquet file"
   homepage "https://github.com/pacman82/odbc2parquet"
-  url "https://github.com/pacman82/odbc2parquet/archive/refs/tags/v9.0.0.tar.gz"
-  sha256 "22f123a29d29a435a881adebece56154204ead2c6ce7dc9b5b8d128dc77afda6"
+  url "https://github.com/pacman82/odbc2parquet/archive/refs/tags/v11.0.1.tar.gz"
+  sha256 "1e0ba2b7c841a8e4c52a13a604aec44fa8f910ffb0b0375e21753e71dbcd21fc"
   license "MIT"
   head "https://github.com/pacman82/odbc2parquet.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "99df96eb4d73bc70708908c7b6a75bf73ebed8b2af94ea2994667d78395e9f78"
-    sha256 cellar: :any,                 arm64_sequoia: "67c3dd54eca980e404629d9702300257f2791eeb93c369e1c7cf01766cf22eb1"
-    sha256 cellar: :any,                 arm64_sonoma:  "31b6dd2da1099b1f22e722286a83e90bf0e06da9d24ac2433a592ad49c14261b"
-    sha256 cellar: :any,                 sonoma:        "a962e03f312a2fe3a06ba07f107b20f6333ba6dc0eef98b81e9dad0a35cf8fc5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7fb90bb872b855d6d4f3252f324ddad76512bdfc31cbd5eb484ea194e82b9bd2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bf17b60278f788a2ff577ccd6edb20aee0e7252e7e38de01360a2e9432b88b11"
+    manifest_sha256 "a7acffc761114d087297f84479094603fcaa0c0a6c7b61d17bc0ce24baac64c0"
+    sha256 cellar: :any, arm64_golden_gate: "f30bb60683b6bea920903bdc0eac81ff0abfb2c5898f9124511dc1a44be116f6"
+    sha256 cellar: :any, arm64_tahoe:       "4dcd4ad1a4cd7389030d7b7bafd6c40e28f41c5aa433f7557b6ae6dafcd32cc0"
+    sha256 cellar: :any, arm64_sequoia:     "87b1aef161357b051ecb4fd5d8987f4e14ed79aae7ce5e91edf486f2176084a5"
+    sha256 cellar: :any, arm64_sonoma:      "3286a42dce654c4835a83b0740200d60c33ce0c2cf8286e1ba3ce2039c0e4cd8"
+    sha256 cellar: :any, sonoma:            "dd34990371fccce6df031a9159d489cada937ef8b0479971ce4ad4b7e856209a"
+    sha256 cellar: :any, arm64_linux:       "8b1ebff41594d351fa0cbdf0910dc96b13d87576a01f1c65d9f75f82612833e5"
+    sha256 cellar: :any, x86_64_linux:      "115a5ba97a88946c509c74a012d19feb4edcb9c1cca6f0ccbb31c2d532ef52b4"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "unixodbc"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

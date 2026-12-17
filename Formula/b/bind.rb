@@ -6,11 +6,16 @@ class Bind < Formula
   # or buggy. They are not suitable for general deployment. We have to use
   # "version_scheme" because someone upgraded to 9.15.0, and required a
   # downgrade.
-  url "https://downloads.isc.org/isc/bind9/9.20.22/bind-9.20.22.tar.xz"
-  sha256 "cba92ff631b949655f475fe4b54290f6860fd0070d399f2279f6437c0d383ec6"
   license "MPL-2.0"
   version_scheme 1
-  head "https://gitlab.isc.org/isc-projects/bind9.git", branch: "main"
+  compatibility_version 1
+
+  stable do
+    url "https://downloads.isc.org/isc/bind9/9.20.32/bind-9.20.32.tar.xz"
+    sha256 "309b1acdd82cf7da0d43c2d4b6d995a41f8764dec9df7f214acdd741199bbf3c"
+
+    depends_on "readline" # TODO: Remove in 9.22
+  end
 
   # BIND indicates stable releases with an even-numbered minor (e.g., x.2.x)
   # and the regex below only matches these versions.
@@ -20,12 +25,22 @@ class Bind < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "fb375ac33749724b2c9be2b869f0a20c5a3c10ebcc970f5dbd05ad55df4a723d"
-    sha256 arm64_sequoia: "d785ddd16c8f41f16d30e2742a1d70698f83aae6ebd38c9f5b26914efabad187"
-    sha256 arm64_sonoma:  "a079b80dc5c7893f097b0ae72a95745a06b7c436fb7e5f2b80419b1b286b781a"
-    sha256 sonoma:        "4e539dcb32fc26442a7ea9b537c99201a78d992bd6d001a34f5c0992aff157b3"
-    sha256 arm64_linux:   "2c3f7cbe44fdcbbfa12a7b94659718d80e0b2ceb9dc216f16898d62d0cc968da"
-    sha256 x86_64_linux:  "d016b1f6e728a085e613a7c14af6b4ffdaddc6c3cb7bb10cff4f0a4af3e45619"
+    manifest_sha256 "601c457567602f10a82a9b45a91adb521972bb1323e19db97289026e8dc30c94"
+    sha256 arm64_golden_gate: "662e77f5a9c5adad5fbc2adde6e6ab99c10ba22996ab5827fd6d8fd9d3f3b93c"
+    sha256 arm64_tahoe:       "d1f47fbe030908443c6ab77f87a2d581390eb18023c5fd9cd3a17f13df62aa21"
+    sha256 arm64_sequoia:     "25c7fa5a94ac67fcebfc4b16ca9066297097f465cc9f9979bfa0dad1aacd6758"
+    sha256 arm64_linux:       "0903de71346b4a5332b63664fc7f1273b466eb44017b0692172c8cf2ccd85b80"
+    sha256 x86_64_linux:      "f6ff99b32c39119fb0da7690b74439b3e1a8ec8a41f02ce733e1ea7ae5cf682b"
+  end
+
+  head do
+    url "https://gitlab.isc.org/isc-projects/bind9.git", branch: "main"
+
+    depends_on "meson" => :build
+    depends_on "ninja" => :build
+    depends_on "lmdb"
+
+    uses_from_macos "libedit"
   end
 
   depends_on "pkgconf" => :build
@@ -35,8 +50,7 @@ class Bind < Formula
   depends_on "libidn2"
   depends_on "libnghttp2"
   depends_on "libuv"
-  depends_on "openssl@3"
-  depends_on "readline"
+  depends_on "openssl@4"
   depends_on "userspace-rcu"
 
   uses_from_macos "libxml2"
@@ -46,35 +60,40 @@ class Bind < Formula
     depends_on "zlib-ng-compat"
   end
 
+  allow_network_access! :test
+
   def install
     # Apply macOS 15+ libxml2 deprecation to all macOS versions.
     # This allows our macOS 14-built Intel bottle to work on macOS 15+
     # and also cover the case where a user on macOS 14- updates to macOS 15+.
     ENV.append_to_cflags "-DLIBXML_HAS_DEPRECATED_MEMORY_ALLOCATION_FUNCTIONS" if OS.mac?
 
-    args = [
-      "--sysconfdir=#{pkgetc}",
-      "--localstatedir=#{var}",
-      "--with-json-c",
-      "--with-libidn2=#{Formula["libidn2"].opt_prefix}",
-      "--with-openssl=#{Formula["openssl@3"].opt_prefix}",
-      "--without-lmdb",
-    ]
+    if build.head?
+      args = %W[
+        -Dlocalstatedir=#{var}
+        -Dsysconfdir=#{pkgetc}
+      ]
 
-    system "./configure", *args, *std_configure_args
-    system "make"
-    system "make", "install"
+      system "meson", "setup", "build", *args, *std_meson_args
+      system "meson", "compile", "-C", "build", "--verbose"
+      system "meson", "install", "-C", "build"
+    else
+      openssl_prefix = dep("openssl").opt_prefix
+      args = [
+        "--sysconfdir=#{pkgetc}",
+        "--localstatedir=#{var}",
+        "--with-json-c",
+        "--with-libidn2=#{formula_opt_prefix("libidn2")}",
+        "--with-openssl=#{openssl_prefix}",
+        "--without-lmdb",
+      ]
 
-    (buildpath/"named.conf").write named_conf
-    system sbin/"rndc-confgen", "-a", "-c", "#{buildpath}/rndc.key"
-    pkgetc.install "named.conf", "rndc.key"
+      system "./configure", *args, *std_configure_args
+      system "make"
+      system "make", "install"
+    end
 
-    (var/"log/named").mkpath
-    (var/"named").mkpath
-  end
-
-  def named_conf
-    <<~EOS
+    (buildpath/"named.conf").write <<~EOS
       logging {
           category default {
               _default_log;
@@ -90,6 +109,11 @@ class Bind < Formula
           directory "#{var}/named";
       };
     EOS
+    system sbin/"rndc-confgen", "-a", "-c", "#{buildpath}/rndc.key"
+    pkgetc.install "named.conf", "rndc.key"
+
+    (var/"log/named").mkpath
+    (var/"named").mkpath
   end
 
   service do

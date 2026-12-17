@@ -1,9 +1,10 @@
 class Adns < Formula
   desc "C/C++ resolver library and DNS resolver utilities"
   homepage "https://www.chiark.greenend.org.uk/~ian/adns/"
-  url "https://www.chiark.greenend.org.uk/~ian/adns/ftp/adns-1.6.1.tar.gz"
-  sha256 "7138b3789b7506bd683f451d4f7d853077a91803b7b35d86ec667f0f9cd401cd"
+  url "https://www.chiark.greenend.org.uk/~ian/adns/ftp/adns-1.7.0.tar.gz"
+  sha256 "2ffabc4853bb1c70e29e6585ea15dfef8b2bdb86b6ccaad0a3b8c92b5d526d1b"
   license all_of: ["GPL-3.0-or-later", "LGPL-2.0-or-later"]
+  compatibility_version 1
   head "https://www.chiark.greenend.org.uk/ucgi/~ianmdlvl/githttp/adns.git", branch: "master"
 
   livecheck do
@@ -12,19 +13,20 @@ class Adns < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:    "13b27a569da82d1c3dccfbd733715ca0e4b850462ee7cd74561b3753945848be"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia:  "c3d3ebb294a2b86724d9484f996261c4e76472c8519618662300d4023d75a6b4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:   "7a18386d620c3bdb3136f4800b3f972d545ddd63753363d4425d3d4e819c4474"
-    sha256 cellar: :any_skip_relocation, arm64_ventura:  "72889b372cd9dbba605289c703e885a518d2f4d34aed5f1103bd2af0b3d471aa"
-    sha256 cellar: :any_skip_relocation, arm64_monterey: "d1143604507ce762772b0ed61e367827054e1414ea1a24883fbe8b8d8dc026aa"
-    sha256 cellar: :any_skip_relocation, sonoma:         "fefe889ad072b0186eb26a445a13bff68e1f1e0914fce32273be408449c6518e"
-    sha256 cellar: :any_skip_relocation, ventura:        "903ec0367e65867e0c69b536c535c24de0e588ceac6b2b53b6a0880194ce3e52"
-    sha256 cellar: :any_skip_relocation, monterey:       "7f461bac71655ec0e4c05041dcd456e2648b2a1960ea8a633198ae35f1ba5557"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "61536298beb99ff2010ca729c20656b74b9ce355d246bb5df0e2b187b01501ee"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "4ac86275f06493e6589ea7f3c6306281891074deb2d4b3318652ee5e3d66d594"
+    manifest_sha256 "9e57aab348a9ec67203171cd755ea25519ee14a2ed10c80826975e94392adfc9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f37840ca2880b5bef50a47f5f4b2ac273dd37d268e88bbf5de618fd9334d803e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9f97460489cdf303f9b431a72e96666fe38f4a4d0de5370c75bb1b960fcaef5d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "77170c7a123efa6a5717a542e8b63c8d407004fbcfe212a56e58cc413691449b"
+    sha256 cellar: :any,                 arm64_linux:       "ef404a0c8f90b593f1b14d709cfeb94b3d8460443a706a7127e08b81951f924f"
+    sha256 cellar: :any,                 x86_64_linux:      "cecb74f68c64b3517b6cd183f72f8b5e7543fe52e245c9b89d3beffc9e20c01d"
   end
 
   uses_from_macos "m4" => :build
+
+  # Add missing `<sys/random.h>` header
+  patch :DATA
+
+  deny_network_access!
 
   def install
     system "./configure", "--prefix=#{prefix}", "--disable-dynamic"
@@ -36,3 +38,16 @@ class Adns < Formula
     system bin/"adnsheloex", "--version"
   end
 end
+
+__END__
+diff --git a/src/nextid.c b/src/nextid.c
+index c33e175..02508ea 100644
+--- a/src/nextid.c
++++ b/src/nextid.c
+@@ -21,6 +21,7 @@
+  */
+ 
+ #include "internal.h"
++#include <sys/random.h>
+ 
+ /* common, error handling */

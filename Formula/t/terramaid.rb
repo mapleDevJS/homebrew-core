@@ -1,25 +1,34 @@
 class Terramaid < Formula
   desc "Utility for generating Mermaid diagrams from Terraform configurations"
   homepage "https://github.com/RoseSecurity/Terramaid"
-  url "https://github.com/RoseSecurity/Terramaid/archive/refs/tags/v2.12.1.tar.gz"
-  sha256 "3543a33761a1070fba71ae5b9aa3bd4924d02a67cf50d35ac3e9bfae21ee3a3d"
+  url "https://github.com/RoseSecurity/Terramaid/archive/refs/tags/v2.15.3.tar.gz"
+  sha256 "8b5faba19093664ebdf504d8bdb38fe5f37de06c9dc6e6a3939564ec34a8e692"
   license "Apache-2.0"
   head "https://github.com/RoseSecurity/Terramaid.git", branch: "main"
 
+  no_autobump! because: :bumped_by_upstream
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "86f5e78ed125cad096d90ea8e4f6921896f7105bf77eb79f50d4c195b27156d0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "86f5e78ed125cad096d90ea8e4f6921896f7105bf77eb79f50d4c195b27156d0"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "86f5e78ed125cad096d90ea8e4f6921896f7105bf77eb79f50d4c195b27156d0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8739309c6c05c1a9caea6362b5e73335c48e7c9af008db3fbec0a5a8a91204d4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5009eb0f9d369d2efdd47b73fa19aa0a80e42547499b51edc2cb7ace84346d9f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a102c60680ae22e671cdefa99b31813b3cb1cb97e18eb4b7ee747288aedde70f"
+    manifest_sha256 "633cf723831967caf450d252e34c7fa1bd1f231e8491fb41418f45014bef83c6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5deb74301c7852a0a2f3f694bd59b45eef093d121936aa907cdedf0569be19b7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5deb74301c7852a0a2f3f694bd59b45eef093d121936aa907cdedf0569be19b7"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5deb74301c7852a0a2f3f694bd59b45eef093d121936aa907cdedf0569be19b7"
+    sha256 cellar: :any_skip_relocation, sonoma:        "28e26828a20ee7868f9fa929b20957a56605e3e0dd2d0b1b54927b5c019161d8"
+    sha256 cellar: :any_skip_relocation, arm64_linux:   "4ddf1c2e1d6bd368251cf99ad079c879a9598e63d31f69b8db310f784093ca98"
+    sha256 cellar: :any,                 x86_64_linux:  "c1146e76edb44538f2252fbb80fd13ff11c6f700f6cc5e88337f27cb3a0d7bce"
   end
+
+  # https://github.com/RoseSecurity/Terramaid/issues/565
+  deprecate! date: "2026-07-04", because: :checksum_mismatch
+  disable! date: "2027-01-04", because: :checksum_mismatch
 
   depends_on "go" => [:build, :test]
   depends_on "opentofu" => :test
 
+  allow_network_access! [:build, :test]
+
   def install
-    ldflags = "-s -w -X github.com/RoseSecurity/terramaid/cmd.Version=#{version}"
+    ldflags = "-X github.com/RoseSecurity/terramaid/cmd.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"terramaid", shell_parameter_format: :cobra)

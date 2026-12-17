@@ -1,9 +1,10 @@
 class Mt32emu < Formula
   desc "Multi-platform software synthesiser"
   homepage "https://github.com/munt/munt"
-  url "https://github.com/munt/munt/archive/refs/tags/libmt32emu_2_7_3.tar.gz"
-  sha256 "e51f3475771c9d07116e6cb5ae2e095ef3b11b3107d92c01d3a1dc03be13ff98"
+  url "https://github.com/munt/munt/archive/refs/tags/libmt32emu_2_8_6.tar.gz"
+  sha256 "9d351ccc4671027bdaf62ddc08aafdec8971ecb61835d9324bce949916cb0775"
   license "LGPL-2.1-or-later"
+  compatibility_version 1
   head "https://github.com/munt/munt.git", branch: "master"
 
   livecheck do
@@ -15,23 +16,19 @@ class Mt32emu < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "51037c0eac2abd5e9470bc021f98ce2eb2034acfd16e381594277e90dd016232"
-    sha256 cellar: :any,                 arm64_sequoia: "8d206feb0c19b5817605db0bc65ddc3f158b30839479babdb0d70c29a8c135e1"
-    sha256 cellar: :any,                 arm64_sonoma:  "7bce95e4fab2d4f50e12342abf5cfe7b5830f04f14ae93cd585929d23addc831"
-    sha256 cellar: :any,                 sonoma:        "a7eed09a0ac9a1337a3421d58ca4bf30ca432c853f460a796044318d03081e37"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ee5e81dac94185b8566d62f8246d8ac39165ae880f6f8bf96b148b7631cdf11f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a80a2c15efd86451b5cc26db94cae93e7b64157c07449df9c70cb94741db78b5"
+    manifest_sha256 "ffb88371f944443762f46da81b97072123c2866d455c49e6c0d7ab066e80079e"
+    sha256 cellar: :any, arm64_golden_gate: "dc6558c0fa7a50037252e9e702ab3da1e6d7bea349c3f6862831ac7eb93c0038"
+    sha256 cellar: :any, arm64_tahoe:       "9331d8b6c89d41c2134a29a06e4e037822288952f2d1880ac42f066d338df89f"
+    sha256 cellar: :any, arm64_sequoia:     "37eab2ccf702b957b92e2e6b03c8ee87d7ec361ed8754d4043edbdc99849063e"
+    sha256 cellar: :any, arm64_linux:       "6cf529d43744cfbf17e10811eb66bd15602bb79e9e3f84b6b11b42944d65d3e6"
+    sha256 cellar: :any, x86_64_linux:      "91ba1d484e04c625a402024d97eaa639fd3b462dd9912f0873a78603e158aa6c"
   end
 
   depends_on "cmake" => :build
   depends_on "libsamplerate"
   depends_on "libsoxr"
 
-  # Version fix patch, remove in next release
-  patch do
-    url "https://github.com/munt/munt/commit/e1d0fb426865ca75e0069c39bbd1b329dee1cb29.patch?full_index=1"
-    sha256 "222b22104fb1c7b232a2725dfb7cfa1d107ca831a7d5feac0dff597c7ae8fa49"
-  end
+  deny_network_access!
 
   def install
     system "cmake", "-S", "mt32emu", "-B", "build", *std_cmake_args

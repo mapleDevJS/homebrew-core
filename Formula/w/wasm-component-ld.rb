@@ -1,38 +1,58 @@
 class WasmComponentLd < Formula
   desc "Linker for creating WebAssembly components"
   homepage "https://wasi.dev"
-  url "https://github.com/bytecodealliance/wasm-component-ld/archive/refs/tags/v0.5.22.tar.gz"
-  sha256 "152c53c2981665ff73fc97a9906726d5253afa26ad1ae58a3d02ba702e84dcb3"
-  license "Apache-2.0"
+  url "https://github.com/bytecodealliance/wasm-component-ld/archive/refs/tags/v0.5.31.tar.gz"
+  sha256 "0ff2469fe15d674a1430d1b851f899c5511bc57f917fd7a5949d8c73f417b7b4"
+  license any_of: [
+    { "Apache-2.0" => { with: "LLVM-exception" } },
+    "Apache-2.0",
+    "MIT",
+  ]
+  compatibility_version 1
   head "https://github.com/bytecodealliance/wasm-component-ld.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "257594d7942a8d6b32ce30fc4c3ef5765212d6dcb5c652db17f4fa9c079c003a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4ebe7160a5657e9d8ff178f933ea9c1276b7854ab8b383eaf2ffbfa18b75fd22"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "67ef5e7aa0514ef6098f7ae0491f9917b89c57cbc541cfd8ac02220150c54fc8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "812b82029c2fe43def6268941f8a8b000a684b9baaa69c4dd6c9fae63124d6f0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bab390550d9b96f2eb9147b4a3b8e0d605d6fe4cdfe5cfced72be90cef0430f9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cb57d2eb935eac27efe877079649b9f8668dbb5bd587cc32db85456e1abe34f9"
+    manifest_sha256 "a7a5e48fc2f9ef9e3d6af00da9736435cc585b591432988137d408ced4a6da03"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e815f44ca0906c1ded20fbaf406fb5474bf307fc068b906bf3d4607ff466a082"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3dbfb3d23ab7f6ad8cf353b87ae7b4b4a8bae3617de5255e0d2164666d3e919d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f69fc2c92272f318c51b78620e66c8370fc2642a0abe6edffae08df1e7d81b9e"
+    sha256 cellar: :any,                 arm64_linux:       "f7cd5060d7784b6c8dbd3cb96e93ff02a3016f6e8b4e27aa83b1c945d64b31fd"
+    sha256 cellar: :any,                 x86_64_linux:      "59ea45f4de76123c0af060ad140f66a2c7313966d5a44b38b2d75a568d519c93"
   end
 
   depends_on "rust" => :build
   depends_on "lld" => :test
   depends_on "llvm" => :test
-  depends_on "wasi-libc" => :test
   depends_on "wasmtime" => :test
+
+  # Avoid a dependency loop by using prebuilts for testing
+  resource "builtins", :test do
+    url "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/libclang_rt-34.0.tar.gz"
+    sha256 "eee3e634dcf71aa22b1333391623cf5c9965a637dc428a27b1a858c026c587f1"
+  end
+
+  resource "wasi-libc", :test do
+    url "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-34/wasi-sysroot-34.0.tar.gz"
+    sha256 "9d813544eeebe38b7b8f2244ed591de46b6db812c6dd1a257ff9f0d2a905a2be"
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args
   end
 
   test do
-    resource "builtins" do
-      url "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-24/libclang_rt.builtins-wasm32-wasi-24.0.tar.gz"
-      sha256 "7e33c0df758b90469b1de3ca158e2d0a7f71934d5884525ba6a372de0b3b0ec7"
-    end
+    resource("builtins").stage testpath/"lib"
+    resource("wasi-libc").stage testpath/"sysroot"
 
     ENV.remove_macosxsdk if OS.mac?
     ENV.remove_cc_etc
+    ENV["CLANG_NO_DEFAULT_CONFIG"] = "1"
 
     (testpath/"test.c").write <<~C
       #include <stdio.h>
@@ -43,12 +63,11 @@ class WasmComponentLd < Formula
       }
     C
 
-    clang = Formula["llvm"].opt_bin/"clang"
+    clang = formula_opt_bin("llvm")/"clang"
     clang_resource_dir = Pathname.new(shell_output("#{clang} --print-resource-dir").chomp)
     testpath.install_symlink clang_resource_dir/"include"
-    resource("builtins").stage testpath/"lib/wasm32-unknown-wasip2"
-    (testpath/"lib/wasm32-unknown-wasip2").install_symlink "libclang_rt.builtins-wasm32.a" => "libclang_rt.builtins.a"
-    wasm_args = %W[--target=wasm32-wasip2 --sysroot=#{Formula["wasi-libc"].opt_share}/wasi-sysroot]
+
+    wasm_args = %W[--target=wasm32-wasip2 --sysroot=#{testpath}/sysroot]
     system clang, *wasm_args, "-v", "test.c", "-o", "test", "-resource-dir=#{testpath}"
     assert_equal "the answer is 42", shell_output("wasmtime #{testpath}/test")
   end

@@ -1,9 +1,10 @@
 class GnomeAutoar < Formula
   desc "GNOME library for archive handling"
   homepage "https://github.com/GNOME/gnome-autoar"
-  url "https://download.gnome.org/sources/gnome-autoar/0.4/gnome-autoar-0.4.5.tar.xz"
-  sha256 "838c5306fc38bfaa2f23abe24262f4bf15771e3303fb5dcb74f5b9c7a615dabe"
+  url "https://download.gnome.org/sources/gnome-autoar/0.5/gnome-autoar-0.5.2.tar.xz"
+  sha256 "6c20bd16c87aba15869e56444424481f632ac302989a203e8ce4dcc73dea33a5"
   license "LGPL-2.1-or-later"
+  compatibility_version 1
 
   # gnome-autoar doesn't seem to follow the typical GNOME version format where
   # even-numbered minor versions are stable, so we override the default regex
@@ -14,16 +15,13 @@ class GnomeAutoar < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:    "21f6cb50309fa7fac08d920133ce5d38ef1cc733a11f742617dbeb336c8b7a9e"
-    sha256 cellar: :any, arm64_sequoia:  "82a0ecb8777d13f3ce427459f14143f538e2a7cb709b17436e8bfdd5418e2330"
-    sha256 cellar: :any, arm64_sonoma:   "dd87d22bf4ee53a96407ff2516c9893ed0e8ed49f22300b166908756fa424092"
-    sha256 cellar: :any, arm64_ventura:  "a3cca1e7e9e0f12e2f25dcbad3698ccbc249e943d0d659225f03631f819bff3a"
-    sha256 cellar: :any, arm64_monterey: "4067fd35e3d4905a49adf80fddd05785b69981e77a0d3ca5d48b55362b837eea"
-    sha256 cellar: :any, sonoma:         "9f4b8685e8bd77328158b651a82d8bf0e746ee94dcab600a8ce8fbc3a695d245"
-    sha256 cellar: :any, ventura:        "07977233fa05e74baadaaf3767fbf16925aa9ea6b8a767491d5820f8fa6fc196"
-    sha256 cellar: :any, monterey:       "6a277a2676b485946d376fa51f6ceed08394b68d3b616d2db8692ad4b982c13e"
-    sha256               arm64_linux:    "d6d7a1143bac8c867757bf8255e712bf6e6cb87c09ef9936da0fa77677b80069"
-    sha256               x86_64_linux:   "7fbef3923b41a565fb1b76d5cde929366f917d22e0342da607b7d8a15827a8bc"
+    manifest_sha256 "32ff982c4154d6b3726679eba48125968b8c456719a98adb951498467f3e107d"
+    sha256 cellar: :any, arm64_golden_gate: "61d6d8f9a50af982ec4ddf0a7e3b3e26a0f44c0f96ffc471717443411eec1b23"
+    sha256 cellar: :any, arm64_tahoe:       "e55340827c5750f4a79057710c350994b6e38a7aec2968ad72f2a0881ca4d931"
+    sha256 cellar: :any, arm64_sequoia:     "8ce9e8b6a660655a3f91aad4c39be3659c583e8747ed5ab53e81d8dca0c2db86"
+    sha256 cellar: :any, arm64_sonoma:      "497c2c6f8b61c2cf4e2772661a83a14253b040c105542da2c763a4fd4be69192"
+    sha256 cellar: :any, arm64_linux:       "5056db5ff19505d9f941e8a3c491abe3dd1cdf0cb231011100c3316cbfe15a7a"
+    sha256 cellar: :any, x86_64_linux:      "4ca8ac8ac5837114ba173f19f1265e3e184c43849b45543a567e0575c28a4deb"
   end
 
   depends_on "meson" => :build
@@ -43,14 +41,16 @@ class GnomeAutoar < Formula
     depends_on "pango"
   end
 
+  deny_network_access!
+
   def install
     system "meson", "setup", "build", *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system "#{Formula["glib"].opt_bin}/glib-compile-schemas", "#{HOMEBREW_PREFIX}/share/glib-2.0/schemas"
+  post_install_steps do
+    compile_gsettings_schemas
   end
 
   test do
@@ -63,7 +63,7 @@ class GnomeAutoar < Formula
       }
     C
 
-    ENV.prepend_path "PKG_CONFIG_PATH", Formula["libarchive"].opt_lib/"pkgconfig"
+    ENV.prepend_path "PKG_CONFIG_PATH", formula_opt_lib("libarchive")/"pkgconfig"
     flags = shell_output("pkgconf --cflags --libs gnome-autoar-0").chomp.split
     system ENV.cc, "test.c", "-o", "test", *flags
     system "./test"

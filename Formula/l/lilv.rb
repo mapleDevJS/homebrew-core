@@ -1,8 +1,8 @@
 class Lilv < Formula
   desc "C library to use LV2 plugins"
   homepage "https://drobilla.net/software/lilv.html"
-  url "https://download.drobilla.net/lilv-0.26.4.tar.xz"
-  sha256 "1c8b5fcb78718173e67d76e51ad423f5113a9ff68463f2566195ae46396089e3"
+  url "https://download.drobilla.net/lilv-0.28.0.tar.xz"
+  sha256 "8dcb70adb5cf072335115a6b091f4113710bdc73abaadaa3f9e9c1e55957b149"
   license "ISC"
 
   livecheck do
@@ -11,18 +11,19 @@ class Lilv < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "0fad3cd65d7e13730119a398cb353a27bf3e08bd6ab20013e7d70ac2a6e5a70c"
-    sha256 cellar: :any, arm64_sequoia: "056bb5958fd905ff29a008eddad6012ee4893a3a853785cc81056323a32ca879"
-    sha256 cellar: :any, arm64_sonoma:  "eb1093c36ce5e5a635aa82c5ad6295ae879ed3d2a3ec1a79396aae6c43d9c564"
-    sha256 cellar: :any, sonoma:        "0a0f97402c765b406aaddce617e49c3c6fcc8d81ecaf0164d44a256fb5e1bfbf"
-    sha256               arm64_linux:   "425911220771e7aa4b1daf0f129484b129e7701d29587698c3304ed4f60329d1"
-    sha256               x86_64_linux:  "f986509920f7bf14d88a0e06483e99d939471804948abc07474a4b8858cb22ee"
+    rebuild 1
+    manifest_sha256 "0b10fcb2d1a15dbcca20c70a9217f993b67b113078949b19b29a93cab5f4c209"
+    sha256 cellar: :any, arm64_golden_gate: "5defe8a7361e21a452aec3724fde3459e1e25cfa40577faf86167f9a72d828b2"
+    sha256 cellar: :any, arm64_tahoe:       "403ddd2d07bd03b70179ad59fadd51dc3845c948bff2d24aab720e5ba659dc69"
+    sha256 cellar: :any, arm64_sequoia:     "46cbff610130f72c345a23cf8e24ca6cda1f778fbd676bac1bea80011df9bea0"
+    sha256 cellar: :any, arm64_linux:       "ebcdcd63b87f5e8a1cb1dde20ab5adf43bd7b68fdc7feeff378b58f7aa50287e"
+    sha256 cellar: :any, x86_64_linux:      "1f9d46d8e7edada8da3440f25f31326ed276240f9eb571ae8834a54571255f66"
   end
 
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
-  depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
   depends_on "libsndfile"
   depends_on "lv2"
   depends_on "serd"
@@ -30,9 +31,7 @@ class Lilv < Formula
   depends_on "sratom"
   depends_on "zix"
 
-  def python3
-    "python3.14"
-  end
+  deny_network_access!
 
   def install
     # FIXME: Meson tries to install into `prefix/HOMEBREW_PREFIX/lib/pythonX.Y/site-packages`

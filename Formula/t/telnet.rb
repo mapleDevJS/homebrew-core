@@ -1,17 +1,17 @@
 class Telnet < Formula
   desc "User interface to the TELNET protocol"
   homepage "https://opensource.apple.com/"
-  url "https://github.com/apple-oss-distributions/remote_cmds/archive/refs/tags/remote_cmds-306.tar.gz"
-  sha256 "7f014f7eebb115460ea782e6bcade6d16effa56da17ee30f00012af07bc96c36"
+  url "https://github.com/apple-oss-distributions/remote_cmds/archive/refs/tags/remote_cmds-308.tar.gz"
+  sha256 "cd4fb9d239a4db871c1e82416c42f8862fab26b9f32e292bcf61151a67174168"
   license all_of: ["BSD-4-Clause-UC", "APSL-1.0"]
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6916778f3b7f0607f648eba463764b8aaf9249daa4d6f12f3f2c2891c925059a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a5314fd7135b21e32772b3d96751829e521453a429ab6b734fefbc99b4c94446"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "4db0190453f42c13370d8412c5d15398c1f85528c2f55e0e7f70d87d6fe1fd19"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "19ac3a5684b7216a9f42b0d38574fe09b675060184a703b9ce902778080b45e2"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7cd17dbe54ca38974677ffaa5716384f0095957f5ad6aa5ee6e6398f58de6cb9"
-    sha256 cellar: :any_skip_relocation, ventura:       "e19e94a0f40871798ad05efa016f6bfd367b6216e3230d87324d41437411562a"
+    manifest_sha256 "65e7dc2afb984df4c6873949046385a152dd27bfbb2f3ca2edd81090c656965a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6551611a5df8c4d24ac3ea4d2b83faec87a1d14333ed825c229fc6082164b68c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b1a535635168f05dd931c23ac8fd36447f5df05ef54bd5d90213c0c78152d956"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d4d6184f768293938edc0929d220390a2904756f58fb42efe0a530694898689d"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "f57b68d0525e6a7005b09b5225c86378ef1a694cd38b9a5c139912a296850187"
+    sha256 cellar: :any_skip_relocation, sonoma:            "d37c885591f661684c6ee9cdb35ed504dd61b8ccb09e32af00b3bc3f9943e79c"
   end
 
   depends_on xcode: :build
@@ -23,6 +23,8 @@ class Telnet < Formula
     url "https://github.com/apple-oss-distributions/libtelnet/archive/refs/tags/libtelnet-13.tar.gz"
     sha256 "4ffc494a069257477c3a02769a395da8f72f5c26218a02b9ea73fa2a63216cee"
   end
+
+  allow_network_access! :test
 
   def install
     resource("libtelnet").stage do
@@ -57,7 +59,21 @@ class Telnet < Formula
   end
 
   test do
-    output = shell_output("#{bin}/telnet india.colorado.edu 13", 1)
-    assert_match "Connected to india.colorado.edu.", output
+    require "socket"
+
+    server = TCPServer.new("127.0.0.1", 0)
+    port = server.addr[1]
+
+    server_thread = Thread.new do
+      client = server.accept
+      sleep 1
+      client.close
+      server.close
+    end
+
+    output = shell_output("#{bin}/telnet 127.0.0.1 #{port} 2>&1", 1)
+    assert_match(/Connected to (127\.0\.0\.1|localhost)\./, output)
+
+    server_thread.join
   end
 end

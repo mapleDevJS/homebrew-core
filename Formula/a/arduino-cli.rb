@@ -1,8 +1,8 @@
 class ArduinoCli < Formula
   desc "Arduino command-line interface"
   homepage "https://arduino.github.io/arduino-cli/latest/"
-  url "https://github.com/arduino/arduino-cli/archive/refs/tags/v1.4.1.tar.gz"
-  sha256 "5a07d1848a5e2e6fbf49aef0ba6794aa865c8b31d74ffed979eb382810725bdd"
+  url "https://github.com/arduino/arduino-cli/archive/refs/tags/v1.6.0.tar.gz"
+  sha256 "d513a9fbac5a30e63dde600d3e44e3376d68a7e2c11e9c692c1afa9b479479b4"
   license "GPL-3.0-only"
   head "https://github.com/arduino/arduino-cli.git", branch: "master"
 
@@ -12,19 +12,24 @@ class ArduinoCli < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e3fb3772bda59c80c8df9667f9833cdb22ddaf8364afdf02923e7a28c61d840a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3b6a3d27acd32f5d1b92779d26edd0390013e26e8b79806404234e32c3b55abe"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7d7745e133d19aff9b40b05e144ee91718e1c8790a0914bfefccffba669556b1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0a64e1f20e2b364c10d5a9050f065f54f0e8a9fb8720517dc27fc429797235e3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4a9103d4b4426cd3d211019b6c784e70a3c059157d0a078f37239fb536352c74"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e66db01f8d9a8b69b0f1bf669c1b81ba151eaa99604f2103d2a7eeea4db0d6a1"
+    manifest_sha256 "0c1ed8ed82f8a47ac2ba3d1b68cec886dcc375ac29956ca6c339c2a1408249ad"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7414060afe50509dffdd50f3f83f8020983fa335170a2e8f740cadbc8f43b551"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1a39ed700252fd746ae57aacc6ebbd51abf4f2493483f169e5995dc50425ccb8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9d344cca1ac9b903b1a6e7ebb0d5dc0b0eb11f8fb4c39dc0149d9dbe6b12136c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "cfeda7b7926fa21ccca6b27c4937944db876ed6023e36ea504eb84ceb0221c98"
+    sha256 cellar: :any,                 x86_64_linux:      "856e2730f80a3d04790ff9b98c8b7d4d5994924c310600f86039223dbcad8b28"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/arduino/arduino-cli/internal/version.versionString=#{version}
       -X github.com/arduino/arduino-cli/internal/version.commit=#{tap.user}
       -X github.com/arduino/arduino-cli/internal/version.date=#{time.iso8601}

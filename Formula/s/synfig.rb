@@ -5,6 +5,7 @@ class Synfig < Formula
   url "https://github.com/synfig/synfig/releases/download/v1.5.5/synfig-1.5.5.tar.gz"
   sha256 "95783c92925bd8ae494e00fdab0340caba9b19d2a0aac989fd8c200434b26f06"
   license "GPL-3.0-or-later"
+  revision 5
   head "https://github.com/synfig/synfig.git", branch: "master"
 
   livecheck do
@@ -13,16 +14,17 @@ class Synfig < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "0075ee7f2b25f9de48de93254a812e88fa322d69aa957f7ea5b6e476568a2fe2"
-    sha256                               arm64_sequoia: "5152754bac39e931dc349b505fcf372efb685c2cce060f4b55f699209ad1461a"
-    sha256                               arm64_sonoma:  "a42fa1cdaf0f9e9747cdc428856f7aae6a2d956ff2a02aa0b9813c0629711931"
-    sha256                               sonoma:        "5de592eda1f7ea792af3d7e997a57389caa25a865c68f0153c2a38287f8b12d4"
-    sha256                               arm64_linux:   "32554a263478194272fddda52532ee6a7cb8092cc470776c65cef8249bb72c39"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ea2ec08203b96158a0a24897ce37ff1a2f40d94ae01691df1f8df89f88f7cc33"
+    manifest_sha256 "e6b2e969944a83c2a4b3eba596b7e5682eb8ff0ddc1f8357d0c4d039da65ebb5"
+    sha256               arm64_golden_gate: "264304d9b59910752a4d577e20648198a582158ee7167947d6ff6ad0e1ce66f9"
+    sha256               arm64_tahoe:       "16fe8f69855e148c4bf4da83d6d93c5893ff909f42a8d743072b841a44db5fee"
+    sha256               arm64_sequoia:     "4ee5480bb90b35595571e8fdfe6dbb1ff758a7caf577610ec8c683a4346434df"
+    sha256               arm64_linux:       "c1cd4345ed9c409ace9bdef29eb47aa0a21e8106fe5e403bf105697abe9cd289"
+    sha256 cellar: :any, x86_64_linux:      "7014e34a1aaa6525bee0216663d20546a12b8ff458b9ac04ff7339ce78a8ad59"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
+  depends_on "gettext" => :build
   depends_on "intltool" => :build
   depends_on "libtool" => :build
   depends_on "pkgconf" => [:build, :test]
@@ -34,7 +36,6 @@ class Synfig < Formula
   depends_on "fontconfig"
   depends_on "freetype"
   depends_on "fribidi"
-  depends_on "gettext"
   depends_on "glib"
   depends_on "glibmm@2.66"
   depends_on "harfbuzz"
@@ -44,7 +45,7 @@ class Synfig < Formula
   depends_on "libpng"
   depends_on "libsigc++@2"
   depends_on "libtool"
-  depends_on "libxml++"
+  depends_on "libxml++@2" # TODO: https://github.com/synfig/synfig/pull/3810
   depends_on "libzip"
   depends_on "mlt"
   depends_on "openexr"
@@ -53,6 +54,7 @@ class Synfig < Formula
   uses_from_macos "perl" => :build
 
   on_macos do
+    depends_on "gettext"
     depends_on "liblqr"
     depends_on "libomp"
     depends_on "little-cms2"
@@ -63,15 +65,10 @@ class Synfig < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     ENV.cxx11
-
-    # Workaround to fix error: a template argument list is expected after
-    # a name prefixed by the template keyword [-Wmissing-template-arg-list-after-template-kw]
-    # PR ref: https://github.com/synfig/synfig/pull/3559
-    if DevelopmentTools.clang_build_version >= 1700
-      ENV.append_to_cflags "-Wno-missing-template-arg-list-after-template-kw"
-    end
 
     # missing install-sh in the tarball, and re-generate configure script
     # upstream bug report, https://github.com/synfig/synfig/issues/3398

@@ -1,8 +1,6 @@
 class Duply < Formula
   desc "Frontend to the duplicity backup system"
-  # Canonical domain: duply.net
-  # Historical homepage: https://web.archive.org/web/20131126005707/ftplicity.sourceforge.net
-  homepage "https://sourceforge.net/projects/ftplicity/"
+  homepage "https://duply.net/Main_Page"
   url "https://downloads.sourceforge.net/project/ftplicity/duply%20%28simple%20duplicity%29/2.5.x/duply_2.5.6.tgz"
   sha256 "0d24a78df6dc81622e59a03ee21eddff41eaa43a17aa424ec866a9617e2bb4fd"
   license "GPL-2.0-only"
@@ -13,10 +11,13 @@ class Duply < Formula
   end
 
   bottle do
+    manifest_sha256 "d70e00c0f7197031ecdd03742e9d1e91b1c820bcde43d10a78afa1f2fb84b18e"
     sha256 cellar: :any_skip_relocation, all: "b48da865cd1504a00ea027655cc144227ed1fe6b200855b959e9836d281e3a6a"
   end
 
   depends_on "duplicity"
+
+  deny_network_access!
 
   def install
     bin.install "duply"

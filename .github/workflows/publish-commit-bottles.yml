@@ -13,11 +13,6 @@ on:
         description: Pull request number
         type: number
         required: true
-      large_runner:
-        description: "Run the upload job on a large runner? (default: false)"
-        type: boolean
-        required: false
-        default: false
       autosquash:
         description: "Squash pull request commits according to Homebrew style? (default: false)"
         type: boolean
@@ -139,12 +134,6 @@ jobs:
             exit 1
           fi
 
-          if [[ "$base_branch" = "master" ]]
-          then
-            echo "::error ::PR #$PR targets the \`master\` branch!"
-            exit 1
-          fi
-
           bottles=true
           while IFS='' read -r label
           do
@@ -236,7 +225,7 @@ jobs:
 
       - name: Post comment on failure
         if: ${{!success()}}
-        uses: Homebrew/actions/post-comment@main
+        uses: Homebrew/actions/post-comment@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
           token: ${{secrets.GITHUB_TOKEN}}
           issue: ${{inputs.pull_request}}
@@ -273,7 +262,9 @@ jobs:
       fromJson(needs.check.outputs.requires_merge) &&
       fromJson(needs.check.outputs.bottles) &&
       !fromJson(needs.check.outputs.replace)
-    runs-on: ${{inputs.large_runner && 'homebrew-large-bottle-upload' || 'ubuntu-latest'}}
+    outputs:
+      portable_ruby: ${{ steps.portable-ruby.outputs.fire }}
+    runs-on: ubuntu-latest
     container:
       image: ghcr.io/homebrew/brew:main
       volumes:
@@ -282,11 +273,14 @@ jobs:
       attestations: write # for `generate build provenance`
       id-token: write # for `generate build provenance`
       actions: read # for `brew pr-pull`
+      checks: read # for `brew pr-pull`
+      contents: read # for `brew pr-pull`
+      issues: read # for `brew pr-pull`
       pull-requests: write # for `gh pr edit|review`
       repository-projects: write # for `gh pr edit`
     steps:
       - name: Post comment once started
-        uses: Homebrew/actions/post-comment@main
+        uses: Homebrew/actions/post-comment@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
           token: ${{secrets.GITHUB_TOKEN}}
           issue: ${{inputs.pull_request}}
@@ -302,19 +296,19 @@ jobs:
 
       - name: Set up Homebrew
         id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@main
+        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
           core: true
           cask: false
 
       - name: Configure Git user
         id: git-user-config
-        uses: Homebrew/actions/git-user-config@main
+        uses: Homebrew/actions/git-user-config@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
-          username: ${{ (github.actor != 'github-actions[bot]' && github.actor) || 'BrewTestBot' }}
+          username: ${{ case(github.actor == 'github-actions[bot]', 'BrewTestBot', github.actor) }}
 
       - name: Set up commit signing
-        uses: Homebrew/actions/setup-commit-signing@main
+        uses: Homebrew/actions/setup-commit-signing@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
           signing_key: ${{ secrets.BREWTESTBOT_SSH_SIGNING_KEY }}
 
@@ -328,11 +322,10 @@ jobs:
         id: pr-pull
         working-directory: ${{steps.set-up-homebrew.outputs.repository-path}}
         env:
-          BREWTESTBOT_NAME_EMAIL: "BrewTestBot <1589480+BrewTestBot@users.noreply.github.com>"
-          HOMEBREW_GITHUB_API_TOKEN: ${{secrets.HOMEBREW_CORE_PUBLIC_REPO_EMAIL_TOKEN}}
+          HOMEBREW_GIT_COMMITTER_NAME: BrewTestBot
+          HOMEBREW_GIT_COMMITTER_EMAIL: 1589480+BrewTestBot@users.noreply.github.com
           EXPECTED_SHA: ${{needs.check.outputs.head_sha}}
-          LARGE_RUNNER: ${{inputs.large_runner}}
-          WARN_ON_UPLOAD_FAILURE_FLAG: ${{inputs.warn_on_upload_failure && '--warn-on-upload-failure' || ''}}
+          WARN_ON_UPLOAD_FAILURE_FLAG: ${{ case(inputs.warn_on_upload_failure, '--warn-on-upload-failure', '') }}
           MESSAGE: ${{inputs.message}}
         run: |
           local_git_head="$(git rev-parse HEAD)"
@@ -348,12 +341,9 @@ jobs:
             exit 1
           fi
 
-          if [ -z "${LARGE_RUNNER}" ] || [ "${LARGE_RUNNER}" == "false" ]
-          then
-            sudo install -o "$(id -u)" -d "$(id -g)" /mnt/homebrew
-            export HOMEBREW_CACHE=/mnt/homebrew/cache
-            export HOMEBREW_TEMP=/mnt/homebrew/temp
-          fi
+          sudo install -o "$(id -u)" -g "$(id -g)" -d /mnt/homebrew
+          export HOMEBREW_CACHE=/mnt/homebrew/cache
+          export HOMEBREW_TEMP=/mnt/homebrew/temp
 
           # Don't quote arguments that might be empty; this causes errors.
           brew pr-pull \
@@ -362,41 +352,64 @@ jobs:
             --clean \
             --no-cherry-pick \
             --workflows=tests.yml \
-            --committer="$BREWTESTBOT_NAME_EMAIL" \
             --root-url="https://ghcr.io/v2/homebrew/core" \
             --retain-bottle-dir \
             ${WARN_ON_UPLOAD_FAILURE_FLAG:+"${WARN_ON_UPLOAD_FAILURE_FLAG}"} \
             ${MESSAGE:+"--message=${MESSAGE}"} \
             "$PR"
 
+      - name: Detect `portable-ruby` publish
+        id: portable-ruby
+        env:
+          BOTTLE_PATH: ${{ steps.pr-pull.outputs.bottle_path }}
+        run: |
+          if [[ -n "$(find "$BOTTLE_PATH" -name 'portable-ruby--*.bottle.tar.gz' -print -quit)" ]]
+          then
+            echo "fire=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "fire=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Generate build provenance
-        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26 # v4.1.0
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: '${{steps.pr-pull.outputs.bottle_path}}/*.tar.gz'
+
+      - name: Upload bottle metadata artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: command-not-found-bottle-json
+          path: ${{steps.pr-pull.outputs.bottle_path}}/*.bottle.json
+          if-no-files-found: error
 
       - name: Upload bottles to GitHub Packages
         id: pr-upload
         working-directory: ${{steps.pr-pull.outputs.bottle_path}}
         env:
-          BREWTESTBOT_NAME_EMAIL: "BrewTestBot <1589480+BrewTestBot@users.noreply.github.com>"
           HOMEBREW_GITHUB_PACKAGES_USER: brewtestbot
           HOMEBREW_GITHUB_PACKAGES_TOKEN: ${{secrets.HOMEBREW_CORE_GITHUB_PACKAGES_TOKEN}}
+          HOMEBREW_GIT_COMMITTER_NAME: BrewTestBot
+          HOMEBREW_GIT_COMMITTER_EMAIL: 1589480+BrewTestBot@users.noreply.github.com
           REPO_PATH: ${{steps.set-up-homebrew.outputs.repository-path}}
-          WARN_ON_UPLOAD_FAILURE_FLAG: ${{inputs.warn_on_upload_failure && '--warn-on-upload-failure' || ''}}
+          ATTESTATION_BUNDLE: ${{steps.attest.outputs.bundle-path}}
+          WARN_ON_UPLOAD_FAILURE_FLAG: ${{ case(inputs.warn_on_upload_failure, '--warn-on-upload-failure', '') }}
         run: |
+          git -C "$REPO_PATH" fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+
           # Don't quote arguments that might be empty; this causes errors when `brew`
           # interprets them as empty arguments when we want `brew` to ignore them instead.
           brew pr-upload \
             --debug \
-            --committer="$BREWTESTBOT_NAME_EMAIL" \
             --root-url="https://ghcr.io/v2/homebrew/core" \
+            --attestation-bundle="$ATTESTATION_BUNDLE" \
             ${WARN_ON_UPLOAD_FAILURE_FLAG:+"${WARN_ON_UPLOAD_FAILURE_FLAG}"}
 
 
           echo "head_sha=$(git -C "$REPO_PATH" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Push commits
-        uses: Homebrew/actions/git-try-push@main
+        uses: Homebrew/actions/git-try-push@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
           token: ${{secrets.HOMEBREW_GITHUB_PUBLIC_REPO_TOKEN}}
           directory: ${{steps.set-up-homebrew.outputs.repository-path}}
@@ -415,7 +428,7 @@ jobs:
 
       - name: Post comment on failure
         if: failure()
-        uses: Homebrew/actions/post-comment@main
+        uses: Homebrew/actions/post-comment@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
           token: ${{secrets.GITHUB_TOKEN}}
           issue: ${{inputs.pull_request}}
@@ -495,10 +508,152 @@ jobs:
           (steps.approve.conclusion == 'failure' ||
            steps.wait-until-in-sync.conclusion == 'failure' ||
            steps.automerge.conclusion == 'failure')
-        uses: Homebrew/actions/post-comment@main
+        uses: Homebrew/actions/post-comment@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
         with:
           token: ${{secrets.GITHUB_TOKEN}}
           issue: ${{inputs.pull_request}}
           body: ":warning: @${{github.actor}} [Failed to enable automerge](${{env.RUN_URL}})."
           bot_body: ":warning: [Failed to enable automerge](${{env.RUN_URL}})."
           bot: github-actions[bot]
+
+  # The database update runs in its own workflow so that waiting for its turn
+  # does not hold this run (and this pull request's concurrency group) open.
+  dispatch-command-not-found-db-update:
+    needs: upload
+    if: >
+      github.repository_owner == 'Homebrew' &&
+      needs.upload.result == 'success'
+    runs-on: ubuntu-slim
+    permissions:
+      actions: write # for `gh workflow run`
+    steps:
+      - name: Dispatch command-not-found DB update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run update-command-not-found-db.yml \
+            --ref "$GITHUB_REF_NAME" \
+            --field pull_request="$PR" \
+            --field run_id="$GITHUB_RUN_ID" \
+            --repo "$GITHUB_REPOSITORY"
+
+  bump-portable-ruby:
+    needs: [check, upload]
+    if: >
+      github.repository_owner == 'Homebrew' &&
+      needs.upload.result == 'success' &&
+      needs.upload.outputs.portable_ruby == 'true'
+    runs-on: macos-26
+    permissions:
+      contents: read
+    steps:
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        with:
+          core: true
+          cask: false
+
+      - name: Configure Git user
+        id: git-user-config
+        uses: Homebrew/actions/git-user-config@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        with:
+          username: BrewTestBot
+
+      - name: Set up commit signing
+        uses: Homebrew/actions/setup-commit-signing@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        with:
+          signing_key: ${{ secrets.BREWTESTBOT_SSH_SIGNING_KEY }}
+
+      - name: Check out portable-ruby PR branch
+        working-directory: ${{ steps.set-up-homebrew.outputs.repository-path }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr checkout "$PR" --repo "$GITHUB_REPOSITORY" --detach
+
+      - name: Resolve target version
+        id: resolve
+        run: |
+          brew_repo="$(brew --repository)"
+          pkg_version="$(brew update-portable-ruby --print-target-version)"
+          {
+            echo "brew_repo=${brew_repo}"
+            echo "pkg_version=${pkg_version}"
+            echo "branch=bump-portable-ruby-${pkg_version}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create branch in Homebrew/brew
+        working-directory: ${{ steps.resolve.outputs.brew_repo }}
+        env:
+          BRANCH: ${{ steps.resolve.outputs.branch }}
+        run: git checkout -b "${BRANCH}"
+
+      - name: Run `brew update-portable-ruby`
+        working-directory: ${{ steps.resolve.outputs.brew_repo }}
+        run: brew update-portable-ruby
+
+      - name: Commit changes
+        id: commit
+        working-directory: ${{ steps.resolve.outputs.brew_repo }}
+        env:
+          PKG_VERSION: ${{ steps.resolve.outputs.pkg_version }}
+        run: |
+          git add \
+            Library/Homebrew/.ruby-version \
+            Library/Homebrew/Gemfile.lock \
+            Library/Homebrew/utils/ruby.sh \
+            Library/Homebrew/vendor/portable-ruby-version \
+            Library/Homebrew/vendor/portable-ruby-*-darwin \
+            Library/Homebrew/vendor/portable-ruby-*-linux \
+            Library/Homebrew/vendor/bundle \
+            Library/Homebrew/sorbet
+          if git diff --cached --quiet
+          then
+            echo "::notice::No changes to commit; portable-ruby ${PKG_VERSION} is already vendored."
+            echo "changes=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Bump portable-ruby to ${PKG_VERSION}." \
+                     -m "Autogenerated by the [publish-commit-bottles]($RUN_URL) workflow."
+          echo "changes=true" >> "$GITHUB_OUTPUT"
+
+      - name: Generate push token
+        if: steps.commit.outputs.changes == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BREW_COMMIT_CLIENT_ID }}
+          private-key: ${{ secrets.BREW_COMMIT_APP_KEY }}
+          owner: Homebrew
+          repositories: brew
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Push branch
+        if: steps.commit.outputs.changes == 'true'
+        uses: Homebrew/actions/git-try-push@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          directory: ${{ steps.resolve.outputs.brew_repo }}
+          branch: ${{ steps.resolve.outputs.branch }}
+        env:
+          GIT_COMMITTER_NAME: ${{ steps.git-user-config.outputs.name }}
+          GIT_COMMITTER_EMAIL: ${{ steps.git-user-config.outputs.email }}
+
+      - name: Open pull request
+        if: steps.commit.outputs.changes == 'true'
+        # TODO: Pin a released Homebrew/actions commit and add its version tag.
+        uses: Homebrew/actions/get-or-create-pull-request@b5774e604ae5b43db5b6eb59a831cb604f1ce660
+        with:
+          repository: Homebrew/brew
+          read-token: ${{ steps.app-token.outputs.token }}
+          token: ${{ steps.app-token.outputs.token }}
+          base: main
+          head: ${{ steps.resolve.outputs.branch }}
+          title: Bump portable-ruby to ${{ steps.resolve.outputs.pkg_version }}
+          body: |
+            Bumps `portable-ruby` to ${{ steps.resolve.outputs.pkg_version }}.
+
+            Source: Homebrew/homebrew-core#${{ env.PR }}
+
+            Autogenerated by the [publish-commit-bottles](${{ env.RUN_URL }}) workflow.

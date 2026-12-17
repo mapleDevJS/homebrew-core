@@ -1,8 +1,8 @@
 class StorjUplink < Formula
   desc "Uplink CLI for the Storj network"
   homepage "https://storj.io"
-  url "https://github.com/storj/storj/archive/refs/tags/v1.150.3.tar.gz"
-  sha256 "56423374f6c9a8835a8dfadd6d45b57e5241ed6215447ef0079d22faeabe965f"
+  url "https://github.com/storj/storj/archive/refs/tags/v1.168.0.tar.gz"
+  sha256 "be810b130f795317619923788664d55402c3ae6b9d3ec6e7f249b983b41a6f25"
   license "AGPL-3.0-only"
 
   # Upstream creates stable releases and marks them as "pre-release" before
@@ -18,18 +18,24 @@ class StorjUplink < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ab21c5cfc823fcb777121ea583d1a9e99334bfae3f421faa6e10fc7a1f77d66d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ab21c5cfc823fcb777121ea583d1a9e99334bfae3f421faa6e10fc7a1f77d66d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ab21c5cfc823fcb777121ea583d1a9e99334bfae3f421faa6e10fc7a1f77d66d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "36abdc7b8fa2680125e50aca96752f0125cf03cd59f2bc1ce8e9985e078385a6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "90184c9df4f1c73801f54aa71ddac1609d8c20a1e956538d8979f6988d11096b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bf8003df5bb4ea7481a332e3c26469da0c1624d15bbcc8261675c56e90533a3c"
+    manifest_sha256 "bdd9313b929bed3d13f6e0ec42b8a3af179ceacfd831ee50ec6c8970ae0b721a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "177a6624e4010d9ce48a9ecd48d9f6a48b601da6098e59083c23100e28bc78cf"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "177a6624e4010d9ce48a9ecd48d9f6a48b601da6098e59083c23100e28bc78cf"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "177a6624e4010d9ce48a9ecd48d9f6a48b601da6098e59083c23100e28bc78cf"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ef97b1f9cc43047436dd8f5126c89110adb58f47a08e020009a5aaf2a7e9ae64"
+    sha256 cellar: :any,                 x86_64_linux:      "ea688eda49d6c844124489ce2008b5b150342650cf5e879d983e957bc22a7565"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w", output: bin/"uplink"), "./cmd/uplink"
+    system "go", "build", *std_go_args(output: bin/"uplink"), "./cmd/uplink"
   end
 
   test do

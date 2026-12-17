@@ -3,25 +3,28 @@ class Fabric < Formula
 
   desc "Library and command-line tool for SSH"
   homepage "https://www.fabfile.org/"
-  url "https://files.pythonhosted.org/packages/0d/3f/337f278b70ba339c618a490f6b8033b7006c583bd197a897f12fbc468c51/fabric-3.2.2.tar.gz"
-  sha256 "8783ca42e3b0076f08b26901aac6b9d9b1f19c410074e7accfab902c184ff4a3"
+  url "https://files.pythonhosted.org/packages/e3/7e/29cd6237c3b7ce79c3ca945eb99ab5affd101db54b2f7a78dde0cfa19fd4/fabric-3.2.3.tar.gz"
+  sha256 "dcbd2c47ad87688facaef5cc11aab6d1ec9ed05645fed97a5de7204d5d17cc44"
   license "BSD-2-Clause"
-  revision 3
+  revision 1
   head "https://github.com/fabric/fabric.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f9b2acc01c39a13558f594a1d85306bed24c5a236c60d81745e43e86b3227081"
-    sha256 cellar: :any,                 arm64_sequoia: "44c1dc1fad2509dfac3ca56e812cf3d2ecef579e73fb94b29de2755e978da2bf"
-    sha256 cellar: :any,                 arm64_sonoma:  "1fe14add2ede732e4cc8ef929ef15beaf9ca67c73dfb95000fa45dbccc5383b9"
-    sha256 cellar: :any,                 sonoma:        "658ddf7e201048c628e828460eba63ec816b2e9c536717c7c444cf0ac65de454"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a8982af48a0f5c147505e4581ea9771c5a98e2f89eca310b501d1df54012e92a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "00aa191e962828cdc383da9a8ef43bfc98c29e0737b2bfb89a26ca3fd24b12a8"
+    rebuild 1
+    manifest_sha256 "ef43fc9a81da4302229698d4a0ae2b7a29fcd7d9a675f8b3a02e7111f85110de"
+    sha256 cellar: :any, arm64_golden_gate: "885088ef5d4ffb4dcdd7398cf842682b298fe51556483b67609dbf8f6aac0d71"
+    sha256 cellar: :any, arm64_tahoe:       "9d8c7316f364015a0dab0000900e96098189e9102b8cef802c4b20ea1f5f522b"
+    sha256 cellar: :any, arm64_sequoia:     "68ea089a5d7fb08543f7208272277fd55e665010fed73215c24118c78a37afb8"
+    sha256 cellar: :any, arm64_linux:       "f85f2494876569fa47c76d46dd88322bc4ca16f120e2ad37723a223f3d62484c"
+    sha256 cellar: :any, x86_64_linux:      "91a09d4608f8f8baee538d9cc45352abb0ed22cf553d0ca8c1ccbee1ad3fe0eb"
   end
 
-  depends_on "rust" => :build # for bcrypt
+  # `pkgconf` and `rust` are for bcrypt
+  depends_on "pkgconf" => :build
+  depends_on "rust" => :build
   depends_on "cryptography"
   depends_on "libsodium" # for pynacl
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   pypi_packages exclude_packages: "cryptography",
                 extra_packages:   "decorator"
@@ -32,13 +35,13 @@ class Fabric < Formula
   end
 
   resource "decorator" do
-    url "https://files.pythonhosted.org/packages/43/fa/6d96a0978d19e17b68d634497769987b16c8f4cd0a7a05048bec693caa6b/decorator-5.2.1.tar.gz"
-    sha256 "65f266143752f734b0a7cc83c46f4618af75b8c5911b00ccb61d0ac9b6da0360"
+    url "https://files.pythonhosted.org/packages/60/8b/32f9823da46cde7df2087faa08cd98d01b908f8dcab982cdba9c84e85355/decorator-5.3.1.tar.gz"
+    sha256 "4cbcdd55a6efadb9dbea26b858f4fb3264567b52d69ca0d25b721b553f60ea82"
   end
 
   resource "deprecated" do
-    url "https://files.pythonhosted.org/packages/49/85/12f0a49a7c4ffb70572b6c2ef13c90c88fd190debda93b23f026b25f9634/deprecated-1.3.1.tar.gz"
-    sha256 "b1b50e0ff0c1fddaa5708a2c6b0a6588bb09b892825ab2b214ac9ea9d92a5223"
+    url "https://files.pythonhosted.org/packages/f7/9c/16649913bf14c73e0a9453782e148362ff2657067deff6aa9c7ebcddcc31/deprecated-3.0.0.tar.gz"
+    sha256 "16850204d3a1e6bb0acd06bff48d96e8b0a0d25d1c52f71705405a0f4894192d"
   end
 
   resource "invoke" do
@@ -47,8 +50,8 @@ class Fabric < Formula
   end
 
   resource "paramiko" do
-    url "https://files.pythonhosted.org/packages/1f/e7/81fdcbc7f190cdb058cffc9431587eb289833bdd633e2002455ca9bb13d4/paramiko-4.0.0.tar.gz"
-    sha256 "6a25f07b380cc9c9a88d2b920ad37167ac4667f8d9886ccebd8f90f654b5d69f"
+    url "https://files.pythonhosted.org/packages/62/93/dcc25d52f49022ae6175d15e6bd751f1acc99b98bc61fc55e5155a7be2e7/paramiko-5.0.0.tar.gz"
+    sha256 "36763b5b95c2a0dcfdf1abc48e48156ee425b21efe2f0e787c2dd5a95c0e5e79"
   end
 
   resource "pynacl" do
@@ -57,9 +60,11 @@ class Fabric < Formula
   end
 
   resource "wrapt" do
-    url "https://files.pythonhosted.org/packages/49/2a/6de8a50cb435b7f42c46126cf1a54b2aab81784e74c8595c8e025e8f36d3/wrapt-2.0.1.tar.gz"
-    sha256 "9c9c635e78497cacb81e84f8b11b23e0aacac7a136e73b8e5b2109a1d9fc468f"
+    url "https://files.pythonhosted.org/packages/3e/d2/a254a26d8ceaea87e0eee2e89fcfe53ddc1858418647493bb2937549ab6f/wrapt-2.5.0.tar.gz"
+    sha256 "c48cdb6c904dca76d9915a579e4a5fab6b0c25f650c1019ce78a78effaf7a345"
   end
+
+  allow_network_access! :build
 
   def install
     ENV["SODIUM_INSTALL"] = "system"

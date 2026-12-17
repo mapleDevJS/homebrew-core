@@ -1,31 +1,47 @@
 class MinLang < Formula
   desc "Small but practical concatenative programming language and shell"
   homepage "https://min-lang.org"
-  url "https://github.com/h3rald/min/archive/refs/tags/v0.46.0.tar.gz"
-  sha256 "017178f88bd923862b64f316098772c1912f2eef9304c1164ba257829f1bbfc2"
+  url "https://git.sr.ht/~h3rald/min/archive/v0.48.1.tar.gz"
+  sha256 "baec4d176ff138fcf39784ad97a6a9125454a8d3ccb4db3e6ea59aa2d6716a45"
   license "MIT"
+  revision 2
+
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+  end
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any,                 arm64_tahoe:   "2ef803c82853b1b321beeafc765188f15dbec742127101fec848307fd3fe98d2"
-    sha256 cellar: :any,                 arm64_sequoia: "71000cdcf6ff4197db8463e2bcdcfdbe06aeca5015b5d99bc2540bc586203a03"
-    sha256 cellar: :any,                 arm64_sonoma:  "d2c9b6fa074041130942ce3d6920b72fbcafa19cdd430d3cb7d5aa587c472145"
-    sha256 cellar: :any,                 sonoma:        "1b6a74a5d1854800edb8eab49013a818352c7f9b081324de871aa82adf49da21"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "eb035bc0b1423297e5f251ae2ad2c3833f03ae343fda90867668eb73ea6f0b43"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8eb616acafc4d01b6a464c3d034ab13990837c1a0a2f7b808892fe877988ea82"
+    manifest_sha256 "eb72a644747efaaf7dfc5af0b7eea2d29e827ee299dee185b482b735005faff0"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "42bb96674527a495de466c096dbe2036e57c5171d48b4c6ff7bc02e25c916e8b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "acd0b9d8103075210e4a98887b144d37c8e1bfac09b68a0377610b34e800fad5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5653b9a583a31ef5927eb66f72422322c2d7de976d26f4ab75a68b2dca986313"
+    sha256 cellar: :any,                 arm64_linux:       "7aafcc785fbdd38851e4085b64dad3764e4de537320d6714bfafeba9c233693b"
+    sha256 cellar: :any,                 x86_64_linux:      "7f9117649bcbac5c30d8f2c4f1437e91c93a96c6ce952f1a03987c7e23c1df61"
   end
 
   depends_on "nim"
-  depends_on "openssl@3"
-  depends_on "pcre2" => :no_linkage
+  depends_on "openssl@4"
+
+  on_linux do
+    disable! date: "2027-11-13", because: "needs EOL `pcre`"
+
+    depends_on "pcre"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "nimble", "install", "--depsOnly"
+  end
 
   def install
     # Remove bundled libraries
     rm_r(["minpkg/vendor/openssl", "minpkg/vendor/pcre"])
-    inreplace ["minpkg/lib/min_crypto.nim", "minpkg/lib/min_http.nim"], /passL: "-B?static /, 'passL: "'
-    inreplace "minpkg/lib/min_global.nim", /passL: "-B?static (.*) -lpcre([" ])/, "passL: \"\\1\\2"
+    inreplace_files = ["minpkg/lib/min_crypto.nim", "minpkg/lib/min_http.nim", "minpkg/lib/min_global.nim"]
+    inreplace inreplace_files, /passL: "-B?static /, 'passL: "'
 
-    system "nimble", "build", "--passL:\"-lssl -lcrypto -Wl,-rpath,#{rpath(target: Formula["pcre2"].opt_lib)}\""
+    system "nimble", "build"
     bin.install "min"
   end
 

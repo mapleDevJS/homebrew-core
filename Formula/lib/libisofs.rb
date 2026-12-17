@@ -4,13 +4,13 @@ class Libisofs < Formula
   license "GPL-2.0-or-later"
 
   stable do
-    url "https://files.libburnia-project.org/releases/libisofs-1.5.8.tar.gz"
-    sha256 "910532653e6a56b5e4c2ef8717500d913debd5fd29f616fed15134b7522059a6"
+    url "https://files.libburnia-project.org/releases/libisofs-1.5.8.pl02.tar.gz"
+    version "1.5.8.pl02"
+    sha256 "10bd584d8f00d8091e814902b9f0a3e209f16e938f510fc23ba05f3fa469db5a"
 
     # Fix -flat_namespace being used on Big Sur and later.
     patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/libtool/configure-pre-0.4.2.418-big_sur.diff"
-      sha256 "83af02f2aa2b746bb7225872cab29a253264be49db0ecebb12f841562d9a2923"
+      file "Patches/libtool/configure-pre-0.4.2.418-big_sur.diff"
     end
   end
 
@@ -20,12 +20,14 @@ class Libisofs < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "7aa1c6b0014287eeb32e00df255d513edbb924f27ac4211f6a43e740af5e0ab1"
-    sha256 cellar: :any,                 arm64_sequoia: "6599e191c4349560c2cfa69fac3366517e9a4b9e4210940657717812147c9cd5"
-    sha256 cellar: :any,                 arm64_sonoma:  "1e6c244eb84c438601a29b21eb50bec77c44e5940a248f0ad24179d5d8833fb0"
-    sha256 cellar: :any,                 sonoma:        "13bfe4b276b3a352354364e99cc5f009cf8286e362d1575bdd24af551330e556"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "429afaf2deeeb76cc4e42d3d6e5e743955c4261984f9807592150e88f0967a73"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4f4c52c8c9655e6310ab81fe2c14669a7cd24e928ec0211ff1616e678d487e47"
+    manifest_sha256 "83360fadb0166c4b2886c0b7f357bd0e0f71354dbd8ea6cece33e400fe6b5dbd"
+    sha256 cellar: :any,                 arm64_golden_gate: "bf46780c17dcbdea3a3bc2971920726c9a97fdac5851a01a1435fe0c0b834e4f"
+    sha256 cellar: :any,                 arm64_tahoe:       "4caf29734bf7eb3a310526591fac0928f2acf0dfc5ebbbefa52538e86eb4cb47"
+    sha256 cellar: :any,                 arm64_sequoia:     "23a869971b25f3aa47b71e513a8dcd254c9454d18854e00c253eae764c7173af"
+    sha256 cellar: :any,                 arm64_sonoma:      "87396de437ed3ac87b2032ea5ec5ea44a549120f17fe79b2249f42eb8455ac5e"
+    sha256 cellar: :any,                 sonoma:            "03c40a2bdd94a05d62fff7347badefdff3219fd46317900bb4ba177a9e9406ef"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "41ce7c37d05ce2943118be30d4fbb8a6f88359eaa519b42479748fe23595d61a"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "0281b9ef58dea6c3529d3614d3aa8e8078ba4368c4d41b61ce7af6f70ea81259"
   end
 
   head do
@@ -42,6 +44,8 @@ class Libisofs < Formula
     depends_on "acl"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     if build.head?

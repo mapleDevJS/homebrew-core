@@ -1,17 +1,17 @@
 class Libgr < Formula
   desc "GR framework: a graphics library for visualisation applications"
   homepage "https://gr-framework.org/"
-  url "https://github.com/sciapp/gr/archive/refs/tags/v0.73.24.tar.gz"
-  sha256 "6cf573ca23cc08e7410355960a36ae9127a4c06241b05341bb974abd2ceb1b32"
+  url "https://github.com/sciapp/gr/archive/refs/tags/v0.73.30.tar.gz"
+  sha256 "1e9e6419ec4dbde543716f6ba9b13d711a22bc57ad8c6ae246fd2bcba7e18ebb"
   license "MIT"
 
   bottle do
-    sha256 arm64_tahoe:   "6b92d7f808bdc4f7391e3753a6be77b0e50eb962360379671abec40de1917c60"
-    sha256 arm64_sequoia: "4d6cf7eb32443dad295b6d1ce362ffb776a653e5ca3c72b46edaff7aa2c00f6c"
-    sha256 arm64_sonoma:  "b800f89319b9fc5a305ba3d5e16b289ce252e1e7c1fd3970af0308b488c06d3b"
-    sha256 sonoma:        "1158e51122c0fd6784f580caf840455a3ee249ce5c3335fb5445c97eb1f3344c"
-    sha256 arm64_linux:   "a1922f441a7f6c2097859b9ff876c8e8c2147d0be8ea0c86606090a5bb67a0aa"
-    sha256 x86_64_linux:  "059ed00ec068a771c925441c64dd1a266f11b4a57f9e9b18e87a4335454c217b"
+    manifest_sha256 "17095e279d1b529e4252ee1dc5f2ffcd28b2a79de9409a03b6bfba35ddd0f3a4"
+    sha256 arm64_golden_gate: "8631d3aedc39b46172d60e8dee818ffa396dbeaef25a26d78848943b1e65b9aa"
+    sha256 arm64_tahoe:       "014cd1f1cad9d800f43941b95e8a65a058aa69eec819a298aa1e64d1cd75eacb"
+    sha256 arm64_sequoia:     "2a3327d95969d58e475d025912194bef29c37bcac2be242c3b3be218da41a45d"
+    sha256 arm64_linux:       "01a07e01e8144f1d1b5c231413ecac7dc4c8c88d6043669543f4977e687361b4"
+    sha256 x86_64_linux:      "b9927936e729dbbf2ea9f932d8011ca1a14c11e9fb04a4536bfedac8144f7369"
   end
 
   depends_on "cmake" => :build
@@ -34,8 +34,12 @@ class Libgr < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    system "cmake", "-S", ".", "-B", "build", *std_cmake_args
+    system "cmake", "-S", ".", "-B", "build", "-DGR_PREFER_XCODEBUILD=OFF",
+                                              "-DCMAKE_INSTALL_RPATH=#{rpath}",
+                                              *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end

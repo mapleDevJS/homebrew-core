@@ -1,56 +1,74 @@
 class Sevenzip < Formula
   desc "7-Zip is a file archiver with a high compression ratio"
   homepage "https://7-zip.org"
-  url "https://7-zip.org/a/7z2600-src.tar.xz"
-  version "26.00"
-  sha256 "3e596155744af055a77fc433c703d54e3ea9212246287b5b1436a6beac060f16"
-  license all_of: ["LGPL-2.1-or-later", "BSD-3-Clause"]
-  compatibility_version 1
+  url "https://github.com/ip7z/7zip/archive/refs/tags/26.06.tar.gz"
+  sha256 "63bbf0ede83e4286ec8a2905ed732a12acc36dd4771984d870b054240ce761fa"
+  license all_of: ["LGPL-2.1-or-later", "BSD-3-Clause", "BSD-2-Clause", :public_domain]
+  revision 1
+  compatibility_version 2
   head "https://github.com/ip7z/7zip.git", branch: "main"
 
-  livecheck do
-    url "https://7-zip.org/download.html"
-    regex(/>\s*Download\s+7-Zip\s+v?(\d+(?:\.\d+)+)\s+\([^)]+?\)/im)
-  end
-
-  no_autobump! because: :incompatible_version_format
-
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b57c0f8f5f4caea6aa212b4e6020a6e133d60020c707b37fbf6b541298bad869"
-    sha256 cellar: :any,                 arm64_sequoia: "6b9e6ef14d5d87a1761498289a5f92fca1750f8868d49ad0682a97f2d69062e8"
-    sha256 cellar: :any,                 arm64_sonoma:  "00123fb47a84dc1c7f7d24cf81855cbb9c39b624c3a1b79c31d7b71b47c51a5f"
-    sha256 cellar: :any,                 sonoma:        "d569733581c4b7b1e3fb53d91713e0d1f04ca40e2f895a6f7f932bef8aca9336"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e7ad36bed9fb936409523c18a6ed46aa1025b64c8a8db0182cbd20188a400ed3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d55e8686adb08a769e36501df2303a21f02886f0c0e77275d65ceb83c9afbec3"
+    manifest_sha256 "111606d752597a3da42508badd516af4a994346bbf7484dd4a45bd5b50811812"
+    sha256 cellar: :any, arm64_golden_gate: "320340a333293aa54d18ba5fc0d572e60cc271a57c49db2635aacc83481b1733"
+    sha256 cellar: :any, arm64_tahoe:       "634f2c2ddeb348c0ed2780aa584ac3ee8d95b587f8abcc47ec5adec4860b733a"
+    sha256 cellar: :any, arm64_sequoia:     "fa89c774500f79f27c4d50c5808f5c71b35343100781a0bceb8229c1f5097398"
+    sha256 cellar: :any, arm64_linux:       "34ed5a7eec4ba655e0940ccff6fa020237e2ab77b18876dc1d61d3dbef6d9383"
+    sha256 cellar: :any, x86_64_linux:      "b49a68c8dff486fd2f15b863c5cccfb3f1a28e38cc314defd6e0d2501c4b4ed3"
   end
+
+  # TODO: remove after p7zip is replaced by sevenzip
+  link_overwrite "bin/7z", "bin/7za", "bin/7zr"
+
+  deny_network_access!
 
   def install
-    mac_suffix = Hardware::CPU.intel? ? "x64" : Hardware::CPU.arch
-    mk_suffix, directory = if OS.mac?
-      ["mac_#{mac_suffix}", "m_#{mac_suffix}"]
-    else
-      ["gcc", "g"]
-    end
-    cd "CPP/7zip/Bundles/Alone2" do
-      system "make", "-f", "../../cmpl_#{mk_suffix}.mak", "DISABLE_RAR_COMPRESS=1"
+    # Remove non-free unRAR code
+    rm_r(Dir["CPP/7zip/Compress/Rar*"])
 
-      # Cherry pick the binary manually. This should be changed to something
-      # like `make install' if the upstream adds an install target.
-      # See: https://sourceforge.net/p/sevenzip/discussion/45797/thread/1d5b04f2f1/
-      bin.install "b/#{directory}/7zz"
+    arch = Hardware::CPU.intel? ? "x64" : Hardware::CPU.arch
+    compiler = ENV.compiler[/clang|gcc/]
+    makefile = if OS.mac?
+      "../../cmpl_mac_#{arch}.mak"
+    elsif Hardware::CPU.arm64?
+      "../../cmpl_#{compiler}_#{arch}.mak"
+    else
+      # ASM on Linux x86_64 needs UASM (non-free according to Debian) or Asmc (no tags)
+      "../../cmpl_#{compiler}.mak"
     end
-    cd "CPP/7zip/Bundles/Format7zF" do
-      system "make", "-f", "../../cmpl_#{mk_suffix}.mak", "DISABLE_RAR_COMPRESS=1"
-      lib.install "b/#{directory}/7z.so"
-      lib.install_symlink "7z.so" => shared_library("lib7z")
+
+    {
+      "CPP/7zip/Bundles/Alone"     => "7za",
+      "CPP/7zip/Bundles/Alone2"    => "7zz",
+      "CPP/7zip/Bundles/Alone7z"   => "7zr",
+      "CPP/7zip/Bundles/Format7zF" => "7z.so",
+      "CPP/7zip/Bundles/SFXCon"    => "7zCon",
+      "CPP/7zip/UI/Console"        => "7z",
+    }.each do |builddir, binary|
+      # No `make install`: https://sourceforge.net/p/sevenzip/discussion/45797/thread/1d5b04f2f1/
+      # Install into libexec and use exec scripts so that -sfx can find 7zCon.sfx
+      system "make", "-C", builddir, "-f", makefile, "DISABLE_RAR_COMPRESS=1", "O=_o"
+      libexec.install "#{builddir}/_o/#{binary}"
     end
+    libexec.install libexec/"7zCon" => "7zCon.sfx"
+    bin.write_exec_script libexec/"7z", libexec/"7za", libexec/"7zr", libexec/"7zz"
+    lib.install_symlink libexec/"7z.so"
+    lib.install_symlink libexec/"7z.so" => shared_library("lib7z")
+    prefix.install_metafiles buildpath/"DOC"
   end
 
   test do
     (testpath/"foo.txt").write("hello world!\n")
-    system bin/"7zz", "a", "-t7z", "foo.7z", "foo.txt"
-    system bin/"7zz", "e", "foo.7z", "-oout"
-    assert_equal "hello world!\n", (testpath/"out/foo.txt").read
+    %w[7z 7za 7zr 7zz].each do |exe|
+      mkdir exe do
+        system bin/exe, "a", "-t7z", "foo.7z", testpath/"foo.txt"
+        system bin/exe, "e", "foo.7z", "-oout"
+        assert_equal "hello world!\n", File.read("out/foo.txt")
+      end
+      output = shell_output("#{bin}/#{exe} i")
+      refute_match "Error", output
+      assert_match "lzma", output
+    end
 
     (testpath/"test7z.c").write <<~C
       #include <stdint.h>

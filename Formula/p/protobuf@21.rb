@@ -7,9 +7,10 @@ class ProtobufAT21 < Formula
   revision 1
 
   bottle do
-    sha256                               arm64_tahoe:   "65023d2a73ac89c385ff14782c38c1f629828d753d880f8e910a7ee19fc35e47"
-    sha256                               arm64_sequoia: "9a941768e6f914b2c5a412728f3794a49a53b894b3cbe637809df93bc9b521e3"
-    sha256                               arm64_sonoma:  "a906fb18cfff9e07a71c34d01c74676ea28290fa6c4cfa26f68e48449abf242a"
+    manifest_sha256 "50a412d07b1d9dd4a41d2eee2ce80e121d5ca81f55659b4d65ede3f923332c12"
+    sha256 cellar: :any,                 arm64_tahoe:   "65023d2a73ac89c385ff14782c38c1f629828d753d880f8e910a7ee19fc35e47"
+    sha256 cellar: :any,                 arm64_sequoia: "9a941768e6f914b2c5a412728f3794a49a53b894b3cbe637809df93bc9b521e3"
+    sha256 cellar: :any,                 arm64_sonoma:  "a906fb18cfff9e07a71c34d01c74676ea28290fa6c4cfa26f68e48449abf242a"
     sha256                               arm64_ventura: "f2997129a1170a2e472499cdfc829c03f8e8613826360837498fc42843f7bb94"
     sha256                               sonoma:        "f14d28a66a3801b28475e4913e9d5515074179ec8eec48c8fea5ec0c829e8f19"
     sha256                               ventura:       "2b155b3335e6db2264fbc0bfb5c1d89a3bc7ac2fd4a15d844d653df8b0aa2858"
@@ -28,19 +29,19 @@ class ProtobufAT21 < Formula
   depends_on "python@3.12" => [:build, :test]
   depends_on "python@3.13" => [:build, :test]
 
-  uses_from_macos "zlib"
+  on_linux do
+    depends_on "zlib-ng-compat"
+  end
 
   # Fix build with python@3.11
   patch do
     url "https://github.com/protocolbuffers/protobuf/commit/da973aff2adab60a9e516d3202c111dbdde1a50f.patch?full_index=1"
     sha256 "911925e427a396fa5e54354db8324c0178f5c602b3f819f7d471bb569cc34f53"
+    type :backport
+    resolves "https://github.com/protocolbuffers/protobuf/pull/10403"
   end
 
-  def pythons
-    deps.map(&:to_formula)
-        .select { |f| f.name.match?(/^python@\d\.\d+$/) }
-        .map { |f| f.opt_libexec/"bin/python" }
-  end
+  allow_network_access! [:build, :test]
 
   def install
     cmake_args = %w[
@@ -64,7 +65,7 @@ class ProtobufAT21 < Formula
     ENV["PROTOC"] = bin/"protoc"
 
     pip_args = ["--config-settings=--build-option=--cpp_implementation"]
-    pythons.each do |python|
+    python3_interpreters.each do |python|
       pyext_dir = prefix/Language::Python.site_packages(python)/"google/protobuf/pyext"
       with_env(LDFLAGS: "-Wl,-rpath,#{rpath(source: pyext_dir)} #{ENV.ldflags}".strip) do
         system python, "-m", "pip", "install", *pip_args, *std_pip_args(build_isolation: true), "./python"
@@ -94,7 +95,7 @@ class ProtobufAT21 < Formula
     (testpath/"test.proto").write testdata
     system bin/"protoc", "test.proto", "--cpp_out=."
 
-    pythons.each do |python|
+    python3_interpreters.each do |python|
       with_env(PYTHONPATH: (prefix/Language::Python.site_packages(python)).to_s) do
         system python, "-c", "import google.protobuf"
       end

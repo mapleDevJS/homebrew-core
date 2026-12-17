@@ -1,21 +1,27 @@
 class Skani < Formula
   desc "Fast, robust ANI and aligned fraction for (metagenomic) genomes and contigs"
   homepage "https://github.com/bluenote-1577/skani"
-  url "https://github.com/bluenote-1577/skani/archive/refs/tags/v0.3.1.tar.gz"
-  sha256 "494b64ec764be1ad485cd5d4f8c97180ff61377863d990532f6fa9541ab1b6f4"
+  url "https://github.com/bluenote-1577/skani/archive/refs/tags/v0.4.0.tar.gz"
+  sha256 "c8fe23ffae0119aa79cc801ac08dfc33862c94006690074daff274d937f1f786"
   license "MIT"
   head "https://github.com/bluenote-1577/skani.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3546fc60dc5365b882e38900e4d073a448d0807017a361850b2431e14d4fa2ad"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e82c68ed88fa2a1f79205d801e065f75d7e1be579110f643a233036910561db3"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "aac2ae00d83aa56517fce2357e1ed32acb4d479f13ae10680e004a8414ba091a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e916617176a333e48a633f62711fd64981759db8c7ab90130ce879f925126c7e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7b45a01a56e17d9956fa8dcf3759eb38cc64ca85a5e8d653301b4e05452dd4a8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "920c90c25b0714d398f7840d2004ca2ef26f7071f7d47a72e88784fe949bc207"
+    manifest_sha256 "a5c7a86c7919583ec9effa90ea587cfa42494b15e06f29da4d29a0bac1ee2ae9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6c83611da7900e969ed4ba2651621130534d5bcd24da8c2668f32d61d46aaf70"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1edc78f45779992e62612f9295c3779d28c55e2ced9613b37438e13c48831ce0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2544b02bbaee647b988221a7b1e87d90250042bea4aabfd33800419bc3b6aa2c"
+    sha256 cellar: :any,                 arm64_linux:       "15c4e1bb1c01522d3c252401b842c286fe511dca2d26d8d3cf3b86cb4d64d098"
+    sha256 cellar: :any,                 x86_64_linux:      "45d72315fa364ab82e2665acb8d1697d794a75d2b185f4a6abf3083bcc172e9a"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

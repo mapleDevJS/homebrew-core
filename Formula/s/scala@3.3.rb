@@ -1,8 +1,8 @@
 class ScalaAT33 < Formula
   desc "JVM-based programming language"
   homepage "https://www.scala-lang.org/"
-  url "https://github.com/scala/scala3/releases/download/3.3.7/scala3-3.3.7.tar.gz"
-  sha256 "ece510e2398b20bc31422b7d815ac344e968ac9e71c96445db5f136cd298c4d9"
+  url "https://github.com/scala/scala3/releases/download/3.3.9/scala3-3.3.9.tar.gz"
+  sha256 "ba96214801ea01b0d0aee45f00c94d3f61ed40d0f2aa748aff11c7f136737d7c"
   license "Apache-2.0"
 
   livecheck do
@@ -11,12 +11,15 @@ class ScalaAT33 < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "84cf0ec57b03e2a2bdac6cc375a87808b03805dfcb5fc82a8bf4bc72e6a11879"
+    manifest_sha256 "65d2f4c0456219fe623a5e91ba7b0dec615e1f6f08bfd665784e629931019c32"
+    sha256 cellar: :any_skip_relocation, all: "540d168bd54712d33ca75e314174e2f48c0eac6af3bd041b1492335cc1ded200"
   end
 
   keg_only :versioned_formula
 
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     rm Dir["bin/*.bat"]

@@ -1,26 +1,31 @@
 class HickoryDns < Formula
   desc "Rust based DNS client, server, and resolver"
   homepage "https://github.com/hickory-dns/hickory-dns"
-  url "https://github.com/hickory-dns/hickory-dns/archive/refs/tags/v0.25.2.tar.gz"
-  sha256 "b4f4b3ff1cbefd1023c6e2b96b3db237e051e4b6c3596cafb310da4901212e58"
+  url "https://github.com/hickory-dns/hickory-dns/archive/refs/tags/v0.26.4.tar.gz"
+  sha256 "deb0bb4ef15a373b517a235170796e1c876a9d1f4b12a122588b1baf02c00ba5"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/hickory-dns/hickory-dns.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "00338c97c57b343444b4d6383b5f4537a74ce7eefe7267699773bf176697121a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f8f589615fd4ae0e19b330aebf7c932480fd246e2e890e263cb091c9deb3229c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e4641077055a67a0cf03f1a91f7b08e3ce543fd357b546fa23ecac969117eaec"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "898885c68864696ba13319a1d7d5b079d6e2c3dc535cce904d0d1b95d24f3cbd"
-    sha256 cellar: :any_skip_relocation, sonoma:        "93208fe97224110bb8ff4638f3ee46936701f6a25d219e8b85a0b08224aaa343"
-    sha256 cellar: :any_skip_relocation, ventura:       "382b24e7db321eca7f60bd4c0b35994413ff9022e42b9d685a4fe63def240cbd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cffb447b25434f6d148933f632a8445b5dfbcaf5208f195707b21348be3ad0ef"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d5a06249c3bc754dac00f8f5924b864dd2658476c309d82c38a82b6ddefee282"
+    manifest_sha256 "353c40e16f3aa18a9ec7c6a17c40bb8480c849fec617cb82e345e68f51eeca24"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c64924063bc68a9c953567531227eafb58b0b38d43517b104e3ce05e0a49de0d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "54deb137b216979aee4ff52a113da72b38476664c6d79e6e412584a06a9bfacb"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0b8b2fc0e14b7bb547d0d1c26907b5702d1a911081052df7d4609fa80f884a7e"
+    sha256 cellar: :any,                 arm64_linux:       "73b934fc77a50fc04910331e6eb45812086f2f336d2bf17d949ea2c94226c900"
+    sha256 cellar: :any,                 x86_64_linux:      "e115cfdf86852d49f8e9277383f5120c683c60459949678a3af0c55739a0979a"
   end
 
   depends_on "rust" => :build
 
   on_linux do
     depends_on "bind" => :test # for `dig`
+  end
+
+  # `test do` block runs a local DNS server.
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
@@ -34,15 +39,13 @@ class HickoryDns < Formula
     test_config_path = testpath/"test-data/test_configs"
     example_config = test_config_path/"example.toml"
 
-    pid = spawn bin/"hickory-dns", "-c", example_config, "-z", test_config_path, "-p", test_port.to_s
-    sleep 2
-    output = shell_output("dig @127.0.0.1 -p #{test_port} www.example.com")
-    expected = "www.example.com.	86400	IN	A	127.0.0.1"
-    assert_match expected, output
+    with_test_process(bin/"hickory-dns", "-c", example_config, "-z", test_config_path, "-p", test_port.to_s) do
+      sleep 2
+      output = shell_output("dig @127.0.0.1 -p #{test_port} www.example.com")
+      expected = "www.example.com.	86400	IN	A	127.0.0.1"
+      assert_match expected, output
+    end
 
     assert_match "Hickory DNS named server #{version}", shell_output("#{bin}/hickory-dns --version")
-  ensure
-    Process.kill "SIGTERM", pid
-    Process.wait pid
   end
 end

@@ -1,10 +1,8 @@
 class CmakeDocs < Formula
   desc "Documentation for CMake"
   homepage "https://www.cmake.org/"
-  url "https://github.com/Kitware/CMake/releases/download/v4.3.1/cmake-4.3.1.tar.gz"
-  mirror "http://fresh-center.net/linux/misc/cmake-4.3.1.tar.gz"
-  mirror "http://fresh-center.net/linux/misc/legacy/cmake-4.3.1.tar.gz"
-  sha256 "0798f4be7a1a406a419ac32db90c2956936fecbf50db3057d7af47d69a2d7edb"
+  url "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1.tar.gz"
+  sha256 "a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e"
   license "BSD-3-Clause"
   head "https://gitlab.kitware.com/cmake/cmake.git", branch: "master"
 
@@ -13,16 +11,18 @@ class CmakeDocs < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f47fbd678cfffa1b0e7da144ef18c8465b7d5f11ceb4c238d60a4e7973edd2a8"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f47fbd678cfffa1b0e7da144ef18c8465b7d5f11ceb4c238d60a4e7973edd2a8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f47fbd678cfffa1b0e7da144ef18c8465b7d5f11ceb4c238d60a4e7973edd2a8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f47fbd678cfffa1b0e7da144ef18c8465b7d5f11ceb4c238d60a4e7973edd2a8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1f39a1c1c3776a4edcf0ab699c111aecf687ede040d12ca0a2328af05475fb7a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1f39a1c1c3776a4edcf0ab699c111aecf687ede040d12ca0a2328af05475fb7a"
+    manifest_sha256 "5e52dddfab2e9d24ff007f516036cdaaa214e44a12e2da81047cbc1af1c00b9f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d69f13702cc8a42122c611747cc628a7afddab78ac3603ba0e444eb7416fa353"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d69f13702cc8a42122c611747cc628a7afddab78ac3603ba0e444eb7416fa353"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d69f13702cc8a42122c611747cc628a7afddab78ac3603ba0e444eb7416fa353"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e19544a58f149fa1a3933e05e7c8da67d82d7b3e59c6c47c9674a379f1aab451"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "e19544a58f149fa1a3933e05e7c8da67d82d7b3e59c6c47c9674a379f1aab451"
   end
 
   depends_on "cmake" => :build
   depends_on "sphinx-doc" => :build
+
+  deny_network_access!
 
   def install
     args = %w[

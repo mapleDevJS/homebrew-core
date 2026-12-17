@@ -1,21 +1,28 @@
 class Verovio < Formula
   desc "Command-line MEI music notation engraver"
   homepage "https://www.verovio.org"
-  url "https://github.com/rism-digital/verovio/archive/refs/tags/version-6.1.1.tar.gz"
-  sha256 "4ac970d31d984f397d40cd8ed35ff1731b694594d93e323f98584135df256560"
+  url "https://github.com/rism-digital/verovio/archive/refs/tags/version-6.4.1.tar.gz"
+  sha256 "401e555ab19825d6843f662c8d4e40a310f0f63f349461d24b685d6e32209fbc"
   license "LGPL-3.0-only"
   head "https://github.com/rism-digital/verovio.git", branch: "develop"
 
   bottle do
-    sha256 arm64_tahoe:   "d8fb955b157de20cfb4504372294a105569aaafdffe411d94abc4fd7e932304c"
-    sha256 arm64_sequoia: "d035d1d373717865bd2d6af9904bc973b2bc6ba83b3dd1aa33d00dcd9df61ee8"
-    sha256 arm64_sonoma:  "91819ad244d3fbe1f4387cee1d4cc1b610dd0df0becb136ef697ac1a278c34e3"
-    sha256 sonoma:        "517f2d070ec72ff73244288fa159fb4567bf21d6172d40698663c5472b26cc0d"
-    sha256 arm64_linux:   "39b3eb83c8cfe8e4bc2435b6512a3ec5446c1a0ebccfaa1a883edff7f4563799"
-    sha256 x86_64_linux:  "1aa461cefc12b12a223c979d5a568ca0c57d0ef00df888fdfb6c95e266e76d9f"
+    manifest_sha256 "7d07bfb26ca4310db29971cabf6ee652719a767dfe95b1f63b6d14f7546c3e76"
+    sha256 arm64_golden_gate: "323365af4889c6e257ea3f4b5a7951846ed685d3735812e0f982cabe91b27681"
+    sha256 arm64_tahoe:       "201279ca4283c16204aecff72683909a698107782315bbe5f4272b7bd13d9ae5"
+    sha256 arm64_sequoia:     "29a5647a73693ffe96c8c937f63b01e4947f7856c8c0f16804e2c31e2c9aa596"
+    sha256 arm64_linux:       "5cc2a592c805b11b36be5b31c62fb96f1fdf24c480a807fbc85be7f74f346de3"
+    sha256 x86_64_linux:      "89ba30e9dae47bad2520ae6cc342be9e926840db058e7ba32c8c02706d9d7772"
   end
 
   depends_on "cmake" => :build
+
+  resource "homebrew-testdata", :test do
+    url "https://www.verovio.org/examples/downloads/Ahle_Jesu_meines_Herzens_Freud.mei"
+    sha256 "79e6e062f7f0300e8f0f4364c4661835a0baffc3c1468504a555a5b3f9777cc9"
+  end
+
+  allow_network_access! :test
 
   def install
     system "cmake", "-S", "./cmake", "-B", "tools", *std_cmake_args
@@ -24,11 +31,6 @@ class Verovio < Formula
   end
 
   test do
-    resource "homebrew-testdata" do
-      url "https://www.verovio.org/examples/downloads/Ahle_Jesu_meines_Herzens_Freud.mei"
-      sha256 "79e6e062f7f0300e8f0f4364c4661835a0baffc3c1468504a555a5b3f9777cc9"
-    end
-
     system bin/"verovio", "--version"
     resource("homebrew-testdata").stage do
       shell_output("#{bin}/verovio Ahle_Jesu_meines_Herzens_Freud.mei -o #{testpath}/output.svg")

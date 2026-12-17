@@ -1,9 +1,9 @@
 class Mame < Formula
   desc "Multiple Arcade Machine Emulator"
   homepage "https://mamedev.org/"
-  url "https://github.com/mamedev/mame/archive/refs/tags/mame0287.tar.gz"
-  version "0.287"
-  sha256 "85f5e91b0f31f0c398834b888cd5a83dc2466569250069cb6e3712158d015f44"
+  url "https://github.com/mamedev/mame/archive/refs/tags/mame0289.tar.gz"
+  version "0.289"
+  sha256 "0929cc749afabcef892900e10dd90bd8b05f94a7dde8f367ac6a5d2082589f84"
   license "GPL-2.0-or-later"
   head "https://github.com/mamedev/mame.git", branch: "master"
 
@@ -21,12 +21,14 @@ class Mame < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ecdc250d81d7523f9927d28bdfd7b84988b16ea499a45919b4d3d13e367032a0"
-    sha256 cellar: :any,                 arm64_sequoia: "405f42dc64dc4418ada7c9ff248fc67fcef6fd44209eea382e63cd3aee48b0d0"
-    sha256 cellar: :any,                 arm64_sonoma:  "d0c78cac774576693c1b530d570105cfb2cf8c7e9039fc1863f9a3cc2bba5204"
-    sha256 cellar: :any,                 sonoma:        "0057901b5e7a9030852c8767b64ca05af1d44c297c2ddfd2bd70ffb3d8d12a80"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "db3711d306bf7d875720ceaf40c09a10024f28ad1bb7b0dc50644be7d006217a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "26c3825cfb6b5fcae6f6ca8ab006cafd753511cb5652bd62a65f3cd6fa7266e8"
+    manifest_sha256 "4c6b780b771982e76964fb5d6f0187906296a032c7cd6bc9629b1400fd0f5152"
+    sha256 cellar: :any, arm64_golden_gate: "5838d6ec08fd4a0194946d99b553783a0cfbd294a8fd64ea5af269987ca3db43"
+    sha256 cellar: :any, arm64_tahoe:       "8b15aa506cb2926763edbdb69833e7b308e3ba4904afa0ca32cd966cc8860ba4"
+    sha256 cellar: :any, arm64_sequoia:     "d16d30d95cba83260dd91600f6b7b37d708d36f182a338e9d4994e273f222bc7"
+    sha256 cellar: :any, arm64_sonoma:      "38df7c25402a221fda81c09d53ce5a96110ec67830db14f8749c90e567b51f4f"
+    sha256 cellar: :any, sonoma:            "4afdae543ae6fdccb34f47dbcadf8b4ca758d299e941efb8c07b5f5719aa8ae0"
+    sha256 cellar: :any, arm64_linux:       "757ba5c64d0fc470d272f9a197444ff8c26626660b0795e5b038699635f48869"
+    sha256 cellar: :any, x86_64_linux:      "2be8a7b5e3dac0090541c7f110caea8135dbf65d19dd25969987704868a2a683"
   end
 
   # `asio`` v1.30.1 is bundled and it is not compatible with the `asio` formula
@@ -57,10 +59,17 @@ class Mame < Formula
     depends_on "qtbase"
     depends_on "sdl3_ttf"
     depends_on "zlib-ng-compat"
+
+    on_arm do
+      # System `ld` fails to insert range-extension stubs: R_AARCH64_CALL26 relocation truncated to fit
+      depends_on "binutils" => :build
+    end
   end
 
+  deny_network_access!
+
   def install
-    ENV["QT_HOME"] = Formula["qtbase"].opt_prefix if OS.linux?
+    ENV["QT_HOME"] = formula_opt_prefix("qtbase") if OS.linux?
 
     # Cut sdl2-config's invalid option.
     inreplace "scripts/src/osd/sdl.lua", "--static", ""

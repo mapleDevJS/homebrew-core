@@ -1,18 +1,18 @@
 class AtSpi2Core < Formula
   desc "Protocol definitions and daemon for D-Bus at-spi"
   homepage "https://www.freedesktop.org/wiki/Accessibility/AT-SPI2/"
-  url "https://download.gnome.org/sources/at-spi2-core/2.60/at-spi2-core-2.60.0.tar.xz"
-  sha256 "80e50c1a97d8fd660a3fadb02ca35876df881c266d3d6108fc5b4c113614cb99"
+  url "https://download.gnome.org/sources/at-spi2-core/2.62/at-spi2-core-2.62.2.tar.xz"
+  sha256 "7ce81820ddf873b8d930177e0790f730f60d22d8e0acee9ba8f75d8202598de3"
   license "LGPL-2.1-or-later"
   compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "9f10240d7f2e152d0694dc1c499bb0904b5d32ef465f1e2a17dffb580dc03fa0"
-    sha256 arm64_sequoia: "8d0f5d633269e1feb5d59530f36f4f9b25b14633d3ca3812cb439f7d4a316b16"
-    sha256 arm64_sonoma:  "e823a0efee98929e83750ce1b729a2f5d565b7a58a7878402034457f817db267"
-    sha256 sonoma:        "d5c1066543b18a34cdc2e6c85a45a7fbff42feba15feda0da6f88e44e7d67a6b"
-    sha256 arm64_linux:   "4d0cbf9c05b9540e382b6cc9ab91d5c8c262e7ec3be829206e5a4a0137b94c96"
-    sha256 x86_64_linux:  "d5772836953d6d9a8144461f01f1d1c5f2187c53f0112107f0c6d6d54d8d5041"
+    manifest_sha256 "b9eef613e3c46af50115ffd617cde07cbc039e83d1857ba08870d1f9935d6a22"
+    sha256 arm64_golden_gate: "2baf25833b4a1aef8f7e82953d9ced5f5d81821687a7b606e71465ab8bf6c0cf"
+    sha256 arm64_tahoe:       "6b0c4afc09fb7ee0d3eb915f9c529e16bd3d2761f3bad70680a73ad7aae29d6c"
+    sha256 arm64_sequoia:     "74f5f3b01e5c4e1ee0dd30db7d1aebb5d12b361bc8ee55faeedb0a0bc1611efe"
+    sha256 arm64_linux:       "dd60c62e9f0e4cdef72e1b962280e4b691c0ae3f121eb37cc1fd7591ddde7c34"
+    sha256 x86_64_linux:      "4116a265f5e31e62964bc2eb7e8c89e7d821847e4d9e1857504457728660ea20"
   end
 
   depends_on "gettext" => :build
@@ -33,6 +33,8 @@ class AtSpi2Core < Formula
   on_macos do
     depends_on "gettext"
   end
+
+  deny_network_access!
 
   def install
     system "meson", "setup", "build", *std_meson_args
@@ -75,6 +77,7 @@ class AtSpi2Core < Formula
 
     pkg_config_cflags = shell_output("pkg-config --cflags --libs atspi-2").chomp.split
     system ENV.cc, "test.c", *pkg_config_cflags, "-lgobject-2.0", "-o", "test"
-    assert_match "AT-SPI", shell_output("#{testpath}/test 2>&1", 133)
+    expected_exit_status = OS.linux? ? 134 : 133
+    assert_match "AT-SPI", shell_output("#{testpath}/test 2>&1", expected_exit_status)
   end
 end

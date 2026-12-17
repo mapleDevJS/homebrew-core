@@ -1,11 +1,11 @@
 class Podman < Formula
   desc "Tool for managing OCI containers and pods"
   homepage "https://podman.io/"
-  url "https://github.com/containers/podman/archive/refs/tags/v5.8.1.tar.gz"
-  sha256 "b9540ecb19cfcbcfc40e1b81d39930f688c537d8fd6f11ae56be41f2bf9e97a4"
+  url "https://github.com/podman-container-tools/podman/archive/refs/tags/v6.2.1.tar.gz"
+  sha256 "10a56f6a36c4f7ea19956d7298615a6ff1f46978fc36d31dfe31be14899d10fb"
   license all_of: ["Apache-2.0", "GPL-3.0-or-later"]
   compatibility_version 1
-  head "https://github.com/containers/podman.git", branch: "main"
+  head "https://github.com/podman-container-tools/podman.git", branch: "main"
 
   # There can be a notable gap between when a version is tagged and a
   # corresponding release is created and upstream uses GitHub releases to
@@ -18,21 +18,25 @@ class Podman < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "66b952f3f826df78e5fd02a7e3d3114a4827499b7a64d1d7ff683d040794ab83"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2a49f5e58d026cd47b2eb97c5d90fbebdc120bcd9f50490a2bd9662649f3f298"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8e2f2dd421217c22db4176862635876fa81158c662655244ea8df0af6a874681"
-    sha256 cellar: :any_skip_relocation, sonoma:        "2f114ab84f2fd5f06b74d737d6cedff0c8b3cd4ccac68b9e258380e9de1ccc7b"
-    sha256                               arm64_linux:   "4bac4526d67455fedcf9672490d60af1ff36c8b764f35e116bca817673af32ff"
-    sha256                               x86_64_linux:  "55350c1a5d171f402e47ec903c3ea6f1b79b2b62bf199050bdefa5cdd410213d"
+    manifest_sha256 "fb2b2c6ff37daa198bdd2e018b721538650c6b30b78c1d0dc3e033c665e63906"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "22ab404742f777abfe41c9e88d2dad222cb5bb5adf23deeff1b061ce813a81e6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1ebd9073c77cb8833fc88999c0a6bfc39e583bdc2058b64996ddd44d22e25c7c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "778e336a5a8131398ea3120cf1152607b6e97850ed4a3d2598e16ca7bcb70854"
+    sha256                               arm64_linux:       "129f6a008433f53c3864c4a51b84dfbb26f089cb1448fba1ee298a8832c2ebf7"
+    sha256                               x86_64_linux:      "2d2ca628f8761c42a77077e19e6cac09d8b88ba83115fa7b80b835127e88dddd"
   end
 
   depends_on "go" => :build
   depends_on "go-md2man" => :build
-  depends_on macos: :ventura # see discussions in https://github.com/containers/podman/issues/22121
+
+  uses_from_macos "perl" => :build
   uses_from_macos "python" => :build
 
   on_macos do
     depends_on "make" => :build
+    depends_on arch: :arm64
+    depends_on "krunkit" => :no_linkage
+    depends_on macos: :ventura # see discussions in https://github.com/containers/podman/issues/22121
   end
 
   on_linux do
@@ -48,26 +52,34 @@ class Podman < Formula
     depends_on "gpgme"
     depends_on "libseccomp"
     depends_on "passt"
-    depends_on "slirp4netns"
     depends_on "sqlite"
     depends_on "systemd"
   end
 
-  # Bump these resources versions to match those in the corresponding version-tagged Makefile
-  # at https://github.com/containers/podman/blob/#{version}/contrib/pkginstaller/Makefile
+  # Match the macOS helpers to go.mod and contrib/pkginstaller/Makefile at the release tag.
   #
   # More context: https://github.com/Homebrew/homebrew-core/pull/205303
   resource "gvproxy" do
     on_macos do
-      url "https://github.com/containers/gvisor-tap-vsock/archive/refs/tags/v0.8.8.tar.gz"
-      sha256 "4f7c4885225d71b21f6b547b94d92fc6da4a4fef9d382fdd19c8ea67f67be839"
+      url "https://github.com/containers/gvisor-tap-vsock/archive/refs/tags/v0.9.0.tar.gz"
+      sha256 "b83e6049623845f626aa09720ba162e630188f3a5d539d5a773457bc5ab61023"
+
+      livecheck do
+        url "https://raw.githubusercontent.com/podman-container-tools/podman/refs/tags/v#{LATEST_VERSION}/go.mod"
+        regex(%r{github\.com/containers/gvisor-tap-vsock\s+v?(\d+(?:\.\d+)+)}i)
+      end
     end
   end
 
   resource "vfkit" do
     on_macos do
-      url "https://github.com/crc-org/vfkit/archive/refs/tags/v0.6.3.tar.gz"
-      sha256 "bb2a7f9d1bf41d2f823412ca20912bade606ae30b41afcd1366d32e3d100a09e"
+      url "https://github.com/crc-org/vfkit/archive/refs/tags/v0.6.4.tar.gz"
+      sha256 "ff496bd6ee6772ed070f286c4282a8a2e2f5231d4f8e98b2255b883ba69af42d"
+
+      livecheck do
+        url "https://raw.githubusercontent.com/podman-container-tools/podman/refs/tags/v#{LATEST_VERSION}/contrib/pkginstaller/Makefile"
+        regex(/^VFKIT_VERSION\s*\?=\s*v?(\d+(?:\.\d+)+)/i)
+      end
     end
   end
 
@@ -75,20 +87,57 @@ class Podman < Formula
     on_linux do
       url "https://github.com/openSUSE/catatonit/archive/refs/tags/v0.2.1.tar.gz"
       sha256 "771385049516fdd561fbb9164eddf376075c4c7de3900a8b18654660172748f1"
+
+      livecheck do
+        url :url
+        regex(/^v?(\d+(?:\.\d+)+)$/i)
+      end
     end
   end
 
   resource "netavark" do
     on_linux do
-      url "https://github.com/containers/netavark/archive/refs/tags/v1.17.2.tar.gz"
-      sha256 "284faa7cc525b869cbac4053e0a4127ac743ca7da1457c49fffb35558ea9c78d"
+      url "https://github.com/containers/netavark/archive/refs/tags/v2.1.0.tar.gz"
+      sha256 "96677048168ddd1abe313e4c2e17f1cace72b60ee1bac8ca12a4bd7dfcadfbbb"
+
+      livecheck do
+        url :url
+        regex(/^v?(\d+(?:\.\d+)+)$/i)
+      end
     end
   end
 
   resource "aardvark-dns" do
     on_linux do
-      url "https://github.com/containers/aardvark-dns/archive/refs/tags/v1.17.0.tar.gz"
-      sha256 "42556bf547c435a8f0ccb586b4f5000da3106a58c26f82e22d9db81ee5bd7eb2"
+      url "https://github.com/containers/aardvark-dns/archive/refs/tags/v2.1.0.tar.gz"
+      sha256 "daf871488603e659b0501224cf0731ac317809b1d1701fc061cb4f6ae39a894f"
+
+      livecheck do
+        url :url
+        regex(/^v?(\d+(?:\.\d+)+)$/i)
+      end
+    end
+  end
+
+  # `test do` block needs local sockets for machine setup
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+    if OS.mac?
+      resource("gvproxy").stage do
+        system "go", "mod", "download"
+      end
+      resource("vfkit").stage do
+        system "go", "mod", "download"
+      end
+    else
+      resource("netavark").stage do
+        system "cargo", "fetch", *std_cargo_fetch_args
+      end
+      resource("aardvark-dns").stage do
+        system "cargo", "fetch", *std_cargo_fetch_args
+      end
     end
   end
 
@@ -102,7 +151,7 @@ class Podman < Formula
       bin.install_symlink bin/"podman-remote" => "podman"
 
       system "gmake", "podman-mac-helper"
-      bin.install "bin/darwin/podman-mac-helper" => "podman-mac-helper"
+      bin.install "bin/darwin/podman-mac-helper"
 
       resource("gvproxy").stage do
         system "gmake", "gvproxy"
@@ -136,7 +185,7 @@ class Podman < Formula
       ENV["BUILD_ORIGIN"] = "brew"
 
       # Workaround to avoid patchelf corruption when cgo is required
-      if Hardware::CPU.arch == :arm64
+      if Hardware::CPU.arm64?
         ENV["CGO_ENABLED"] = "1"
         ENV["GO_EXTLINK_ENABLED"] = "1"
         ENV.append "GOFLAGS", "-buildmode=pie -trimpath"
@@ -149,14 +198,14 @@ class Podman < Formula
         {"default":[{"type":"insecureAcceptAnything"}]}
       JSON
 
-      (prefix/"etc/containers/storage.conf").write <<~EOS
+      (prefix/"etc/containers/storage.conf").write <<~CONF
         [storage]
         driver="overlay"
-      EOS
+      CONF
 
-      (prefix/"etc/containers/registries.conf").write <<~EOS
+      (prefix/"etc/containers/registries.conf").write <<~CONF
         unqualified-search-registries=["docker.io"]
-      EOS
+      CONF
 
       resource("catatonit").stage do
         system "./autogen.sh"
@@ -210,6 +259,7 @@ class Podman < Formula
       # See https://github.com/Homebrew/homebrew-core/pull/166471
       out = shell_output("#{bin}/podman-remote machine init homebrew-testvm")
       assert_match "Machine init complete", out
+
       system bin/"podman-remote", "machine", "rm", "-f", "homebrew-testvm"
     else
       assert_equal %w[podman podman-remote podmansh]

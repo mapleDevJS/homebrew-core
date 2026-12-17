@@ -3,10 +3,9 @@ require File.expand_path("../../Abstract/portable-formula", __dir__)
 class PortableRuby < PortableFormula
   desc "Powerful, clean, object-oriented scripting language"
   homepage "https://www.ruby-lang.org/"
-  url "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.2.tar.gz"
-  sha256 "51502b26b50b68df4963336ca41e368cde92c928faf91654de4c4c1791f82aac"
+  url "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.gz"
+  sha256 "b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1"
   license "Ruby"
-  revision 1
 
   # This regex restricts matching to versions other than X.Y.0.
   livecheck do
@@ -15,10 +14,11 @@ class PortableRuby < PortableFormula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_big_sur: "f41c72b891c40623f9d5cd2135f58a1b8a5c014ae04149888289409316276c72"
-    sha256 cellar: :any_skip_relocation, catalina:      "7c7830166a509857669c544dcba7a0d08ca656a3da073c68826ca0a5b1b56b12"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7694e72a42b55e501c297bd7ba83ef94830de8dd800be292f7b1a64bc113976a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "25a7c872b5e518adc2c6877e1474fba4dc7bd27f79729bfbfcc22d44fbca839f"
+    manifest_sha256 "bf97817084182c1421ec59a2c188fe6ab7c6bbaa2df11883e27582b3b21878d6"
+    sha256 cellar: :any_skip_relocation, arm64_big_sur: "832729e175b3c0864c8417ebc2bdcf1509e3856a08bd866c8bb0de806da6964e"
+    sha256 cellar: :any_skip_relocation, big_sur:       "c4f59d993944de5b080720477b9608eab8cf0ecace745d2058de5c1924c3037e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:   "629b9568a047bffa15ae7ea15544cdbcd2ac63ea136af71777de39fc68dd5598"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:  "de39ccc6459a91489fbf5e34d4b556e6bfd20a53a0c8104d17ee84e7ab34334f"
   end
 
   depends_on "pkgconf" => :build
@@ -32,8 +32,8 @@ class PortableRuby < PortableFormula
   end
 
   resource "msgpack" do
-    url "https://rubygems.org/downloads/msgpack-1.8.0.gem"
-    sha256 "e64ce0212000d016809f5048b48eb3a65ffb169db22238fb4b72472fecb2d732"
+    url "https://rubygems.org/downloads/msgpack-1.8.7.gem"
+    sha256 "dfefec761b5f9047e6e8d95d2c7f8af4b3725d984a01942adc533aa819a2df33"
 
     livecheck do
       url "https://rubygems.org/api/v1/versions/msgpack.json"
@@ -44,8 +44,8 @@ class PortableRuby < PortableFormula
   end
 
   resource "bootsnap" do
-    url "https://rubygems.org/downloads/bootsnap-1.23.0.gem"
-    sha256 "c1254f458d58558b58be0f8eb8f6eec2821456785b7cdd1e16248e2020d3f214"
+    url "https://rubygems.org/downloads/bootsnap-1.26.1.gem"
+    sha256 "5b5bd90f8f13ea338627c1d56ffbe2ea25e743ac48c2afec1a9bea3a06a264e2"
 
     livecheck do
       url "https://rubygems.org/api/v1/versions/bootsnap.json"
@@ -55,15 +55,20 @@ class PortableRuby < PortableFormula
     end
   end
 
-  # Fix performance regression in GC sweeping of classes.
-  # https://github.com/Homebrew/brew/issues/21859
-  # Remove with Ruby 4.0.3.
-  patch do
-    url "https://github.com/ruby/ruby/commit/2b22593ac12d0e8cbcf8299f0fea14c6311715d8.patch?full_index=1"
-    sha256 "fb7efdd6ed383aacf4d2d2cc5aeb8bb180f47dc3930c4280c5e137963780411c"
+  resource "json" do
+    url "https://github.com/ruby/json/archive/refs/tags/v3.1.0.tar.gz"
+    sha256 "48589431ddee5510fa4229a565070b977cbed6c49f29686f1bc3e4dc600466fd"
   end
 
+  allow_network_access! :test
+
   def install
+    # Replace the default gem and its static extension to avoid CVE-2026-33210.
+    rm_r Dir["ext/json/*"] - %w[ext/json/extconf.rb ext/json/depend]
+    resource("json").stage do
+      (buildpath/"ext/json").install "lib", "json.gemspec", *Dir["ext/json/ext/*"]
+    end
+
     # Remove almost all bundled gems and replace with our own set.
     rm_r ".bundle"
     # Allowed gem dependency tree:
@@ -82,16 +87,15 @@ class PortableRuby < PortableFormula
       allowed_gems.any? { |gem| gem_basename.match?(/\A#{Regexp.escape(gem)}-\d/) }
     end)
     resources.each do |resource|
+      next if resource.name == "json"
+
       resource.stage "gems"
       bundled_gems << "#{resource.name} #{resource.version}\n"
     end
     File.write("gems/bundled_gems", bundled_gems.join)
 
-    libyaml = Formula["portable-libyaml"]
     libxcrypt = Formula["portable-libxcrypt"]
     openssl = Formula["portable-openssl"]
-    libffi = Formula["portable-libffi"]
-    zlib = Formula["portable-zlib"]
 
     args = portable_configure_args + %W[
       --prefix=#{prefix}
@@ -105,9 +109,13 @@ class PortableRuby < PortableFormula
       --disable-dependency-tracking
     ]
 
+    # The Intel bottle is cross-built on a GitHub macos-15 runner whose Xcode
+    # ships <stdckdint.h>, so configure bakes HAVE_STDCKDINT_H into the shipped
+    # config.h and native gem builds on older Xcode/CLT fail to find it.
+    args << "ac_cv_header_stdckdint_h=no" if OS.mac? && Hardware::CPU.intel?
     # We don't specify OpenSSL as we want it to use the pkg-config, which `--with-openssl-dir` will disable
     args += %W[
-      --with-libyaml-dir=#{libyaml.opt_prefix}
+      --with-libyaml-dir=#{formula_opt_prefix("portable-libyaml")}
     ]
 
     if OS.linux?
@@ -115,8 +123,8 @@ class PortableRuby < PortableFormula
       ENV["XLDFLAGS"] = "-L#{libxcrypt.opt_lib}"
 
       args += %W[
-        --with-libffi-dir=#{libffi.opt_prefix}
-        --with-zlib-dir=#{zlib.opt_prefix}
+        --with-libffi-dir=#{formula_opt_prefix("portable-libffi")}
+        --with-zlib-dir=#{formula_opt_prefix("portable-zlib")}
       ]
 
       # Ensure compatibility with older Ubuntu when built with Ubuntu 22.04
@@ -167,12 +175,7 @@ class PortableRuby < PortableFormula
     abi_arch = `#{bin}/ruby -rrbconfig -e 'print RbConfig::CONFIG["arch"]'`
 
     if OS.linux?
-      # Don't restrict to a specific GCC compiler binary we used (e.g. gcc-5).
       inreplace lib/"ruby/#{abi_version}/#{abi_arch}/rbconfig.rb" do |s|
-        s.gsub! ENV.cxx, "c++"
-        s.gsub! ENV.cc, "cc"
-        # Change e.g. `CONFIG["AR"] = "gcc-ar-11"` to `CONFIG["AR"] = "ar"`
-        s.gsub!(/(CONFIG\[".+"\] = )"gcc-(.*)-\d+"/, '\\1"\\2"')
         # C++ compiler might have been disabled because we break it with glibc@* builds
         s.sub!(/(CONFIG\["CXX"\] = )"false"/, '\\1"c++"')
       end
@@ -184,10 +187,10 @@ class PortableRuby < PortableFormula
     libexec.mkpath
     cp openssl.libexec/"etc/openssl/cert.pem", libexec/"cert.pem"
     openssl_rb = lib/"ruby/#{abi_version}/openssl.rb"
-    inreplace openssl_rb, "require 'openssl.so'", <<~EOS.chomp
+    inreplace openssl_rb, "require 'openssl.so'", <<~RUBY.chomp
       ENV["PORTABLE_RUBY_SSL_CERT_FILE"] = ENV["SSL_CERT_FILE"] || File.expand_path("../../libexec/cert.pem", RbConfig.ruby)
       \\0
-    EOS
+    RUBY
   end
 
   test do
@@ -202,15 +205,23 @@ class PortableRuby < PortableFormula
       shell_output("#{ruby} -ryaml -e 'puts YAML.load(\"a: b\")'").chomp
     assert_equal "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       shell_output("#{ruby} -ropenssl -e 'puts OpenSSL::Digest::SHA256.hexdigest(\"\")'").chomp
+    system ruby, "--disable-gems", "-rjson", "-e", <<~RUBY
+      begin
+        JSON.parse('{"%%":1,"%%":2}', allow_duplicate_key: false)
+        abort "duplicate keys were accepted"
+      rescue JSON::ParserError => error
+        abort error.message unless error.message.include?('duplicate key "%%"')
+      end
+    RUBY
     assert_match "200",
       shell_output("#{ruby} -ropen-uri -e 'URI.open(\"https://google.com\") { |f| puts f.status.first }'").chomp
-    system ruby, "-rrbconfig", "-e", <<~EOS
+    system ruby, "-rrbconfig", "-e", <<~RUBY
       Gem.discover_gems_on_require = false
       require "portable_ruby_gems"
       require "debug"
       require "fiddle"
       require "bootsnap"
-    EOS
+    RUBY
     system testpath/"bin/rake", "--version"
     system testpath/"bin/irb", "--version"
     system testpath/"bin/gem", "environment"

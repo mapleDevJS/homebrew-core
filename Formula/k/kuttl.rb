@@ -1,27 +1,32 @@
 class Kuttl < Formula
   desc "KUbernetes Test TooL"
   homepage "https://github.com/kudobuilder/kuttl"
-  url "https://github.com/kudobuilder/kuttl/archive/refs/tags/v0.25.0.tar.gz"
-  sha256 "3b92a5acb24f3db613974f51d5667724ad70c590c7b0ff9c697e2aa10a829b27"
+  url "https://github.com/kudobuilder/kuttl/archive/refs/tags/v0.29.0.tar.gz"
+  sha256 "e2d78bd4896e7a5484da4e2d00fc4756c258ec4e8512b8264bcf6b5354b6f056"
   license "Apache-2.0"
   head "https://github.com/kudobuilder/kuttl.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6303812f327a32e3b73b920b4add24d5b26d78012131b59575b841082e32dcb7"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "30ea5271ddadf9f36f478f2ee3965d6599d08c244cfc1c799a59a100dd9f8f35"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0a996d0e7916dddc9bf6494083647a8778cccd1ffec34fea3242289e70dca12a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "334dccceec0d32d9a8b6b140d6248692b21394d405cc1cb6d6a023417e6d5e21"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "de5c411baf3ea4b3f5fff733aff8b2a051b65332800c848e380cdede38e10f47"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6482d2e12015c7ec9429c12cd3c2db83d8d4fb617aad1142ef327d3f8c161553"
+    manifest_sha256 "fdc9d8464aa05cb90c5030e989225e69ece325e63cead8b110857bed1e71cf2d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c373d20a2189c796e01a0ea310c626143554cfd997c82671420faa6462a3ea34"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2c533509932a27a31392e9d63ff6a48a8bef2858ebdb3d57d850f2aeab61879f"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2df9160156e122da8b6fcf4bb0ed5fcccaf09131d96598ee6c0fbb3e9c0c99bd"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1e7dbfe8ae20e7fec0bce162ac1602b159698ac75e9faa912b3e52e88430a68f"
+    sha256 cellar: :any,                 x86_64_linux:      "91717de9881927c38290bdcacd949d996bf151557866f83661a52ef37d496870"
   end
 
   depends_on "go" => :build
   depends_on "kubernetes-cli" => :test
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     project = "github.com/kudobuilder/kuttl"
     ldflags = %W[
-      -s -w
       -X #{project}/internal/version.gitVersion=v#{version}
       -X #{project}/internal/version.gitCommit=#{tap.user}
       -X #{project}/internal/version.buildDate=#{time.iso8601}
@@ -36,7 +41,7 @@ class Kuttl < Formula
     assert_match version.to_s, version_output
     assert_match stable.specs[:revision].to_s, version_output
 
-    kubectl = Formula["kubernetes-cli"].opt_bin / "kubectl"
+    kubectl = formula_opt_bin("kubernetes-cli") / "kubectl"
     assert_equal version_output, shell_output("#{kubectl} kuttl version")
 
     (testpath / "kuttl-test.yaml").write <<~YAML

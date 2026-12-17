@@ -1,19 +1,26 @@
 class GlibNetworking < Formula
   desc "Network related modules for glib"
   homepage "https://gitlab.gnome.org/GNOME/glib-networking"
-  url "https://download.gnome.org/sources/glib-networking/2.80/glib-networking-2.80.1.tar.xz"
-  sha256 "b80e2874157cd55071f1b6710fa0b911d5ac5de106a9ee2a4c9c7bee61782f8e"
+  url "https://download.gnome.org/sources/glib-networking/2.90/glib-networking-2.90.1.tar.xz"
+  sha256 "ea95636590098355a05e3027579dba1a9a950b05e456b2488ea03d82e4b6c18a"
   license "LGPL-2.1-or-later"
+  compatibility_version 1
+
+  # This regex is intended to avoid the `Gnome` strategy's version filtering
+  # logic while maintaining the "even-numbered minor is stable" behavior, as
+  # minor versions >= 90 are still stable in this case.
+  livecheck do
+    url :stable
+    regex(/glib-networking[._-]v?(\d+\.\d*[02468](?:\.\d+)*)\.t/i)
+  end
 
   bottle do
-    sha256               arm64_tahoe:   "4529f9f2580208ce7fc05c8246fe2204e01dfcaa4a5449437297bce2bf2cbe55"
-    sha256               arm64_sequoia: "3a602d6d04b23f9ea7e3220f9d15f3665df3effb3e23755647ddc37290043851"
-    sha256               arm64_sonoma:  "f4dbd6b6633a8e45f1290c90fd6e97a9ee60e2e0553cea6ff174d8c817beee7d"
-    sha256               arm64_ventura: "f9907f3da38a5bee59b1a5b8dd794c2fa761595befc27c7f9c1abcda599c6275"
-    sha256 cellar: :any, sonoma:        "42ed98bed547bbeae647d95e0b5f0da4a85e7416cb722efbc4a6e9f975c1bdf0"
-    sha256 cellar: :any, ventura:       "051b59d9c1a7d2403a8d34628d6c0acad7c25f50e9d25d4756095c998975e128"
-    sha256               arm64_linux:   "151f752cd064606506e02b137a07b5a40aadb3a1df99ac5849b65e0eb83f3063"
-    sha256               x86_64_linux:  "c20490896cab94dc36f83a54bb58ccefea822fb311c03de4a5624e34b09c68ed"
+    manifest_sha256 "ba632bdc3297990f631a6e90caaa3df7ef5e0125078d6534b45cf457db7d18fa"
+    sha256               arm64_golden_gate: "d29d9f4eb558298dc6eff44d95783df7729eca49a11ffc79d3e86c8da175d291"
+    sha256               arm64_tahoe:       "91c6c43978f91a348e3e622d117b1f02b46b0ce3ade7d414160819b7d48e67c3"
+    sha256               arm64_sequoia:     "81429551d7888762f6e7fc1d776dd9bbd1b494ca3bea6eae94ff675e06645642"
+    sha256 cellar: :any, arm64_linux:       "a60feae8c630e3c3fa6e7576ff76514c2e816c4856e161febe5dac5d57efb572"
+    sha256 cellar: :any, x86_64_linux:      "d44392d3fe60dd996c2c4b6a955a3f796ad87bd733eb152fcdddb7a405925479"
   end
 
   depends_on "meson" => :build
@@ -30,6 +37,8 @@ class GlibNetworking < Formula
 
   link_overwrite "lib/gio/modules"
 
+  deny_network_access!
+
   def install
     # stop gnome.post_install from doing what needs to be done in the post_install step
     ENV["DESTDIR"] = "/"
@@ -44,8 +53,9 @@ class GlibNetworking < Formula
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system Formula["glib"].opt_bin/"gio-querymodules", HOMEBREW_PREFIX/"lib/gio/modules"
+  post_install_steps do
+    run "{{HOMEBREW_PREFIX}}/opt/glib/bin/gio-querymodules",
+        args: ["{{HOMEBREW_PREFIX}}/lib/gio/modules"]
   end
 
   test do

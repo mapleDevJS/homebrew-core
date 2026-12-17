@@ -1,8 +1,8 @@
 class Gravitino < Formula
   desc "High-performance, geo-distributed, and federated metadata lake"
   homepage "https://gravitino.apache.org"
-  url "https://github.com/apache/gravitino/archive/refs/tags/v1.2.0.tar.gz"
-  sha256 "be6d91e82238b0e0f278da15aefc50f0aca6629cd8da9bdc166d480da37e7587"
+  url "https://github.com/apache/gravitino/releases/download/v2.0.0/gravitino-2.0.0-src.tar.gz"
+  sha256 "e95ea5f999a5137ef06cb0d1d84f3f96dedf3d6eec0bd7e4ed8cb4d4d21bf836"
   license "Apache-2.0"
 
   livecheck do
@@ -11,22 +11,23 @@ class Gravitino < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "641a82af33b7429303564b2f84eb386ac4a2d9f5d01c25d1fdd63e0d07013fa9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6622a82fa02859a0aad59ccb8b8e900b24c6d405d0666362c8e0464276766d34"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "fd2a6c8e484b198c8296cbbb57343484ba1c0880af8675e4fcd8aa05313b7c82"
-    sha256 cellar: :any_skip_relocation, sonoma:        "2362b8120e8a3a5bbd5bf7e02d0d4183fb679410a8fca44599e2f56cde0c54b7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "af63c907575edeb2f12fe71afcd49fdf53a2dc4f22a3725736c868f579f3853d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ea8bd081555348ab2c099a7628ca44d69940988c57407d56aafde1ad80012b57"
+    manifest_sha256 "5a5d0d9d4f5c5f99ae138caedcbd8d96d37aae96738a90cef303287226541845"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2bca78738aaaf3cd3b9c927ebead951da3c540be60ea2da88cd88ce675e92664"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "298bde87ef667648b8a0017eb39c9aae8d96faf6e7bab83bb30c8a6dd9988e36"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0bdaba4fd688ead8d432132e30e60bebdc620dd75846ee3db25ee2ec53c33aaa"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "23412bd5babdb2d0e72dc8f0d52c1e0cadf553b3da45271cc7ad3c1f4f357a44"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "8985f022117dffefdbe4b8ca74ce6df259ce202d84532ce4e4ef8850e1fc8664"
   end
 
-  # Issue ref: https://github.com/apache/gravitino/issues/8571
-  depends_on "gradle@8" => :build
+  depends_on "gradle@8" => :build # Gradle 9 issue ref: https://github.com/apache/gravitino/issues/8571
   depends_on "node" => :build
-  depends_on "openjdk@17"
+  depends_on "openjdk@17" # OpenJDK 21 issue ref: https://github.com/apache/gravitino/issues/7976
+
+  allow_network_access! [:build, :test]
 
   def install
     ENV["JAVA_HOME"] = Language::Java.java_home("17")
-    system "gradle", "compileDistribution", "-x", "test"
+    system "gradle", "compileDistribution", "-x", "test", "-x", "check"
 
     (buildpath/"distribution/package/conf/gravitino.conf").write <<~CONF, mode: "a+"
       gravitino.entity.store.relational.storagePath = #{var}/gravitino

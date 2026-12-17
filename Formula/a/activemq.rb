@@ -1,29 +1,35 @@
 class Activemq < Formula
   desc "Apache ActiveMQ: powerful open source messaging server"
   homepage "https://activemq.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=activemq/6.2.3/apache-activemq-6.2.3-bin.tar.gz"
-  mirror "https://archive.apache.org/dist/activemq/6.2.3/apache-activemq-6.2.3-bin.tar.gz"
-  sha256 "750d42313c6852e95b1d11dbd994afec41ed4f6cbc021b9a55dbff7f1bf42878"
+  url "https://www.apache.org/dyn/closer.lua?path=activemq/6.4.0/apache-activemq-6.4.0-bin.tar.gz"
+  mirror "https://archive.apache.org/dist/activemq/6.4.0/apache-activemq-6.4.0-bin.tar.gz"
+  sha256 "75d0c6cbf32a9381b875e70e59f4ce855bf80948fa0520f8a7c4ae38c31ea6af"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "84332de537f92169b3e3d0f8a60940c7aa8b476cc199c4040c34b816fb0a8ce1"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a60dd628c2c7ad0ed26fda9eb8a13a9b1fd5491cb85aeca1b8da6a3548f88f03"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d2caee31b53c4decb828c196b6f287fe1a6f14363c77f1661589a76876e5c150"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6c98298aec5158973e2015047959810b8545f3d609c8d51907c0cbb9684d8c69"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cf2b51bc4fa630de2cf1cf21e5da10da77f80a0015f3b84ffb8a79962e38c055"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d9f2d233fd9097fe9aea3a5418f9fb8333a7e13ffb0615d860256224ac9bdc14"
+    manifest_sha256 "d34d7d40542f3a98c2199eddb480f38b1315f97c9d654a9c0bfcccbb47a1bcab"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2b7a8d338912b292ecd0f91d70e87270070b7d4dc7f6eb72e81328017c24b3cc"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "15fb88356942e7a62d14a0d608bb3461082e2a05220f194873f54d05e8de17de"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0a0a4578add367a68f78ed243cb597759706e4791dcb7bca513c4294cfff9e92"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "78980158e2a27b7dc96f0515a738d298dd36e4ef8d6cb69e09a1f04acff6b360"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "765dbf91fe271f7a65fbccb53c1759f0369668863cf7c656642793c3dd35b2e2"
   end
 
   depends_on "java-service-wrapper"
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     if OS.mac?
       wrapper_dir = "macosx"
     else
       # https://github.com/apache/activemq/blob/main/assembly/src/release/bin/linux-x86-64/activemq#L176-L183
-      arch = Hardware::CPU.intel? ? "x86" : Utils.safe_popen_read("uname", "-p").downcase.strip
+      arch = if Hardware::CPU.intel?
+        "x86"
+      else
+        Utils.safe_popen_read("uname", "-p").downcase.strip
+      end
       wrapper_dir = "#{OS.kernel_name.downcase}-#{arch}-#{Hardware::CPU.bits}"
       odie "Remove workaround for arm64 linux!" unless buildpath.glob("bin/linux-{arm,aarch}*").empty?
       mv "bin/linux-x86-64", "bin/#{wrapper_dir}" unless Hardware::CPU.intel?
@@ -36,7 +42,7 @@ class Activemq < Formula
     libexec.install buildpath.children
     (bin/"activemq").write_env_script libexec/"bin/activemq", Language::Java.overridable_java_home_env
 
-    wrapper = Formula["java-service-wrapper"].opt_libexec
+    wrapper = formula_opt_libexec("java-service-wrapper")
     wrapper_dir = libexec/"bin"/wrapper_dir
     ln_sf wrapper/"bin/wrapper", wrapper_dir/"wrapper"
     libext = OS.mac? ? "jnilib" : "so"

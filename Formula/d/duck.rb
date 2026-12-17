@@ -1,32 +1,38 @@
 class Duck < Formula
   desc "Command-line interface for Cyberduck (a multi-protocol file transfer tool)"
   homepage "https://duck.sh/"
-  url "https://dist.duck.sh/duck-src-9.4.1.44384.tar.gz"
-  sha256 "cef789cb1900d03b38606eecd8f05e9e2b02cf50d8100680eb74230dd1a3bc60"
+  url "https://github.com/iterate-ch/cyberduck/archive/refs/tags/release-9-6-0.tar.gz"
+  version "9.6.0.46406"
+  sha256 "5f7e04a2c3ca32f7d35069f4d53b7d424f8b8f31936656fb6df68a011f21ff02"
   license "GPL-3.0-only"
   head "https://github.com/iterate-ch/cyberduck.git", branch: "master"
 
   livecheck do
-    url "https://dist.duck.sh/"
-    regex(/href=.*?duck(?:-src)?[._-]v?(\d+(?:\.\d+)+)\.t/i)
+    url "https://version.cyberduck.io/changelog.rss"
+    regex(/Cyberduck[._-]v?(\d+(?:\.\d+)+)\.zip/i)
   end
 
+  no_autobump! because: :incompatible_version_format
+
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6c7beee978d94549eceb854c2353afae491885e1843ce3c4f21cec0508417e92"
-    sha256 cellar: :any,                 arm64_sequoia: "430326879c496571ba9d1591572ee51039ce861743050f02aa7f3f30ee15406b"
-    sha256 cellar: :any,                 arm64_sonoma:  "91685b49d8fb529457eba7edc03096b12ff6034aee64888053237ab3e7d6883e"
-    sha256 cellar: :any,                 sonoma:        "91455b2daf90459c7045654df2038922b9f74a559cf25f06102346a68cdeeac3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "176967fccc1caf93661202497e940cfce47b1842192dc9f20a1502775bb7a826"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d555076a7fd4a2592f13e94e47c3e5d28ac7e99ae368a7af4a5bde52315b848f"
+    manifest_sha256 "7a04c725b78822422d008f24ecebb339696915bd50974a8eee7cfa0a12995e67"
+    sha256 cellar: :any, arm64_golden_gate: "9c621c590ed681efb4b04611c38bea956188c41ac98c52e2a8656c4a576940c8"
+    sha256 cellar: :any, arm64_tahoe:       "4788f4c18971e3c2f4faa78033968e682cdcde58d7ea231ea760e53549a1ef44"
+    sha256 cellar: :any, arm64_sequoia:     "c3bf3ef4d2989a21302e7970fd6ae2036a81ab8b120613eb47f6b44b52a59fef"
+    sha256 cellar: :any, arm64_linux:       "c4f08a754662f86980174bf2044732df6f0f03f3d152380f41a80115096e83db"
+    sha256 cellar: :any, x86_64_linux:      "b29c69145a7a5a12001cf77efe0050d2c5944d37c221f5d639d2cbcb28da779a"
   end
 
   depends_on "ant" => :build
   depends_on "maven" => :build
   depends_on "pkgconf" => :build
-  depends_on xcode: ["13.1", :build]
   depends_on "openjdk"
 
   uses_from_macos "libffi", since: :monterey # Uses `FFI_BAD_ARGTYPE`.
+
+  on_macos do
+    depends_on xcode: ["13.1", :build]
+  end
 
   on_linux do
     depends_on "alsa-lib"
@@ -47,8 +53,8 @@ class Duck < Formula
   conflicts_with "duckscript", because: "both install `duck` binaries"
 
   resource "jna" do
-    url "https://github.com/java-native-access/jna/archive/refs/tags/5.18.1.tar.gz"
-    sha256 "9af4d468a8b94def8c08761780766e919a0806d636b4c2ac55be0afe94cb8bb9"
+    url "https://github.com/java-native-access/jna/archive/refs/tags/5.19.1.tar.gz"
+    sha256 "33a9e27b5a6eaa024bb117325392d1ccba7ca63f95d201230ad7c33d60f54c23"
   end
 
   resource "rococoa" do
@@ -61,6 +67,9 @@ class Duck < Formula
     sha256 "e8556a73ea36c75953078dfc1bafc9960e64593bc01e733bc772d2e6b519fd4a"
   end
 
+  # Skip the build number plugin needing `.git` and the unused Linux rpm/deb packages
+  patch :DATA
+
   def install
     # Consider creating a formula for this if other formulae need the same library
     resource("jna").stage do
@@ -69,7 +78,7 @@ class Duck < Formula
           libffi_libdir = if MacOS.version >= :monterey
             MacOS.sdk_path/"usr/lib"
           else
-            Formula["libffi"].opt_lib
+            formula_opt_lib("libffi")
           end
           # Add linker flags for libffi because Makefile call to pkg-config doesn't seem to work properly.
           s.change_make_var! "LIBS", "-L#{libffi_libdir} -lffi"
@@ -117,6 +126,8 @@ class Duck < Formula
 
       cd "apple/JavaNativeFoundation" do
         xcodebuild "VALID_ARCHS=#{Hardware::CPU.arch}",
+                   "MACOSX_DEPLOYMENT_TARGET=#{MacOS.version}", # Xcode 27 rejects the project's 10.14 target
+                   "OTHER_LDFLAGS=-headerpad_max_install_names",
                    "OTHER_CFLAGS=-Wno-strict-prototypes", # Workaround for Xcode 14.3
                    "-project", "JavaNativeFoundation.xcodeproj"
         buildpath.install "build/Release/JavaNativeFoundation.framework"
@@ -148,8 +159,10 @@ class Duck < Formula
     end
 
     revision = version.to_s.rpartition(".").last
-    system "mvn", "-DskipTests", "-Dconfiguration=default", "-Dgit.commitsCount=#{revision}",
-                  "--projects", "cli/#{os}", "--also-make", "verify"
+    args = %W[-DskipTests -Dconfiguration=default -Dgit.commitsCount=#{revision} --projects cli/#{os} --also-make]
+    # The `installer` profile building `duck.bundle` is only activated with `CI` set
+    args << "-Pinstaller" if OS.mac?
+    system "mvn", "verify", *args
 
     libdir, bindir = if OS.mac?
       %w[Contents/Frameworks Contents/MacOS]
@@ -159,6 +172,7 @@ class Duck < Formula
 
     if OS.mac?
       libexec.install Dir["cli/osx/target/duck.bundle/*"]
+      deuniversalize_machos libdir/"libjansi.jnilib"
 
       # Remove the `*.tbd` files. They're not needed, and they cause codesigning issues.
       buildpath.glob("JavaNativeFoundation.framework/**/JavaNativeFoundation.tbd").map(&:unlink)
@@ -186,3 +200,30 @@ class Duck < Formula
     assert_equal "93fb96b0f48a20ff5be0d9d9d3c4a986b469cb853131f9d5fe4cc9cecbc8b5b5", (testpath/"test").sha256
   end
 end
+
+__END__
+--- a/pom.xml
++++ b/pom.xml
+@@ -844,6 +844,7 @@
+                 <configuration>
+                     <repositoryDirectory>${main.basedir}</repositoryDirectory>
+                     <runOnlyAtExecutionRoot>false</runOnlyAtExecutionRoot>
++                    <skip>true</skip>
+                 </configuration>
+             </plugin>
+             <plugin>
+--- a/cli/linux/build.xml
++++ b/cli/linux/build.xml
+@@ -51,12 +51,6 @@
+         <copy file="${setup}/deb/duck.postrm" tofile="${build.resources}/postrm"/>
+         <copy file="${license}" tofile="${build.resources}/copyright"/>
+         <antcall target="jpackage">
+-            <param name="type" value="rpm"/>
+-        </antcall>
+-        <antcall target="jpackage">
+-            <param name="type" value="deb"/>
+-        </antcall>
+-        <antcall target="jpackage">
+             <param name="type" value="app-image"/>
+         </antcall>
+     </target>

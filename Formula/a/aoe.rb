@@ -1,35 +1,63 @@
 class Aoe < Formula
   desc "Terminal session manager for AI coding agents"
-  homepage "https://github.com/njbrake/agent-of-empires"
-  url "https://github.com/njbrake/agent-of-empires/archive/refs/tags/v1.0.2.tar.gz"
-  sha256 "83f2a6e2c91114f30d12e8f9d403b51b1f9afc69e7f1cf35068c4ee07a076234"
+  homepage "https://github.com/agent-of-empires/agent-of-empires"
+  url "https://github.com/agent-of-empires/agent-of-empires/archive/refs/tags/v1.29.0.tar.gz"
+  sha256 "f1f8748dc65316190694b09832b03529e4b43786f98ee788b8485708e8f28b6b"
   license "MIT"
-  head "https://github.com/njbrake/agent-of-empires.git", branch: "main"
+  head "https://github.com/agent-of-empires/agent-of-empires.git", branch: "main"
 
-  bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "7b6a727a4b121effc323084ed6eaafbc78e790c1d2e82fd0f32e601a1c80e6f4"
-    sha256 cellar: :any,                 arm64_sequoia: "f51e4938698bc9ae38f62f201584cecad0519a96f3dcee4d6805f8f33190108a"
-    sha256 cellar: :any,                 arm64_sonoma:  "95d3e0918b6efdf84fc92ac53b431271c33161f9ecd387f6be8fb0022c5d47d5"
-    sha256 cellar: :any,                 sonoma:        "be02b3afee902c8ebcb71b3a9e7d1aa359e9720fcef4ef2e17af2f710a7b1814"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cc09f840bc25ad5e6df37cbada53250841dfb01298d0ac9e5375e8e85698c7d8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6a698bc98a798b5bd8178ad0e50e8146d94670beef7e5ebbef475169cd9e0fcf"
+  # There can be a notable gap between when a version is tagged and a
+  # corresponding release is created, so we check the "latest" release instead
+  # of the Git tags.
+  livecheck do
+    url :stable
+    strategy :github_latest
   end
 
+  bottle do
+    manifest_sha256 "d8d176810c436eef8b0125ffdd3530ad32473ec0fffa5a486c7b147c250faf2b"
+    sha256 cellar: :any, arm64_golden_gate: "6173d1307ac6b6e16eeb8ca910eb077ec0732e312245ae621f14af3008901877"
+    sha256 cellar: :any, arm64_tahoe:       "2e3482bab3a9f6429414f6e86a770fd4ac64dd06f86a291f75d4b97ea196219a"
+    sha256 cellar: :any, arm64_sequoia:     "5a9d461744c03293f7190c438a472cf51f60c8418a954d1cf06f2029efe16c5e"
+    sha256 cellar: :any, arm64_linux:       "fcaf000987b44cf770395f78fad289f640a845c6f77fe211974fb55de31d70b0"
+    sha256 cellar: :any, x86_64_linux:      "ade85556c2de7d2194124f8e2a74a5c57fe51db4435f231659e32862daeee3ef"
+  end
+
+  depends_on "node" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
-  depends_on "tmux"
+  depends_on "libgit2"
+  depends_on "openssl@4"
+  depends_on "tmux" => :no_linkage
+
+  uses_from_macos "sqlite", since: :tahoe # requires sqlite3_set_clientdata
 
   on_linux do
-    depends_on "zlib-ng-compat"
+    depends_on "aws-lc" # cannot use on macOS due to openssl symbol conflict
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+    cd "web" do
+      system "npm", "ci", *std_npm_args(prefix: false)
+    end
   end
 
   def install
-    system "cargo", "install", *std_cargo_args
-    generate_completions_from_executable(bin/"aoe", "completion")
+    ENV["AWS_LC_SYS_USE_SYSTEM"] = "1" if OS.linux?
+    ENV["LIBGIT2_NO_VENDOR"] = "1"
+    ENV["LIBSQLITE3_SYS_USE_PKG_CONFIG"] = "1"
+
+    system "cargo", "install", *std_cargo_args(features: "web")
+    generate_completions_from_executable(bin/"aoe", "completion", shells: [:bash, :zsh, :fish, :pwsh])
   end
 
   test do
+    # Keep the tmux socket out of the shared `/tmp`, where the sandbox blocks connecting to stale ones
+    ENV["TMUX_TMPDIR"] = testpath
+
     assert_match version.to_s, shell_output("#{bin}/aoe --version")
 
     system bin/"aoe", "init", testpath
@@ -40,5 +68,12 @@ class Aoe < Formula
 
     status = JSON.parse(shell_output("#{bin}/aoe status --json"))
     assert_equal 0, status["total"]
+
+    port = free_port
+    with_test_process(bin/"aoe", "serve", "--port", port.to_s, "--no-auth", "--behind-proxy", "--allowed-host",
+"127.0.0.1") do
+      output = shell_output("curl --silent --retry 5 --retry-connrefused http://127.0.0.1:#{port}")
+      assert_match "Agent of Empires", output
+    end
   end
 end

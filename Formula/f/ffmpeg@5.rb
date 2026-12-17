@@ -1,12 +1,13 @@
 class FfmpegAT5 < Formula
   desc "Play, record, convert, and stream audio and video"
   homepage "https://ffmpeg.org/"
-  url "https://ffmpeg.org/releases/ffmpeg-5.1.8.tar.xz"
-  sha256 "56d4daf10c17330a45c8fe11bc260997677ca2432d3d5951dbeb5515c26028cb"
+  url "https://ffmpeg.org/releases/ffmpeg-5.1.11.tar.xz"
+  sha256 "e64f1d22416723f672da97db6f962d04e778f1826e46992d7ae10314d09ec999"
   # None of these parts are used by default, you have to explicitly pass `--enable-gpl`
   # to configure to activate them. In this case, FFmpeg's license changes to GPL v2+.
-  license "GPL-2.0-or-later"
-  revision 2
+  # Passing `--enable-version3` changes the license to GPL v3+.
+  license "GPL-3.0-or-later"
+  revision 1
 
   livecheck do
     url "https://ffmpeg.org/download.html"
@@ -14,15 +15,25 @@ class FfmpegAT5 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "25940f9804b20a917bacee01f7de60822a471c13f2517ae39290cbd3e274817c"
-    sha256 arm64_sequoia: "1aca1deabd707924b66423c6dc13dc188d80ccf8ae9c769d04d552633b75afec"
-    sha256 arm64_sonoma:  "74e861cfe3e34378f00831790cc7c7595136cff7795fb67715d007303466ced0"
-    sha256 sonoma:        "5c3273cc532bfea336151a84474eb6fdb8ca5707114689cac10712b226673e2b"
-    sha256 arm64_linux:   "ec24e53289159d9b67a6107571242a19a77926be1d84968bce4665e132bfa2c8"
-    sha256 x86_64_linux:  "9e6cfd2b7a048ddd255994a16eeacc0918a54b2f07ba5c35a9e3bd0cf10c8283"
+    manifest_sha256 "4a56a5a5b6758c0dfdd26e39933ca1f9d93890166b81a827dd556ceb8be76756"
+    sha256 arm64_golden_gate: "5a7f63e23b3bc3d26ce79a1bf1f948ffb18acee566b22ad13768c1401189b232"
+    sha256 arm64_tahoe:       "796262f2434d6672e80512e185396c8bb4226995ac15450e2a9cc21170733da8"
+    sha256 arm64_sequoia:     "befb8d46d099119fdb07b5071998625f20078c43007444364fe2f9276f80d4be"
+    sha256 arm64_linux:       "ff94a4a2082a6f25b40bc94617f9041ef52239e07acfe1e3ab7345325246a436"
+    sha256 x86_64_linux:      "4a99cba4252e7449f72c7364f678757da3386ddc729365f28523ae0da89b4e92"
   end
 
   keg_only :versioned_formula
+
+  # On deprecation date, we had over 7 versions of FFmpeg and `ffmpeg@5` was
+  # the least popular with 464 installs in 90 days. This means it no longer
+  # satisfies https://docs.brew.sh/Versions#acceptable-versioned-formulae
+  #
+  # > No more than five versions of a formula (including the main one)
+  # > will be supported at any given time, unless they are popular
+  # > (e.g. have over 1000 analytics 90 days installs of usage)
+  deprecate! date: "2026-09-02", because: :versioned_formula
+  disable! date: "2027-09-02", because: :versioned_formula
 
   depends_on "pkgconf" => :build
   depends_on "aom"
@@ -48,7 +59,7 @@ class FfmpegAT5 < Formula
   depends_on "opus"
   depends_on "rav1e"
   depends_on "rubberband"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "snappy"
   depends_on "speex"
   depends_on "srt"
@@ -83,17 +94,7 @@ class FfmpegAT5 < Formula
     depends_on "nasm" => :build
   end
 
-  # Backport support for svt-av1 3.x
-  patch do
-    url "https://github.com/FFmpeg/FFmpeg/commit/d1ed5c06e3edc5f2b5f3664c80121fa55b0baa95.patch?full_index=1"
-    sha256 "0eb23ab90c0e5904590731dd3b81c86a4127785bc2b367267d77723990fb94a2"
-  end
-
-  # Backport support for svt-av1 4.x
-  patch do
-    url "https://git.ffmpeg.org/gitweb/ffmpeg.git/patch/a5d4c398b411a00ac09d8fe3b66117222323844c"
-    sha256 "1dbbc1a4cf9834b3902236abc27fefe982da03a14bcaa89fb90c7c8bd10a1664"
-  end
+  deny_network_access!
 
   def install
     # The new linker leads to duplicate symbol issue https://github.com/homebrew-ffmpeg/homebrew-ffmpeg/issues/140

@@ -1,8 +1,8 @@
 class Sui < Formula
   desc "Next-generation smart contract platform powered by the Move programming language"
   homepage "https://sui.io"
-  url "https://github.com/MystenLabs/sui/archive/refs/tags/testnet-v1.69.1.tar.gz"
-  sha256 "c5d81f217fd568d8d62c96ae4cf2a232077b6660b5289261eca2eb3935dc038b"
+  url "https://github.com/MystenLabs/sui/archive/refs/tags/testnet-v1.86.1.tar.gz"
+  sha256 "6f4d4ae250679a22d57378ba2364169c1ed49a8f79fda73804bcc32a08dcf7d4"
   license "Apache-2.0"
 
   livecheck do
@@ -10,15 +10,13 @@ class Sui < Formula
     regex(/^testnet[._-]v?(\d+(?:\.\d+)+)$/i)
   end
 
-  no_autobump! because: :bumped_by_upstream
-
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f92730b5dc495881609d2ece1a158bb2884de3c292332d0ebe446ad9b0a65957"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2ef8331b2a1c5c904d584818179a2142beba6c89b30e7ac4b1f0ca99933f1ced"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7480de3cf91794b3e507de53ee0b478d60236d230b995bf0a819a5e9283053ce"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e479636d354125386c906a119091411c16bea6a1eb540a9556c37aecab5488e3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "29674f9dddced255764ff6a91f638b18dc060818c23620a4c78805119c3c7d06"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "06fdf1eb4f4b70168c4daea0c61231b3c02fbe2ccddfce8318508377d38dcfa6"
+    manifest_sha256 "3d35ccfd77de275da1074073d12fbed90ab1155beda4b6c514eb1b8ebb4b9241"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "104181ef147e35047ead5eed0d036d0aa85b6f85580470040eb0e6daf44b29af"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "82e2000c48a86eb7bc92d14ccab0f531061b29eda8d1457053e2b8bcd5a08f32"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "03dc6ca0f75870b55815d8cdba1f23ab3153cb47537c8ff54bc9f392e1dd1137"
+    sha256 cellar: :any,                 arm64_linux:       "6d2da6249bb677251783f03d97adb6c09f8c16f8bd365888e9195169ef4cf18e"
+    sha256 cellar: :any,                 x86_64_linux:      "b39458e898ef142c7d3b986a0da92b2f5bccc06b50201c68a048d6348b73e7fd"
   end
 
   depends_on "cmake" => :build
@@ -29,9 +27,16 @@ class Sui < Formula
     depends_on "llvm" => :build
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     ENV["GIT_REVISION"] = "homebrew"
     system "cargo", "install", *std_cargo_args(path: "crates/sui", features: "tracing")
+    generate_completions_from_executable(bin/"sui", "completion", "--generate", shells: [:bash, :zsh, :fish, :pwsh])
   end
 
   test do

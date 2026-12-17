@@ -1,24 +1,30 @@
 class Difi < Formula
   desc "Pixel-perfect terminal diff viewer"
-  homepage "https://github.com/oug-t/difi"
-  url "https://github.com/oug-t/difi/archive/refs/tags/v0.2.2.tar.gz"
-  sha256 "01117155dc86aef6ece17d8e6df40cc7c2c9a93cf0b5c8347167e9159f7d086c"
+  homepage "https://github.com/xguot/difi"
+  url "https://github.com/xguot/difi/archive/refs/tags/v0.3.0.tar.gz"
+  sha256 "8c368679e5d4257d6a62e30fc13db3a28a4947a75ba2222ab5990dec5a7be55d"
   license "MIT"
-  head "https://github.com/oug-t/difi.git", branch: "main"
+  head "https://github.com/xguot/difi.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "526c76c2dd6d2cfff9b9486a0eaa30a8d23549dd6ad24de56869ce0c50f416ad"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "526c76c2dd6d2cfff9b9486a0eaa30a8d23549dd6ad24de56869ce0c50f416ad"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "526c76c2dd6d2cfff9b9486a0eaa30a8d23549dd6ad24de56869ce0c50f416ad"
-    sha256 cellar: :any_skip_relocation, sonoma:        "45e470bbbd3fbcbac2a26ffe4b25cd10c7f732e89ec17e6a2bf2a569b596df33"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3d7221fba5c001426c36db015ed615aa01612bd18be935c9717fd084f68c80e8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f9f52b83e77c046d18d700b8e531b34301bfd173c2ce3ef0d2b6ddc14dee3687"
+    manifest_sha256 "ed0ef528a5bb234adc838c51a9367b0afd3a389149fadcd234949b359f2c2b18"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "05e08897f506d63d27433dcb951393e62ee5bcdf495b8559ea7458cdd732786d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "05e08897f506d63d27433dcb951393e62ee5bcdf495b8559ea7458cdd732786d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "05e08897f506d63d27433dcb951393e62ee5bcdf495b8559ea7458cdd732786d"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "42b1d592c50bf899a851499dbf82ae7378bd1d9426602e9ea585392355d2aae9"
+    sha256 cellar: :any,                 x86_64_linux:      "23635d82f37634da92eff634f16795e710928a72e51a4341a02f3165dc8b2fbf"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.version=#{version}"), "./cmd/difi"
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}"), "./cmd/difi"
   end
 
   test do

@@ -1,25 +1,30 @@
 class Mkbrr < Formula
   desc "Is a tool to create, modify and inspect torrent files. Fast"
   homepage "https://mkbrr.com/introduction"
-  url "https://github.com/autobrr/mkbrr/archive/refs/tags/v1.21.0.tar.gz"
-  sha256 "f071ec9bb77bf56b5971dcb2ea47a2764b61d5778f064d5b052d1200fe6967b9"
+  url "https://github.com/autobrr/mkbrr/archive/refs/tags/v1.30.0.tar.gz"
+  sha256 "da0749fb88753bd65750f9ddbca6d3894c191b8fba7526833cf81b17f04c08f8"
   license "GPL-2.0-or-later"
-  head "https://github.com/autobrr/mkbrr.git", branch: "main"
+  head "https://github.com/autobrr/mkbrr.git", branch: "develop"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f450012cff626c26eaf57321c18f0df45cce14727095efa61fbae73e98774b70"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f450012cff626c26eaf57321c18f0df45cce14727095efa61fbae73e98774b70"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f450012cff626c26eaf57321c18f0df45cce14727095efa61fbae73e98774b70"
-    sha256 cellar: :any_skip_relocation, sonoma:        "cf9d72f6da9e708b3e7c77630c8f8f8c03dcc20453f6097d33bd0be901011330"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "87fe05e7adbf14ed8b3900bbf16fa22520c7bc56f6aa8af5d7057b7d25e9338e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c8ec2cd7522d708b010ac516c7776f374812451e5da22ac8433777fa9b21a281"
+    manifest_sha256 "c4643e2a7fec90f3c5843be82928d8b0a5ca1d64e6b2daf7a7fa20776beffeaa"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "32670959e479006223a5f8f24afd2d0858238be229e502763373519d61c192c1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "32670959e479006223a5f8f24afd2d0858238be229e502763373519d61c192c1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "32670959e479006223a5f8f24afd2d0858238be229e502763373519d61c192c1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2da0b5f7a248b79931a5d795397147d0fb10d61142363551c2037d0748e33aa9"
+    sha256 cellar: :any,                 x86_64_linux:      "43eb560520bfa17146cc839b5f22ad649573a93225a8f417e2088137d85eab4d"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.version=#{version} -X main.buildTime=#{time.iso8601}")
+    system "go", "build", *std_go_args(ldflags: :goreleaser)
   end
 
   test do

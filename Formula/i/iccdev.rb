@@ -1,9 +1,10 @@
 class Iccdev < Formula
   desc "Developer tools for interacting with and manipulating ICC profiles"
   homepage "https://github.com/InternationalColorConsortium/iccDEV"
-  url "https://github.com/InternationalColorConsortium/iccDEV/archive/refs/tags/v2.3.1.6.tar.gz"
-  sha256 "ee89402db8f4e5a6cd732dca6f16545cc16bd14590b1d7b191ff593e5cbb87a6"
+  url "https://github.com/InternationalColorConsortium/iccDEV/archive/refs/tags/v2.4.2.6.tar.gz"
+  sha256 "78b05fe86a3bdf2dbacf9453a20f81e9ccac8f278d767a6e3e38efbbe8a4bb1e"
   license "BSD-3-Clause"
+  revision 1
 
   # Skip `wasm-` tags
   livecheck do
@@ -12,12 +13,12 @@ class Iccdev < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "163abab7e37c33a5f15f6c507c45d60602534f5ea40dcc28021eab8c1f7c2687"
-    sha256 cellar: :any,                 arm64_sequoia: "e89b52a2489e628a00fda054193845d197f52bb45a89362f93902a5753d47f18"
-    sha256 cellar: :any,                 arm64_sonoma:  "f584467504056635de65645dc44cabf7e3cd037dd8e654342e9fd080a819a405"
-    sha256 cellar: :any,                 sonoma:        "f0fe6a53ac27e661113ff7574bfc57ecbf7cef57ce5b5d1faf0cc841ad528681"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c53c81d947cfe9ec5a47a478f69b77734636e2ad0fcb9406c1a5e7e917f6f120"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f628fbbb8fbbf5f8219ffc3e189457e780e05a4f2101c4ba64df23ff98636e79"
+    manifest_sha256 "12cee25a9fcf5c28459d94de682dfe9d241e7577d030e518daef7bea1e5ee899"
+    sha256 cellar: :any, arm64_golden_gate: "0c3e5ea801d3708720d2e5b059d6396b7c33dcbdd231dc3e7e8c1d7815faef51"
+    sha256 cellar: :any, arm64_tahoe:       "3eb4da64c7e2d4bb46c3d98de45dd3adf5eafdbd0c72fedd9ec327f24a9db022"
+    sha256 cellar: :any, arm64_sequoia:     "97a8e1224c02969886528a476853d61f9cb600e6e8d683d5ba1abb77c30eae56"
+    sha256 cellar: :any, arm64_linux:       "749bce4b5df9b5e5a18b68cf73e9508e3e02d7984740d0bac4243b75df7c9996"
+    sha256 cellar: :any, x86_64_linux:      "dbca7b36aeedf299fa435afd4b534f1530d4c731ecda4b2464a671fbc2f4b16c"
   end
 
   depends_on "cmake" => :build
@@ -28,6 +29,12 @@ class Iccdev < Formula
   depends_on "wxwidgets"
 
   uses_from_macos "libxml2"
+
+  on_linux do
+    depends_on "zlib-ng-compat"
+  end
+
+  deny_network_access!
 
   def install
     args = %W[

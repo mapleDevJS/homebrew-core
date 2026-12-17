@@ -1,24 +1,30 @@
 class ClickhouseSqlParser < Formula
   desc "Writing clickhouse sql parser in pure Go"
   homepage "https://github.com/AfterShip/clickhouse-sql-parser"
-  url "https://github.com/AfterShip/clickhouse-sql-parser/archive/refs/tags/v0.5.0.tar.gz"
-  sha256 "dce74d0fc1f95f69d6c07d5563b29b715af0cf63317b85379df0301a7548b53f"
+  url "https://github.com/AfterShip/clickhouse-sql-parser/archive/refs/tags/v0.5.7.tar.gz"
+  sha256 "342b64a3a74333a6c711531c7d6cff3d7bfa225f8d04103e51884faf2d14e38b"
   license "MIT"
   head "https://github.com/AfterShip/clickhouse-sql-parser.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "97a2c673b71be12498d1733e7edd83f2cf0a72a295f4e8a5fba6df4eae5ae444"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "97a2c673b71be12498d1733e7edd83f2cf0a72a295f4e8a5fba6df4eae5ae444"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "97a2c673b71be12498d1733e7edd83f2cf0a72a295f4e8a5fba6df4eae5ae444"
-    sha256 cellar: :any_skip_relocation, sonoma:        "eaf74e1e589c86d28d4b08cf2c3257b46e19385cf725eb525c4d26e102de43a3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "79b29658b9024565d8ad4fc99fd3e8f68cea48b375aa91935e3cea37b8180e7b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cdc5ef8e356c918c6a571377388ccc45ed6248e923f839f5da576bea4602c53c"
+    manifest_sha256 "4474b0a6c8257ed1663415a8d65298ed9337eeb6cd19d72398a7447fddca15f4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2b000bb3f6dba44f7fd9dea47ab629bd852d03fb781d3af36278319026eedf1d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2b000bb3f6dba44f7fd9dea47ab629bd852d03fb781d3af36278319026eedf1d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2b000bb3f6dba44f7fd9dea47ab629bd852d03fb781d3af36278319026eedf1d"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "173d4552d89e22584feec34c01836678f2084c3a478dfd8310861f96d918f43e"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "d8a77831b2e6dc04d4e48bbf1e5dc1725b5a334a92ec865d9a4ea7528d5c5d2f"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
   end
 
   test do

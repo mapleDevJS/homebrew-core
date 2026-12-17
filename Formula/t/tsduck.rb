@@ -1,8 +1,8 @@
 class Tsduck < Formula
   desc "MPEG Transport Stream Toolkit"
   homepage "https://tsduck.io/"
-  url "https://github.com/tsduck/tsduck/archive/refs/tags/v3.43-4549.tar.gz"
-  sha256 "a3399661d21e0d965dfef3750d4af7da61eb2924e7b48ee3edaae194ffa5203c"
+  url "https://github.com/tsduck/tsduck/archive/refs/tags/v3.46-5001.tar.gz"
+  sha256 "17be97da3e64d7777bdb25927930eedb502865163d70bc2cbe83074f01a7ffcf"
   license "BSD-2-Clause"
   head "https://github.com/tsduck/tsduck.git", branch: "master"
 
@@ -16,26 +16,27 @@ class Tsduck < Formula
   end
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any,                 arm64_tahoe:   "9689e7dc782eb2d4ba6a37c4892785031972c51a06f299221ad7a354b1273c77"
-    sha256 cellar: :any,                 arm64_sequoia: "5a5302c71734043a23f3b908f36c39ce83bfd8c5606775af2ea90e5ec7c2e73a"
-    sha256 cellar: :any,                 arm64_sonoma:  "ddc3a7443f8580ab045ac0a938b236bbe5dc76cf818a19c0491c2e0d7f2e0f22"
-    sha256 cellar: :any,                 sonoma:        "d91a66cdad84c2a14af8e36c40d63544e965fb37869684b8c9745cf00589b732"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "af4c880922c1767a187fda85b0f620aa98fb64d7652183df5ad52ab93cc7fe3f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a0c3336e614147bf079ce1c5feb71c03a3757488d0b43dd3e675f9f23ee972a5"
+    rebuild 1
+    manifest_sha256 "067aa81d7bfa265313fd303d77faf36a71f06657935d663be13accea757755d2"
+    sha256 cellar: :any, arm64_golden_gate: "6e827b0205e7b212136d10bca83a58b2817042799132820b9d309deb3290c781"
+    sha256 cellar: :any, arm64_tahoe:       "b4337910a518908f8f2eb91427cb5e1b9880f355ae744ccaa80de78e9735fda1"
+    sha256 cellar: :any, arm64_sequoia:     "8f19fd6167bb496f402aa0cd7df4e683f155b80e52785ec473eb377b9665b7bf"
+    sha256 cellar: :any, arm64_linux:       "f1a727b93ffa3a1c4164f9cd1254afe7f8231702a67022197318554d445b991c"
+    sha256 cellar: :any, x86_64_linux:      "46e5646aca85d514f3ff60cb782aff7f8777682aa2fd661d2cd595d637bd9e62"
   end
 
   depends_on "asciidoctor" => :build
   depends_on "dos2unix" => :build
   depends_on "openjdk" => :build
   depends_on "qpdf" => :build
+  depends_on "curl"
   depends_on "librist"
   depends_on "libvatek"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "srt"
+  depends_on "zlib-ng-compat"
 
   uses_from_macos "python" => :build
-  uses_from_macos "curl"
   uses_from_macos "libedit"
   uses_from_macos "pcsc-lite"
 
@@ -45,33 +46,25 @@ class Tsduck < Formula
     depends_on "make" => :build # needs make 4+
   end
 
-  on_linux do
-    depends_on "zlib-ng-compat"
-  end
-
   # Needs clang 16
   fails_with :clang do
     build 1599
     cause "Requires full C++20 support"
   end
 
-  # Add sys/time.h header
-  # PR ref: https://github.com/tsduck/tsduck/pull/1689
-  patch do
-    url "https://github.com/tsduck/tsduck/commit/c46fd301f31be8c9aa00ce6d6e21c4e4c6bfc1cf.patch?full_index=1"
-    sha256 "c20a1989f2fb528c5326e088beac78cae438c9ea00a93c4b6d04400df7b4ff77"
-  end
+  deny_network_access!
 
   def install
     if OS.linux?
       ENV["LINUXBREW"] = "true"
-      ENV["VATEK_CFLAGS"] = "-I#{Formula["libvatek"].opt_include}/vatek"
+      ENV["VATEK_CFLAGS"] = "-I#{formula_opt_include("libvatek")}/vatek"
     else
-      ENV["LDFLAGS_EXTRA"] = "-Wl,-rpath,#{rpath(source: lib/"tsduck")}"
+      library_rpath = rpath(source: lib/"tsduck")
+      ENV["LDFLAGS_EXTRA"] = "-Wl,-rpath,#{library_rpath}"
     end
-    system "gmake", "NOGITHUB=1", "NOTEST=1"
+    system "gmake", "NODEKTEC=1", "NOGITHUB=1", "NOTEST=1"
     ENV.deparallelize
-    system "gmake", "NOGITHUB=1", "NOTEST=1", "install", "SYSPREFIX=#{prefix}"
+    system "gmake", "NODEKTEC=1", "NOGITHUB=1", "NOTEST=1", "install", "SYSPREFIX=#{prefix}"
   end
 
   test do

@@ -1,10 +1,9 @@
 class SharedMimeInfo < Formula
   desc "Database of common MIME types"
   homepage "https://wiki.freedesktop.org/www/Software/shared-mime-info"
-  url "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.4/shared-mime-info-2.4.tar.bz2"
-  sha256 "32dc32ae39ff1c1bf8434dd3b36770b48538a1772bc0298509d034f057005992"
+  url "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.bz2"
+  sha256 "b75b420da9b0be9a3d99b1bee6ed87957b56ab54583ac1a97fbd0dc98ddddb25"
   license "GPL-2.0-only"
-  revision 1
   compatibility_version 1
   head "https://gitlab.freedesktop.org/xdg/shared-mime-info.git", branch: "master"
 
@@ -17,12 +16,14 @@ class SharedMimeInfo < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "fa674742c5c404fb7265f93a797e483c3ddec4a405180c467d73ffa3a4c2ad86"
-    sha256 cellar: :any, arm64_sequoia: "e67c7e8b3bb8386eaebdcaae85eae6a93b8ff0c0f5a710f80c114885edd8d784"
-    sha256 cellar: :any, arm64_sonoma:  "a3364bac447af0df2a587c1383b846f425fecd8ce465d804ddfda36ddb64dd94"
-    sha256 cellar: :any, sonoma:        "b5060956f4a630be979756cd6a331c223d6537951ee60d925f5e756ad15a1cdb"
-    sha256               arm64_linux:   "a1d39e8208f92717cee852ccc2f2fede36477a6e35bad0c95d2473989c789262"
-    sha256               x86_64_linux:  "fa1730cfb12535854fbbefeadec508fc4d066b8284b17ed3e89be9405ab8ddc2"
+    manifest_sha256 "8ccdc567060e823bbd4f4cab1b8def69757c3fc5657958a6e1b91b1f5469070a"
+    sha256 cellar: :any, arm64_golden_gate: "0f296575eba0a479fdb7fe5ea9f6d048f57411c65aab6ab03d8a56b51c60f725"
+    sha256 cellar: :any, arm64_tahoe:       "175d0d795dfbb1874181f80b2c113d07477e3adcde031bbf4d7dc4eafe9932a7"
+    sha256 cellar: :any, arm64_sequoia:     "eb86118daf14319d85ea1cd9e63c240bad0f7d595154a2b2e2c68c362f02ecad"
+    sha256 cellar: :any, arm64_sonoma:      "3d6ca31a073c7dffc0a85df9caf464d5ba1be7761688dbb51bffe4a4236e44cd"
+    sha256 cellar: :any, sonoma:            "c7951cc3967666ed9197cf8c5415cfd0846844b67d9c9daa061142b06f4af668"
+    sha256               arm64_linux:       "9d05cc9cf16ef36f272d845e159d9064d8045aaad2b4dfd8d76311d008037a0b"
+    sha256               x86_64_linux:      "0c437c9eff86b2dec2f79752de0690c1f037584bbcd008a888a845507edfa09f"
   end
 
   depends_on "gettext" => :build
@@ -35,31 +36,21 @@ class SharedMimeInfo < Formula
 
   uses_from_macos "libxml2"
 
+  # This used to be copied rather than symlinked
+  link_overwrite "share/mime/packages/freedesktop.org.xml"
+
+  deny_network_access!
+
   def install
     ENV["XML_CATALOG_FILES"] = etc/"xml/catalog"
 
-    # Disable the post-install update-mimedb due to crash
-    system "meson", "setup", "build", *std_meson_args
+    system "meson", "setup", "build", "-Dbuild-tests=false", *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
-    pkgshare.install share/"mime/packages"
-    rm_r(share/"mime") if (share/"mime").exist?
   end
 
-  def post_install
-    global_mime = HOMEBREW_PREFIX/"share/mime"
-    cellar_mime = share/"mime"
-
-    # Remove bad links created by old libheif postinstall
-    rm_r(global_mime) if global_mime.symlink?
-
-    rm_r(cellar_mime) if cellar_mime.exist? && !cellar_mime.symlink?
-    ln_sf(global_mime, cellar_mime)
-
-    (global_mime/"packages").mkpath
-    cp (pkgshare/"packages").children, global_mime/"packages"
-
-    system bin/"update-mime-database", global_mime
+  post_install_steps do
+    update_mime_database
   end
 
   test do

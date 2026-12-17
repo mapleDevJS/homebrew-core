@@ -1,25 +1,27 @@
 class Vectorscan < Formula
   desc "High-performance regular expression matching library"
   homepage "https://github.com/VectorCamp/vectorscan"
-  url "https://github.com/VectorCamp/vectorscan/archive/refs/tags/vectorscan/5.4.12.tar.gz"
-  sha256 "1ac4f3c038ac163973f107ac4423a6b246b181ffd97fdd371696b2517ec9b3ed"
+  url "https://github.com/VectorCamp/vectorscan/archive/refs/tags/vectorscan/5.4.14.tar.gz"
+  sha256 "8a035e5a7e769f3793d50645a17042bcd601a2f9835b32c535eae7b1a9b9f0e0"
   license "BSD-3-Clause"
+  compatibility_version 1
   head "https://github.com/VectorCamp/vectorscan.git", branch: "develop"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "c6d394819c0355675f1ab7d48cf50cf99d68ae837bce318937c17893a9d2bd3e"
-    sha256 cellar: :any,                 arm64_sequoia: "2f6a350d68116e7831fbfe724b02d5aa673f537a08e549cb9c6ca42e71ff0d97"
-    sha256 cellar: :any,                 arm64_sonoma:  "b6de07c88d0e1b9d50c59eb42f1a66a2456e418ade7c01b23ec39b122664029b"
-    sha256 cellar: :any,                 sonoma:        "9a688ccb297c63cd173638267cac86dc0ce20f3f128d5e4a37270bff8fed567e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "431822dd8fb05a2df316274fa9b8e0bbf11585b00d34a72dd82262507c4929dd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "08b6394af47d74481f091177957ac9b7ea5fb799975482102223714ddd2c5eba"
+    manifest_sha256 "f7852280126ce8eb6df6a44f7c7460dcbdf22d0fa272cf3f4b7c5efb76fb217b"
+    sha256 cellar: :any, arm64_golden_gate: "be51d7a3b1140b8a673aa6c6da9c9f48e0ad81cb42e056f4f2589b61724c5b87"
+    sha256 cellar: :any, arm64_tahoe:       "df6b7e60803aba7c1f10e2f05628a5e4302b85e39954df64a29f184c89493f11"
+    sha256 cellar: :any, arm64_sequoia:     "4bf3e1e734efb30d41e0a1ed42eee43538860ef56eb0500cdaf30a0d6bbc1254"
+    sha256 cellar: :any, arm64_linux:       "9ff3ff25f30ada840226a47367c41a716271ce86de4167f8f62fe95c03f01f04"
+    sha256 cellar: :any, x86_64_linux:      "338effe7bba5a5308f57e3b2f2520220d54097c2632ceb17a31bed796ba93743"
   end
 
   depends_on "boost" => :build
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "ragel" => :build
+
+  deny_network_access!
 
   def install
     # Avoid building hscollider which needs EOL `pcre`

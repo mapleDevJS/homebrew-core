@@ -1,21 +1,29 @@
 class Mdbook < Formula
   desc "Create modern online books from Markdown files"
   homepage "https://rust-lang.github.io/mdBook/"
-  url "https://github.com/rust-lang/mdBook/archive/refs/tags/v0.5.2.tar.gz"
-  sha256 "2c8615a17c5670f9aa6d8dbf77c343cf430f95f571f28a87bb7aaa8f29c1ac5b"
+  url "https://github.com/rust-lang/mdBook/archive/refs/tags/v0.5.4.tar.gz"
+  sha256 "107614330c35c77d53b6f6ce7826c50eed087650efe5646a4d0a16ca6bf5544b"
   license "MPL-2.0"
-  head "https://github.com/rust-lang/mdBook.git", branch: "master"
+  head "https://github.com/rust-lang/mdBook.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c42c5e7429786e9ea47ba92d839976dc048ac60472acd7072e56d771a9148c08"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "29dae48f7c632b52d97e549bc8ab7afbd74990659c77a2e7d9250424ade0353e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f148fb70abbe80a7e8f091aadfe9e2108c7bbdbb92bf8cb96ed3a2be8b19e850"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6893cd40c1e35586fcd686187617e9d978f21ff15d36a5378efdd9e9eae75bca"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ba01df90430f3f44090cbff536d57808dd3f98d7fbd835947fe9a18c03142b5d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f8adbd5b00a9fa2a25e6f3e9a4239fb7cf271dbde94b2e70e2a1e2281084b8ee"
+    manifest_sha256 "a92dfb2ed2f3d3cf437e188e18d46a2b8fd112bee195467ede730a9ce8aa171d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "91b30b5aa7efe77c57928527397142b2657f9dc8fcbbbe05eafb2a0f664a9a96"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "650d6e21e22c92f98ad0d3ad005218459cbb73f0856eb204d2ccffff31686d01"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e6008bacafae08bdaa339a0e92b73d1135c17ef15b3ca9d3434de4b1bea4493c"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "895b7ba89fdb08beaaeadcb9a93aa6d4723b5f98de72fb7a5cc720ceaff535cf"
+    sha256 cellar: :any_skip_relocation, sonoma:            "fcb1b25df6635c9d9dbdac3f763d4adff800561c8c10a86910e9cc45062f1378"
+    sha256 cellar: :any,                 arm64_linux:       "23b2a3f47df5d6240e889662c3022c2db094bc81e15a7581fc7b0217952ea47e"
+    sha256 cellar: :any,                 x86_64_linux:      "c0319317231789859c54ca23c2cae06cd1c37f6b51b84a189f2ae91843d349cd"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

@@ -1,22 +1,18 @@
 class Libxi < Formula
   desc "X.Org: Library for the X Input Extension"
   homepage "https://www.x.org/"
-  url "https://www.x.org/archive/individual/lib/libXi-1.8.2.tar.xz"
-  sha256 "d0e0555e53d6e2114eabfa44226ba162d2708501a25e18d99cfb35c094c6c104"
+  url "https://xorg.freedesktop.org/archive/individual/lib/libXi-1.8.4.tar.xz"
+  sha256 "ddd6057b89a91903bc2f884d55c8467440906945e482c36547260dff28661afc"
   license "MIT"
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:    "02cb7bb24d30cd4ec0c6a4911e5a01d0c7d174753752671a31669048585f0c69"
-    sha256 cellar: :any,                 arm64_sequoia:  "57806e4096680d7fdbfeceea4e2aa04c3d179846b0ba00c9db8daf0319e6f40d"
-    sha256 cellar: :any,                 arm64_sonoma:   "474b22f2f4b4bf6945a3ce00400213838ba390542393cdba26c807f39694401b"
-    sha256 cellar: :any,                 arm64_ventura:  "e21e8ceae47d1b3ebabdcc9be472620b3f6f1c07aa320c3b9eb42d71d6c0d0fc"
-    sha256 cellar: :any,                 arm64_monterey: "72f13ecbdacac0c3c7479459e7f89d339c43d3f26d04cd8ff7fab7ab75938376"
-    sha256 cellar: :any,                 sonoma:         "912b8268b30dae048b52740eefbacda1b9767dc2db9469a2d34c395e0752c2b0"
-    sha256 cellar: :any,                 ventura:        "7a214e9759c6d33f6554c7941f9fb5a08c2805e514a93053f087899df79a0eae"
-    sha256 cellar: :any,                 monterey:       "e1621d00c64c524f3e511f93197e6323ae6c8f63d370730b8cc204ff1cd6c5e7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "b2b86357aea40aebb92de04c90134a812a6f0f4ead1b0188f4f60b1d1d3846b5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "6839d93e4dc8d53688515849ec4ec2d830946d6d26f6cfcca6402390bc0f1867"
+    manifest_sha256 "781d32e6d751895c63d1ce56c040d6f1491bf3d00d7c46606573878897ec31b5"
+    sha256 cellar: :any, arm64_golden_gate: "c4ea7477a16ffb5c74162f30ee428b6dad8548fecf6393a07f702a787af307b4"
+    sha256 cellar: :any, arm64_tahoe:       "7a70e3f2cfb5d61ac4c02cb9370945bad39302964df7c48ccca8f4ea794483a1"
+    sha256 cellar: :any, arm64_sequoia:     "e4baaa8a0d044d9b85a9df2705e0c6ae53478c5f5a2a96d5b9de46794b721443"
+    sha256 cellar: :any, arm64_linux:       "0681a48da50c14074169f0ce53e19b115d4eab1cf94ae55aa883c8ce48200d76"
+    sha256 cellar: :any, x86_64_linux:      "74fd528e3d852db335c4d8de289cdec8dd907432ba052eeab4a6ab348f1cf55a"
   end
 
   depends_on "pkgconf" => :build
@@ -26,6 +22,8 @@ class Libxi < Formula
   depends_on "xorgproto"
 
   conflicts_with "libslax", because: "both install `libxi.a`"
+
+  deny_network_access!
 
   def install
     args = %W[
@@ -51,6 +49,5 @@ class Libxi < Formula
       }
     C
     system ENV.cc, "test.c"
-    assert_equal 0, $CHILD_STATUS.exitstatus
   end
 end

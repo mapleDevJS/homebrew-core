@@ -1,27 +1,30 @@
 class AwsNuke < Formula
   desc "Nuke a whole AWS account and delete all its resources"
-  homepage "https://github.com/ekristen/aws-nuke"
-  url "https://github.com/ekristen/aws-nuke/archive/refs/tags/v3.64.1.tar.gz"
-  sha256 "23c28fd84afdf16eb69725055dce59cb1581d0ba38e07c5ba6bbd431e0b98ba9"
+  homepage "https://aws-nuke.ekristen.dev"
+  url "https://github.com/ekristen/aws-nuke/archive/refs/tags/v3.69.1.tar.gz"
+  sha256 "6b616a95c6e0fd9335e59b618c89501e900a42c1210f9f0b080b90ce1cbbfc1d"
   license "MIT"
   head "https://github.com/ekristen/aws-nuke.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6784837f24c15cd38dcbeb29b4701fc5815ea344b2911872623028c417fb1007"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6784837f24c15cd38dcbeb29b4701fc5815ea344b2911872623028c417fb1007"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6784837f24c15cd38dcbeb29b4701fc5815ea344b2911872623028c417fb1007"
-    sha256 cellar: :any_skip_relocation, sonoma:        "09c58faaff36f92470c5bffbc0ac720ec67a982fbe9d44293e978f8378c4315e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "758a800a0ec1d7dbd058a3b37de7aabbefe885485c90746aa2e2d710441348d2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8a3ed7053a33da0e671133aa32e506b158efa513c9fe30ba859722412df92b24"
+    manifest_sha256 "eaef29fc8bc05fb4317569b6e4d78b49bdc4f1aa27e055855a9e84b8e3dcca79"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "923dc2bec65ef0e2b026293f36cee27ca5135ce6b43cdaf4c31d81d565231743"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "923dc2bec65ef0e2b026293f36cee27ca5135ce6b43cdaf4c31d81d565231743"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "923dc2bec65ef0e2b026293f36cee27ca5135ce6b43cdaf4c31d81d565231743"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "a6f45343b130e616e3753a8fa59247b77e0f0910a92da99e6de3211c2b93726f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "5c643acf251c6e154327a802b489a23e0bab587a8d310e0d9c544a80bade1d8d"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X github.com/ekristen/aws-nuke/v#{version.major}/pkg/common.SUMMARY=#{version}
-    ]
+    ldflags = %W[-X github.com/ekristen/aws-nuke/v#{version.major}/pkg/common.SUMMARY=#{version}]
     ENV["CGO_ENABLED"] = "0"
     system "go", "build", *std_go_args(ldflags:)
 

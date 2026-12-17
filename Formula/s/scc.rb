@@ -1,9 +1,10 @@
 class Scc < Formula
   desc "Fast and accurate code counter with complexity and COCOMO estimates"
   homepage "https://github.com/boyter/scc/"
-  url "https://github.com/boyter/scc/archive/refs/tags/v3.7.0.tar.gz"
-  sha256 "447233f70ebcc24f1dafb27b093afdd17d3a1d662de96e8226130c5308b02d01"
+  url "https://github.com/boyter/scc/archive/refs/tags/v4.1.0.tar.gz"
+  sha256 "4f3cf36010c542b10d5582afb91c668b26889160b184deee21b4319347030a7c"
   license any_of: ["MIT", "Unlicense"]
+  head "https://github.com/boyter/scc.git", branch: "master"
 
   livecheck do
     url :homepage
@@ -11,19 +12,25 @@ class Scc < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6770468fcdb16a8f1fcae82285026a84eadd5524fef199c6f56a7213ee195239"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6770468fcdb16a8f1fcae82285026a84eadd5524fef199c6f56a7213ee195239"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6770468fcdb16a8f1fcae82285026a84eadd5524fef199c6f56a7213ee195239"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8a1ad7fa233caf6383633e0180fc9c80b468abe1fb55af63ddbe0fca153efd4c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6e0d003227e2164092960ac21ddfe9b4429bf8afa04c49f5f65f06689a8e5d76"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8c1ed3b5514ca73c3783e66ce81d563c860ef46585dbdac0a9f7d8c805c4c823"
+    manifest_sha256 "5e97eab51d71373c66a84a573680f42ac9edd39c4f90fe0e1a9aef94cda8aad4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "74e37c3265026b9cbe198cc876d592b94a59636ad22ebcc5a83935cbf6826d3c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "74e37c3265026b9cbe198cc876d592b94a59636ad22ebcc5a83935cbf6826d3c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "74e37c3265026b9cbe198cc876d592b94a59636ad22ebcc5a83935cbf6826d3c"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "74e37c3265026b9cbe198cc876d592b94a59636ad22ebcc5a83935cbf6826d3c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "19a4f2048124c8b2f493e96738a9795c17f31d9d94ccf61894c768e6e52efde3"
+    sha256 cellar: :any,                 x86_64_linux:      "256fd514180a491c9d415b665dc21de9d0f026efdab2f582e56662224866997d"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
     generate_completions_from_executable(bin/"scc", shell_parameter_format: :cobra)
   end
 
@@ -37,10 +44,10 @@ class Scc < Formula
       }
     C
 
-    expected_output = <<~EOS
+    expected_output = <<~CSV
       Language,Lines,Code,Comments,Blanks,Complexity,Bytes,Files,ULOC
       C,4,4,0,0,0,50,1,0
-    EOS
+    CSV
 
     assert_match expected_output, shell_output("#{bin}/scc -fcsv test.c")
   end

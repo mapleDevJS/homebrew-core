@@ -3,24 +3,26 @@ class Sqlmap < Formula
 
   desc "Penetration testing for SQL injection and database servers"
   homepage "https://sqlmap.org"
-  url "https://github.com/sqlmapproject/sqlmap/archive/refs/tags/1.10.3.tar.gz"
-  sha256 "55df94d28ff5cfa022e53296a548d3b6867d4f2bf2f95fb1038ad251f8d8bd71"
+  url "https://github.com/sqlmapproject/sqlmap/archive/refs/tags/1.10.12.tar.gz"
+  sha256 "7a05c99470b7cef521250d7b84b47e52155464555363d3b8cd2986420dbf04fb"
   license "GPL-2.0-or-later"
   head "https://github.com/sqlmapproject/sqlmap.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "49665dd265de2071595686613b6e83500f5f24bb0c81b59add925ae49755f1b5"
+    manifest_sha256 "cd6cc219d3e0df18d9ed45de0eafcf3d0074f6b973270805ce0c11bd244eb58c"
+    sha256 cellar: :any_skip_relocation, all: "b8d85f4872088b8e9cbcc7b2cd633e823136734876eb04567b2aa9ae320586b5"
   end
 
-  depends_on "python@3.14"
-
   uses_from_macos "sqlite" => :test
+  uses_from_macos "python"
+
+  deny_network_access!
 
   def install
     libexec.install Dir["*"]
 
     %w[sqlmap sqlmapapi].each do |cmd|
-      rewrite_shebang detected_python_shebang, libexec/"#{cmd}.py"
+      rewrite_shebang detected_python_shebang(use_python_from_path: true), libexec/"#{cmd}.py"
       bin.install_symlink libexec/"#{cmd}.py"
       bin.install_symlink bin/"#{cmd}.py" => cmd
     end

@@ -1,8 +1,8 @@
 class Testkube < Formula
   desc "Kubernetes-native framework for test definition and execution"
   homepage "https://testkube.io"
-  url "https://github.com/kubeshop/testkube/archive/refs/tags/2.8.2.tar.gz"
-  sha256 "0f74f11c21f6291479bbd08a924d091bd84e66de68d3ab26293d5c4aa3530221"
+  url "https://github.com/kubeshop/testkube/archive/refs/tags/2.17.0.tar.gz"
+  sha256 "286c09339665dbc5ce968e5bd7ed03a3811a24636e48a3cf6ed380f159353cf2"
   license "MIT"
   head "https://github.com/kubeshop/testkube.git", branch: "main"
 
@@ -12,20 +12,26 @@ class Testkube < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9aac2c328bae97dfd97a135dd888c4baffc0304baffa9826a843258311d117dd"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d2bab13d590ad39deeaf1512d8d72cb42ce0c087b05bac6c9a1682b75acd8a3b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9a5f1544f42c5142086bc318d946a3d3d3910764c779b222554d1b4c6c3d94ea"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a0d8fc70fb4c24bb4524e3df80ccffa4b74b303eea183c6038333e477f42f833"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "84591ad1ea095dc5679cf8fd3f241588212f2192a04222d8e86f0df78134a087"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "644240ef82e3b3ff51309e285f8e1a7c13d7036208953b928fb69169bea21771"
+    manifest_sha256 "898a8633a572b5aa8156b1f85ad6b9598b0b08f765eef8ddb8af902db79c1ea1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "97c816683c0cad7b9870db472efc4973eaccbc414b7c3affb090b7dc0bb9c8c5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0c80ab85ead3b97255dfb71ce5bc2f9514704f9d54b562f018cb0af0c78240f0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c8e7bace7383704964ac0eddfdbc54859514da24c8fe5cabb6fcfda3d9a8e4b4"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "8f676a1fedf72fd7a715818025f5790d802b38680785be1fcb5833eb58653dc3"
+    sha256 cellar: :any,                 x86_64_linux:      "5fa15bc800d3fa9652054295e2be9e4cd5c0b6ba49f40cc3f9a71d788d001afa"
   end
 
   depends_on "go" => :build
   depends_on "helm"
   depends_on "kubernetes-cli"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.version=#{version} -X main.builtBy=#{tap.user}"
+    ldflags = "-X main.version=#{version} -X main.builtBy=#{tap.user}"
 
     system "go", "build", *std_go_args(ldflags:, output: bin/"kubectl-testkube"), "./cmd/kubectl-testkube"
     bin.install_symlink "kubectl-testkube" => "testkube"

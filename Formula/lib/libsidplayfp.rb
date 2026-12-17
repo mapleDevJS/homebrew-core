@@ -1,8 +1,8 @@
 class Libsidplayfp < Formula
   desc "Library to play Commodore 64 music"
   homepage "https://github.com/libsidplayfp/libsidplayfp"
-  url "https://github.com/libsidplayfp/libsidplayfp/releases/download/v2.16.1/libsidplayfp-2.16.1.tar.gz"
-  sha256 "ace0f73c2ef8645ab069ce1b298b10e31e36af7b5996109983b2b67ad60ff3ca"
+  url "https://github.com/libsidplayfp/libsidplayfp/releases/download/v3.2.0/libsidplayfp-3.2.0.tar.gz"
+  sha256 "20cfe71695718498a726f766dd3686a8b3fc8d2ebb3f1a7b98463777654a6da6"
   license "GPL-2.0-or-later"
 
   livecheck do
@@ -11,12 +11,12 @@ class Libsidplayfp < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b4e8bd9e2d458c17ce895240352279188cb802ca03d28557f85f1e6045eb81cb"
-    sha256 cellar: :any,                 arm64_sequoia: "0e1f398dcdfdd193e2e85c820f5549918b48e9b8d71e1313c059f0dea8136ae5"
-    sha256 cellar: :any,                 arm64_sonoma:  "dc9ba9117d51c55362f71cb2ca50d7907526f2cb9ce09c56bf9b21313938d953"
-    sha256 cellar: :any,                 sonoma:        "12268da95535d62e016d9e358206b19af1d20c74e51c7fa3eb6a1e0b13e6c176"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e8b710c5a3c78a41f8fcdccf57849459572733c58746aea2161be90737c178c7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "85066022ede61620945cc9777e6983209c16053ff1e9f307a75234ddcea295ed"
+    manifest_sha256 "05f24fc916879571c253916f2b8e72f4d2074fa2a5fb060690d9e2fefa98ee6e"
+    sha256 cellar: :any, arm64_golden_gate: "aa7edd0c8a77e92f7924d4822b58abea50c3905b7ede905f796fec666e7ad2d3"
+    sha256 cellar: :any, arm64_tahoe:       "f2a58b1adb57f6dd5d5492b2c6d928d2bdeaf310f6bbd97dc528ae3dd911e27f"
+    sha256 cellar: :any, arm64_sequoia:     "1ca856af28e3b6cff647b08d676b846603fdb17210816b2456f262e7e557478a"
+    sha256 cellar: :any, arm64_linux:       "645e49e8237f21ad49e5a8a4dfa5c75e890fc373405c9b8305107fcb6df1e1e1"
+    sha256 cellar: :any, x86_64_linux:      "ec63195ce1c57b3ed0a3f36d3959cb8461182dbccef5585e3b49b3c27ed9c294"
   end
 
   head do
@@ -30,11 +30,8 @@ class Libsidplayfp < Formula
   end
 
   depends_on "pkgconf" => :build
-  depends_on "libgcrypt"
 
-  on_linux do
-    depends_on "zlib-ng-compat"
-  end
+  deny_network_access!
 
   def install
     system "autoreconf", "--force", "--install", "--verbose" if build.head?

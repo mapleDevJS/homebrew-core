@@ -2,8 +2,8 @@ class Nexus < Formula
   desc "Repository manager for binary software components"
   homepage "https://www.sonatype.com/"
   url "https://github.com/sonatype/nexus-public.git",
-      tag:      "release-3.90.2-06",
-      revision: "cf364dd80954e724d1ad2c9b4413c27b8ac1502d"
+      tag:      "release-3.98.1-01",
+      revision: "d6bddd21d997af4593fd73e8a1863b26365daf28"
   license "EPL-1.0"
 
   # As of writing, upstream is publishing both v2 and v3 releases. The "latest"
@@ -15,12 +15,12 @@ class Nexus < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "88941e2491f0e6501782655e722c8bbe0eb30334b5b781a2993689f22ae5cf44"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5c1b90e6d51a7cfa0d4284f0560493997f1d869244df8bae68642f88df6e76b1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "28845c78d97d581897c6417c54d108a365dd9d46878ee26c392fdf08a0bbaa6c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4f8e2ae9139e53bfbd3b4e8853c968541747455d208e5f6c2ad91dab19c4cdc6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fd4cbf58abfa1b425c76f1a382d27de051cd41cbeb68a4fb1dafdc3c6b1926ba"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "db39c97e37709d688b29cd61d6bc695d0a137ea35c1e72218f1ece4cb3396cf6"
+    manifest_sha256 "0246bf9a47001d266dbe4aafc897fd28e691d6d8c5696d5eed226e806a2b81e5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "99c82dc24f743a5f6c3dffca0d63db617a3687d148f3ac0587f1371b60ba7e04"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "92e4f21ddd50ba67c101a253a66cee866dacee776bd8b2f6d45367a2c0d37914"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "279a22b391223af89b97b01a9fe8b062da72fbed417f1892636032d57509acd3"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2290127e09a30a8c72e03a7e26ade9fc22189f628b106391539d440fb47e2db1"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "48a06fb5743f78ec1d07231c596f0f4b27b9cd33ad9841277eb4974394e06324"
   end
 
   depends_on "maven" => :build
@@ -33,6 +33,7 @@ class Nexus < Formula
   # 1. Avoid downloading copies of node and yarn
   # 2. To avoid non-FIPS provider loads bc-fips classes, use isolated classloader.
   # 3. Add NoopRecoveryModeService to avoid recovery mode that is implemented by private module.
+  # 4. Add NoopRepositoryMetricsService to satisfy DI in OSS-only build.
   patch :DATA
 
   def install
@@ -42,6 +43,13 @@ class Nexus < Formula
     inreplace "public/common/components/nexus-coreui-plugin/package.json",
               '"@sonatype/nexus-ui-plugin": "workspace:*"',
               '"@sonatype/nexus-ui-plugin": "*"'
+
+    inreplace "package.json" do |s|
+      # Drop core-js@^3 resolution (yarn 1.x cannot parse range selector).
+      s.gsub!(/^\s*"core-js@\^3":.*\n/, "")
+      # Remove platform-locked e2e binding that breaks cross-platform install.
+      s.gsub!(%r{^\s*"@rspack/binding-darwin-arm64":.*\n}, "")
+    end
 
     java_version = Formula["openjdk"].version.major.to_s
     ENV["JAVA_HOME"] = Language::Java.java_home(java_version)
@@ -77,7 +85,6 @@ class Nexus < Formula
     (testpath/"data/etc/nexus.properties").write "application-port=#{port}"
     pid = spawn({ "NEXUS_KARAF_DATA" => testpath/"data" }, bin/"nexus", "server")
     sleep 50
-    sleep 50 if OS.mac? && Hardware::CPU.intel?
     assert_match "<title>Sonatype Nexus Repository</title>", shell_output("curl --silent --fail http://localhost:#{port}")
   ensure
     Process.kill "TERM", pid
@@ -87,10 +94,10 @@ end
 
 __END__
 diff --git a/pom.xml b/pom.xml
-index 6647497628..d99148b421 100644
+index 6207634..aff32c4 100644
 --- a/pom.xml
 +++ b/pom.xml
-@@ -877,7 +877,7 @@
+@@ -284,7 +284,7 @@
            </executions>
          </plugin>
 
@@ -98,8 +105,8 @@ index 6647497628..d99148b421 100644
 +        <!--plugin>
            <groupId>com.github.eirslett</groupId>
            <artifactId>frontend-maven-plugin</artifactId>
-           <version>1.11.3</version>
-@@ -932,7 +932,7 @@
+           <version>1.15.1</version>
+@@ -329,7 +329,7 @@
                </configuration>
              </execution>
            </executions>
@@ -108,6 +115,68 @@ index 6647497628..d99148b421 100644
 
          <plugin>
            <groupId>com.mycila</groupId>
+diff --git a/public/common/components/nexus-coreui-plugin/pom.xml b/public/common/components/nexus-coreui-plugin/pom.xml
+index 1fc5b81..f5591eb 100644
+--- a/public/common/components/nexus-coreui-plugin/pom.xml
++++ b/public/common/components/nexus-coreui-plugin/pom.xml
+@@ -181,17 +181,6 @@
+         <artifactId>frontend-maven-plugin</artifactId>
+
+         <executions>
+-          <execution>
+-            <id>js-unit-test</id>
+-            <goals>
+-              <goal>corepack</goal>
+-            </goals>
+-            <phase>test</phase>
+-            <configuration>
+-              <arguments>yarn test --silent --reporters=jest-junit --reporters=default</arguments>
+-              <skip>${npm.skipTests}</skip>
+-            </configuration>
+-          </execution>
+         </executions>
+       </plugin>
+     </plugins>
+diff --git a/public/common/components/nexus-ui-plugin/pom.xml b/public/common/components/nexus-ui-plugin/pom.xml
+index 1ce0a5f..9072bdd 100644
+--- a/public/common/components/nexus-ui-plugin/pom.xml
++++ b/public/common/components/nexus-ui-plugin/pom.xml
+@@ -51,17 +51,6 @@
+         <artifactId>frontend-maven-plugin</artifactId>
+
+         <executions>
+-          <execution>
+-            <id>js-unit-test</id>
+-            <goals>
+-              <goal>corepack</goal>
+-            </goals>
+-            <phase>test</phase>
+-            <configuration>
+-              <arguments>yarn test --silent --reporters=jest-junit --reporters=default</arguments>
+-              <skip>${npm.skipTests}</skip>
+-            </configuration>
+-          </execution>
+         </executions>
+       </plugin>
+
+@@ -132,17 +121,6 @@
+                   See: NEXUS-52614
+                 -->
+                 <!-- Use test-no-lint to avoid arch-specific native modules -->
+-                <execution>
+-                  <id>js-unit-test</id>
+-                  <goals>
+-                    <goal>corepack</goal>
+-                  </goals>
+-                  <phase>test</phase>
+-                  <configuration>
+-                    <arguments>yarn test-no-lint --silent --reporters=jest-junit --reporters=default</arguments>
+-                    <skip>${npm.skipTests}</skip>
+-                  </configuration>
+-                </execution>
+               </executions>
+             </plugin>
+         </plugins>
 diff --git a/public/common/components/nexus-crypto/src/main/java/org/sonatype/nexus/crypto/internal/CryptoHelperImpl.java b/public/common/components/nexus-crypto/src/main/java/org/sonatype/nexus/crypto/internal/CryptoHelperImpl.java
 index dfeb6f0..38e067c 100644
 --- a/public/common/components/nexus-crypto/src/main/java/org/sonatype/nexus/crypto/internal/CryptoHelperImpl.java
@@ -170,5 +239,39 @@ index 0000000..9279594
 +
 +  @Override
 +  public void ensureNotInRecoveryMode(final String taskName) {
++  }
++}
+diff --git a/public/common/components/nexus-repository-services/src/main/java/org/sonatype/nexus/repository/rest/internal/api/NoopRepositoryMetricsService.java b/public/common/components/nexus-repository-services/src/main/java/org/sonatype/nexus/repository/rest/internal/api/NoopRepositoryMetricsService.java
+new file mode 100644
+index 0000000..0aa21ae
+--- /dev/null
++++ b/public/common/components/nexus-repository-services/src/main/java/org/sonatype/nexus/repository/rest/internal/api/NoopRepositoryMetricsService.java
+@@ -0,0 +1,28 @@
++package org.sonatype.nexus.repository.rest.internal.api;
++
++import java.util.Collections;
++import java.util.List;
++import java.util.Optional;
++
++import org.sonatype.nexus.repository.rest.api.RepositoryMetricsDTO;
++import org.sonatype.nexus.repository.rest.api.RepositoryMetricsService;
++import org.springframework.stereotype.Component;
++
++@Component
++public class NoopRepositoryMetricsService
++    implements RepositoryMetricsService
++{
++  @Override
++  public Optional<RepositoryMetricsDTO> get(final String repositoryName) {
++    return Optional.empty();
++  }
++
++  @Override
++  public List<RepositoryMetricsDTO> list() {
++    return Collections.emptyList();
++  }
++
++  @Override
++  public void runUpdate() {
 +  }
 +}

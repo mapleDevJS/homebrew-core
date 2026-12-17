@@ -1,9 +1,9 @@
 class Findent < Formula
   desc "Indent and beautify Fortran sources and generate dependency information"
   homepage "https://www.ratrabbit.nl/ratrabbit/findent/index.html"
-  url "https://downloads.sourceforge.net/project/findent/findent-4.3.6.tar.gz"
-  mirror "https://www.ratrabbit.nl/downloads/findent/findent-4.3.6.tar.gz"
-  sha256 "72d834d8ff0fdd1dbb942a6fded20b499e62927d956b6e631ce588b917c838d4"
+  url "https://downloads.sourceforge.net/project/findent/findent-4.4.3.tar.gz"
+  mirror "https://www.ratrabbit.nl/downloads/findent/findent-4.4.3.tar.gz"
+  sha256 "37d86de682543ba5655c03907c2888c2d66f29a0699dd0d951f7d327b4678d28"
   license "BSD-3-Clause"
 
   livecheck do
@@ -12,15 +12,15 @@ class Findent < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7675b6946e4f800633e9453086e0b74087328099ff1b0da2c563727f057d3b5f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1b83d0117f6283f33b02fe1e9e933e76ac5f58c270222ab843a73dbb59f7a2df"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "88f9f18aa6178b9a83965631dae52e91eca3b6a842803b0abe522d36a642f5ac"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "073bcdad4e8d4394e14aca37bf5334a443a2814735120f07bcec402d6e511222"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a87271f8c35ab27b430e7b9098478844f1b7b108d35dc139a1a1c9d4a2f87f0e"
-    sha256 cellar: :any_skip_relocation, ventura:       "07a1b42a55e3ccebb2d672ad194000ac187a52dfdfb391636e910651b153f0c0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ad9bd5159bcc677061bee187513b011454123ec3070d82e1106b63df17fce442"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "81c96ff0ab4ed60977f2dc5f33c452238560311068d3e841becf7e5e13764e8b"
+    manifest_sha256 "6db9cbd7484835164cb5361787198d8263cfcca45466e12bb140bea2ced8c4a6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e726560a0e5055f796ea549a6ca1d3f94b70aff4006ee7207f80b6906fbff521"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6e714cda7b64adfb3ba99668d9749724fae190016a5b4e995e33b02d6da58123"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cfd0f403a4e6b1ae42319f3911d51c7e027e223ec23078ebcddeff057f000034"
+    sha256 cellar: :any,                 arm64_linux:       "b458709775d092fa44f40bf40568071580fa5b62a77521ea5db0c4be3d20ec54"
+    sha256 cellar: :any,                 x86_64_linux:      "1a327150d14249db9db9d2c526b986f426d90244c82cb8a0bf1176f502bd7d5b"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--disable-debug",

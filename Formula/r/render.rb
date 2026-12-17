@@ -1,27 +1,30 @@
 class Render < Formula
   desc "Command-line interface for Render"
   homepage "https://render.com/docs/cli"
-  url "https://github.com/render-oss/cli/archive/refs/tags/v2.15.1.tar.gz"
-  sha256 "5a4df37603d66879a03cf733ea250d8f3470eaf2bd2d25c6c82a15d4e60ee0e8"
+  url "https://github.com/render-oss/cli/archive/refs/tags/v2.44.0.tar.gz"
+  sha256 "3d4ac8a5738642c13cb20d93510bcd330819b398fa5f55097e7d12c58b407718"
   license "Apache-2.0"
   head "https://github.com/render-oss/cli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "229088bed1a32adba3703173f60d6d809d2f085971d81de62a8f0ce60d6e8d7e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "229088bed1a32adba3703173f60d6d809d2f085971d81de62a8f0ce60d6e8d7e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "229088bed1a32adba3703173f60d6d809d2f085971d81de62a8f0ce60d6e8d7e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0acf025eff4974ad729f1ae573fd76a63e81cfd52658ff48cc5b819d73c28d52"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "11f1a3fa3d9d7eca68c27b4725901e613d31a6cc41a17f79828dc1a01c64fc9a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "14721e2d19c9004ad38600862864993989fdb33be45a958abdbfcfb0a2d634d7"
+    manifest_sha256 "5b6df07c03b00fd83535a9faac18f86ad04f17e286dd8b345e7c45825b948ba3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b4273f1539f67c01909b539385569107e069e3cb7627a70b0e66832559c0e3a3"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b4273f1539f67c01909b539385569107e069e3cb7627a70b0e66832559c0e3a3"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b4273f1539f67c01909b539385569107e069e3cb7627a70b0e66832559c0e3a3"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "311eabed5afd6b2768ac95a50406b4a52f0230cedc9db4f7e78865d94f6c9203"
+    sha256 cellar: :any,                 x86_64_linux:      "e771f48182fdebb5029f87bfd5aff13ba0fed62b8af6e98126aa1bce0a5d5ede"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X github.com/render-oss/cli/pkg/cfg.Version=#{version}
-    ]
+    ldflags = %W[-X github.com/render-oss/cli/pkg/cfg.Version=#{version}]
     system "go", "build", *std_go_args(ldflags:)
   end
 

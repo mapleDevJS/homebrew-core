@@ -1,8 +1,8 @@
 class Qmmp < Formula
   desc "Qt-based Multimedia Player"
   homepage "https://qmmp.ylsoftware.com/"
-  url "https://qmmp.ylsoftware.com/files/qmmp/2.3/qmmp-2.3.2.tar.bz2"
-  sha256 "4d8bbae619e99cfd665d96c3688d2d306f5ffc30144e07b37ca701a99e326365"
+  url "https://qmmp.ylsoftware.com/files/qmmp/2.4/qmmp-2.4.3.tar.bz2"
+  sha256 "4a50fe5df4704484e2855a39fe33f602e175e707d359bd92ca8a54008f2ecc25"
   license "GPL-2.0-or-later"
   livecheck do
     url "https://qmmp.ylsoftware.com/downloads.php"
@@ -10,19 +10,18 @@ class Qmmp < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d49b214fc2b13be18ddd9a7374c754c8a2e4a6b091e88b75d66c2ca6082a2827"
-    sha256 cellar: :any,                 arm64_sequoia: "7191a25f7ac9e6050a382bc6ebd1d265dc404b6324694e07d0c732918aa4bbe1"
-    sha256 cellar: :any,                 arm64_sonoma:  "a90d723e7ce4def58f6739f2bfb754608f3681469f74ad8cc6006af6868f1cab"
-    sha256 cellar: :any,                 sonoma:        "b3e3c1db669d2fdfec4956afa13097e62f922a45bcd26eae3b3fcfab0aa6d87f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5f01f6081988932670099c0a5d6af75d726b89aa9ff396564af76190db2c0b0e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d17f1c0d0996c3a60a5259d32be95e8f37bc356efa5d3b69133ae0f30f508ba1"
+    manifest_sha256 "8ce32a90b9e7e25abb8a7196230cab7f8f5ab0f1602a4fa9108e4125ff551b46"
+    sha256 cellar: :any, arm64_golden_gate: "15490ff8e399f16a3f3ad7947405d7ebda80390499ca033d046168136ab0c4b8"
+    sha256 cellar: :any, arm64_tahoe:       "5718bac95f840e5995bc6160476d1d32be56f1fdd10dc1d078450b30c0890836"
+    sha256 cellar: :any, arm64_sequoia:     "6af1a831444b75b57dec7ec7c0e6f93a0143e63ef6b614f88e56dbd6affd81ae"
+    sha256 cellar: :any, arm64_linux:       "f25e57d5dbb1784eed1ff054836b75c1a545323f87046eef7d23a57cf94bde6b"
+    sha256 cellar: :any, x86_64_linux:      "79bcd1a8fe529ac79deaf2cb0f5cf7e07f7402c68e9afdcf7f3969d63720be93"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "qttools" => :build
 
-  # TODO: on linux: pipewire
   depends_on "faad2"
   depends_on "ffmpeg"
   depends_on "flac"
@@ -68,17 +67,20 @@ class Qmmp < Formula
     depends_on "libx11"
     depends_on "libxcb"
     depends_on "mesa"
+    depends_on "pipewire"
   end
 
   resource "qmmp-plugin-pack" do
-    url "https://qmmp.ylsoftware.com/files/qmmp-plugin-pack/2.3/qmmp-plugin-pack-2.3.0.tar.bz2"
-    sha256 "a23c202f90faaf6aebb97a9c02ee21fb3c8164b07755514349ccb3e1acb81ab5"
+    url "https://qmmp.ylsoftware.com/files/qmmp-plugin-pack/2.4/qmmp-plugin-pack-2.4.0.tar.bz2"
+    sha256 "db677a522b6755bb6281ea18ed5ecf994d87bce61ca0e82a3bb47c8f7c119dd7"
 
     livecheck do
       url "https://qmmp.ylsoftware.com/plugins.php"
       regex(/href=.*?qmmp-plugin-pack[._-]v?(\d+(?:\.\d+)+)\.t/i)
     end
   end
+
+  deny_network_access!
 
   def install
     rpaths = [rpath, "#{loader_path}/../.."]

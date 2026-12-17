@@ -1,9 +1,10 @@
 class HaskellStack < Formula
   desc "Cross-platform program for developing Haskell projects"
   homepage "https://haskellstack.org/"
-  url "https://github.com/commercialhaskell/stack/archive/refs/tags/v3.9.3.tar.gz"
-  sha256 "144bc7eaaf384228f6b0f960ced130b503dc4945ffa42f3ca2037abbc8136c05"
+  url "https://github.com/commercialhaskell/stack/archive/refs/tags/v3.11.1.tar.gz"
+  sha256 "388916c20e2a9e9d343ef40c0c31fbb664cdbf302122ded8508ded8f765cbb4f"
   license "BSD-3-Clause"
+  compatibility_version 1
   head "https://github.com/commercialhaskell/stack.git", branch: "master"
 
   livecheck do
@@ -12,17 +13,19 @@ class HaskellStack < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "966bac3da41b3141075c09addb159676fbb19da6d720a277e892504d465336ea"
-    sha256 cellar: :any,                 arm64_sequoia: "3e73b1dbc050a2df69198f99cb120138947f69e8a4c97afb8d5a6494e525fa5c"
-    sha256 cellar: :any,                 arm64_sonoma:  "ed684089667e38615fc512b86cada8061f76d5e5068b056bd9956dba54d148a3"
-    sha256 cellar: :any,                 sonoma:        "8e4b8ace611090ae24e80d33046f7603d523bc66b2407e4ee44843e03a5ea6c5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "af0742873c1d14df060eb3e3efce2ffb20356838c6ca48c1676febd4bdcb63e2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0b6589ec069f26a6b7ff4cc21a94284d8a0c1c3df37ba74cbdec5f76c2b4b1db"
+    rebuild 2
+    manifest_sha256 "c0b05a131df9e9fccdb80152517e34882d5b6c0923ca22f5d95d0788a4eb5895"
+    sha256 cellar: :any, arm64_golden_gate: "41aee19bf882d7e56b7009c7397014ffd6e6a8af677f37a504d9f4f317b5359c"
+    sha256 cellar: :any, arm64_tahoe:       "33b0e3f03bfcebfc2c2b68f22d6670dbc370ad315872185995cdd6e1eb958d1e"
+    sha256 cellar: :any, arm64_sequoia:     "47648bed8a3ee354cc0ecac61af9c116ccc7e97f15c922e0a3c9a843b0922460"
+    sha256 cellar: :any, arm64_linux:       "68930400fed5bb47882ab0393ced82d90ff60caf0cd812178745bd14ab0d22b4"
+    sha256 cellar: :any, x86_64_linux:      "572ab5da58e5ece5bb6f127b48293b61a9f67dcdf88d2e2cdc10b90b847a2cdd"
   end
 
   depends_on "cabal-install" => :build
   depends_on "ghc" => :build
   depends_on "gmp"
+  depends_on "libyaml"
 
   uses_from_macos "libffi"
 
@@ -30,19 +33,26 @@ class HaskellStack < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
+  allow_network_access! :test
+
+  def fetch
     # Remove locked dependencies which only work with a single patch version of GHC.
     # If there are issues resolving dependencies, then can consider bootstrapping with stack instead.
     (buildpath/"cabal.project").unlink
-    (buildpath/"cabal.project").write <<~EOS
+    (buildpath/"cabal.project").write <<~CABAL
       packages: .
-    EOS
+    CABAL
 
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
+    # Workaround until release with https://github.com/commercialhaskell/stack/pull/6939
+    inreplace "stack.cabal", /, memory$/, ", ram" if build.stable?
 
+    system "cabal", "v2-configure", "--constraint=libyaml +system-libyaml"
     system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args
 
     [:bash, :fish, :zsh].each do |shell|
       generate_completions_from_executable(bin/"stack", "--#{shell}-completion-script", bin/"stack",

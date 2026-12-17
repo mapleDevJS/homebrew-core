@@ -1,19 +1,18 @@
 class Vte3 < Formula
   desc "Terminal emulator widget used by GNOME terminal"
   homepage "https://wiki.gnome.org/Apps/Terminal/VTE"
-  url "https://download.gnome.org/sources/vte/0.82/vte-0.82.3.tar.xz"
-  sha256 "6dc6278f6fee30d07d1a03e2ba3335b1ea4e8d2956ceb59d861943115d930a85"
+  url "https://download.gnome.org/sources/vte/0.84/vte-0.84.3.tar.xz"
+  sha256 "eb3cfccf16d394956ab3f339115aa20b0c736ffbd279daf980a660deb70f985d"
   license "LGPL-2.0-or-later"
-  revision 3
   compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "fb3a1e39f1d3902e6925125a636f0b1d498776bcfe62ff1bdb993dc99e95ee23"
-    sha256 arm64_sequoia: "554859ec02efcadfabc6cce908b5f82a29c41160cd17d0629d18e281dffcc445"
-    sha256 arm64_sonoma:  "ef77a07187a28fe000eec36fa7cd16816596ad85cd545d1cf2eec213b85ad474"
-    sha256 sonoma:        "6b0ff356d286dcc5323a36b859a74ad263a7ae77272ed039ccc7dcb534d6e172"
-    sha256 arm64_linux:   "0399eeb499a278b92fe7396885071558cd9a56964c93cecf131bdaec45cdd5e6"
-    sha256 x86_64_linux:  "56d1237b124f3bb451ae828c3b4660c0d9d7d50674042220072a2d7daa4ae8fd"
+    manifest_sha256 "d7b3bd9c80cdc09c36e6791380152988631686782d2075fa3768759648198522"
+    sha256 arm64_golden_gate: "4a5ae5a923ba6800f95033078a5d8a2cbffa3454306288f287315c98bb092be3"
+    sha256 arm64_tahoe:       "a0737bc33df949abc07e4e185dc52796150d5026372212fff6fd47a5573c0f51"
+    sha256 arm64_sequoia:     "5e51883d708d85e083cb7370da34e0d6ec7fd977cd97696f3f3f778e28a3f9a2"
+    sha256 arm64_linux:       "937974c3d9db8eafa64951445ed052c4180dbbcb58819fac614a1477ce2c2871"
+    sha256 x86_64_linux:      "40cd50249e52390f7153128fd4002a38b3eaca6c6f2c8d43d06d6b3ab28b5300"
   end
 
   depends_on "fast_float" => :build
@@ -33,7 +32,7 @@ class Vte3 < Formula
   depends_on "graphene"
   depends_on "gtk+3"
   depends_on "gtk4"
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "lz4"
   depends_on "pango"
   depends_on "pcre2"
@@ -42,26 +41,27 @@ class Vte3 < Formula
   uses_from_macos "python" => :build
 
   on_macos do
+    depends_on "llvm" => :build if DevelopmentTools.clang_build_version <= 1699
     depends_on "gettext"
-  end
-
-  on_ventura :or_older do
-    depends_on "llvm" => :build
-
-    fails_with :clang do
-      cause "error: 'to_chars' is unavailable: introduced in macOS 13.3"
-    end
   end
 
   on_linux do
     depends_on "systemd"
   end
 
-  # https://en.cppreference.com/w/cpp/compiler_support/23.html#cpp_lib_string_resize_and_overwrite_202110L
-  fails_with :gcc do
-    version "11"
-    cause "Requires C++23 basic_string::resize_and_overwrite()"
+  # https://developer.apple.com/xcode/cpp/#c++23
+  fails_with :clang do
+    build 1699
+    cause "Requires C++23 std::out_ptr"
   end
+
+  # https://en.cppreference.com/cpp/compiler_support/23#cpp_lib_out_ptr_202106L
+  fails_with :gcc do
+    version "13"
+    cause "Requires C++23 std::out_ptr"
+  end
+
+  deny_network_access!
 
   def install
     ENV["XML_CATALOG_FILES"] = etc/"xml/catalog"

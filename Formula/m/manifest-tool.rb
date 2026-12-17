@@ -1,21 +1,23 @@
 class ManifestTool < Formula
   desc "Command-line tool to create and query container image manifest list/indexes"
   homepage "https://github.com/estesp/manifest-tool/"
-  url "https://github.com/estesp/manifest-tool/archive/refs/tags/v2.2.1.tar.gz"
-  sha256 "99b47f6da69a82a75f9be7d0bc47e6b4a0e622628f2c208d58e817c834bb4492"
+  url "https://github.com/estesp/manifest-tool/archive/refs/tags/v2.2.3.tar.gz"
+  sha256 "20f3136b61614bb72b4b95342644e78345a544091dc5ae660d0237ecebc102ff"
   license "Apache-2.0"
   head "https://github.com/estesp/manifest-tool.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6d86a129900236772b789cc46793fd5ac69076c8c26d6705eb9487d406df73ac"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cbf3bfa0de08498c8103ee559d7010ecdeb1f45c711b45da4f251c3ba87bf1d1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "35fa8b8f4a1d8913864070048735074e585d7d7241f1a7fdf1aa8ffa77d8e1b2"
-    sha256 cellar: :any_skip_relocation, sonoma:        "96cfe0869400dc028832b0d3e8b9cc90b8061ae4a852614dbd43f3d9a4ee354e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5d836460da1d037f59c0853b1e2689c693ea159427ba29ee099b5738e23c7c0d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ac682859f43c8871a1a178907a2c969dec9d7270add5bbed005fc46754c26b96"
+    manifest_sha256 "3f5dd2404d2af3af45a6c02746f8be16e065a3805ce0100f0d1c1f39ae2c475c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "660e4bf09f645873e17d5374706ea9e08117bf15fa39f670279aa65809d9f0a1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "56193e4529f14a40d3806db63dcb92097f8bdd24407040f791262af93067561a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4e3bf78982962094d2bb1bbb36c462a633c2fe9c8337978b75ded3794107f865"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "faf3643b9708f26c6ebd8b934a4becd51ee7d7e33995aa6d3f54ef74ab02b20c"
+    sha256 cellar: :any,                 x86_64_linux:      "0eebdc764623f496e874d5debe9d70b139af37999ee91fe908ad46be16ee0e5b"
   end
 
   depends_on "go" => :build
+
+  allow_network_access! :test
 
   def install
     system "make", "all"

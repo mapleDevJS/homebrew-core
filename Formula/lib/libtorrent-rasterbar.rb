@@ -1,10 +1,11 @@
 class LibtorrentRasterbar < Formula
   desc "C++ bittorrent library with Python bindings"
   homepage "https://www.libtorrent.org/"
-  url "https://github.com/arvidn/libtorrent/releases/download/v2.0.12/libtorrent-rasterbar-2.0.12.tar.gz"
-  sha256 "25b898d02e02e43ee9a8ea5480c20007f129091b5754d0283f94e4d51d11a19e"
+  url "https://github.com/arvidn/libtorrent/releases/download/v2.1.3/libtorrent-rasterbar-2.1.3.tar.gz"
+  sha256 "de05681acc564651211b4351af7d633a7a225587f0604611d657729dec299ae6"
   license "BSD-3-Clause"
-  head "https://github.com/arvidn/libtorrent.git", branch: "RC_2_0"
+  compatibility_version 1
+  head "https://github.com/arvidn/libtorrent.git", branch: "RC_2_1"
 
   livecheck do
     url :stable
@@ -12,35 +13,39 @@ class LibtorrentRasterbar < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "4255708e576d6b2c498248df030073c028cc48b9c7952bc07ed0f3affc702e01"
-    sha256 cellar: :any,                 arm64_sequoia: "1c4bd2f4fa99881269417869070c3bbc40d0a2ccdc2c2f7f862bbd5178dd2cdd"
-    sha256 cellar: :any,                 arm64_sonoma:  "8290140206a01587132933168b983084dce61be37b8d3b28541d7b4c61cfcee3"
-    sha256 cellar: :any,                 sonoma:        "ccaa971dc8b4ad10998a0b7998a9e1fdc805196300f0827abc326e35cc821719"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "40e68b9edb4a76ebef6d619b69b13e70aa9951769a858ff6797456eccf182b74"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "67709387cbaf02f41f5b5ad3088c0b23e806941e82ae5a7f4dd282fd45e6c7cb"
+    manifest_sha256 "9b75e7667666c9141621efbf98423df919686043a43efaf16b5885f41ca1210c"
+    sha256 cellar: :any, arm64_golden_gate: "b8c5d2a81f2282d0286623d97d5840225fb33f9f22a6f72b51695577dce03d1b"
+    sha256 cellar: :any, arm64_tahoe:       "c2250c992f63e20bb6464dfa4e6f001c982d4fa264bd57c0da3b0a616b9b644e"
+    sha256 cellar: :any, arm64_sequoia:     "dbe631a93891dfa71f2aef3bbd4b9f017834993d0107e398c7bf7447c59a3978"
+    sha256 cellar: :any, arm64_linux:       "89ce8c76a6b70d777cb820f13908ef0b2577242c4d50e63e69594b477cf47bc1"
+    sha256 cellar: :any, x86_64_linux:      "5d851afb01d68b912484172ceb5d677db5f981dd02813526a6e244129d49a9ac"
   end
 
   depends_on "cmake" => :build
   depends_on "python-setuptools" => :build
   depends_on "boost"
   depends_on "boost-python3"
-  depends_on "openssl@3"
-  depends_on "python@3.14"
+  depends_on "openssl@4"
+  depends_on "python@3.15"
 
   conflicts_with "libtorrent-rakshasa", because: "both use the same libname"
+
+  deny_network_access!
 
   def install
     # Work around Homebrew's prefix scheme, which makes Python's reported
     # site-packages path absolute and outside the keg.
-    site_packages = prefix/Language::Python.site_packages("python3.14")
+    site_packages = prefix/Language::Python.site_packages(python3)
     inreplace "bindings/python/CMakeLists.txt", "${_PYTHON3_SITE_ARCH}", site_packages
 
     args = %W[
-      -DCMAKE_CXX_STANDARD=14
+      -DCMAKE_CXX_STANDARD=17
       -Dencryption=ON
       -Dpython-bindings=ON
       -Dpython-egg-info=ON
       -DCMAKE_INSTALL_RPATH=#{lib}
+      -DNO_EXAMPLES=ON
+      -DNO_TESTS=ON
     ]
 
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args, *args
@@ -51,10 +56,11 @@ class LibtorrentRasterbar < Formula
 
   test do
     args = [
-      "-I#{Formula["boost"].include}/boost",
-      "-L#{Formula["boost"].lib}",
+      "-I#{formula_opt_include("boost")}",
+      "-L#{formula_opt_lib("boost")}",
       "-I#{include}",
       "-L#{lib}",
+      "-DTORRENT_USE_OPENSSL",
       "-lpthread",
       "-ltorrent-rasterbar",
     ]
@@ -69,10 +75,10 @@ class LibtorrentRasterbar < Formula
     end
 
     system ENV.cxx, libexec/"examples/make_torrent.cpp",
-                    "-std=c++14", *args, "-o", "test"
+                    "-std=c++17", *args, "-o", "test"
     system "./test", test_fixtures("test.mp3"), "-o", "test.torrent"
     assert_path_exists testpath/"test.torrent"
 
-    system "python3.14", "-c", "import libtorrent"
+    system python3, "-c", "import libtorrent"
   end
 end

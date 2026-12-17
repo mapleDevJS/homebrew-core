@@ -13,23 +13,33 @@ class Raptor < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1bfb13b805a48dff3dabd1424ffdccda68a6862eb2b245f544e8cf9b1a02c0d8"
-    sha256 cellar: :any,                 arm64_sequoia: "d912659b927b80b53f507ae55e23bd3761c500f1e93d076b150f07b4b72ab9c9"
-    sha256 cellar: :any,                 arm64_sonoma:  "7ac8f488fd862d5430615e09904b0557067827f5295609a7c1484362bac6f0f8"
-    sha256 cellar: :any,                 sonoma:        "3497318f771ce19a3c8184d9497ddee0e20fd9255507a7004d4d48c47c48c096"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3a740a47101fb3c218cb991c1e0a17171d581fe40065550ba25f50c325466e3f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ef7db540be1c6410ffe3fe285641fa07a3eb71f81908de7f36f801c16484f333"
+    manifest_sha256 "16f46f3e082ad4d9edb1be6434f2fe43b725f2cfa0e4136d875c8153bd351c4f"
+    sha256 cellar: :any,                 arm64_golden_gate: "0277f1d8e644e9702667efe0bbfd1679e0165c491086330ddc66584b5d7f679b"
+    sha256 cellar: :any,                 arm64_tahoe:       "1bfb13b805a48dff3dabd1424ffdccda68a6862eb2b245f544e8cf9b1a02c0d8"
+    sha256 cellar: :any,                 arm64_sequoia:     "d912659b927b80b53f507ae55e23bd3761c500f1e93d076b150f07b4b72ab9c9"
+    sha256 cellar: :any,                 arm64_sonoma:      "7ac8f488fd862d5430615e09904b0557067827f5295609a7c1484362bac6f0f8"
+    sha256 cellar: :any,                 sonoma:            "3497318f771ce19a3c8184d9497ddee0e20fd9255507a7004d4d48c47c48c096"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "3a740a47101fb3c218cb991c1e0a17171d581fe40065550ba25f50c325466e3f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "ef7db540be1c6410ffe3fe285641fa07a3eb71f81908de7f36f801c16484f333"
   end
 
   uses_from_macos "curl"
   uses_from_macos "libxml2"
 
+  resource "test-pdf", :test do
+    url "https://raw.githubusercontent.com/dajobe/raptor/b5e91dfdf7e1ea5ca5a5f7b48c428dd3da1219e0/tests/feeds/test01.rdf"
+    sha256 "d23e50335ba29c86a9724bdc6ed7c58f8c94e859abef2e39fe4ebc161bbd92c9"
+  end
+
   # Fix compilation with libxml2 2.11.0 or later. Patch is already applied upstream, remove on next release.
-  # https://github.com/dajobe/raptor/pull/58
   patch do
     url "https://github.com/dajobe/raptor/commit/ac914399b9013c54572833d4818e6ce008136dc9.patch?full_index=1"
     sha256 "d527fb9ad94f22acafcec9f3b626fb876b7fb1b722e6999cf46a158172bb0992"
+    type :backport
+    resolves "https://github.com/dajobe/raptor/pull/58"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", *std_configure_args
@@ -37,9 +47,8 @@ class Raptor < Formula
   end
 
   test do
-    test_url = "https://raw.githubusercontent.com/dajobe/raptor/" \
-               "b5e91dfdf7e1ea5ca5a5f7b48c428dd3da1219e0/tests/feeds/test01.rdf"
-    output = shell_output("#{bin}/rapper --output ntriples #{test_url}")
+    testpath.install resource("test-pdf")
+    output = shell_output("#{bin}/rapper --output ntriples test01.rdf")
     assert_match '_:genid2 <http://purl.org/dc/elements/1.1/title> "Example"', output
   end
 end

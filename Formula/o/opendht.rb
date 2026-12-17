@@ -1,8 +1,8 @@
 class Opendht < Formula
   desc "C++17 Distributed Hash Table implementation"
   homepage "https://github.com/savoirfairelinux/opendht"
-  url "https://github.com/savoirfairelinux/opendht/archive/refs/tags/v3.7.1.tar.gz"
-  sha256 "363bbe80e937e612c6642e0a395a9efbc0714dfeb65935ec6a63194a55ca8aec"
+  url "https://github.com/savoirfairelinux/opendht/archive/refs/tags/v4.4.2.tar.gz"
+  sha256 "0d88f16c3173b799815a39743df3fb1e1f4da76604b9f6fb391d6af41017bd02"
   license "MIT"
 
   # There can be a notable gap between when a version is tagged and a
@@ -14,23 +14,25 @@ class Opendht < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "0fc3ce493601f30db6e3a6a15c7b56cbfa0d90f911e4c0b3d4d33cd80a1b5323"
-    sha256 cellar: :any,                 arm64_sequoia: "6b3ac403c5d69df2aa6353ce7460dcacab6262a1378a3ac90bb549d791449c5f"
-    sha256 cellar: :any,                 arm64_sonoma:  "d6abe4cf6538c04ef0924ef51396c33ebce1cdc824dff800ee3a2e4492a56900"
-    sha256 cellar: :any,                 sonoma:        "bac677e8a34fd7f609412a32724e7ea59c985845c9d4b1931f5ece1e2e771ff2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "29bbab9a704134cafded477704180ef11f4f983f8f56974b97a50d2c8481e510"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3b65244d50d8ff23e65173fd246c0e93006543f19b888c16245924b87a126aeb"
+    manifest_sha256 "4b9328b6cf0f33d8b99110b343a88c9867e0c814eb1b7ec3db73bb3a17cf45e7"
+    sha256 cellar: :any, arm64_golden_gate: "b8bfccd9a2a4add58a338cba78fb4b9038f77070480feb4a1f40edb7954fb714"
+    sha256 cellar: :any, arm64_tahoe:       "84d53a0045df8178a8b159aa3c8287713c78c0c599eedb1bb498dec1fe6349f6"
+    sha256 cellar: :any, arm64_sequoia:     "a7ab83e0a0ae4a38d225a771a0270804a4e32aea08531446adfb8bc8bf713eea"
+    sha256 cellar: :any, arm64_linux:       "c5d0a3e2cb3b22e5d5ef94c5f5f0ee28c032edaa71149f529f657d5c7e7ae146"
+    sha256 cellar: :any, x86_64_linux:      "84b4a132abefd4cf8acb36790dcc2b578d6727d0af431b6593621d1c18914b05"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "argon2"
-  depends_on "asio"
+  depends_on "asio" => :no_linkage
   depends_on "fmt"
   depends_on "gnutls"
-  depends_on "msgpack-cxx"
+  depends_on "msgpack-cxx" => :no_linkage
   depends_on "nettle"
   depends_on "readline"
+
+  allow_network_access! :test
 
   def install
     system "cmake", "-S", ".", "-B", "build",

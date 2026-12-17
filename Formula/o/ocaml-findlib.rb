@@ -4,7 +4,8 @@ class OcamlFindlib < Formula
   url "https://github.com/ocaml/ocamlfind/archive/refs/tags/findlib-1.9.8.tar.gz"
   sha256 "d6899935ccabf67f067a9af3f3f88d94e310075d13c648fa03ff498769ce039d"
   license "MIT"
-  revision 3
+  revision 6
+  compatibility_version 1
 
   livecheck do
     url "https://opam.ocaml.org/packages/ocamlfind/"
@@ -12,17 +13,19 @@ class OcamlFindlib < Formula
   end
 
   bottle do
-    sha256               arm64_tahoe:   "b690ccd47c921760a3fd174d89de314aa63a417db08f3762af5931450b993703"
-    sha256               arm64_sequoia: "f8eab8fc29b9a4ad8c18baddaaa04b79af5baa4a8286d116fc575548045c045b"
-    sha256               arm64_sonoma:  "83c91809db7f64c9fecc52ba362bf77d204200a5465f8c1f8855e484fe4e9549"
-    sha256 cellar: :any, sonoma:        "0edf302c1fe0a1eb98dc206e8ecd200ba8427d7911de83fa07c75bca1ebc05f1"
-    sha256               arm64_linux:   "05a6b6652cbdaf56349e566a394c4b8d12af6e90fd9a0be3f8752026f385179f"
-    sha256               x86_64_linux:  "9749365e2bddc7e75a52a64f1405c56a78f7cbde07b630e93b89e640bbcabdb5"
+    manifest_sha256 "f27a5674230e46c4bf24188dfb61e825277a17c859e0f43344d36c0038d76ee4"
+    sha256 arm64_golden_gate: "e3095dec7164f19e001e68f0fcde7706ebdf0c948f62b49567b01d43a68f2c6a"
+    sha256 arm64_tahoe:       "c8059ed5d4c4be71c00cbc45523f849a5b20978fd26d169ca1a0d026b833254f"
+    sha256 arm64_sequoia:     "7d798db740a8f7e6a05f6b692efc4683ddbe29ca3604271eeb736e134006b7c6"
+    sha256 arm64_linux:       "af16f13fa51e2174469910fd63fad1e3af2b7e9c66168d65f2c75870c9244ca6"
+    sha256 x86_64_linux:      "8a2ed48080cb0894ee302826faf1d7c57d2f0fc0ded2599f82f68e2f4cd7d036"
   end
 
   depends_on "ocaml"
 
   uses_from_macos "m4" => :build
+
+  deny_network_access!
 
   def install
     # Specify HOMEBREW_PREFIX here so those are the values baked into the compile,
@@ -57,7 +60,7 @@ class OcamlFindlib < Formula
       open Findlib;;
       Findlib.init();
     OCAML
-    system Formula["ocaml"].opt_bin/"ocamlopt", "-I", lib/"ocaml/findlib", "-o", "test", "findlib.cmxa", "test.ml"
+    system formula_opt_bin("ocaml")/"ocamlopt", "-I", lib/"ocaml/findlib", "-o", "test", "findlib.cmxa", "test.ml"
     system "./test"
   end
 end

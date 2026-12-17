@@ -1,8 +1,8 @@
 class Unbound < Formula
   desc "Validating, recursive, caching DNS resolver"
   homepage "https://www.unbound.net"
-  url "https://nlnetlabs.nl/downloads/unbound/unbound-1.24.2.tar.gz"
-  sha256 "44e7b53e008a6dcaec03032769a212b46ab5c23c105284aa05a4f3af78e59cdb"
+  url "https://nlnetlabs.nl/downloads/unbound/unbound-1.26.3.tar.gz"
+  sha256 "9a5d920d9bfbfda561a9e14fad286f3d76906d037c5a152c75c895539da5df04"
   license "BSD-3-Clause"
   compatibility_version 1
   head "https://github.com/NLnetLabs/unbound.git", branch: "master"
@@ -16,32 +16,40 @@ class Unbound < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "6c59b63075d8b30aa313d5b24a81e3654201c757b62a59605a7985372e88c210"
-    sha256 arm64_sequoia: "df3c8215fc595feb7c384a959b9e5dfbf38b123749626544c7f096db347ff9f4"
-    sha256 arm64_sonoma:  "223d64d8ff9545d24257ef8231d9301b5116b8f33e4aeec15d60474b4a884096"
-    sha256 sonoma:        "211b54d6d74bc64552ddddad1e2a1d5799026177d1b17abc7cff8da77db56f3a"
-    sha256 arm64_linux:   "b603481910ad8c62e18000618401de4511228fb837c86b7dc59382dce974996a"
-    sha256 x86_64_linux:  "4dca3d86d32cd14d33167b2d0cc21df1a306b0050581cb614a1f88249781a237"
+    manifest_sha256 "fdff741fc36b1e85480110ef2f4a95bdab1226d2a3b3987523bc80ab8bd34747"
+    sha256 arm64_golden_gate: "ed673ebdb3de870834b3c4bc822169e33e99f52ea0d2749423d262dffde771d1"
+    sha256 arm64_tahoe:       "7d17044a640ec80cc5c7edd6dbd9d7f61e5dc9a522599d6784cb16a329f14f6f"
+    sha256 arm64_sequoia:     "f75ca4004203ced3f71be48cb6966818d54b27f3003a2a31fdbba3b180c49a1b"
+    sha256 arm64_linux:       "05161b3f9984b4c9136dc62dffbdb050912d4b730655c57ebf89162a9d093ad0"
+    sha256 x86_64_linux:      "7ed2df9c17f5385c5db842096e0c8a995b04857e3d7cbf8047f17264b37ef99a"
   end
 
   depends_on "libevent"
   depends_on "libnghttp2"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "expat"
 
+  deny_network_access!
+
   def install
-    expat_prefix = OS.mac? ? "#{MacOS.sdk_for_formula(self).path}/usr" : Formula["expat"].opt_prefix
+    expat_prefix = if OS.mac?
+      sdk_path = MacOS.sdk_for_formula(self).path
+      "#{sdk_path}/usr"
+    else
+      formula_opt_prefix("expat")
+    end
+    openssl_prefix = dep("openssl").opt_prefix
     args = %W[
       --prefix=#{prefix}
       --sysconfdir=#{etc}
       --enable-event-api
       --enable-tfo-client
       --enable-tfo-server
-      --with-libevent=#{Formula["libevent"].opt_prefix}
+      --with-libevent=#{formula_opt_prefix("libevent")}
       --with-libexpat=#{expat_prefix}
-      --with-libnghttp2=#{Formula["libnghttp2"].opt_prefix}
-      --with-ssl=#{Formula["openssl@3"].opt_prefix}
+      --with-libnghttp2=#{formula_opt_prefix("libnghttp2")}
+      --with-ssl=#{openssl_prefix}
     ]
 
     system "./configure", *args
@@ -51,13 +59,11 @@ class Unbound < Formula
     system "make", "install"
   end
 
-  def post_install
-    conf = etc/"unbound/unbound.conf"
-    return unless conf.exist?
-    return unless conf.read.include?('username: "@@HOMEBREW-UNBOUND-USER@@"')
-
-    inreplace conf, 'username: "@@HOMEBREW-UNBOUND-USER@@"',
-                    "username: \"#{ENV["USER"]}\""
+  post_install_steps do
+    if_path_exists "{{etc}}/unbound/unbound.conf" do
+      inreplace "unbound/unbound.conf", 'username: "@@HOMEBREW-UNBOUND-USER@@"', 'username: "{{user}}"',
+                base: :etc, audit_result: false
+    end
   end
 
   service do

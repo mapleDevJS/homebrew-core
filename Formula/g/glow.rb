@@ -1,32 +1,39 @@
 class Glow < Formula
   desc "Render markdown on the CLI"
   homepage "https://github.com/charmbracelet/glow"
-  url "https://github.com/charmbracelet/glow/archive/refs/tags/v2.1.1.tar.gz"
-  sha256 "f13e1d6be1ab4baf725a7fedc4cd240fc7e5c7276af2d92f199e590e1ef33967"
+  url "https://github.com/charmbracelet/glow/archive/refs/tags/v3.1.0.tar.gz"
+  sha256 "84e681f919fdbc0d004d4b8bf04bf9ea270de849763f324220264f97ce98e4d6"
   license "MIT"
   compatibility_version 1
 
   bottle do
     rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "405c8ef5d9d73d681262c71f23f0ed7961ba5c5eff080e60b8aa54d26064412a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "405c8ef5d9d73d681262c71f23f0ed7961ba5c5eff080e60b8aa54d26064412a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "405c8ef5d9d73d681262c71f23f0ed7961ba5c5eff080e60b8aa54d26064412a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1520aab400517fb4fc94839296343ef10d585551a37eb36a316722091415fb2f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8abf70a282b522fe4a74596f2520b4cfe0b500904f37e25839b13ce2c875b94e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "84ac1b0534794163758eb6c05728732620ff8b595d037fea7052f23633f2f179"
+    manifest_sha256 "3eb478bba54e5b70d09a09a9baf074e0bba742999413bdd708347aa7a2991ccf"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0e6fa0c33cbcfbe3c654adb87e00f6924652757dc880fcec485f3d90fd5c1d20"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0f01309c8f9dfc763c21b4cd76c58f8cba8d2dbb770c5c0c3365e3b148d15891"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a18236759960519c902c0fa37f3619dd91b10f6e416c606226ded42f0c56f9c1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "4d3565eb36b843f19054325236de50d33e35e21febf9f6b0fe1874e2144cdb8f"
+    sha256 cellar: :any,                 x86_64_linux:      "82f073cebab2063844f5eca759d0dde3284896aae3b45dd7f50f69f3e8664b8a"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.Version=#{version}")
+    system "go", "build", *std_go_args(ldflags: "-X main.Version=#{version}")
 
     generate_completions_from_executable(bin/"glow", shell_parameter_format: :cobra)
+    (man1/"glow.1").write Utils.safe_popen_read(bin/"glow", "man")
   end
 
   test do
     test_file = testpath/"test.md"
-    test_file.write <<~EOS
+    test_file.write <<~MARKDOWN
       # header
 
       **bold**
@@ -34,7 +41,7 @@ class Glow < Formula
       ```
       code
       ```
-    EOS
+    MARKDOWN
 
     # failed with Linux CI run, but works with local run
     # https://github.com/charmbracelet/glow/issues/454

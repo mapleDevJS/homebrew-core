@@ -1,29 +1,20 @@
 class Subversion < Formula
   desc "Version control system designed to be a better CVS"
   homepage "https://subversion.apache.org/"
+  url "https://www.apache.org/dyn/closer.lua?path=subversion/subversion-1.15.0.tar.bz2"
+  mirror "https://archive.apache.org/dist/subversion/subversion-1.15.0.tar.bz2"
+  sha256 "dfb7b1e5270c7def971ccbd5938b0c03b1b5bd60b6674a2d8a74a9560839fb8c"
   license "Apache-2.0"
-  revision 4
   compatibility_version 1
 
-  stable do
-    url "https://www.apache.org/dyn/closer.lua?path=subversion/subversion-1.14.5.tar.bz2"
-    mirror "https://archive.apache.org/dist/subversion/subversion-1.14.5.tar.bz2"
-    sha256 "e78a29e7766b8b7b354497d08f71a55641abc53675ce1875584781aae35644a1"
-
-    # Fix -flat_namespace being used on Big Sur and later.
-    patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/libtool/configure-big_sur.diff"
-      sha256 "35acd6aebc19843f1a2b3a63e880baceb0f5278ab1ace661e57a502d9d78c93c"
-    end
-  end
-
   bottle do
-    sha256 arm64_tahoe:   "5e038b0cc26af690210dccba99843496bbfec1aeb880c4dd4e9d46f4d2a730a7"
-    sha256 arm64_sequoia: "6b7e822daf9fa486cd647077813e476c261cd86fb444e27ef750377ffb7748c7"
-    sha256 arm64_sonoma:  "cf34643fbdd5481f92294d8a4a4d90618f87972ab1994e966c4081e0d7e9b4bc"
-    sha256 sonoma:        "6d063196b675e9b5c514d1425061c798cfe78bea4f0a5704e44e4d9302e692c8"
-    sha256 arm64_linux:   "b949a958992ca6cdd90fd3c0540f0cff78f52e459b8b73abab8210f39f85e9ea"
-    sha256 x86_64_linux:  "c3dfdd9e92e870c396b53d2bdf3f410b4b5369386e467186e4b4fa86214ea02d"
+    rebuild 1
+    manifest_sha256 "ca184d8b0284413ccb1499cdb940ef29fab1b9a5cfc8cd0e5f03ed28e856f4c6"
+    sha256 arm64_golden_gate: "e57dec28a5f11bcf11f8ba204a4067dd831097ce3087fae3d621756b670dd48a"
+    sha256 arm64_tahoe:       "33e911ec83ea6db1147065875c787523253c281340ab5c83536a4d105c9d6f3c"
+    sha256 arm64_sequoia:     "560f093e7676d74f8f503463c870706b28ec109cb8980ce6e818306aceb55aa2"
+    sha256 arm64_linux:       "dd6488e77bc63167748bef73f18ecb415118e13f6662d8ec73fa5da2bdef29f8"
+    sha256 x86_64_linux:      "bb1b3c72ad3a545d05f9b1674b4a822177675e2a32909254460ac5ff570a9f7e"
   end
 
   head do
@@ -37,7 +28,7 @@ class Subversion < Formula
   depends_on "gettext" => :build
   depends_on "pkgconf" => :build
   depends_on "python-setuptools" => :build
-  depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
   depends_on "swig" => :build
   depends_on "apache-serf"
   depends_on "apr"
@@ -55,17 +46,20 @@ class Subversion < Formula
   end
 
   on_linux do
+    depends_on "cyrus-sasl"
     depends_on "zlib-ng-compat"
   end
 
   resource "py3c" do
     url "https://github.com/encukou/py3c/archive/refs/tags/v1.4.tar.gz"
     sha256 "abc745079ef906148817f4472c3fb4bc41d62a9ea51a746b53e09819494ac006"
+
+    livecheck do
+      url :url
+    end
   end
 
-  def python3
-    "python3.14"
-  end
+  deny_network_access!
 
   def install
     py3c_prefix = buildpath/"py3c"
@@ -75,8 +69,8 @@ class Subversion < Formula
     if OS.mac?
       zlib = sqlite = MacOS.sdk_for_formula(self).path/"usr"
     else
-      zlib = Formula["zlib"].opt_prefix
-      sqlite = Formula["sqlite"].opt_prefix
+      zlib = formula_opt_prefix("zlib")
+      sqlite = formula_opt_prefix("sqlite")
     end
 
     perl = DevelopmentTools.locate("perl")
@@ -86,15 +80,15 @@ class Subversion < Formula
       --enable-optimize
       --disable-mod-activation
       --disable-plaintext-password-storage
-      --with-apr-util=#{Formula["apr-util"].opt_prefix}
-      --with-apr=#{Formula["apr"].opt_prefix}
+      --with-apr-util=#{formula_opt_prefix("apr-util")}
+      --with-apr=#{formula_opt_prefix("apr")}
       --with-apxs=no
       --with-ruby-sitedir=#{lib}/ruby
       --with-py3c=#{py3c_prefix}
-      --with-serf=#{Formula["apache-serf"].opt_prefix}
+      --with-serf=#{formula_opt_prefix("apache-serf")}
       --with-sqlite=#{sqlite}
       --with-swig-perl=#{perl}
-      --with-swig-python=#{which(python3)}
+      --with-swig-python=#{python3}
       --with-swig-ruby=#{ruby}
       --with-zlib=#{zlib}
       --without-apache-libexecdir

@@ -3,27 +3,46 @@ class LizardAnalyzer < Formula
 
   desc "Extensible Cyclomatic Complexity Analyzer"
   homepage "https://github.com/terryyin/lizard"
-  url "https://files.pythonhosted.org/packages/37/d6/a7f74c89581af38586d5bfed446dde0890c72735e1a2c937cdbd10cab033/lizard-1.21.3.tar.gz"
-  sha256 "dfe00764f22ca761873fcc9e02a5b6d856baab4a1578af799c0d4a494af04300"
+  url "https://files.pythonhosted.org/packages/72/b1/47a2a3ca5aa0d57e8affeafaef79827e971dc448fb2b40b55708c81ebf62/lizard-1.26.1.tar.gz"
+  sha256 "9a4d7372faa12dbe725cfb6dcadf9bed4916f9176a154b285917713012ac35c3"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "96464d23b8c5384051d0f0fe604741d6d5acc519d20c8a27478accd8fc4519f4"
+    manifest_sha256 "a6cb925156202ff2332ee0c3882983dadc129673dc028cceea4e0a2fac5266ab"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "560b869733a216747c372c4ce5723a318fe4d8fd1b97e543c345cd5706341e57"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c3f5be283c5363c35c66a676599f5137b331ddee20c08f96427260d30310cd76"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e67b8fd450751c887db1127355a806aa5cf1b2afb7c912f2d66e9724f2d7fce9"
+    sha256 cellar: :any,                 arm64_linux:       "84f9e39ac0db7e8344be5cac7ebba5a89f6f8254bf255668b109dc78f87bdab2"
+    sha256 cellar: :any,                 x86_64_linux:      "c2348caf4e9adda48438dbe40b270bb584f8f9d90662744b8c02934363f9ca31"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   conflicts_with "lizard", because: "both install `lizard` binaries"
 
+  pypi_packages extra_packages: "jinja2"
+
+  resource "jinja2" do
+    url "https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz"
+    sha256 "0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d"
+  end
+
+  resource "markupsafe" do
+    url "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz"
+    sha256 "2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6"
+  end
+
   resource "pathspec" do
-    url "https://files.pythonhosted.org/packages/fa/36/e27608899f9b8d4dff0617b2d9ab17ca5608956ca44461ac14ac48b44015/pathspec-1.0.4.tar.gz"
-    sha256 "0210e2ae8a21a9137c0d470578cb0e595af87edaa6ebf12ff176f14a02e0e645"
+    url "https://files.pythonhosted.org/packages/5a/82/42f767fc1c1143d6fd36efb827202a2d997a375e160a71eb2888a925aac1/pathspec-1.1.1.tar.gz"
+    sha256 "17db5ecd524104a120e173814c90367a96a98d07c45b2e10c2f3919fff91bf5a"
   end
 
   resource "pygments" do
-    url "https://files.pythonhosted.org/packages/c3/b2/bc9c9196916376152d655522fdcebac55e66de6603a76a02bca1b6414f6c/pygments-2.20.0.tar.gz"
-    sha256 "6757cd03768053ff99f3039c1a36d6c0aa0b263438fcab17520b30a303a82b5f"
+    url "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz"
+    sha256 "610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources
@@ -43,6 +62,9 @@ class LizardAnalyzer < Formula
       }
     SWIFT
 
-    assert_match "1 file analyzed.", shell_output("#{bin}/lizard -l swift #{testpath}/test.swift")
+    output = shell_output("#{bin}/lizard --languages swift #{testpath}/test.swift")
+    assert_match "1 file analyzed.", output
+    html_output = shell_output("#{bin}/lizard --html --languages swift #{testpath}/test.swift")
+    assert_match "<!DOCTYPE HTML PUBLIC", html_output
   end
 end

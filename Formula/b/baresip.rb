@@ -1,32 +1,32 @@
 class Baresip < Formula
   desc "Modular SIP useragent"
   homepage "https://github.com/baresip/baresip"
-  url "https://github.com/baresip/baresip/archive/refs/tags/v4.6.0.tar.gz"
-  sha256 "af190d326891c6c51f45af130bca00a4826c7de9f9cbec3c3f4ff90d7393739c"
+  url "https://github.com/baresip/baresip/archive/refs/tags/v4.14.0.tar.gz"
+  sha256 "1aa4d65fdd86eb9e58a710b919884d26a89e5bc6e765a6115f547ab9379451de"
   license "BSD-3-Clause"
 
   bottle do
-    sha256 arm64_tahoe:   "7ed2a57d5ae220202dafe49d4b719f654e975969633054ad93f92e892f125a4f"
-    sha256 arm64_sequoia: "1956fdac69750bfc0c2645660ada92b7ec789bef6d6c79a9852dac0b173a1a55"
-    sha256 arm64_sonoma:  "68fe07ffcab0d5d096499d1a23ae7e6b3cdeb31751f43a340dc943701050246c"
-    sha256 sonoma:        "48e5b25337757869b3e7e193079d1a9576664475d3814024da6a5c33f74b4b5f"
-    sha256 arm64_linux:   "3a4dd485ef3608c2bd96a0734c5ee9b2bda1bc892198d843d6fe44ea32c1b110"
-    sha256 x86_64_linux:  "31f13b9ffde3dfa6925185f86f5d10494a022ff89d7c11239c5683cd03190a69"
+    manifest_sha256 "510444b2331674666ab5ee8153162ed398ed633ca25817499380c8e898b39eb4"
+    sha256 arm64_golden_gate: "b7261297fcb769f2e341986fa00dc6eb47bb1568ccce3b77dea04e8354701433"
+    sha256 arm64_tahoe:       "bf46bb0088fd082d344bfc2fc34962873a060078e1a1ed00456c79cd8ae59336"
+    sha256 arm64_sequoia:     "def1b4afa5170a078f4c3f1fff6199630e62b1bb44f7c53cf3637eeb800da228"
+    sha256 arm64_linux:       "c903662f2d0d543c7d369197017a7a9416c0a745e4372c4520e99101026570f3"
+    sha256 x86_64_linux:      "98234e1398ad644792c1ce67dbe3ebdbcc914aab65c5a618c8bccdd0ad7f3ff5"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "libre"
 
-  on_macos do
-    depends_on "openssl@3"
-  end
+  allow_network_access! :test
 
   def install
     args = %W[
       -DCMAKE_INSTALL_RPATH=#{rpath}
-      -DRE_INCLUDE_DIR=#{Formula["libre"].opt_include}/re
+      -DRE_INCLUDE_DIR=#{formula_opt_include("libre")}/re
     ]
+    args += %w[EXE SHARED].map { |type| "-DCMAKE_#{type}_LINKER_FLAGS=-Wl,-dead_strip_dylibs" } if OS.mac?
+
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"

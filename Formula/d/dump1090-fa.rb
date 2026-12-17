@@ -1,8 +1,8 @@
 class Dump1090Fa < Formula
   desc "FlightAware ADS-B Ground Station System for SDRs"
   homepage "https://github.com/flightaware/dump1090"
-  url "https://github.com/flightaware/dump1090/archive/refs/tags/v10.2.tar.gz"
-  sha256 "1135588ea8f3d045601e8ab45702648e339168eee0792b2c4f62fae3d2cc9f3b"
+  url "https://github.com/flightaware/dump1090/archive/refs/tags/v11.1.tar.gz"
+  sha256 "21fe1164d9b189274f6837bfffad7a1fe1b3471187ade4b5dc0409c1e640143f"
   license "GPL-2.0-or-later"
 
   livecheck do
@@ -11,18 +11,22 @@ class Dump1090Fa < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1b1beb064155552de153c46e76829e48848e3d12ad29d146ddb0ff6470828bb9"
-    sha256 cellar: :any,                 arm64_sequoia: "43396d0e29c5c5ddb8c315d863df7e6f0352eba555280319a05fb5623de70b13"
-    sha256 cellar: :any,                 arm64_sonoma:  "27f55d9c38331b9b0bc9233bd34643b88395d3db4076d9625aad602a3bd4167a"
-    sha256 cellar: :any,                 sonoma:        "143e0079e96f0022fc9e4d118e3140288fb96d44a9c560580356444b46859f98"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "657aacbfc8f08a7cf09dc96e0f0187e7bba4e48900c5e1257ca2659e38e3f1ed"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4ba610d7e1fcb90a5ee3280ba6c1ca8f16915216bd398e60afcef481cbe7e0e6"
+    manifest_sha256 "5bd819b5ebda4ccd9cbfc65029cfbc587841c6d0dbe0eb5ede7233f0a186a942"
+    sha256 cellar: :any, arm64_golden_gate: "cd83e16ac3ec96a9ad640e72266a7939960082c68f460d7b47383c16149419b0"
+    sha256 cellar: :any, arm64_tahoe:       "573beeff957511395d526e3723a40b1e234c89ab146e19e6382905f56f7fa4ba"
+    sha256 cellar: :any, arm64_sequoia:     "d526e8f838272ec56798dd124ce3f0227f97eae5de2ef00f3cb9a8eede93e457"
+    sha256 cellar: :any, arm64_sonoma:      "adce2671da170c9126f719b4488bb66671bf01a44f3c4ee56aca7595b88569cf"
+    sha256 cellar: :any, sonoma:            "075fe86e6c28a56419749e58021055b1636adf1db636100ff1485cea391e4972"
+    sha256 cellar: :any, arm64_linux:       "5396ce30eb393a6a61675d59fcac3495acc2625cbbfb77132f1677a11ad330bf"
+    sha256 cellar: :any, x86_64_linux:      "b254ffb96130d68bf9b18855ed613ebff72278606442ac6a9397c5d85ffeb9e7"
   end
 
   depends_on "pkgconf" => :build
   depends_on "libbladerf"
   depends_on "librtlsdr"
   depends_on "ncurses"
+
+  allow_network_access! :test
 
   def install
     system "make", "DUMP1090_VERSION=#{version}"
@@ -33,15 +37,12 @@ class Dump1090Fa < Formula
   test do
     output_log = testpath/"output.log"
     port = free_port
-    pid = spawn bin/"dump1090", "--device-type", "none", "--net-ri-port", port.to_s, [:out, :err] => output_log.to_s
-    begin
+    with_test_process(bin/"dump1090", "--device-type", "none", "--net-ri-port", port.to_s,
+                      [:out, :err] => output_log.to_s) do
       sleep 5
       TCPSocket.open("localhost", port) { |sock| sock.puts "*8D3C5EE69901BD9540078D37335F;" }
       sleep 5
       assert_match "Groundspeed:   475.1 kt", output_log.read
-    ensure
-      Process.kill "TERM", pid
-      Process.wait pid
     end
   end
 end

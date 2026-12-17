@@ -1,25 +1,36 @@
 class Oras < Formula
   desc "OCI Registry As Storage"
-  homepage "https://github.com/oras-project/oras"
-  url "https://github.com/oras-project/oras/archive/refs/tags/v1.3.1.tar.gz"
-  sha256 "0fc82da7f0938ae32201c258a36499453d114cc4bce93dd2aa21a34a7b660d35"
+  homepage "https://oras.land"
+  url "https://github.com/oras-project/oras/archive/refs/tags/v1.5.0.tar.gz"
+  sha256 "b5549183dbcbffd7f61df90e6aec852aaf0f4b7fc8e3af9e863be808998f6230"
   license "Apache-2.0"
   head "https://github.com/oras-project/oras.git", branch: "main"
 
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6d638010fe839ef19033aa35d254c4ba246112a0699d682bf426976d5401b617"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6d638010fe839ef19033aa35d254c4ba246112a0699d682bf426976d5401b617"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6d638010fe839ef19033aa35d254c4ba246112a0699d682bf426976d5401b617"
-    sha256 cellar: :any_skip_relocation, sonoma:        "42d2ff6d5eb85f62f843b6f227932d4f9cf88565b48855fc6c078a0f8fe74adb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4bbd72ec2a9d21aa6ba1cd9bb5932d2413740711954394a143027acc13f85bbc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a4492f5d6efc5013622cf99be1325f7759a1d4feec80f34ad22f149202d04dda"
+    manifest_sha256 "2a59547444004947cffe869768d72f136151def0ae41401732dabce3a1619484"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8d024f535dbb835250c54bb39df20fc9f73ed76c918b006e92bfb57a2e395a8c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8d024f535dbb835250c54bb39df20fc9f73ed76c918b006e92bfb57a2e395a8c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8d024f535dbb835250c54bb39df20fc9f73ed76c918b006e92bfb57a2e395a8c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "69f768b03b2f6c567465191fb4c3a53da257a4943c1594c03954d88a1eda0646"
+    sha256 cellar: :any,                 x86_64_linux:      "dd3248bf0a997d8936af1c5ee07734791fba5c92bf413cd7bd8eb363dd6fccd8"
   end
 
   depends_on "go" => :build
 
+  # `test do` block binds a local port
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X oras.land/oras/internal/version.Version=#{version}
       -X oras.land/oras/internal/version.BuildMetadata=#{tap.user}
     ]

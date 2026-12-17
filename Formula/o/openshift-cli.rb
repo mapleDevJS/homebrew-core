@@ -1,9 +1,9 @@
 class OpenshiftCli < Formula
   desc "OpenShift command-line interface tools"
   homepage "https://www.openshift.com/"
-  url "https://mirror.openshift.com/pub/openshift-v4/clients/ocp/4.21.7/openshift-client-src.tar.gz"
+  url "https://mirror.openshift.com/pub/openshift-v4/clients/ocp/5.0.4/openshift-client-src.tar.gz"
   # This project employs synchronized versioning so the sha256 may not change on version bumps
-  sha256 "060ac7cb56266f27268a5ec304720f1d8d9d9230c1070159b2a836e9cf70183e"
+  sha256 "6acdaff67c91809f3b6bcd79d60b1c9cc658454b1ffd94420af47891e067763d"
   license "Apache-2.0"
   head "https://github.com/openshift/oc.git", shallow: false, branch: "main"
 
@@ -13,21 +13,32 @@ class OpenshiftCli < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9fde9d4c306babb128cf685339f9112c26d6ef2207de62d246fc181c6b566f01"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "47ac0eb02f64f4dd87d6d716fecacaf713d08e8af119cd3686548424de30767a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "55eaf9e83e4a2a702692a544565909f9bb3de7b03ce49d0a2b783cb4903f5aa8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "894cb647de3031e2901c3da3ef3d9c823a43bd48d571bfb7a1f2b968f342563c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5a3bb456d9c945a67d34565516476e011b3469221b1db4777490cbd59096b132"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c1db005f539507f66b17afd9ea7414f779a811fa9174fd5b2b43d6fde611beca"
+    manifest_sha256 "7b47aa21cd232e709f38d63dfc144d81afb8c761feb6dde00a7ff91a0a6f1cb5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d16f57a0e08ff31179e85967f9c95ad2a7bcea3684e3f16dc78a0111a1e80f33"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b7255c87849fe2e2937a50f6ac5df2589405a2fb362b719385f496675e56d680"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b2cc3408eb37e865c935c65828bfd52af7a941592ea98bc05c66ac9ac14d0f52"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d027a30b49ef1e5044c0fe41796592eb8846937acf4d54dcef0d51cc1079112a"
+    sha256 cellar: :any,                 x86_64_linux:      "2ec7c1219502c690dcae03e3d5e6360e86bfc1fca3aff2cede93f159e06c353b"
   end
 
   depends_on "go" => :build
   uses_from_macos "krb5"
 
+  # `test do` block connects to api.openshift.com
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     arch = Hardware::CPU.intel? ? "amd64" : Hardware::CPU.arch.to_s
     os = OS.kernel_name.downcase
-    revision = build.head? ? Utils.git_head : Pathname.pwd.basename.to_s.delete_prefix("oc-")
+    revision = if build.head?
+      Utils.git_head
+    else
+      Pathname.pwd.basename.to_s.delete_prefix("oc-")
+    end
 
     # See https://github.com/Homebrew/brew/issues/14763
     ENV.O0 if OS.linux?
@@ -49,7 +60,10 @@ class OpenshiftCli < Formula
     assert_match version_json["clientVersion"]["gitVersion"], "v#{version}"
 
     # Get remote release details
-    release_raw = shell_output("#{bin}/oc adm release info #{version} --output=json")
+    # TODO: Restore the semantic version lookup once `oc` resolves versions beyond 4.x from the update graph
+    # release_raw = shell_output("#{bin}/oc adm release info #{version} --output=json")
+    release_image = "quay.io/openshift-release-dev/ocp-release:#{version}-x86_64"
+    release_raw = shell_output("#{bin}/oc adm release info #{release_image} --output=json")
     release_json = JSON.parse(release_raw)
 
     # Verify the formula matches the release data for the version

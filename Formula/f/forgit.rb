@@ -1,8 +1,8 @@
 class Forgit < Formula
   desc "Interactive git commands in the terminal"
   homepage "https://github.com/wfxr/forgit"
-  url "https://github.com/wfxr/forgit/releases/download/26.04.0/forgit-26.04.0.tar.gz"
-  sha256 "c4e57727cc6e224c042421a5d9dd98575b551d91064e2365290cd2b48429e0e8"
+  url "https://github.com/wfxr/forgit/releases/download/26.11.0/forgit-26.11.0.tar.gz"
+  sha256 "6f5eb2c473ac6b06c869e4fc920d299e0aca5fc05d9212232acce14e27a5aa33"
   license "MIT"
 
   livecheck do
@@ -11,15 +11,18 @@ class Forgit < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "9564a1e84a5036441401868723fe156b24f4b1641e1f15ddd466a250e1de1183"
+    manifest_sha256 "1c4f7b5d781ed0034b32a5df0a607af8934604f16abfe442589bfdf1a20e66bb"
+    sha256 cellar: :any_skip_relocation, all: "63eac29d0f9b839e9cf9e6b003f026439e655f7b7fbd8400c88e70d7e81b528c"
   end
 
   depends_on "fzf"
 
+  deny_network_access!
+
   def install
     bin.install "bin/git-forgit"
     bash_completion.install "completions/git-forgit.bash" => "git-forgit"
-    zsh_completion.install "completions/_git-forgit" => "_git-forgit"
+    zsh_completion.install "completions/_git-forgit"
     fish_completion.install "completions/git-forgit.fish"
     inreplace "forgit.plugin.zsh", 'FORGIT="$FORGIT_INSTALL_DIR', "FORGIT=\"#{opt_prefix}"
     inreplace "conf.d/forgit.plugin.fish",

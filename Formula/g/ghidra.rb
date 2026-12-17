@@ -1,8 +1,8 @@
 class Ghidra < Formula
   desc "Multi-platform software reverse engineering framework"
   homepage "https://github.com/NationalSecurityAgency/ghidra"
-  url "https://github.com/NationalSecurityAgency/ghidra/archive/refs/tags/Ghidra_12.0.4_build.tar.gz"
-  sha256 "2650b5c5f2615883db347157f88d15f6f06cd14e223156cd6b6034264081f5b4"
+  url "https://github.com/NationalSecurityAgency/ghidra/archive/refs/tags/Ghidra_12.2_build.tar.gz"
+  sha256 "ade4fd6e277a10c82db4e75ff5acaeedb3113ef0c7d126ea2c8b38c37128f3c3"
   license "Apache-2.0"
 
   livecheck do
@@ -11,33 +11,45 @@ class Ghidra < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b127dc5cd7460a62937fb94341221b53d2cb424f713482fa69d3412e05b6b779"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e030d0d082c0dc6d2b5c6669671719b8d619e3c9db082021966cc1b05dfb8e2a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "61979e62e4a3a36fea845664f087e75de1aa7563271f298ef888a1c9ab951ddc"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f2100cf3fe75867af53608f21896de0856b4c179db2814acd5ef89fb24e885c8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5e2801dc27010ed14f2e7ea64ebe5d4088bacee2ae454abb8eafb6d4c839cfce"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "51f334661eac028aa05eb5108e240385db0dfb493ce50f6e18a013f8dc59194d"
+    rebuild 1
+    manifest_sha256 "c4d489947c5900047ce75a1a1286d4bc606ecfa53fddd9ef192d6fc9ddf47679"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f20f3c3ca9eb0a3ce8fa9522b16f251e937f54e33624b8e1e16eabf99a9188e4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "cee537edc3ede3db751094a5eb02716250d64c78b8036d0ccc2d5b6f2870f8f5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "42603290241b67c44e61bd05c3c4f17f269c4ef589466d12c0fc6ed32fbcf57c"
+    sha256 cellar: :any,                 arm64_linux:       "a423890ed68d0cec935ff9914090ed47340eb2464d59b0df8d9c41749c251586"
+    sha256 cellar: :any,                 x86_64_linux:      "b1d670605a0d35241a7b3302e8b599fea64a8e46c572f4b0ab85b3d54e0d30d9"
   end
 
   depends_on "gradle" => :build
-  depends_on "python@3.14" => :build
-  depends_on "openjdk@21"
+  depends_on "python@3.15" => :build
+  depends_on "openjdk@25"
 
   def install
+    ENV["JAVA_HOME"] = Language::Java.java_home("25")
     inreplace "Ghidra/application.properties", "DEV", "PUBLIC" # Mark as a release
     system "gradle", "-I", "gradle/support/fetchDependencies.gradle"
 
     system "gradle", "buildNatives"
-    system "gradle", "assembleAll", "-x", "FileFormats:extractSevenZipNativeLibs"
+    system "gradle", "assembleAll"
 
     libexec.install (buildpath/"build/dist/ghidra_#{version}_PUBLIC").children
     (bin/"ghidraRun").write_env_script libexec/"ghidraRun",
-                                       Language::Java.overridable_java_home_env("21")
+                                       Language::Java.overridable_java_home_env("25")
+    (bin/"pyghidraRun").write_env_script libexec/"support/pyghidraRun",
+                                         Language::Java.overridable_java_home_env("25")
+
+    # remove incompatible native binaries
+    os = OS.mac? ? "mac" : "linux"
+    arch = Hardware::CPU.arm? ? "arm_64" : "x86_64"
+    (libexec/"GPL/DemanglerGnu/os").children
+                                   .each { |dir| rm_r(dir) if dir.basename.to_s != "#{os}_#{arch}" }
+    (libexec/"Ghidra/Features").glob("{Decompiler,FileFormats}/os/*")
+                               .each { |dir| rm_r(dir) if dir.basename.to_s != "#{os}_#{arch}" }
   end
 
   test do
     (testpath/"analyzeHeadless").write_env_script libexec/"support/analyzeHeadless",
-                                                  Language::Java.overridable_java_home_env("21")
+                                                  Language::Java.overridable_java_home_env("25")
     (testpath/"project").mkpath
     system "/bin/bash", testpath/"analyzeHeadless", testpath/"project",
                         "HomebrewTest", "-import", "/bin/bash", "-noanalysis"

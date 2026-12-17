@@ -7,6 +7,7 @@ class Gvp < Formula
 
   bottle do
     rebuild 2
+    manifest_sha256 "dd14033a898dfe5fb3b544df9db657d8d2dc32945a5fed10af06bcdb6ea5d150"
     sha256 cellar: :any_skip_relocation, all: "7570737e59ef17b2cde9b25b56a9f148a839924b0e0bc9b9a91e30ee95b6a3e6"
   end
 
@@ -14,7 +15,11 @@ class Gvp < Formula
   patch do
     url "https://github.com/pote/gvp/commit/11c4cefd.patch?full_index=1"
     sha256 "19c59c5185d351e05d0b3fbe6a4dba3960c34a804d67fe320e3189271374c494"
+    type :backport
+    resolves "https://github.com/pote/gvp/pull/46"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--prefix=#{prefix}"

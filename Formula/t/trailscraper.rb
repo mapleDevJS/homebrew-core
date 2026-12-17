@@ -6,22 +6,20 @@ class Trailscraper < Formula
   url "https://files.pythonhosted.org/packages/43/82/74344dd629ac17dc4b3906eb07a53a731c3ccc80913abdbbe378c658498f/trailscraper-0.10.0.tar.gz"
   sha256 "805994a27ebd3ecd9353cd85b54139822e73980b1da93f63fa0e5d42c8b67ec1"
   license "Apache-2.0"
-  revision 1
+  revision 3
   head "https://github.com/flosell/trailscraper.git", branch: "master"
 
   bottle do
     rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b75034356da3260458e0567a725a63309954f0337ee1927d35de360453b10d8b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "87a9085f43f21c523491b6271ba9772f2b089cefd42cd46fe5f422b7915d80ca"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0b46e16c3a059728420b958b4c6594266ed27a4b3be396ae055b97a9e3edba1b"
-    sha256 cellar: :any_skip_relocation, tahoe:         "a21f0e01d22553e0687f6d8616097d51fb27fbe96a6c6aa166f77769bac07cae"
-    sha256 cellar: :any_skip_relocation, sequoia:       "afa9f5353979dc54d490a1ee097278b5a9e79049eacaaec638e7beab17791434"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0ef34a8c4ffb180b4f5291f6e3cf15aa473a24a5ad8b7523c37ff8b2e7fc907b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f46250b5a745a5bd00c317c3a655904309dfbd7893400c3a6898e7e171822855"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0aaf0c7a03725b4eb6621b4189e4965a6f5450379ad1d6a65fae1b9abe29b527"
+    manifest_sha256 "390cf299d02c4e0a897ad39f9a7d7e0fafc5c491fdddc1c9150ba44f92a4a0fd"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "eec88c98182eb61bf65dd8d01fd2e97bc0131fe1260e493b11a86fa94c7a33c9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "693eeedd593afd2995ddebfc0ecfe1c01368e17506b48b257e40559301bbd448"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "baa09f916378cc877666d7806241a17edc51bae74bbb6e8485cb4ec5bf9af434"
+    sha256 cellar: :any,                 arm64_linux:       "22c1c5cdfb844776876a946971e4ba3a1159180587c9a896d1fa9bb4b81f0651"
+    sha256 cellar: :any,                 x86_64_linux:      "9f8380af44faf46a4826ea58ab5111d2f2105d5aac97975bfc24b9520d261a84"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   resource "boto3" do
     url "https://files.pythonhosted.org/packages/61/ce/d6fbf9cdda1b40023ef60507adc1de1d7ba0786dc73ddca59f4bed487e40/boto3-1.38.3.tar.gz"
@@ -59,8 +57,8 @@ class Trailscraper < Formula
   end
 
   resource "regex" do
-    url "https://files.pythonhosted.org/packages/0b/86/07d5056945f9ec4590b518171c4254a5925832eb727b56d3c38a7476f316/regex-2026.1.15.tar.gz"
-    sha256 "164759aa25575cbc0651bef59a0b18353e54300d79ace8084c818ad8ac72b7d5"
+    url "https://files.pythonhosted.org/packages/fc/f2/af1da9d3ceed77bfcdce40427d49ba0be94e4fe84245e3bfef68c10e75b6/regex-2026.9.29.tar.gz"
+    sha256 "8b5fcc4771732191b2b7d1dd68d8f0353f47f8d90b6150f6dce58bf1112442cb"
   end
 
   resource "ruamel-yaml" do
@@ -84,14 +82,16 @@ class Trailscraper < Formula
   end
 
   resource "tzlocal" do
-    url "https://files.pythonhosted.org/packages/8b/2e/c14812d3d4d9cd1773c6be938f89e5735a1f11a9f184ac3639b93cef35d5/tzlocal-5.3.1.tar.gz"
-    sha256 "cceffc7edecefea1f595541dbd6e990cb1ea3d19bf01b2809f362a03dd7921fd"
+    url "https://files.pythonhosted.org/packages/81/5b/879b2f932adfa7a053c360d50bc896c977fa6426109185f7c12ebdd0cb9d/tzlocal-5.4.4.tar.gz"
+    sha256 "8dbb8660838688a7b6ba4fed31d18dedf842afb4d47ca050d6d891c2c15f3be4"
   end
 
   resource "urllib3" do
-    url "https://files.pythonhosted.org/packages/c7/24/5f1b3bdffd70275f6661c76461e25f024d5a38a46f04aaca912426a2b1d3/urllib3-2.6.3.tar.gz"
-    sha256 "1b62b6884944a57dbe321509ab94fd4d3b307075e0c2eae991ac71ee15ad38ed"
+    url "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz"
+    sha256 "63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

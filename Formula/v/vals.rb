@@ -1,24 +1,30 @@
 class Vals < Formula
   desc "Helm-like configuration values loader with support for various sources"
   homepage "https://github.com/helmfile/vals"
-  url "https://github.com/helmfile/vals/archive/refs/tags/v0.43.7.tar.gz"
-  sha256 "49a546ea19113fd08745720ab9a231eff9adec26868c2fed53dc0a761b3ed196"
+  url "https://github.com/helmfile/vals/archive/refs/tags/v0.53.0.tar.gz"
+  sha256 "bb97d5c021ce02940f5f05f3f732532e6d7819ec05bc8a189ff0ed3d3a55188f"
   license "Apache-2.0"
   head "https://github.com/helmfile/vals.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c88cd03ca3942fee69f5765ce993b5fe923d580786637339198ea149081656a0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c88cd03ca3942fee69f5765ce993b5fe923d580786637339198ea149081656a0"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c88cd03ca3942fee69f5765ce993b5fe923d580786637339198ea149081656a0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "46efb8cf7a447674f9725656b32ac6f89cfea4bb5c54fd22410baf48d9ef50ad"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "be9368c8b07106eaea39ad04d05854f29d4f9bc82a21bd69cd0d07249fba7276"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "86a3fab80178b5ebd24a084499b295a170eb1e2c2edf4a71a677c8c902c8546d"
+    manifest_sha256 "6e41fd61b0b77fa0d448a45b4a25713af693659742e408443856361ef7a65129"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a3658fa9ca228af7cf3c3f4797cb8b0d06dac463b835392bae2c7a8a03afbd7e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fef08098626981329e4135c3ea35942971f118237df8d23e3ca2aeb029ab4d50"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "41a1848fab14d338e0bd5f1bca2281d3e87c8127b6d7338494003fd509a40452"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0c35ee738b987a778a28a7aeb6820d85e5923acb370d6849e6e07aeaaa389c32"
+    sha256 cellar: :any,                 x86_64_linux:      "385bd44e511790b26081d14b28b85f1b2d835abacc55886c451e98ee8fa91f9d"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.version=#{version} -X main.commit=#{tap.user}"), "./cmd/vals"
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version} -X main.commit=#{tap.user}"), "./cmd/vals"
   end
 
   test do

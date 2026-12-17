@@ -1,9 +1,9 @@
 class Kafka < Formula
   desc "Open-source distributed event streaming platform"
   homepage "https://kafka.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=kafka/4.2.0/kafka_2.13-4.2.0.tgz"
-  mirror "https://archive.apache.org/dist/kafka/4.2.0/kafka_2.13-4.2.0.tgz"
-  sha256 "6649427c2d062908a1fa0b941d8d2274f52536202faa1b13e3545b395a2285fb"
+  url "https://www.apache.org/dyn/closer.lua?path=kafka/4.4.0/kafka_2.13-4.4.0.tgz"
+  mirror "https://archive.apache.org/dist/kafka/4.4.0/kafka_2.13-4.4.0.tgz"
+  sha256 "5d46df16e8dbd228fed83c3e6fc4306916cf3d9156184a7fc2462e9ad9711a7d"
   license "Apache-2.0"
 
   livecheck do
@@ -12,15 +12,13 @@ class Kafka < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7ee46368fdc79460ab6daf0fddd2c77fb0cacaeb443c15709df4b3e04ecb655e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7ee46368fdc79460ab6daf0fddd2c77fb0cacaeb443c15709df4b3e04ecb655e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7ee46368fdc79460ab6daf0fddd2c77fb0cacaeb443c15709df4b3e04ecb655e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7465df0f80bf5e807516380472d47e9c3c272ad1ec6d2f32f9ed25998076299b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7ee46368fdc79460ab6daf0fddd2c77fb0cacaeb443c15709df4b3e04ecb655e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7ee46368fdc79460ab6daf0fddd2c77fb0cacaeb443c15709df4b3e04ecb655e"
+    manifest_sha256 "cec307206ec3755021798faf191bdd4d711d1429923babc44cb2ca1adcfb4255"
+    sha256 cellar: :any_skip_relocation, all: "c50c944f3a17752f275a34eff7d86092b6920a33e528cb33e92c835a6aeabe3a"
   end
 
   depends_on "openjdk"
+
+  deny_network_access! :build
 
   def install
     data = var/"lib"
@@ -46,19 +44,22 @@ class Kafka < Formula
     mv "config", "kafka"
     etc.install "kafka"
     libexec.install_symlink etc/"kafka" => "config"
+
+    (libexec/"post-install").write <<~SH
+      #!/bin/sh
+      set -e
+      storage="#{opt_bin}/kafka-storage"
+      uuid="$($storage random-uuid)"
+      exec "$storage" format --standalone -t "$uuid" -c "#{etc}/kafka/server.properties"
+    SH
+    chmod 0755, libexec/"post-install"
   end
 
-  def post_install
-    # create directory for kafka stdout+stderr output logs when run by launchd
-    (var/"log/kafka").mkpath
-
-    generate_log_dir(etc/"kafka/server.properties") unless (var/"lib/kraft-combined-logs/meta.properties").exist?
-  end
-
-  def generate_log_dir(path)
-    uuid = Utils.safe_popen_read(bin/"kafka-storage", "random-uuid").strip
-    system bin/"kafka-storage", "format", "--standalone",
-           "-t", uuid, "-c", path
+  post_install_steps do
+    mkdir_p "log/kafka", base: :var
+    unless_path_exists "lib/kraft-combined-logs/meta.properties", base: :var do
+      run "post-install", base: :libexec
+    end
   end
 
   service do
@@ -91,7 +92,9 @@ class Kafka < Formula
               "advertised.listeners=PLAINTEXT://localhost:#{kafka_port},CONTROLLER://localhost:#{controller_port}"
     end
 
-    generate_log_dir(testpath/"kafka/server.properties")
+    uuid = Utils.safe_popen_read(bin/"kafka-storage", "random-uuid").strip
+    system bin/"kafka-storage", "format", "--standalone",
+           "-t", uuid, "-c", testpath/"kafka/server.properties"
 
     begin
       fork do

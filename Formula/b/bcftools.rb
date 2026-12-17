@@ -1,11 +1,12 @@
 class Bcftools < Formula
   desc "Tools for BCF/VCF files and variant calling from samtools"
   homepage "https://www.htslib.org/"
-  url "https://github.com/samtools/bcftools/releases/download/1.23.1/bcftools-1.23.1.tar.bz2"
-  sha256 "01899a46f9420cdc1385d52fcfc84cce2806f9c996b787081a90d7dfc85eafa3"
+  url "https://github.com/samtools/bcftools/releases/download/1.25/bcftools-1.25.tar.bz2"
+  sha256 "f96e583d2315998645bb56756f1c8f230c489512db2655b0f623198ebc8a2d99"
   # The bcftools source code is MIT/Expat-licensed, but when it is configured
   # with --enable-libgsl the resulting executable is GPL-licensed.
   license "GPL-3.0-or-later"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -13,20 +14,22 @@ class Bcftools < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "e18f1f51df328032926bc6b85f6302922fad2b6c05b463d753f11fc71280f054"
-    sha256 arm64_sequoia: "47dfb967f316ffdee07ee14f562996279f74bb653082f6b7f903541f858d49ce"
-    sha256 arm64_sonoma:  "72a210b390e78f56c9fad93f97d020450c1651972f29c12b8cfd00c57a0c6264"
-    sha256 sonoma:        "5825e5b5a0a96012f4a397d24a283e5d6a00d4c141d608eae474f4ffc285ad59"
-    sha256 arm64_linux:   "86d6c79f538b63489c16fe2db3da05008e1ec1add77cbbdbe111c006c6077b02"
-    sha256 x86_64_linux:  "b18d88dc19989eeef092b7a49426d7d6d697d61e3b454725efa255183bc02478"
+    manifest_sha256 "db80345142932e3463092ecb914553787e888c95a57e51e1bc33dbf8ce396385"
+    sha256 arm64_golden_gate: "2d5b76e3eb12c96e82f928673e1e9268086c4959b1a6b2705e77441084ec2932"
+    sha256 arm64_tahoe:       "788fda609666ad0d17b1345da17fdbc1bae4543e5886e5795e5a4cf0ead42579"
+    sha256 arm64_sequoia:     "1d18e3822d3fb8e0e5d9425989a54e0f747740564cdc3cc03b37d6d0175e91f5"
+    sha256 arm64_linux:       "a0df12e410127716116332849f454886a0ca678949c4149c85d9a53d285ade9a"
+    sha256 x86_64_linux:      "273e8611537036fac905d87805f12c4719fa7de1f090ce7bfe8b0f7a8d11bbe0"
   end
 
   depends_on "gsl"
   depends_on "htslib"
 
+  deny_network_access!
+
   def install
     system "./configure", "--prefix=#{prefix}",
-                          "--with-htslib=#{Formula["htslib"].opt_prefix}",
+                          "--with-htslib=#{formula_opt_prefix("htslib")}",
                           "--enable-libgsl"
     system "make", "install"
     pkgshare.install "test/query.vcf"

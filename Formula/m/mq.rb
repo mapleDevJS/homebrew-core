@@ -1,21 +1,27 @@
 class Mq < Formula
   desc "Jq-like command-line tool for markdown processing"
   homepage "https://mqlang.org/"
-  url "https://github.com/harehare/mq/archive/refs/tags/v0.5.24.tar.gz"
-  sha256 "950260f86e8b1879122f04378dea69b6af1d7c4581ca40f227c5a30847f32dbe"
+  url "https://github.com/harehare/mq/archive/refs/tags/v0.11.1.tar.gz"
+  sha256 "30771a06bf63b89673c7e4c7dc2f6a9e57957ec450698f80d21a08d8c6a3ab79"
   license "MIT"
   head "https://github.com/harehare/mq.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "392bd9ca4b61df5dd554cf67241e77c2c4cd39fb99bf5a7f6c7b3fbb9dff1f18"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6a5ff20f82379b95f4ee451cb4f78d097a470c1076ba07230f7fc3b3748c89b9"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e5f33445f25d98dd643b7bf38a907ebf130771c24eb0fe0e79b0753b5f82c108"
-    sha256 cellar: :any_skip_relocation, sonoma:        "dd0edd12d4f1e2233411639ab1dbc3c2d8e6c8d0f765bd6ddbaa58e34837e2a8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3b2025986a49bdf80eececae081ae5a5b8152715cb64909f5cbe7373b36dba71"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a320732417a130a35d61f6d8e58538b1b0ef2aab2389e6d1acd87c02ad2d167f"
+    manifest_sha256 "84c053f1a9f0caa16daf547d69a902aa6c5054b9f86c571d847fabf949a7b51c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "da457e38339e72e542be108739e8c0a3c351c14ec828fd53e39196088d276afd"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9b3b14489c9957569ada9ca1b2fca0419b4f6f0c09b645871d41fe6d0864eabd"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e276447679d669d6df7ed67ffe177f6cee7747e5f509797e38b6988000994915"
+    sha256 cellar: :any,                 arm64_linux:       "5eea43e5f8ba7e45dd467b851460ef0d9c168e004a684db8690304545c36e3c1"
+    sha256 cellar: :any,                 x86_64_linux:      "0310c9f169198a8ab2680cd8fd0b838daa7d20f15b89376fdf8e8d5c66f37d5a"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "crates/mq-run")

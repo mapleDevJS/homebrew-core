@@ -1,13 +1,14 @@
 class Jena < Formula
   desc "Framework for building semantic web and linked data apps"
   homepage "https://jena.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=jena/binaries/apache-jena-6.0.0.tar.gz"
-  mirror "https://archive.apache.org/dist/jena/binaries/apache-jena-6.0.0.tar.gz"
-  sha256 "37c4cf284c7050d765acf076dffa909b4f22a3f247ab76c3cd5a0277ca2de954"
+  url "https://www.apache.org/dyn/closer.lua?path=jena/binaries/apache-jena-6.4.0.tar.gz"
+  mirror "https://archive.apache.org/dist/jena/binaries/apache-jena-6.4.0.tar.gz"
+  sha256 "940c007486a5ce085ab197f5b7268c7e55a4d091d7ff106502a5ea05dd5b6f92"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "8344e038e7fa40a6b4263612941d56c383d5e5c450dd140114509b8abe46e9dc"
+    manifest_sha256 "7f81222b69d283091a76208919bba75b92a1c7bd4e109de8153029b47d836855"
+    sha256 cellar: :any_skip_relocation, all: "53e75f2a27d3fd4f53c2157bd9965e1499f98e3f6064f25bbdbfd54cad764d18"
   end
 
   depends_on "openjdk"
@@ -16,9 +17,11 @@ class Jena < Formula
   conflicts_with "samba", because: "both install `tdbbackup` binaries"
   conflicts_with "tdb", because: "both install `tdbbackup`, `tdbdump` binaries"
 
+  deny_network_access!
+
   def install
     env = {
-      JAVA_HOME: Formula["openjdk"].opt_prefix,
+      JAVA_HOME: formula_opt_prefix("openjdk"),
       JENA_HOME: libexec,
     }
 

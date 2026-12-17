@@ -1,15 +1,18 @@
 class ClaudeCodeTemplates < Formula
   desc "CLI tool for configuring and monitoring Claude Code"
   homepage "https://www.aitmpl.com/agents"
-  url "https://registry.npmjs.org/claude-code-templates/-/claude-code-templates-1.28.13.tgz"
-  sha256 "3c221675b08327cda7ac8e7218352a13952585dac1b551156a6cd7496085cc60"
+  url "https://registry.npmjs.org/claude-code-templates/-/claude-code-templates-1.34.3.tgz"
+  sha256 "cc0b615cfc7632c77ed7315c192a71a327d8219f864eef6786d94ee711b6ceb2"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "04972771caac1cb6b1a8cd58ec7fcf071c5c426cbcc9072caa9fea75f049e73f"
+    manifest_sha256 "a14dc937679653ecd042e91333578fe872de266a06a3af69103a10eb72c1470b"
+    sha256 cellar: :any_skip_relocation, all: "deab64fc5fe5885970924dc972777abcc018b38fc3925e31e104285952f0fb5e"
   end
 
   depends_on "node"
+
+  allow_network_access! [:build, :test]
 
   def install
     system "npm", "install", *std_npm_args(ignore_scripts: false)
@@ -17,9 +20,10 @@ class ClaudeCodeTemplates < Formula
   end
 
   test do
-    assert_match version.to_s, shell_output("#{bin}/cct --version")
+    assert_match version.to_s, shell_output("#{bin}/claude-code-templates --version")
 
-    output = shell_output("#{bin}/cct --command testing/generate-tests --yes")
-    assert_match "Successfully installed 1 components", output
+    output = shell_output("#{bin}/claude-code-templates --command testing/generate-tests --yes")
+    assert_match "Installed 1 of 1", output
+    assert_path_exists testpath/".claude/commands/generate-tests.md"
   end
 end

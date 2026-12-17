@@ -1,38 +1,25 @@
 class PerconaXtrabackupAT80 < Formula
   desc "Open source hot backup tool for InnoDB and XtraDB databases"
   homepage "https://www.percona.com/software/mysql-database/percona-xtrabackup"
-  url "https://downloads.percona.com/downloads/Percona-XtraBackup-8.0/Percona-XtraBackup-8.0.35-35/source/tarball/percona-xtrabackup-8.0.35-35.tar.gz"
-  sha256 "012aa40e35d7186da1d0c4ccd20d703b2b56a69dc0d750056d969245226a3d67"
+  url "https://downloads.percona.com/downloads/Percona-XtraBackup-8.0/Percona-XtraBackup-8.0.35-36/source/tarball/percona-xtrabackup-8.0.35-36.tar.gz"
+  sha256 "a73a5e3e055075524968b116f9c2ca7c49eedcae88f7c5ef8227ba84ea3364b6"
   license "GPL-2.0-only"
-  revision 2
-
-  livecheck do
-    url "https://www.percona.com/products-api.php", post_form: {
-      version: "Percona-XtraBackup-#{version.major_minor}",
-    }
-    regex(/value=["']?[^"' >]*?v?(8\.0(?:[.-]\d+)+)[|"' >]/i)
-    strategy :page_match do |page, regex|
-      page.scan(regex).map do |match|
-        # Convert a version like 1.2.3-4.0 to 1.2.3-4 (but leave a version like
-        # 1.2.3-4.5 as-is).
-        match[0].sub(/(-\d+)\.0$/, '\1')
-      end
-    end
-  end
+  revision 1
 
   bottle do
-    sha256 arm64_tahoe:   "72eee77f7688e5de0bf0e764be5e97dddd3165a4e41c319701c836926f121ec0"
-    sha256 arm64_sequoia: "55d0f8f7db2dd57ead261cb61d2448d16b4fa88b445b6820431171d0f27e9b23"
-    sha256 arm64_sonoma:  "e56df1eb586af4e081c13f61bc18ee8cb7067acedde77da0f9ebd57ef000fd12"
-    sha256 sonoma:        "ca80a4753acd84f1049d323ec265cb0aecfdfb4832d46ae23775727b0d6a6fc7"
-    sha256 arm64_linux:   "7672234c18aeec98280de56e0c4462857c4d22c7cd91a7ad2138fa7a66e1cfc7"
-    sha256 x86_64_linux:  "e602eddd787f87fc0d7e930816cc929f1bd6b86c0e203334a14a4f39d40e9ca0"
+    manifest_sha256 "ca821f77cafbaab427abee286578ad572bd0a14982523a6a6d9928d83e4431f1"
+    sha256 arm64_golden_gate: "a7d4f2825392d1b8c3b82c5339c11928096f9d7d08716d6e2602292cbc1dd593"
+    sha256 arm64_tahoe:       "1c2ecc4d23bdde37bac9cb8fd8ce41afec7b4f45f18cc0642c5d490a5284875a"
+    sha256 arm64_sequoia:     "e62979bf7ec51682c2fff376259e0fe51399d19b5c9487bf8d05019958d48856"
+    sha256 arm64_linux:       "371cc73e27cb7112d436fa6d9c18c4a13c721549ffc647d4555a3d2d2a9dcb1b"
+    sha256 x86_64_linux:      "1bcc070d92f96347aab728152c015710854a4a662b144109e63b7f7e502faf73"
   end
 
   keg_only :versioned_formula
 
   # https://www.percona.com/services/policies/percona-software-support-lifecycle
   deprecate! date: "2026-04-01", because: :unsupported
+  disable! date: "2027-04-01", because: :unsupported
 
   depends_on "bison" => :build # needs bison >= 3.0.4
   depends_on "cmake" => :build
@@ -40,7 +27,7 @@ class PerconaXtrabackupAT80 < Formula
   depends_on "pkgconf" => :build
   depends_on "sphinx-doc" => :build
   depends_on "mysql@8.0" => :test
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "libev"
   depends_on "libgcrypt"
   depends_on "lz4"
@@ -76,6 +63,7 @@ class PerconaXtrabackupAT80 < Formula
     patch :p2 do
       url "https://raw.githubusercontent.com/freebsd/freebsd-ports/58a6f3f12a0ab2a65140f588216340d49245880e/databases/mysql80-server/files/patch-boost_boost__1__77__0_boost_mpl_aux___integral__wrapper.hpp"
       sha256 "203ada9cec70fe1feb2796cb7421757d7334452dfd5168120a3e7eb79aaf529d"
+      type :unofficial
     end
   end
 
@@ -83,52 +71,63 @@ class PerconaXtrabackupAT80 < Formula
   patch do
     url "https://github.com/mysql/mysql-server/commit/269abc0409b22bb87ec88bd4d53dfb7a1403eace.patch?full_index=1"
     sha256 "ffcee32804e7e1237907432adb3590fcbf30c625eea836df6760c05a312a84e1"
+    type :backport
+    resolves "https://bugs.mysql.com/bug.php?id=36678092"
   end
 
   # FreeBSD patches for fixing build failure with newer clang
   patch :p0 do
     url "https://raw.githubusercontent.com/freebsd/freebsd-ports/1a02a961a2d53f21bf208f07903a97cc46f43e17/databases/mysql80-server/files/patch-sql_binlog__ostream.cc"
     sha256 "16f86edd2daf5f6c87616781c9f51f76d4a695d55b354e44d639a823b1c3f681"
+    type :unofficial
   end
 
   patch :p0 do
     url "https://raw.githubusercontent.com/freebsd/freebsd-ports/1a02a961a2d53f21bf208f07903a97cc46f43e17/databases/mysql80-server/files/patch-sql_mdl__context__backup.cc"
     sha256 "501646e1cb6ac2ddc5eb42755d340443e4655741d6e76788f48751a2fb8f3775"
+    type :unofficial
   end
 
   patch :p0 do
     url "https://raw.githubusercontent.com/freebsd/freebsd-ports/1a02a961a2d53f21bf208f07903a97cc46f43e17/databases/mysql80-server/files/patch-sql_mdl__context__backup.h"
     sha256 "e515b565d1501648ce3de0add12b67c63aecb3ec4db3794de72c4eeb301ff343"
+    type :unofficial
   end
 
   patch :p0 do
     url "https://raw.githubusercontent.com/freebsd/freebsd-ports/1a02a961a2d53f21bf208f07903a97cc46f43e17/databases/mysql80-server/files/patch-sql_range__optimizer_index__range__scan__plan.cc"
     sha256 "44b5e76373fadd97560d66dae0dac14d98ae9a5c32d58d876bfe694016872bc7"
+    type :unofficial
   end
 
   patch :p0 do
     url "https://raw.githubusercontent.com/freebsd/freebsd-ports/1a02a961a2d53f21bf208f07903a97cc46f43e17/databases/mysql80-server/files/patch-sql_rpl__log__encryption.cc"
     sha256 "bdadcf4317295d1847283e20dd7fbfa2df2c4acebf45d5a13d0670bc7311f7ba"
+    type :unofficial
   end
 
   patch :p0 do
     url "https://raw.githubusercontent.com/freebsd/freebsd-ports/1a02a961a2d53f21bf208f07903a97cc46f43e17/databases/mysql80-server/files/patch-sql_stream__cipher.cc"
     sha256 "ac74c60f6051223993c88e7a11ddd9512c951ac1401d719a2c3377efe1bee3cf"
+    type :unofficial
   end
 
   patch :p0 do
     url "https://raw.githubusercontent.com/freebsd/freebsd-ports/1a02a961a2d53f21bf208f07903a97cc46f43e17/databases/mysql80-server/files/patch-sql_stream__cipher.h"
     sha256 "9a11d4658f60a63f3f10ff97a5170e865afde3ebee3e703d8272aba3cf6e32d0"
+    type :unofficial
   end
 
   patch :p0 do
     url "https://raw.githubusercontent.com/freebsd/freebsd-ports/1a02a961a2d53f21bf208f07903a97cc46f43e17/databases/mysql80-server/files/patch-unittest_gunit_binlogevents_transaction__compression-t.cc"
     sha256 "3bd0c22a2ee30a7b1e682e645dbdf473d4f0d6f8e5ffc447f088c5f1bf21efd7"
+    type :unofficial
   end
 
   patch :p0 do
     url "https://raw.githubusercontent.com/freebsd/freebsd-ports/1a02a961a2d53f21bf208f07903a97cc46f43e17/databases/mysql80-server/files/patch-unittest_gunit_stream__cipher-t.cc"
     sha256 "9e7629a2174e754487737ef0d73c79fc1ed47ba54a982a3a4803e19c72c5dc0f"
+    type :unofficial
   end
 
   # Patch out check for Homebrew `boost`.
@@ -138,6 +137,8 @@ class PerconaXtrabackupAT80 < Formula
   # Also, add a few fixes not covered in the FreeBSD patches.
   # These fixes are analogous to the changes made by the FreeBSD patches.
   patch :DATA
+
+  allow_network_access! :test
 
   def install
     # Remove bundled libraries other than explicitly allowed below.
@@ -149,7 +150,7 @@ class PerconaXtrabackupAT80 < Formula
 
     perl = "/usr/bin/perl"
     if OS.linux?
-      perl = Formula["perl"].opt_bin/"perl"
+      perl = formula_opt_bin("perl")/"perl"
       # Disable ABI checking
       inreplace "cmake/abi_check.cmake", "RUN_ABI_CHECK 1", "RUN_ABI_CHECK 0"
     end
@@ -157,9 +158,10 @@ class PerconaXtrabackupAT80 < Formula
     # Make sure Perl from `perl-dbd-mysql` is used at runtime. Otherwise may have incompatible modules
     inreplace "storage/innobase/xtrabackup/src/backup_copy.cc", 'popen("perl",', "popen(\"#{perl}\","
 
-    icu4c = deps.map(&:to_formula).find { |f| f.name.match?(/^icu4c@\d+$/) }
     # -DWITH_FIDO=system isn't set as feature isn't enabled and bundled copy was removed.
     # Formula paths are set to avoid HOMEBREW_HOME logic in CMake scripts
+    openssl_prefix = dep("openssl").opt_prefix
+    icu4c_prefix = dep("icu4c").opt_prefix
     cmake_args = %W[
       -DBUILD_CONFIG=xtrabackup_release
       -DCOMPILATION_COMMENT=Homebrew
@@ -167,9 +169,9 @@ class PerconaXtrabackupAT80 < Formula
       -DINSTALL_MANDIR=#{man}
       -DWITH_MAN_PAGES=ON
       -DINSTALL_MYSQLTESTDIR=
-      -DBISON_EXECUTABLE=#{Formula["bison"].opt_bin}/bison
-      -DOPENSSL_ROOT_DIR=#{Formula["openssl@3"].opt_prefix}
-      -DWITH_ICU=#{icu4c.opt_prefix}
+      -DBISON_EXECUTABLE=#{formula_opt_bin("bison")}/bison
+      -DOPENSSL_ROOT_DIR=#{openssl_prefix}
+      -DWITH_ICU=#{icu4c_prefix}
       -DWITH_SYSTEM_LIBS=ON
       -DWITH_BOOST=#{buildpath}/boost
       -DWITH_EDITLINE=system
@@ -189,7 +191,7 @@ class PerconaXtrabackupAT80 < Formula
     system "cmake", "-S", ".", "-B", "build", *cmake_args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
-    bin.env_script_all_files(libexec/"bin", PERL5LIB: Formula["perl-dbd-mysql"].opt_libexec/"lib/perl5")
+    bin.env_script_all_files(libexec/"bin", PERL5LIB: formula_opt_libexec("perl-dbd-mysql")/"lib/perl5")
 
     # remove conflicting library that is already installed by mysql
     (lib/"libmysqlservices.a").unlink
@@ -219,8 +221,7 @@ class PerconaXtrabackupAT80 < Formula
     assert_match "Failed to connect to MySQL server", output
 
     system mysql.bin/"mysqld", *mysqld_args, "--initialize-insecure"
-    pid = spawn(mysql.bin/"mysqld", *mysqld_args)
-    begin
+    with_test_process(mysql.bin/"mysqld", *mysqld_args) do
       sleep 5
       output = shell_output("#{bin}/xtrabackup #{xtrabackup_args.join(" ")} 2>&1")
       refute_match "[ERROR]", output
@@ -229,7 +230,6 @@ class PerconaXtrabackupAT80 < Formula
       assert_path_exists testpath/"backup/xtrabackup_info"
     ensure
       system mysql.bin/"mysqladmin", *mysqladmin_args, "shutdown"
-      Process.kill "TERM", pid
     end
   end
 end

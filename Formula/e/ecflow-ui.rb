@@ -1,9 +1,10 @@
 class EcflowUi < Formula
   desc "User interface for client/server workflow package"
   homepage "https://ecflow.readthedocs.io"
-  url "https://confluence.ecmwf.int/download/attachments/8650755/ecFlow-5.16.0-Source.tar.gz"
-  sha256 "666f804473e0bdc63f51e0b74531217c74f6e6ed40a33c11f7d2916918489741"
+  url "https://confluence.ecmwf.int/download/attachments/8650755/ecFlow-5.19.0-Source.tar.gz"
+  sha256 "84c7efe001ff293498d8313440c91f57596cd404d3391c5ed8777888b32e55e7"
   license "Apache-2.0"
+  revision 1
 
   livecheck do
     url "https://confluence.ecmwf.int/display/ECFLOW/Releases"
@@ -11,17 +12,17 @@ class EcflowUi < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "79bce7cc72cf7eb4bf1c8e2089fdd3cd97c6c4b0780b7ba01f0a2644e73d1048"
-    sha256 arm64_sequoia: "6ba32325148149edd2ad15df2d7ae281d44495391c743cbb79e70d6f8548e165"
-    sha256 arm64_sonoma:  "3e9f65e669f805447fc5b3f57b906460b7fcdc36ec515658df27f866936ebfee"
-    sha256 sonoma:        "7d261ea2a63aa5fe4bf190334310055b1a0b579bb87967df6dab493a3961703d"
-    sha256 arm64_linux:   "603a380e3bd9cbdb07a224f36ab72b0edb1f545f94870b0f58a7544e4059d5ac"
-    sha256 x86_64_linux:  "a9d1f88ce53b5ac82283ed7632eab85d1571b2d4becaa0bffd010137288b081f"
+    manifest_sha256 "a33089d4e058a11610679ef4f0cba90d35d9ce0e542034f3b33ff3714c340338"
+    sha256 arm64_golden_gate: "963dba366a8bb903df5a956443e60f0e01d4aab897d82b4cd1bea6009cda6e0e"
+    sha256 arm64_tahoe:       "95ed760643ca10144f66856d3dc065ae988a07fc9d51b3e5cd5ceca42c0afbf3"
+    sha256 arm64_sequoia:     "3250cb2dc77bb852dcb5e4f1fbcabaab15aea11265210b0f5c9d0300d24153c4"
+    sha256 arm64_linux:       "aa4bc47d5f9ad7ca151f31b82746abe0a18d3a69745f3545c598ae79c53b8c3d"
+    sha256 x86_64_linux:      "a7a4cc5d8b614f8d8812b7748b7b0549f96e83d6f5312471778c0846e44c1134"
   end
 
   depends_on "boost" => :build
   depends_on "cmake" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "qt5compat"
   depends_on "qtbase"
   depends_on "qtcharts"
@@ -32,6 +33,8 @@ class EcflowUi < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     args = %w[

@@ -1,15 +1,14 @@
 class Qtlocation < Formula
   desc "Provides C++ interfaces to retrieve location and navigational information"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtlocation-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtlocation-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtlocation-everywhere-src-6.11.0.tar.xz"
-  sha256 "89b8386a8ae9e0b40a43fad398ac344f93a3b0d22f09bec4631f25d79135abef"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtlocation-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtlocation-everywhere-src-6.12.1.tar.xz"
+  sha256 "2bf9c9f48550412b2d4d18f3fa7bacd9af9a236a88a1376dc5741be2f6f9eb7b"
   license all_of: [
     { any_of: ["LGPL-3.0-only", "GPL-2.0-only", "GPL-3.0-only"] },
     "BSD-3-Clause", # *.cmake
   ]
-  compatibility_version 1
+  compatibility_version 2
   head "https://code.qt.io/qt/qtlocation.git", branch: "dev"
 
   livecheck do
@@ -17,12 +16,12 @@ class Qtlocation < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "de3505f0928be85af32b8386792ffdad6a7e235071f3b32a0185e5deafb154b4"
-    sha256 cellar: :any,                 arm64_sequoia: "4def21538efe571756056de99bfe29f0f5b0499d908542c81884f191adc61491"
-    sha256 cellar: :any,                 arm64_sonoma:  "df9157dcde50817ec00cf5d9b43a1f85d570d0f579f68e3d7e1f7bb1c88e63ab"
-    sha256 cellar: :any,                 sonoma:        "6d3d851f442d4c358028a70d1e3dab64e147ced7ed4041ec6317810a0ef12fa0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3091b2374b12cf8cb6ca6e0f6165a2de612b2a4158554027367b546b31b4d458"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "39cd787802301ee6c6b50d9296010ab6a6c0c314f9ae18735a3c7598d0234039"
+    manifest_sha256 "cd6af9ff5bdb0df806b7863c1a6c7419114ce37fc549163f70ebb70306e160bf"
+    sha256 cellar: :any, arm64_golden_gate: "2b561729542eb173ebf83f1200a95b0b53369baa14edf402eea93752ebf6d63f"
+    sha256 cellar: :any, arm64_tahoe:       "4e33aea0b8192f7b395e3551ea8cb7f8071e2a089364679d461b3acf7bf3cc5e"
+    sha256 cellar: :any, arm64_sequoia:     "99eca371cd4bc40fe16d7b56fe84040689727de03b717137221187567ced9ba9"
+    sha256 cellar: :any, arm64_linux:       "fa2f804a4afcd4d6e25855bf4d2505ba593aea10868f286200fcd39e21c324c8"
+    sha256 cellar: :any, x86_64_linux:      "5f21716c1d9c4192bd838077471c0cf69f5a176c1ef86baabc5fc5ee5a1d3add"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -32,6 +31,8 @@ class Qtlocation < Formula
   depends_on "qtbase"
   depends_on "qtdeclarative"
   depends_on "qtpositioning"
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -99,7 +100,7 @@ class Qtlocation < Formula
 
     ENV.delete "CPATH" if OS.mac?
     mkdir "qmake" do
-      system Formula["qtbase"].bin/"qmake", testpath/"test.pro"
+      system formula_opt_bin("qtbase")/"qmake", testpath/"test.pro"
       system "make"
       system "./test"
     end

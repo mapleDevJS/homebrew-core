@@ -1,23 +1,24 @@
 class Arrayfire < Formula
   desc "General purpose GPU library"
   homepage "https://arrayfire.com"
-  url "https://github.com/arrayfire/arrayfire/releases/download/v3.10.0/arrayfire-full-3.10.0.tar.bz2"
-  sha256 "74e14b92a3e5a3ed6b79b000c7625b6223400836ec2ba724c3b356282ea741b3"
+  url "https://github.com/arrayfire/arrayfire/releases/download/v3.10.1/arrayfire-full-3.10.1.tar.bz2"
+  sha256 "e8fca89c71e268ecd2ed392e46149b30e88c5aa8807ecfd45402e09de2bacb11"
   license "BSD-3-Clause"
-  revision 3
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "45b5cfac3cb25a07325eac265b8d6cea9e37bbd4fb2f8644504b5fe2e0139bcf"
-    sha256 cellar: :any,                 arm64_sequoia: "96387d61c1ada66f3218a6789a74de0025f77d0c69c7e2b83fcc45dc06890b50"
-    sha256 cellar: :any,                 arm64_sonoma:  "705d9c60155d01650e7688ec5e59a99cbb65503217d30b12e24d67680a3987d3"
-    sha256 cellar: :any,                 sonoma:        "40c0ace3c5ae615ccd637b15fa97fb0a0a9bf82c48b8d145fef0a4180900f559"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f58ae3f1e735ffab39d04c3a0739fb76e82467029fa11c18b6a79832e1542e85"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "36fc469e1f75325c9c3385617669df228d485f4d1321de4d01dd4f7d31bc1429"
+    rebuild 1
+    manifest_sha256 "008d9869285de5549b9737b2668737c7fec81bc0f4e0f8ec2f2cb045dd46d1f3"
+    sha256 cellar: :any, arm64_golden_gate: "106384a47dbb5001bc6c66c6522d88693ff94fbce9e301783ad917e1aed22737"
+    sha256 cellar: :any, arm64_tahoe:       "9a2729d15de5726ee09f13c96b48fbd5629b5a8812924f92f90bfa3af9d372d8"
+    sha256 cellar: :any, arm64_sequoia:     "6ab6651e61ddda0a26e43d05f7c608542fc5640758b93e69e7720d9220eb8371"
+    sha256 cellar: :any, arm64_linux:       "4b53a4fecb9da11f52c2282aadfcc571cad27c8c3e2e047ff2df667981475dbc"
+    sha256 cellar: :any, x86_64_linux:      "b73850f5a819dfbd11c245fb23d0ec4d4d5662dcd32f3699a6375eb87b3bebf6"
   end
 
   depends_on "boost" => :build
   depends_on "cmake" => :build
   depends_on "doxygen" => :build
+  depends_on "opencl-clhpp-headers" => :build
   depends_on "clblast"
   depends_on "fftw"
   depends_on "fmt"
@@ -40,18 +41,27 @@ class Arrayfire < Formula
   end
 
   # fmt 11 compatibility
-  # https://github.com/arrayfire/arrayfire/issues/3596
-  patch :DATA
+  patch do
+    file "Patches/arrayfire/fmt-11.patch"
+    type :unofficial
+    resolves "https://github.com/arrayfire/arrayfire/issues/3596"
+  end
+
+  # Fix ambiguous `std::abs` call rejected by newer libc++ (macOS 26 SDK)
+  patch do
+    url "https://github.com/arrayfire/arrayfire/commit/a19abf55660c63f21fdb1f9c24d03e857def2446.patch?full_index=1"
+    sha256 "6cef40ccb4bad3c4224f193c46990190643f00ee7e9b0befc3b0fd9b95154820"
+    type :unofficial
+    resolves "https://github.com/arrayfire/arrayfire/pull/3710"
+  end
+
+  deny_network_access!
 
   def install
-    # FreeImage has multiple CVEs (https://github.com/arrayfire/arrayfire/issues/3547) and
-    # has been dropped by distros like Arch Linux (https://archlinux.org/todo/drop-freeimage/).
-    odie "FreeImage should not be a dependency!" if deps.map(&:name).include?("freeimage")
-
     # Fix for: `ArrayFire couldn't locate any backends.`
     rpaths = [
-      rpath(source: lib, target: Formula["fftw"].opt_lib),
-      rpath(source: lib, target: Formula["openblas"].opt_lib),
+      rpath(source: lib, target: formula_opt_lib("fftw")),
+      rpath(source: lib, target: formula_opt_lib("openblas")),
       rpath(source: lib, target: HOMEBREW_PREFIX/"lib"),
     ]
 
@@ -59,21 +69,25 @@ class Arrayfire < Formula
     # https://github.com/arrayfire/arrayfire/blob/715e21fcd6e989793d01c5781908f221720e7d48/src/backend/opencl/CMakeLists.txt#L598
     inreplace "src/backend/opencl/CMakeLists.txt", "if(group_flags)", "if(FALSE)" if OS.mac?
 
-    system "cmake", "-S", ".", "-B", "build",
+    # Building in-tree with the AF_INTERNAL_DOWNLOAD_FLAG so that CMake uses
+    # the bundled extern/* sources and doesn't try running git when offline
+    system "cmake", "-S", ".", "-B", ".",
                     "-DAF_BUILD_CUDA=OFF",
+                    "-DAF_BUILD_EXAMPLES=OFF",
                     "-DAF_COMPUTE_LIBRARY=FFTW/LAPACK/BLAS",
+                    "-DAF_INTERNAL_DOWNLOAD_FLAG=ON",
                     "-DAF_WITH_EXTERNAL_PACKAGES_ONLY=ON",
                     "-DCMAKE_CXX_STANDARD=14",
+                    "-DCMAKE_DISABLE_FIND_PACKAGE_MKL=ON",
                     "-DCMAKE_INSTALL_RPATH=#{rpaths.join(";")}",
                     *std_cmake_args
-    system "cmake", "--build", "build"
-    system "cmake", "--install", "build"
+    system "cmake", "--build", "."
+    system "cmake", "--install", "."
 
     pkgshare.install "examples"
   end
 
   test do
-    ENV.method(DevelopmentTools.default_compiler).call if OS.linux?
     cp pkgshare/"examples/helloworld/helloworld.cpp", testpath/"test.cpp"
     system ENV.cxx, "-std=c++11", "test.cpp", "-L#{lib}", "-laf", "-lafcpu", "-o", "test"
     # OpenCL does not work in CI.
@@ -82,88 +96,3 @@ class Arrayfire < Formula
     assert_match "ArrayFire v#{version}", shell_output("./test")
   end
 end
-
-__END__
-diff --git a/src/backend/common/jit/NodeIO.hpp b/src/backend/common/jit/NodeIO.hpp
-index ac149d9..edffdfa 100644
---- a/src/backend/common/jit/NodeIO.hpp
-+++ b/src/backend/common/jit/NodeIO.hpp
-@@ -16,7 +16,7 @@
- template<>
- struct fmt::formatter<af::dtype> : fmt::formatter<char> {
-     template<typename FormatContext>
--    auto format(const af::dtype& p, FormatContext& ctx) -> decltype(ctx.out()) {
-+    auto format(const af::dtype& p, FormatContext& ctx) const -> decltype(ctx.out()) {
-         format_to(ctx.out(), "{}", arrayfire::common::getName(p));
-         return ctx.out();
-     }
-@@ -58,7 +58,7 @@ struct fmt::formatter<arrayfire::common::Node> {
-     // Formats the point p using the parsed format specification (presentation)
-     // stored in this formatter.
-     template<typename FormatContext>
--    auto format(const arrayfire::common::Node& node, FormatContext& ctx)
-+    auto format(const arrayfire::common::Node& node, FormatContext& ctx) const
-         -> decltype(ctx.out()) {
-         // ctx.out() is an output iterator to write to.
-
-diff --git a/src/backend/common/ArrayFireTypesIO.hpp b/src/backend/common/ArrayFireTypesIO.hpp
-index e7a2e08..5da74a9 100644
---- a/src/backend/common/ArrayFireTypesIO.hpp
-+++ b/src/backend/common/ArrayFireTypesIO.hpp
-@@ -21,7 +21,7 @@ struct fmt::formatter<af_seq> {
-     }
-
-     template<typename FormatContext>
--    auto format(const af_seq& p, FormatContext& ctx) -> decltype(ctx.out()) {
-+    auto format(const af_seq& p, FormatContext& ctx) const -> decltype(ctx.out()) {
-         // ctx.out() is an output iterator to write to.
-         if (p.begin == af_span.begin && p.end == af_span.end &&
-             p.step == af_span.step) {
-@@ -73,18 +73,16 @@ struct fmt::formatter<arrayfire::common::Version> {
-     }
-
-     template<typename FormatContext>
--    auto format(const arrayfire::common::Version& ver, FormatContext& ctx)
-+    auto format(const arrayfire::common::Version& ver, FormatContext& ctx) const
-         -> decltype(ctx.out()) {
-         if (ver.major() == -1) return format_to(ctx.out(), "N/A");
--        if (ver.minor() == -1) show_minor = false;
--        if (ver.patch() == -1) show_patch = false;
--        if (show_major && !show_minor && !show_patch) {
-+        if (show_major && (!show_minor || ver.minor() == -1) && (!show_patch || ver.patch() == -1)) {
-             return format_to(ctx.out(), "{}", ver.major());
-         }
--        if (show_major && show_minor && !show_patch) {
-+        if (show_major && (show_minor && ver.minor() != -1) && (!show_patch || ver.patch() == -1)) {
-             return format_to(ctx.out(), "{}.{}", ver.major(), ver.minor());
-         }
--        if (show_major && show_minor && show_patch) {
-+        if (show_major && (show_minor && ver.minor() != -1) && (show_patch && ver.patch() != -1)) {
-             return format_to(ctx.out(), "{}.{}.{}", ver.major(), ver.minor(),
-                              ver.patch());
-         }
-diff --git a/src/backend/common/debug.hpp b/src/backend/common/debug.hpp
-index 54e74a2..07fa589 100644
---- a/src/backend/common/debug.hpp
-+++ b/src/backend/common/debug.hpp
-@@ -12,6 +12,7 @@
- #include <boost/stacktrace.hpp>
- #include <common/ArrayFireTypesIO.hpp>
- #include <common/jit/NodeIO.hpp>
-+#include <fmt/ranges.h>
- #include <spdlog/fmt/bundled/format.h>
- #include <iostream>
-
-diff --git a/src/backend/opencl/compile_module.cpp b/src/backend/opencl/compile_module.cpp
-index 89d382c..2c979fd 100644
---- a/src/backend/opencl/compile_module.cpp
-+++ b/src/backend/opencl/compile_module.cpp
-@@ -22,6 +22,8 @@
- #include <platform.hpp>
- #include <traits.hpp>
-
-+#include <fmt/ranges.h>
-+
- #include <algorithm>
- #include <cctype>
- #include <cstdio>

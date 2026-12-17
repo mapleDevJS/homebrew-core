@@ -1,8 +1,8 @@
 class Hurl < Formula
   desc "Run and Test HTTP Requests with plain text and curl"
   homepage "https://hurl.dev"
-  url "https://github.com/Orange-OpenSource/hurl/archive/refs/tags/7.1.0.tar.gz"
-  sha256 "1bbe1e9f2736209bc1c0ce3082d3debac08b1aec7c6203e0b6698669c8abc3f2"
+  url "https://github.com/Orange-OpenSource/hurl/archive/refs/tags/8.1.0.tar.gz"
+  sha256 "2e45678806a8a1c7307d4b4298b11aab6d947799bdce986c67fd9c693dac98a5"
   license "Apache-2.0"
   head "https://github.com/Orange-OpenSource/hurl.git", branch: "master"
 
@@ -15,12 +15,12 @@ class Hurl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "edd49915f44436cfadb09265f7a25bb416285ea1368b652e81e60cdd82084184"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "23cd51ed813f6a04ef2dda8bfe7835f4581db110e67b4aecccb4590652f7d1e7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "086a925f840c851696f69affba51fdf048ef48b4bb9054357133422c074d162f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "66ed13f47fcc9f6edcdbfaadca45319b7fe411495491d5f3214cac72ccc78323"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c3a50486dbdf525831cf6d4c3f28f9d9d29db10dd59d2a9362c1847e9dfc1f52"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "dc7886a550cb1fdb5331418be37e06e04f0b038ca0bc083d5385ffa65b17983b"
+    manifest_sha256 "410152534a90269041b3e198924dddbbb64012f9f80f3c6b3b57bcb1b280f8be"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "33de9945cc0b134a88cb255b77b6912068a0af3ef5b618def9533e9e73567b0a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "839c2d5dba96a3c62fedc0d833eee35848f0aecff90d4015ab311e2a4f0d14d5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4f967402fae9998f3563969d038d55076105f079ae3b66caec8ec5499b6a7ddd"
+    sha256 cellar: :any,                 arm64_linux:       "d3f3c7900b9bc51bfd7517cec28af35fe763455377b687cfe715774a671112d0"
+    sha256 cellar: :any,                 x86_64_linux:      "4b1c37a028e22f0e727425e81abb59da366d430b1f1366b6e264ce29f1e0b507"
   end
 
   depends_on "pkgconf" => :build
@@ -30,10 +30,20 @@ class Hurl < Formula
   uses_from_macos "libxml2"
   uses_from_macos "llvm" # for libclang
 
+  on_macos do
+    depends_on "openssl@4" => :build # for `openssl-sys` build script, not linked
+  end
+
+  # `test do` block requests hurl.dev.
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
-    # FIXME: This formula uses the `openssl-sys` crate on Linux but does not link with our OpenSSL.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    # `curl-sys` pulls in `openssl-sys` even though macOS uses the system libcurl
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix if OS.mac?
 
     system "cargo", "install", *std_cargo_args(path: "packages/hurl")
     system "cargo", "install", *std_cargo_args(path: "packages/hurlfmt")

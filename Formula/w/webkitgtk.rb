@@ -1,9 +1,10 @@
 class Webkitgtk < Formula
   desc "GTK interface to WebKit"
   homepage "https://webkitgtk.org"
-  url "https://webkitgtk.org/releases/webkitgtk-2.52.0.tar.xz"
-  sha256 "b31c55f18194ac83ba08c9b93bbeffef57a7ecff7f41c874d17a9e7853dca19f"
+  url "https://webkitgtk.org/releases/webkitgtk-2.54.5.tar.xz"
+  sha256 "006a84c92c71a7f168d4dce7db8b3cbe7bd92fe6cb5c87565cdbfd56aedbd7b1"
   license "GPL-3.0-or-later"
+  compatibility_version 1
 
   livecheck do
     url "https://webkitgtk.org/releases/"
@@ -11,17 +12,19 @@ class Webkitgtk < Formula
   end
 
   bottle do
-    sha256 arm64_linux:  "bf37a14a173c393fd875f484ae7012928a54a41f6d614deb597552b848807ad0"
-    sha256 x86_64_linux: "c6fc37543e4d6021dc1eb74b9e802e496c3b8707c5be86ff1a5fc4e2bcf3a9ef"
+    manifest_sha256 "82fed00a4d0beeccf2186d2f0d8eb9b0c2f45abbbfa732937cc5ec202fa037b0"
+    sha256 arm64_linux:  "8c5eb4d42f6b7939684594d8aca64a5de8f7b846f7341aa09924356885885497"
+    sha256 x86_64_linux: "84a7856179c4e12a222722650f1d5aed52d1dfed8b1e03a73b4c4f8a95282d12"
   end
 
   depends_on "cmake" => :build
   depends_on "gettext" => :build
   depends_on "gobject-introspection" => :build
   depends_on "gperf" => :build
+  depends_on "ninja" => :build
   depends_on "perl" => :build
   depends_on "pkgconf" => [:build, :test]
-  depends_on "python@3.14" => :build
+  depends_on "python@3.15" => :build
   depends_on "ruby" => :build
   depends_on "unifdef" => :build
   depends_on "at-spi2-core"
@@ -35,7 +38,7 @@ class Webkitgtk < Formula
   depends_on "gstreamer"
   depends_on "gtk+3"
   depends_on "harfbuzz"
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "jpeg-turbo"
   depends_on "jpeg-xl"
   depends_on "libavif"
@@ -67,6 +70,8 @@ class Webkitgtk < Formula
   depends_on "wpebackend-fdo"
   depends_on "zlib-ng-compat"
 
+  deny_network_access!
+
   def install
     args = %W[
       -DPORT=GTK
@@ -80,10 +85,10 @@ class Webkitgtk < Formula
       -DUSE_JPEGXL=ON
       -DUSE_LIBBACKTRACE=OFF
       -DUSE_LIBHYPHEN=OFF
-      -DPython_EXECUTABLE=#{which("python3.14")}
+      -DPython_EXECUTABLE=#{python3}
     ]
 
-    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
+    system "cmake", "-S", ".", "-B", "build", "-G", "Ninja", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end

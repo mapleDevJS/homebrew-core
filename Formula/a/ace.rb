@@ -1,9 +1,10 @@
 class Ace < Formula
   desc "ADAPTIVE Communication Environment: OO network programming in C++"
   homepage "https://www.dre.vanderbilt.edu/~schmidt/ACE.html"
-  url "https://github.com/DOCGroup/ACE_TAO/releases/download/ACE%2BTAO-8_0_5/ACE+TAO-8.0.5.tar.bz2"
-  sha256 "1f539d4be5a50791ea45d53f0aa71eb07383a12715c7f56487318172ab48d743"
+  url "https://github.com/DOCGroup/ACE_TAO/releases/download/ACE%2BTAO-8_0_8/ACE+TAO-8.0.8.tar.bz2"
+  sha256 "d7b1d3e1534095b0a627817f4472eed1cc27ccf83fd011557031cf073fc7222a"
   license "DOC"
+  compatibility_version 3
 
   livecheck do
     url :stable
@@ -14,15 +15,15 @@ class Ace < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "723cf89b58d2a47670cd669057004a59a38969aeb94e73710d95f3ba7db75876"
-    sha256 cellar: :any,                 arm64_sequoia: "d341e47e245341bf21821888a94c2fba6882f9fc08109bde313b196cd5a2980d"
-    sha256 cellar: :any,                 arm64_sonoma:  "4278aadca8ec160df5b9a7767cb846260dbc8cbe34191f6194100cf9216c5a57"
-    sha256 cellar: :any,                 arm64_ventura: "60335363ff4ce8c51f6463ce517993522f751d830d3ec7f3afc1eeee726d3455"
-    sha256 cellar: :any,                 sonoma:        "6f746eb61a1f47f3bafc23f51d5f45ef2833e6aac7fee4ac2f6fecd7fb0464a2"
-    sha256 cellar: :any,                 ventura:       "86573e39966f22e0b8f0ac7fb2496737b97c65e06caff805cd2d5872ed80f33b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2b2e800d881a976ecf0882c2d3d5de3fffd5a6e777770ae4f5e6cedc651ee7a5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "32e0c9ff8192c7d4165d88e3cf86663de57f33b18d76ca0d76ed0e8dfe7eda68"
+    manifest_sha256 "048b26ca73b46e0badfc533e6aab86c3e60b5c0fd9736afe0b8be21fadbe91aa"
+    sha256 cellar: :any, arm64_golden_gate: "285859dbe41ddeef30775f0439be848fa4e2d48679656be0251552bf7de44b08"
+    sha256 cellar: :any, arm64_tahoe:       "2d77ce8098c09ad168bf5448ee8640200e0313bb3603fbf047fb37403b82f820"
+    sha256 cellar: :any, arm64_sequoia:     "5aa502f337d40bcbea1a0b9a47bddf659c35a28caf1f328512d13a323ff5292c"
+    sha256 cellar: :any, arm64_linux:       "fad05cfb26e5345a9a3a7a85934bc2844dbe6d51a171f1f22fea38998fdd853b"
+    sha256 cellar: :any, x86_64_linux:      "58d04e9b8c3407be1950519ec717442a73dcc4699a59488315c3444f86f76caa"
   end
+
+  deny_network_access!
 
   def install
     os = OS.mac? ? "macosx" : "linux"

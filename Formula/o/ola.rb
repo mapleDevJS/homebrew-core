@@ -1,8 +1,8 @@
 class Ola < Formula
   desc "Open Lighting Architecture for lighting control information"
-  homepage "https://github.com/OpenLightingProject/ola"
+  homepage "https://www.openlighting.org/ola/"
   license all_of: ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
-  revision 11
+  revision 19
   head "https://github.com/OpenLightingProject/ola.git", branch: "master"
 
   stable do
@@ -10,26 +10,28 @@ class Ola < Formula
     sha256 "44073698c147fe641507398253c2e52ff8dc7eac8606cbf286c29f37939a4ebf"
 
     # fix liblo 0.32 header compatibility
-    # upstream pr ref, https://github.com/OpenLightingProject/ola/pull/1954
     patch do
       url "https://github.com/OpenLightingProject/ola/commit/e083653d2d18018fe6ef42f757bc06462de87f28.patch?full_index=1"
       sha256 "1276aded269497fab2e3fc95653b5b8203308a54c40fe2dcd2215a7f0d0369de"
+      type :backport
+      resolves "https://github.com/OpenLightingProject/ola/pull/1954"
     end
 
     # Backport fix for protoc version detection
     patch do
       url "https://github.com/OpenLightingProject/ola/commit/aed518a81340a80765e258d1523b75c22a780052.patch?full_index=1"
       sha256 "7e48c0027b79e129c1f25f29fae75568a418b99c5b789ba066a4253b7176b00a"
+      type :backport
     end
   end
 
   bottle do
-    sha256 arm64_tahoe:   "6074a5dfc02e9b35399c20da37ad2a6a29002f0f7eb99fe26fa8fac750457232"
-    sha256 arm64_sequoia: "7d09f7b9f7b8c21850e551f9778ee1bd6f1633e8366ce8832c65cb6cf0cc693a"
-    sha256 arm64_sonoma:  "362d0e219205a25cf91d77203ce8b06d4a41a9f74f13db0ffad6e5fd121b158a"
-    sha256 sonoma:        "8fa7950770478519b25f4f6a76d88a0ae22897e3ba99bb86024cbdaad1dfd945"
-    sha256 arm64_linux:   "50475abc4a68d26c3423576e0916abef0b9ac76083295e2fca5d005f7d923deb"
-    sha256 x86_64_linux:  "9c5cb14f93b7ce7fa255205b6d56d48064d5d82d6ee233ff726c38eed7eda06f"
+    manifest_sha256 "6b6fa444b6f8b8fc5600c4b0fa9546320f4794b088edba64ad74e48f97fa41ba"
+    sha256 arm64_golden_gate: "9be948ef6b5d44b71d0ffdbab2809a1bc716a81790072a21bf9036d0bdea4191"
+    sha256 arm64_tahoe:       "02b660d2954b38845b57296722acb0f338e446cfb6f92dab70d6322100c78ab9"
+    sha256 arm64_sequoia:     "e1c908f5480ff07c94cb59967fe9200437b3b9b9bbd12b569891cb298ddc3ed9"
+    sha256 arm64_linux:       "2f259cd641a5c06dd66ddb51cbe35aca4877a5127ea212497b2d4a196fd9937f"
+    sha256 x86_64_linux:      "eef20fcafce9373d686311ccb11d3d7dc6e4e5d1a4e457e4efb94198f049b17e"
   end
 
   depends_on "autoconf" => :build
@@ -60,15 +62,29 @@ class Ola < Formula
   end
 
   # Apply open PR to support Protobuf 22+ API
-  # PR ref: https://github.com/OpenLightingProject/ola/pull/1984
   patch do
     url "https://github.com/OpenLightingProject/ola/commit/e22e9da89ba2267e6c2039e5c09adce514a93b36.patch?full_index=1"
     sha256 "d2ac5729b898fc9bb35f6cc46ce5e8ffc666835371991cebe46fb96c46d686a5"
+    type :unofficial
+    resolves "https://github.com/OpenLightingProject/ola/pull/1984"
   end
   patch do
     url "https://github.com/OpenLightingProject/ola/commit/b8c8613ebf59d0c5db0b25e9f2649c85ddf4fdf5.patch?full_index=1"
     sha256 "28cfabd2dca822dc9198c8f81ebac71b57b2984bb5d0894301665e5f7150d31c"
+    type :unofficial
+    resolves "https://github.com/OpenLightingProject/ola/pull/1984"
   end
+
+  # Apply open PR to fix issues seen with newer Apple Clang
+  patch do
+    url "https://github.com/OpenLightingProject/ola/commit/e7ab77cc07071e97263a81315c8e554ab4e96e7d.patch?full_index=1"
+    sha256 "55fb61744e57e87c7da954d968712129296f916c0c2e5b0e12e7afecd3c68982"
+    type :unofficial
+    resolves "https://github.com/OpenLightingProject/ola/pull/2077"
+  end
+
+  # For `make check`
+  allow_network_access! :build
 
   def install
     # Workaround to build with newer Protobuf due to Abseil C++ standard

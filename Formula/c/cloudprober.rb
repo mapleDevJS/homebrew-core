@@ -1,21 +1,27 @@
 class Cloudprober < Formula
   desc "Active monitoring software to detect failures before your customers do"
   homepage "https://cloudprober.org"
-  url "https://github.com/cloudprober/cloudprober/archive/refs/tags/v0.14.2.tar.gz"
-  sha256 "7e5b208299b5c4eda0d696238830d28e042f6939dc8f18bb631aa825bf2c3ea6"
+  url "https://github.com/cloudprober/cloudprober/archive/refs/tags/v0.14.7.tar.gz"
+  sha256 "ea4d84380546b761270d88c46c109002b96e93c609048f599f21c9f77dc77fad"
   license "Apache-2.0"
   head "https://github.com/cloudprober/cloudprober.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5bb3c79ba7790da39fa1df0d831e1467ead8e9ee4eda8b2c70e35f7481552861"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ba4cc71cb9101b53a37ab6fd77e5b0dbb95a2b0ff1f92475b66cfe7731bcfbe4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8cf19e3fad979aa21102af334fb2bcf205034537e4e0e099a224c9eb353d1f2f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6790a0a2d3ef1e3b096fe95617bf4e5c326419eb3b43a985c6a3d00cf634aeef"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "18839777a703e4c28158853392a388d6b7c42fa52f1ccb212c90c7d6f52cf1b5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ca329a4ddbe964c97ef98507c1970afc9e44033ff6cf33c008d082cc3d06b384"
+    manifest_sha256 "cf5e3e3668c8765a03855e5c0931cdb1faaa81329533bac569b5981c96d38996"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "546ee137c4f3d9e2feb5599050b52a357821f6d494d0064b20020ec4dbb7df0d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7d9ca03454c49981d0ede0b1e4bf332213cbfa0fef7be80a6c2da9717e1de7fc"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1bb8980fb89da4ac04dd58eec65bf7bfba0dec7db92fd1b8e5b5d36f69abcb90"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "09f749317505f925bd6e740f8e39ad1fe40c04f650ca8ed5b07e9a07c2e1af3b"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "03c751e42222bf5a02aa8440cff13f00dc8db3255a1f7b0e81c04f6fe34127fc"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "make", "cloudprober", "VERSION=v#{version}"

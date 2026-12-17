@@ -1,11 +1,11 @@
 class Graphviz < Formula
   desc "Graph visualization software from AT&T and Bell Labs"
   homepage "https://graphviz.org/"
-  url "https://gitlab.com/api/v4/projects/4207231/packages/generic/graphviz-releases/14.1.4/graphviz-14.1.4.tar.xz"
-  sha256 "043877c0857d8d46067cd2f18809d54fc876c399f0ecd438f60ea7f4d8037451"
+  url "https://gitlab.com/api/v4/projects/4207231/packages/generic/graphviz-releases/16.1.2/graphviz-16.1.2.tar.xz"
+  sha256 "9780938f03659e2effbbfbbaec94940108e794199b73196fa339ca911890e8c9"
   license "EPL-1.0"
   version_scheme 1
-  compatibility_version 1
+  compatibility_version 2
 
   livecheck do
     url "https://graphviz.org/download/source/"
@@ -13,12 +13,12 @@ class Graphviz < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "c4f64883e87d59e4f9d73c99de2e01dac455ac95d5aeae8bec35751d4b5f5a57"
-    sha256 arm64_sequoia: "7ebff14775278ad7bf4aff6e2e3cab52c0467bc70c51645cbdb4a05e56146567"
-    sha256 arm64_sonoma:  "9b979f9535eebebc93c866903366a13bc28623d0c33cacb9649add73ae472166"
-    sha256 sonoma:        "fbc084234f5b8118c60c9ddd52b619919446cd20816ef47763d7f9086bde10cc"
-    sha256 arm64_linux:   "4d73b200178583389be54f143d929286a794080370deee3b9edb626607105841"
-    sha256 x86_64_linux:  "bfbaf4337c9fe2f1b7c73f11e88f7e6914c764376141800f691fdd47e9305689"
+    manifest_sha256 "6a0251cf23719dcca5307539c0dda1f7f78ecd7f6398a9e65a85a6a4fbe2570a"
+    sha256 arm64_golden_gate: "7321ae8d9beb275809a7f291ae992bba3b5c7c3f7981795870b2b6f5c215e8af"
+    sha256 arm64_tahoe:       "7ba1d8a29af2f4e7a9edd2bcb68cfd2f110dd4cf61c1f127b608f2ea1e2cdd0b"
+    sha256 arm64_sequoia:     "cba731adaa8b4e167f8ac3a07b84f593ec01e0daa6e8ea6aebb1dd712010530a"
+    sha256 arm64_linux:       "8d5bd268af48d29ff39773801a309edab91bf15c9ecaa49ecbc59c01c1f91aca"
+    sha256 x86_64_linux:      "d4e16fc9ceb2ed32b19516a805a925a0397557ff8bc96bd4645fbc37a0460a4e"
   end
 
   head do
@@ -56,6 +56,10 @@ class Graphviz < Formula
     depends_on "zlib-ng-compat"
   end
 
+  conflicts_with "gascity", because: "both install a `gc` binary"
+
+  deny_network_access!
+
   def install
     args = %w[
       --disable-silent-rules
@@ -80,11 +84,11 @@ class Graphviz < Formula
   end
 
   test do
-    (testpath/"sample.dot").write <<~EOS
+    (testpath/"sample.dot").write <<~DOT
       digraph G {
         a -> b
       }
-    EOS
+    DOT
 
     system bin/"dot", "-Tpdf", "-o", "sample.pdf", "sample.dot"
   end

@@ -1,56 +1,55 @@
 class Ntfs3g < Formula
   desc "Read-write NTFS driver for FUSE"
   homepage "https://www.tuxera.com/community/open-source-ntfs-3g/"
-  url "https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2022.10.3.tgz"
-  sha256 "f20e36ee68074b845e3629e6bced4706ad053804cbaf062fbae60738f854170c"
+  # tuxera.com returns 403 to CI runners, so use the GitHub tag tarball instead
+  url "https://github.com/tuxera/ntfs-3g/archive/refs/tags/2026.11.30.tar.gz"
+  sha256 "3a86ffaac5a10aa7f432de43b30be25777c233ec3108d1b2787ca004f7a467d3"
   license all_of: ["GPL-2.0-or-later", "LGPL-2.0-or-later"]
+  compatibility_version 3
+  head "https://github.com/tuxera/ntfs-3g.git", branch: "edge"
 
-  # GitHub release descriptions contain a link to the `stable` tarball.
   livecheck do
-    url :head
+    url :stable
     strategy :github_latest
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "13c0f887f2cef53978d28dfcb8c1a3f69f8c70407bf2267ad6033eef0b5cfc2c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "3fe3041e69391706e917d335a8d6bebd1dd502126e5d19e4b0fabded9a3e40f7"
+    manifest_sha256 "65429adba4882f8ae09135b326198637ec4e3c825c9ab0fed67fedc4672ec533"
+    sha256 cellar: :any, arm64_linux:  "123bface2187a0d61dce6658c3a165987ba6adb1295980739753a0e48c290fdb"
+    sha256 cellar: :any, x86_64_linux: "16391f7160985578ab06b2f8b420018d2890527362eabed182c3f1c3a0a8b506"
   end
 
-  head do
-    url "https://github.com/tuxera/ntfs-3g.git", branch: "edge"
-
-    depends_on "autoconf" => :build
-    depends_on "automake" => :build
-    depends_on "libgcrypt" => :build
-    depends_on "libtool" => :build
-  end
-
+  depends_on "autoconf" => :build
+  depends_on "automake" => :build
+  depends_on "libgcrypt" => :build
+  depends_on "libtool" => :build
   depends_on "pkgconf" => :build
   depends_on "coreutils" => :test
-  depends_on "gettext"
-  depends_on "libfuse@2" # FUSE 3 issue: https://github.com/tuxera/ntfs-3g/issues/54
   depends_on :linux # on macOS, requires closed-source macFUSE
 
+  deny_network_access!
+
   def install
-    args = std_configure_args + %W[
+    # Using upstream-maintained libfuse-lite similar to Debian and Fedora
+    # until FUSE 3 is supported: https://github.com/tuxera/ntfs-3g/issues/54
+    args = %W[
       --exec-prefix=#{prefix}
       --mandir=#{man}
-      --with-fuse=external
+      --with-fuse=internal
       --enable-extras
       --disable-ldconfig
     ]
 
-    system "./autogen.sh" if build.head?
+    system "./autogen.sh"
     # Workaround for hardcoded /sbin
     inreplace Dir["{ntfsprogs,src}/Makefile.in"], "$(DESTDIR)/sbin/", "$(DESTDIR)#{sbin}/"
-    system "./configure", *args
+    system "./configure", *args, *std_configure_args
     system "make"
     system "make", "install"
 
     # Install a script that can be used to enable automount
     File.open(sbin/"mount_ntfs", File::CREAT|File::TRUNC|File::RDWR, 0755) do |f|
-      f.puts <<~EOS
+      f.puts <<~BASH
         #!/bin/bash
 
         VOLUME_NAME="${@:$#}"
@@ -80,14 +79,14 @@ class Ntfs3g < Formula
           "$@" >> /var/log/mount-ntfs-3g.log 2>&1
 
         exit $?;
-      EOS
+      BASH
     end
   end
 
   test do
     # create a small raw image, format and check it
     ntfs_raw = testpath/"ntfs.raw"
-    system Formula["coreutils"].libexec/"gnubin/truncate", "--size=10M", ntfs_raw
+    system formula_opt_libexec("coreutils")/"gnubin/truncate", "--size=10M", ntfs_raw
     ntfs_label_input = "Homebrew"
     system sbin/"mkntfs", "--force", "--fast", "--label", ntfs_label_input, ntfs_raw
     system bin/"ntfsfix", "--no-action", ntfs_raw

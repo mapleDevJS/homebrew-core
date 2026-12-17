@@ -1,8 +1,8 @@
 class ClawsMail < Formula
   desc "User-friendly, lightweight, and fast email client"
   homepage "https://www.claws-mail.org/"
-  url "https://www.claws-mail.org/releases/claws-mail-4.4.0.tar.gz"
-  sha256 "642d78309b7b153699c417bcfdf505a735b19c57fd731a0bbb5752ad6adbdb52"
+  url "https://www.claws-mail.org/releases/claws-mail-4.4.1.tar.gz"
+  sha256 "097d568cdd6e6cb52ae6f3efa3ca173b36c4b013c1af0c9fd89de179689c9d77"
   license "GPL-3.0-or-later"
 
   livecheck do
@@ -11,28 +11,28 @@ class ClawsMail < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "ee1ac3be93f73c8b809260179278f32cc6f63b00fca95f6ca09ca18e4677d767"
-    sha256 arm64_sequoia: "5beef6e43f8e3f4885bc1d4077f3f9c9db320de47d0a3b61e4d1ab521718f614"
-    sha256 arm64_sonoma:  "92def14333cf5bde9b257e81f0ac9b57624ce741f5497c3e6eed46db15dc5aff"
-    sha256 sonoma:        "b22559fa49882eab1369c6207ce4324befb9ef44bcd9e351f99460914687b523"
-    sha256 arm64_linux:   "94e0b5594e366b508cc5df0cd9870a213b0b7638666177e745bb721c3c762b96"
-    sha256 x86_64_linux:  "84a791186ecf813562c124919d45dae96fdf0ea0f5b372a9f1b861854a544577"
+    manifest_sha256 "b55eb45b9ff58a381140a29590faf70ea0b9e24b9e6d21ac42c44a3981d3ea84"
+    sha256 arm64_golden_gate: "4737fe3f49881a80ab6575bf03b3ae94126d3cb7249dfab50e920a2f6ba95839"
+    sha256 arm64_tahoe:       "6ec75e14ebf678e5544adb5c5658a9ef4aed6935f393a5e5f0f6daf2c91119bb"
+    sha256 arm64_sequoia:     "fc66ea1311c5e06e09e78bb59621f0c17cbd89beb00771e09c2ff19383a3f2d9"
+    sha256 arm64_linux:       "1082447477ce5d2f098b510f301b7d9764b9ae56fc0d36b7c0ac05cc3d830cee"
+    sha256 x86_64_linux:      "c4e7f10aee90ddf6e81919d03573393373f703412442fe835c6e7cf6100c9441"
   end
 
   depends_on "pkgconf" => :build
+  depends_on "adwaita-icon-theme" => :no_linkage
   depends_on "cairo"
   depends_on "gdk-pixbuf"
   depends_on "glib"
   depends_on "gnutls"
   depends_on "gtk+3"
   depends_on "libetpan"
+  depends_on "librsvg"
   depends_on "nettle"
   depends_on "pango"
 
   on_macos do
-    depends_on "at-spi2-core"
     depends_on "gettext"
-    depends_on "harfbuzz"
   end
 
   on_linux do
@@ -41,11 +41,12 @@ class ClawsMail < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    if OS.mac?
-      ENV["LIBETPAN_CFLAGS"] = "-I#{Formula["libetpan"].opt_include}"
-      ENV["LIBETPAN_LIBS"] = "-F#{Formula["libetpan"].opt_frameworks} -framework libetpan"
-    end
+    # Reduce overlinking
+    ENV.append "LDFLAGS", "-Wl,-dead_strip_dylibs" if OS.mac?
+
     system "./configure", "--disable-silent-rules",
                           "--disable-archive-plugin",
                           "--disable-dillo-plugin",

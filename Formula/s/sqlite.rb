@@ -1,9 +1,9 @@
 class Sqlite < Formula
   desc "Command-line interface for SQLite"
   homepage "https://sqlite.org/index.html"
-  url "https://sqlite.org/2026/sqlite-autoconf-3510300.tar.gz"
-  version "3.51.3"
-  sha256 "81f5be397049b0cae1b167f2225af7646fc0f82e4a9b3c48c9ea3a533e21d77a"
+  url "https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz"
+  version "3.55.0"
+  sha256 "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8"
   license "blessing"
   compatibility_version 1
 
@@ -18,14 +18,12 @@ class Sqlite < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "61b8c41bd50692618317c15cf49df150c43dc1171a0eb22e34398320675428f5"
-    sha256 cellar: :any,                 arm64_sequoia: "76cc45e2468ed978994cebd09c86f5c88308f80a57f7744813b699b786451b3e"
-    sha256 cellar: :any,                 arm64_sonoma:  "58cc3efa81a9415e21991191bed05e9af0ed07d836a4d1288eefb36fcbf6234f"
-    sha256 cellar: :any,                 tahoe:         "bbb00a1972755629db38439a8f36592ae1282ae76cf7adc665d5923c99fa8d43"
-    sha256 cellar: :any,                 sequoia:       "da75d72b08d32851919e68df4c0d772abc84dd7157a742759b04aaddee4d63b2"
-    sha256 cellar: :any,                 sonoma:        "1804a10be21353ffdcab30daf39602df232a5ed73c50fced8d6904892edd8857"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4a052cecdfab5101384518ea53bbe20287f00e18e280abb11fb79e63365a31d0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1699f0f7d4bd0a724140bb1e46709c93e9882d60ebc630bc83cdb21f3fb47e69"
+    manifest_sha256 "1477fb60dbd97242acbf93d88a5f1e4c436cd543175337b03b4390285c11a07f"
+    sha256 cellar: :any, arm64_golden_gate: "bab3c73ad657dc64c76051ea27eb19f6c6aa9e6b763832ff9322aa8e64a777d5"
+    sha256 cellar: :any, arm64_tahoe:       "3c13e427ca0bff27f0a19946019f2428a94a0ad7bf334962019903279c9d997b"
+    sha256 cellar: :any, arm64_sequoia:     "886d8e4d904b3620857849082953f230e2851320c973516fa1e3343738c18b81"
+    sha256 cellar: :any, arm64_linux:       "95d4ea88593b56b465fdd79442357ddb3622bf1ee2833d349482329ec9988b84"
+    sha256 cellar: :any, x86_64_linux:      "bad72cdd0ca70ca3a15cfab908c4f0475e87831b0e6bcc6f5ea4306dcc2bf100"
   end
 
   keg_only :provided_by_macos
@@ -36,7 +34,12 @@ class Sqlite < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
+    # Remove unused zlib linkage from libsqlite
+    ENV.append "LDFLAGS", "-Wl,-dead_strip_dylibs" if OS.mac?
+
     # Default value of MAX_VARIABLE_NUMBER is 999 which is too low for many
     # applications. Set to 250000 (Same value used in Debian and Ubuntu).
     ENV.append "CPPFLAGS", %w[
@@ -57,15 +60,17 @@ class Sqlite < Formula
     ].join(" ")
 
     args = [
+      "--disable-static-shell",
       "--enable-readline",
       "--disable-editline",
       "--enable-session",
-      "--with-readline-cflags=-I#{Formula["readline"].opt_include}",
-      "--with-readline-ldflags=-L#{Formula["readline"].opt_lib} -lreadline",
+      "--with-readline-cflags=-I#{formula_opt_include("readline")}",
+      "--with-readline-ldflags=-L#{formula_opt_lib("readline")} -lreadline",
     ]
     args << "--soname=legacy" if OS.linux?
 
     system "./configure", *args, *std_configure_args
+    ENV.deparallelize
     system "make", "install"
 
     # Avoid rebuilds of dependants that hardcode this path.
@@ -73,8 +78,7 @@ class Sqlite < Formula
   end
 
   test do
-    path = testpath/"school.sql"
-    path.write <<~SQL
+    school = <<~SQL
       create table students (name text, age integer);
       insert into students (name, age) values ('Bob', 14);
       insert into students (name, age) values ('Sue', 12);
@@ -82,7 +86,7 @@ class Sqlite < Formula
       select name from students order by age asc;
     SQL
 
-    names = shell_output("#{bin}/sqlite3 < #{path}").strip.split("\n")
+    names = pipe_output(bin/"sqlite3", school, 0).strip.split("\n")
     assert_equal %w[Sue Tim Bob], names
   end
 end

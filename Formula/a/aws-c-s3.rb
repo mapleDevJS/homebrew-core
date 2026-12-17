@@ -1,18 +1,19 @@
 class AwsCS3 < Formula
   desc "C99 library implementation for communicating with the S3 service"
   homepage "https://github.com/awslabs/aws-c-s3"
-  url "https://github.com/awslabs/aws-c-s3/archive/refs/tags/v0.12.2.tar.gz"
-  sha256 "76348249b4bc305c1a40d089270a5a419f58c03c231b757de0a49a7a234eec76"
+  url "https://github.com/awslabs/aws-c-s3/archive/refs/tags/v1.5.3.tar.gz"
+  sha256 "9069da9247ccc121e04af3681e95650d76e358643320e3e94da67046a5d17131"
   license "Apache-2.0"
-  compatibility_version 1
+  revision 1
+  compatibility_version 8
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e64abfa881d71db89b146d62633cca0ee705308f950c7662d64ff7c66b0b3ac8"
-    sha256 cellar: :any,                 arm64_sequoia: "b274d3eacefcdc4170a429d2da9c3ecb9715467e493d455005f90424785d92bc"
-    sha256 cellar: :any,                 arm64_sonoma:  "ee5be2d3ea278f07e41731db31de38c202e6632ede097e1b2ffecbedaada2a0c"
-    sha256 cellar: :any,                 sonoma:        "b0056f362cd4f9b767b7528b04863e20435645f25b7126e55a6d1029f653baeb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "eb4cc97802efa54915da36309a1dce6e89b0b74f270e564a9d8cbb375ea73af1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "943bc50f01182373473c94e97af0f00323185346ce0e13ea217aba509302115e"
+    manifest_sha256 "d67e1190f27792e5299272ff0f54f5f5f0d42d38a149703040115ab342b40533"
+    sha256 cellar: :any, arm64_golden_gate: "bb0fd21fe94a319f2156d2ec75559f5ca2d50fd079cbd18e9b785cbb0c1b7ece"
+    sha256 cellar: :any, arm64_tahoe:       "cd6f01109d81f0ec3b70aa5644be322f775e66c364e8ca809f28f555add75c60"
+    sha256 cellar: :any, arm64_sequoia:     "b8990709e4cf9f42653ffecfe20b71ae00ea01553eba24b40df99982ffd89086"
+    sha256 cellar: :any, arm64_linux:       "9443cb72421df3a8cbdc5d8dcf5d93f0e99e6c25ddaa922fec09d0eda497a320"
+    sha256 cellar: :any, x86_64_linux:      "996479ee28f3c223c66eb352a9772461acff9b79c5876f1c6c8d75f5fb603963"
   end
 
   depends_on "cmake" => :build
@@ -22,6 +23,8 @@ class AwsCS3 < Formula
   depends_on "aws-c-http"
   depends_on "aws-c-io"
   depends_on "aws-checksums"
+
+  deny_network_access!
 
   def install
     args = ["-DBUILD_SHARED_LIBS=ON"]
@@ -64,7 +67,7 @@ class AwsCS3 < Formula
       }
     C
     system ENV.cc, "test.c", "-o", "test", "-L#{lib}", "-laws-c-s3",
-                   "-L#{Formula["aws-c-common"].opt_lib}", "-laws-c-common"
+                   "-L#{formula_opt_lib("aws-c-common")}", "-laws-c-common"
     system "./test"
   end
 end

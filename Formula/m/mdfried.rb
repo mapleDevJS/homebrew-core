@@ -1,18 +1,23 @@
 class Mdfried < Formula
   desc "Terminal markdown viewer"
   homepage "https://github.com/benjajaja/mdfried"
-  url "https://github.com/benjajaja/mdfried/archive/refs/tags/v0.18.3.tar.gz"
-  sha256 "c19f3e678b758b565c3931a1d6ab4860694cdc9c9bba36ecb580c16a35ab2a87"
+  url "https://github.com/benjajaja/mdfried/archive/refs/tags/v0.22.8.tar.gz"
+  sha256 "55b6b9aa22b9944f7f5f9634bbaef8d412fca091027ea0f1b08ede68d6335dec"
   license "GPL-3.0-or-later"
   head "https://github.com/benjajaja/mdfried.git", branch: "master"
 
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+  end
+
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b7e133ed074955a63c6a8798a61b9eddc29715a58bba8e5b4a7eaa36662c031f"
-    sha256 cellar: :any,                 arm64_sequoia: "2ccfdde9bd0df499826ceccf88b8f1fef19d35a918e941f3fd965678251bc4ee"
-    sha256 cellar: :any,                 arm64_sonoma:  "b36d51ab316c9ecf3d6df02490e01c38dd045693f1f60e0efab37bff27d6e86d"
-    sha256 cellar: :any,                 sonoma:        "01840cf4b5367b8c6b9fb8e1046870b3b8e81b661945b690b38a5c125bcb30a9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6d1cda6d4d5f9682fcdca2160442f7758b0bc15da9c37826c3e2c7044dbd2b61"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7df0436b04a6afeefe201c9f4abf9a7ea56a4a6a6d90352328155eb34369b555"
+    manifest_sha256 "419e47227dca815dd495b9d4399155a0c2108f846a437d1e2596275413ba0cba"
+    sha256 cellar: :any, arm64_golden_gate: "b5bcf103808b47687e5a01e64410bedce14289cd1cf763decd8cf6a3e6a4e27d"
+    sha256 cellar: :any, arm64_tahoe:       "ccfbfb1c3672b95779cab7d4d49553df089e93ae27c47c8836ec226ebfcb6612"
+    sha256 cellar: :any, arm64_sequoia:     "0ef65c20ffd6bdf17532a6373db7554d249f3624590d4e131616cfb96117cc22"
+    sha256 cellar: :any, arm64_linux:       "213a6726b1705c2c6b624da83de9160919c2c46643d69150596931320d8a6f9c"
+    sha256 cellar: :any, x86_64_linux:      "27cfad89c58dbc115be62c3bfd390328285187457d4ee2ef0ea9823b9af170c3"
   end
 
   depends_on "pkgconf" => :build
@@ -22,6 +27,12 @@ class Mdfried < Formula
   on_macos do
     depends_on "gettext"
     depends_on "glib"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

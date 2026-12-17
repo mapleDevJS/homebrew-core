@@ -1,8 +1,8 @@
 class Libadwaita < Formula
   desc "Building blocks for modern adaptive GNOME applications"
   homepage "https://gnome.pages.gitlab.gnome.org/libadwaita/"
-  url "https://download.gnome.org/sources/libadwaita/1.9/libadwaita-1.9.0.tar.xz"
-  sha256 "817837bf06363db5bbfce66085136eff1436af6625dfabff3ca08b87bfca1b6b"
+  url "https://download.gnome.org/sources/libadwaita/1.10/libadwaita-1.10.0.tar.xz"
+  sha256 "b1bf56239269d101a6391ad4553c910eff9cc6170b803916405477ef60a66c84"
   license "LGPL-2.1-or-later"
   compatibility_version 1
   head "https://gitlab.gnome.org/GNOME/libadwaita.git", branch: "main"
@@ -16,28 +16,26 @@ class Libadwaita < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "3645d495faea2cceea3cd940960b46b1b3434baef1479c7b0da742200090dfbf"
-    sha256 arm64_sequoia: "d25dd8ba4179c910c19c30833b85bc1430424e58c49792c757976619e80c8b44"
-    sha256 arm64_sonoma:  "76d48cee7aa9ac7fdc568f62c5313bc799595975b022b75d465b6b75e06fa25f"
-    sha256 sonoma:        "4a95fd1f17a61d71bf5dd4903f1a5a231d7a52b3395cd979af7ceaf17891e3ea"
-    sha256 arm64_linux:   "2aec703ee231963bd077303d01830b39801b52aa450e5d5b4c84a34bc350ee41"
-    sha256 x86_64_linux:  "a117edaf5c71c53a95ceafe9e025c4690ca7bbaa321210bf560d66121fc41dff"
+    manifest_sha256 "94b01fac5891c67c7db93464681af6a49aff81618774947fa30ff70ddcaa07c7"
+    sha256 arm64_golden_gate: "abc50622e19f686ab417acf15c4cf3c43f0f0737cd82c0a9e26459ef3c388599"
+    sha256 arm64_tahoe:       "1deeee6e4691fa17639ec9c5e7931a69136d6e413f2b0bfada7427b4adce40ae"
+    sha256 arm64_sequoia:     "a62f507386c532e378cb4a7d8e64762e91a0e7e32561f87396a2129fa34960ee"
+    sha256 arm64_linux:       "c08461957bf7607bcd29782cd174401c88e8824df1e3bcc812fbe7fdfc484e00"
+    sha256 x86_64_linux:      "130d29e68eb1669f3c468dcfe6ad6b2772a1a3ab9071cea203f3cb7ef2ab555b"
   end
 
+  depends_on "dart-sass" => :build
   depends_on "gettext" => :build
   depends_on "gobject-introspection" => :build
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => [:build, :test]
-  depends_on "sassc" => :build
   depends_on "vala" => :build
 
-  depends_on "appstream"
   depends_on "fribidi"
   depends_on "glib"
   depends_on "graphene"
   depends_on "gtk4"
-  depends_on "libsass"
   depends_on "pango"
 
   uses_from_macos "python" => :build
@@ -46,8 +44,21 @@ class Libadwaita < Formula
     depends_on "gettext"
   end
 
+  deny_network_access!
+
   def install
-    system "meson", "setup", "build", "-Dtests=false", *std_meson_args
+    # Replace deprecated `sassc` with `sass` in the meson build file
+    # Use `expanded`, not `compressed`: GTK's CSS parser rejects dart-sass
+    # compressed output ("Expected ';' at end of block"). `expanded`
+    # matches upstream's `sassc -t compact`.
+    inreplace "src/stylesheet/meson.build" do |s|
+      s.gsub! "'sassc'", "'sass'"
+      s.gsub! "'-a', '-M', '-t', 'compact'", "'--style', 'expanded'"
+    end
+
+    # Build the bundled `ministream` subproject, which upstream vendors as a static library
+    args = %w[--force-fallback-for=ministream -Dtests=false -Dexamples=false]
+    system "meson", "setup", "build", *args, *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
   end
@@ -62,7 +73,7 @@ class Libadwaita < Formula
         return g_application_run (G_APPLICATION (app), argc, argv);
       }
     C
-    flags = shell_output("#{Formula["pkgconf"].opt_bin}/pkgconf --cflags --libs libadwaita-1").strip.split
+    flags = shell_output("#{formula_opt_bin("pkgconf")}/pkgconf --cflags --libs libadwaita-1").strip.split
     system ENV.cc, "test.c", "-o", "test", *flags
     system "./test", "--help"
 

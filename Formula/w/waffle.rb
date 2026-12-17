@@ -1,24 +1,23 @@
 class Waffle < Formula
   desc "C library for selecting an OpenGL API and window system at runtime"
   homepage "https://waffle.freedesktop.org/"
-  url "https://waffle.freedesktop.org/files/release/waffle-1.8.1/waffle-1.8.1.tar.xz"
-  sha256 "f616c0ca6072d36bf81fb79a3695799973a978775e0213744bf0a39be6367425"
+  url "https://waffle.freedesktop.org/files/release/waffle-1.8.3/waffle-1.8.3.tar.xz"
+  sha256 "333751a6684370717d4d6327061834f2fbdfe687478d7d3c6b1ab27f57c90877"
   license "BSD-2-Clause"
   head "https://gitlab.freedesktop.org/mesa/waffle.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:    "aac60d0464beecfe42add4b1be34ca27c1eaf49361202afb805df8acec7c024f"
-    sha256 cellar: :any, arm64_sequoia:  "eb655477acb0eb6fe4a81e4ef5ba36d9d489df1bee0081d8e928b81c420168cd"
-    sha256 cellar: :any, arm64_sonoma:   "0390ae70fb5f03b0625daaead204fdafe05e14452075f3251b589c1fd3e54515"
-    sha256 cellar: :any, arm64_ventura:  "f49b790d1b6852b8d3568de22cb147bb63762adf37929988d225caa76acadc2e"
-    sha256 cellar: :any, arm64_monterey: "1d9fe5d73c406d4026183163af71d1b59ba96a090bff3d3190eac32cf99928af"
-    sha256 cellar: :any, sonoma:         "a59ee0f3ad1c4f4a47c07661e1439f4156dd10b88038115765ef51173282d597"
-    sha256 cellar: :any, ventura:        "be09dc2b2af894dd48245599720c93135c7edd32fa01d5cc80bbd9fbfc0aec43"
-    sha256 cellar: :any, monterey:       "445f768e3b9d4bb8a5e53741cb57acafe5a64d01d3454528326dafdacda4ca34"
-    sha256               arm64_linux:    "2cdfe7169a64ad8138255aca48128fdc8d23b9885224cddac2a23bcdb3ceabc1"
-    sha256               x86_64_linux:   "e66ab6325cd9b5b39752985ee80e3724e9affd46a75d1d2c7b764f6fbbe87b9b"
+    manifest_sha256 "c128d469cfd72274a1303381947a0b4da9e153ea514f3994fda587daf6884562"
+    sha256 cellar: :any, arm64_golden_gate: "5c1fdf85e9b6135bd5ee8cd9c8f560672c7bdd832d4360b086ff4e6773b818d9"
+    sha256 cellar: :any, arm64_tahoe:       "2dd69169a48a2d596930174abd4cb49de0c96f34283de5149573b9161a342d90"
+    sha256 cellar: :any, arm64_sequoia:     "38ea5644a64bb6ec2ddb776b680a1e66b0c95e8aae5eee55be80bfcee34a4d98"
+    sha256 cellar: :any, arm64_sonoma:      "844f7d199beeefdee0d3c3c2a53cbc36f6aeb1ba353d989cf847cefc83fdd2a9"
+    sha256 cellar: :any, sonoma:            "fa5ab19527be69be3cee70a91c16ac9b76cfcad22060a5b145f61c62d6150702"
+    sha256               arm64_linux:       "2830fb4efe4539177bdf4446132863b66960fdf0b02176e5fae7b70a3364840c"
+    sha256               x86_64_linux:      "ba6db6caea184960fb78adb9a63ba635e739c1cbd226c033e48cadc12756aba3"
   end
 
+  depends_on "cmake" => :build
   depends_on "docbook-xsl" => :build
   depends_on "meson" => :build
   depends_on "ninja" => :build
@@ -34,6 +33,8 @@ class Waffle < Formula
     depends_on "systemd"
     depends_on "wayland"
   end
+
+  deny_network_access!
 
   def install
     args = %w[

@@ -1,8 +1,8 @@
 class Pdfcpu < Formula
   desc "PDF processor written in Go"
   homepage "https://pdfcpu.io"
-  url "https://github.com/pdfcpu/pdfcpu/archive/refs/tags/v0.11.1.tar.gz"
-  sha256 "f92a3c0953acf4dc8d6e6c39fa89053f9e506ed1cbb1dcac13ea25ca03da8f03"
+  url "https://github.com/pdfcpu/pdfcpu/archive/refs/tags/v0.16.4.tar.gz"
+  sha256 "d10377ca44063427b86732b2cbb110b56d10311e8961bf402889baa942d979ff"
   license "Apache-2.0"
 
   livecheck do
@@ -11,19 +11,24 @@ class Pdfcpu < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3460ddd5ac0731fcbe8360bd4073dda88b3ad1584c95e04a4f10d6ad7f3ea384"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3460ddd5ac0731fcbe8360bd4073dda88b3ad1584c95e04a4f10d6ad7f3ea384"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3460ddd5ac0731fcbe8360bd4073dda88b3ad1584c95e04a4f10d6ad7f3ea384"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ec2cfb6966da2ba98a5d6d2a005f2583b7a7f01eee11d99de45da87247eaf383"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "82c913aea72e972eeac04f67b2c8da26e13406287c2bf3663f6c3d61d1fcff56"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "245a80d951be6fc212e1898d3f5bee33c771b1683d25d5a5b7fdfa49015f917b"
+    manifest_sha256 "835d9bdbb1d3bd52defb5d420d9367814cb744bd91f687bffa6b1edd750579f7"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d0d57692e77c6b626c1fd3096d7ec10dc995732793641c2d75dac72f76ff353b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d0d57692e77c6b626c1fd3096d7ec10dc995732793641c2d75dac72f76ff353b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d0d57692e77c6b626c1fd3096d7ec10dc995732793641c2d75dac72f76ff353b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b66fbecbc66cf4280de42688a12788138d85a0d61a8dd90a91971cd837a67da1"
+    sha256 cellar: :any,                 x86_64_linux:      "19cc3fdf8c7d927f6454dd4b2aa849e513623ddbd3cd3e77ba09c897b5429809"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X main.version=#{version}
       -X github.com/pdfcpu/pdfcpu/pkg/pdfcpu.VersionStr=#{version}
       -X main.commit=#{tap.user}
@@ -40,6 +45,7 @@ class Pdfcpu < Formula
     end
     # basic config.yml
     config_file.write <<~YAML
+      schemaVersion: 1
       reader15: true
       validationMode: ValidationRelaxed
       eol: EolLF
@@ -58,6 +64,6 @@ class Pdfcpu < Formula
                 Page sizes: 500.00 x 800.00 points
     EOS
 
-    assert_match "validation ok", shell_output("#{bin}/pdfcpu validate #{test_fixtures("test.pdf")}")
+    assert_match "validation ok", shell_output("#{bin}/pdfcpu validate #{test_fixtures("test.pdf")} 2>&1")
   end
 end

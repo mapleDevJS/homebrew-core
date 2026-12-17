@@ -1,25 +1,25 @@
 class Reproc < Formula
   desc "Cross-platform (C99/C++11) process library"
-  homepage "https://github.com/DaanDeMeyer/reproc"
-  url "https://github.com/DaanDeMeyer/reproc/archive/refs/tags/v14.2.5.tar.gz"
-  sha256 "69467be0cfc80734b821c54ada263c8f1439f964314063f76b7cf256c3dc7ee8"
+  homepage "https://github.com/daandemeyer/reproc"
+  url "https://github.com/daandemeyer/reproc/archive/refs/tags/14.2.8.tar.gz"
+  sha256 "27c3b452bfc419a2deda23969aa10c77909c4ff9e71c549eb65d09ae6aa7aa32"
   license "MIT"
+  compatibility_version 1
   head "https://github.com/DaanDeMeyer/reproc.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:    "a9dc4b5152435ee4d4d0a3507837b170a60b74bc69c62942d790a475a799e20e"
-    sha256 cellar: :any,                 arm64_sequoia:  "d0c6ae20f545beb6bcdf1cef7492705e3ee5985c17799f43d4877d5d4c69db2c"
-    sha256 cellar: :any,                 arm64_sonoma:   "4d56ba8e140f0ec062188d880a89853361a324a276042f87dfd7534879a8c1f1"
-    sha256 cellar: :any,                 arm64_ventura:  "95bc077fda0d3238e9a6d7bee628adcc5cf3fd90268b8e4ee96c97e075d97f74"
-    sha256 cellar: :any,                 arm64_monterey: "55aebee60bafdc235d68c900974ae1f27eb06e359fd760c2e90772d8bb783b2f"
-    sha256 cellar: :any,                 sonoma:         "d3c2d756ae1b3b10b4c5d4d4f820612a7d47b5c0a028b19da44bc730dbe3f862"
-    sha256 cellar: :any,                 ventura:        "12c715872d3f5471d6290cd8e9500caca92f5cd366d66c27a5a97deb5d7621eb"
-    sha256 cellar: :any,                 monterey:       "7da06d575b4806cf58d434e9a86194173dd19eb30e7c34d08850da3124d61123"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "cbfbe1cfa82ec3ccb364ab971a8d7dcfaacd98c708a57f1c3b4031381e745896"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "693fb2c4503373a230ecae82f0b78cf91c2c83da3d7e16bb88c4d7efc86b7fae"
+    manifest_sha256 "88c948d721baab4e6402bd9fc83b34005ee0ce311975c98955d7575dfd981914"
+    sha256 cellar: :any, arm64_golden_gate: "e9b8ee38d5e6e0273c2dad738f19588da3e5c6f9de5993e0d44452caa417d8bb"
+    sha256 cellar: :any, arm64_tahoe:       "27f18791b89468ce7d3758a08063347709566ad357f3401a0261de11227a54e7"
+    sha256 cellar: :any, arm64_sequoia:     "054a5692de1f7f7e626e0eb099f04e746de117f26660b52891097c9a1e7fb768"
+    sha256 cellar: :any, arm64_sonoma:      "749a780b152fdc954e22bbcf9e012302600fc1412e4b58c30a654a52d2b77720"
+    sha256 cellar: :any, arm64_linux:       "80ee42036c3ad55342d07b82905a35f67f3835bf7b00b9a3f71587e9064a7a31"
+    sha256 cellar: :any, x86_64_linux:      "f2cede72d8fd93d40c627137bb45bc3b8a7193f2d64f2bbc8d9dcb9ec40b77ab"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     args = *std_cmake_args << "-DREPROC++=ON"

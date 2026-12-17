@@ -1,20 +1,26 @@
 class Yamlresume < Formula
   desc "Resumes as code in YAML"
   homepage "https://github.com/yamlresume/yamlresume"
-  url "https://registry.npmjs.org/yamlresume/-/yamlresume-0.12.2.tgz"
-  sha256 "17e8c6e63671f26af7e70145a5f19af4aafd620433675af7b793e7ec340f92c4"
+  url "https://registry.npmjs.org/yamlresume/-/yamlresume-0.20.0.tgz"
+  sha256 "d4304eb17e2c409bd01940b975670831dee3690258f0302f15ed84e3889e5a69"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7fda998acfcec97483c05bdc7b46bcf8fbd82540f4c9bb3c9f66d9bdf086f55c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "83dd4927be0117cea4c6c2bff79a777da9b8d78447c74a3e64043890b77522df"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "83dd4927be0117cea4c6c2bff79a777da9b8d78447c74a3e64043890b77522df"
-    sha256 cellar: :any_skip_relocation, sonoma:        "305df97afefc00d822b98fbc40c18af791b7d900e6a52116306ee4a93d1bd365"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b9b357c8b999ff054652605ce1094626fee1875beb422061752001c54220656e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b9b357c8b999ff054652605ce1094626fee1875beb422061752001c54220656e"
+    manifest_sha256 "84e0daf25ed674e02584de01f609eb30cd1b9bcf8bfda63cac93183996f62a7e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "fd0ce9e1a6938c1fa9562f1b3c77b1fb3c75d36294f1455f8304da224f5adba7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fbb45b910fa55721d2bcf1fef7256c0911b6e89ef662faeb2fe3ad87c959f6e4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "45edada50dd05d443315de8abde04b3dae24728c928a764947e1fa94d9432788"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "01b536d570e54e48ab0692d120a44201a9475c65f2d1dcb5a6d85e98450a0b29"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "01b536d570e54e48ab0692d120a44201a9475c65f2d1dcb5a6d85e98450a0b29"
   end
 
   depends_on "node"
+
+  on_linux do
+    depends_on "fontconfig" # for font-list to run fc-list
+  end
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args
@@ -22,9 +28,11 @@ class Yamlresume < Formula
 
     return unless OS.mac?
 
-    node_modules = libexec/"lib/node_modules/yamlresume/node_modules"
-    %w[fontlist fontlist2].each do |file|
-      deuniversalize_machos node_modules/"font-list/libs/darwin"/file
+    # Replace prebuilt binary by compiling based on upstream build script:
+    # https://github.com/oldj/node-font-list/blob/master/scripts/build-darwin.sh
+    cd libexec/"lib/node_modules/yamlresume/node_modules/font-list/libs/darwin" do
+      rm("fontlist")
+      system ENV.cc, "fontlist.m", "-framework", "AppKit", "-framework", "Foundation", "-o", "fontlist"
     end
   end
 

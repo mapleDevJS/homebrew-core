@@ -1,15 +1,14 @@
 class Qtgraphs < Formula
   desc "Provides functionality for 2D and 3D graphs"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtgraphs-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtgraphs-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtgraphs-everywhere-src-6.11.0.tar.xz"
-  sha256 "df6fcb48c0a558fdf964a7d4b52e740760fd7bbd0f7a5d9aff571050f476b15b"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtgraphs-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtgraphs-everywhere-src-6.12.1.tar.xz"
+  sha256 "41bf52c13ab64e69037604187ba8d20463b9d1db292d8e2ad89e1be04a14298d"
   license all_of: [
     "GPL-3.0-only",
     "BSD-3-Clause", # *.cmake
   ]
-  compatibility_version 1
+  compatibility_version 2
   head "https://code.qt.io/qt/qtgraphs.git", branch: "dev"
 
   livecheck do
@@ -17,12 +16,12 @@ class Qtgraphs < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b3828723b7363e794a87386e89ca414911716e6fb1fdf1b915bc458c0ddeffde"
-    sha256 cellar: :any,                 arm64_sequoia: "73d6529c99682efad9d1e261b873e9cc8d119f02ace68f5cfa19a036e2de0ceb"
-    sha256 cellar: :any,                 arm64_sonoma:  "b3da06b96fddb0f6700a1743f0da62af3eaa31c9b430d4c8089c9d60882852ec"
-    sha256 cellar: :any,                 sonoma:        "ae72b3ddfe049e433b1fb6ca29289882c481203aade368740ca4373d49e0f68f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "18d52cef1f439420a3af5cd4d4a9fbd82650bafb0e49b8c80e82454c9dfcce42"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0b850f868e8bd3bb4dc1a4e6865d21ae25a52fd2f6045ea5d012666b9b2063f4"
+    manifest_sha256 "8ed86dbe6d1feaa14aa9209047ad2e5dd4ec18faf03981aa7fad9b83327ffc56"
+    sha256 cellar: :any, arm64_golden_gate: "cfae3cd4bdc49293734dc9d1b21d5863fe2cf13a24444557fc22d887e42a64ee"
+    sha256 cellar: :any, arm64_tahoe:       "c8551772ae58fb02325eb1f70cd4db60eb7e7000ae05968eeaf7a1d81ac03b09"
+    sha256 cellar: :any, arm64_sequoia:     "44f438fdae4f12bd5db0e519480816640d8eee2ce73b2f79ba57ffc0c90a3139"
+    sha256 cellar: :any, arm64_linux:       "9f949042ad521d54154f343a52af5ee01da433f837211e85cf22eea222d87dcb"
+    sha256 cellar: :any, x86_64_linux:      "b939b93ff0ad31d17f04ba5ba722f086314149a952025ba3f948c630ffe8678c"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -36,6 +35,8 @@ class Qtgraphs < Formula
   on_macos do
     depends_on "qtshadertools"
   end
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -90,7 +91,7 @@ class Qtgraphs < Formula
 
     ENV.delete "CPATH" if OS.mac?
     mkdir "qmake" do
-      system Formula["qtbase"].bin/"qmake", testpath/"test.pro"
+      system formula_opt_bin("qtbase")/"qmake", testpath/"test.pro"
       system "make"
       system "./test"
     end

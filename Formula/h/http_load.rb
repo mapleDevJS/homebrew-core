@@ -14,7 +14,7 @@ class HttpLoad < Formula
       # Convert date-based version from 09Mar2016 format to 20160309
       page.scan(regex).map do |match|
         date_str = match&.first
-        date_str ? Date.parse(date_str)&.strftime("%Y%m%d") : nil
+        Date.parse(date_str)&.strftime("%Y%m%d") if date_str
       end
     end
   end
@@ -23,6 +23,7 @@ class HttpLoad < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "0e5a0672b41154c0027a271de984425bcac63350052caedbe887fa0847646af4"
     sha256 cellar: :any,                 arm64_tahoe:    "5b5b959ce2f9aae731f7234d123194dfc5694d31b1dcd505b98546a0bbec14f7"
     sha256 cellar: :any,                 arm64_sequoia:  "3d19f59b28f7f602e80aef16d2455d98513a6886a58910287ac5845bdcd9733b"
     sha256 cellar: :any,                 arm64_sonoma:   "185664add7e628ad4614228aef6bf0b18356077ddd71abf3eae39ae12a2e2d03"
@@ -33,23 +34,28 @@ class HttpLoad < Formula
     sha256 cellar: :any,                 ventura:        "a6416934e52f12730249f9175afefb89dda92f939aa880961b48613561eeb124"
     sha256 cellar: :any,                 monterey:       "03949d76fa9a565a4e52e3219a097eef0453bb082a77674a16a66e407f6bba24"
     sha256 cellar: :any,                 big_sur:        "04650d6cbf5dce7109ed1ce45a1bad45ae6d2706d3b5dd2baf411b198a3c5e27"
-    sha256 cellar: :any,                 catalina:       "6989c80f8d5213ed9e9586707e8ce2ab503b5d7bf6d10fadddd8bc310575f452"
     sha256 cellar: :any_skip_relocation, arm64_linux:    "21d002bd2aa7f0c6f9bb57c13777d961e01a3e149769017c6ed91cb4a1ea0f1c"
     sha256 cellar: :any_skip_relocation, x86_64_linux:   "5172c491fea4e76a68983d8fe6563a97e2ed2bef73b6bb0c95f5290282343116"
   end
 
+  # Upstream repo url is only available via http.
+  disable! date: "2026-07-24", because: :repo_removed
+
   depends_on "openssl@3"
+
+  allow_network_access! [:build, :test]
 
   def install
     bin.mkpath
     man1.mkpath
 
+    openssl_prefix = dep("openssl").opt_prefix
     args = %W[
       BINDIR=#{bin}
       LIBDIR=#{lib}
       MANDIR=#{man1}
       CC=#{ENV.cc}
-      SSL_TREE=#{Formula["openssl@3"].opt_prefix}
+      SSL_TREE=#{openssl_prefix}
     ]
 
     inreplace "Makefile", "#SSL_", "SSL_"

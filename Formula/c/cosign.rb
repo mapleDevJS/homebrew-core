@@ -2,26 +2,31 @@ class Cosign < Formula
   desc "Container Signing"
   homepage "https://github.com/sigstore/cosign"
   url "https://github.com/sigstore/cosign.git",
-      tag:      "v3.0.5",
-      revision: "479147a4df05f31be48aeb2b3a9d32dfc35ba877"
+      tag:      "v3.1.6",
+      revision: "252f10a80ba871152a12e5ee324ad1e02c85d079"
   license "Apache-2.0"
   head "https://github.com/sigstore/cosign.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7909fb08cd09e38f7db5067a47087b9d09dc565555b5892364f553dd3bc2c88c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "860244663c3e158fd0bbf55d1fed0c67038601da6721e6676f24b263bf3232ee"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "51c6945a7199b3b48f28767aaad8c789d0a319911c75e8048e88d0235a5c6000"
-    sha256 cellar: :any_skip_relocation, sonoma:        "3311cd7b07ed6b5b3fd0ed80200e8017946652360a1e231071b6365eeb1876aa"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e2e490f63c35d60b34ed2c8b7670cc2fef0457b0dc65499358cbf1aa07e2c443"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a7a99a90da3bdc293d6b7bf14f0d889691f17c7527ef961a6bd011ea9320bc76"
+    manifest_sha256 "7c86d6e442fb465b06f6338d77baca58f31645c38cb41672281811453a1c1a22"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "48551a51ac041e96a674992554f393815ba533b5b2cace343c0f32e014d93947"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "48551a51ac041e96a674992554f393815ba533b5b2cace343c0f32e014d93947"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "48551a51ac041e96a674992554f393815ba533b5b2cace343c0f32e014d93947"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "3aa3e7d393134b87e3240b70d16e96c8bf0c9cc846ed76d24ab255d9be1d854f"
+    sha256 cellar: :any,                 x86_64_linux:      "7cba90acb6001e949e3bf7c4595f326a814b63ad51c6129f8e61ca44ca8c5efc"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     pkg = "sigs.k8s.io/release-utils/version"
     ldflags = %W[
-      -s -w
       -X #{pkg}.gitVersion=#{version}
       -X #{pkg}.gitCommit=#{Utils.git_head}
       -X #{pkg}.gitTreeState="clean"

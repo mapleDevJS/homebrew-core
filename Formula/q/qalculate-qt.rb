@@ -1,18 +1,18 @@
 class QalculateQt < Formula
   desc "Multi-purpose desktop calculator"
   homepage "https://qalculate.github.io/"
-  url "https://github.com/Qalculate/qalculate-qt/releases/download/v5.10.0/qalculate-qt-5.10.0.tar.gz"
-  sha256 "961d3e6e1718485d2ed23b7f3d065462eac977a087fd12082edc6627b00f8c50"
+  url "https://github.com/Qalculate/qalculate-qt/releases/download/v5.13.0/qalculate-qt-5.13.0.tar.gz"
+  sha256 "b6cc1fcf51b2e1fec917d06d7ead608f45cb1f090527ef2aaa4706f0c4247b5f"
   license "GPL-2.0-or-later"
   head "https://github.com/Qalculate/qalculate-qt.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "905a016e7290b91393e8ca908ea6f530d95e821225e6074e5600549e1c99a29a"
-    sha256 cellar: :any,                 arm64_sequoia: "14b4117a9a26bc2e8be58e10662cab2f74821bbcfcd8a7803147b9e21818ce70"
-    sha256 cellar: :any,                 arm64_sonoma:  "3acfb701a3c529a3e77227a745c95efc7d3441126cef72ea31de3855c1473920"
-    sha256 cellar: :any,                 sonoma:        "a3ad2048cd6dff0defd061ce38b4eda1b08e9a2e6fb29b930dcc4cbe77df2ac3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "22a695008554c07791020ee845c654ba6700d77ffe0f826b8de56b1598d2f09c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8a8315bf03a7c2b8825646eb35bc946039eb3296a8a64c393e3dfac25a746561"
+    manifest_sha256 "f3bc696f88045714eac3b81a6c6d3cc6b0576bef7d9435b81621b724e1f8d4a2"
+    sha256 cellar: :any, arm64_golden_gate: "c8201eb801250bc7650fde43eaf45e4f6b74b2d5e9f875aec5f5edf9dc2ab5b5"
+    sha256 cellar: :any, arm64_tahoe:       "c8201eb801250bc7650fde43eaf45e4f6b74b2d5e9f875aec5f5edf9dc2ab5b5"
+    sha256 cellar: :any, arm64_sequoia:     "d19947c29f17e1783e187b95a10c980fd44cdb699ee2b5e57746cb4befe9f110"
+    sha256 cellar: :any, arm64_linux:       "d703658dac8c80132d633068fbd0d6005460cf11dae3ee771b1f3c1b30e5c10d"
+    sha256 cellar: :any, x86_64_linux:      "980f4f7a9e7850c2e1178e1073cfe1a3e4f22d98759bc75c4035e93fbbc6756c"
   end
 
   depends_on "pkgconf" => :build
@@ -26,8 +26,10 @@ class QalculateQt < Formula
     depends_on "mpfr"
   end
 
+  deny_network_access!
+
   def install
-    system Formula["qtbase"].bin/"qmake", "qalculate-qt.pro"
+    system formula_opt_bin("qtbase")/"qmake", "qalculate-qt.pro"
     system "make"
     if OS.mac?
       prefix.install "qalculate-qt.app"

@@ -1,8 +1,8 @@
 class TyposLsp < Formula
   desc "Language Server for typos-cli"
   homepage "https://github.com/tekumara/typos-lsp"
-  url "https://github.com/tekumara/typos-lsp/archive/refs/tags/v0.1.51.tar.gz"
-  sha256 "8862ab28e57faa4447c90b0a6cc615300f4333f223ecab7a34d4cf813f4c11d5"
+  url "https://github.com/tekumara/typos-lsp/archive/refs/tags/v0.1.59.tar.gz"
+  sha256 "6fd3b5d3a5bdc099280827e2a9a43ac0bd979f6bd1308e663b8a5a57ba8d1e16"
   license "MIT"
 
   livecheck do
@@ -11,15 +11,21 @@ class TyposLsp < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "daaf41931ca6b20ae874b85f1acf6dcd1dc9851084618596f2e7e50683b32522"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cda581a8c92947131e96dc996171a12539e1765c155edca7c83776087f06b99d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9ece41e7502014545b8cd2ca60854d78386911849e1bb9740081393352812375"
-    sha256 cellar: :any_skip_relocation, sonoma:        "381ca6aa6326ae4de1444f58a364bbb18733f9aa2246c8c434305b5a71e1526d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "549f5d97585f4cad1f6210917c8f7d16e6d347a456b2bbf6971cfa48a1f72069"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5a1bbdce412d05bf49c1d3f097d69b775db0421125812596e067d6b342964b91"
+    manifest_sha256 "75b570dd06a65ada2731577774840bf77653c9bb015f52e37933f8e3f9c5323d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c57021aeb34a87ded3bf7383532db140d790a4245af7b509592a607738dd14eb"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "78bb2a95d28e1c520a15a119965124652706b1b4957a3086597cbeae39322da1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6dfc16f7e9c628ffc02053720b59f8a8fcf82055c1e7bf1360aa5d84c8621261"
+    sha256 cellar: :any,                 arm64_linux:       "3e2978141b703dd51904207f8f48cad91f49005a4aa2a4d5ce8a556206d86ece"
+    sha256 cellar: :any,                 x86_64_linux:      "47ba05b22cc584ae3057e936bf923519b7c954814d7b3e630bb658a0a30a00c6"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "crates/typos-lsp")

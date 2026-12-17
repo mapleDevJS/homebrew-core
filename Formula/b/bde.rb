@@ -1,8 +1,8 @@
 class Bde < Formula
   desc "Basic Development Environment: foundational C++ libraries used at Bloomberg"
   homepage "https://github.com/bloomberg/bde"
-  url "https://github.com/bloomberg/bde/archive/refs/tags/4.37.0.0.tar.gz"
-  sha256 "28dfdf953f3a6864bd7b1fc97cda7ab47ef6949e4c052a1f4adcfa469a4f5021"
+  url "https://github.com/bloomberg/bde/archive/refs/tags/4.39.0.0.tar.gz"
+  sha256 "032ecb934810137bb889d036c0bf038dc7e70a01bf72b6ea39b72d0b1583c6b3"
   license "Apache-2.0"
 
   livecheck do
@@ -11,27 +11,32 @@ class Bde < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8d6e784c41640c6b2a9b7dcb7e85a8bbd7eeb0d74487e9cad69e2a21cdd66fc1"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "9778317d4b9df7e2b3699a1dc4b50152b442f02ced6d67bfb3318429ecee2b14"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a560426b57a1bc9e15f2806d42e74d2ac6e888636e3c3f339623ce1813d64ebd"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f7fe416abe94bfd7865070a37a67b90e5bcec3964209a80d871b08b7872bc942"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "46e95e8bc700169456c93be25f402124c65949623f4a97c346d42663c4fc6ad3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1be1b7a8eced7a65442ba03a670d2ec47bd8bf8366f8c56b159b385e85b6eeca"
+    manifest_sha256 "9884610c72a307c671bab291fcf0e7e2d96db8b0716dbca7dc9c482ec019b552"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "79200c0274a1c6c04b9233f9542ffefbff1553188629aa6f5a20aa2928980350"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c334c1fffe29a3094ab97c99710f7e3f464bd0065a4126d0223aa370690f6012"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "32c19f0f204da5d6e9c3b5fcf58b692c9709fd39c17a862995cb2bd913eb3e31"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "5a1786cc049dcd2d8618856ecacdb9ee0e28c56591fd7822fd64a9c5a7a513c3"
+    sha256 cellar: :any_skip_relocation, sonoma:            "0c74972577e88987a5df9be49c00c8f0d993dcf629f1ff8d63793d84b995ce9a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "45c0fc3e78953e80d680ae2b7d5972a959d733a77870cdb32ce4dfb6a5ccbc2f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "c26b17b9a0cb3d1d47e6157daaf3cb829c90538b05e595cfd4754c48567d3531"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
-  depends_on "python@3.14" => :build
   depends_on "pcre2"
 
+  uses_from_macos "python" => :build
+
   resource "bde-tools" do
-    url "https://github.com/bloomberg/bde-tools/archive/refs/tags/4.37.0.0.tar.gz"
-    sha256 "37c0ad6fef5a7f4374005cf7a5310b05380b638b7cec62f4179b6545798ac5f7"
+    url "https://github.com/bloomberg/bde-tools/archive/refs/tags/4.39.0.0.tar.gz"
+    sha256 "e0917609ac4315387ea4f24e96e97f89a438bb7909ae1c12952f7d7b242ee197"
 
     livecheck do
       regex(/^v?(\d+\.\d+\.\d+\.\d+)$/i)
     end
   end
+
+  deny_network_access!
 
   def install
     (buildpath/"bde-tools").install resource("bde-tools")
@@ -45,7 +50,9 @@ class Bde < Formula
     args = %W[
       -DBdeBuildSystem_DIR=#{buildpath}/bde-tools/BdeBuildSystem/
       -DCMAKE_INSTALL_RPATH=#{rpath}
-      -DPython3_EXECUTABLE=#{which("python3.14")}
+      -DPython3_EXECUTABLE=#{which("python3")}
+      -DCMAKE_CXX_STANDARD=17
+      -DCMAKE_CXX_FLAGS=-fsized-deallocation
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
@@ -65,7 +72,7 @@ class Bde < Formula
         return 0;
       }
     CPP
-    system ENV.cxx, "-I#{include}", "test.cpp", "-L#{lib}", "-lbsl", "-o", "test"
+    system ENV.cxx, "test.cpp", "-o", "test", "-std=c++17", "-I#{include}", "-L#{lib}", "-lbsl"
     system "./test"
   end
 end

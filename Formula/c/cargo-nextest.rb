@@ -1,8 +1,8 @@
 class CargoNextest < Formula
   desc "Next-generation test runner for Rust"
   homepage "https://nexte.st"
-  url "https://github.com/nextest-rs/nextest/archive/refs/tags/cargo-nextest-0.9.132.tar.gz"
-  sha256 "5d51ce1d10b90551ed5c56d436cb57b1d671521a7c00f8df209e541f26d9735d"
+  url "https://github.com/nextest-rs/nextest/archive/refs/tags/cargo-nextest-0.9.154.tar.gz"
+  sha256 "a28b89f691c23ad41b0181598be87863878dc1b2be4a8e24716abbe39c6e6205"
   license "Apache-2.0"
 
   livecheck do
@@ -11,16 +11,23 @@ class CargoNextest < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "87d383ccc9d1279b5bc383eb2f3734410e09739f13bd9f7207ade9a8593450b0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "804cbf4bcf1f8d79d8eabbbd18929535640a1f3b5d8d520c3a65fd40c605c21c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0767f70a000a528d16ac68a12ac01505fe38eeb5cbb588585722d12df7a2f47c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "46bc6a47a39244962f3f2137f195d5059d4bc9a2e743a6d4596eca9a1aa466df"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1dc4e040f4f94b54f95e01f5a2ba65a1b53bae320c2ad7d523ff740bda23010b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3e05c13ee52ec8fcef66392527991860c593d93c4a9b36762a4e474c0d3eb7fd"
+    manifest_sha256 "802a1a550490668ffa3f1d87923a19c9239ee25917ae57063d66b643edade523"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d304b0e6eb1a66021a8fd9e5bc9f1f8f9b5388f76374f54f64c171621f0e3106"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b28081193f2a461bae4d01822342b440240e5d1ed9d80409cfd53506b0fa80c0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "522e8c24135928b800bba4aa6d7aeb7271851521f6b31bf20203e92539908f50"
+    sha256 cellar: :any,                 arm64_linux:       "d8dfb66721d7a4d83ad27e20968fe9f1dc09f5a6e137fc6e83508c01eff8fcf9"
+    sha256 cellar: :any,                 x86_64_linux:      "dff9120cf9aeb5f5733a58a4848ea398c64dd760904c53acde386fca75d8dbc3"
   end
 
   depends_on "rust" => :build
   depends_on "rustup" => :test
+
+  # Test downloads a beta Rust toolchain via rustup
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     features = "default-no-update"
@@ -30,7 +37,7 @@ class CargoNextest < Formula
   test do
     # Show that we can use a different toolchain than the one provided by the `rust` formula.
     # https://github.com/Homebrew/homebrew-core/pull/134074#pullrequestreview-1484979359
-    ENV.prepend_path "PATH", Formula["rustup"].bin
+    ENV.prepend_path "PATH", formula_opt_bin("rustup")
     system "rustup", "set", "profile", "minimal"
     system "rustup", "default", "beta"
 

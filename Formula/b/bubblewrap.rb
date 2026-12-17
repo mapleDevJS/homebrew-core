@@ -1,14 +1,16 @@
 class Bubblewrap < Formula
   desc "Unprivileged sandboxing tool for Linux"
   homepage "https://github.com/containers/bubblewrap"
-  url "https://github.com/containers/bubblewrap/releases/download/v0.11.1/bubblewrap-0.11.1.tar.xz"
-  sha256 "c1b7455a1283b1295879a46d5f001dfd088c0bb0f238abb5e128b3583a246f71"
+  url "https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz"
+  sha256 "0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d"
   license "LGPL-2.0-or-later"
+  compatibility_version 1
   head "https://github.com/containers/bubblewrap.git", branch: "main"
 
   bottle do
-    sha256 arm64_linux:  "df264ce4807ba6b860413922a6f909bec7eb9d5504f5d43eff6a5887ffe4b667"
-    sha256 x86_64_linux: "dec07be5986cf88933f118080f10834795fd06263c3fa6aa04719fd1ed7caf7a"
+    manifest_sha256 "d8c26abed6e6af2530db280f1ddc0d33f53d5b8a5614782480bbc36a394a4aaf"
+    sha256 cellar: :any, arm64_linux:  "b3965b5d1e69038737c0dac498ef81a9bc57ca79f95dc8d10c36d836df6e0379"
+    sha256 cellar: :any, x86_64_linux: "da3a3a91ad64cb5b5cdd04155078beba042160ebe81b0381bfbb0fcb795b16c6"
   end
 
   depends_on "docbook-xsl" => :build
@@ -20,8 +22,14 @@ class Bubblewrap < Formula
   depends_on "libcap"
   depends_on :linux
 
+  deny_network_access!
+
   def install
-    args = %w[
+    # Meson modifies RPATHs during install but cannot handle paths injected by
+    # our shim and results in a non-relocatable binary. Instead, we can remove
+    # the shim RPATHs and pass them via the available meson option.
+    args = %W[
+      -Dinstall_rpath=#{ENV.delete("HOMEBREW_RPATH_PATHS")}
       -Dselinux=disabled
     ]
     system "meson", "setup", "build", *args, *std_meson_args

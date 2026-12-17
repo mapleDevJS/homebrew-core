@@ -1,25 +1,31 @@
 class TrzszSsh < Formula
-  desc "Alternative ssh client with additional features to meet your needs"
-  homepage "https://trzsz.github.io/ssh"
-  url "https://github.com/trzsz/trzsz-ssh/archive/refs/tags/v0.1.24.tar.gz"
-  sha256 "8c7ef4ace4c7aed564f447f3f91142367f782eef87b58a95f587480ca1ae08ba"
+  desc "Highly OpenSSH-compatible client with extended features"
+  homepage "https://trzsz.github.io/tssh"
+  url "https://github.com/trzsz/trzsz-ssh/archive/refs/tags/v0.1.29.tar.gz"
+  sha256 "4408da4e7b3b716114524d3ea21964bed7f336227bf80d2012b5b5c7827b4cbf"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f5ed283aba0b804c2cb5c97e23b6129e0dbba74a5d531d81914679349e142265"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f5ed283aba0b804c2cb5c97e23b6129e0dbba74a5d531d81914679349e142265"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f5ed283aba0b804c2cb5c97e23b6129e0dbba74a5d531d81914679349e142265"
-    sha256 cellar: :any_skip_relocation, sonoma:        "40a483218088b4650b3daccd27900b30c8e5476bd4ff48dc817f9fb9e39c6773"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4c7ff339a7ea7d6883cbf8beb71b879b4e5d0121e7ebae8f1d2c5a4b7c5de5d8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "aa6aa165501893dcd974e973f0e8c702dbd8d7e1ec665ff7277fa5eeb39d7317"
+    manifest_sha256 "fa45ba2678fdea04365c102a45a90d1aad0a50727f82485f36372d99c2dfabbf"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "cd85e56bbea2b4f064fed4fae9772927194375851023cfe99633cc27f8426626"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "cd85e56bbea2b4f064fed4fae9772927194375851023cfe99633cc27f8426626"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cd85e56bbea2b4f064fed4fae9772927194375851023cfe99633cc27f8426626"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "797e495faf3724d7c9e0ab96f653f4575fbf7d0642ca41f741a05492b21061d8"
+    sha256 cellar: :any,                 x86_64_linux:      "958da2434f449f9c52c7a8f17298d33c5a80a3d1b5505e796100bb0dd5cf6033"
   end
 
   depends_on "go" => :build
 
   conflicts_with "tssh", because: "both install `tssh` binaries"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w", output: bin/"tssh"), "./cmd/tssh"
+    system "go", "build", *std_go_args(output: bin/"tssh"), "./cmd/tssh"
   end
 
   test do

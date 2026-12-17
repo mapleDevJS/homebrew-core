@@ -1,59 +1,43 @@
 class Folly < Formula
   desc "Collection of reusable C++ library artifacts developed at Facebook"
-  homepage "https://github.com/facebook/folly"
-  url "https://github.com/facebook/folly/archive/refs/tags/v2026.03.30.00.tar.gz"
-  sha256 "8806a4574e5b26c12fcef4c938ecfbce5338907982200a2e85b5871ed7f43723"
+  homepage "https://github.com/meta/folly"
+  url "https://github.com/meta/folly/archive/refs/tags/v2026.12.14.00.tar.gz"
+  sha256 "87cf12bf04802351507e9da47633d14dc9bbca6c0bd293c7742d2d730543f6ee"
   license "Apache-2.0"
   compatibility_version 1
-  head "https://github.com/facebook/folly.git", branch: "main"
+  head "https://github.com/meta/folly.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "2a383c0d8f56df890169a3f80797ca861d4bc118b7ccf2d005d5473b961805d9"
-    sha256 cellar: :any,                 arm64_sequoia: "7165c1eb6d03270449802b6135832b6b3e81412df60efe2696317f54fd8667c9"
-    sha256 cellar: :any,                 arm64_sonoma:  "d6a0fb4209586836e1c3dd069c2ee081126766f465d0b4027a400c7f77902f08"
-    sha256 cellar: :any,                 sonoma:        "9b98ea6f5130a2a0428ea3d0ea49de8a330fff887335b1390b8b369223fe631e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cd866909d98e696cc912205fdb2d2b6947c9d71566317246441d87cb228fec7b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c978892c5e6348cc0300f5160335fe39fc60365a71581a8134da9dc1fa55b90c"
+    manifest_sha256 "d96c1092935c29c4272bc2e3e1e955cc659a0fe17af5e19c40b0dae327d1901e"
+    sha256 cellar: :any, arm64_golden_gate: "a3622e022390c3b0f9b47e7be0b4e1b42e026c7e805e756defe1c769f4716de0"
+    sha256 cellar: :any, arm64_tahoe:       "b2c697512229611a46162ef149547c7750a6b6a89f672c12717e56fe1b07a54f"
+    sha256 cellar: :any, arm64_sequoia:     "ce40ebc3132c748f2062f323e0af3c28662e44c6b623fc68156ea6fb493ff906"
+    sha256 cellar: :any, arm64_linux:       "69df0b961f4479ba7155267e28340b38c746e22126c9bce45f17c2d6951de7dd"
+    sha256 cellar: :any, x86_64_linux:      "6867250a7fb2335be361fb2ad0e92742e725472d713dde5137e6608e5813539c"
   end
 
   depends_on "cmake" => :build
   depends_on "fast_float" => :build
   depends_on "pkgconf" => :build
   depends_on "boost"
-  depends_on "double-conversion"
   depends_on "fmt"
   depends_on "gflags"
   depends_on "glog"
   depends_on "libevent"
   depends_on "libsodium"
   depends_on "lz4"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "snappy"
   depends_on "xz"
   depends_on "zstd"
 
   uses_from_macos "bzip2"
 
-  on_macos do
-    depends_on "llvm" if DevelopmentTools.clang_build_version <= 1100
-  end
-
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
-  fails_with :clang do
-    build 1100
-    # https://github.com/facebook/folly/issues/1545
-    cause <<~EOS
-      Undefined symbols for architecture x86_64:
-        "std::__1::__fs::filesystem::path::lexically_normal() const"
-    EOS
-  end
-
-  # Workaround for arm64 Linux error "Missing variable is: CMAKE_ASM_CREATE_SHARED_LIBRARY"
-  # Ref: https://github.com/facebook/folly/pull/2562#issuecomment-3988207056
-  patch :DATA
+  deny_network_access!
 
   def install
     args = %w[
@@ -91,20 +75,3 @@ class Folly < Formula
     system "./test"
   end
 end
-
-__END__
-diff --git a/folly/external/aor/CMakeLists.txt b/folly/external/aor/CMakeLists.txt
-index e07e58745..1429f54e9 100644
---- a/folly/external/aor/CMakeLists.txt
-+++ b/folly/external/aor/CMakeLists.txt
-@@ -20,6 +20,10 @@
- # Linux ELF directives (.size, etc.) that Darwin's assembler doesn't support
- if(IS_AARCH64_ARCH)
- 
-+if(BUILD_SHARED_LIBS)
-+  set(CMAKE_ASM_CREATE_SHARED_LIBRARY ${CMAKE_C_CREATE_SHARED_LIBRARY})
-+endif()
-+
- folly_add_library(
-   NAME memcpy_aarch64
-   SRCS

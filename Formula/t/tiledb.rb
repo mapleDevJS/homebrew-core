@@ -1,10 +1,11 @@
 class Tiledb < Formula
   desc "Universal storage engine"
   homepage "https://tiledb.com/"
-  url "https://github.com/TileDB-Inc/TileDB/archive/refs/tags/2.30.0.tar.gz"
-  sha256 "c5f94da6de0e0f93925f7ad107bd80fef0615f9b3d111a5bae245f75b1fcc173"
+  url "https://github.com/TileDB-Inc/TileDB/archive/refs/tags/2.30.1.tar.gz"
+  sha256 "36381f9eaa2a6defc8990aa1a95d1f0e87971748a50bf6fb705bf032ac7384cf"
   license "MIT"
   revision 1
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -12,13 +13,12 @@ class Tiledb < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "54fd33027f3080b795d9bb20f7fa69bf04f569812d86fbfe87cf1ccb27c9d59f"
-    sha256 cellar: :any,                 arm64_sequoia: "9a296a2fc9496cf3a0a02ca911b8ddd00519889bd959c8e326bf1f30c43b1856"
-    sha256 cellar: :any,                 arm64_sonoma:  "d3d0f806307d8f777c41c035d59e2193d809e1915b7e35e27a271c596f6ae87c"
-    sha256 cellar: :any,                 sonoma:        "cbcbbdbfadddc8ad1db6f24856e3c7db00da6916da39e5db2860ce2a020ac501"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "42d8601468572ca286e43ebf0aba0ef95ed81448731819881ea538c04b25e975"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9dd9ab013c19d5bfdb2dab16580134e17fe4b80a378fc8e87fa2358cf7fab2d4"
+    manifest_sha256 "2bf646a54119d7c47e6050d80783d90bb99077149f881c13a85d1a0d35f7a54d"
+    sha256 cellar: :any, arm64_golden_gate: "298d95be049b95731ce7e03a00aa8b857992d95e6eb690676048adb2f7377349"
+    sha256 cellar: :any, arm64_tahoe:       "f8dd6df4d325b33de752df5be73d5e9bde02f5a3407f6e26783d59b050e6e0a6"
+    sha256 cellar: :any, arm64_sequoia:     "ed4416fc2bc014863ba71f74e3b77e6d24abcce30aeda6226eb22ae85e394cac"
+    sha256 cellar: :any, arm64_linux:       "05014b6412c3c1f72ad34c4c89b5c884fab57d7a42ee6fb7c989e2a323e784ff"
+    sha256 cellar: :any, x86_64_linux:      "3eb0b22f290b82abb3b67cf67925ebf3ed0f7d79907dd8886498d9f4de2749b6"
   end
 
   depends_on "c-blosc2" => :build
@@ -27,7 +27,7 @@ class Tiledb < Formula
 
   depends_on "fmt"
   depends_on "lz4"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "spdlog"
   depends_on "webp"
   depends_on "zstd"
@@ -37,6 +37,16 @@ class Tiledb < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  # Fix version, remove in next release
+  patch do
+    url "https://github.com/TileDB-Inc/TileDB/commit/9a89804d24ca736a5baadcc0794c7edede2db1ad.patch?full_index=1"
+    sha256 "ea540d60699fc58432ccd0702989bcc1782b5d8f18d64c72548672f54197254b"
+    type :cherry_pick
+    resolves "https://github.com/TileDB-Inc/TileDB/pull/5793"
+  end
+
+  deny_network_access!
 
   def install
     args = %w[

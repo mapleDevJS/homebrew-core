@@ -1,18 +1,21 @@
 class Handbrake < Formula
   desc "Open-source video transcoder available for Linux, Mac, and Windows"
   homepage "https://handbrake.fr/"
-  url "https://github.com/HandBrake/HandBrake/releases/download/1.11.1/HandBrake-1.11.1-source.tar.bz2"
-  sha256 "4ff6a8a57c9b1cea51025306e313eee423b0fa1a8b7799aeaa8d4d7c457a7310"
+  url "https://github.com/HandBrake/HandBrake/releases/download/1.11.2/HandBrake-1.11.2-source.tar.bz2"
+  sha256 "12b046350f2422dc28783ff94229aff4ba5fe5e683431e057355d36163b2593a"
   license "GPL-2.0-only"
+  revision 1
   head "https://github.com/HandBrake/HandBrake.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e4958aeec4f211615cabf05103cc658fd16e41fa94a75ad6534ee3d530f8c9dc"
-    sha256 cellar: :any,                 arm64_sequoia: "6bced8e0eb310af3577405a6b8f1547a223740dd2167483b8a815d07b6ed7f3b"
-    sha256 cellar: :any,                 arm64_sonoma:  "7258a8f387259d9fc67dd4bebf095804fe089a7642c7ee19ae8950e944c9c5fa"
-    sha256 cellar: :any,                 sonoma:        "a5262e08a6c6d774ef9785d642a723b2fccc41e0a4667f820b8836f67c9767ef"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7ec61958b85a3b15844259f56a2975bf3dd1cf1ab8703ef9d1860eb781929270"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a2d8d8f17070ea586be9a0524af66406fed98d4f781595d7f5310b692d87658e"
+    manifest_sha256 "9cec795e58167d62210ebdfd25718807a54853c3ef6e9d3b4146918f9405a8b8"
+    sha256 cellar: :any, arm64_golden_gate: "070bda62d5b85e79af279ccc7a8d3f60d38cfece0619f3e64a4cd9bafb9b583d"
+    sha256 cellar: :any, arm64_tahoe:       "ecef10194ca9456ef3677d0c3b2f2731dc0653535b830e78c3d978d4f4f5e655"
+    sha256 cellar: :any, arm64_sequoia:     "b33a99ad027686d7125e791646b7b28e011255c20da140e13d28f499187c2fbe"
+    sha256 cellar: :any, arm64_sonoma:      "28c604c4e078fc6205f6c4fca1565560d98700f0e38becf19d317700a2f33a1a"
+    sha256 cellar: :any, sonoma:            "e0008b83289cdd51a964d756e1d2fe8b153b31fcc197e170da14a12fc497c41e"
+    sha256 cellar: :any, arm64_linux:       "1d984884afeb252662d98d0921f0b2cd66c2a96f39bd9829e99d94b2e5766df7"
+    sha256 cellar: :any, x86_64_linux:      "9b053e29f711cc237e06f817c481b629d325400e51eed86d8e91e3938db7f397"
   end
 
   depends_on "autoconf" => :build
@@ -23,7 +26,6 @@ class Handbrake < Formula
   depends_on "nasm" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
-  depends_on "yasm" => :build
 
   depends_on "dav1d"
   depends_on "freetype"
@@ -61,6 +63,10 @@ class Handbrake < Formula
     depends_on "zlib-ng-compat"
   end
 
+  # Fetches bundled dependencies during build-time
+  # TODO: try switching to Homebrew dependencies or add `fetch` method
+  allow_network_access! :build
+
   def install
     # Several vendored dependencies, including x265 and svt-av1, attempt detection
     # of supported CPU features in the compiler via -march flags.
@@ -73,7 +79,7 @@ class Handbrake < Formula
       freetype fribidi harfbuzz jansson lame
       libass libbluray libdav1d libdvdread libdvdnav
       libjpeg-turbo libogg libopus libspeex libtheora
-      libvorbis libvpx svt-av1 x264 zimg
+      libvorbis libvpx svt-av1 x264 xz zimg
     ]
     inreplace "make/include/main.defs" do |s|
       libs.each { |dep| s.gsub! "contrib/#{dep}", "" }
@@ -88,7 +94,7 @@ class Handbrake < Formula
                 "-DENABLE_CLI=OFF -DENABLE_SVE2=OFF"
     end
 
-    ENV.append "CFLAGS", "-I#{Formula["libxml2"].opt_include}/libxml2" if OS.linux?
+    ENV.append "CFLAGS", "-I#{formula_opt_include("libxml2")}/libxml2" if OS.linux?
 
     system "./configure", "--prefix=#{prefix}",
                           "--disable-xcode",

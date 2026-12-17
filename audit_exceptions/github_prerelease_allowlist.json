@@ -1,9 +1,8 @@
 {
-  "aws-crt-cpp": "all",
   "codevis": "all",
   "get-flash-videos": "1.25.99.03",
-  "gitless": "0.8.8",
   "grt": "0.2.4",
+  "hierarchy-builder": "1.10.4",
   "joshuto": "all",
-  "libesedb": "20240420"
+  "libesedb": "20260704"
 }

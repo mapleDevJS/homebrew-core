@@ -6,24 +6,27 @@ class CfnFlip < Formula
   url "https://files.pythonhosted.org/packages/ca/75/8eba0bb52a6c58e347bc4c839b249d9f42380de93ed12a14eba4355387b4/cfn_flip-1.3.0.tar.gz"
   sha256 "003e02a089c35e1230ffd0e1bcfbbc4b12cc7d2deb2fcc6c4228ac9819307362"
   license "Apache-2.0"
-  revision 2
+  revision 3
 
   bottle do
-    rebuild 4
-    sha256 cellar: :any,                 arm64_tahoe:   "91cf666b7be505945d1297f00adaae08f845a5949371a5575a3b6f05877bdd47"
-    sha256 cellar: :any,                 arm64_sequoia: "beb6acb08ffbc695cd400c5fce04973519ba0cf0521562134de52d76c2a6a8d1"
-    sha256 cellar: :any,                 arm64_sonoma:  "b1c4ca4f9eb9015da077c27998e7b4e4406607566eb1a366327cb4d65b9700f5"
-    sha256 cellar: :any,                 sonoma:        "50abc0dcca0ad672acefca8f38926dbe775070472bb28b96f4d899755399256f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2fc33742bd230258121b4e247daea5aec24567465769ab928f4fcb270630cd7f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1aa60a3fda02c52177a0b6497ba0c7e35a00972d0126a9f78bd2ac179893d22c"
+    rebuild 1
+    manifest_sha256 "0f007a2d0d60dcdff793e506e9ce2bee549ce015e3ff1b66b73cc9a08c4bc9b7"
+    sha256 cellar: :any, arm64_golden_gate: "285b23f6575697d3337439c12f1374971ed984a6db8d5ac82db5e3d47472b3d0"
+    sha256 cellar: :any, arm64_tahoe:       "9d6f560031fc7d9591e99237b9e1748e02838f2c445cfe883e9445f2f097accf"
+    sha256 cellar: :any, arm64_sequoia:     "4230ca900cc6879b12da87ee796fa23d5805fb1eee5b67749e7391cde74d7209"
+    sha256 cellar: :any, arm64_linux:       "95db17a9c176c0e3ec3cc20bdf7817de282154c3676b9b80539473252f7a09d6"
+    sha256 cellar: :any, x86_64_linux:      "d24ec893ad702667bae0bb8e03f04146517c1f3777388a37ccd1292845929b01"
   end
 
+  deprecate! date: "2026-07-17", because: :deprecated_upstream, replacement_formula: "rain"
+  disable! date: "2027-01-17", because: :deprecated_upstream, replacement_formula: "rain"
+
   depends_on "libyaml"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   resource "click" do
-    url "https://files.pythonhosted.org/packages/46/61/de6cd827efad202d7057d93e0fed9294b96952e188f7384832791c7b2254/click-8.3.0.tar.gz"
-    sha256 "e7b8232224eba16f4ebe410c25ced9f7875cb5f3263ffc93cc3e8da705e229c4"
+    url "https://files.pythonhosted.org/packages/c7/0e/7fa0ef50764b67090eca4114772a2abf8b6148198475e54c660b97caeee6/click-8.5.0.tar.gz"
+    sha256 "ba0d2089de75ea0310e2dde03160e6ca10009947fb95a182f9b54021bb272e34"
   end
 
   resource "pyyaml" do
@@ -35,6 +38,8 @@ class CfnFlip < Formula
     url "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68a0e064b6af791aa332cf192da575fd474ed7d6f16a2/six-1.17.0.tar.gz"
     sha256 "ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

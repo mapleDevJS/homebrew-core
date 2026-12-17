@@ -1,8 +1,8 @@
 class Clusterctl < Formula
   desc "Home for the Cluster Management API work, a subproject of sig-cluster-lifecycle"
   homepage "https://cluster-api.sigs.k8s.io"
-  url "https://github.com/kubernetes-sigs/cluster-api/archive/refs/tags/v1.12.4.tar.gz"
-  sha256 "1860e13d6def424076d2be928f8a770a037dbb6f02ab589565b11b71224f943b"
+  url "https://github.com/kubernetes-sigs/cluster-api/archive/refs/tags/v1.15.0.tar.gz"
+  sha256 "4055a8b9ea3eda95937950df048a9f27f061a79d720e1205e2903d4ac1869235"
   license "Apache-2.0"
   head "https://github.com/kubernetes-sigs/cluster-api.git", branch: "main"
 
@@ -17,19 +17,24 @@ class Clusterctl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "38463122f3aff80444de75c667472862295ea21a4c2a3bab0fc3a2419efb1283"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "497b87805313ab632291ae1ee90fde5b167a9ffc8e0b0107536d5414a5a94ecc"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "54133b93e75909415ad2cd4905d36169fddfaef8fc2a61ab641eebcf259e4263"
-    sha256 cellar: :any_skip_relocation, sonoma:        "43def13bbeb9c4626b86cced4f49dd1e27b2eb5f282b5c2dd27e375e75ff0d43"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1bca2c319ca4c570d1ca5a8c3b6af53730157f44b44bfc833a5308d0817e425a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b779b019a0372d4ab9c6e0925aff405c76c2d8c5066a08b21fd04623a4772290"
+    manifest_sha256 "7e5f860a8d894ed84f515aa54e3f5f801b2e7316b2b70ac87b4d44ee1d3e620d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9b67f86ed2f1606256fc4f53cd4ffee58b3c58436f07d50b6f7c4c0b65d754aa"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c4f5b9a270378bdb9f8adbdf2141a34954f58b86cf3e8867c492ae8da06321a1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6abfea935e2e798b1a485b7aa621cbc82f6c17031e4b03cd841d096250743a6e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "3c308edd622c4df6a2531669437daf5434a1a0ed4bd2b0f212f32e11e88747a4"
+    sha256 cellar: :any,                 x86_64_linux:      "8ce428340c8eab238dc88f5d1784701803c59bc11e552309bb514623a1bbb4e7"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X sigs.k8s.io/cluster-api/version.gitMajor=#{version.major}
       -X sigs.k8s.io/cluster-api/version.gitMinor=#{version.minor}
       -X sigs.k8s.io/cluster-api/version.gitVersion=v#{version}

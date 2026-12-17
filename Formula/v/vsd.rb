@@ -1,9 +1,10 @@
 class Vsd < Formula
   desc "Download video streams over HTTP, DASH (.mpd), and HLS (.m3u8)"
-  homepage "https://github.com/clitic/vsd"
-  url "https://github.com/clitic/vsd/archive/refs/tags/vsd-0.4.3.tar.gz"
-  sha256 "a50a7e749693dc38c48d8ea64178da8c513895f381f6c8a2516925c7442a7bfc"
+  homepage "https://clitic.github.io/vsd/"
+  url "https://github.com/clitic/vsd/archive/refs/tags/vsd-0.5.0.tar.gz"
+  sha256 "d47092ce89c22d36d0fd976bd558fa9f895384025cb98e568adbf9793134d7dc"
   license "MIT"
+  head "https://github.com/clitic/vsd.git", branch: "main"
 
   livecheck do
     url :stable
@@ -11,14 +12,13 @@ class Vsd < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a6afb8eff7a7b62ee6b5c4d500f621c407afa66bf212fa4397fe8af7aa4ee87f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "8abaffcc19f3666772c38792b46a2371e945e0eaf5941ebbaa754437d39f318c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5da1799a9df3a4d1e053aa31986682cc986327c729a4df782a4d7cecd9c62f47"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "e3f732f0b2d6b00d959aa08289ee2f1c4a98ed5c397796034d27c11a291fd116"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0a583dc975ea90844e8fa056cdcbccd99584fee50e59ae00d663cc4173457cb7"
-    sha256 cellar: :any_skip_relocation, ventura:       "29d474e46b2c8a02689e43515f647a85782a9047ce1806722ee71a904092ed2a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a9eb0ce725f4b3592b446e05387e2a5f159c4b1e3c2223154093843cfeb18169"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "51be065f05066ab65664c99440369eeee9b629919fd635bef1e169849f0ce720"
+    rebuild 1
+    manifest_sha256 "6978701b4e3afd53cf0a0f309d3ae027defd861a3f4f1fa0f62076d67fac0092"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "82282a8a17513fd8dd7de2cca44ef495c051d5ad10ca06974175b49fadf7977c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "71fc506abfabffb5b25a1441bccec05b942cd736ff268e79dc68bbcd2d0a4717"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "bc6bde619cb080f8df0a85eaf7c1be6c7b8bbc44a5d5c318dfc1f7e30c6f7959"
+    sha256 cellar: :any,                 arm64_linux:       "6f680b091539c063342f794ded64c17bffd726d9819e18036365cf25b02fc615"
+    sha256 cellar: :any,                 x86_64_linux:      "66f0d6658d754d2805eb2f6abf1f217a6553fe9f994e5ff743bf9984c87237fc"
   end
 
   depends_on "pkgconf" => :build
@@ -27,19 +27,22 @@ class Vsd < Formula
   depends_on "ffmpeg"
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix if OS.linux?
 
-    inreplace "vsd/Cargo.toml" do |s|
-      s.gsub! ", path = \"../mp4decrypt\"", ""
-      s.gsub! ", path = \"../vsd-mp4\"", ""
-    end
+    # Replace rustls + aws-lc with our preferred native TLS backend
+    features = %w[capture license native-tls]
 
-    system "cargo", "install", *std_cargo_args(path: "vsd")
+    system "cargo", "install", "--no-default-features", *std_cargo_args(path: "vsd", features:)
   end
 
   test do
@@ -48,6 +51,6 @@ class Vsd < Formula
 
     system bin/"vsd", "save", test_url, "-o", output
     assert_path_exists output
-    assert_operator output.size, :>, 0
+    assert_predicate output.size, :positive?
   end
 end

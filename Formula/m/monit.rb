@@ -1,8 +1,8 @@
 class Monit < Formula
   desc "Manage and monitor processes, files, directories, and devices"
   homepage "https://mmonit.com/monit/"
-  url "https://mmonit.com/monit/dist/monit-5.35.2.tar.gz"
-  sha256 "4dfef54329e63d9772a9e1c36ac99bc41173b79963dc0d8235f2c32f4b9e078f"
+  url "https://mmonit.com/monit/dist/monit-6.1.0.tar.gz"
+  sha256 "c28406dc922e64560095ec3ec99feb8eddd3f96e7b6eed22309a5865d1eab226"
   license "AGPL-3.0-or-later"
 
   livecheck do
@@ -11,16 +11,15 @@ class Monit < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "cf0064df4cbcd02a33f27f4e65336e8d704670dd5756bf286f212fae29c02b12"
-    sha256 cellar: :any,                 arm64_sequoia: "8119dbda3ef01eb2ce8f0ef31ce29da9babefd7376f54d0f12850878440f1d8b"
-    sha256 cellar: :any,                 arm64_sonoma:  "cac2f2b68ed2d7fdbcaeca6e3bf48b645f721db5e641dc47a2c9c7251f1fa6e5"
-    sha256 cellar: :any,                 sonoma:        "5d264f8b1394bf88cac7403a15efe5c7fdfad6960fc95f712cc302f87a5ee849"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "825886321e6fd519a3ace69a1f9bdf518ae0e6800ba310055dc4752e9d908a90"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4c0ee9fe8d295f5d1b82e750a7c2594361c59842341dbdd1a2acfe86c7714c32"
+    manifest_sha256 "e5130a27ffd383caec94adb614f21bda99ceee42e613adfd325eb3bb9b10067f"
+    sha256 cellar: :any, arm64_golden_gate: "b231ed64c1d5daa9be71f7c29684dd2e93722fe2dfdbe203a4cba76296b64b34"
+    sha256 cellar: :any, arm64_tahoe:       "94a5a3097c18bda882bfe30ff4e1e9f385d137d38668084a881fbd62c9135194"
+    sha256 cellar: :any, arm64_sequoia:     "fbeb133a4ad05f74feed815d1f6d4de6cdc31ee595baebf5de5b411245d42690"
+    sha256 cellar: :any, arm64_linux:       "df1a0dc75c6d61d6816c2381b3351670ebda1cf0fb6f716cf1d8ef5e16c6fa25"
+    sha256 cellar: :any, x86_64_linux:      "d5150f33bc3ffa43d404e90ea606464a24c84d08b5afd9f873f0396aa6c3d27d"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "libxcrypt"
 
@@ -29,11 +28,14 @@ class Monit < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
+    openssl_prefix = dep("openssl").opt_prefix
     system "./configure", "--prefix=#{prefix}",
                           "--localstatedir=#{var}/monit",
                           "--sysconfdir=#{etc}/monit",
-                          "--with-ssl-dir=#{Formula["openssl@3"].opt_prefix}"
+                          "--with-ssl-dir=#{openssl_prefix}"
     system "make"
     system "make", "install"
     etc.install "monitrc"

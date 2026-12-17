@@ -1,10 +1,10 @@
 class ProtocGenGrpcWeb < Formula
   desc "Protoc plugin that generates code for gRPC-Web clients"
-  homepage "https://github.com/grpc/grpc-web"
-  url "https://github.com/grpc/grpc-web/archive/refs/tags/2.0.2.tar.gz"
-  sha256 "0f0c8c0c1104306d67dad678be7c14efe52a698795a58b2b72ab67a8bb100c15"
+  homepage "https://grpc.io"
+  url "https://github.com/grpc/grpc-web/archive/refs/tags/2.1.1.tar.gz"
+  sha256 "7766763275c6bf99115c9b535aaa3c507566847d47ea72a1f70da7fe427a98d3"
   license "Apache-2.0"
-  revision 4
+  revision 3
 
   livecheck do
     url :stable
@@ -12,12 +12,12 @@ class ProtocGenGrpcWeb < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "436f7b2afc7848bcce1f759f043a107fc3ec61d312b3144de8a0d5d25eb50f06"
-    sha256 cellar: :any,                 arm64_sequoia: "ca0f3f5f31f4210073857358a5337c749952e359c9ef326819d516e6a4958768"
-    sha256 cellar: :any,                 arm64_sonoma:  "372185dc387c2594f93dd99d110fb5c5a3766413d518f72dafeae28e98b95c94"
-    sha256 cellar: :any,                 sonoma:        "6c56579d6d53676942e7ad5d00524cc5fca5847e434b88ea81851df38b31866c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e1f9ce755130f9b1a35cfff5cc5b7fb84c5b1fa71d705a230fa9e6d5460c20bd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b7101d72606da62adac644cf18c1a4cb55bd12d88b79152f380d148ac3904918"
+    manifest_sha256 "5701a545263a1e69d94e546377a84a0ec178fa5c2386a6159422932ccc392bcd"
+    sha256 cellar: :any, arm64_golden_gate: "e34daeba9626a5e67c7594b41439606e43cce479faed540aa8453fe3e342de34"
+    sha256 cellar: :any, arm64_tahoe:       "235b9f5af00cd7a47f855d2a14795ef5d7f32b3b27a6e605317a24b3b26d1a17"
+    sha256 cellar: :any, arm64_sequoia:     "36eaab718758eb1811fd7ff9619edbb19a3519b829dcfe4908ecdfed3b57e3a8"
+    sha256 cellar: :any, arm64_linux:       "3d609158b2b4a15910070f6adc02569a0dcf9c43b7ab46268e580855f3d9c4f2"
+    sha256 cellar: :any, x86_64_linux:      "6bb20c7eee29c428192384171899b643e1c7bd86dd155e3dd70003cdd864b8fa"
   end
 
   depends_on "cmake" => :build
@@ -28,11 +28,14 @@ class ProtocGenGrpcWeb < Formula
   depends_on "protobuf"
   depends_on "protoc-gen-js"
 
-  # Workaround to build with Protobuf 30+. Issue ref: https://github.com/grpc/grpc-web/issues/1522
+  # Workaround to build with Protobuf 30+.
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/d0b7cf85a11a9acfa1a422305948dff6621bbda9/Patches/protoc-gen-grpc-web/protobuf-30.diff"
-    sha256 "9c7e0ddf5ba68c179e7b8edc2c48de5b9b9d4801a6c8fd93ee199e27291aeebd"
+    file "Patches/protoc-gen-grpc-web/protobuf-30.diff"
+    type :unofficial
+    resolves "https://github.com/grpc/grpc-web/issues/1522"
   end
+
+  allow_network_access! :test
 
   def install
     # Workarounds to build with latest `protobuf` which needs Abseil link flags and C++17
@@ -63,7 +66,7 @@ class ProtocGenGrpcWeb < Formula
         rpc RunTest(Test) returns (TestResult);
       }
     PROTO
-    protoc = Formula["protobuf"].bin/"protoc"
+    protoc = formula_opt_bin("protobuf")/"protoc"
     system protoc, "test.proto", "--plugin=#{bin}/protoc-gen-grpc-web",
                    "--js_out=import_style=commonjs:.",
                    "--grpc-web_out=import_style=typescript,mode=grpcwebtext:."

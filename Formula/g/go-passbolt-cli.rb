@@ -1,24 +1,30 @@
 class GoPassboltCli < Formula
   desc "CLI for passbolt"
   homepage "https://www.passbolt.com/"
-  url "https://github.com/passbolt/go-passbolt-cli/archive/refs/tags/v0.4.2.tar.gz"
-  sha256 "549dced914c7b6febfacb2fdb223f525621dedb685290e496cd8c168dcf72a46"
+  url "https://github.com/passbolt/go-passbolt-cli/archive/refs/tags/v0.5.3.tar.gz"
+  sha256 "e9150c09cd05d78b666cfdbe8475dd0124bbd8a4719561411a9ec82ea1980893"
   license "MIT"
   head "https://github.com/passbolt/go-passbolt-cli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "710ef33d28452df58fd1772bea269117d80930f3960a99911f1252a838617992"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "710ef33d28452df58fd1772bea269117d80930f3960a99911f1252a838617992"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "710ef33d28452df58fd1772bea269117d80930f3960a99911f1252a838617992"
-    sha256 cellar: :any_skip_relocation, sonoma:        "db4b0ddeb531252cb1eb991eb252b4bbe8a8b412c4600b8b3ab368b615389f5a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4049ebe02838aad904b356109d524cad927a7bfa2fc55dc34ed3e43d6eb9b38e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0beef5fba01baf994f4fe30ff5fb5483dc59bccdaf1287e38677d00d6c62d74f"
+    manifest_sha256 "682ba48d1bcafa65c64992a3f3b5afed9c8526b3005098a0ad3b4c91c064d18c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4cc014f014df5cefae49817268b7c8f802643665985edb91b4aaf3850632ddb6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4cc014f014df5cefae49817268b7c8f802643665985edb91b4aaf3850632ddb6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4cc014f014df5cefae49817268b7c8f802643665985edb91b4aaf3850632ddb6"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e04d06ba5bde5e53be9f33dc955235a80b2413e0f7c50d8ae5eb25c688c7e3b6"
+    sha256 cellar: :any,                 x86_64_linux:      "b1b34e864b59d21f3703978c40f5b54c03b3c51f3924b89d2a1baae6f5f13d4c"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.version=#{version} -X main.commit=#{tap.user} -X main.date=#{time.iso8601}"
+    ldflags = "-X main.version=#{version} -X main.commit=#{tap.user} -X main.date=#{time.iso8601}"
     system "go", "build", *std_go_args(ldflags:, output: bin/"passbolt")
 
     generate_completions_from_executable(bin/"passbolt", shell_parameter_format: :cobra)

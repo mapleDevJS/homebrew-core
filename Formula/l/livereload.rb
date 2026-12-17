@@ -2,47 +2,44 @@ class Livereload < Formula
   include Language::Python::Virtualenv
 
   desc "Local web server in Python"
-  homepage "https://github.com/lepture/python-livereload"
+  homepage "https://livereload.readthedocs.io/en/latest/"
   url "https://files.pythonhosted.org/packages/43/6e/f2748665839812a9bbe5c75d3f983edbf3ab05fa5cd2f7c2f36fffdf65bd/livereload-2.7.1.tar.gz"
   sha256 "3d9bf7c05673df06e32bea23b494b8d36ca6d10f7d5c3c8a6989608c09c986a9"
   license "BSD-3-Clause"
-  revision 1
+  revision 6
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "116f5fca359f8496313310d42ec7b1dd307d209c463256f7a951d1d0b56294d3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "651acd218fee0221cf2905deb8fa7a703c24272ffee9696936459741e93214e6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "60aa96f61ffc238033fe728ffafaa12a8b66a7c1d96c91fa46894416c59ec2d6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ded998ab1338752e030f905b6806f575a6bb2329741969a837320a582f4c6ca5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c9825e222b28fa8f334b6bbfb90374f1ec5d8b50778fb6641618ad605cffb0dd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "31fef9050f7a1e6604ba62e5dc09eaaedae232695864d9e8b7d42543d24a01a3"
+    manifest_sha256 "c7a53a26520a167c2106c068e08669ea50b97410fd3e225233975fc3e90dfeb2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c43fed11713b63b6b1623afa3c37966887c350fd407a92a973de08915d1675fd"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6815a9ba63b9fb99bf14ad6a384136bd52f85bdc7db43e7ab26b4a4049d165aa"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8aee6a8be384a7968701ef910c17dbcfef2013a3643c9bb5ede9995fb65eb3b0"
+    sha256 cellar: :any,                 arm64_linux:       "6dd710d30b2ad23471e2cd9d6cd2a43fe6fd564c96c4592a8b243683cd8e2ccc"
+    sha256 cellar: :any,                 x86_64_linux:      "01fd68c88747f1bd1a59285e7f566d66c6d6ca0eaa2fca01347166a0b952422b"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   resource "tornado" do
-    url "https://files.pythonhosted.org/packages/f8/f1/3173dfa4a18db4a9b03e5d55325559dab51ee653763bb8745a75af491286/tornado-6.5.5.tar.gz"
-    sha256 "192b8f3ea91bd7f1f50c06955416ed76c6b72f96779b962f07f911b91e8d30e9"
+    url "https://files.pythonhosted.org/packages/64/2b/8ff2b41620cbba0eeb0862fed21dcaa5a2ad36c6dd9bb465f9ff7a147be2/tornado-6.6.1.tar.gz"
+    sha256 "28e6311402af59c8b02e3fa0f5e7d8eb465b25081381803b127d97e6a4395d5a"
   end
+
+  allow_network_access! [:build, :test]
 
   def install
     virtualenv_install_with_resources
   end
 
   test do
-    (testpath/"index.html").write <<~EOS
+    (testpath/"index.html").write <<~HTML
       <h1>Hello, world!</h1>
-    EOS
+    HTML
 
     port = free_port
-    pid = spawn bin/"livereload", testpath, "--port=#{port}"
-
-    begin
+    with_test_process(bin/"livereload", testpath, "--port=#{port}") do
       sleep 5
       output = shell_output("curl --retry 5 --retry-connrefused -s http://localhost:#{port}/index.html")
       assert_match "<h1>Hello, world!</h1>", output
-    ensure
-      Process.kill("TERM", pid)
-      Process.wait(pid)
     end
   end
 end

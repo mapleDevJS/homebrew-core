@@ -1,24 +1,30 @@
 class Hoverfly < Formula
   desc "API simulations for development and testing"
   homepage "https://hoverfly.io/"
-  url "https://github.com/SpectoLabs/hoverfly/archive/refs/tags/v1.12.5.tar.gz"
-  sha256 "b4cb84869aa26b64deae43b10f1aa196a66720f11b6d4b1e128025d7b5303964"
+  url "https://github.com/SpectoLabs/hoverfly/archive/refs/tags/v1.12.18.tar.gz"
+  sha256 "fe4ed6149c992557c2934532efc1aa80781048c733f33ffe0d1a627ed9973116"
   license "Apache-2.0"
   head "https://github.com/SpectoLabs/hoverfly.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2ac4f1f69e3134ba6286b2e9e30af55077e68da6cc13b4ef039e19ddad21746d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2ac4f1f69e3134ba6286b2e9e30af55077e68da6cc13b4ef039e19ddad21746d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2ac4f1f69e3134ba6286b2e9e30af55077e68da6cc13b4ef039e19ddad21746d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "293b9c9e83b8c1694a213506898fbf6d79fdc3ec5c3366ac19878439fcd3d510"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7a3b1565db4eb1046ac395ed5fd11b040075cc0ab358589ba8d942cadd780a53"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2e4fd4b01e17dd9abc64c84c1178194ff0ef249c5a2bc3e490158373bb782fad"
+    manifest_sha256 "2ab41cbe7299cced42354c53c7ab8b7ab1fd36c5e4e3a87226c10107ee0cb9ce"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c0ebc11bfa49ef7b2fc0af5cd99c715fd3f8080ae699eea8229c25a01c68d1b5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c0ebc11bfa49ef7b2fc0af5cd99c715fd3f8080ae699eea8229c25a01c68d1b5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c0ebc11bfa49ef7b2fc0af5cd99c715fd3f8080ae699eea8229c25a01c68d1b5"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "3457e0055a73a62eb5f42d5096aec10110b0132fcff7e42f127291dd10267365"
+    sha256 cellar: :any,                 x86_64_linux:      "65493e90759baf7fcf8a2976c079b0a5c955604bf17cdf4ab65a5d1aa191ef25"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.hoverctlVersion=#{version}"
+    ldflags = "-X main.hoverctlVersion=#{version}"
     system "go", "build", *std_go_args(ldflags:), "./core/cmd/hoverfly"
   end
 

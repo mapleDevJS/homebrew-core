@@ -1,31 +1,19 @@
 class CabalInstall < Formula
   desc "Command-line interface for Cabal and Hackage"
   homepage "https://www.haskell.org/cabal/"
+  url "https://hackage.haskell.org/package/cabal-install-3.18.2.0/cabal-install-3.18.2.0.tar.gz"
+  sha256 "1d55fea99bf82b2f4a2ae51bd47313167048ba05aac6290a30752d91cd5f7cb8"
   license "BSD-3-Clause"
-  head "https://github.com/haskell/cabal.git", branch: "3.16"
-
-  stable do
-    url "https://hackage.haskell.org/package/cabal-install-3.16.1.0/cabal-install-3.16.1.0.tar.gz"
-    sha256 "9d27bc22989f3933486a7bba6ac0a2d8fef16891bf46a973f4d80f429ae95120"
-
-    # Backport HTTP dependency update
-    patch :p2 do
-      url "https://github.com/haskell/cabal/commit/b49da958030b20554fedfacd612144e836ab3d52.patch?full_index=1"
-      sha256 "877b60af7dac4f5a0b5fd96bbdb8bab9407db3f5850264c336b193a42ee092a5"
-    end
-
-    # Backport https://github.com/haskell/cabal/commit/3a6a26f826f3a67d9f452418c8cd0daa0ca12d7c
-    patch :DATA
-  end
+  compatibility_version 1
+  head "https://github.com/haskell/cabal.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "7b5a61167c4730638dd45f0b665ff76c4534b0b6a8d62bc8b5d29627b0150e8d"
-    sha256 cellar: :any,                 arm64_sequoia: "b6c71062345d79fc64f3afaa4b787c2f1b07a618cd6a62524b980007fd3bbb4d"
-    sha256 cellar: :any,                 arm64_sonoma:  "269d4e22fa1e7bfaaa5acdf54578d595bc3d0701a401dddddc7295ed20620736"
-    sha256 cellar: :any,                 sonoma:        "f3785b4fb636a5f0ff0fc3a58d47171716e6e2977996b69a0be37ef20f3c484c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "daa322f3e8bd2937ca8676931992686254023eee825c2262866c893cf0c6a992"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7fe0e54f097314c3eeb7a457097b51ff077237c0f7c66dffaac41b876af6ab14"
+    manifest_sha256 "826ca164f918dfad0ee5baba276c40da522612bbc2497643f99010720f64364b"
+    sha256 cellar: :any, arm64_golden_gate: "e8a22d63f75f48a9aa72b598547e759380799e3814760880df6f81bba8d7d6c2"
+    sha256 cellar: :any, arm64_tahoe:       "e13c6ede5f2e25dd19b7d58ca06fc5129103e3dcbfb648732847e3d3f5c7a7a9"
+    sha256 cellar: :any, arm64_sequoia:     "5bce40512dced3f12d8511bee51b1661021ea097aa66457d76d48e69c07d5a7b"
+    sha256 cellar: :any, arm64_linux:       "7afc31d2b0bbb28005fbba15c1461455f8fc20e40f6fa2db810efe45137e3d52"
+    sha256 cellar: :any, x86_64_linux:      "8c9cad0a3f393454cc3bc05a2796773882ad06e0f8178aadedc275622e454599"
   end
 
   depends_on "ghc" => [:build, :test]
@@ -61,12 +49,18 @@ class CabalInstall < Formula
     end
   end
 
-  def install
-    resource("bootstrap").stage buildpath
-    cabal = buildpath/"cabal"
+  allow_network_access! :test
+
+  def fetch
+    resource("bootstrap").stage(buildpath/"bin")
     cd "cabal-install" if build.head?
-    system cabal, "v2-update"
-    system cabal, "v2-install", *std_cabal_v2_args
+    system buildpath/"bin/cabal", "v2-update"
+    system buildpath/"bin/cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    cd "cabal-install" if build.head?
+    system buildpath/"bin/cabal", "v2-install", *std_cabal_v2_args
     bash_completion.install "bash-completion/cabal"
   end
 
@@ -76,16 +70,3 @@ class CabalInstall < Formula
     system bin/"cabal", "--config-file=#{testpath}/config", "info", "Cabal"
   end
 end
-
-__END__
---- a/cabal-install.cabal
-+++ b/cabal-install.cabal
-@@ -66,7 +66,7 @@ common warnings
- 
- common base-dep
-     build-depends:
--      , base >=4.13 && <4.22
-+      , base >=4.13 && <4.23
- 
- common cabal-dep
-     build-depends:

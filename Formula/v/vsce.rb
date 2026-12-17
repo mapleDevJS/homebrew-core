@@ -1,8 +1,8 @@
 class Vsce < Formula
   desc "Tool for packaging, publishing and managing VS Code extensions"
   homepage "https://code.visualstudio.com/api/working-with-extensions/publishing-extension#vsce"
-  url "https://registry.npmjs.org/@vscode/vsce/-/vsce-3.7.1.tgz"
-  sha256 "aebab0210edcc5ddc5d3c90f420ba283dd6552968448714640fb78c2a0c4ce35"
+  url "https://registry.npmjs.org/@vscode/vsce/-/vsce-4.1.1.tgz"
+  sha256 "49c04d44061a9687a9dcb0820c5ee1090e8a9064a9d71ac620dca55eeba2f6a1"
   license "MIT"
   head "https://github.com/microsoft/vscode-vsce.git", branch: "main"
 
@@ -14,13 +14,12 @@ class Vsce < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d5dbdbbd13544c659059724ba4b29f8b458e777bb9068afccd635800c0cd4b73"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d5dbdbbd13544c659059724ba4b29f8b458e777bb9068afccd635800c0cd4b73"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d5dbdbbd13544c659059724ba4b29f8b458e777bb9068afccd635800c0cd4b73"
-    sha256 cellar: :any_skip_relocation, sonoma:        "697e277fb152068f51a02471c748118f6d6e47a74a059b3b1f4f915dc95eb093"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fb6c71ce803227a87a139b666302048a8764083521124526920462df2778506d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "51bd0dc9c14019f99dbfe25d4a164ed639347ef5ef346fa4ab574c5d08e871c2"
+    manifest_sha256 "0169a8cc5498eacf0d977fb52f3e904cce0e4d90412c93ef204a9caef1166de7"
+    sha256 cellar: :any, arm64_golden_gate: "b151a1588ed3cf28a301bfe2b8454ddf149a3b91c3663f261ac51f2849f6dcd7"
+    sha256 cellar: :any, arm64_tahoe:       "b151a1588ed3cf28a301bfe2b8454ddf149a3b91c3663f261ac51f2849f6dcd7"
+    sha256 cellar: :any, arm64_sequoia:     "b151a1588ed3cf28a301bfe2b8454ddf149a3b91c3663f261ac51f2849f6dcd7"
+    sha256 cellar: :any, arm64_linux:       "14df9221899b2461fe7a10cde5590801dc61edd106f1c08c601cebe0b588d444"
+    sha256 cellar: :any, x86_64_linux:      "89a2c9d5995918664ed00cf8e107ea9f1fedd2b275ce5154d855351bc2585421"
   end
 
   depends_on "pkgconf" => :build
@@ -31,6 +30,8 @@ class Vsce < Formula
     depends_on "libsecret"
     depends_on "zlib-ng-compat"
   end
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

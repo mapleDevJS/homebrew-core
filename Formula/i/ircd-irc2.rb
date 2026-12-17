@@ -16,6 +16,7 @@ class IrcdIrc2 < Formula
 
   bottle do
     rebuild 2
+    manifest_sha256 "4688df38fd96a9bc78dd02b9349a2675acf62ffc02aeae0b913be0670f7a9b3c"
     sha256 arm64_tahoe:    "e60037ded349a9107379774d16764e0cd9506b7c24134f8f22f0f9d30b8214c1"
     sha256 arm64_sequoia:  "11a1e704e3078514219037593b14351817074e38045f95a056d048ced644fed1"
     sha256 arm64_sonoma:   "c45a5b7682ca7ac5d07f883a2aa981c835ef3ecf2b25602099eb8c27331e4398"
@@ -28,29 +29,9 @@ class IrcdIrc2 < Formula
     sha256 x86_64_linux:   "524aef733a367cce6eb115c4453ec851ffe7ac7d731c3d5ce91195be201bddb1"
   end
 
-  def default_ircd_conf
-    <<~EOS
-      # M-Line
-      M:irc.localhost::Darwin ircd default configuration::000A
-
-      # A-Line
-      A:This is Darwin's default ircd configurations:Please edit your /usr/local/etc/ircd.conf file:Contact <root@localhost> for questions::ExampleNet
-
-      # Y-Lines
-      Y:1:90::100:512000:5.5:100.100
-      Y:2:90::300:512000:5.5:250.250
-
-      # I-Line
-      I:*:::0:1
-      I:127.0.0.1/32:::0:1
-
-      # P-Line
-      P::::6667:
-    EOS
-  end
-
   # Last release on 2010-08-13 and site is down
   deprecate! date: "2025-04-06", because: :unmaintained
+  disable! date: "2026-04-06", because: :unmaintained
 
   uses_from_macos "libxcrypt"
 
@@ -67,6 +48,8 @@ class IrcdIrc2 < Formula
   # Ref: https://gitlab.com/fedora/legal/fedora-license-data/-/issues/53
   patch :DATA
 
+  allow_network_access! [:build, :test]
+
   def install
     # Remove header with incompatible IBM license and add linker flags to use system library instead
     rm("ircd/nameser_def.h")
@@ -74,8 +57,9 @@ class IrcdIrc2 < Formula
 
     if OS.linux? && Hardware::CPU.arm?
       # Workaround for ancient config files not recognizing aarch64 macos.
+      automake = Formula["automake"]
       %w[config.guess config.sub].each do |fn|
-        cp Formula["automake"].share/"automake-#{Formula["automake"].version.major_minor}"/fn, "support/#{fn}"
+        cp automake.share/"automake-#{automake.version.major_minor}"/fn, "support/#{fn}"
       end
     end
 
@@ -97,7 +81,24 @@ class IrcdIrc2 < Formula
     # The directory is something like `i686-apple-darwin13.0.2'
     system "make", "install", "-C", build_dir
 
-    (buildpath/"ircd.conf").write default_ircd_conf
+    (buildpath/"ircd.conf").write <<~EOS
+      # M-Line
+      M:irc.localhost::Darwin ircd default configuration::000A
+
+      # A-Line
+      A:This is Darwin's default ircd configurations:Please edit your /usr/local/etc/ircd.conf file:Contact <root@localhost> for questions::ExampleNet
+
+      # Y-Lines
+      Y:1:90::100:512000:5.5:100.100
+      Y:2:90::300:512000:5.5:250.250
+
+      # I-Line
+      I:*:::0:1
+      I:127.0.0.1/32:::0:1
+
+      # P-Line
+      P::::6667:
+    EOS
     etc.install "ircd.conf"
   end
 

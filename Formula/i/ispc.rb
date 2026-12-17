@@ -1,9 +1,10 @@
 class Ispc < Formula
   desc "Compiler for SIMD programming on the CPU"
   homepage "https://ispc.github.io"
-  url "https://github.com/ispc/ispc/archive/refs/tags/v1.30.0.tar.gz"
-  sha256 "73b30c74fdfc56c3097015476df14d0a4bcb6705d9e286c6d51c1ed578d49e22"
+  url "https://github.com/ispc/ispc/archive/refs/tags/v1.32.0.tar.gz"
+  sha256 "705b818062602a0c6b62965a8aa011508ef7f9decce716cf1645f2b04ba1e9f8"
   license "BSD-3-Clause"
+  compatibility_version 1
 
   # Upstream sometimes creates releases that use a stable tag (e.g., `v1.2.3`)
   # but are labeled as "pre-release" on GitHub, so it's necessary to use the
@@ -14,13 +15,12 @@ class Ispc < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "066c6cbceb92fa5498064ad6cded8c771ee479c7ca4c745f69499435823ca1f2"
-    sha256 cellar: :any,                 arm64_sequoia: "abb0dc3dbeea2724625b3c46a31e009357ade922b026b9bc652ee03b9a842e77"
-    sha256 cellar: :any,                 arm64_sonoma:  "0502f0c6d3be0a8ae5cfb9ebee46c1abe780294eaf3066c242011203c4b60287"
-    sha256 cellar: :any,                 sonoma:        "f25e5c473bc951a15de6fc0b9f00a881cbfffb2d059c5fd3a194064ca50bfcad"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6cf3dae91df21f4e97b9232bb017ef63b3f6e3829f2a4f2ad06101b6e63f07f9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e4bc30e194268208bc23db431ed09e368124a4ae72e77bd7dca7592306a97783"
+    manifest_sha256 "8530f6d814a95b1d55e9125e9154ccf1613114b9eae6f13e538de8c27a4e8178"
+    sha256 cellar: :any, arm64_golden_gate: "58a32becf7ec6476e04c77a74ed8b7a3b1ec16956bc7862b5212c7670663a643"
+    sha256 cellar: :any, arm64_tahoe:       "82bec983967c0d8fd9ac4390227cd1c1aa278d7127cdda7b766bf4ed51c22987"
+    sha256 cellar: :any, arm64_sequoia:     "2fe0d82015851d5cdab69354091881fa7a1ef4d6f408763302da78517445f292"
+    sha256 cellar: :any, arm64_linux:       "bc73fa3d46eacdd1658353e6dcf01ab6ba2455f9343c447bddd4234cb1c4a588"
+    sha256 cellar: :any, x86_64_linux:      "b94b7178f6ceaea3c6e7f142c06e33cb08628da63e5abc230d352b6fc8632403"
   end
 
   depends_on "bison" => :build
@@ -34,8 +34,10 @@ class Ispc < Formula
     depends_on "tbb"
   end
 
+  deny_network_access!
+
   def llvm
-    deps.map(&:to_formula).find { |f| f.name.match? "^llvm" }
+    dep("llvm").to_formula
   end
 
   def install
@@ -55,13 +57,13 @@ class Ispc < Formula
       # This prevents the build from running the new 'ispc' binary for 32-bit targets it doesn't support.
       inreplace "cmake/CommonStdlibBuiltins.cmake",
                 "set(skip FALSE)",
-                <<~EOS
+                <<~CMAKE
                   if ("${bit}" STREQUAL "32" AND "${os}" STREQUAL "unix")
                     set(${out_skip} TRUE PARENT_SCOPE)
                     return()
                   endif()
                   set(skip FALSE)
-                EOS
+                CMAKE
     end
 
     args = %W[
@@ -79,7 +81,7 @@ class Ispc < Formula
   end
 
   test do
-    (testpath/"simple.ispc").write <<~EOS
+    (testpath/"simple.ispc").write <<~ISPC
       export void simple(uniform float vin[], uniform float vout[], uniform int count) {
         foreach (index = 0 ... count) {
           float v = vin[index];
@@ -90,7 +92,7 @@ class Ispc < Formula
           vout[index] = v;
         }
       }
-    EOS
+    ISPC
 
     if Hardware::CPU.arm?
       arch = "aarch64"

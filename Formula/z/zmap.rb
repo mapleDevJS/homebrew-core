@@ -1,8 +1,8 @@
 class Zmap < Formula
   desc "Network scanner for Internet-wide network studies"
   homepage "https://zmap.io"
-  url "https://github.com/zmap/zmap/archive/refs/tags/v4.3.4.tar.gz"
-  sha256 "b5936bf5b5390fb50203140e81beac28866374371b1c68329cbbe932cc5ee1d3"
+  url "https://github.com/zmap/zmap/archive/refs/tags/v4.4.0.tar.gz"
+  sha256 "be4521fdac10eddc9ba046399149064ca23d4630b7987301abdee9e0044b8d5c"
   license "Apache-2.0"
   head "https://github.com/zmap/zmap.git", branch: "main"
 
@@ -12,14 +12,13 @@ class Zmap < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "0f8b31f9fcda17ba66605ca6761f8497ef1217b3ecc8d31d8cdd8af8ce8b7357"
-    sha256 arm64_sequoia: "297abfb8c655871cda8e7957710c352f4010c09ec19adb07bea3c4b235fdd957"
-    sha256 arm64_sonoma:  "45170d73fe6d3ae15919833d77f9c30ceff889e44dd40bf293f5bd6df4418ab8"
-    sha256 arm64_ventura: "c3628c8ae1ae1bb500fe770668a61b4be782a5e659a68c8cf3ec238c4e22f35e"
-    sha256 sonoma:        "daefd0ba4f61064f028ded544912b684c1b0c399a81b4f99b8ba45af4fd5fa80"
-    sha256 ventura:       "d96bdbf89a92db63caa5c453ad350a470d32cc1c3d2bf0ccc5d6c56d20911018"
-    sha256 arm64_linux:   "7282a45a8902c4e6a32797d7001c24f6c6d3d0e928d3cb1f1e32a6dd4953d470"
-    sha256 x86_64_linux:  "39f86237f9e1c880b41751e79f3407e9614a1ba7aba5db2d06268d7d08323b3d"
+    rebuild 1
+    manifest_sha256 "8669a49e54b36a84173442ba4be6824a64e8c874856ac1d400d0fc8d95c07c1e"
+    sha256 arm64_golden_gate: "0395a8921d0d23d1022233a1cf2a8b7fbdd2d83da35611ce26c199d4fd4578dd"
+    sha256 arm64_tahoe:       "a78dfb358782c21ebc754ce63d0d54b80d274b7f73b2f5f3fe9c8fcd04972c3d"
+    sha256 arm64_sequoia:     "06ed1558ae552a5e77602d41086a4e25d3d6eaa03615a7e850db885d817f29e4"
+    sha256 arm64_linux:       "73720cfee6360c4a420f4cf12e9a8b3fee89faf598e47de1cb7a68fa548360b6"
+    sha256 x86_64_linux:      "b7a2feb5a7e0ace72f678517b0dae749f9f02fdb4b4f7ca2ecacc9f376096119"
   end
 
   depends_on "byacc" => :build
@@ -35,6 +34,8 @@ class Zmap < Formula
   uses_from_macos "flex" => :build
   uses_from_macos "libpcap"
 
+  deny_network_access!
+
   def install
     inreplace ["conf/zmap.conf", "src/constants.h", "src/zopt.ggo.in"], "/etc", etc
     args = %w[-DENABLE_DEVELOPMENT=OFF -DRESPECT_INSTALL_PREFIX_CONFIG=ON]
@@ -45,7 +46,8 @@ class Zmap < Formula
   end
 
   test do
-    output = shell_output("#{sbin}/zmap -p 80 -N 1 8.8.8.8 2>&1", 1)
+    # Pass a gateway MAC so the test does not depend on the host's ARP table
+    output = shell_output("#{sbin}/zmap -p 80 -N 1 -G 00:11:22:33:44:55 8.8.8.8 2>&1", 1)
     assert_match "[INFO] zmap: By default, ZMap will output the unique IP addresses " \
                  "of hosts that respond successfully (e.g., SYN-ACK packet)", output
     # need sudo permission

@@ -1,26 +1,35 @@
 class Porter < Formula
   desc "App artifacts, tools, configs, and logic packaged as distributable installer"
   homepage "https://porter.sh"
-  url "https://github.com/getporter/porter/archive/refs/tags/v1.4.0.tar.gz"
-  sha256 "1021cbe8a0aa8dc7d8ca82cb37aab8b44e24218fe03a26b3f9f6c7b10e694c51"
+  url "https://github.com/getporter/porter/archive/refs/tags/v1.7.0.tar.gz"
+  sha256 "46856bc287389d8a1bd988e0c3ea2e3f3017ffc7261c8fe7e4c56b33e4008640"
   license "Apache-2.0"
   head "https://github.com/getporter/porter.git", branch: "main"
 
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
   bottle do
-    rebuild 2
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9d2e6cd91af0e966c8a821789017b81a0f22cfc0e8c9cf4a255ed92f7c852286"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3cb4bc83342ce948dba842220f49a0c6ad2ce8a968942d86a8bb3e80006e86b1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c727323f0731e8c18a28e7af6861bce624fd58b173cc34b2acbbbeb00b75a319"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a08aa9a85a9ba314cdf72d562d4a696146d10f3fa25847a4064a14feb10cdae3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7db333f4042ce5cbd45a23cc16d9fecfbd532989d70b4b63cfcb36a68fc43226"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "69bfc2a23597a0050b2f267d0bb0f2183a599ed65e79f3a49ac89f282063f412"
+    manifest_sha256 "adab7685bbad048ead7130ae2ab9c1849e64add585cbba5bb3977cc9e58ad71e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6243954ed826a2320e2403e5b0cd125d1faef5fada6b193ee5fc090a289e48ba"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9f3c2143f49fa57f9c248e05abb60e7939333e64b942216846d5152cdf69fe4b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "87e94d06c86b8daadf3947be9588c75e36b40629793aee7ed48b735ca211934e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "38df4d9b3ce37d3ee4c9f1c946317ceecf0a2039ff7f1cf88bfa563ac703c65b"
+    sha256 cellar: :any,                 x86_64_linux:      "e2f184d10fbefe148ef856170b4b0d26428370f45602deb66b256c6f4b050778"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X get.porter.sh/porter/pkg.Version=#{version}
       -X get.porter.sh/porter/pkg.Commit=#{tap.user}
     ]

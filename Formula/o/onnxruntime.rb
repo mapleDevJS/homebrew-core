@@ -1,10 +1,13 @@
 class Onnxruntime < Formula
   desc "Cross-platform, high performance scoring engine for ML models"
-  homepage "https://github.com/microsoft/onnxruntime"
-  url "https://github.com/microsoft/onnxruntime/archive/refs/tags/v1.24.4.tar.gz"
-  sha256 "0cf4d2ee4392fbb8aedaabc6b2ba11b4a680d1071fa4f75546c2289ca5b404cf"
+  homepage "https://onnxruntime.ai/"
+  # TODO: remove mirror when Microsoft restores repo after resolving compromised account
+  url "https://github.com/microsoft/onnxruntime/archive/refs/tags/v1.32.0.tar.gz"
+  mirror "https://pkg.freebsd.org/ports-distfiles/onnxruntime/microsoft-onnxruntime-v1.32.0_GH0.tar.gz"
+  sha256 "8bb6dde72d89509b8c014a440bf113505d86af99e8f143da3de1a3feb8132561"
   license "MIT"
   revision 1
+  compatibility_version 12
 
   livecheck do
     url :stable
@@ -12,32 +15,43 @@ class Onnxruntime < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1e6c19f92971fd3b181d432199f9b9f6a60c69ba3bdee811bc960f01da5c7acb"
-    sha256 cellar: :any,                 arm64_sequoia: "32ac56b381da95d273c2481c06a05a8f17cdf0946e0dd38e4424eb844e0c9bb6"
-    sha256 cellar: :any,                 arm64_sonoma:  "86681395e3075a7183b5a48d8aac0231ebe9ed339bd697b42b793352ecf9e792"
-    sha256 cellar: :any,                 sonoma:        "1b060f94c8a7f06f2d5abc47f08e3f0638963ccc76d041028d45d056699f5965"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e708455ac9d0298be30985858b747ad44c30c0a2cc142369909a49c6198d2cd9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f32f75f0ff82bf6d27478d521b4c566c006389f3930d3cc963f1136cd6aae694"
+    manifest_sha256 "ec2b98d901a60b1c0e4f4ceb0a222906892d7fdc0207477ffe75f1d4c2d83c55"
+    sha256 cellar: :any, arm64_golden_gate: "deb7476a24565d80fde14b6314ec31840c961907bf3318082f577573c77250da"
+    sha256 cellar: :any, arm64_tahoe:       "b4bdc5dcd6f010eaf692abc3bd7d64e47c92f01dddf634605d9e3cdcfc96c9f9"
+    sha256 cellar: :any, arm64_sequoia:     "4b81a082b492948f7be6c4b816972cd5d9bd952325eed1fbf1210e4d2d09a0a1"
+    sha256 cellar: :any, arm64_linux:       "ca58a69bcb5d936da1cf66c7c462910836f6081e38899945c7507428d75a3c5e"
+    sha256 cellar: :any, x86_64_linux:      "d89bda6158ef8e9b48f2e7b913fd80a1cc87ca53af70da561fa3d89d35122df2"
   end
 
   depends_on "boost" => :build
   depends_on "cmake" => :build
-  depends_on "cpp-gsl" => :build
   depends_on "eigen" => :build
   depends_on "flatbuffers" => :build # NOTE: links to static library
   depends_on "howard-hinnant-date" => :build
   depends_on "nlohmann-json" => :build
-  depends_on "python@3.14" => :build
+  depends_on "python@3.15" => :build
   depends_on "safeint" => :build
   depends_on "abseil"
   depends_on "onnx"
   depends_on "protobuf"
   depends_on "re2"
 
+  # `cpp-gsl` 5.0.0 fails the `find_package(Microsoft.GSL 4.0)` version check
+  # (its config uses `SameMajorVersion`), so vendor the pinned version instead.
+  resource "gsl" do
+    url "https://github.com/microsoft/GSL/archive/refs/tags/v4.2.1.tar.gz"
+    sha256 "d959f1cb8bbb9c94f033ae5db60eaf5f416be1baa744493c32585adca066fe1f"
+
+    livecheck do
+      url "https://raw.githubusercontent.com/microsoft/onnxruntime/refs/tags/v#{LATEST_VERSION}/cmake/deps.txt"
+      regex(%r{^microsoft_gsl;.*/v?(\d+(?:\.\d+)+)\.zip}i)
+    end
+  end
+
   resource "pytorch_cpuinfo" do
-    url "https://github.com/pytorch/cpuinfo/archive/403d652dca4c1046e8145950b1c0997a9f748b57.tar.gz"
-    version "403d652dca4c1046e8145950b1c0997a9f748b57"
-    sha256 "c33bcad94ccbdd4966cc21291f0dcacd40d1dd04eb4c2a6ef1c8da669c01e024"
+    url "https://github.com/pytorch/cpuinfo/archive/66ee79c038d70dad9f08705b2c9b3e58f6d8f512.tar.gz"
+    version "66ee79c038d70dad9f08705b2c9b3e58f6d8f512"
+    sha256 "e3d09aa27ec50da6310da45d1ec6b2e903c367a1455d8ee350bda12b9dedf556"
 
     livecheck do
       url "https://raw.githubusercontent.com/microsoft/onnxruntime/refs/tags/v#{LATEST_VERSION}/cmake/deps.txt"
@@ -46,8 +60,8 @@ class Onnxruntime < Formula
   end
 
   resource "coremltools" do
-    url "https://github.com/apple/coremltools/archive/refs/tags/7.1.tar.gz"
-    sha256 "d3222966982367b2be4ce62f1bd2b3dddc5a0ae018724a9acf850fbf2b0cc09a"
+    url "https://github.com/apple/coremltools/archive/refs/tags/9.0.tar.gz"
+    sha256 "0582e0307dbdccdcb4936f8b3b6880bb2e815d9a416a3e76127824bd3bec5ce6"
 
     livecheck do
       url "https://raw.githubusercontent.com/microsoft/onnxruntime/refs/tags/v#{LATEST_VERSION}/cmake/deps.txt"
@@ -77,17 +91,9 @@ class Onnxruntime < Formula
     end
   end
 
-  # Apply Fedora's workaround[^1] to allow `onnxruntime` to use `onnx` built without
-  # ONNX_DISABLE_STATIC_REGISTRATION[^2]. We can't use this option as it will
-  # break functionality for any dependents/users expecting the default behavior.
-  # The main alternative is to build a bundled copy of `onnx`.
-  #
-  # [^1]: https://src.fedoraproject.org/rpms/onnxruntime/blob/rawhide/f/0013-onnx-onnxruntime-fix.patch
-  # [^2]: https://github.com/microsoft/onnxruntime/issues/8556#issuecomment-1006091632
-  patch :DATA
+  deny_network_access!
 
   def install
-    python3 = which("python3.14")
     ENV.runtime_cpu_detection
 
     resources.each do |r|
@@ -99,9 +105,9 @@ class Onnxruntime < Formula
       -DHOMEBREW_ALLOW_FETCHCONTENT=ON
       -DFETCHCONTENT_FULLY_DISCONNECTED=ON
       -DFETCHCONTENT_TRY_FIND_PACKAGE_MODE=ALWAYS
-      -DFETCHCONTENT_SOURCE_DIR_MP11=#{Formula["boost"].opt_prefix}
+      -DFETCHCONTENT_SOURCE_DIR_MP11=#{formula_opt_prefix("boost")}
       -DPython_EXECUTABLE=#{python3}
-      -DONNX_CUSTOM_PROTOC_EXECUTABLE=#{Formula["protobuf"].opt_bin}/protoc
+      -DONNX_CUSTOM_PROTOC_EXECUTABLE=#{formula_opt_bin("protobuf")}/protoc
       -Donnxruntime_BUILD_SHARED_LIB=ON
       -Donnxruntime_BUILD_UNIT_TESTS=OFF
       -Donnxruntime_GENERATE_TEST_REPORTS=OFF
@@ -116,7 +122,7 @@ class Onnxruntime < Formula
     end
 
     # Regenerate C++ bindings to use newer `flatbuffers`
-    flatc = Formula["flatbuffers"].opt_bin/"flatc"
+    flatc = formula_opt_bin("flatbuffers")/"flatc"
     system python3, "onnxruntime/core/flatbuffers/schema/compile_schema.py", "--flatc", flatc
     system python3, "onnxruntime/lora/adapter_format/compile_schema.py", "--flatc", flatc
 
@@ -185,11 +191,10 @@ class Onnxruntime < Formula
       }
     CPP
 
-    require "base64"
     mul_1_onnx = "CAMSBmNoZW50YTpwChUKAVgKAVcSAVkaBW11bF8xIgNNdWwSCG11bCB0ZXN" \
                  "0KiMIAwgCEAEiGAAAgD8AAABAAABAQAAAgEAAAKBAAADAQEIBV1oTCgFYEg" \
                  "4KDAgBEggKAggDCgIIAmITCgFZEg4KDAgBEggKAggDCgIIAkIECgAQBw=="
-    (testpath/"mul_1.onnx").write Base64.decode64(mul_1_onnx)
+    (testpath/"mul_1.onnx").write mul_1_onnx.unpack1("m")
 
     system ENV.cxx, "-std=c++17", "-I#{include}", "test.cc", "-L#{lib}", "-lonnxruntime", "-o", "test"
     output_lines = shell_output("./test 2>&1").lines
@@ -199,32 +204,3 @@ class Onnxruntime < Formula
     assert_equal version.to_s, output_lines.join
   end
 end
-
-__END__
-diff --git a/onnxruntime/core/session/onnxruntime_c_api.cc b/onnxruntime/core/session/onnxruntime_c_api.cc
-index b60d97e38f..6951642edb 100644
---- a/onnxruntime/core/session/onnxruntime_c_api.cc
-+++ b/onnxruntime/core/session/onnxruntime_c_api.cc
-@@ -45,6 +45,8 @@
- #include "core/session/ort_env.h"
- #include "core/session/utils.h"
- 
-+#include "onnx/onnxruntime_fix.h"
-+
- #if defined(USE_CUDA) || defined(USE_CUDA_PROVIDER_INTERFACE)
- #include "core/providers/cuda/cuda_provider_factory.h"
- #include "core/providers/cuda/cuda_execution_provider_info.h"
-@@ -3094,6 +3096,13 @@ ORT_API(const char*, OrtApis::GetBuildInfoString) {
- }
- 
- const OrtApiBase* ORT_API_CALL OrtGetApiBase(void) NO_EXCEPTION {
-+  class RunONNXRuntimeFix {
-+   public:
-+    RunONNXRuntimeFix() {
-+      onnx::ONNXRuntimeFix::disableStaticRegistration();
-+    }
-+  };
-+  static RunONNXRuntimeFix runONNXRuntimeFix;
-   return &ort_api_base;
- }
- 

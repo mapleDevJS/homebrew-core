@@ -3,9 +3,10 @@ class Torchvision < Formula
 
   desc "Datasets, transforms, and models for computer vision"
   homepage "https://pytorch.org/vision/stable/index.html"
-  url "https://github.com/pytorch/vision/archive/refs/tags/v0.26.0.tar.gz"
-  sha256 "fb95b6b78b3801c4d4d6332f7a5a0b6c624588e1b39e0d6fa145227b0c749403"
+  url "https://github.com/pytorch/vision/archive/refs/tags/v0.29.2.tar.gz"
+  sha256 "6239575329eb0149ff7a7f5cabfab254129f758961afdba650aab37276d8196d"
   license "BSD-3-Clause"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -13,17 +14,17 @@ class Torchvision < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "75ec3e46949f6a10496aa5655385f1889e600946ebf8bbdee960811e6dc9e5d3"
-    sha256 cellar: :any,                 arm64_sequoia: "f62bdf17203851cbd0f8380031c82096447203020ec1c64438b8f5ee2fd477f7"
-    sha256 cellar: :any,                 arm64_sonoma:  "2d7a4f9523aadb4dd993ea46d59b0714d763a8dfa299d515b360b54eb6dbb910"
-    sha256 cellar: :any,                 sonoma:        "e64457040f2f588f3473dfb58fa6d0cb969c2552c53eaaa41cd16d3f7be43587"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "11db9c082034d1a305ea7a211809211a4b22e53c3a94b5b8b8d116bda8fdb712"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7d7db000dd7b790d3be3e4214a7a4af203b65d74c3e483e16697f6618d70f910"
+    manifest_sha256 "4737c4b7fadd0c1f2a0fbb1c6767238bf39cf159d9401150c10fc25459b83802"
+    sha256 cellar: :any, arm64_golden_gate: "10c15095557a303c6f6cde6a83c16c312d58dc62c2f237de949c93d58bc2840b"
+    sha256 cellar: :any, arm64_tahoe:       "5dce5499367aa2e0985ad7af8362049e6af6fb96eb3c8265e0a78bc024d5782b"
+    sha256 cellar: :any, arm64_sequoia:     "6f113ea6ec64a534270a350fee315de61f0545389ab6aff3ccb8e319237fec27"
+    sha256 cellar: :any, arm64_linux:       "4ac8b218384d1063bd0fcd5472108161b6c084a31e58188570fc00ed2d66135c"
+    sha256 cellar: :any, x86_64_linux:      "6dca73880fa0a1941652d7b56b3bb945758d420234960c8fbd1f082098adbfbd"
   end
 
   depends_on "cmake" => :build
   depends_on "ninja" => :build
-  depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
   depends_on "jpeg-turbo"
   depends_on "libpng"
   depends_on "numpy"
@@ -32,6 +33,8 @@ class Torchvision < Formula
   depends_on "webp"
 
   pypi_packages exclude_packages: %w[certifi numpy pillow torch]
+
+  allow_network_access! :build
 
   def install
     # Avoid overlinking to `abseil`, `libomp` and `protobuf`
@@ -46,7 +49,6 @@ class Torchvision < Formula
       'jpeg_found, jpeg_include_dir, jpeg_library_dir = find_library(header="jpeglib.h")',
       "jpeg_found, jpeg_include_dir, jpeg_library_dir = True, '#{jpeg.include}', '#{jpeg.lib}'"
 
-    python3 = "python3.14"
     venv = virtualenv_create(libexec, python3)
     venv.pip_install resources
 
@@ -54,7 +56,7 @@ class Torchvision < Formula
     # This needs to happen _before_ we try to install torchvision.
     # NOTE: This is an exception to our usual policy as building `pytorch` is complicated
     site_packages = Language::Python.site_packages(venv.root/"bin/python3")
-    pth_contents = "import site; site.addsitedir('#{Formula["pytorch"].opt_libexec/site_packages}')\n"
+    pth_contents = "import site; site.addsitedir('#{formula_opt_libexec("pytorch")}/#{site_packages}')\n"
     (venv.site_packages/"homebrew-pytorch.pth").write pth_contents
 
     venv.pip_install_and_link(buildpath, build_isolation: false)
@@ -88,7 +90,7 @@ class Torchvision < Formula
     else
       %w[-fopenmp]
     end
-    system ENV.cxx, "-std=c++17", "test.cpp", "-o", "test", *openmp_flags,
+    system ENV.cxx, "-std=c++20", "test.cpp", "-o", "test", *openmp_flags,
                     "-I#{pytorch.opt_include}",
                     "-I#{pytorch.opt_include}/torch/csrc/api/include",
                     "-L#{pytorch.opt_lib}", "-ltorch", "-ltorch_cpu", "-lc10",

@@ -1,8 +1,8 @@
 class VulkanLoader < Formula
   desc "Vulkan ICD Loader"
   homepage "https://github.com/KhronosGroup/Vulkan-Loader"
-  url "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.341.0.tar.gz"
-  sha256 "fe982697c780a950641bfcf94707135c26c501352242d285fa95d087d691292e"
+  url "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz"
+  sha256 "941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7"
   license "Apache-2.0"
   compatibility_version 1
   head "https://github.com/KhronosGroup/Vulkan-Loader.git", branch: "main"
@@ -13,14 +13,12 @@ class VulkanLoader < Formula
   end
 
   bottle do
-    sha256               arm64_tahoe:   "3295a53bff2bc054547a46bb7e62f44220a8401faca4dc74eb99ed247a2b2f45"
-    sha256               arm64_sequoia: "a5f42668283bfc61f5236ca10f015dcbc72ecc4a536a6ddbb698e4aa6c6759f7"
-    sha256               arm64_sonoma:  "8ebe9d966b66da422f245451ea6965e56b133bdff040385f6a485dca08a8b724"
-    sha256 cellar: :any, tahoe:         "9dff81362f512a5b18fe28ff26b1593c22f1928c4a197648aef5b7b950747777"
-    sha256 cellar: :any, sequoia:       "7eef7a09a206a9174c94b8a1e5a619dad47ddf7d42eebccd56f6820e210411f9"
-    sha256 cellar: :any, sonoma:        "748166fe572e7c2605c52fa53f5e5f4e097a2c84eb016848d8b371386eee6fc9"
-    sha256               arm64_linux:   "384d36d5cda7ab774e0592dd2147aaf3928f762c063a0c5725f2b3189c9d3e7b"
-    sha256               x86_64_linux:  "19929669867dd2f30bd4943506aa08ae295434a68712c649d299daf7422e2247"
+    manifest_sha256 "25acf3ea7e01d2ef9587137151940b9f75112b56e989c3e708975d01852373c6"
+    sha256 arm64_golden_gate: "65ddf6c37607565edcc225cb6b0e7ae3d46b3b0f55e961d35edfad322e72e4bf"
+    sha256 arm64_tahoe:       "6d5ee00d4104774f3ae56e5e9441a59a6a6f5d800f937f4e926a8f9e01ed046f"
+    sha256 arm64_sequoia:     "4b99cecb4fe7115a6faf770cfa9e8f14426c24baa6e4566e2473fe5beedad5af"
+    sha256 arm64_linux:       "96859d946e8d84cd1d597b76adbf4072452425c8e3c09a9dec167158d94d6e2c"
+    sha256 x86_64_linux:      "06612bd21d79e035219a8e8723995b33416a3515bdb5fe2e08cb07a62899459e"
   end
 
   depends_on "cmake" => :build
@@ -34,10 +32,12 @@ class VulkanLoader < Formula
     depends_on "wayland"
   end
 
+  deny_network_access!
+
   def install
     system "cmake", "-S", ".", "-B", "build",
-                    "-DVULKAN_HEADERS_INSTALL_DIR=#{Formula["vulkan-headers"].prefix}",
-                    "-DCMAKE_INSTALL_INCLUDEDIR=#{Formula["vulkan-headers"].include}",
+                    "-DVULKAN_HEADERS_INSTALL_DIR=#{formula_opt_prefix("vulkan-headers")}",
+                    "-DCMAKE_INSTALL_INCLUDEDIR=#{formula_opt_include("vulkan-headers")}",
                     "-DCMAKE_INSTALL_SYSCONFDIR=#{etc}",
                     "-DFALLBACK_CONFIG_DIRS=#{etc}/xdg:/etc/xdg",
                     "-DFALLBACK_DATA_DIRS=#{HOMEBREW_PREFIX}/share:/usr/local/share:/usr/share",
@@ -55,7 +55,7 @@ class VulkanLoader < Formula
         return (version >= VK_API_VERSION_1_1) ? 0 : 1;
       }
     C
-    system ENV.cc, "-o", "test", "test.c", "-I#{Formula["vulkan-headers"].opt_include}",
+    system ENV.cc, "-o", "test", "test.c", "-I#{formula_opt_include("vulkan-headers")}",
                    "-L#{lib}", "-lvulkan"
     system "./test"
   end

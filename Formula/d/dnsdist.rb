@@ -3,9 +3,9 @@ class Dnsdist < Formula
 
   desc "Highly DNS-, DoS- and abuse-aware loadbalancer"
   homepage "https://www.dnsdist.org/"
-  url "https://downloads.powerdns.com/releases/dnsdist-2.0.3.tar.xz"
-  sha256 "a229250b819c40d55173afa7202ef1ef2a6b728f85c7506897a1f1ca6ab57149"
-  license "GPL-2.0-only"
+  url "https://downloads.powerdns.com/releases/dnsdist-2.1.4.tar.xz"
+  sha256 "9a9d3088716468a885bcf255ee5daf17673cf01ad67d6fa4be1bbab14b4da201"
+  license "GPL-2.0-only" # with OpenSSL Exception (non-SPDX)
 
   livecheck do
     url "https://downloads.powerdns.com/releases/"
@@ -13,23 +13,23 @@ class Dnsdist < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "02d3190231960bb459cac4e6ffa9c56a58183f4738c6d0af9fac96b32c31398a"
-    sha256 arm64_sequoia: "3f3e09fcc8094f2bfe0684a44e0b47825ac3932d6ea3a637671202f85a47ad1f"
-    sha256 arm64_sonoma:  "8bf8482514d6c6c921127be77e58bb2d02025eeee2691d9949246a0fa57298a3"
-    sha256 sonoma:        "83a61615d1583d6c108680b8dae0e47fe30a71a4cc5c937f13fe22d87f22ab0d"
-    sha256 arm64_linux:   "b235618c08aed30dbfcbda5bdcffda7c9a7d5ec7e71a4f5364826d20cd20c1ae"
-    sha256 x86_64_linux:  "2b375de6178b9acb4f9f93d1b189138c9219ca3c7436c2c973191dfe8fa4eea2"
+    manifest_sha256 "0e242959be2ed04d918de8f90fbfb0cd41fa09da2d834359780007a639340614"
+    sha256 arm64_golden_gate: "0f94c442b4bec949ff9327de9018d158e85dd40c83433fbcdec783877a460c40"
+    sha256 arm64_tahoe:       "a37899adf14161f196a445a783271e8da7df9bb0198c2ff9bd845c9f68f1876c"
+    sha256 arm64_sequoia:     "cf30a8b788b2aed45aa37ec1eec5fb88e51bf29d856e7bc242cd3dd7c55017cf"
+    sha256 arm64_linux:       "765107200f70dfdc03f1dbc4d1107159edd511f850528943544c3bf9ce1f5ba1"
+    sha256 x86_64_linux:      "b7a7cedfe5dc3c12656f3dfe028382fde0aa87ecbced7869aec5b9552d24682c"
   end
 
   depends_on "boost" => :build
   depends_on "libyaml" => :build # for PyYaml
   depends_on "pkgconf" => :build
-  depends_on "python@3.14" => :build
+  depends_on "python@3.15" => :build
   depends_on "fstrm"
   depends_on "libnghttp2"
   depends_on "libsodium"
   depends_on "luajit"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "re2"
   depends_on "tinycdb"
 
@@ -39,15 +39,14 @@ class Dnsdist < Formula
                 extra_packages: "pyyaml"
 
   resource "pyyaml" do
-    url "https://files.pythonhosted.org/packages/05/8e/961c0007c59b8dd7729d542c61a4d537767a59645b82a0b521206e1e25c2/pyyaml-6.0.3.tar.gz"
-    sha256 "d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f"
+    url "https://files.pythonhosted.org/packages/76/b8/c0b780928e2fb1c87e9e375818c6f121da2398b071012d1747be300b83f4/pyyaml-6.0.4.tar.gz"
+    sha256 "e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a"
   end
 
-  def install
-    # Fix to error: use of undeclared identifier 'vinfolog'
-    inreplace "dnsdist-protobuf.cc", '#include "dnsdist-protobuf.hh"', "\\0\n#include \"dolog.hh\""
+  allow_network_access! :build
 
-    venv = virtualenv_create(buildpath/"bootstrap", "python3")
+  def install
+    venv = virtualenv_create(buildpath/"bootstrap", python3)
     venv.pip_install resources
     ENV.prepend_path "PATH", venv.root/"bin"
 
@@ -60,7 +59,7 @@ class Dnsdist < Formula
                           "--enable-dns-over-https",
                           "--enable-dnscrypt",
                           "--with-re2",
-                          "--sysconfdir=#{etc}/dnsdist",
+                          "--sysconfdir=#{pkgetc}",
                           *std_configure_args
     system "make", "install"
   end
@@ -68,6 +67,6 @@ class Dnsdist < Formula
   test do
     (testpath/"dnsdist.conf").write "setLocal('127.0.0.1')"
     output = shell_output("#{bin}/dnsdist -C dnsdist.conf --check-config 2>&1")
-    assert_equal "Configuration 'dnsdist.conf' OK!", output.chomp
+    assert_match "Configuration OK", output
   end
 end

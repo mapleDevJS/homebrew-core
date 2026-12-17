@@ -1,13 +1,14 @@
 class Asn < Formula
   desc "Organization lookup and server tool (ASN / IPv4 / IPv6 / Prefix / AS Path)"
   homepage "https://github.com/nitefood/asn"
-  url "https://github.com/nitefood/asn/archive/refs/tags/v0.80.5.tar.gz"
-  sha256 "e783d2c7837fca9ff60812975f9d98717493eea12dea5ed4e9036074542966a1"
+  url "https://github.com/nitefood/asn/archive/refs/tags/v0.83.0.tar.gz"
+  sha256 "0d4bc19534a1dc56b71e1278f8acdb03b6335308414aecc14a114d169b512ca1"
   license "MIT"
   head "https://github.com/nitefood/asn.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "125b4941dbfd29635057bd63f158c7c92023e1ffa8e31e5e6336ccfbd3b3ac2b"
+    manifest_sha256 "c2aab16a2d45bb8ec975a50a6d8dc69a4b4d0818954be348888b1fd69ed86f18"
+    sha256 cellar: :any_skip_relocation, all: "8b6837bb1f444948fb472b10184a887d40297d882d5c9a458baa46c91443ab0b"
   end
 
   depends_on "aha"
@@ -27,6 +28,8 @@ class Asn < Formula
   on_linux do
     depends_on "bind" # for `host`
   end
+
+  allow_network_access! :test
 
   def install
     bin.install "asn"

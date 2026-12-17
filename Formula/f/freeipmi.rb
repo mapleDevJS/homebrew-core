@@ -1,18 +1,19 @@
 class Freeipmi < Formula
   desc "In-band and out-of-band IPMI (v1.5/2.0) software"
   homepage "https://www.gnu.org/software/freeipmi/"
-  url "https://ftpmirror.gnu.org/gnu/freeipmi/freeipmi-1.6.17.tar.gz"
-  mirror "https://ftp.gnu.org/gnu/freeipmi/freeipmi-1.6.17.tar.gz"
-  sha256 "16783d10faa28847a795cce0bf86deeaa72b8fbe71d1f0dc1101d13a6b501ec1"
+  url "https://ftpmirror.gnu.org/freeipmi/freeipmi-1.6.20.tar.gz"
+  mirror "https://ftp.gnu.org/gnu/freeipmi/freeipmi-1.6.20.tar.gz"
+  sha256 "9cc644530ee629ffb94d6fd209e7cb4a8b8ae6677f89d2dc461efed9b2e709f2"
   license "GPL-3.0-or-later"
+  compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "8c9647d3bedfc8a9fc4cd609502036da7a78a087c3ab56b0ab371aa1dd83bb24"
-    sha256 arm64_sequoia: "b99597f1175f068d29f4865527e55c6d6dfa491dd2efa788d0362ce3d79efe78"
-    sha256 arm64_sonoma:  "e91664b3e01da15001dcc80a597314518a855f5bb2c021175734ae36beafa83e"
-    sha256 sonoma:        "5379ce9470e4c8da88a26a8ebdc95d58b9eca974284b1f217464c55db169c305"
-    sha256 arm64_linux:   "363a2a4daa1faca593df8ef801fd46d2906df95ea72d580a81eec828079b51e4"
-    sha256 x86_64_linux:  "520654b8bdb7cf948034704cc4206f33fc1e70bf82f7d400dba639df4bc9f51e"
+    manifest_sha256 "94e00358060d13c2b0038dd5a4ee7416b04f2376be28252ba0c10b615ac20fe1"
+    sha256 arm64_golden_gate: "347bfaa6be50d30ca86a51aaf3b1dd7b5d7e467b8526ca9640b99b8a9a99ecc4"
+    sha256 arm64_tahoe:       "df9e2b1b93b118953d354f84b58b6bb4b6171cdab1dc17e9639f2241479e3e7a"
+    sha256 arm64_sequoia:     "35ffe138e00f0c9898de00644d3a69308ee163a7e479c45d703e83e7240b9772"
+    sha256 arm64_linux:       "0493c24b85ab162f0438af4f24d4e1c970d894e134c96380114c417e633a128d"
+    sha256 x86_64_linux:      "4a7e7ac968c87020c61ec7e22de57d99a692e617a11a0b135d201e30e0b13bbb"
   end
 
   depends_on "texinfo" => :build
@@ -24,9 +25,10 @@ class Freeipmi < Formula
 
   # Fix -flat_namespace being used on Big Sur and later.
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/libtool/configure-big_sur.diff"
-    sha256 "35acd6aebc19843f1a2b3a63e880baceb0f5278ab1ace661e57a502d9d78c93c"
+    file "Patches/libtool/configure-big_sur.diff"
   end
+
+  deny_network_access!
 
   def install
     # Fix compile with newer Clang
@@ -34,9 +36,7 @@ class Freeipmi < Formula
 
     # Hardcode CPP_FOR_BUILD to work around cpp shim issue:
     # https://github.com/Homebrew/brew/issues/5153
-    inreplace "man/Makefile.in",
-      "$(CPP_FOR_BUILD) -nostdinc -w -C -P -I. -I$(top_srcdir)/man $@.pre $@",
-      "#{ENV.cxx} -E -nostdinc -w -C -P -I. -I$(top_srcdir)/man $@.pre > $@"
+    inreplace "man/Makefile.in", "$(CPP_FOR_BUILD)", "#{ENV.cxx} -E"
 
     system "./configure", *std_configure_args
     system "make", "install"

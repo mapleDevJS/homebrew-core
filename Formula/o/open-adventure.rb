@@ -3,8 +3,8 @@ class OpenAdventure < Formula
 
   desc "Colossal Cave Adventure, the 1995 430-point version"
   homepage "http://www.catb.org/~esr/open-adventure/"
-  url "https://gitlab.com/esr/open-adventure/-/archive/1.20/open-adventure-1.20.tar.bz2"
-  sha256 "d976df7b90d9b5cb3c93f3ac99b12392e60852557b2651e7c4dc15f51a74a5ad"
+  url "https://gitlab.com/esr/open-adventure/-/archive/1.22/open-adventure-1.22.tar.bz2"
+  sha256 "d3e48baee13fe953e041f1b8264580bf96bc893edee62586151de234350c3ccb"
   license "BSD-2-Clause"
   head "https://gitlab.com/esr/open-adventure.git", branch: "master"
 
@@ -16,19 +16,20 @@ class OpenAdventure < Formula
   end
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a5cd8f69998d91913b55151dd6d546ad6ae558913b5691a446313bb7c479abd4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6a87d0c7a7e99a6170f9e899c298109ad6443bd4b1fefe8efbbcf68c245c5878"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cb42895c9ea5740634c62e6c16f1680cd1f640b0c0a00cab5a6d3be53e92b039"
-    sha256 cellar: :any_skip_relocation, sonoma:        "703624eecbc0d021d1ea47e49738a074fb7f0f973d5b1b013c7532dd8da2ec75"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "11986ede6b55b722c796c6e80f3eed1ac1fa3d4757b3dbc7a04a1df37f509e08"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e0aa4f90ca96e69a747ffa5e90d2f8388248c077f0c5f9154322f8df690bf048"
+    manifest_sha256 "a7f69443a958732b30c30dbe178b860f1541e928530a7fefb3cef89981a597cf"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e48978f06f304f9e3c27df6f76d556cbfa3d519fbac827c6fb25768d8fc57b82"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5a85e36b9ca1263f3c649ab8901c626948771987728870c9e06a1f5e739be23b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "84e3ba5f82737e3f2d69144e443a0cbb042cec9ed646c2e3648890d72d73085c"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "22e0a54e27022d53946bf903de98e046ae26c63dde49dedd47ec50ca3d8bb284"
+    sha256 cellar: :any_skip_relocation, sonoma:            "dbd2aced4cdfcfcad1156dbb413876df209b802d8a57cf15380c003627f82dd4"
+    sha256 cellar: :any,                 arm64_linux:       "1709022ce11a1790a14725e4c764d941c14583e768ddeb957e7ad3b9b41282cc"
+    sha256 cellar: :any,                 x86_64_linux:      "5d5af052ec2e2dcb1fd4075320717f84863bffd2d8a276daeea972419aee93b1"
   end
 
   depends_on "asciidoctor" => :build
   depends_on "libyaml" => :build
   depends_on "pkgconf" => :build
-  depends_on "python@3.14" => :build
+  depends_on "python@3.15" => :build
 
   uses_from_macos "libedit"
 
@@ -40,8 +41,10 @@ class OpenAdventure < Formula
     sha256 "d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f"
   end
 
+  allow_network_access! :build
+
   def install
-    venv = virtualenv_create(buildpath, "python3.14")
+    venv = virtualenv_create(buildpath, python3)
     venv.pip_install resources
     system venv.root/"bin/python", "./make_dungeon.py"
     system "make", "advent", "advent.6"

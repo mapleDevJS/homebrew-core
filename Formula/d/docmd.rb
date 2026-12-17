@@ -1,17 +1,17 @@
 class Docmd < Formula
   desc "Minimal Markdown documentation generator"
-  homepage "https://docmd.mgks.dev/"
-  url "https://registry.npmjs.org/@docmd/core/-/core-0.6.5.tgz"
-  sha256 "e54a49cc725c528f761187851b18bfd554b69d078c808d35c5a006835d4d8c12"
+  homepage "https://docmd.io"
+  url "https://registry.npmjs.org/@docmd/core/-/core-0.10.3.tgz"
+  sha256 "a0666b5e1b9a0d87afdbda4027e968688bd61481b24de0dd366db44a4e9296ac"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5654fddb2a9a8b030201e830ac90511a300b58e86227fc9e56438641530cb780"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3ebccec43de01538c7ea5ce2ffa145628a9bd2d6c410af9f4e51242eb6a4fb5b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3ebccec43de01538c7ea5ce2ffa145628a9bd2d6c410af9f4e51242eb6a4fb5b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "53f085db2926573892b8e22d0fac36a6d45f45f62364bb1cb3509810b83c810a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "69d843682b59d636c4bbc746a9cfb3dc4716c706c5516268b21763c3a5ff5f12"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "69d843682b59d636c4bbc746a9cfb3dc4716c706c5516268b21763c3a5ff5f12"
+    manifest_sha256 "082b6d8f9f8cdd00b22b235ee9b123728c4d744137347629d19d7195482ac2f7"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d02dc4c95c7a788fea1989dfae43c15f3531dd552a9e189c0fcade54a931ddb1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d02dc4c95c7a788fea1989dfae43c15f3531dd552a9e189c0fcade54a931ddb1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d02dc4c95c7a788fea1989dfae43c15f3531dd552a9e189c0fcade54a931ddb1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2f1a445ad17892f09bcda81e9f63643090629a8a67a6ddd5b55e678240f293be"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "2f1a445ad17892f09bcda81e9f63643090629a8a67a6ddd5b55e678240f293be"
   end
 
   depends_on "esbuild" # for prebuilt binaries
@@ -21,12 +21,11 @@ class Docmd < Formula
     depends_on "xsel"
   end
 
+  allow_network_access! :build
+
   def install
     system "npm", "install", *std_npm_args
     bin.install_symlink libexec.glob("bin/*")
-
-    node_modules = libexec/"lib/node_modules/@docmd/core/node_modules"
-    deuniversalize_machos node_modules/"fsevents/fsevents.node" if OS.mac?
 
     # Remove pre-built binaries
     rm_r(libexec/"lib/node_modules/@docmd/core/node_modules/@esbuild")
@@ -36,7 +35,7 @@ class Docmd < Formula
     assert_match version.to_s, shell_output("#{bin}/docmd --version")
 
     system bin/"docmd", "init"
-    assert_path_exists testpath/"docmd.config.js"
-    assert_match 'title: "Welcome"', (testpath/"docs/index.md").read
+    assert_path_exists testpath/"docmd.config.json"
+    assert_match 'title: "Quick Start"', (testpath/"docs/index.md").read
   end
 end

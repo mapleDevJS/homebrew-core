@@ -1,12 +1,13 @@
 class Overarch < Formula
   desc "Data driven description of software architecture"
   homepage "https://github.com/soulspace-org/overarch"
-  url "https://github.com/soulspace-org/overarch/releases/download/v0.40.0/overarch.jar"
-  sha256 "368b865b4909143f3bf3da711709a4d1d39c04fac9b8585e90c35df540b4fb18"
+  url "https://github.com/soulspace-org/overarch/releases/download/v0.44.0/overarch.jar"
+  sha256 "d229d1aeed53004c25229d886ae30c94c476904fa88500ea2e516b5268d3e877"
   license "EPL-1.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "019d9f6fdec57aa21267fa20a873af588bb5ada1c60751ff4943f4aa090a1393"
+    manifest_sha256 "fa619544953c3512d3d6d4f1ff405aa5d0db513cb2c0c4ff6560ad8191befdc9"
+    sha256 cellar: :any_skip_relocation, all: "3d092859cb5a0f3f1e43726ba3ce95b2f1926920ac5c7aa402dffbcdec71aa23"
   end
 
   head do
@@ -29,7 +30,7 @@ class Overarch < Formula
   end
 
   test do
-    (testpath/"test.edn").write <<~EOS
+    (testpath/"test.edn").write <<~CLOJURE
       \#{
         {:el :person
          :id :test-customer}
@@ -51,8 +52,8 @@ class Overarch < Formula
               {:ref :test-customer}
               {:ref :test-system}
               {:ref :customer-uses-system}]}}
-    EOS
-    expected = <<~EOS.chomp
+    CLOJURE
+    expected = <<~CLOJURE.chomp
       Model Warnings:
       {:build-problems (),
        :unresolved-refs-in-views (),
@@ -67,7 +68,7 @@ class Overarch < Formula
        :relations-count 1,
        :synthetic-count {:normal 3},
        :external-count {:internal 3}}
-    EOS
+    CLOJURE
     assert_equal expected, shell_output("#{bin}/overarch --model-dir=#{testpath} --model-info").chomp
   end
 end

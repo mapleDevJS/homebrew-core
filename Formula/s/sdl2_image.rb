@@ -1,9 +1,11 @@
 class Sdl2Image < Formula
   desc "Library for loading images as SDL surfaces and textures"
   homepage "https://github.com/libsdl-org/SDL_image"
-  url "https://github.com/libsdl-org/SDL_image/releases/download/release-2.8.8/SDL2_image-2.8.8.tar.gz"
-  sha256 "2213b56fdaff2220d0e38c8e420cbe1a83c87374190cba8c70af2156097ce30a"
+  url "https://github.com/libsdl-org/SDL_image/releases/download/release-2.8.12/SDL2_image-2.8.12.tar.gz"
+  sha256 "393f5efb50536ec13ca4f4affb69cc9966d3c3f969e6c5e701faddf9f9785381"
   license "Zlib"
+  revision 2
+  compatibility_version 1
   head "https://github.com/libsdl-org/SDL_image.git", branch: "main"
 
   livecheck do
@@ -12,14 +14,12 @@ class Sdl2Image < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "24eb58621bff82467e5bc9331d8eb6d31fff6765612aea5c143861f5e3e472ba"
-    sha256 cellar: :any,                 arm64_sequoia: "ce895628c0e84843740799c0001d8097cc5bb424edb45f150ee10d33d9031288"
-    sha256 cellar: :any,                 arm64_sonoma:  "1655c170513f87b2bddc7cf740ff876d8dce6db804ca961ea94a5805aee6b495"
-    sha256 cellar: :any,                 arm64_ventura: "57d15c79fb8f64048038e6dfc079805751275bdfc83baa9d14cedd10ea9034b5"
-    sha256 cellar: :any,                 sonoma:        "5ced16f1eb8d4c522a1ad4e9fd3021f8441b517be78f9ccb5433815b069220c2"
-    sha256 cellar: :any,                 ventura:       "25a9eec92d2e56b6edcd10ddefd0bfba6cb2fab1c6ed775886e5c91092e8c8dd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5fc8b292bc57169a20c3128cd1f583efc51215df9912f42636fb8ca5aa3c2505"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "57196690a97f3513f2a57897c5ecd6972b3d162ec42a68960768dab89d76fbf0"
+    manifest_sha256 "f0e66993bf60c5d066b1d3c42820a20c4570d761e30f35268d755830d1265567"
+    sha256 cellar: :any, arm64_golden_gate: "94c3a842c63996b271c6c6571e809cfc3d0382b3e87650ea198635c0ccad8edf"
+    sha256 cellar: :any, arm64_tahoe:       "5be50d7cb3c3f91fdf5a7b9dcab8d034c811103bce8f1d4f48009afec59dc4a3"
+    sha256 cellar: :any, arm64_sequoia:     "e73feaab1d1de793669c299620346dd1b6f126834aab3c9efac01d3bcfb66efd"
+    sha256 cellar: :any, arm64_linux:       "eae08400b9b6fa326b70e45470a0559616e67f52c14eb8062d841ebda6a7fdc1"
+    sha256 cellar: :any, x86_64_linux:      "057ee12f097549b27c32c6ecd1a5d6288f1d29de699f7b823a5a893d78abd578"
   end
 
   depends_on "autoconf" => :build
@@ -31,8 +31,10 @@ class Sdl2Image < Formula
   depends_on "libavif"
   depends_on "libpng"
   depends_on "libtiff"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "webp"
+
+  deny_network_access!
 
   def install
     inreplace "SDL2_image.pc.in", "@prefix@", HOMEBREW_PREFIX
@@ -63,7 +65,7 @@ class Sdl2Image < Formula
           return result == INIT_FLAGS ? EXIT_SUCCESS : EXIT_FAILURE;
       }
     C
-    system ENV.cc, "test.c", "-I#{Formula["sdl2"].opt_include}/SDL2", "-L#{lib}", "-lSDL2_image", "-o", "test"
+    system ENV.cc, "test.c", "-I#{formula_opt_include("sdl2-compat")}/SDL2", "-L#{lib}", "-lSDL2_image", "-o", "test"
     system "./test"
   end
 end

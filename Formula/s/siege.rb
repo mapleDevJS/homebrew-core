@@ -1,8 +1,8 @@
 class Siege < Formula
   desc "HTTP regression testing and benchmarking utility"
   homepage "https://www.joedog.org/siege"
-  url "https://download.joedog.org/siege/siege-4.1.7.tar.gz"
-  sha256 "ec140cedd159979383d60dbe87a0151c2c12ada78791095a8fa84ae635b93026"
+  url "https://download.joedog.org/siege/siege-4.2.2.tar.gz"
+  sha256 "c0d5bfac11086aeb3828888a71bf276ed54c9fa0f0af2ead981d2b2fa242141b"
   license "GPL-3.0-or-later"
 
   livecheck do
@@ -11,20 +11,21 @@ class Siege < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "322ae54214a25c55311e3e2f1aa930c2fd54ea02f0274fbd4e0cc5b9ab8387c4"
-    sha256 arm64_sequoia: "2675e2c6b50a3f4257710468d6bfad23be161161659e66260f4090763590e4d7"
-    sha256 arm64_sonoma:  "524d5bf687c5adc7affb917cf3e4bb6a58b3c0510f162f829c14e8b39d53e19e"
-    sha256 sonoma:        "3017a5bbaa9663d5bdbabb8b169cd8420b8ae20203d82961ef2a1debb6f7a5cc"
-    sha256 arm64_linux:   "9284ea04070d1d998f6d1e2cd6e5fb8eb596f4ee26c60cdc32b146f37a757917"
-    sha256 x86_64_linux:  "6f02cca62e76799c557d000eb640f5772d666572241bc2b9a5c05e23aa32b76b"
+    manifest_sha256 "105152956dfb55b629727582d2395a409d2b92a3f6912ca1313ef335401808ba"
+    sha256 arm64_golden_gate: "e3756d9d1f62cba420dc2df43ac3603467d14f06b0282500122183beb7048440"
+    sha256 arm64_tahoe:       "2cdb19baca89915784b97b94d03db26c9dcc6bf0f40fb7f0a2be5396f6cae544"
+    sha256 arm64_sequoia:     "85f0075bab6dbc6748b14de742aae5eda40056eccf78cd9c30ee3e0f2d23e4ca"
+    sha256 arm64_linux:       "3fd4d02b50048d06549817338fba5195623a203d7e5f032be8758afcca868477"
+    sha256 x86_64_linux:      "150eac7765690911ee5ed08cd22786519a382ba7056ad8aa138dc7b7d8e7deae"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  allow_network_access! :test
 
   def install
     # workaround for newer clang
@@ -34,16 +35,15 @@ class Siege < Formula
     # To avoid unnecessary warning due to hardcoded path, create the folder first
     (prefix/"etc").mkdir
 
-    args = [
-      "--disable-dependency-tracking",
-      "--prefix=#{prefix}",
-      "--mandir=#{man}",
-      "--localstatedir=#{var}",
-      "--with-ssl=#{Formula["openssl@3"].opt_prefix}",
+    zlib = OS.mac? ? "#{MacOS.sdk_path}/usr" : formula_opt_prefix("zlib-ng-compat")
+    openssl_prefix = dep("openssl").opt_prefix
+    args = %W[
+      --localstatedir=#{var}
+      --with-ssl=#{openssl_prefix}
+      --with-zlib=#{zlib}
     ]
-    args << "--with-zlib=#{MacOS.sdk_path_if_needed}/usr" if OS.mac?
 
-    system "./configure", *args
+    system "./configure", *args, *std_configure_args
     system "make", "install"
   end
 

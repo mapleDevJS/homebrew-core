@@ -1,9 +1,8 @@
 class Snort < Formula
   desc "Flexible Network Intrusion Detection System"
   homepage "https://www.snort.org"
-  url "https://github.com/snort3/snort3/archive/refs/tags/3.12.1.0.tar.gz"
-  mirror "https://fossies.org/linux/misc/snort3-3.12.1.0.tar.gz"
-  sha256 "257410621c4b726f1e01b4a00d9d094d4570d8bbfe060143c7195db7530f8887"
+  url "https://github.com/snort3/snort3/archive/refs/tags/3.13.3.0.tar.gz"
+  sha256 "4fd9c7a7b5c9a705d6026c9819f18d51220ed9b72debb3e1dd6163c805b3c992"
   license "GPL-2.0-only"
   head "https://github.com/snort3/snort3.git", branch: "master"
 
@@ -16,12 +15,12 @@ class Snort < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "512056c62eec84f0cc03104f69dfd13d62e4776d01df8866ea578365b3b4b1d3"
-    sha256 cellar: :any,                 arm64_sequoia: "564b066419330535b1b81b30a3c6500c91aab2d9f5401ce502c2669e308e3627"
-    sha256 cellar: :any,                 arm64_sonoma:  "eb7313f78f69f8b1feb24cc2ba8c52486052fbf12ba8ad97a36741560ea1847d"
-    sha256 cellar: :any,                 sonoma:        "6a67590b6c212f9cff493745d19e546e4076b14d72d05a5ea2019e100cc93b58"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ee91e70a94b4cbc85a392137e8158147f5fe9b3739b735c40adadc96b9bd82a1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0dafc62606bdb5d765ee10bee9d780ef83a0f8367229084a4c275ca7c3b920ac"
+    manifest_sha256 "0268e8f86f28ae8b3bd180bfa4f56b8360dd5fe521c386b8de251d2eb2e7e1a1"
+    sha256 cellar: :any, arm64_golden_gate: "b588cde68d0db0a57b8c55ee0161cb81f15161616be36d8b3c93d5574115edd1"
+    sha256 cellar: :any, arm64_tahoe:       "afabbfc732e52c07b8c2eda43c33cee8b79ee986c58561c3f2c8b2cac5945160"
+    sha256 cellar: :any, arm64_sequoia:     "c414fb7098a68d7283d9bc245dc8705091a730900992aae9239426514b7a31fa"
+    sha256 cellar: :any, arm64_linux:       "fa8aa052a38fea7957d6898a92282134de4e5e488ee6ba01aafb0c5698b8869a"
+    sha256 cellar: :any, x86_64_linux:      "c058cd25b15c07861ab0b228b479053096f27c555e0222b892629fec0b347512"
   end
 
   depends_on "cmake" => :build
@@ -33,7 +32,7 @@ class Snort < Formula
   depends_on "libdnet"
   depends_on "libpcap" # macOS version segfaults
   depends_on "luajit"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "vectorscan"
   depends_on "xz" # for lzma.h
@@ -43,6 +42,8 @@ class Snort < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     # These flags are not needed for LuaJIT 2.1 (Ref: https://luajit.org/install.html).
     # On Apple ARM, building with flags results in broken binaries and they need to be removed.
@@ -51,7 +52,11 @@ class Snort < Formula
     # https://github.com/snort3/snort3/pull/370
     inreplace "src/actions/actions_module.h", "#include <vector>", "#include <vector>\n#include <array>"
 
-    system "cmake", "-S", ".", "-B", "build", *std_cmake_args, "-DENABLE_JEMALLOC=ON"
+    args = ["-DENABLE_JEMALLOC=ON"]
+    # macOS libunwind lacks `unw_strerror` used by new backtrace.cc
+    args << "-DCMAKE_DISABLE_FIND_PACKAGE_Libunwind=ON" if OS.mac?
+
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end

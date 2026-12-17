@@ -4,7 +4,7 @@ class Lasso < Formula
   url "https://dev.entrouvert.org/releases/lasso/lasso-2.9.0.tar.gz"
   sha256 "63816c8219df48cdefeccb1acb35e04014ca6395b5263c70aacd5470ea95c351"
   license "GPL-2.0-or-later"
-  revision 2
+  revision 6
 
   livecheck do
     url :homepage
@@ -12,19 +12,19 @@ class Lasso < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "41f3d8764b5dc0ddc20ff790a315822f498fd47b646972114b1682be311c1ac8"
-    sha256 cellar: :any,                 arm64_sequoia: "707877e266c43b74428031c64e21a41e9d8b734b6648e56f559fca64dbd6696f"
-    sha256 cellar: :any,                 arm64_sonoma:  "44ea6bcff874454226d5a9a80326801fdace98b239eded7ef5a09bd649ebedb2"
-    sha256 cellar: :any,                 sonoma:        "deb974f63dd6705ab0701cdbe06e09830a69f0f81211ae7e74a23f665a3b2b86"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5a89fb2481ff5cae631f637e6964666bbe77c849fb534dc6bc21b5bd6e09d3be"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e99378cb3aa78496bf60550dd11f893ddc87a02a93426c38cc18f4ed0f7eaea2"
+    manifest_sha256 "6fc408fb6abf83c6312dc55d98500ec152b163d6280c2be86b33307bb2505ad9"
+    sha256 cellar: :any, arm64_golden_gate: "2460b841e99e74b56f148d5498462c6dd292e62f2ec7a936a757a26a3bb9ddad"
+    sha256 cellar: :any, arm64_tahoe:       "5c90bdcc116af154ca039840c09f8526036a0ef73ab9991aeeaae2eb2a45b4c6"
+    sha256 cellar: :any, arm64_sequoia:     "ef3d34a0280d0175e3cc51611f57927352daa82cac7351b8ff5cece114c2f1d3"
+    sha256 cellar: :any, arm64_linux:       "52dfe1e370a346cad5e957f298be6aadf232a0ab4fc7d99ee995902df4586228"
+    sha256 cellar: :any, x86_64_linux:      "6cbf1e41b57170765e65e1cf8a224ad29c123ccc50b9e6313946a841a80dd750"
   end
 
   depends_on "pkgconf" => :build
   depends_on "glib"
   depends_on "libxml2"
   depends_on "libxmlsec1"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "python" => :build
   uses_from_macos "libxslt"
@@ -36,6 +36,8 @@ class Lasso < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     ENV["PYTHON"] = which("python3")
@@ -60,10 +62,10 @@ class Lasso < Formula
       }
     C
     system ENV.cc, "test.c",
-                   "-I#{Formula["glib"].include}/glib-2.0",
-                   "-I#{Formula["glib"].lib}/glib-2.0/include",
-                   "-I#{Formula["libxml2"].include}/libxml2",
-                   "-I#{Formula["libxmlsec1"].include}/xmlsec1",
+                   "-I#{formula_opt_include("glib")}/glib-2.0",
+                   "-I#{formula_opt_lib("glib")}/glib-2.0/include",
+                   "-I#{formula_opt_include("libxml2")}/libxml2",
+                   "-I#{formula_opt_include("libxmlsec1")}/xmlsec1",
                    "-L#{lib}", "-llasso", "-o", "test"
     system "./test"
   end

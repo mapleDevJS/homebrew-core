@@ -4,6 +4,7 @@ class Unp < Formula
   url "https://deb.debian.org/debian/pool/main/u/unp/unp_2.0.tar.xz"
   sha256 "651764eeed41331e699ead891334e3d9512048f6891d55db7761412323622970"
   license "GPL-2.0-only"
+  revision 1
 
   livecheck do
     url "https://deb.debian.org/debian/pool/main/u/unp/"
@@ -11,12 +12,13 @@ class Unp < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "f8e6eebe12a5258e2798298cf372b0fd8dd80085420656f9dc7b48206073a8a0"
+    manifest_sha256 "56f87893869b1df6e8ac33ee64fbab9175702b12e10b3394fcb454ec740f1b0b"
+    sha256 cellar: :any_skip_relocation, all: "72ef1d18606de30662bce5f9ed07661397e97ee9c5e6bd1505a8b38decb3c050"
   end
 
-  depends_on "p7zip"
+  depends_on "sevenzip"
 
-  conflicts_with "uutils-coreutils", because: "both install `ucat` binaries"
+  deny_network_access!
 
   def install
     bin.install %w[unp ucat]

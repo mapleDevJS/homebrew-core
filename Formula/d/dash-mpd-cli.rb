@@ -1,18 +1,18 @@
 class DashMpdCli < Formula
   desc "Download media content from a DASH-MPEG or DASH-WebM MPD manifest"
   homepage "https://emarsden.github.io/dash-mpd-cli/"
-  url "https://github.com/emarsden/dash-mpd-cli/archive/refs/tags/v0.2.32.tar.gz"
-  sha256 "8df3b56323ff305784e5807c1195877066738bf9476dccb843aa39d1b8072bb4"
+  url "https://github.com/emarsden/dash-mpd-cli/archive/refs/tags/v0.2.35.tar.gz"
+  sha256 "f7ff3ff7bffb9d3e5404fed27241c1bad6f11e210180f97dff6701a79db80c75"
   license "MIT"
   head "https://github.com/emarsden/dash-mpd-cli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8c18fa1e0c57953c4d12049080927e277a930a5cad4b632f933497692889c0f9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3b4fe68d726b2d48e5ebfd084c09ba09fe1a7eff7fc0252023603390b99163a9"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "45bdd5931e051df6fad8c2759646deeb23bed059f4e2fd2158a8f873d5fee030"
-    sha256 cellar: :any_skip_relocation, sonoma:        "2684596559d446563fddaa86f68107bea142b51e3c313eaad68f75d91495d911"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8f7b1243a1e0d4482b5c6b822db3af20dae0383965db43af7e401f7eb1f38b05"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f0ba2952e73397b6376ee8537a27c5384caf342e8d7005e98d8fd9c2e86e9ecd"
+    manifest_sha256 "bbbb7a5fc038c4a0c0218ea35ae51f642bd6aefe334f69d856a05c4e790a5bb3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "eb8437f41e7303b52475188d6111523fcd07b5128fd0713bf892dafc58b319a9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f97be0533323e9116a537e2ea2ce8c100c01c4a272558b8de6918e5bfbdfa8be"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "af026f7b7140f04d80acedd2cb8d22482f8f404c8990564a3deea8e901e49a86"
+    sha256 cellar: :any,                 arm64_linux:       "21e3988e870a2eef884658569139416993fc5b09ac39bfc4ec1b489ad7d2d54d"
+    sha256 cellar: :any,                 x86_64_linux:      "d186e07b0ccc145ccf38d0f3cf706a9e71124372351b23b56e3660ae7595f4fa"
   end
 
   depends_on "protobuf" => :build
@@ -21,16 +21,23 @@ class DashMpdCli < Formula
   depends_on "ffmpeg"
   depends_on "mkvtoolnix"
 
+  resource "testfile", :test do
+    url "https://storage.googleapis.com/shaka-demo-assets/angel-one-widevine/dash.mpd"
+    sha256 "4fb9ea292aba0db94ddfe8c941b8423d98decb51dca851afbc203e409bd487d4"
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
+    ENV.append_to_rustflags "--cfg reqwest_unstable"
     system "cargo", "install", *std_cargo_args
   end
 
   test do
-    resource "testfile" do
-      url "https://storage.googleapis.com/shaka-demo-assets/angel-one-widevine/dash.mpd"
-      sha256 "4fb9ea292aba0db94ddfe8c941b8423d98decb51dca851afbc203e409bd487d4"
-    end
-
     dash_manifest_url = resource("testfile").url
 
     output = shell_output("#{bin}/dash-mpd-cli --simulate --verbose #{dash_manifest_url} 2>&1")

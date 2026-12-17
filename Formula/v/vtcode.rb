@@ -1,22 +1,22 @@
 class Vtcode < Formula
   desc "CLI Semantic Coding Agent"
-  homepage "https://github.com/vinhnx/vtcode"
-  url "https://static.crates.io/crates/vtcode/vtcode-0.96.0.crate"
-  sha256 "3290d897a9688c6420e98d258bdf12ca7a29e3db8728dc52dc1f4295e51455bc"
-  license "MIT"
+  homepage "https://vinhnx.github.io"
+  url "https://static.crates.io/crates/vtcode/vtcode-0.191.1.crate"
+  sha256 "bda51d6918e90df6ec76b00cf84b17452c930bf1e6524ed83c35795d9c9713bf"
+  license any_of: ["MIT", "Apache-2.0"]
   head "https://github.com/vinhnx/vtcode.git", branch: "main"
 
   livecheck do
-    throttle 5
+    throttle days: 1
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "69b4284a865cb8af3d677ea7d2a4c46d0d2b7765c43aa429e65e582608a5ff58"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b1042d807d2fd62fe14904a4e20c30d4332ef6232e4be8a568ac67eb1b167065"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "45a4ebcd806b91bb2642c4cf5e69a27bae41428a0775f3a6f6d31bbb7e22c5ad"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d41caf8431fb48c90e831473df0813bfeaa6247ae1b0844d3d245351f95c7ca2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "efeb737c219b34f32f939d484ee991772e77b9b387f9366ed1f649602254fd20"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "58e94fb99a4a726c62c2e10b08443e669c28cd12ecbcb1db15e5c167ff9a29aa"
+    manifest_sha256 "4ba9fac9b4279596cff66f5c46b505dc3ef1fcce2e8100070193214152bd08cb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a6e874da92d50431feb5cd3bd60ac3514283f83d09111fd820cb5bc90edd4efc"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4aee84de7249a46a67f7635eae12afc7c08ad411e494398f513084093fce6d9d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3578bb4306a96be9bad64c547c282cf6b4d0aeca67b9c259e99d0d326a2d45e6"
+    sha256 cellar: :any,                 arm64_linux:       "990c626d4175fafeb583adc8aac3db48e5ed4c9e6cc653f6ce1dfbb810527dc0"
+    sha256 cellar: :any,                 x86_64_linux:      "4dd797220d4c735e4bb0221207a238ad457c959b07ac5189235cc77606a11392"
   end
 
   depends_on "pkgconf" => :build
@@ -24,11 +24,17 @@ class Vtcode < Formula
   depends_on "ripgrep"
 
   on_linux do
-    depends_on "openssl@3"
-    depends_on "zlib-ng-compat"
+    depends_on "openssl@4" => :build
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix if OS.linux?
     system "cargo", "install", *std_cargo_args
   end
 
@@ -37,6 +43,6 @@ class Vtcode < Formula
 
     ENV["OPENAI_API_KEY"] = "test"
     output = shell_output("#{bin}/vtcode models list --provider openai")
-    assert_match "gpt-5", output
+    assert_match "OPENAI", output
   end
 end

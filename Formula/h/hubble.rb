@@ -1,8 +1,8 @@
 class Hubble < Formula
   desc "Network, Service & Security Observability for Kubernetes using eBPF"
   homepage "https://github.com/cilium/hubble"
-  url "https://github.com/cilium/hubble/archive/refs/tags/v1.18.6.tar.gz"
-  sha256 "294d3cdf79db7e6a1930007a60b67c719db867aab7f106190f5b797fa98c875e"
+  url "https://github.com/cilium/hubble/archive/refs/tags/v1.20.5.tar.gz"
+  sha256 "eb31a0e3c4fd21528b644afc79387f1d227ce3cea8a89a361a789d091b18e519"
   license "Apache-2.0"
   head "https://github.com/cilium/hubble.git", branch: "main"
 
@@ -15,18 +15,24 @@ class Hubble < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "15a05af2fe3d35be2b25f0f91e4ba9bf42ebdb63b6a2a21233269fca2b967409"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2b37e3d99df342a13b38f27b06088926e7653b199c6a1a007e464088909d8a24"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0c3ec5b97f05511c512e4e07166b7dd133965d97485fdf08fc39f08b908a8a08"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6586ffb82d4f9260d412b9394b6e5b45ceed6b3b2670167b8f7a1bc3c08964a5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0318082aaab8c9828fe07748bbf35cc112654635f9d38b358799a97cef2acf9f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "125080b4d2f4d6fabf25922579fbbae209e19eea9d396434e1590fe34f096762"
+    manifest_sha256 "ab8de8f6ac64745d40bf5d0d34cf21c08b00739c2390d8e549706d71db812e1a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "aafe157cf38a04d148cb1bb4e773e87ffd9cb5f677d7c2be0e9d01eb2e347def"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1ba15afa1dd47862d0ec3ae8bf63b0bf22020aea13ea303fb70415e9e174818c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "fc19c35501712602bbd12ffa5a2df1520055a8cd8b7343cb01bb47dccf13851c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "a602cc59ac212e59bbd96b542482449332822d7d22b1e1528c4e2ffd4619dc0f"
+    sha256 cellar: :any,                 x86_64_linux:      "0613f5c04be188746a22001b3fa149054ec2d7d2d73221bcd3bce8b8ab79f568"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/cilium/cilium/hubble/pkg.Version=#{version}"
+    ldflags = "-X github.com/cilium/cilium/hubble/pkg.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"hubble", shell_parameter_format: :cobra)

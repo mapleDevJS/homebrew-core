@@ -1,8 +1,8 @@
 class Giflib < Formula
   desc "Library and utilities for processing GIFs"
   homepage "https://giflib.sourceforge.net/"
-  url "https://downloads.sourceforge.net/project/giflib/giflib-6.x/giflib-6.1.2.tar.gz"
-  sha256 "2421abb54f5906b14965d28a278fb49e1ec9fe5ebbc56244dd012383a973d5c0"
+  url "https://downloads.sourceforge.net/project/giflib/giflib-6.x/giflib-6.1.3.tar.gz"
+  sha256 "b65b66b99f0424b93525f987386f22fc5efb9da2bfc92ad4a532249aaffbab0e"
   license "MIT"
   compatibility_version 1
 
@@ -12,13 +12,16 @@ class Giflib < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "47c053a47ffdb60efe8a86e42f3ebfd0790630c8e209c76abbc1301aea7af33b"
-    sha256 cellar: :any,                 arm64_sequoia: "ab9ea92328ff025c3c50a2f5be370d2cd970fe31b746417a9bae99fa038e6a46"
-    sha256 cellar: :any,                 arm64_sonoma:  "3046550c4e6e7525239c20798fb090acf521361134224ccee4f24dce975b28df"
-    sha256 cellar: :any,                 sonoma:        "01044b2d4051eeeb8acc4ae16f017b74df7adc0fdfd77d9d1f3d8b3b5e97bc5c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7fcdfe49c9fb632dbcf4ffe4a6adbe98f19e7d36410a6ab398746a6b29c29934"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b6756c7d0bd5d9c0a3437288e4bd78cd1f05c4e13b27d17bdb4f5242dd4d8974"
+    rebuild 1
+    manifest_sha256 "9b2b2c6b251575a65f1c7d332305ad23734955c4ceb5c0e17298b3b02785d912"
+    sha256 cellar: :any, arm64_golden_gate: "bdf5a53f053c10c716573cf955e5f50d704d97f9d2dedc781161031744b77849"
+    sha256 cellar: :any, arm64_tahoe:       "5bf0850f756c9fe9469d628d1833b0d44db914e44b6b67037e91312c0d0f560d"
+    sha256 cellar: :any, arm64_sequoia:     "cfd0ce71b021f10c57fe01270b77703a82c56032afd078a48d7ad48c603ae0de"
+    sha256 cellar: :any, arm64_linux:       "298868b541405172596e292ed27ba704239eaaae6d83816e37ae945a47ab141e"
+    sha256 cellar: :any, x86_64_linux:      "8e8b91a9a5412978380c43049dd2101939e7b699a6ded7bd18e72a91b34d3e3a"
   end
+
+  deny_network_access!
 
   def install
     args = ["PREFIX=#{prefix}"]

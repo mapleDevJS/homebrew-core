@@ -1,31 +1,35 @@
 class GitSync < Formula
   desc "Clones a git repository and keeps it synchronized with the upstream"
   homepage "https://github.com/kubernetes/git-sync"
-  url "https://github.com/kubernetes/git-sync/archive/refs/tags/v4.6.0.tar.gz"
-  sha256 "a54cec1a8b30380f08cae5230783fd21a5d8ee6a0e185048d7ca80847ddde19b"
+  url "https://github.com/kubernetes/git-sync/archive/refs/tags/v4.8.1.tar.gz"
+  sha256 "a7fb384fcc826fa0f4f1ef47004ad00ed66eb8814d4656e8b73b90534ebc629b"
   license "Apache-2.0"
   head "https://github.com/kubernetes/git-sync.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "33136f82f71d403ea6a970959d8ca21be7a4ab7f3a210c164ccd307b0382c80c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "33136f82f71d403ea6a970959d8ca21be7a4ab7f3a210c164ccd307b0382c80c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "33136f82f71d403ea6a970959d8ca21be7a4ab7f3a210c164ccd307b0382c80c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f8875c890add3925df8921568bde2fb11787816f6dff076ab999007aaabd30bc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f4815981f65fd5aee96c003f15d3ceba5a0bf71c3ff846f00bec2622a796121d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8c2ce5c40f72786e09684cc3d1225e182a6165e057fe5474383cf474fe174136"
+    manifest_sha256 "4022bfd80be99b3d7d6f51485e260d06550eb8b15daf05046d5a300885155842"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "11e22b50f2334955905359b4d13865fb9e2eaafbddb98d60f91dd4bce64ab4dc"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "11e22b50f2334955905359b4d13865fb9e2eaafbddb98d60f91dd4bce64ab4dc"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "11e22b50f2334955905359b4d13865fb9e2eaafbddb98d60f91dd4bce64ab4dc"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "05cbc76471d632474d01af17923819c7e964f00fc4cc0c7be402bbd065817345"
+    sha256 cellar: :any,                 x86_64_linux:      "160bdb3e1855e097ff3208c3ed9797c2d6b63314b19314f1548f731ea61d5842"
   end
 
   depends_on "go" => :build
 
   depends_on "coreutils"
+  depends_on "git" # needs `git config list` (git 2.46+)
 
   conflicts_with "git-extras", because: "both install `git-sync` binaries"
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X k8s.io/git-sync/pkg/version.VERSION=v#{version}
-    ]
+    ldflags = %W[-X k8s.io/git-sync/pkg/version.VERSION=v#{version}]
     system "go", "build", *std_go_args(ldflags:)
   end
 

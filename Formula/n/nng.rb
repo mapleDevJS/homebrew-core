@@ -1,8 +1,8 @@
 class Nng < Formula
   desc "Nanomsg-next-generation -- light-weight brokerless messaging"
   homepage "https://nng.nanomsg.org/"
-  url "https://github.com/nanomsg/nng/archive/refs/tags/v1.11.tar.gz"
-  sha256 "12aaff6f8f183ba0fec378af8620c47cf4be6da975d016ec6cdec2fbac0d3534"
+  url "https://github.com/nanomsg/nng/archive/refs/tags/v2.1.0.tar.gz"
+  sha256 "e2fdcdf126b530e331b4727812b710629cdb5d90d230ce8f080e2eb520299d8d"
   license "MIT"
 
   livecheck do
@@ -11,19 +11,19 @@ class Nng < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d1c5d69e4cd6874e9fc3a6c7d95e8444c730d7b9d4bddcb74092bf5c53a7b0c4"
-    sha256 cellar: :any,                 arm64_sequoia: "c8b949fcace671131602004d36dd682e84a8f11c294121883780bed5c37207e3"
-    sha256 cellar: :any,                 arm64_sonoma:  "787e01ff6e0b46d61794bb151e18ff2af1dfcb590f2721eb35187c1de60ea3d9"
-    sha256 cellar: :any,                 arm64_ventura: "33847914c92079fae13338b6099d547957a33b9142c50196919080a23196a74d"
-    sha256 cellar: :any,                 sonoma:        "f21583c80dc1ccd84cde614cb8ea7a8b7e7586ecd39aae010583a038e562580d"
-    sha256 cellar: :any,                 ventura:       "5a4c09d6a83310a8117cbeb2df1f292581a7a32eff9f0c0db6a3d9172b47a6d3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7df32fb58d3135bbeb0b9046534a0fb901dacfddc215546855146b3102c52eeb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "25761374c9d2ca6fedff91630fb23e7fe10ae9f68369f7eaaddc1fa5ffc35e6b"
+    manifest_sha256 "9b5f797d9db78547c0c96d0f6c6ab39bae987bdc3d5cb04b574593cd1b100671"
+    sha256 cellar: :any, arm64_golden_gate: "ec1bef381a4d61836c1e3fa2d401d366ebe7adeecd7ae4c7a5bbe73a5943a972"
+    sha256 cellar: :any, arm64_tahoe:       "bd6a1d41d16373cd33011f3e08f8d665670b9bead1edd2aa3045ae345950fab4"
+    sha256 cellar: :any, arm64_sequoia:     "848aff0b27a0e33493e3df97158366dddb89d0387f783e90a9b1a66aba19c6ce"
+    sha256 cellar: :any, arm64_linux:       "c344ae1f83575389f80b130d747575b915d9532a93e1957b12411ea87db039b6"
+    sha256 cellar: :any, x86_64_linux:      "27451cd129626439c64fe15b864ecdd8c22e98420f96d48e345a493acda78f3b"
   end
 
   depends_on "asciidoctor" => :build
   depends_on "cmake" => :build
   depends_on "ninja" => :build
+
+  allow_network_access! :test
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-G", "Ninja",
@@ -37,12 +37,11 @@ class Nng < Formula
   test do
     bind = "tcp://127.0.0.1:#{free_port}"
 
-    fork do
-      exec "#{bin}/nngcat --rep --bind #{bind} --format ascii --data home"
-    end
-    sleep 2
+    with_test_process(bin/"nngcat", "--rep", "--bind", bind, "--format", "ascii", "--data", "home") do
+      sleep 2
 
-    output = shell_output("#{bin}/nngcat --req --connect #{bind} --format ascii --data brew")
-    assert_match(/home/, output)
+      output = shell_output("#{bin}/nngcat --req --connect #{bind} --format ascii --data brew")
+      assert_match(/home/, output)
+    end
   end
 end

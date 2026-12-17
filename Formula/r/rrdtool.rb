@@ -1,33 +1,20 @@
 class Rrdtool < Formula
   desc "Round Robin Database"
   homepage "https://oss.oetiker.ch/rrdtool/"
-  license "GPL-2.0-only"
-  revision 1
-
-  stable do
-    url "https://github.com/oetiker/rrdtool-1.x/releases/download/v1.9.0/rrdtool-1.9.0.tar.gz"
-    sha256 "5e65385e51f4a7c4b42aa09566396c20e7e1a0a30c272d569ed029a81656e56b"
-
-    # Fix -flat_namespace being used on Big Sur and later.
-    patch do
-      url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/libtool/configure-big_sur.diff"
-      sha256 "35acd6aebc19843f1a2b3a63e880baceb0f5278ab1ace661e57a502d9d78c93c"
-    end
-
-    # fix HAVE_DECL checks, upstream pr ref, https://github.com/oetiker/rrdtool-1.x/pull/1262
-    patch do
-      url "https://github.com/oetiker/rrdtool-1.x/commit/98b2944d3b41f6e19b6a378d7959f569fdbaa9cd.patch?full_index=1"
-      sha256 "86b2257fcd71072b712e7079b3fed87635538770a7619539eaa474cbeaa8b7f5"
-    end
-  end
+  url "https://github.com/oetiker/rrdtool-1.x/releases/download/v1.11.0/rrdtool-1.11.0.tar.gz"
+  sha256 "24c345b5c077c1b2b2fcbc1a364f1da051650fb6743ad5213096adc04c862ed4"
+  license "GPL-2.0-or-later" => { with: "RRDtool-FLOSS-exception-2.0" }
+  compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "af31da27f499a6c45e9a953ace7433b4426257f79c4662a3e34b3db176d7ec6b"
-    sha256 arm64_sequoia: "8211f623d3574a49017217e53cb5ea478c2c70a66e9db9f05a33bfc5cc5916c3"
-    sha256 arm64_sonoma:  "60537031ef479b3cb9c99ab8ced2a06586261178747c913b40741e975ece33bc"
-    sha256 sonoma:        "06c7e707f676165b56680e9dfd99afddf8af115c8d49d49c5d4903c39b92f283"
-    sha256 arm64_linux:   "fb254e1c08da875dc69e36c8d88ac48e833255e5e23d24ae1dcb6fdd28fe127d"
-    sha256 x86_64_linux:  "bd73a9c1a9d2374168a12dc6eb7d283a086e39769ca400cf0763c9b68e725c31"
+    manifest_sha256 "227f9c684028b21af2b1a4e90da9c467ab7d8e9abe4f60f666684d9fa3198892"
+    sha256 arm64_golden_gate: "f1532fe1f8760d04a510c1c692dbca24ab0eb216ac84f425052b1e24d73e4fae"
+    sha256 arm64_tahoe:       "5b5771f9ce22660d34ebf057b623c98f28074469d89740d325741eab55b8df39"
+    sha256 arm64_sequoia:     "043da3c2de7470fe44ee49730373e7bb40c12c62ed0158500c04e7c07d64ee51"
+    sha256 arm64_sonoma:      "5f024d714cdec495210d9841181f6b8cf1dee01f30c538266c20060f9d392e28"
+    sha256 sonoma:            "eb72757c3d6e43fb1f9f47d6848fb69491e066daf797beb5982d5d8160e5705e"
+    sha256 arm64_linux:       "106515dd0c9596694f8047bfc337cef0718556f25185efe35e456ae62144feac"
+    sha256 x86_64_linux:      "39d8fea0f86a2eec9202dc3abe1d6140e1eca8c00a0fdc6d3592285a801ef6b8"
   end
 
   head do
@@ -54,6 +41,8 @@ class Rrdtool < Formula
   on_system :linux, macos: :ventura_or_newer do
     depends_on "groff" => :build
   end
+
+  deny_network_access!
 
   def install
     args = %w[

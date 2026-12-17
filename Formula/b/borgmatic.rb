@@ -3,18 +3,22 @@ class Borgmatic < Formula
 
   desc "Simple wrapper script for the Borg backup software"
   homepage "https://torsion.org/borgmatic/"
-  url "https://files.pythonhosted.org/packages/3c/58/ee4d0f0a50f6983d4dce79945120db2de5a63ed4f30860906310792a7817/borgmatic-2.1.3.tar.gz"
-  sha256 "99665006841477e730395dd053ad97c93085745a67073d81b32226cd5028cc91"
+  url "https://files.pythonhosted.org/packages/ed/1e/304ca85fa85c673293dfd7c078f8b955ad93ab90830d670d4d7093311687/borgmatic-2.2.2.tar.gz"
+  sha256 "dadeaa9f67e6490cbdf41ec5b4c0543b3490afedea417ded8101bd26d37a86e5"
   license "GPL-3.0-or-later"
-  revision 1
   head "https://projects.torsion.org/borgmatic-collective/borgmatic.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "4c42a8bc034ea123b5c8255f349559cd62e867ac1f05d2aa35b6fae8b75c3a3f"
+    manifest_sha256 "0fdfe6d9db9f5fb40e85fabd115dfef824bf9e8a6723d12134b95a019f4e0f61"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "08aab2467a327fc55e893c2db62505a2c87fe2d0c37cfc390ce59c7d5e6cfc88"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a02c5e27b7de15e4924c4faca75b593385a989c8465eac22a8a8963330aa7e30"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0f9f700b5799b137c5df6b2b563c7b831fa3e3e48cf8bcdc29466f2395e58ab3"
+    sha256 cellar: :any,                 arm64_linux:       "3ad7e1e63ef674eb23fa4caf29b89c0818d425dbba667b3f2dc1f195d56482bb"
+    sha256 cellar: :any,                 x86_64_linux:      "2e2c512eb0d28bad2f95a5cfb4e3344b9d1ab3ab2e99f3b35e20c12478dd139c"
   end
 
   depends_on "certifi" => :no_linkage
-  depends_on "python@3.14"
+  depends_on "python@3.15"
   depends_on "rpds-py" => :no_linkage
 
   pypi_packages exclude_packages: ["certifi", "rpds-py"]
@@ -25,13 +29,13 @@ class Borgmatic < Formula
   end
 
   resource "charset-normalizer" do
-    url "https://files.pythonhosted.org/packages/7b/60/e3bec1881450851b087e301bedc3daa9377a4d45f1c26aa90b0b235e38aa/charset_normalizer-3.4.6.tar.gz"
-    sha256 "1ae6b62897110aa7c79ea2f5dd38d1abca6db663687c0b1ad9aed6f6bae3d9d6"
+    url "https://files.pythonhosted.org/packages/c2/c3/cae6d3bdefd96a941ffc247c714ac4babc488a69012e11c058f6c17c6c47/charset_normalizer-3.5.3.tar.gz"
+    sha256 "a250888753faa289e2997962fbb17c4960cbdb58575533ca6fceee68c224bdff"
   end
 
   resource "idna" do
-    url "https://files.pythonhosted.org/packages/6f/6d/0703ccc57f3a7233505399edb88de3cbd678da106337b9fcde432b65ed60/idna-3.11.tar.gz"
-    sha256 "795dafcc9c04ed0c1fb032c2aa73654d8e8c5023a7df64a53f39190ada629902"
+    url "https://files.pythonhosted.org/packages/7b/f2/49de8a3ad60ecb57466235a74f9446cf644604ae187b9d8bde736ba95a62/idna-3.21.tar.gz"
+    sha256 "13c8b14853c5c336eaab526f3390817e9c8fcd8fa175abdd1a7480a5c94f99cb"
   end
 
   resource "jsonschema" do
@@ -45,8 +49,13 @@ class Borgmatic < Formula
   end
 
   resource "packaging" do
-    url "https://files.pythonhosted.org/packages/65/ee/299d360cdc32edc7d2cf530f3accf79c4fca01e96ffc950d8a52213bd8e4/packaging-26.0.tar.gz"
-    sha256 "00243ae351a257117b6a241061796684b084ed1c516a08c48a3f7e147a9d80b4"
+    url "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz"
+    sha256 "c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a"
+  end
+
+  resource "psutil" do
+    url "https://files.pythonhosted.org/packages/aa/c6/d1ddf4abb55e93cebc4f2ed8b5d6dbad109ecb8d63748dd2b20ab5e57ebe/psutil-7.2.2.tar.gz"
+    sha256 "0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372"
   end
 
   resource "referencing" do
@@ -55,8 +64,8 @@ class Borgmatic < Formula
   end
 
   resource "requests" do
-    url "https://files.pythonhosted.org/packages/34/64/8860370b167a9721e8956ae116825caff829224fbca0ca6e7bf8ddef8430/requests-2.33.0.tar.gz"
-    sha256 "c7ebc5e8b0f21837386ad0e1c8fe8b829fa5f544d8df3b2253bff14ef29d7652"
+    url "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz"
+    sha256 "f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed"
   end
 
   resource "ruamel-yaml" do
@@ -65,9 +74,11 @@ class Borgmatic < Formula
   end
 
   resource "urllib3" do
-    url "https://files.pythonhosted.org/packages/c7/24/5f1b3bdffd70275f6661c76461e25f024d5a38a46f04aaca912426a2b1d3/urllib3-2.6.3.tar.gz"
-    sha256 "1b62b6884944a57dbe321509ab94fd4d3b307075e0c2eae991ac71ee15ad38ed"
+    url "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz"
+    sha256 "63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources
@@ -110,7 +121,7 @@ class Borgmatic < Formula
     JSON
 
     # Create a fake borg executable to log requested commands
-    borg.write <<~SHELL
+    borg.write <<~SH
       #!/bin/sh
       echo $@ >> #{log_path}
 
@@ -136,7 +147,7 @@ class Borgmatic < Formula
       if [ "$1" = "create" ]; then
         exit 0
       fi
-    SHELL
+    SH
 
     borg.chmod 0755
 
@@ -169,21 +180,21 @@ class Borgmatic < Formula
     # Assert that the proper borg commands were executed
     expected_log = <<~EOS
       --version --log-json --debug --show-rc
-      info --critical --log-json --json #{repo_path}
+      info --log-json --json #{repo_path}
       init --encryption repokey --debug #{repo_path}
       --version --log-json
       create --patterns-from #{testpath}/borgmatic-.{8}/borgmatic/tmp.{8} #{repo_path}::{hostname}-{now:%Y-%m-%dT%H:%M:%S.%f} --dry-run --list
       create --patterns-from #{testpath}/borgmatic-.{8}/borgmatic/tmp.{8} --log-json #{repo_path}::{hostname}-{now:%Y-%m-%dT%H:%M:%S.%f}
       prune --keep-daily 7 --glob-archives {hostname}-* --log-json #{repo_path}
       compact --log-json #{repo_path}
-      info --critical --log-json --json #{repo_path}
+      info --log-json --json #{repo_path}
       check --glob-archives {hostname}-* --log-json #{repo_path}
       --version --log-json
       create --patterns-from #{testpath}/borgmatic-.{8}/borgmatic/tmp.{8} #{repo_path}::{hostname}-{now:%Y-%m-%dT%H:%M:%S.%f} --dry-run --list
       create --patterns-from #{testpath}/borgmatic-.{8}/borgmatic/tmp.{8} --log-json --json #{repo_path}::{hostname}-{now:%Y-%m-%dT%H:%M:%S.%f}
       prune --keep-daily 7 --glob-archives {hostname}-* --log-json #{repo_path}
       compact --log-json #{repo_path}
-      info --critical --log-json --json #{repo_path}
+      info --log-json --json #{repo_path}
     EOS
     expected = expected_log.split("\n").map(&:strip)
 

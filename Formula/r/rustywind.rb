@@ -1,23 +1,27 @@
 class Rustywind < Formula
   desc "CLI for organizing Tailwind CSS classes"
   homepage "https://github.com/avencera/rustywind"
-  url "https://github.com/avencera/rustywind/archive/refs/tags/v0.24.3.tar.gz"
-  sha256 "50706558f411722631db2449f5f05463703ebeffdea41f6e5f28f383992d06cb"
+  url "https://github.com/avencera/rustywind/archive/refs/tags/v0.29.0.tar.gz"
+  sha256 "63b8f81d94a05130c985157824d491ffb1454e8afc3bc927d23c3980900da75b"
   license "Apache-2.0"
   head "https://github.com/avencera/rustywind.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8f6e9a477a66a134a75d813ce06471c85f5bbc114d56bd8a554a9ac13fe11544"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "dc0916337b8700bf4b9d26f8e9f8ddc03f1de5cdcfa532f412886aed8cf64303"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "78e164d7166d1f303792912c049a135b139e07a3a3559b603d0244c99eeaa1cf"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "eb0bb9e45a527f1789dbc9181642955d60b2d2d48a930f318b7cf1e9bb1df47d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a7d1cce25f5053ab0f069c4cebf50f590eb4664be89545ffab5a9c72660240c6"
-    sha256 cellar: :any_skip_relocation, ventura:       "072bd55cac02cc31f978923b7d9c90a63b5a9d4ddd314dcbbaa495319825411c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d7b5399f8ded336f4fa1756c9a0d17a26bb52ee8b5da16bc06fcabdcb2e8f838"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2421d6c93d562c17fd6f1704b3775b26e34e6b7f9aa98c21a20b138efdb63870"
+    manifest_sha256 "8deafeb4f8ec687702071f13ac8a1df5f7670a2c2888f9e14f290064139eec89"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9350cf11668e322eb07eed38334de61af25e3a9073a4da800242ed6786995e25"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8660673c4d39736869ff69a8b74d369287d67a2561620fb5cc6c773a5fa9d760"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "62b7a602f0804ce0c370528e5ded03e3adf68c6b95e18d1fa94b89bd9cde9372"
+    sha256 cellar: :any,                 arm64_linux:       "da1f490ea40dd12ffab953ba3c464426084b277893725e0aec6ae5c4661ece81"
+    sha256 cellar: :any,                 x86_64_linux:      "e8bc5e0a6aff3666bc503d60ea07e951ed0ce6056478f1daa352fc2022ddf503"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "rustywind-cli")
@@ -35,7 +39,7 @@ class Rustywind < Formula
     system bin/"rustywind", "--write", "test.html"
 
     expected_content = <<~HTML
-      <div class="p-4 text-center text-white bg-red-500">
+      <div class="bg-red-500 p-4 text-center text-white">
         <p class="text-lg font-bold">Hello, World!</p>
       </div>
     HTML

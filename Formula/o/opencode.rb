@@ -1,42 +1,87 @@
 class Opencode < Formula
   desc "AI coding agent, built for the terminal"
   homepage "https://opencode.ai"
-  url "https://registry.npmjs.org/opencode-ai/-/opencode-ai-1.3.10.tgz"
-  sha256 "5e266285a1d65e4ccb3bbc8d9e62cec2b0a3b9cec2fd11b5877bbe050064f7db"
+  url "https://github.com/anomalyco/opencode/archive/refs/tags/v2.5.1.tar.gz"
+  sha256 "b1caaf0d861e96c3e40bbb1063ed12c80d2042062d89899f53b9e2e2f5cd3aa7"
   license "MIT"
 
   livecheck do
-    throttle 10, days: 1
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+    throttle days: 1
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "f7e83bb7f048be1e83f41c6dbe23ebebb933ff9b33242b3ae241ac3e0c925ce5"
-    sha256                               arm64_sequoia: "f7e83bb7f048be1e83f41c6dbe23ebebb933ff9b33242b3ae241ac3e0c925ce5"
-    sha256                               arm64_sonoma:  "f7e83bb7f048be1e83f41c6dbe23ebebb933ff9b33242b3ae241ac3e0c925ce5"
-    sha256 cellar: :any_skip_relocation, sonoma:        "18ef378c9621c40973b4277334688c20e2b5790b13ca059e06bd71a45872307a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bea9fdb2f14d5e04d537eb56e3651d975fc128b68e3dddc4efc1814ac0ebbac0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a1b2e8a241fc036be46be8b79539319d69a19d55f591b6ae37bd7ef05729e998"
+    manifest_sha256 "4e06345f1269c511cee14070aa525e4d1f652275b477ace681f6176c8d6916ea"
+    sha256 arm64_golden_gate: "fcbc394db92b08f272147006029761dd145b10eca53587034c8302722ec3cd44"
+    sha256 arm64_tahoe:       "c5f2388fe1768a5ac421c6fd2d08d211485b22d5b599a105bb0d7a59a953881f"
+    sha256 arm64_sequoia:     "d7c4262184bf1cd61ed0565edf2650edf26cc6719cf811e6b63659860b2f9827"
+    sha256 arm64_linux:       "88d54acb5f8e911cce9fecb89b344b39d1d36b167ddae2b6ed4e35185762463b"
+    sha256 x86_64_linux:      "6e0b21e4540b150616d40eff53b60efaac2d14c4caaab7cd5792e85533d098d8"
   end
 
-  depends_on "node"
+  depends_on "bun" => :build
+  depends_on "rust" => :build
+  depends_on "zig@0.16" => :build
   depends_on "ripgrep"
 
-  def install
-    system "npm", "install", *std_npm_args
-    bin.install_symlink libexec.glob("bin/*")
+  on_linux do
+    depends_on "icu4c@79"
+  end
 
-    # Remove binaries for other architectures, `-musl`, `-baseline`, and `-baseline-musl`
-    arch = Hardware::CPU.arm? ? "arm64" : "x64"
-    os = OS.linux? ? "linux" : "darwin"
-    (libexec/"lib/node_modules/opencode-ai/node_modules").children.each do |d|
-      next unless d.directory?
+  # opencode-pty's build.rs requires a git checkout of the revision in its `ghostty-revision` file
+  resource "ghostty" do
+    url "https://github.com/ghostty-org/ghostty.git",
+        revision: "ab0b9da9e88fcb4b0533a1854e84628f663930af"
+    version "ab0b9da9e88fcb4b0533a1854e84628f663930af"
 
-      rm_r d if d.basename.to_s != "opencode-#{os}-#{arch}"
+    livecheck do
+      url "https://raw.githubusercontent.com/anomalyco/opencode/refs/tags/v#{LATEST_VERSION}/packages/process-daemon/ghostty-revision"
+      regex(/^(\h{40})$/i)
     end
   end
 
+  allow_network_access! :test
+
+  def fetch
+    (buildpath/"ghostty").install resource("ghostty")
+    cd "ghostty" do
+      system "zig", "build", "--fetch=all"
+    end
+    system "cargo", "fetch", *std_cargo_fetch_args, "--manifest-path", "packages/process-daemon/Cargo.toml"
+    system "bun", "install", "--frozen-lockfile"
+  end
+
+  def install
+    ENV["GHOSTTY_SOURCE_DIR"] = buildpath/"ghostty"
+    ENV["OPENCODE_PTY_BIN"] = buildpath/"opencode-pty/bin/opencode-pty"
+    ENV["OPENCODE_VERSION"] = version.to_s
+    ENV["OPENCODE_CHANNEL"] = "latest"
+    ENV["OPENCODE_ZIG_CPU"] = Hardware.zig_cpu(ENV.effective_arch).to_s
+
+    # Build the persistent PTY helper from source instead of embedding the prebuilt npm binary
+    system "cargo", "install", *std_cargo_args(path: "packages/process-daemon", root: buildpath/"opencode-pty")
+
+    cd "packages/cli" do
+      system "bun", "--bun", "./script/build.ts", "--single", "--skip-install", "--skip-ripgrep"
+      bin.install Pathname.pwd.glob("dist/cli-*/bin/opencode").first
+    end
+
+    generate_completions_from_executable(bin/"opencode", shell_parameter_format: "--completions=")
+  end
+
   test do
+    ENV["OPENCODE_DISABLE_AUTOUPDATE"] = "1"
+    ENV["OPENCODE_DISABLE_MODELS_FETCH"] = "1"
+
     assert_match version.to_s, shell_output("#{bin}/opencode --version")
-    assert_match "opencode", shell_output("#{bin}/opencode models")
+
+    (testpath/"opencode.json").write <<~JSON
+      { "agent": { "brewtest": { "description": "Homebrew test agent", "prompt": "hi" } } }
+    JSON
+    # The standalone server listens on localhost, so network access can't be denied here
+    entries = JSON.parse(shell_output("#{bin}/opencode api --standalone config.get"))
+    project = entries.find { |entry| entry["path"] == (testpath/"opencode.json").realpath.to_s }
+    assert_equal "hi", project.dig("info", "agents", "brewtest", "system")
   end
 end

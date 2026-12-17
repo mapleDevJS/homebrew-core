@@ -1,17 +1,19 @@
 class OpenImageDenoise < Formula
   desc "High-performance denoising library for ray tracing"
   homepage "https://openimagedenoise.github.io"
-  url "https://github.com/RenderKit/oidn/releases/download/v2.4.1/oidn-2.4.1.src.tar.gz"
-  sha256 "9c7c77ae0d57e004479cddb7aaafd405c2cc745153bed4805413c21be610e17b"
+  url "https://github.com/RenderKit/oidn/releases/download/v2.5.1/oidn-2.5.1.src.tar.gz"
+  sha256 "e71fd043a70f1cc80e301d1b90df6c1f536098c4dd94baa612742f6db3369c36"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d95bf70457651d34cf5332b662c167b9dbc8e4f27678b7252e4aa7262ce62098"
-    sha256 cellar: :any,                 arm64_sequoia: "cbb4ea3a39c5e5b64a4a335e8c1971f0da2cffd9136955b0011d96e12b17745d"
-    sha256 cellar: :any,                 arm64_sonoma:  "287e948aa84160719b9d6e92ce4c4466ec6423629e2b3d5a7bd7572c62812bdc"
-    sha256 cellar: :any,                 sonoma:        "fa836c9d2fffa3e005bc4d57ed16ac62b2c6f3e9244a974beba6f5f053876f1c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4bd0407c5f6e91debe6c129737804d4de434029c0244a9a1777708b9be6a9ad4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3cc9345944f34aac48dfe6e2b38c0f79d0a586ecf424f291f1fe829073878a43"
+    manifest_sha256 "6acd9043bdd31ef445b70ff789fde9821a7e53c4a65829ea8047fe3fb1335fb2"
+    sha256 cellar: :any, arm64_golden_gate: "6a9c2c4aef72a407bb62b6b2cce4ff8b296f6319fd5387c4441a71cbb99677ec"
+    sha256 cellar: :any, arm64_tahoe:       "8c909235a75a9384114d3fcf0883d00329058f838883a7c1d6f413464aeca4b6"
+    sha256 cellar: :any, arm64_sequoia:     "661d9d70bc1f3b1d730ae6baf972718c86524c2da5b9a761a03a4fe018047c9c"
+    sha256 cellar: :any, arm64_sonoma:      "08037a870edca1e5564d66376cb1ffcdc1d1d97b080b6c74b4514f8f15f5b936"
+    sha256 cellar: :any, sonoma:            "471a7b02b669a37c0e928b7b38cc171f71778312632cdc1f060bb352d57f3ebb"
+    sha256 cellar: :any, arm64_linux:       "45384cb87381b3e120bdfa8e7875197bc090671156f483aafad9e1792c9957e2"
+    sha256 cellar: :any, x86_64_linux:      "c37c018d7c6b6eb0a04f03732de5b14938b02458a9f15ab0ab0b6a7c8207dfc3"
   end
 
   depends_on "cmake" => :build
@@ -19,6 +21,8 @@ class OpenImageDenoise < Formula
   depends_on "tbb"
 
   uses_from_macos "python" => :build
+
+  deny_network_access!
 
   def install
     # Fix arm64 build targeting iOS

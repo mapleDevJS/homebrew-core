@@ -1,9 +1,9 @@
 class Proftpd < Formula
   desc "Highly configurable GPL-licensed FTP server software"
   homepage "http://www.proftpd.org/"
-  url "https://github.com/proftpd/proftpd/archive/refs/tags/v1.3.9.tar.gz"
-  mirror "https://fossies.org/linux/misc/proftpd-1.3.9.tar.gz/"
-  sha256 "4a5f13b666226813b4da0ade34535d325e204ab16cf8008c7353b1b5a972f74b"
+  url "https://github.com/proftpd/proftpd/archive/refs/tags/v1.3.9g.tar.gz"
+  version "1.3.9g"
+  sha256 "4ffe82920d07cc5ab3ff06759c04471e48ff2d33927695ef29afb39094b91bf5"
   license "GPL-2.0-or-later"
 
   # Proftpd uses an incrementing letter after the numeric version for
@@ -16,13 +16,12 @@ class Proftpd < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "0403d12abcf2e2503d5a0cb195188de6ad4f9276d99b7f80b39da7c5fc815ccf"
-    sha256 arm64_sequoia: "4e369912c18c4ea78435f13a74ce45180e656d04290f20ff398443de3a68ee9b"
-    sha256 arm64_sonoma:  "12eff8d0547d82048f227c50da34717e7595a7a07ac784ae5c2978ce676b0328"
-    sha256 sonoma:        "294004644b0e2d4799b1e4753c2ef6cc44a93001b017a7d177be890cf79a647a"
-    sha256 arm64_linux:   "8d1a0954158c3c5fad4e736cf9ddb60802cf8e1fe8317d70ea3ba766b3ba2c30"
-    sha256 x86_64_linux:  "cf38eeacafb8c58b2a3e5e1bc2fb67426dfe0f65ce7d13d037edacd41f834f3e"
+    manifest_sha256 "37e06fdea4525526dc13b8d85eed459e3b1f51d76c447be76e8bdbdb43aa58bb"
+    sha256 arm64_golden_gate: "8a5f3c49788eaa32a307796af75abced13683af1fe586586769f59b84f5c66d4"
+    sha256 arm64_tahoe:       "ce3d21607f70ab02c3eadc8691853aefe82d6bd21d953651121a11580e811941"
+    sha256 arm64_sequoia:     "ad1bfdeddb0371d22dd4a0b112db7204ae254601e362328875b4e7a9cc2dc263"
+    sha256 arm64_linux:       "3a70bd2b3a670991e7c1739cf6da7b6eb79c1d1043568a5bad9c1427bd5e8033"
+    sha256 x86_64_linux:      "3ee765d2f6b9805db82a9291973b4d285796975a3c4820a8a2e6870ece058bd0"
   end
 
   depends_on "inetutils" => :test
@@ -32,6 +31,8 @@ class Proftpd < Formula
   on_macos do
     depends_on "gettext"
   end
+
+  allow_network_access! :test
 
   def install
     install_user = ENV["USER"]
@@ -45,11 +46,11 @@ class Proftpd < Formula
       s.gsub! "nogroup", install_group
     end
 
-    system "./configure", "--prefix=#{prefix}",
+    system "./configure", "--enable-nls",
                           "--sbindir=#{sbin}",
                           "--sysconfdir=#{etc}",
                           "--localstatedir=#{var}",
-                          "--enable-nls"
+                          *std_configure_args
     ENV.deparallelize
     system "make", "all"
     system "make", "INSTALL_USER=#{install_user}", "INSTALL_GROUP=#{install_group}", "install"
@@ -69,7 +70,7 @@ class Proftpd < Formula
     port = free_port
     install_user = ENV["USER"]
     install_group = Utils.safe_popen_read("groups").split.first
-    (testpath/"proftpd.conf").write <<~EOS
+    (testpath/"proftpd.conf").write <<~CONF
       ServerName      Homebrew-Test
       ServerType      standalone
       DefaultServer   on
@@ -81,12 +82,12 @@ class Proftpd < Formula
       Group           #{install_group}
       ScoreboardFile  #{testpath}/proftpd.scoreboard
       PidFile         #{testpath}/proftpd.pid
-    EOS
+    CONF
 
     pid = spawn sbin/"proftpd", "--config", testpath/"proftpd.conf", "--nodaemon"
     sleep 2
     output = pipe_output(
-      "#{Formula["inetutils"].opt_bin}/ftp --no-login --no-prompt --verbose",
+      "#{formula_opt_bin("inetutils")}/ftp --no-login --no-prompt --verbose",
       "open 127.0.0.1 #{port}\nuser anonymous anonymous\nquit\n",
       0,
     )

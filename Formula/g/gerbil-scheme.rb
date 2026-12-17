@@ -1,8 +1,8 @@
 class GerbilScheme < Formula
   desc "Opinionated dialect of Scheme designed for Systems Programming"
   homepage "https://cons.io"
-  url "https://github.com/mighty-gerbils/gerbil/releases/download/v0.18.1/gerbil-v0.18.1.tar.gz"
-  sha256 "e1827bb88bdb74a01a99f0d94a50a6469ae4e760905be83dd3064ffc1709ceb5"
+  url "https://github.com/mighty-gerbils/gerbil/archive/refs/tags/v0.18.2.tar.gz"
+  sha256 "8e4cdefea8d75feea4d5df33cc90b37dc5e8d6ab03b7b4b7eb749ae7d9ff739e"
   license any_of: ["LGPL-2.1-or-later", "Apache-2.0"]
 
   livecheck do
@@ -12,16 +12,16 @@ class GerbilScheme < Formula
 
   bottle do
     rebuild 1
-    sha256 arm64_tahoe:   "6745d8bce39a3b89bbf4b5c3c69cac16ada9073a9a8216ebba04507b63f298c3"
-    sha256 arm64_sequoia: "d42dd1a6b7f7b922eae3a3f9d3d51ff97893d4fb93ad98ba919381d4dddf3717"
-    sha256 arm64_sonoma:  "4e67eee05dd06c0e744af6e715ffdebe003f3f3d207de6f5805c75d27dc95a20"
-    sha256 sonoma:        "e1c3c27f77b53389a64aa3c46179877217f8b1b411dec0de2940e57cc1efab07"
-    sha256 arm64_linux:   "28192cc2a3d65cd154d33e86b8d4c341cd487fc32aa62762238285d34e2899bc"
-    sha256 x86_64_linux:  "ead102fa71b688c6923afa46460741d75848aa18c13f521854358f545ae8d6a7"
+    manifest_sha256 "621c5bc6bb8a3f5d29bf37e633a0531f87ba8243f6ee04dcb8f55a105fb4d9e3"
+    sha256 arm64_golden_gate: "645a7be1ea6315305ced4c9ace7649cf4434769aabfb48c8829db6a7848ea67f"
+    sha256 arm64_tahoe:       "9f0e9f0c40582159ad09a24edb9c6f7c77356081a14b6faad6471fdaff4f23c2"
+    sha256 arm64_sequoia:     "42b0fcf59dd86f661c824bab9fdc4cc0a6219c605f3dd5a96f6ba0d34147969b"
+    sha256 arm64_linux:       "163e1f4377da81f57b4286d575318e543b2b9f96d0808839d793e62f157c933f"
+    sha256 x86_64_linux:      "c5fdfb594b38294206186b90cf5d9bab89359386cdf30dcf0ec8df37de4c957e"
   end
 
   depends_on "pkgconf" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "sqlite"
 
@@ -40,7 +40,10 @@ class GerbilScheme < Formula
     cause "gambit-scheme is built with GCC"
   end
 
+  deny_network_access!
+
   def install
+    ENV["GERBIL_VERSION"] = "v#{version}"
     system "./configure", "--prefix=#{prefix}", "--enable-march="
     ENV.deparallelize
     system "make"

@@ -1,24 +1,30 @@
 class Deck < Formula
   desc "Creates slide deck using Markdown and Google Slides"
   homepage "https://github.com/k1LoW/deck"
-  url "https://github.com/k1LoW/deck/archive/refs/tags/v1.23.1.tar.gz"
-  sha256 "6206fc6549e4229d4827b74675ba923c04d52de580dfb500ba9c06d3e87cb2fa"
+  url "https://github.com/k1LoW/deck/archive/refs/tags/v1.24.8.tar.gz"
+  sha256 "a27d6bcdbc8ae2e56fc840583103c01d76a445e56c6949f142d591f74b55383c"
   license "MIT"
   head "https://github.com/k1LoW/deck.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ba6ce0cd4ae42207058a30c5a8273350f1f431938ab139a3313b0da36b9b9ec4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ba6ce0cd4ae42207058a30c5a8273350f1f431938ab139a3313b0da36b9b9ec4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ba6ce0cd4ae42207058a30c5a8273350f1f431938ab139a3313b0da36b9b9ec4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "835666444a10444c0b31210aafefd17ba7c5cd3467a3f1bd13bae4baa5c5a1fb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6e56ccfe7540f9fe2ce7496c630a36ece3255c56eded5e9270ef5c9e272002ca"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "89c9ad69f26cd141939672e0b9ea8e89c5914e7ca90cacadf48b989712193b09"
+    manifest_sha256 "8c68b3083a22b29b283cc9029f6f24018c81546aac22cf0bece031b86cebb3ff"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d682df87a38f2ac5a338d8c3b20198a965e712ab09a76222bc796de7908dc4bb"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d682df87a38f2ac5a338d8c3b20198a965e712ab09a76222bc796de7908dc4bb"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d682df87a38f2ac5a338d8c3b20198a965e712ab09a76222bc796de7908dc4bb"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b0738a436ee5f4819df77f37d45c1f9e121d009ffc640dc109d33186e812d388"
+    sha256 cellar: :any,                 x86_64_linux:      "bef40b13c627d380fe0d41f89b51a12954a65a3f05a41bed1098500098aa6851"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/deck"
+    system "go", "build", *std_go_args, "./cmd/deck"
 
     generate_completions_from_executable(bin/"deck", shell_parameter_format: :cobra)
   end

@@ -1,10 +1,9 @@
 class Ncmpc < Formula
   desc "Curses Music Player Daemon (MPD) client"
   homepage "https://www.musicpd.org/clients/ncmpc/"
-  url "https://www.musicpd.org/download/ncmpc/0/ncmpc-0.52.tar.xz"
-  sha256 "3af225496fe363a8534a9780fb46ae1bd17baefd80cf4ba7430a19cddd73eb1a"
+  url "https://www.musicpd.org/download/ncmpc/0/ncmpc-0.56.tar.xz"
+  sha256 "89e5b4171bf7538bbbc9de1a610b6f418786d0be5673730fc00da4d86ace5719"
   license "GPL-2.0-or-later"
-  revision 1
 
   livecheck do
     url "https://www.musicpd.org/download/ncmpc/0/"
@@ -12,12 +11,12 @@ class Ncmpc < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "79925b06f7a4619e7e1e062db3ce4cac42646b6e3152de52554cad995969cbe1"
-    sha256 arm64_sequoia: "0f280c690e83b4c4d4cb20aca9084c5bbcafb8046ac0c90b524f001ca4a45fcf"
-    sha256 arm64_sonoma:  "4047ec4992db95e0b22057f9164dfcbbf69104d765674f62d5acb502e56c61e2"
-    sha256 sonoma:        "57f3acdb57163d256a7470b702b6630cf79585c84822cfc6b1d10784c18a8fcc"
-    sha256 arm64_linux:   "40bc8c01c1dfcd01f160e9ee0286225a681ebcf2962a47d820137d54a5bc50c8"
-    sha256 x86_64_linux:  "8244e48ef47afc6f03c012409429e6fd1c2c8631a53a197d31b0df9ac88a7628"
+    manifest_sha256 "223abf8630f08f940a354c1efda3f3521d6648abc9bc28294986567ee70919c1"
+    sha256 arm64_golden_gate: "efe4a472f0f51e795ac2ff1f86ba62b62e590c3d47e56d42c4895f968ee04cfa"
+    sha256 arm64_tahoe:       "50b9f4b0b12089c7dc3748ee851f11838b820b58739df8a7d701ea1511e93b9b"
+    sha256 arm64_sequoia:     "4a1ae0878220803b30bff6fd84299894aea62b57c518c23fc67c17d13aefca7f"
+    sha256 arm64_linux:       "fde26a9338adc56255f6871ebab1dd32b4d1dc8d9940e90d769eca858fdd7a94"
+    sha256 x86_64_linux:      "57fa60e4b0c0aa6057b69bac23edf45baaa1f296df86850ca174a803db35ebfd"
   end
 
   depends_on "boost" => :build
@@ -40,6 +39,8 @@ class Ncmpc < Formula
     patch do
       url "https://github.com/MusicPlayerDaemon/ncmpc/commit/af478b5ba2447592c640c5b7f86c47d9a412c639.patch?full_index=1"
       sha256 "193f6c3192ba39974a2f1ef4935c623d58e0614f9978b2e6545c6231fd5ffdb5"
+      type :unofficial
+      resolves "https://github.com/MusicPlayerDaemon/ncmpc/pull/160"
     end
   end
 
@@ -53,7 +54,12 @@ class Ncmpc < Formula
     cause "Requires C++20"
   end
 
+  deny_network_access!
+
   def install
+    # Apple Clang 16 rejects `constexpr` with `reinterpret_cast` (P2448 needs LLVM 17), e.g. GetSteadyPart()
+    ENV.append "CXXFLAGS", "-Wno-invalid-constexpr" if OS.mac? && DevelopmentTools.clang_build_version < 1700
+
     system "meson", "setup", "build", "-Dcolors=false", "-Dnls=enabled", "-Dregex=enabled", *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"

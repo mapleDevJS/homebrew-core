@@ -1,21 +1,29 @@
 class Joker < Formula
   desc "Small Clojure interpreter, linter and formatter"
   homepage "https://joker-lang.org/"
-  url "https://github.com/candid82/joker/archive/refs/tags/v1.7.1.tar.gz"
-  sha256 "4584505068bb63601bae8e1eef555e08a7ed01117d25fae2e87a1a101c439b99"
+  url "https://github.com/candid82/joker/archive/refs/tags/v1.10.0.tar.gz"
+  sha256 "cdb2878f1a6b46fe0ed54dc4296dfae0e4ac9a3fa1b7e842e12b8b5b703f3949"
   license "EPL-1.0"
   head "https://github.com/candid82/joker.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1805aad8f4f7b6ab15f5c10de7101a9e1649e6d962f3fbcdabda182d0c207a47"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1805aad8f4f7b6ab15f5c10de7101a9e1649e6d962f3fbcdabda182d0c207a47"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1805aad8f4f7b6ab15f5c10de7101a9e1649e6d962f3fbcdabda182d0c207a47"
-    sha256 cellar: :any_skip_relocation, sonoma:        "74a8c7af4675c0407f6300ef51d585aca9be02e804bf7c45b5fd493a1de94753"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f99d039123ed57a7f1503d6dbf363a2f3bf67f500f810c64f402ab3f036a32e8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "16d2af5806fb3aea5cf33cb60251d76cb83248f1cdf56b692fb963c51b2a0971"
+    manifest_sha256 "9ceb1cfbfc75dc0db06c3e21e6f7475349d81f4108b4daa0b68cbfcc45c41dc4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "286fd2efdc3256fadd7bec120e4e262445ac819ac6b08c9a12377e3306d055e1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2c99d37ce578ea253b9443d0688bed37f88d5155ce45570f1f91721f91ae4912"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2c99d37ce578ea253b9443d0688bed37f88d5155ce45570f1f91721f91ae4912"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "2c99d37ce578ea253b9443d0688bed37f88d5155ce45570f1f91721f91ae4912"
+    sha256 cellar: :any_skip_relocation, sonoma:            "f08dca004b651c5f21e70d45bd3fb0c1f913e4c59c8a08fc9d03ea19371a19fe"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ed6ce659e7a7ff62696091e5a14c69098f6f66a8388b234f5a5ef7ac8d2b4a48"
+    sha256 cellar: :any,                 x86_64_linux:      "dc34af606bd49b22b3d15266c94fd26ddcf8bf11fc1491bf849420b54d00c253"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "go", "generate", "./..."

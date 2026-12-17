@@ -1,8 +1,8 @@
 class Gitoxide < Formula
   desc "Idiomatic, lean, fast & safe pure Rust implementation of Git"
   homepage "https://github.com/GitoxideLabs/gitoxide"
-  url "https://github.com/GitoxideLabs/gitoxide/archive/refs/tags/v0.52.0.tar.gz"
-  sha256 "8c4edd66f19e9c672040f8a4f76de5f3feafff5c443fc54554ae142a36bc10af"
+  url "https://github.com/GitoxideLabs/gitoxide/archive/refs/tags/v0.62.0.tar.gz"
+  sha256 "7cd2a69315402cfec90b9ab36624645ed595c7cede95fe4e0f295624ea736383"
   license "Apache-2.0"
   head "https://github.com/GitoxideLabs/gitoxide.git", branch: "main"
 
@@ -12,12 +12,12 @@ class Gitoxide < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fcbc1b1f45e44cbabd0dc7e49ec38d15634fdfc010cc8e2d84efc7d4255c5896"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d62b3680fb49e321fc4bf1d5a3557347bb1f3a27e5295b50ef54ea7c2def2d4a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "37172e4bbc32fafb3831a3dee1fa7c54cf4bced044cedcb227cbec63eb594de6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "fe3ca99efefbf69c3f5d0fb3c7b127f2bde97a36811b225e935a548b817d3fc4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2dbeced411a62ffd597b5444bd8f0849e6e58cb090ac9a5190427e1cdb9963d0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2dafac43e8540a3195e884b96ee1376c987ab57b9bf69cae9f5441c0a9346218"
+    manifest_sha256 "efbc283d21e523c32152e43ca5175a530cc751cdf77c316b38b84edec0c6d2f7"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "49996c142cc7ace070d08f488ade2823a37dae49b7c0d6a332c0c23700bb21a7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "29c3ce60f807218418fcd6c2dd9fb9083d19f4508a86c8ad99d44ac7b1c37477"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d3e169cc1d2f33f7e3da002fdac1a537bf1ec7e3e1f624355004d57f2258ab78"
+    sha256 cellar: :any,                 arm64_linux:       "6722e23f6c5d4fb42b57fc4e5e07d01058690d8cc641112b00a43c5a0868bd28"
+    sha256 cellar: :any,                 x86_64_linux:      "e381b535cd2230393384a394aa5cedce88db8f11aa5c8ab7965777ecfb696329"
   end
 
   depends_on "pkgconf" => :build
@@ -26,6 +26,12 @@ class Gitoxide < Formula
 
   on_linux do
     depends_on "zlib-ng-compat"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

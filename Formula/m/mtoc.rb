@@ -1,15 +1,16 @@
 class Mtoc < Formula
   desc "Mach-O to PE/COFF binary converter"
   homepage "https://opensource.apple.com/"
-  url "https://github.com/apple-oss-distributions/cctools/archive/refs/tags/cctools-1030.6.3.tar.gz"
-  sha256 "a43b0f7d5d7d2fb828f96318efb7b335dfbbdd5ee3b96716add1f509755f120a"
+  url "https://github.com/apple-oss-distributions/cctools/archive/refs/tags/cctools-1035.1.102.tar.gz"
+  sha256 "1867fa0204c139f8073689b0d0785454b152b367762ff07ec9f316c97da1969b"
   license "APSL-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "45bb1943f18afdc68144a47a8b41eb49b6c33ee7e1c2abf849c7cf4430956401"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ca67d4a6ce13ea0c4d29cb2f40d225390c1c66c23099cd328a45ff3d1008564f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "652f840b6cacf62d3c242baab4ffa8098657937d0d1aa6a6e53acfb461e3a3ae"
-    sha256 cellar: :any_skip_relocation, sonoma:        "cd38d1b84694e03fe9c4abf20746fb42bcd7a38023a681c3e6a1e98a23c10d44"
+    rebuild 1
+    manifest_sha256 "336e7c19153d3dacbcb9fe4039af5b141c020f2dd59fdb020452b739662a655a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ee3b0b982580acbaa738c5a7e7a08647ce601a0a8a97f9f0604de30c7ec5ec60"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "adb45ecff560e344b072468cdd5779e48da051825c5e432f158ca7b3f3078766"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "62f924f7b8d67d754ff4927d64d6729e5a23f02cf5dc97a65ccf2cb057a2342f"
   end
 
   depends_on "llvm" => :build
@@ -18,14 +19,11 @@ class Mtoc < Formula
 
   conflicts_with "ocmtoc", because: "both install `mtoc` binaries"
 
-  patch do
-    url "https://raw.githubusercontent.com/acidanthera/ocbuild/d3e57820ce85bc2ed4ce20cc25819e763c17c114/patches/mtoc-permissions.patch"
-    sha256 "0d20ee119368e30913936dfee51055a1055b96dde835f277099cb7bcd4a34daf"
-  end
-
   # Rearrange #include's to avoid macros defining function argument names in
   # LLVM's headers.
   patch :DATA
+
+  deny_network_access!
 
   def install
     xcodebuild "-arch", Hardware::CPU.arch,
@@ -35,7 +33,8 @@ class Mtoc < Formula
                "-IDEBuildLocationStyle=Custom",
                "-IDECustomDerivedDataLocation=#{buildpath}",
                "CONFIGURATION_BUILD_DIR=build/Release",
-               "HEADER_SEARCH_PATHS=#{Formula["llvm"].opt_include} $(HEADER_SEARCH_PATHS)"
+               "MACOSX_DEPLOYMENT_TARGET=#{MacOS.version}",
+               "HEADER_SEARCH_PATHS=#{formula_opt_include("llvm")} $(HEADER_SEARCH_PATHS)"
     bin.install "build/Release/mtoc"
     man1.install "man/mtoc.1"
   end

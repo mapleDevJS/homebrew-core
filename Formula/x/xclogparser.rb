@@ -1,22 +1,24 @@
 class Xclogparser < Formula
   desc "Tool to parse the SLF serialization format used by Xcode"
   homepage "https://github.com/MobileNativeFoundation/XCLogParser"
-  url "https://github.com/MobileNativeFoundation/XCLogParser/archive/refs/tags/v0.2.46.tar.gz"
-  sha256 "13119132b893c3cbdcbf179bc523879e0421be94b8992b4fe5425550f7479c4e"
+  url "https://github.com/MobileNativeFoundation/XCLogParser/archive/refs/tags/v0.2.50.tar.gz"
+  sha256 "60604c09937b24c0f7da20b15749ef028870b489e6d846e108f825a265f969ce"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "734a5ac0e214131613b07abcb191a548dc316cb34585fdb20eab065199c36465"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b60ac8de3ad8a9811172beeefb9b023c523041a14bcc6d5a4dcf7b9b760f2f9d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6ed1914cc2296daacbc4414b59df77d13df558a0ca106ffefb79d731963d0e5f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f531b6cdafaaba425294f6c56590985f4c4f76991b6e27b34edba305a0373a2f"
-    sha256                               arm64_linux:   "843981be8f1fb64098336f8847ddfaaad831d4996264e936c88f34ab8de9a3fd"
-    sha256                               x86_64_linux:  "42b174ce16315eb5c3da7dcd6da844ebd6371dae0fe5116a7d85236b7827e453"
+    manifest_sha256 "f7f6f024c23743899899a007b88147bc41632cd3f30ce0b322ab3f7cc1aa6e86"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7ba5d571c43da427646d3fa96040306e2f77de9e1abe0e7be6a334b9e869dabe"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2421eb83c5d32b86b451a600cbccf5369953d1e7bd020df77369ff4142e38efb"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6df028fd0d5fb6a9f0cc32b141d30e66af196ee64af63e0b63a4c551a2c9df11"
+    sha256                               arm64_linux:       "6b06a6bbf9d2734d45cffde2a4611987798891c92f14a794ff1d3a18d8909b05"
+    sha256                               x86_64_linux:      "2155f9e7d01d30bdf57160f874b16909302bbbfcb7d80d20ed0dec162ca7f616"
   end
 
-  depends_on xcode: "13.0"
-
   uses_from_macos "swift"
+
+  on_macos do
+    depends_on xcode: "13.0"
+  end
 
   on_linux do
     depends_on "zlib-ng-compat"
@@ -25,13 +27,28 @@ class Xclogparser < Formula
     patch :DATA
   end
 
+  resource "homebrew-test_log", :test do
+    url "https://github.com/chenrui333/github-action-test/releases/download/2024.04.14/test.xcactivitylog"
+    sha256 "3ac25e3160e867cc2f4bdeb06043ff951d8f54418d877a9dd7ad858c09cfa017"
+  end
+
+  # `test do` block downloads a test fixture resource
+  allow_network_access! :test
+
+  def fetch
+    # SwiftPM tries to apply its own sandbox, which cannot nest inside the
+    # build sandbox; Homebrew's sandbox still confines the whole process.
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
+
   def install
-    args = if OS.mac?
-      ["--disable-sandbox"]
-    else
-      ["--static-swift-stdlib", "-Xswiftc", "-use-ld=ld"]
+    # FIXME: need to update brew as Swift 6.4.0+ doesn't use ld shim anymore
+    if OS.linux?
+      args = ENV["HOMEBREW_LIBRARY_PATHS"].to_s.split(":").flat_map { ["-Xlinker", "-L#{it}"] } +
+             ENV["HOMEBREW_RPATH_PATHS"].to_s.split(":").flat_map { ["-Xlinker", "-rpath", "-Xlinker", it] }
     end
-    system "swift", "build", *args, "--configuration", "release"
+
+    system "swift", "build", *args, *std_swift_args
     bin.install ".build/release/xclogparser"
     generate_completions_from_executable(bin/"xclogparser", "--generate-completion-script")
   end
@@ -41,11 +58,6 @@ class Xclogparser < Formula
 
     # skip tests for linux build and sequoia macos build due to the test file issue
     return if OS.linux? || (OS.mac? && MacOS.version == :sequoia)
-
-    resource "homebrew-test_log" do
-      url "https://github.com/chenrui333/github-action-test/releases/download/2024.04.14/test.xcactivitylog"
-      sha256 "3ac25e3160e867cc2f4bdeb06043ff951d8f54418d877a9dd7ad858c09cfa017"
-    end
 
     resource("homebrew-test_log").stage(testpath)
     output = shell_output("#{bin}/xclogparser dump --file #{testpath}/test.xcactivitylog")

@@ -1,15 +1,15 @@
 class Apptainer < Formula
   desc "Application container and unprivileged sandbox platform for Linux"
   homepage "https://apptainer.org/"
-  url "https://github.com/apptainer/apptainer/releases/download/v1.4.5/apptainer-1.4.5.tar.gz"
-  sha256 "d323a8b9a0a9e5e131b396d0049fdaa99beceb83a3d7ffb80dd91d15331e3b9a"
+  url "https://github.com/apptainer/apptainer/releases/download/v1.6.1/apptainer-1.6.1.tar.gz"
+  sha256 "93f6ac63d59ab68ec618b857c38be8faf7e12d857c1129c40e01661fa39ba8b9"
   license "BSD-3-Clause"
   head "https://github.com/apptainer/apptainer.git", branch: "main"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "869d04ad3305e8a4f7129c6cd978ec4d48972b049c65edfbb56d3c6048714df6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "c0e1729e484d95e8c33083e9fa81046d60d4dc2ebae1c1ea195c4009158c7124"
+    manifest_sha256 "32d4e61710f7976473aed8aa73e4477fab29d5798172e094c400cb0fbd906b44"
+    sha256 cellar: :any, arm64_linux:  "805e897451b1e4bf2359fbcba174880e6f30d25c5ae9be49da3da5f9ee1af0cc"
+    sha256 cellar: :any, x86_64_linux: "e81199e2c7f4f6ede72d45e2b98d2ec2d7d2944ef741a1f68e8c7d85bf7fbf5e"
   end
 
   # No relocation, the localstatedir to find configs etc is compiled into the program
@@ -21,6 +21,12 @@ class Apptainer < Formula
   depends_on :linux
   depends_on "squashfs"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "vendor"
+  end
+
   def install
     ENV["CGO_ENABLED"] = "1" if Hardware::CPU.arm?
 
@@ -29,7 +35,7 @@ class Apptainer < Formula
       --sysconfdir=#{etc}
       --localstatedir=#{var}
       --without-suid
-      -P release-stripped
+      -P release
       -v
     ]
     ENV.O0

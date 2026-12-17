@@ -2,10 +2,9 @@ class DockerEngine < Formula
   desc "Pack, ship and run any application as a lightweight container (Daemon)"
   homepage "https://www.docker.com/"
   url "https://github.com/moby/moby.git",
-      tag:      "docker-v29.3.1",
-      revision: "f78c987ad3710cacffe47fce696975ecb337148d"
+      tag:      "docker-v29.10.2",
+      revision: "d47b4722349508a1cdad9fe684a649feedec33de"
   license "Apache-2.0"
-  revision 1
   head "https://github.com/moby/moby.git", branch: "master"
 
   livecheck do
@@ -14,8 +13,9 @@ class DockerEngine < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "8b1b9681cc9905de0f5720788e019a60ad5d6061a1e9c16fe0915def74979de6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "110998a509e8f35ac7e8c32f2b74f516826f63ecab5c4f86f1a52bc0b1eb825f"
+    manifest_sha256 "df7cb415b1242cf98e53c153d2591e88697119093e9bb6876d397aef30ec940d"
+    sha256 cellar: :any_skip_relocation, arm64_linux:  "17cbc2bfb90bc9adcd898c2ed087ecb6b0a88c837f4fb1fd499f66cac42fc4ce"
+    sha256 cellar: :any,                 x86_64_linux: "4a49b8d223bb58964b354fb30f7bb5dfc6807806203e42bf09d68adfd9e9fa1e"
   end
 
   depends_on "go" => :build
@@ -27,13 +27,18 @@ class DockerEngine < Formula
   depends_on "runc"
   depends_on "tini"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X github.com/moby/moby/v2/dockerversion.BuildTime=#{time.iso8601}
-      -X github.com/moby/moby/v2/dockerversion.GitCommit=#{Utils.git_short_head}
-      -X github.com/moby/moby/v2/dockerversion.Version=#{version}
-      -X "github.com/moby/moby/v2/dockerversion.PlatformName=Docker Engine - Community"
+    ldflags = [
+      "-X", "github.com/moby/moby/v2/dockerversion.BuildTime=#{time.iso8601}",
+      "-X", "github.com/moby/moby/v2/dockerversion.GitCommit=#{Utils.git_short_head}",
+      "-X", "github.com/moby/moby/v2/dockerversion.Version=#{version}",
+      "-X", "\"github.com/moby/moby/v2/dockerversion.PlatformName=Docker Engine - Community\""
     ]
 
     system "go", "build", *std_go_args(output: bin/"dockerd", ldflags:),

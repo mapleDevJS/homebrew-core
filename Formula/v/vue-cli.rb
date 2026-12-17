@@ -7,6 +7,7 @@ class VueCli < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "b2e00d26e3e67bcc1b5d65a6d7c1fb400fd893200514a87e1e1676a6a0043708"
     sha256 cellar: :any_skip_relocation, arm64_tahoe:    "99415c2c2a9d3487c7bd190b79d63434126556c6afa2ccf482e618b52b071c7e"
     sha256 cellar: :any_skip_relocation, arm64_sequoia:  "3b72fda6c0563cd941f67f7fcff7ce0562af8f248188775a0409c7c26e23a2fc"
     sha256 cellar: :any_skip_relocation, arm64_sonoma:   "c106882fcbc2627f6939d21aa711c75b8781a49a846b0a2c64a3a48d230f1bd6"
@@ -28,6 +29,8 @@ class VueCli < Formula
     depends_on "terminal-notifier"
   end
 
+  allow_network_access! [:build, :test]
+
   def install
     system "npm", "install", *std_npm_args
     bin.install_symlink libexec.glob("bin/*")
@@ -41,7 +44,7 @@ class VueCli < Formula
       terminal_notifier_dir.mkpath
 
       # replace vendored `terminal-notifier` with our own
-      terminal_notifier_app = Formula["terminal-notifier"].opt_prefix/"terminal-notifier.app"
+      terminal_notifier_app = formula_opt_prefix("terminal-notifier")/"terminal-notifier.app"
       ln_sf terminal_notifier_app.relative_path_from(terminal_notifier_dir), terminal_notifier_dir
     end
   end

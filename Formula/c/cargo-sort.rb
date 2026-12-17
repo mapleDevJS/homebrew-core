@@ -1,22 +1,28 @@
 class CargoSort < Formula
   desc "Tool to check that your Cargo.toml dependencies are sorted alphabetically"
   homepage "https://github.com/devinr528/cargo-sort"
-  url "https://github.com/DevinR528/cargo-sort/archive/refs/tags/v2.1.3.tar.gz"
-  sha256 "21681504eca0b1e5d53f321d0ca21db1f72ac6ab11a937c1ddc2be20f6e860b8"
+  url "https://github.com/DevinR528/cargo-sort/archive/refs/tags/v2.1.5.tar.gz"
+  sha256 "40e7d5940538bc5e87aacb0bd9462a342d99d9ab128ccaed62d750f7671498a9"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/devinr528/cargo-sort.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "aa5fd190418391f09d477de85f8be63fdbd5964514d3397fe3994408e1023bb6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f4435739687a48a72712723ac7bb40f30f6b9eaf340687ad1c1b272d38c2a11c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "375aab4a98681e8ea06c0fcb15d900630f9b507ae1743285ebe9deaef1248826"
-    sha256 cellar: :any_skip_relocation, sonoma:        "eac3d87e0809e2f792704d1a42237f0f8de2bccc89d9768ef24782d7bd32b6fb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "885f2c240406e1a6740ae52d3ee253ebce33948381699592ce9ae371ecc8e679"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9c781e6e9fb4ce62a16d5a9bac3fb0fdfd1fde3ba896fd9931be4a9770feca6b"
+    manifest_sha256 "e70f833d4e4e92500c9d23589f6760098a971c35bef07338e1b5da39857ba787"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5505a8bb7931266c238fd6ced5736172b02cc3091e158006b10043b81de9f879"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "30aab2122c15cbb66abec118cdec85e8eae82c7abddeb24a700ba3ee81a0b0ed"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d6ee8c7d171238011d77496abd6ad5237b6eb46d6457f5afc995946354925a50"
+    sha256 cellar: :any,                 arm64_linux:       "4a32a546d75455572d6fff171015574212e6dea4edcc3f54051a0a52a9e160e9"
+    sha256 cellar: :any,                 x86_64_linux:      "d1eaeb204b429a2f9d7a12dcc18b1a5833fe5a8142525f8efc119552cd2ea965"
   end
 
   depends_on "rust" => :build
   depends_on "rustup" => :test
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args
@@ -25,7 +31,7 @@ class CargoSort < Formula
   test do
     # Show that we can use a different toolchain than the one provided by the `rust` formula.
     # https://github.com/Homebrew/homebrew-core/pull/134074#pullrequestreview-1484979359
-    ENV.prepend_path "PATH", Formula["rustup"].bin
+    ENV.prepend_path "PATH", formula_opt_bin("rustup")
     system "rustup", "set", "profile", "minimal"
     system "rustup", "default", "beta"
 

@@ -1,8 +1,8 @@
 class Psqlodbc < Formula
   desc "Official PostgreSQL ODBC driver"
   homepage "https://odbc.postgresql.org"
-  url "https://github.com/postgresql-interfaces/psqlodbc/archive/refs/tags/REL-18_00_0001.tar.gz"
-  sha256 "2cf6f19d72765f0b8c2a8a9f4000f1ae1835e737c4899dc931dd6d7a7a0c87dc"
+  url "https://github.com/postgresql-interfaces/psqlodbc/archive/refs/tags/REL-18_00_0009.tar.gz"
+  sha256 "4e1260fec82882fb1bc66a473d70fb34efaa80a46a16ca63f0bd26741e5d9e89"
   license "LGPL-2.0-or-later"
   head "https://github.com/postgresql-interfaces/psqlodbc.git", branch: "main"
 
@@ -15,12 +15,12 @@ class Psqlodbc < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8ea1a4ecf8e6a609fdc9b2c38efc6a1f48c905420eee73abc502e466de797328"
-    sha256 cellar: :any,                 arm64_sequoia: "904625a0bf31b2b254a7e6832a98a4e9cd9ac738895564a69ade039223b22b90"
-    sha256 cellar: :any,                 arm64_sonoma:  "85e059770deb50b4132d96040507431fe243470b4273102432ba9b6a84a1f6ba"
-    sha256 cellar: :any,                 sonoma:        "319330d341a6d3bab2fe8f0c197f9f647fb3255cb07e8f539199dcee639014c1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f0ddc9cac55df470dfe893d2bc17678471f17723acadbcebb82615539c3872f8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f7ef65df1154b69caecb031b91196a70c3c9c2f46561149f5655a2909ee1bdb7"
+    manifest_sha256 "38cbf93bade1073b3c3507dd424eaafaad74d9b701aa0502b96ea41f83f9c834"
+    sha256 cellar: :any, arm64_golden_gate: "868134c7a995baadac63170d66eb153a8b8cc7a77014a3d91af627432d22ed14"
+    sha256 cellar: :any, arm64_tahoe:       "01dd3f85e0fd04898f13b47b7eb3eb5ed0c5173f4a47a7e3b5961d2cf2a16407"
+    sha256 cellar: :any, arm64_sequoia:     "43a5748cf3f49fe054b9e201b8bfb49f7dd055b302b4ff601e048af28412e76e"
+    sha256 cellar: :any, arm64_linux:       "702ec74bf87caf91dd1219a19182099b7f6cdccdc5ee9a9310271699ba52925d"
+    sha256 cellar: :any, x86_64_linux:      "9ca50ec8bd528362f547ca959ee98520d20ff725b16f7de0a64d7ba693df5da0"
   end
 
   depends_on "autoconf" => :build
@@ -29,16 +29,18 @@ class Psqlodbc < Formula
   depends_on "libpq"
   depends_on "unixodbc"
 
+  deny_network_access!
+
   def install
     system "./bootstrap"
     system "./configure", "--prefix=#{prefix}",
-                          "--with-unixodbc=#{Formula["unixodbc"].opt_prefix}"
+                          "--with-unixodbc=#{formula_opt_prefix("unixodbc")}"
     system "make"
     system "make", "install"
   end
 
   test do
-    output = shell_output("#{Formula["unixodbc"].bin}/dltest #{lib}/psqlodbcw.so")
+    output = shell_output("#{formula_opt_bin("unixodbc")}/dltest #{lib}/psqlodbcw.so")
     assert_equal "SUCCESS: Loaded #{lib}/psqlodbcw.so\n", output
   end
 end

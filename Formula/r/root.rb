@@ -1,33 +1,33 @@
 class Root < Formula
   desc "Analyzing petabytes of data, scientifically"
-  homepage "https://root.cern"
-  url "https://root.cern/download/root_v6.38.04.source.tar.gz"
-  sha256 "1ca561d03b3addae00cb76af57f8c75d3c229e8bd6939bdd408ec33fda9d3487"
+  homepage "https://github.com/root-project/root"
+  url "https://github.com/root-project/root/releases/download/v6-42-00/root_v6.42.00.source.tar.gz"
+  sha256 "9649ad16d5773bd05199eb5e3cca1580847a30c959e3e68c3717b471c154c4b2"
   license "LGPL-2.1-or-later"
   head "https://github.com/root-project/root.git", branch: "master"
 
   livecheck do
-    url "https://root.cern/install/all_releases/"
-    regex(%r{Release\s+v?(\d+(?:[./]\d*[02468])+)[ >]}i)
-    strategy :page_match do |page, regex|
-      page.scan(regex).map { |match| match[0].tr("/", ".") }
+    url :head
+    regex(/^v?(\d+-\d*[02468]-\d*[02468])$/i)
+    strategy :git do |tags, regex|
+      tags.filter_map { |tag| tag[regex, 1]&.tr("-", ".") }
     end
   end
 
   bottle do
-    rebuild 2
-    sha256 arm64_tahoe:   "beb9ee8f0a8a01b7631a7c0738670204f5a004b7a3809e1f35ed7ce32beaa205"
-    sha256 arm64_sequoia: "42fa7dbe5e031a527773c83fcce18a238438d4354a6fa2d6b0a5ecc06108a57b"
-    sha256 arm64_sonoma:  "5785c59cb9d64077bfcec602269da10c7c750d9aad1544aef0deebbe78642d95"
-    sha256 sonoma:        "654a6403fdd95c14e24b3d3a562c27ed4707e0ecd1f9c29ac043efdf0bb8a0a2"
-    sha256 arm64_linux:   "15c9212f0022cc604c4261cb9bcdcf079845de3a0fb09b0f9e51ebf2677025f7"
-    sha256 x86_64_linux:  "fe5314861ae0e27fc06d15a5bff5799c5735410b666c5e08906290338f4e8d00"
+    manifest_sha256 "dc77c6e2e9f475e317640787ee191203a46f5be090d9e0eb2a6d8d051b640bff"
+    sha256 arm64_golden_gate: "8dcb60d86809f034627b260032a735e0901b8b7eb4b6265827aaad9119e10a85"
+    sha256 arm64_tahoe:       "c87d87a1b5ffb2b8e9d95ca297a92237081ee10a0ba5703d218b658813d82369"
+    sha256 arm64_sequoia:     "f4faf5924b0fb03c02f58189517a11f2f890ab0b8ae3f9ce0633f25c96baa7ce"
+    sha256 arm64_linux:       "dc154a6b99100dcf87525b6802e15c35ef640ede13e637e522a4a23506449951"
+    sha256 x86_64_linux:      "807c5d6b81129a019af5817207b525d3b1494a619c37db05d2a5f7ea8f690f32"
   end
 
   depends_on "cmake" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
   depends_on "cfitsio"
+  depends_on "civetweb"
   depends_on "davix"
   depends_on "fftw"
   depends_on "freetype"
@@ -35,7 +35,6 @@ class Root < Formula
   depends_on "gcc" # for gfortran
   depends_on "giflib"
   depends_on "gl2ps"
-  depends_on "glew"
   depends_on "graphviz"
   depends_on "gsl"
   depends_on "jpeg-turbo"
@@ -45,16 +44,19 @@ class Root < Formula
   depends_on "nlohmann-json" => :no_linkage
   depends_on "numpy" # for tmva
   depends_on "openblas"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
   depends_on "sqlite"
   depends_on "tbb"
+  depends_on "unuran"
+  depends_on "vdt"
   depends_on "xrootd"
   depends_on "xxhash"
   depends_on "xz" # for LZMA
   depends_on "zstd"
 
+  uses_from_macos "curl"
   uses_from_macos "libxcrypt"
   uses_from_macos "libxml2"
   uses_from_macos "ncurses"
@@ -75,33 +77,15 @@ class Root < Formula
 
   skip_clean "bin"
 
-  def python3
-    "python3.14"
-  end
-
   def install
-    # Skip modification of CLING_OSX_SYSROOT to the unversioned SDK path
-    # Related: https://github.com/Homebrew/homebrew-core/issues/135714
-    # Related: https://github.com/root-project/cling/issues/457
-    if OS.mac? && MacOS.version > :ventura
-      inreplace "interpreter/cling/lib/Interpreter/CMakeLists.txt", '"MacOSX[.0-9]+\.sdk"', '"SKIP"'
-    end
-
-    inreplace "cmake/modules/SearchInstalledSoftware.cmake" do |s|
-      # Enforce secure downloads of vendored dependencies. These are
-      # checksummed in the cmake file with sha256.
-      s.gsub! "http://lcgpackages", "https://lcgpackages"
-      # Patch out check that skips using brewed glew.
-      s.gsub! "CMAKE_VERSION VERSION_GREATER 3.15", "CMAKE_VERSION VERSION_GREATER 99.99"
-    end
-
     args = %W[
       -DCLING_CXX_PATH=clang++
-      -DCMAKE_CXX_STANDARD=17
+      -DCMAKE_CXX_STANDARD=20
       -DCMAKE_INSTALL_ELISPDIR=#{elisp}
-      -DPYTHON_EXECUTABLE=#{which(python3)}
-      -DXROOTD_ROOT_DIR=#{Formula["xrootd"].opt_prefix}
+      -DPYTHON_EXECUTABLE=#{python3}
+      -DXROOTD_ROOT_DIR=#{formula_opt_prefix("xrootd")}
       -Dbuiltin_cfitsio=OFF
+      -Dbuiltin_civetweb=OFF
       -Dbuiltin_clang=ON
       -Dbuiltin_cling=ON
       -Dbuiltin_cppzmq=OFF
@@ -110,7 +94,6 @@ class Root < Formula
       -Dbuiltin_freetype=OFF
       -Dbuiltin_ftgl=OFF
       -Dbuiltin_gl2ps=OFF
-      -Dbuiltin_glew=OFF
       -Dbuiltin_gsl=OFF
       -Dbuiltin_llvm=ON
       -Dbuiltin_lz4=OFF
@@ -122,11 +105,9 @@ class Root < Formula
       -Dbuiltin_tbb=OFF
       -Dbuiltin_unuran=OFF
       -Dbuiltin_vc=OFF
-      -Dbuiltin_vdt=ON
-      -Dbuiltin_veccore=OFF
+      -Dbuiltin_vdt=OFF
       -Dbuiltin_xrootd=OFF
       -Dbuiltin_xxhash=OFF
-      -Dbuiltin_zeromq=OFF
       -Dbuiltin_zlib=OFF
       -Dbuiltin_zstd=OFF
       -Dcfitsio=ON
@@ -138,23 +119,22 @@ class Root < Formula
       -Dfortran=ON
       -Dfreetype=ON
       -Dgdml=ON
-      -Dgfal=OFF
       -Dgnuinstall=ON
       -Dimt=ON
       -Dmathmore=ON
-      -Docaml=OFF
-      -Doracle=OFF
-      -Dpgsql=OFF
       -Dpyroot=ON
-      -Dpythia6=OFF
       -Dpythia8=OFF
       -Droofit=ON
       -Dssl=ON
       -Dtmva=ON
+      -Dunuran=ON
       -Dvdt=ON
       -Dxrootd=ON
       -GNinja
     ]
+
+    # SetUpMacOS.cmake runs `lipo` on the make program, which fails on Homebrew's ninja shim.
+    args << "-DCMAKE_MAKE_PROGRAM=#{formula_opt_bin("ninja")}/ninja"
 
     # Workaround the shim directory being embedded into the output
     inreplace "cmake/unix/compiledata.sh", "`type -path $CXX`", ENV.cxx
@@ -200,11 +180,11 @@ class Root < Formula
     system bin/"root", "-b", "-l", "-q", "-e", "gSystem->LoadAllLibraries(); 0"
 
     # Test ROOT executable
-    assert_equal "\nProcessing test.C...\nHello, world!\n",
+    assert_equal "Processing test.C...\nHello, world!\n",
                  shell_output("#{bin}/root -l -b -n -q test.C")
 
     # Test ACLiC
-    assert_equal "\nProcessing test.C+...\nHello, world!\n",
+    assert_equal "Processing test.C+...\nHello, world!\n",
                  shell_output("#{bin}/root -l -b -n -q test.C+")
 
     # Test linking

@@ -1,8 +1,8 @@
 class Syncthing < Formula
   desc "Open source continuous file synchronization application"
   homepage "https://syncthing.net/"
-  url "https://github.com/syncthing/syncthing/archive/refs/tags/v2.0.15.tar.gz"
-  sha256 "82ee7a343ac0b5434ef04c7dd6630dca848358039a9edf27ee9a6164e3bdd0fb"
+  url "https://github.com/syncthing/syncthing/archive/refs/tags/v2.2.0.tar.gz"
+  sha256 "53366a604eb942cb2a5b327912a6b94d70f9e47503503fbc5b045de2b6d307cb"
   license "MPL-2.0"
   head "https://github.com/syncthing/syncthing.git", branch: "main"
 
@@ -12,15 +12,22 @@ class Syncthing < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fcb99b56e4d9ddd047fb4aa69422e98fa6e2274b66f057b58c9ba1913ca64c67"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "282989afff2b199dad97552757635fa9faff6892eb757dedc8a15e58e3fbd5fc"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d59377c13c07352425c159a4b4b5ecfaa4e9644f293b0a68547d1cd57f1a82d7"
-    sha256 cellar: :any_skip_relocation, sonoma:        "40af7562cac991b285833343541a84da07d6726695f7a56443abd00391753f21"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3e6fa3b6a53351bfdb886aaa81fb51066b74149240e42d43dbef0378e7fd1d24"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4461c4e8895cf94d94798fb3039b8bde2f83efe183f433fe167567fe2625de08"
+    manifest_sha256 "25bec5f4fd9158f285daeb96e5b80dc858f8c4fb2339637eff56126bf56322ed"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "dbc62ee5b9c4d3ecc8c3c1fb12d86ac15e8f81471b11481fa5128bb580f7cab7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "949160d7f9be523d1fd6002b24b6faf07bb212dfae2d6ceb47521d8507e0341a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "33d3bb6dec7e994830640317c4dcd876b4f6a92e845089e322fb5ff9fa4e46b0"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "53d811b7925ad76b05cb602b3e737227be684617e2d8b297fe20d3f8aa31d298"
+    sha256 cellar: :any,                 x86_64_linux:      "8590358a93b2e8048296df789dd6636f2b375e6cece0c455da52f616de418608"
   end
 
   depends_on "go" => :build
+
+  # `test do` block binds local ports for config generation
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     build_version = build.head? ? "v0.0.0-#{version}" : "v#{version}"

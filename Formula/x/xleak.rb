@@ -1,21 +1,35 @@
 class Xleak < Formula
   desc "Terminal Excel viewer with an interactive TUI"
   homepage "https://github.com/bgreenwell/xleak"
-  url "https://github.com/bgreenwell/xleak/archive/refs/tags/v0.2.5.tar.gz"
-  sha256 "190a0458a3c61c49c22b97046f8ae6f8ead1c74aa213777c575b8c4ee634f029"
+  url "https://github.com/bgreenwell/xleak/releases/download/v0.2.6/source.tar.gz"
+  sha256 "044f69f844e16259ed8f052a4c626032d2b147b0d63b36fc743e87a35e5696cb"
   license "MIT"
-  head "https://github.com/bgreenwell/xleak.git", branch: "main"
+  head "https://github.com/bgreenwell/xleak.git", branch: "devel"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3bc979de348ff1ec6be5242e9a8463e54e424a97ed7edcfa4c0f94e843708e64"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "893e86d3d5f99517b31573fb0ac0cd2f415a639578105391ab2a2d7bc2b25db2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a75c0adea7fa0ba82415e90224757ee356e4a0d24e3a27569d9a8fbdd059ed17"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d38c9643c3ec5123ee32e4c7df475882fa9dcdfe70e338571229065f4445cd73"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "508d6a9bf70e935b1b7d6a12fe94a9a240c0529cb00c39673a154725deef1aa9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "18ec2991f6222a7a083d933ead2ba84537da49c1827fbe5498a871a103cade11"
+    rebuild 1
+    manifest_sha256 "489e2f633a499011a25ef01239d4ce6f6281aabdabb32972fd855a7f3ea5035f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3313fe3d979f9af345f7d7b7cb29aaaf032da7cc2704edb4038c9cb6c015f009"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "14ade8276fec7fa62c7da39e7807e536862bb932fcb24de73242d34b56e88c1a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0b4ed79469e9eedc6aeac6a814098ff6bd105cc6ffa8d07b4c743653b068b8c8"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "b1acb59afb191b7f8a405bc5c06d9fd9ce38acf95d5656ab2592eafe5724649e"
+    sha256 cellar: :any_skip_relocation, sonoma:            "781a1471106577c6e2ac4e6125e50b0eb1ab6cc7138b0552108120683d2c5f7e"
+    sha256 cellar: :any,                 arm64_linux:       "bcdde47d70673544d06122740138000e125fdef2ebcd4ab3e803333d2818e88d"
+    sha256 cellar: :any,                 x86_64_linux:      "5fdb88fde4eeef24e605a317bbde5008e89a02967962ea0e4263063b9d9e7f71"
   end
 
   depends_on "rust" => :build
+
+  resource "testfile", :test do
+    url "https://github.com/chenrui333/github-action-test/releases/download/2025.11.16/test.xlsx"
+    sha256 "1231165a2dcf688ba902579f0aafc63fc1481886c2ec7c2aa0b537d9cfd30676"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args
@@ -23,11 +37,6 @@ class Xleak < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/xleak --version")
-
-    resource "testfile" do
-      url "https://github.com/chenrui333/github-action-test/releases/download/2025.11.16/test.xlsx"
-      sha256 "1231165a2dcf688ba902579f0aafc63fc1481886c2ec7c2aa0b537d9cfd30676"
-    end
 
     testpath.install resource("testfile")
     output = shell_output("#{bin}/xleak #{testpath}/test.xlsx")

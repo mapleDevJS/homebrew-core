@@ -1,10 +1,11 @@
 class Gdcm < Formula
   desc "Grassroots DICOM library and utilities for medical files"
   homepage "https://sourceforge.net/projects/gdcm/"
-  url "https://github.com/malaterre/GDCM/archive/refs/tags/v3.2.2.tar.gz"
-  sha256 "133078bfff4fe850a1faaea44b0a907ba93579fd16f34c956f4d665b24b590e5"
+  url "https://github.com/malaterre/GDCM/archive/refs/tags/v3.2.7.tar.gz"
+  sha256 "b7b17b70c009677cf244cc7837b88386441e097f8861fdeee83aa27d1bc1b090"
   license "BSD-3-Clause"
   revision 1
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -13,43 +14,49 @@ class Gdcm < Formula
 
   bottle do
     rebuild 1
-    sha256 arm64_tahoe:   "fbfbde99e1a4e66f63e4860a75e651483537551b7e361ea0748c3cb5dd216868"
-    sha256 arm64_sequoia: "3a12b63f85f0d745adf767d02560af6df94fc76fb350121de2acc17a2d3f15f1"
-    sha256 arm64_sonoma:  "3ecc27d0db8e9f6795c33ba5504828aed956c4b641146d47878fed6cce27b2f2"
-    sha256 sonoma:        "48af31c53b96008feb0f20f035d59b68e13e38535870efb086d6d447729e39ba"
-    sha256 arm64_linux:   "babc4e4d7802ce9f0c1feabad433376040eec5b28ceee29fa17422bfbccc2666"
-    sha256 x86_64_linux:  "8b3a83d368a69b1a84473dfd14ea69986f991bca7206b8082b1553ae2ca58d4d"
+    manifest_sha256 "8636d408c11f21b12c8284e43e21fe9559ffbe38bed6aa015a79071f35b32566"
+    sha256 arm64_golden_gate: "99b7e963bb2c5d1130f510467cab8b281ee944dd499c25046fe11accb9aafce5"
+    sha256 arm64_tahoe:       "4f418fe7041cd0575970c66fb70504b1244a1ef0c66ee27a84cfe670b789fcbe"
+    sha256 arm64_sequoia:     "69de185dd736947607d0862a9c0ce03a17d72b28a888e18ea3ab7f5ef8db129f"
+    sha256 arm64_linux:       "193d94dc1ff0e45394c72938335fdbc858da901496dd67a2906ebfc98d2e5eae"
+    sha256 x86_64_linux:      "3ac46a9e66373c0898640a60ef5f93d30d6be52cfd3481d73fe7151436093008"
   end
 
   depends_on "cmake" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
-  depends_on "python@3.14" => [:build, :test] # for bindings, avoid runtime dependency due to `expat`
+  depends_on "python@3.15" => [:build, :test] # for bindings, avoid runtime dependency due to `expat`
   depends_on "swig" => :build
   depends_on "charls"
   depends_on "json-c"
   depends_on "openjpeg"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "expat"
   uses_from_macos "libxml2"
 
   on_linux do
-    depends_on "python@3.14"
+    depends_on "python@3.15"
     depends_on "util-linux" # for libuuid
     depends_on "zlib-ng-compat"
   end
 
-  def python3
-    which("python3.14")
+  # Fix build with SWIG 4.5.0+ which removed Python 2 compatibility macros
+  patch do
+    url "https://github.com/malaterre/GDCM/commit/5ebde0b55256142fbfe1b86f010109144ed35251.patch?full_index=1"
+    sha256 "40165c0b18539f9b68956fd1cb17dd7566b4282472facf843c32c1f28fe6d792"
+    type :unofficial
+    resolves "https://github.com/malaterre/GDCM/pull/232"
   end
+
+  deny_network_access!
 
   def install
     xy = Language::Python.major_minor_version python3
     python_include = if OS.mac?
       Formula["python@#{xy}"].opt_frameworks/"Python.framework/Versions/#{xy}/include/python#{xy}"
     else
-      Formula["python@#{xy}"].opt_include/"python#{xy}"
+      formula_opt_include("python@#{xy}")/"python#{xy}"
     end
 
     prefix_site_packages = prefix/Language::Python.site_packages(python3)

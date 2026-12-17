@@ -1,20 +1,19 @@
 class Raylib < Formula
   desc "Simple and easy-to-use library to learn videogames programming"
   homepage "https://www.raylib.com/"
-  url "https://github.com/raysan5/raylib/archive/refs/tags/5.5.tar.gz"
-  sha256 "aea98ecf5bc5c5e0b789a76de0083a21a70457050ea4cc2aec7566935f5e258e"
+  url "https://github.com/raysan5/raylib/archive/refs/tags/6.2.tar.gz"
+  sha256 "df7a13129b1bec9e73a6962efff170beba310ee6eab8f94cd000b7316b4db5ee"
   license "Zlib"
+  compatibility_version 1
   head "https://github.com/raysan5/raylib.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f5df67caba9995df0a73dd5759e3fc3236c5ae2cadd6f2bba89e9447ca922a2c"
-    sha256 cellar: :any,                 arm64_sequoia: "b2040d26e8f4ff8b35da7e9a6f68186fab5497979d67475314900de05b90f031"
-    sha256 cellar: :any,                 arm64_sonoma:  "16b1195332aee21f29004fce9e281fc1a97a8ac678265f15a4735ee9a9e1f554"
-    sha256 cellar: :any,                 arm64_ventura: "b7dd5d1afd3c21145c7ca8e850f9acffb773a86ab05fa8b271d70fdc877874c0"
-    sha256 cellar: :any,                 sonoma:        "27792cb3dacfecbebac27d0f131352dd83a8cfef788dc0c22eb981805a65bfda"
-    sha256 cellar: :any,                 ventura:       "3e2398dfe727607adcb84c4f45144570235cdb97dba82eb0e01df188bf7776d0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a59c2b0c8f2860a6373111e355eccca9170fb2aba77f9acd2aa5589c5de5b62f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "401315b8abc27b4351ec647fc8add4bdd8213012fe6d3200f1981afd357f7d7e"
+    manifest_sha256 "1be5c3447b04f7843c0d0d02c7143a71389b052a5babfee68430a46899b419d0"
+    sha256 cellar: :any, arm64_golden_gate: "673a7b53ade625117feee008a1a88a77ca068c5c01cfd9981c13f727f6a57540"
+    sha256 cellar: :any, arm64_tahoe:       "a0f742f031ea902a5762fe6aded4461ffcad8d4c5d235b30f46919e01830a267"
+    sha256 cellar: :any, arm64_sequoia:     "87705d21de2e87e0128096bb059310f1cc4bd0673a543b5f55a9b0e4f5d43191"
+    sha256 cellar: :any, arm64_linux:       "0e0d6c2733a90fea8435402d5944b09ed587ec65576a4f0dbb9384c7459bbd15"
+    sha256 cellar: :any, x86_64_linux:      "817953eff8058abeeb098a5faed76159947d2368190107fee34f5d404f1b2cd3"
   end
 
   depends_on "cmake" => :build
@@ -29,21 +28,19 @@ class Raylib < Formula
     depends_on "mesa-glu"
   end
 
+  deny_network_access!
+
   def install
-    system "cmake", "-S", ".", "-B", "build",
-                               "-DBUILD_SHARED_LIBS=ON",
-                               "-DMACOS_FATLIB=OFF",
-                               "-DBUILD_EXAMPLES=OFF",
-                               "-DBUILD_GAMES=OFF",
-                               *std_cmake_args
+    args = %w[
+      -DMACOS_FATLIB=OFF
+      -DBUILD_EXAMPLES=OFF
+      -DBUILD_GAMES=OFF
+    ]
+    system "cmake", "-S", ".", "-B", "build", "-DBUILD_SHARED_LIBS=ON", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
-    system "cmake", "-S", ".", "-B", "build-static",
-                               "-DBUILD_SHARED_LIBS=OFF",
-                               "-DMACOS_FATLIB=OFF",
-                               "-DBUILD_EXAMPLES=OFF",
-                               "-DBUILD_GAMES=OFF",
-                               *std_cmake_args
+
+    system "cmake", "-S", ".", "-B", "build-static", "-DBUILD_SHARED_LIBS=OFF", *args, *std_cmake_args
     system "cmake", "--build", "build-static"
     lib.install "build-static/raylib/libraylib.a"
   end

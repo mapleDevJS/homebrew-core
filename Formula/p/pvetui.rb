@@ -1,25 +1,30 @@
 class Pvetui < Formula
   desc "Terminal UI for Proxmox VE"
-  homepage "https://github.com/devnullvoid/pvetui"
-  url "https://github.com/devnullvoid/pvetui/archive/refs/tags/v1.3.0.tar.gz"
-  sha256 "2b853bc9c8681f1d6a143b0bfaca63b835fb2885c0ccfc1b6488fcd0346e5e47"
+  homepage "https://pvetui.org"
+  url "https://github.com/devnullvoid/pvetui/releases/download/v1.4.6/pvetui_1.4.6_source.tar.gz"
+  sha256 "ec439af00aef39df881054788f1418ea41bea0e903ce3e9341cd52f2b772c02f"
   license "MIT"
   head "https://github.com/devnullvoid/pvetui.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "849b2f06b57b55d1d123d0a3977ded2e07c3035fdf47fc24a9fe02ff1a047385"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "849b2f06b57b55d1d123d0a3977ded2e07c3035fdf47fc24a9fe02ff1a047385"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "849b2f06b57b55d1d123d0a3977ded2e07c3035fdf47fc24a9fe02ff1a047385"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b225f358bc2367c258a312098aea5394611c14bfb0446125f29579fb3d1d323f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1fdc3ad68f116487e85de1107df5616ea94807c254598194b9ddb32738996bd8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "790f208b29aae9e9c45392f78a45c13f195b607d5d89dfba19650cc6678dfbc2"
+    manifest_sha256 "a20b1a11e1fa659303c37e9d1c0fa06fc3f1089ecac4bc057652348d27631c73"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5abdb912f96efdc3fa3801bd116524289eeafb3f318803b8036689ffbf9da0d7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5abdb912f96efdc3fa3801bd116524289eeafb3f318803b8036689ffbf9da0d7"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5abdb912f96efdc3fa3801bd116524289eeafb3f318803b8036689ffbf9da0d7"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f3dc97cc89531e03e49403e5185ebfd39e9d347ac725ab77da41d66c58fc8583"
+    sha256 cellar: :any,                 x86_64_linux:      "58586339693f2f7b079fca3e841f1c1ad151abeebd29e03f58659c79795b8c16"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/devnullvoid/pvetui/internal/version.version=#{version}
       -X github.com/devnullvoid/pvetui/internal/version.commit=#{tap.user}
       -X github.com/devnullvoid/pvetui/internal/version.buildDate=#{time.iso8601}

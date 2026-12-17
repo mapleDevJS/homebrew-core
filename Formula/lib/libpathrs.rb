@@ -1,20 +1,28 @@
 class Libpathrs < Formula
   desc "C-friendly API to make path resolution safer on Linux"
   homepage "https://github.com/cyphar/libpathrs"
-  url "https://github.com/cyphar/libpathrs/archive/refs/tags/v0.2.4.tar.gz"
-  sha256 "2bd56d6cfdc6b2394740a329efdaf9eeda315ae947c68adb1f673a3cb76f65a7"
+  url "https://github.com/cyphar/libpathrs/releases/download/v0.2.7/libpathrs-0.2.7.tar.xz"
+  sha256 "a9ea171854601347b9472394ee003313a6b765e304843b37e05ddfef9ae1a595"
   license any_of: ["MPL-2.0", "LGPL-3.0-or-later"]
+  compatibility_version 1
   head "https://github.com/cyphar/libpathrs.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "54e2fb4e4f26b0e376cf5435f6b76c391e001fc3dcd4661614952e193d2600c0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "19d30702ac6daba0bd789f87a94d19ebc66152f1f8a8d7b550f9f5e3159a8935"
+    manifest_sha256 "8610ae840c39ea3c9b8ec7a85cef21a93ee60f4baac2de90ef650304bb96d166"
+    sha256 cellar: :any, arm64_linux:  "31a3a4ca4a066fbb3f3033e1dd6d9d08d1884b0cea80f0f415946af080ce85d4"
+    sha256 cellar: :any, x86_64_linux: "dd8d66a33882cd3e0914499495c94ee02a0a722e6ecdf152ce9d4088db4a2ace"
   end
 
   depends_on "lld" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on :linux
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     # Not parallelizable because hack/with-crate-type.sh modifies Cargo.toml in-place

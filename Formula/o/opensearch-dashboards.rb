@@ -3,8 +3,8 @@ class OpensearchDashboards < Formula
   homepage "https://docs.opensearch.org/latest/dashboards/"
   # Build fails if not a git repository
   url "https://github.com/opensearch-project/OpenSearch-Dashboards.git",
-      tag:      "3.5.0",
-      revision: "7e86cf810d6e616a3453dd93062d7e22fa16c477"
+      tag:      "3.10.0",
+      revision: "73911ce80af1364fa32301e220ec34910a58c0d3"
   license "Apache-2.0"
 
   livecheck do
@@ -13,13 +13,15 @@ class OpensearchDashboards < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e5369689ae3be0e9e808f09dc821cae04f31bd0f752e4fa7a59e4ff86ba712b1"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e5369689ae3be0e9e808f09dc821cae04f31bd0f752e4fa7a59e4ff86ba712b1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e5369689ae3be0e9e808f09dc821cae04f31bd0f752e4fa7a59e4ff86ba712b1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ceaad13ff215cb201537cf0732c21787909b9a02f4265322c20ac80e1569aacc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3e3c1bd5bd0cd635ed9f9419560c13c9ca1c0e29b8864c4b0f0e99f6d6d1ec73"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b5d0de531389a23bdf3b4c5b6139da1421ca2d13d1a151bdd6517ce92d60d2cc"
+    manifest_sha256 "32c4252ed53033cb805162b0a83b49dc0b1cfda094f8e3ac010ee3dcf4d23711"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "24db4de0aa17ebf6d1253738c26cc81ec5363bc4623474a5e68db178d622616c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "24db4de0aa17ebf6d1253738c26cc81ec5363bc4623474a5e68db178d622616c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "24db4de0aa17ebf6d1253738c26cc81ec5363bc4623474a5e68db178d622616c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "89766e51e270e5555127e5ad132a64bd4465427038d4f493bbff9b2d80c9f811"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "a7231e35439c92aa3a2f5129487f091d14ed2925ef8bdd6567a2aee44b9a3492"
   end
+
+  deprecate! date: "2026-10-28", because: "needs deprecated `node@22`"
 
   depends_on "yarn" => :build
   depends_on "opensearch" => :test
@@ -35,9 +37,10 @@ class OpensearchDashboards < Formula
     os = OS.kernel_name.downcase
     arch = Hardware::CPU.intel? ? "x64" : Hardware::CPU.arch.to_s
     cd "build/opensearch-dashboards-#{version}-#{os}-#{arch}" do
+      node_bin = dep("node").opt_bin
       inreplace "bin/use_node",
                 /NODE=".+"/,
-                "NODE=\"#{Formula["node@22"].opt_bin}/node\""
+                "NODE=\"#{node_bin}/node\""
 
       inreplace "config/opensearch_dashboards.yml",
                 /#\s*pid\.file: .+$/,
@@ -78,64 +81,58 @@ class OpensearchDashboards < Formula
     os_port = free_port
     (testpath/"data").mkdir
     (testpath/"logs").mkdir
-    os_pid = spawn Formula["opensearch"].bin/"opensearch", "-Ehttp.port=#{os_port}",
-                                                           "-Epath.data=#{testpath}/data",
-                                                           "-Epath.logs=#{testpath}/logs"
+    with_test_process(formula_opt_bin("opensearch")/"opensearch", "-Ehttp.port=#{os_port}",
+                      "-Epath.data=#{testpath}/data", "-Epath.logs=#{testpath}/logs") do
+      (testpath/"config.yml").write <<~YAML
+        server.host: "127.0.0.1"
+        path.data: #{testpath}/data
+        opensearch.hosts: ["http://127.0.0.1:#{os_port}"]
+      YAML
 
-    (testpath/"config.yml").write <<~YAML
-      server.host: "127.0.0.1"
-      path.data: #{testpath}/data
-      opensearch.hosts: ["http://127.0.0.1:#{os_port}"]
-    YAML
+      osd_port = free_port
+      with_test_process(bin/"opensearch-dashboards", "-p", osd_port.to_s, "-c", testpath/"config.yml") do
+        output = nil
 
-    osd_port = free_port
-    osd_pid = spawn bin/"opensearch-dashboards", "-p", osd_port.to_s, "-c", testpath/"config.yml"
+        max_attempts = 100
+        attempt = 0
 
-    output = nil
+        loop do
+          attempt += 1
+          break if attempt > max_attempts
 
-    max_attempts = 100
-    attempt = 0
+          sleep 3
 
-    loop do
-      attempt += 1
-      break if attempt > max_attempts
+          output = Utils.popen_read("curl", "--location", "--silent", "127.0.0.1:#{osd_port}")
+          break if output.present? && output != "OpenSearch Dashboards server is not ready yet"
+        end
 
-      sleep 3
-
-      output = Utils.popen_read("curl", "--location", "--silent", "127.0.0.1:#{osd_port}")
-      break if output.present? && output != "OpenSearch Dashboards server is not ready yet"
+        assert_includes output, "<title>OpenSearch Dashboards</title>"
+      end
     end
-
-    assert_includes output, "<title>OpenSearch Dashboards</title>"
-  ensure
-    Process.kill("TERM", osd_pid)
-    Process.wait(osd_pid)
-    Process.kill("TERM", os_pid)
-    Process.wait(os_pid)
   end
 end
 
 __END__
 diff --git a/src/dev/build/build_distributables.ts b/src/dev/build/build_distributables.ts
-index d764c5df28..e37b71e04a 100644
+index 40ade0f..ed8125f 100644
 --- a/src/dev/build/build_distributables.ts
 +++ b/src/dev/build/build_distributables.ts
-@@ -63,8 +63,6 @@ export async function buildDistributables(log: ToolingLog, options: BuildOptions
+@@ -64,8 +64,6 @@ export async function buildDistributables(log: ToolingLog, options: BuildOptions
     */
    await run(Tasks.VerifyEnv);
    await run(Tasks.Clean);
 -  await run(options.downloadFreshNode ? Tasks.DownloadNodeBuilds : Tasks.VerifyExistingNodeBuilds);
 -  await run(Tasks.ExtractNodeBuilds);
-
+ 
    /**
     * run platform-generic build tasks
 diff --git a/src/dev/build/tasks/create_archives_sources_task.ts b/src/dev/build/tasks/create_archives_sources_task.ts
-index 5ba01ad129..b4ecbb0d3d 100644
+index 9c0e085..39e1fc3 100644
 --- a/src/dev/build/tasks/create_archives_sources_task.ts
 +++ b/src/dev/build/tasks/create_archives_sources_task.ts
-@@ -41,38 +41,6 @@ export const CreateArchivesSources: Task = {
-           source: build.resolvePath(),
+@@ -42,21 +42,6 @@ export const CreateArchivesSources: Task = {
            destination: build.resolvePathForPlatform(platform),
+           log,
          });
 -
 -        log.debug(
@@ -148,38 +145,21 @@ index 5ba01ad129..b4ecbb0d3d 100644
 -        await scanCopy({
 -          source: (await getNodeDownloadInfo(config, platform)).extractDir,
 -          destination: build.resolvePathForPlatform(platform, 'node'),
+-          log,
 -        });
--
--        // ToDo [NODE14]: Remove this Node.js 14 fallback download
--        // Copy the Node.js 14 binaries into node/fallback to be used by `use_node`
--        if (platform.getBuildName() === 'darwin-arm64') {
--          log.warning(`There are no fallback Node.js versions released for darwin-arm64.`);
--        } else {
--          await scanCopy({
--            source: (
--              await getNodeVersionDownloadInfo(
--                NODE14_FALLBACK_VERSION,
--                platform.getNodeArch(),
--                platform.isWindows(),
--                config.resolveFromRepo()
--              )
--            ).extractDir,
--            destination: build.resolvePathForPlatform(platform, 'node', 'fallback'),
--          });
--        }
 -
 -        log.debug('Node.js copied into', platform.getNodeArch(), 'specific build directory');
        })
      );
    },
 diff --git a/src/dev/notice/generate_build_notice_text.js b/src/dev/notice/generate_build_notice_text.js
-index b32e200915..2aab53f3ea 100644
+index b32e200..2aab53f 100644
 --- a/src/dev/notice/generate_build_notice_text.js
 +++ b/src/dev/notice/generate_build_notice_text.js
 @@ -48,7 +48,7 @@ export async function generateBuildNoticeText(options = {}) {
-
+ 
    const packageNotices = await Promise.all(packages.map(generatePackageNoticeText));
-
+ 
 -  return [noticeFromSource, ...packageNotices, generateNodeNoticeText(nodeDir, nodeVersion)].join(
 +  return [noticeFromSource, ...packageNotices, ''].join(
      '\n---\n'

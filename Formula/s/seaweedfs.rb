@@ -1,9 +1,9 @@
 class Seaweedfs < Formula
   desc "Fast distributed storage system"
-  homepage "https://github.com/seaweedfs/seaweedfs"
+  homepage "https://seaweedfs.com"
   url "https://github.com/seaweedfs/seaweedfs.git",
-      tag:      "4.18",
-      revision: "6213daf118129d626b0bc61bb432a6445ee91895"
+      tag:      "4.58",
+      revision: "de24ffb097c85e6db7facb198439db38c8952b3a"
   license "Apache-2.0"
   head "https://github.com/seaweedfs/seaweedfs.git", branch: "master"
 
@@ -13,25 +13,25 @@ class Seaweedfs < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7993c6c7b504f6422f32a7f223ab6713bc52652cf967b5ad80781b910ec9944d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "40327ee10c2af255905ee0c5026e13c0571d87608e5c3501ef464709cdb40577"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b036a1a3830ebb8c2573044d6f0df346e30ed0755c9b9a427aaa6447c73e1abb"
-    sha256 cellar: :any_skip_relocation, sonoma:        "09aab06b2579265dc5908bc391505707b008aafc742539644453c4ed50696b38"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "84cae066b8383f50fc7ce707448fe5e746de467bbdf48e7d77d9275070f84cb7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6db26a8b3339974805e90d5a14b5e03a3256a7045e4ab3552f3f8130d2ca2e12"
+    manifest_sha256 "6519aad576476af08830bb23d4fbfdc12f8c202e53a43003d583125ce42d8155"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8436a28a24847a44811b930e2932e69a33822f08827b61ffdf99d28781d96cfd"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7a659696fa0a1c348d3c4e8da465332a061321dd3eb8ef9f67dd6e003952c722"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "aa1a5a7dee2f4d109d2581631dcd50f5f75f863c8c9ea87a2beff8af225d92e0"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "55be15b5df86853423523ab37f9c41b4c7d54d736fc0d9749e55df07ac4ecb65"
+    sha256 cellar: :any,                 x86_64_linux:      "672f2fcda4e93d5e54c8bfbea492a7f9372e2844e356f66a99c5ab943961fb4d"
   end
 
   depends_on "go" => :build
 
-  def install
-    ldflags = %W[
-      -s -w
-      -X github.com/seaweedfs/seaweedfs/weed/util.COMMIT=#{Utils.git_head}
-    ]
-    system "go", "build", *std_go_args(ldflags:, output: bin/"weed"), "./weed"
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
   end
 
-  def post_install
+  def install
+    ldflags = %W[-X github.com/seaweedfs/seaweedfs/weed/util.COMMIT=#{Utils.git_head}]
+    system "go", "build", *std_go_args(ldflags:, output: bin/"weed"), "./weed"
     (var/"seaweedfs").mkpath
   end
 
@@ -44,19 +44,21 @@ class Seaweedfs < Formula
   end
 
   test do
-    # Start SeaweedFS master server/volume server
+    # Start master and volume servers separately as `weed server` links them via `/tmp` sockets the sandbox denies
     master_port = free_port
     volume_port = free_port
     master_grpc_port = free_port
     volume_grpc_port = free_port
 
-    spawn bin/"weed", "server", "-dir=#{testpath}", "-ip.bind=0.0.0.0",
-          "-master.port=#{master_port}", "-volume.port=#{volume_port}",
-          "-master.port.grpc=#{master_grpc_port}", "-volume.port.grpc=#{volume_grpc_port}"
+    spawn bin/"weed", "master", "-ip=127.0.0.1", "-port=#{master_port}", "-port.grpc=#{master_grpc_port}",
+          "-mdir=#{testpath}"
+    spawn bin/"weed", "volume", "-ip=127.0.0.1", "-port=#{volume_port}", "-port.grpc=#{volume_grpc_port}",
+          "-dir=#{testpath}", "-master=127.0.0.1:#{master_port}.#{master_grpc_port}"
     sleep 30
 
-    # Upload a test file
-    fid = JSON.parse(shell_output("curl http://localhost:#{master_port}/dir/assign"))["fid"]
+    # Upload a test file. Volumes are created lazily, so grow one first.
+    system "curl", "-s", "http://localhost:#{master_port}/vol/grow?count=1&replication=000"
+    fid = JSON.parse(shell_output("curl -s http://localhost:#{master_port}/dir/assign"))["fid"]
     system "curl", "-F", "file=@#{test_fixtures("test.png")}", "http://localhost:#{volume_port}/#{fid}"
 
     # Download and validate uploaded test file against the original

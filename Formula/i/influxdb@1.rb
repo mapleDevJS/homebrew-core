@@ -1,8 +1,8 @@
 class InfluxdbAT1 < Formula
   desc "Time series, events, and metrics database"
   homepage "https://influxdata.com/time-series-platform/influxdb/"
-  url "https://github.com/influxdata/influxdb/archive/refs/tags/v1.12.3.tar.gz"
-  sha256 "798fff921c21e916362c00e714119df9d8f9daa97dc4e690823a785ad2b24c5a"
+  url "https://github.com/influxdata/influxdb/archive/refs/tags/v1.13.2.tar.gz"
+  sha256 "b14af6f3eeb2a81f1fef94f867348d399ee528230fbcc9b947303f3f500ee1f1"
   # 1.x is using MIT license while 1.x and 3.x is using dual license (Apache-2.0/MIT)
   license "MIT"
 
@@ -12,12 +12,12 @@ class InfluxdbAT1 < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f4d5b16c80b60982b4ac872a557dfd1d7654ef10a6fe9eec628c893f4b38cca2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "42cc73d8114e612b07d45dc84fcab5443528264108c0f91e6b99455e06d2f7c8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "25b002e6f3eb8ca2fd6198b4e3a4d7a2d1ecda54564868010e2829bf464538c8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "de147442630ee25cb5f6db6486efa7580c8bc0ff876e06a405d0989563dfa710"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "15c0c4ab6c10ed8b62c0c3a76de6ede0bbd1dd2d98e75764a43d0dc494775c42"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fd4f2d3c450601d96912822f08ebadaa296b90aadc31464c01ca71f627ca084b"
+    manifest_sha256 "1390c17f489440f7da3190bfa1acd2639cc9d99da90853ccef70931a8a4b3ca2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "547734fd16584d8a5aec851062d49b2bec94d5345e3f82f8cf930fe516a334bf"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8c99ac93d42f58a9937287ce06f54bd41578dda299142c31467eec9bc1d3805e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "166bb7c6e0dca84a4ff51f2bb4e6ef8f89cfa7b45e8f18cc2e22f9b5216233df"
+    sha256 cellar: :any,                 arm64_linux:       "337e6ce73dfd2160f3c1eba64180daf367332750680ad7ec7d95c338025b16f8"
+    sha256 cellar: :any,                 x86_64_linux:      "d57fd348fe58b0955af44cc88f0c7d0f0544b5f14902b342b5bb054d3d588e49"
   end
 
   keg_only :versioned_formula
@@ -30,8 +30,8 @@ class InfluxdbAT1 < Formula
   # If you're upgrading to a newer influxdb version, check to see if this needs
   # to be upgraded too.
   resource "pkg-config-wrapper" do
-    url "https://github.com/influxdata/pkg-config/archive/refs/tags/v0.2.14.tar.gz"
-    sha256 "465d2fb3fc6dab9aca60e3ee3ca623ea346f3544d53082505645f81a7c4cd6d3"
+    url "https://github.com/influxdata/pkg-config/archive/refs/tags/v0.3.0.tar.gz"
+    sha256 "769deabe12733224eaebbfff3b5a9d69491b0158bdf58bbbbc7089326d33a9c8"
   end
 
   def install
@@ -39,7 +39,7 @@ class InfluxdbAT1 < Formula
     ENV.append_to_rustflags "--allow dead_code --allow mismatched_lifetime_syntaxes"
 
     # Workaround to avoid patchelf corruption when cgo is required (for flux)
-    if OS.linux? && Hardware::CPU.arch == :arm64
+    if OS.linux? && Hardware::CPU.arm64?
       ENV["CGO_ENABLED"] = "1"
       ENV["GO_EXTLINK_ENABLED"] = "1"
       ENV.append "GOFLAGS", "-buildmode=pie"
@@ -51,10 +51,8 @@ class InfluxdbAT1 < Formula
     end
     ENV.prepend_path "PATH", buildpath/"bootstrap"
 
-    ldflags = "-s -w -X main.version=#{version}"
-
     %w[influxd influx influx_tools influx_inspect].each do |f|
-      system "go", "build", *std_go_args(output: bin/f, ldflags:), "./cmd/#{f}"
+      system "go", "build", *std_go_args(output: bin/f, ldflags: "-X main.version=#{version}"), "./cmd/#{f}"
     end
 
     etc.install "etc/config.sample.toml" => "influxdb.conf"
@@ -85,14 +83,10 @@ class InfluxdbAT1 < Formula
       s.gsub! %r{/.*/.influxdb/wal}, testpath/"influxdb/wal"
     end
 
-    begin
-      pid = spawn "#{bin}/influxd -config #{testpath}/config.toml"
+    with_test_process(bin/"influxd", "-config", testpath/"config.toml") do
       sleep 6
       output = shell_output("curl -Is localhost:8086/ping")
       assert_match "X-Influxdb-Version:", output
-    ensure
-      Process.kill("SIGTERM", pid)
-      Process.wait(pid)
     end
   end
 end

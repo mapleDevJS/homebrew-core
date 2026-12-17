@@ -1,30 +1,34 @@
 class Parca < Formula
   desc "Continuous profiling for analysis of CPU and memory usage"
   homepage "https://www.parca.dev/"
-  url "https://github.com/parca-dev/parca/archive/refs/tags/v0.27.1.tar.gz"
-  sha256 "8db291778d7ef1eed8d69fad6c640970cd5a2b901ecdbd8041f3dc0817d6991e"
+  url "https://github.com/parca-dev/parca/archive/refs/tags/v0.30.1.tar.gz"
+  sha256 "08ca4d664f1149a2b8a9695137d3eb69263e991ecf5e54df8a8219924f0d6b39"
   license "Apache-2.0"
   head "https://github.com/parca-dev/parca.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "444ca30f5001ba44cde28eee198e4a8caffb61b8d436756b15ca94e29cf7853b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4fa1854bf735ff49318694ea473f75d5cf98f3b16f96a360113e6a8d228b87a8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cd445b28683b8d66b6129af652859f45afd16581c5e684975eac67819fb1eea4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6eb1eaaf6047c4403e8529ede8c3e9fd51ce23bebfb935173d40fef994a23756"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "49e01bc5b0ebe871eeaccf7d3bc3424a3b8d897d4545d8b62a85a61818dd960f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d82e2a78abd1930274e94f5a5ffaf76065f2e5d8e5e0fee8607aae8006b64c0e"
+    manifest_sha256 "ccbb8a570b2ae112528ad4cdfe8d6fdce2e9fb14a79fdd9d98110cf933488841"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "846eef27ff433b6fed5a260f7cdecd323774c50c376920990370807ad882f516"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d5e672a1e26d11ce48847d7f4d52c8a9250f04d0aaa56f628195398ff65812f3"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0cc457dda113b93e48500b1ca5f5e34e5afff9bee8cbd573f6ddbdc0d889a678"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "30b2cc2f7097c8512dca82238e87e9a98c0f128e23a5e8b8b5bc566af0b5c440"
+    sha256 cellar: :any,                 x86_64_linux:      "1d1c26d171a97145a4b5c9fae5e7ac02cb2e71d7580d1c1ab8214fa37aa4a42f"
   end
 
   depends_on "go" => :build
   depends_on "node" => :build
   depends_on "pnpm" => :build
 
-  def install
-    system "pnpm", "--dir", "ui", "install"
-    system "pnpm", "--dir", "ui", "run", "build"
+  deny_network_access!
 
-    ldflags = "-s -w -X main.version=#{version} -X main.commit=#{tap.user} -X main.date=#{time.iso8601}"
-    system "go", "build", *std_go_args(ldflags:), "./cmd/parca"
+  def fetch
+    system "pnpm", "with", "current", "--dir", "ui", "install", "--frozen-lockfile"
+    system "go", "mod", "download"
+  end
+
+  def install
+    system "pnpm", "with", "current", "--dir", "ui", "run", "build"
+    system "go", "build", *std_go_args(ldflags: :goreleaser), "./cmd/parca"
   end
 
   test do
@@ -40,11 +44,9 @@ class Parca < Formula
     YAML
 
     output_log = testpath/"output.log"
-    pid = spawn bin/"parca", "--config-path=parca.yaml", [:out, :err] => output_log.to_s
-    sleep 1
-    assert_match "starting server", output_log.read
-  ensure
-    Process.kill("TERM", pid)
-    Process.wait(pid)
+    with_test_process(bin/"parca", "--config-path=parca.yaml", [:out, :err] => output_log.to_s) do
+      sleep 1
+      assert_match "starting server", output_log.read
+    end
   end
 end

@@ -1,12 +1,13 @@
 class Pyright < Formula
   desc "Static type checker for Python"
   homepage "https://github.com/microsoft/pyright"
-  url "https://registry.npmjs.org/pyright/-/pyright-1.1.408.tgz"
-  sha256 "16f73d4281d00ddbd549d5dbe574d0f2cf0aec34f276f91bd6ae63fe1001473e"
+  url "https://registry.npmjs.org/pyright/-/pyright-1.1.414.tgz"
+  sha256 "bf5f473f6167c0d14175492c3263d783b4489a6956e1c06c18e15228e3a3fa42"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "ca302128b320fd700103d02c9d1b65e0b2bb11e90e7555e064d2b50a644d3ae0"
+    manifest_sha256 "ec25bb7de231e4128096a02956fd2fac0ddb919dcb462bf3ee25c12ef9b04b46"
+    sha256 cellar: :any_skip_relocation, all: "78ee22639f80dba179b653fdbc7fde85e646bfe9d2922ffa4dfa5aa78e12117b"
   end
 
   depends_on "node"

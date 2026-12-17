@@ -1,24 +1,30 @@
 class Draft < Formula
   desc "Day 0 tool for getting your app on Kubernetes fast"
   homepage "https://github.com/Azure/draft"
-  url "https://github.com/Azure/draft/archive/refs/tags/v0.17.14.tar.gz"
-  sha256 "515e739765ae855e9a19a6de94d6f2529b11eddb707e1f8ee61867be7cd2b06b"
+  url "https://github.com/Azure/draft/archive/refs/tags/v0.17.18.tar.gz"
+  sha256 "3dcec7ae0e5abf39cde7623fbf2ab392f02b08107516f22bc669b6ba3e8031ee"
   license "MIT"
   head "https://github.com/Azure/draft.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d421ee84bd5e9645501210f787dbab90fb8397488f4886b100cfde2ea76056f7"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "aa70d3160f12bcfcb745032d00f548e965e2c110ab8ea7b920d55d6724412f53"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "08a267d3651f0c9a3cd68b09f4899adbcbe5dc866091da7d5ac1d1ca16014a91"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ad7fa2b985e02b879f9fa933fcf45d247293bab01ddfbd48cbf48ed7b398014b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a69f7663d99a27e99c89e5bf08c40cd0bd48102a4cf9817d298b95eddde7688b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9389136adfb076edbd6f0b449905aaefc9f0ad5905e10fe2e571e37f18c7a925"
+    manifest_sha256 "944e99126de36bfeaf80f4dc4c7374159fc8b3c62f9632bfca8c25cae7362cbd"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d60359ddbfdcea26ed7155b8020f38b36eb6c38ea2848c7012d5ff9443c05e82"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4a313266620d1e7e5875a75b6e7669e6c196285e2d78837fa9206def51fd5919"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "30af94f1028e37eedb917169c5cf1ffb889aba77da37a120da1b662640abdd5b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "82ca7f2778cc72533e826e8ef903c5c0b1b40a086c017777c7b6f7dea391e20e"
+    sha256 cellar: :any,                 x86_64_linux:      "265dd374bb22e00163b25aaa28a8a136eaea3ca2364228b72ddd58cebab7a580"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/Azure/draft/cmd.VERSION=#{version}"
+    ldflags = "-X github.com/Azure/draft/cmd.VERSION=#{version}"
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"draft", shell_parameter_format: :cobra)

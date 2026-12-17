@@ -6,20 +6,23 @@ class Jolie < Formula
   license "LGPL-2.1-only"
 
   bottle do
+    manifest_sha256 "eea6bf070d011ffed9b33d3929e39857ea0197c81d30fd8d85b2d2e323ad68f3"
     sha256 cellar: :any_skip_relocation, all: "22d036e00176a261eab692373493d226359f4bd044dfc7ace796c423f3e41a1e"
   end
 
   depends_on "openjdk"
 
+  deny_network_access!
+
   def install
-    system Formula["openjdk"].opt_bin/"java",
+    system formula_opt_bin("openjdk")/"java",
     "-jar", "jolie-#{version}.jar",
     "--jolie-home", libexec,
     "--jolie-launchers", libexec/"bin"
     bin.install libexec.glob("bin/*")
     bin.env_script_all_files libexec/"bin",
       JOLIE_HOME: "${JOLIE_HOME:-#{libexec}}",
-      JAVA_HOME:  "${JAVA_HOME:-#{Formula["openjdk"].opt_prefix}}"
+      JAVA_HOME:  "${JAVA_HOME:-#{formula_opt_prefix("openjdk")}}"
   end
 
   test do

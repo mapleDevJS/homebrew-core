@@ -1,24 +1,36 @@
 class OsctrlCli < Formula
   desc "Fast and efficient osquery management"
   homepage "https://osctrl.net"
-  url "https://github.com/jmpsec/osctrl/archive/refs/tags/v0.5.1.tar.gz"
-  sha256 "c409c0827787e232ec9f3dc87871337cebe228b725cc2f3e1dab4f1936aad3e5"
+  url "https://github.com/jmpsec/osctrl/archive/refs/tags/v0.7.1.tar.gz"
+  sha256 "7221d5d8cbf54ab056384d7ee0cd1cfc95ef3421905ffc2b8079a426e5bad061"
   license "MIT"
-  head "https://github.com/jmpsec/osctrl.git", branch: "main"
+  head "https://github.com/jmpsec/osctrl.git", branch: "develop"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "22c20dd51d1b0b71fe7f0b0bd8e5ff739155ff3d19afd0ec065fd6573db8eadc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fc9dffb2770e2de9285cd539d4a75bb719530df22faef2c88676846abd84f065"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2ac1dcc67443b29dd12a5646b258cdc6f4c8af57a06fe3f6c4e0e50633ac9a57"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a31da603ff5374380276907d3aebc5aeab0741e7c0d6b1be6d758565a3fed84f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e73f5cd8787040812646485bb12e6ae35ab9cc03ea117c017ae8067c25511cb4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "700c52a5e69ecb7b5a39f2e31f5ad86f5c18c1fea57f5429152e75699ea3de6a"
+    manifest_sha256 "4a26ce3418694592d91dd01fd53adf4fc6bd3d7b1d6956631c28f53fdfdfac9e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d49b4ddfae309378c989e774b6958de7086436898cd4d045f01f6e7849972033"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0e1fa5c06964efe2ce8d4cbf86b16154267bb074b20fd40fd0e22376ee4ca095"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2fc6b4cf9848b74cee689ffe27c3622bc35a77c03e4bfc8f6c691c1a668af66c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "822647f8d5254071f306f5f00b6b4243f2e83105b38e33673ff8a9ea25041827"
+    sha256 cellar: :any,                 x86_64_linux:      "07cb8877985420db7004eea01f1de4d86873847ac826a55a1bbce2189edc5d79"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/cli"
+    commit = build.head? ? Utils.git_head : Utils::Git.get_tar_commit_id(cached_download)
+    ldflags = %W[
+      -X main.buildVersion=#{version}
+      -X main.buildCommit=#{commit}
+      -X main.buildDate=#{time.iso8601}
+    ]
+    system "go", "build", *std_go_args(ldflags:), "./cmd/cli"
   end
 
   test do

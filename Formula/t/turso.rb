@@ -1,8 +1,8 @@
 class Turso < Formula
   desc "Interactive SQL shell for Turso"
   homepage "https://github.com/tursodatabase/turso"
-  url "https://github.com/tursodatabase/turso/archive/refs/tags/v0.5.3.tar.gz"
-  sha256 "c4d19a5106041499bd541b4306ee025c4719f8b2b937adad2cb49f408bb1343c"
+  url "https://github.com/tursodatabase/turso/archive/refs/tags/v0.8.4.tar.gz"
+  sha256 "c678c98a1f7a7ed1cf609bfbc5655198de4c6e19d62a941875d4d161584aecde"
   license "MIT"
   head "https://github.com/tursodatabase/turso.git", branch: "main"
 
@@ -12,18 +12,28 @@ class Turso < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e8ffc562725a1bccd73d67669cb643d471ebef197169e7ba720a34e2c09f9006"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "aeba638b3d17c916d1cb13ca9c53f06575e076fa2ac8dfe2717590a82e6c2eb5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "059b5d41f1a0c4d412f8718e1cd0912ebb8c7d2a6349cec3f68a70c006985de3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6698a99013c2689f07253a63ebb061e4553cea5dd389bd1a24286ab069527d6b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bb50bc3a5ea694c1e1466ef3eda57a47cfddd7bb486634aecd522957d01451b8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "55752d81cc764a164a92600423d75ef301241aaa598da784c61f61a3ff521545"
+    manifest_sha256 "1b938b39cdfac001db544569dcf046008d832b950e58f16825ec42c3e30864fc"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "da619c4166fc3fcd356e1ad66f54eb732d296102a976c3780976fb560ed78ec9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "74da09b245920c7cc4031ff12772cf1713bfe31d921c1e9e228bc1dc7fade554"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8ac62a5b3ddf562cbfe37fa8e7de2b181ac8e08b106260adfee365a30aadf760"
+    sha256 cellar: :any,                 arm64_linux:       "b423dccc6bef567ab0e98f078252af4f31c53748659da3affbaee98bb8e946bf"
+    sha256 cellar: :any,                 x86_64_linux:      "fb8ac6a8cd1acffc1671a045f3866b1e7290db6e444f5d6c44b0924c44ba6132"
   end
 
   depends_on "rust" => :build
   uses_from_macos "sqlite" => :test
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
+    # Rust 1.100 resolves std `Vec::new_in` first: https://github.com/tursodatabase/turso/issues/9463
+    inreplace "core/index_method/fts/directory.rs", "DynVec::new_in(",
+              "<DynVec<u8> as TursoVecInExt<u8, DynAllocator>>::new_in("
+
     system "cargo", "install", *std_cargo_args(path: "cli")
   end
 

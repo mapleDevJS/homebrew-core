@@ -1,25 +1,30 @@
 class Kbld < Formula
   desc "Tool for building and pushing container images in development workflows"
   homepage "https://carvel.dev/kbld/"
-  url "https://github.com/carvel-dev/kbld/archive/refs/tags/v0.47.2.tar.gz"
-  sha256 "2509ff3a756bed60d0140ab5d39aeae9202a179c4087fb8225ce236f8d870af2"
+  url "https://github.com/carvel-dev/kbld/archive/refs/tags/v0.50.0.tar.gz"
+  sha256 "cf22e37617bc01022e7032ce1eb45cc8c58a56c8a083b590b4cf3854382f8b1b"
   license "Apache-2.0"
   head "https://github.com/carvel-dev/kbld.git", branch: "develop"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "030a7a151c85b29d6c7500807e5947601bf220cf2a50211937a824e30c37b068"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "030a7a151c85b29d6c7500807e5947601bf220cf2a50211937a824e30c37b068"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "030a7a151c85b29d6c7500807e5947601bf220cf2a50211937a824e30c37b068"
-    sha256 cellar: :any_skip_relocation, sonoma:        "809864101788a878d814c72312cc9e7417af3ddf931be4a159bba6b57af28a80"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d2d43db60190c587dfbab3ef89660d038ae907d6a4beddf05d8f8340b0ba8a5d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "17f191a79c0d19d1305454403ffae8100cc4cf7f3c80d232979c22894e92553c"
+    manifest_sha256 "c563f15e7bd9904ef365df1f9d2e27c05d4d4957944dc7d9a6098915ca73898b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "37d91a8fbfa8e39b49273fc19ef879ffff8b74e1b15a43908864dc669706b41e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "37d91a8fbfa8e39b49273fc19ef879ffff8b74e1b15a43908864dc669706b41e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "37d91a8fbfa8e39b49273fc19ef879ffff8b74e1b15a43908864dc669706b41e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d9a4a0c6bd8e14127766e818386b5fd6cc20fa61dea9bf46464e024ee145eb08"
+    sha256 cellar: :any,                 x86_64_linux:      "7875993b266344dd0849db99fb452ac203a98b987d48706334b2ba6bfe7789ee"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X carvel.dev/kbld/pkg/kbld/version.Version=#{version}
     ]
     system "go", "build", *std_go_args(ldflags:), "./cmd/kbld"

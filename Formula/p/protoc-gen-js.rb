@@ -1,24 +1,27 @@
 class ProtocGenJs < Formula
   desc "Protocol buffers JavaScript generator plugin"
   homepage "https://github.com/protocolbuffers/protobuf-javascript"
-  url "https://github.com/protocolbuffers/protobuf-javascript/archive/refs/tags/v4.0.2.tar.gz"
-  sha256 "a08244115ed0535971ec894abf078da90ad2c0938700612f90dc550f218627ee"
+  url "https://github.com/protocolbuffers/protobuf-javascript/archive/refs/tags/v4.0.3.tar.gz"
+  sha256 "43ea40481e7b5efdeccf4a0926226b0bd4f61386cdb819a55ce55f5828e32025"
   license "BSD-3-Clause"
   revision 2
+  compatibility_version 1
   head "https://github.com/protocolbuffers/protobuf-javascript.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6dce10245392ff7711a7185fb3f60268ca070b10454dbdc7baf4048419a2ed24"
-    sha256 cellar: :any,                 arm64_sequoia: "e1bbb31e68120de1f8435a0587a5fe5556541fed9062af2e3406d3413dacb05b"
-    sha256 cellar: :any,                 arm64_sonoma:  "a4834b9e4d402fa94452b4ee0147970d7cbe5e5b1374c8c69c21b6d9ddc32c32"
-    sha256 cellar: :any,                 sonoma:        "309e24f10e65ec16832486bf9c481a7440abe82ba96bf77dc5912d93ff1dfde3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2e889ae582b8e8112ad0cadd17e778f0e30f0b472a511fa2a43720fa5087bfa3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "805141f5d4261a07f5ab32b8a8b04c323663ece3119a21f7c0d3f8b8bf8b52f4"
+    manifest_sha256 "467584622d9a283e4e3eef3b7a6eb48469f3969d12dceab61fa030e2f778e511"
+    sha256 cellar: :any, arm64_golden_gate: "7454f1280907547048f974f6a71b3c497f9480f564012f48128e7af7416692b8"
+    sha256 cellar: :any, arm64_tahoe:       "68fac4ec7da920e898f98c874924011406c3fef1e6d0cae6157b79dc1a93d7de"
+    sha256 cellar: :any, arm64_sequoia:     "d34eac1b788b1e2e33625bdb9ec6ee5b21d222bc132c17eb20b2b38df73882e8"
+    sha256 cellar: :any, arm64_linux:       "575a61b88d402d656e017ae2acd6dbb315f2fbd2d98ed379b3b01d8df3885246"
+    sha256 cellar: :any, x86_64_linux:      "82c083050e4d2a0cf88564124884a8d4419607c5946d2b974c9578e9c3454003"
   end
 
   depends_on "pkgconf" => :build
   depends_on "abseil"
   depends_on "protobuf"
+
+  deny_network_access!
 
   # We manually build rather than use Bazel as Bazel will build its own copy of Abseil
   # and Protobuf that get statically linked into binary. Check for any upstream changes at
@@ -41,7 +44,7 @@ class ProtocGenJs < Formula
         string name = 2;
       }
     PROTO
-    system Formula["protobuf"].bin/"protoc", "--js_out=import_style=commonjs:.", "person.proto"
+    system formula_opt_bin("protobuf")/"protoc", "--js_out=import_style=commonjs:.", "person.proto"
     assert_path_exists testpath/"person_pb.js"
     refute_predicate (testpath/"person_pb.js").size, :zero?
   end

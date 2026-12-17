@@ -7,12 +7,15 @@ class Zrepl < Formula
   head "https://github.com/zrepl/zrepl.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "208277fa477884e0419b882934545194b9cc42f94b429bb94cec29095f8294de"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "83603ff9603be60833fc8448a17a35eaf01598a52b467335225cc46c470e14e1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bdfdc9ae054e19a5976218ec1e94ca3e777bd4c7125858aadd3c0c4ab3a20be5"
-    sha256 cellar: :any_skip_relocation, sonoma:        "65f3263bab397da62393bedef12b5b8ed811e0cd747f57fad5bbf7f89c4683d6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bbf631d984241bf60b21e381ed24570835fa12a40ba3840fdbd73bbda4f8ae26"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "97a0feee7878c048a4e3a54f09a4706d433ac1cef303f42e278b074a8f86b84d"
+    rebuild 2
+    manifest_sha256 "6d2c6fb4928c5799855078d417c4b6f779ad94a5bec18ec398cea5e913fa415e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "16d6ce0638baa05a692f8db179079d78c3939542337708062793ab6baf39601c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "18a19ca879a02097dc1cb1d0dd2b72b4addc92c1405be553d80b8090580a4610"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "53cc9ad155f92938fdd6504bf130c16d043186c7fe8ff1b250bd4ede6307f3f6"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "5158b93a06a125e57955961a9a7ec6c230e97c1616b1eb0999a3e9cc3b2c5f28"
+    sha256 cellar: :any_skip_relocation, sonoma:            "ccf68bab0f5328baf50cbbb7a5e6480d49c36a284d896f54b28a07b0ac7178fe"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f5bc39a2b366b2db30b75c84100fd2252798124f1854afa3123b8043b5989975"
+    sha256 cellar: :any,                 x86_64_linux:      "c196abef74589bc16a49dbbfa20909f59cf92bb9951d1848e1cac5be32d8a9b3"
   end
 
   depends_on "go" => :build
@@ -22,11 +25,17 @@ class Zrepl < Formula
     sha256 "f27b21716e6efdc208481a8f7399f35fd041183783e00c57f62b3a5520470c05"
   end
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X github.com/zrepl/zrepl/version.zreplVersion=#{version}")
-    (var/"log/zrepl").mkpath
-    (var/"run/zrepl").mkpath
+    system "go", "build", *std_go_args(ldflags: "-X github.com/zrepl/zrepl/version.zreplVersion=#{version}")
     (etc/"zrepl").mkpath
+
+    generate_completions_from_executable(bin/"zrepl", shell_parameter_format: :cobra)
   end
 
   service do

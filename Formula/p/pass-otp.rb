@@ -7,6 +7,7 @@ class PassOtp < Formula
 
   bottle do
     rebuild 3
+    manifest_sha256 "cb4ee012dedf320b4aee4c1e2b4af1e68d1fe738d05e5f1ff8ff12816dd708b9"
     sha256 cellar: :any_skip_relocation, all: "e79fd90d07ba181d43a57123d3dfa85abbf2abf93f58dcb431e64823fcc7a19a"
   end
 
@@ -14,12 +15,14 @@ class PassOtp < Formula
   depends_on "oath-toolkit"
   depends_on "pass"
 
+  deny_network_access!
+
   def install
     system "make", "PREFIX=#{prefix}", "BASHCOMPDIR=#{bash_completion}", "install"
   end
 
   test do
-    (testpath/"batch.gpg").write <<~EOS
+    (testpath/"batch.gpg").write <<~GPG
       Key-Type: RSA
       Key-Length: 2048
       Subkey-Type: RSA
@@ -29,9 +32,9 @@ class PassOtp < Formula
       Expire-Date: 1d
       %no-protection
       %commit
-    EOS
+    GPG
     begin
-      system Formula["gnupg"].opt_bin/"gpg", "--batch", "--gen-key", "batch.gpg"
+      system formula_opt_bin("gnupg")/"gpg", "--batch", "--gen-key", "batch.gpg"
       system "pass", "init", "Testing"
       require "open3"
       Open3.popen3("pass", "otp", "insert", "hotp-secret") do |stdin, _, _|
@@ -40,7 +43,7 @@ class PassOtp < Formula
       end
       assert_equal "073348", shell_output("pass otp show hotp-secret").strip
     ensure
-      system Formula["gnupg"].opt_bin/"gpgconf", "--kill", "gpg-agent"
+      system formula_opt_bin("gnupg")/"gpgconf", "--kill", "gpg-agent"
     end
   end
 end

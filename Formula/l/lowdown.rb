@@ -1,10 +1,10 @@
 class Lowdown < Formula
   desc "Simple markdown translator"
   homepage "https://kristaps.bsd.lv/lowdown"
-  url "https://kristaps.bsd.lv/lowdown/snapshots/lowdown-3.0.1.tar.gz"
-  sha256 "ac9ea2b51c8bd59350c7bf8db5e2067e9d961b1f48d362cd8a56b022850e965c"
+  url "https://kristaps.bsd.lv/lowdown/snapshots/lowdown-3.2.1.tar.gz"
+  sha256 "664afc7c00aadbaf16cdcf7dc464e64b529f432eba9dffc950acb0d55d1be90d"
   license "ISC"
-  compatibility_version 1
+  compatibility_version 3
   head "https://github.com/kristapsdz/lowdown.git", branch: "master"
 
   livecheck do
@@ -13,15 +13,17 @@ class Lowdown < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "fe8e1e3344dbc3cd2c0aa1b74815d81e1eb6ab4593379d3c2634d05402a06966"
-    sha256 cellar: :any,                 arm64_sequoia: "7ab2eecbe8f5ffe11c3e31d77be3183b18a60ca2e06aee1fe582c8b85675e9c8"
-    sha256 cellar: :any,                 arm64_sonoma:  "464efd261b8b65e91ceca6e140bce86caeed72df2f6ed2d8b0db8b97a93828a5"
-    sha256 cellar: :any,                 sonoma:        "6ea5d37031313bb5bec5b0623486d0e5c290dcea3adf1855cb7d7268c051d705"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f81db6a9741bde23c65a3875f85da875eb2a169be84fd0f884410569477b74de"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b99741588edcdd41f5da276b2e8abcd821aa9587bde5a04edd653495677f1ccd"
+    manifest_sha256 "d659d31b1c065a8196fea5946130938aae8ff2fcdde9ff3253638b23bdcf9edf"
+    sha256 cellar: :any, arm64_golden_gate: "38a9c03bfb5c39b6d63be0274944d3b5e160a6be420940b3824f5aeea47be83d"
+    sha256 cellar: :any, arm64_tahoe:       "1db06afacaaec6d74c6eab22e02640d6baf377ce2174aa58cd24dbe2610b0c73"
+    sha256 cellar: :any, arm64_sequoia:     "5e8ba6edc11595adff2d93a89c7faeee42403b24a6d8659d5d3a29eba9e70260"
+    sha256 cellar: :any, arm64_linux:       "f218d5b57a9de3ed769afcdd8cead044567f94c8a9eefafd2349a0aa2b10bbfd"
+    sha256 cellar: :any, x86_64_linux:      "bdd9ee43b62835566b8f141d3937924c63b0c1ef565a60c749b35c9fc13551b0"
   end
 
   depends_on "bmake" => :build
+
+  deny_network_access!
 
   def install
     configure_args = %W[MANDIR=#{man} PREFIX=#{prefix}]

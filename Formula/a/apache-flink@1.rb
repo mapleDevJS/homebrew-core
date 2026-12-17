@@ -1,10 +1,10 @@
 class ApacheFlinkAT1 < Formula
   desc "Scalable batch and stream data processing"
   homepage "https://flink.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=flink/flink-1.20.3/flink-1.20.3-bin-scala_2.12.tgz"
-  mirror "https://archive.apache.org/dist/flink/flink-1.20.3/flink-1.20.3-bin-scala_2.12.tgz"
-  version "1.20.3"
-  sha256 "af791074d2aaf5d9dd0938b215e05e22a602e32879005daf8de3f900469f5ac4"
+  url "https://www.apache.org/dyn/closer.lua?path=flink/flink-1.20.6/flink-1.20.6-bin-scala_2.12.tgz"
+  mirror "https://archive.apache.org/dist/flink/flink-1.20.6/flink-1.20.6-bin-scala_2.12.tgz"
+  version "1.20.6"
+  sha256 "93b76d9b60516096dd54cd7a8ddbe823af2428bb0f60ccb36df7f0e956c95f76"
   license "Apache-2.0"
 
   livecheck do
@@ -13,12 +13,18 @@ class ApacheFlinkAT1 < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "5fa38e74640401d922a7d4be29970534d07481ed7e77345d294763395ee82503"
+    manifest_sha256 "d4d90a46553948a6d37ab7b1ff149b2a4a624f2a25a517b68fb26d54cfb09e5b"
+    sha256 cellar: :any_skip_relocation, all: "8d805557af8df46daf50929372a596cc5ad6ecb54b347e29488edc3c3f28eef0"
   end
 
   keg_only :versioned_formula
 
+  deprecate! date: "2026-05-02", because: :unsupported
+  disable! date: "2027-05-02", because: :unsupported
+
   depends_on "openjdk@11"
+
+  allow_network_access! :test
 
   def install
     inreplace "conf/config.yaml" do |s|

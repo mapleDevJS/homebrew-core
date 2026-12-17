@@ -2,42 +2,43 @@ class Swiftlint < Formula
   desc "Tool to enforce Swift style and conventions"
   homepage "https://github.com/realm/SwiftLint"
   url "https://github.com/realm/SwiftLint.git",
-      tag:      "0.63.2",
-      revision: "88952528a590ed366c6f76f6bfb980b5ebdcefc1"
+      tag:      "0.65.1",
+      revision: "6aba03e3d8302b33f106e0f922210f35ca4b52cf"
   license "MIT"
   head "https://github.com/realm/SwiftLint.git", branch: "main"
 
   no_autobump! because: :bumped_by_upstream
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9ad276ba7ae7348568afe4a5bb626a9f051e0aac2f1c601764e2bf23d3947c49"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "47176ffa07d052fe7510bce247d4e57ba030bdf9adf26ba6822cb2f43d8efefa"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d66bb4281b662bd332c65575527415e37e99bd78b2c64063825d11df46591077"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6950d654181f4ba4c82ffb760c95b2e19cfed713ba924baef08f9a2a3ce3c9de"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6ef09967cda2dc493af8039f8b13731a22a4e09d6bfa761de608b5944eb01a96"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d8408453159a1aae0ea8abfc5bf3c8c3b3275891099130e13f96bfbd53a0bedb"
+    rebuild 1
+    manifest_sha256 "e72fe7250d71c19c1935f7372f2fbd14651bab6f1a5c148d5b3012b2b5e0a267"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e986deaff3ecaa4dd5c1f169a0900131dd5ff56c5ec4cbf96b73b1033196e593"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1d50373afecfb6ad0dbb527de4bd678d38cf9f9a42c248e85b7235055a8db68a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a08a9e47fe0ccaf6c4eacec3961a6897393d9431dfd0fcb52767994f2ea197c4"
+    sha256 cellar: :any,                 arm64_linux:       "309cb49b4012b0dcbf56b74305734209706122e074e2fb93e8e7a62e86c19c1d"
+    sha256 cellar: :any,                 x86_64_linux:      "e79601d7a4c1483ed94d820ca94f8f39609728d7826f29d2aad51b9861549ab3"
   end
 
-  depends_on macos: :ventura
   depends_on xcode: "8.0"
 
   uses_from_macos "swift" => :build, since: :sonoma # swift 5.10+
   uses_from_macos "curl"
   uses_from_macos "libxml2"
 
+  on_macos do
+    depends_on macos: :ventura
+  end
+
+  deny_network_access!
+
+  def fetch
+    # SwiftPM tries to apply its own sandbox, which cannot nest inside the
+    # build sandbox; Homebrew's sandbox still confines the whole process.
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
+
   def install
-    if OS.mac?
-      args = ["--disable-sandbox"]
-    else
-      libxml2_lib = Formula["libxml2"].opt_lib
-      args = [
-        "--static-swift-stdlib",
-        "-Xlinker", "-L#{Formula["curl"].opt_lib}",
-        "-Xlinker", "-L#{libxml2_lib}"
-      ]
-      ENV.prepend_path "LD_LIBRARY_PATH", libxml2_lib
-    end
-    system "swift", "build", *args, "--configuration", "release", "--product", "swiftlint"
+    system "swift", "build", "--product", "swiftlint", *std_swift_args
     bin.install ".build/release/swiftlint"
     generate_completions_from_executable(bin/"swiftlint", "--generate-completion-script")
   end

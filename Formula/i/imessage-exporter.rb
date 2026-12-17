@@ -1,20 +1,26 @@
 class ImessageExporter < Formula
   desc "Command-line tool to export and inspect local iMessage database"
   homepage "https://github.com/ReagentX/imessage-exporter"
-  url "https://github.com/ReagentX/imessage-exporter/archive/refs/tags/4.0.0.tar.gz"
-  sha256 "a2c036d38e71e5faf289c5e1d22b488c6168fa954bd2f8f8fef487d34fd6b86c"
+  url "https://github.com/ReagentX/imessage-exporter/archive/refs/tags/5.0.1.tar.gz"
+  sha256 "4c1f3ce78b36547c68196a5d4557b1bdf6864e3cc542930b523938d71985a1a7"
   license "GPL-3.0-only"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c90aa3eff74a7c7602a910b3c3c25ec343123c803c2c22c51102f8c7acfa38e8"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "53c8e0406c2405bf9cec0b5c47fd98ed4f1e300d9646d3b058553bcfaf69601b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "074a16191c1ff8fa80c2af90ba5817ab0d70390711dd8bc3bbd71484aae9b98b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "884ae14854a220c76c2ee15f675da76cfe9dfd7b08705dd9afc35148947e0884"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f45b08bd90a619e7172e35b13ebe613449ffebe13136c54cc1c15c90dd738e52"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "73c49adb1425488354eb3617cd71f5114a8f70e7643f2a77ba11a49de305bc43"
+    manifest_sha256 "c7d04a6d99d335065a65b63d8765cab7f730ab56e58170385a63eb40c54db799"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c387d20eb047a541f114dcbc23bec32f7cf846b62b2d5bc803df3a745a5634fc"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "bca89660d3df455c6eddc0f2ca0a70f4b40cb2b7a5aeeaf22273be47c6ed6d71"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cfde0edfde7c933affebd47d94440092197ce2aa068606ca50a1738b112fcdbc"
+    sha256 cellar: :any,                 arm64_linux:       "01fe1303be39b21abb45e86ff2f1f1cc0c71035ec9e2406474dc19df2f1a2b8d"
+    sha256 cellar: :any,                 x86_64_linux:      "74dc16d6785c5924ae83e2d15a028d757c32b223b78a3452b9688edc69560e4d"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     # manifest set to 0.0.0 for some reason, matching upstream build behavior
@@ -26,7 +32,7 @@ class ImessageExporter < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/imessage-exporter --version")
-    output = shell_output("#{bin}/imessage-exporter --diagnostics 2>&1")
+    output = shell_output("#{bin}/imessage-exporter --diagnostics 2>&1", 1)
     assert_match "Invalid configuration", output
   end
 end

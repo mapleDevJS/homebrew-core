@@ -1,16 +1,16 @@
 class Qtcanvaspainter < Formula
   desc "Accelerated 2D painting solution for Qt Quick and QRhi-based render targets"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtcanvaspainter-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtcanvaspainter-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtcanvaspainter-everywhere-src-6.11.0.tar.xz"
-  sha256 "545affe9cd65672a11e735a4b7959067f3c020c73456dd039236f38060fdafbe"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtcanvaspainter-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtcanvaspainter-everywhere-src-6.12.1.tar.xz"
+  sha256 "61689df289faeef4a832f4ed6ee8b2e408f0a577101e61070daa42c54c22ce3d"
   license all_of: [
     "GPL-3.0-only",
     { "GPL-3.0-only" => { with: "Qt-GPL-exception-1.0" } }, # qcshadergen
     "BSD-3-Clause", # *.cmake
     "Zlib", # nanovg
   ]
+  compatibility_version 2
   head "https://code.qt.io/qt/qtcanvaspainter.git", branch: "dev"
 
   livecheck do
@@ -18,12 +18,12 @@ class Qtcanvaspainter < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a937f03524a8e365ba26075fd08cedc2723a3b9c6482d8182f34ff771537967c"
-    sha256 cellar: :any,                 arm64_sequoia: "0c410361c0597f648d6f3bc9bfa91aac9fdfbe0999290dd855ed61f0e5567237"
-    sha256 cellar: :any,                 arm64_sonoma:  "7aa4f21f4c35be9c1c3107473878ce0d1908c8948975784f08560e11d04857cc"
-    sha256 cellar: :any,                 sonoma:        "a7233f2bccbaa52adb56267ab3d50ab4f85ad5edd9daee98aafea0a521c5c0a7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a2dd1d8de3a650ec6668ad307a6ef23fc4f28861eefbae186ad376b5bed1fcda"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "35a1b801ba96ea75c5379bdc2c7e95f4f7c89332fd37bbd28507c26ac2af5065"
+    manifest_sha256 "e47a35b33075b7fef3c6d71d0a9c3547f3ec6b89d0fe99f9974ef737ad670ffd"
+    sha256 cellar: :any, arm64_golden_gate: "d48f1a4b9469c0bba9a2b7cc43ac40d696d9fcb24fda3304b30729c0c2db8d37"
+    sha256 cellar: :any, arm64_tahoe:       "4f43cf990ff2204ba976fa8348065171cf6f8e4d99f3fc3d9d40c21bc059a8a0"
+    sha256 cellar: :any, arm64_sequoia:     "d0d36d801d797c9c642a4639c1f4311d6af9c5433169b13d568cdc7e60047c5d"
+    sha256 cellar: :any, arm64_linux:       "b1b2ccba1a2113a46297045a6aae5badaec6f50343b906169915578e525ca999"
+    sha256 cellar: :any, x86_64_linux:      "5a22d35bbcc48f013aaaa289378df8bf90425c356166f18763ca801803d0112a"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -33,6 +33,8 @@ class Qtcanvaspainter < Formula
 
   depends_on "qtbase"
   depends_on "qtdeclarative"
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -91,7 +93,7 @@ class Qtcanvaspainter < Formula
 
     ENV.delete "CPATH" if OS.mac?
     mkdir "qmake" do
-      system Formula["qtbase"].bin/"qmake", testpath/"test.pro"
+      system formula_opt_bin("qtbase")/"qmake", testpath/"test.pro"
       system "make"
       system "./test"
     end

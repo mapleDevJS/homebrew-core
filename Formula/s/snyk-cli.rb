@@ -1,20 +1,22 @@
 class SnykCli < Formula
   desc "Scans and monitors projects for security vulnerabilities"
   homepage "https://snyk.io"
-  url "https://registry.npmjs.org/snyk/-/snyk-1.1303.2.tgz"
-  sha256 "45eedfdeb6a3cf48bb0a57d7bbc04e21fd67af039349615ea097c689134dc94f"
+  url "https://registry.npmjs.org/snyk/-/snyk-1.1309.1.tgz"
+  sha256 "a58bd6a71bd4c3b759752933d3bee1c4c8b2c12f0206d8668a1ebb1dfb4e8c56"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b3f92e20b98fbd113d116e3b88db70c73072ee239174c57d10fa18892c09c92c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b3f92e20b98fbd113d116e3b88db70c73072ee239174c57d10fa18892c09c92c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b3f92e20b98fbd113d116e3b88db70c73072ee239174c57d10fa18892c09c92c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7c313442a69e1711ce95809212602046b772a6a2e201af4fd6417117cb78ad6f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2f2a169307afc89d036b4d9464f8bae9ac274451c3b39134054745db1909b786"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "af1cff85025a0260c7423634df8d2e2f3a5855c386e182e55ebd801360c326fc"
+    manifest_sha256 "3d6f2d971e4cc8ff125bccce9f71260ecbc3963c3c1619718d5593d97933da28"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b640c0b7c7abe6bdaf23f831fa76e193020d3104e8e1480e7ad4824b46f840a0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b640c0b7c7abe6bdaf23f831fa76e193020d3104e8e1480e7ad4824b46f840a0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b640c0b7c7abe6bdaf23f831fa76e193020d3104e8e1480e7ad4824b46f840a0"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "fe28b58686a9f7bc7cbfd4c9acc0a89eeabf45adf2193e81c450b6f962d86951"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "63c4a9c0263fad1c2868ca5b12e18ba069574fa9dde1633bd9431130859abe36"
   end
 
   depends_on "node"
+
+  allow_network_access! [:build, :test]
 
   def install
     # Highly dependents on npm scripts to install wrapper bin files

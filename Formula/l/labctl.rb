@@ -1,24 +1,29 @@
 class Labctl < Formula
   desc "CLI tool for interacting with iximiuz labs and playgrounds"
-  homepage "https://github.com/iximiuz/labctl"
-  url "https://github.com/iximiuz/labctl/archive/refs/tags/v0.1.66.tar.gz"
-  sha256 "fb0456c55824db86775b4d759859f7997139d4e7865eb5ab488c0c2bc300c266"
+  homepage "https://labs.iximiuz.com/playgrounds"
+  url "https://github.com/iximiuz/labctl/archive/refs/tags/v0.1.123.tar.gz"
+  sha256 "7e8998e80a60c4c824f94c8e9b55804553edda3e53a42e7a17d651ff02fb9de8"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d02b6fdb82c367a7bfb74c257f9a9ecbd163252726b4a25c01c12875a2e35267"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d02b6fdb82c367a7bfb74c257f9a9ecbd163252726b4a25c01c12875a2e35267"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d02b6fdb82c367a7bfb74c257f9a9ecbd163252726b4a25c01c12875a2e35267"
-    sha256 cellar: :any_skip_relocation, sonoma:        "78b4583ee524b8100feabe92a9e91cbdca53bfdc14f50a3b7350f2bd8435e299"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "effc1e04d18d099516634c8c4e832cacc4eff48aa1680dde21eb08429eae92b7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "168bedb699fc97321091477cf86ed205774e793077181febff8c84dd38982e12"
+    manifest_sha256 "3c93709c155b1d914b12627437971a56ba949472e3584a901e09ecdef7830ceb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "aee9fc2d4795ce03e71abddfffaa22226441ea0fd5264654a309f9ec9aff00ae"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "aee9fc2d4795ce03e71abddfffaa22226441ea0fd5264654a309f9ec9aff00ae"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "aee9fc2d4795ce03e71abddfffaa22226441ea0fd5264654a309f9ec9aff00ae"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "3ed2a6973759133c40386a164ea296e0e3771ebc43554897751224584d6cd0ae"
+    sha256 cellar: :any,                 x86_64_linux:      "305cc51c42f1cfde1a651bd25263c1cccf5d36efa77b4f071b433eae366c05a5"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X main.version=#{version}
       -X main.commit=#{tap.user}
       -X main.date=#{time.iso8601}

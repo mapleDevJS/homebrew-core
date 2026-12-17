@@ -1,14 +1,15 @@
 class Karchive < Formula
   desc "Reading, creating, and manipulating file archives"
   homepage "https://api.kde.org/karchive-index.html"
-  url "https://download.kde.org/stable/frameworks/6.24/karchive-6.24.0.tar.xz"
-  sha256 "b68faa1c9012e40bbed516d8bb6be21e743af5aafb0249a84c29a7d9ff150d0d"
+  url "https://download.kde.org/stable/frameworks/6.32/karchive-6.32.0.tar.xz"
+  sha256 "30687d9be0aea05a4ef887212abd91d7c4337cb9f166610f98eac2b01407fb1f"
   license all_of: [
     "BSD-2-Clause",
     "LGPL-2.0-only",
     "LGPL-2.0-or-later",
     any_of: ["LGPL-2.0-only", "LGPL-3.0-only"],
   ]
+  compatibility_version 1
   head "https://invent.kde.org/frameworks/karchive.git", branch: "master"
 
   livecheck do
@@ -17,12 +18,12 @@ class Karchive < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a24aa14f36fcd4b4cc8f1c34727d23549e192f3933e7248ec125d019270dee40"
-    sha256 cellar: :any,                 arm64_sequoia: "ea8249cc68968bd42e9298403301f575a2fe3acdae4acbf1ffeced3a68fa8338"
-    sha256 cellar: :any,                 arm64_sonoma:  "7d406662e4aa393991ae8729cb87d22d1d307599842c43495c76a3ecf83c8226"
-    sha256 cellar: :any,                 sonoma:        "6bd598b97894c6507a9df94e3721ba7fe3bc91ed4b70abd6c7926af6610bb480"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a213fbd1a3f0c2192b9c0575f83454dbc9036827c25c6c5cf9c23bb010f13db6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0edb8346a26e992723f0d2e94dd54a62b0b80d0c60921c0ad80724ccc8b65918"
+    manifest_sha256 "3dedc56c9c0d1ba0e3f28e6d1436a60a6d13d23165ee320485d1ae658e46bde8"
+    sha256 cellar: :any, arm64_golden_gate: "ee811c8e9d98a3b986b736cb677d5fa4418337b3918bcf02e00848f1c6878c35"
+    sha256 cellar: :any, arm64_tahoe:       "8d6ae92d2838ac8a8a0a9440f7edb0949888e41473e07fb705ad4ca0e41f1193"
+    sha256 cellar: :any, arm64_sequoia:     "ce44273c44192d780c899f72f904002094a7f77f09c8d70bb11c45d6770162ad"
+    sha256 cellar: :any, arm64_linux:       "5fa671edab1f85e1874c81baffdad218b7f9aceae4b5025c4034ac134dce0f76"
+    sha256 cellar: :any, x86_64_linux:      "7b2ebebcefdb41fffff57601f2486a699af363704d84d95fb7d2d4bee4830e7f"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -30,7 +31,7 @@ class Karchive < Formula
   depends_on "extra-cmake-modules" => [:build, :test]
   depends_on "pkgconf" => :build
   depends_on "qttools" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "qtbase"
   depends_on "xz"
   depends_on "zstd"
@@ -40,6 +41,8 @@ class Karchive < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DBUILD_QCH=ON", *std_cmake_args

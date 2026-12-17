@@ -1,21 +1,26 @@
 class TerraformDocs < Formula
   desc "Tool to generate documentation from Terraform modules"
   homepage "https://terraform-docs.io/"
-  url "https://github.com/terraform-docs/terraform-docs/archive/refs/tags/v0.21.0.tar.gz"
-  sha256 "e8180d74662707b2643930aee7ba012a29ad767ef55fd3321d6a9f3ce7fa79b8"
+  url "https://github.com/terraform-docs/terraform-docs/archive/refs/tags/v0.25.1.tar.gz"
+  sha256 "eef26f765a2193b7f8e4010082a53e0f3ea46ed61b1b61abeb607d75e09caecc"
   license "MIT"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e0d3dc055f2dec3731d78b46495b133ff703f1552380f32020ab8efcc59f6f82"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2d35e1bb260d8ec2fd27135ffddaa6d59a41b7fba788c99f4fdd9f7f9157b82b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "efbfbfdbad330848c4b3e1f7165765aed9616a65a438fb90de41af9243f97eda"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e1b1e387eb27ef167275c66f73dc3019c082777c333ef8c03f93372594394c7f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "728494fc61676afd9396d470988588a9961c4609820bb2028194864f37f2ed1e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ef78dd170f5f0e90ab3b71116d50949545fb6b5c7de883749f9f9fc151f2c3ac"
+    manifest_sha256 "5c2586741d127028ad133ac8cce2f2a8fb8c98365b5f90698bfa00f5cd431596"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2f22ebc0bd29b30330fbe74d5f0cbbe617d8b3726e501a5e69e9cb0866a8ba05"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2f18874bb6ad48953697c9dd2349b7b8a5524661f89be8f06cc831b864167b36"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e2e5e4b323ef69183982d9f2630e9e2aa45d180f7eca8a41d97b36246a23b314"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "4ec6b75d9c2a561929a098f38c3e7ef70946960c54ff72f2dbe5006baa7e6f0e"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "0e8f8c17e12cbf7cc6b2dab9b578f036ae48ef0f098569fdc9d600185774856e"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "make", "build"

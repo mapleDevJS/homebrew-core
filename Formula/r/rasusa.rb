@@ -1,23 +1,29 @@
 class Rasusa < Formula
   desc "Randomly subsample sequencing reads or alignments"
   homepage "https://doi.org/10.21105/joss.03941"
-  url "https://github.com/mbhall88/rasusa/archive/refs/tags/4.0.0.tar.gz"
-  sha256 "cfbcb8db74d2675d8844c99a48877cb109cd25d2aa97fba3945ccbba07bc073e"
+  url "https://github.com/mbhall88/rasusa/archive/refs/tags/5.1.1.tar.gz"
+  sha256 "c9674624e2a24af5924b55709969e761e2b6abb43fe8cf45abfd40d693b65c26"
   license "MIT"
   head "https://github.com/mbhall88/rasusa.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e490ba8f6e4b8ca4d8965e0b4ae6448a205d8bf462d13aac83890e4f35f8452b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "23305294ff906613a194a85f77e5f1d4463fbc1ab37ff01e82ced0b57e53c0b6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3ec81daba484e187053e985a64e91b7c3220e24d52db27774531f522ec775dff"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9b403394e19b92b43b877d75fd5b560ae64c03fe528ab8b7ddfe25da366e7fd9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "70e117cfe0638fa31b945ea99472d85b5c5a112a728852f138ad8849fa9aed38"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "654b1cd11beeafdf126f3501dd64e9a5c26de589fa05796d0265b91a67f28b69"
+    manifest_sha256 "aec56333372fd5384e52b3f412d36b94aed814698131fc47ea689a74ff4189b4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "22c0d94b4a865a2740999e419347f2843c2af59de20329a31fb56e85a7ece02c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "59de844a17e1fa34cf2ad206f62d88cc87741ada720c9088802359ade2e0466a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0d4bc304786eb86795653ec0b680a599b13e6fa42b2c727e799f64b9b084a8c0"
+    sha256 cellar: :any,                 arm64_linux:       "01ad876143c7c6be1b816bdfda3accb23e0ded8dabfb8059aa2e3dfe4a028818"
+    sha256 cellar: :any,                 x86_64_linux:      "ab7eff2c93a5f7c647f04ed42e6057776fdcf4d5aec9191d470f6d6d9c2ec675"
   end
 
   depends_on "rust" => :build
 
   uses_from_macos "llvm" => :build # for libclang
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

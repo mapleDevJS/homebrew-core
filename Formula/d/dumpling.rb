@@ -1,19 +1,10 @@
 class Dumpling < Formula
   desc "Creating SQL dump from a MySQL-compatible database"
   homepage "https://github.com/pingcap/tidb"
+  url "https://github.com/pingcap/tidb/archive/refs/tags/v26.9.0.tar.gz"
+  sha256 "6af4b5023aad1f1f19c2219eb0b3980b75871e2213761b23d100af34f111e7b1"
   license "Apache-2.0"
   head "https://github.com/pingcap/tidb.git", branch: "master"
-
-  stable do
-    url "https://github.com/pingcap/tidb/archive/refs/tags/v8.5.5.tar.gz"
-    sha256 "2dee41c6e6f1251ef5aa820cbb8c47950069e3e2baeb26072604d6be25498ecd"
-
-    # Support Go 1.26: https://github.com/pingcap/tidb/pull/66254
-    patch do
-      url "https://github.com/pingcap/tidb/commit/f641265e809082c88161f92d5c38cb6caa700ed3.patch?full_index=1"
-      sha256 "3484b5c03bc2169f5408d9f95776b3f57a4c6bb6bc7a01cfa50e2da00494821d"
-    end
-  end
 
   livecheck do
     url :stable
@@ -21,25 +12,34 @@ class Dumpling < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5844a11f18582d626238f91d0a2aa0e5df9067b14b4ff6481d76751c49ca6bae"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e61551c2cc9561b920bfb1fae76a34453fd9e4b2342111b2cf38b8552a595119"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "89b16c443161aa8af29d9d67c2bfba4a2c3c1bd83934deae7db40f660a7834ce"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4e379fc76aad5816a8b9bf3711a12c47c0b64e67de8271670b1467f9ba6ff623"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "be17bd146f8d0e5214ad39a850dc55d2f741bbcf495a968e3857024df44fd664"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cfc64eb60af9ecd9ba221226e92abf183890db5e55ebfca027681ec52c0a2700"
+    manifest_sha256 "0f38f8b8e95da639c5c20fa7e3b17be3188745ffe51fb26476b574e4bdab162f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f41e1c0527e5eb71a6df118eb9c4298e41d75842a92be2aac663356588f4a433"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "96f40c8d5dd0f2db93bc5180c1c4638ffec23129667adf3a28624f77cd4fa6cb"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3429ccaca5d62c63c0814bd3f4e139b901d457b9cc09dc15373289d29262d39c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "377a22fc9c6fc909551daaa77d4209ffba47946a84bf25a95767a9e950fb52b9"
+    sha256 cellar: :any,                 x86_64_linux:      "9355d99d8bd9683da4dc91e4024fb08a70950f8ea81e7e341ac47329cf55f7c1"
   end
 
-  depends_on "go" => :build
+  # TODO: unpin go@1.26 when dumpling supports go 1.27
+  # ref: https://github.com/pingcap/tidb/issues/70069
+  depends_on "go@1.26" => :build
+
+  deny_network_access!
+
+  def go = dep("go").to_formula
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     project = "github.com/pingcap/tidb/dumpling"
     ldflags = %W[
-      -s -w
       -X #{project}/cli.ReleaseVersion=#{version}
       -X #{project}/cli.BuildTimestamp=#{time.iso8601}
       -X #{project}/cli.GitHash=#{tap.user}
       -X #{project}/cli.GitBranch=#{version}
-      -X #{project}/cli.GoVersion=go#{Formula["go@1.25"].version}
+      -X #{project}/cli.GoVersion=go#{go.version}
     ]
 
     system "go", "build", *std_go_args(ldflags:), "./dumpling/cmd/dumpling"

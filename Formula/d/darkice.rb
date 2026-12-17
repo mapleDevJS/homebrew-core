@@ -4,6 +4,7 @@ class Darkice < Formula
   url "https://github.com/rafael2k/darkice/archive/refs/tags/v1.6.tar.gz"
   sha256 "52807d887d60646776110b63543d3845ebe9ed52d3eea44bed7c4bdd95b6575e"
   license "GPL-3.0-or-later"
+  revision 4
 
   livecheck do
     url :stable
@@ -11,12 +12,12 @@ class Darkice < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "20fadd1b316d8b747e228c02b325d21329a90591a3aab8b02bcfe02d4898a905"
-    sha256 cellar: :any,                 arm64_sequoia: "0958adc999ddfef904b1b9df902c624cf22fcfc2dc85d04baa6764dd530ad378"
-    sha256 cellar: :any,                 arm64_sonoma:  "736bf8e9a4e8d8fac78557dbd7cd3cacf25998edc324271a75b8ea4fcdca0835"
-    sha256 cellar: :any,                 sonoma:        "ebde2620aa8397e50338a25ba5d370ef82fbe08ed2b4c9fd7da46baef13fac45"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "02aeec8949bff8c5e533dcc7bf3b55793a96f791b3f053ffbf5457da241e0733"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "26e67b2c6571fc9bafab6e97febb01e97e86f9f77a18397b1e08ccb944c4805c"
+    manifest_sha256 "bfdd5ffa2a726f5b3d58e3db91b7979ed32472f9f19ad3ecd9eca6b97d040399"
+    sha256 cellar: :any, arm64_golden_gate: "3e2ad7ac7851fe290c44dc0ddd56e5cc10fbe1b97a29cde85b9b524506624947"
+    sha256 cellar: :any, arm64_tahoe:       "97caade664f97a8c060a7a73d77ff6dfa85b3ec238236057fd8ec181b8efebbf"
+    sha256 cellar: :any, arm64_sequoia:     "0441a7852c8c5eee8c632d6e914951751bcd745200cc17c92ac0f7a5ded5d1fe"
+    sha256 cellar: :any, arm64_linux:       "c6d36958c48b40c4a7fc12efa6e593208ad93866a0dd9940c1fa82125d4a8753"
+    sha256 cellar: :any, x86_64_linux:      "483b6169faca771fb387d6d51afdd95428b20ee6b5ab89507c803976e54c5d4d"
   end
 
   depends_on "autoconf" => :build
@@ -25,7 +26,6 @@ class Darkice < Formula
   depends_on "pkgconf" => :build
 
   depends_on "faac"
-  depends_on "fdk-aac"
   depends_on "jack"
   depends_on "lame"
   depends_on "libogg"
@@ -37,16 +37,44 @@ class Darkice < Formula
     depends_on "alsa-lib"
   end
 
+  # Support faac 2.0 API
+  patch :p2 do
+    url "https://github.com/rafael2k/darkice/commit/af8c0ad5904bf7bc97ec2d4dfb8f883397009c9d.patch?full_index=1"
+    sha256 "c599afb642d374332d63220c80914d3e369400cda3b60068183460d1120fec35"
+    directory "darkice/trunk"
+    type :unofficial
+    resolves "https://github.com/rafael2k/darkice/pull/216"
+  end
+
+  # Support faac 2.2 `faac_params_init` signature
+  patch :p2 do
+    url "https://github.com/rafael2k/darkice/commit/e4f1e83b6582cd4602b6387f02882d72490b7854.patch?full_index=1"
+    sha256 "76b2b310d5052bff7902391e6676bf3e46f64dff3828773ca3f804bb6a99097d"
+    directory "darkice/trunk"
+    type :unofficial
+    resolves "https://github.com/rafael2k/darkice/pull/216"
+  end
+
+  # Support faac 3 ABI (`faac_params` renames, whole-stream bit rate)
+  patch :p2 do
+    url "https://github.com/rafael2k/darkice/commit/65d7f14c05702d021f1f2e70d51ff5e2fec5454f.patch?full_index=1"
+    sha256 "00e9e73ee41e9bc7cd17fb9d334728f2c25ee0ccaaaa24fc67cfcca5f030390c"
+    directory "darkice/trunk"
+    type :unofficial
+    resolves "https://github.com/rafael2k/darkice/pull/219"
+  end
+
+  deny_network_access!
+
   def install
-    ENV.cxx11
     # TODO: Remove when source is back to the release tarball
     cd "darkice/trunk" do
       system "autoreconf", "--install", "--force", "--verbose"
 
       system "./configure", "--sysconfdir=#{etc}",
-                            "--with-lame-prefix=#{Formula["lame"].opt_prefix}",
-                            "--with-faac-prefix=#{Formula["faac"].opt_prefix}",
-                            "--with-fdkaac-prefix=#{Formula["fdk-aac"].opt_prefix}",
+                            "--with-lame-prefix=#{formula_opt_prefix("lame")}",
+                            "--with-faac-prefix=#{formula_opt_prefix("faac")}",
+                            "--without-fdkaac",
                             "--with-twolame",
                             "--with-jack",
                             "--with-vorbis",

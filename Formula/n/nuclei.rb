@@ -1,24 +1,32 @@
 class Nuclei < Formula
   desc "HTTP/DNS scanner configurable via YAML templates"
   homepage "https://docs.projectdiscovery.io/tools/nuclei/overview"
-  url "https://github.com/projectdiscovery/nuclei/archive/refs/tags/v3.7.1.tar.gz"
-  sha256 "aefa55d31d8d4e60cdb1458d33ac85ddd723c4046e6c82a8cc16e5d602b0a351"
+  url "https://github.com/projectdiscovery/nuclei/archive/refs/tags/v3.11.1.tar.gz"
+  sha256 "64c6e21eb8cd141d39cbb0241228fb40fd4370dbe39dc9f13e1069c718b711f9"
   license "MIT"
   head "https://github.com/projectdiscovery/nuclei.git", branch: "dev"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "193a1757ca83ec7e002922b6487e1031cbc58a456a18e9adf18457f7952168f7"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "bff632277b40dd22fa9d3d327ec4d88b6b02af2271a38425412f0e4dbf6bb4d7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8eb1a3f02dbeb4ae7091b602226195e2e797b7770fdf61a7c0da0520404b3308"
-    sha256 cellar: :any_skip_relocation, sonoma:        "76d56731fafc65c71188e0701a9be63ae44c9e5e190730f96959f85cd83f903c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fd8b26cbefe7f27d69344d6d2e41ac3fb7d875e659da9f6095972a41280b85d4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9d098d5456f49ecf4eec3675e72ebcce40bf6f4ca08f77a5301ff07ff327aee2"
+    manifest_sha256 "0822312341101269fa8043c8be698614a4637431f4d94daa9968dd85baa585cd"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "686718dd4f273fffc30a9e7af1aadf0723bbd9d0032d812c1a06457035477054"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c8d0c64e09343f95f1afd89c84ad73051931de9ec28648e6a2f0baa492bd65fc"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "06fb27168c496a8b99dc97450369e7c044ac44833b62413bceebcb8bf96e1ebe"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "eedf87c6e5efcc42bd5f7b06fa2141cd3df9572376da9a28b4e58bed66717508"
+    sha256 cellar: :any_skip_relocation, sonoma:            "d1ab57416a2c71a5d940593f8a55d3bfe13cdd918bb93c3db1eb246fb9f6c214"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "fbe81d5ddca4a68e4255f317d0f8f2e1d92898b534ac97175249a840e6e28ee6"
+    sha256 cellar: :any,                 x86_64_linux:      "3856a91aa7ff88a791f7c1f16e1feac256c6ed9a967d1ce461a2bd5a0cb67742"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/nuclei"
+    system "go", "build", *std_go_args, "./cmd/nuclei"
   end
 
   test do

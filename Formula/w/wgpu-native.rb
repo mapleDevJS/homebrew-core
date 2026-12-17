@@ -2,18 +2,20 @@ class WgpuNative < Formula
   desc "Native WebGPU implementation based on wgpu-core"
   homepage "https://github.com/gfx-rs/wgpu-native"
   url "https://github.com/gfx-rs/wgpu-native.git",
-      tag:      "v27.0.4.0",
-      revision: "768f15f6ace8e4ec8e8720d5732b29e0b34250a8"
+      tag:      "v29.0.1.1",
+      revision: "6aed50955d934ac36049ba8d002034841633ae02"
   license "Apache-2.0"
   head "https://github.com/gfx-rs/wgpu-native.git", branch: "trunk"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "5d9096aa62a2380a8701a99199129341f38709c4f5e024eff9300947490716ee"
-    sha256 cellar: :any,                 arm64_sequoia: "458c08a381bf1d928149688a4c923e030c26a6e7c377392e892fd22fd5c4a05f"
-    sha256 cellar: :any,                 arm64_sonoma:  "c50a895c5a9f4953f348460ca915e18e1c1d93068f947f816f7d497ec7c3f105"
-    sha256 cellar: :any,                 sonoma:        "00bb5a82177c270587d840fed5f9dcffd31d1280251874bb1b57dce3af47dbc8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ae9f023013f655e09b7de422b427efda141a69a2d7e3f86c38215858b505eab6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6859115c5a86f4d7e2e4298de573f68b340d22e68edc2e1b9128b1c85d671092"
+    manifest_sha256 "88b20975f94d8f5bbc41ab3e49256e020da1b56e9f8e8dc7b56f8a5505ceba1b"
+    sha256 cellar: :any, arm64_golden_gate: "4a57eb324844a8a3ed9af23d647133ab535798691af6b97804f1ecf3a1c96aec"
+    sha256 cellar: :any, arm64_tahoe:       "b204aa50abf15cbacfaed382c0d2c6f9d0d0d49b71e06a8d26c2b66ce98dc082"
+    sha256 cellar: :any, arm64_sequoia:     "b24aac8b8d17043e288ad92be12feade652e9de73d49c72800ef9ae7e7f95552"
+    sha256 cellar: :any, arm64_sonoma:      "84c5693fb760cb9ab8d8c4feaed584c24152b172216f0777dfc4b8ccb2191ef8"
+    sha256 cellar: :any, sonoma:            "8ba08dab0972a14828b88e853559af3d9a479f6b69ba54085bfe41946dddd655"
+    sha256 cellar: :any, arm64_linux:       "a34b2309bb9a4f42720d932ff1c394d68e0dc0ec517e8d1eeec314c983dae062"
+    sha256 cellar: :any, x86_64_linux:      "e5d2ad6914baf11090337d3e302f6304f849887de8c8b8177b9c81aec55541ce"
   end
 
   depends_on "rust" => :build
@@ -24,8 +26,14 @@ class WgpuNative < Formula
     depends_on "mesa" => :test
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
-    ENV["LIBCLANG_PATH"] = Formula["llvm"].opt_lib.to_s if OS.linux?
+    ENV["LIBCLANG_PATH"] = formula_opt_lib("llvm").to_s if OS.linux?
     # Not using `cargo install` because wgpu-native doesn't ship binaries
     system "cargo", "build", "--jobs", ENV.make_jobs, "--lib", "--release", "--locked"
 

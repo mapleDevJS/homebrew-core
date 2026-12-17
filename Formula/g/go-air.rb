@@ -1,37 +1,41 @@
 class GoAir < Formula
   desc "Live reload for Go apps"
   homepage "https://github.com/air-verse/air"
-  url "https://github.com/air-verse/air/archive/refs/tags/v1.64.5.tar.gz"
-  sha256 "344202da98e4497825feb7459a6728ea113fffcf661215cf1ee4f313f3324a86"
+  url "https://github.com/air-verse/air/archive/refs/tags/v1.67.7.tar.gz"
+  sha256 "855c5d1f05ad2bc6a46eea6727a64c1f915c403b446ee460e099b1323df78f31"
   license "GPL-3.0-or-later"
   head "https://github.com/air-verse/air.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "12f3bc2d4b5e5fdcbd76612520f2906ee79c4fb0f768ce29eb0d3147d8cd92c6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "12f3bc2d4b5e5fdcbd76612520f2906ee79c4fb0f768ce29eb0d3147d8cd92c6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "12f3bc2d4b5e5fdcbd76612520f2906ee79c4fb0f768ce29eb0d3147d8cd92c6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b28c28519a3700172e21c7f4d30990c30433a39a28bf2759b22f79197229fe9b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "970f3b4df1c5a7bcd28eeab5f1e3f6f0ab1f412ebba43f253a082b0ec9ef9627"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "42c93ec8eeda78f5fa45f843478cbf42feaa3764656888dfccee773348e4a2c2"
+    manifest_sha256 "3ac3aa677d06931f9d45d2b7d2191c6496ec51e5cefd3c1d24deb7d2cfe3d780"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "fd5adcbdb7f6975762b25aab246073a8f6172c1286de10a9e98a63c39eda52dc"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fd5adcbdb7f6975762b25aab246073a8f6172c1286de10a9e98a63c39eda52dc"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "fd5adcbdb7f6975762b25aab246073a8f6172c1286de10a9e98a63c39eda52dc"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "92a35a3ff30f9eb55f283b92a07218609d11980408b34433167e87058930403a"
+    sha256 cellar: :any,                 x86_64_linux:      "30ed1749ef0e513fcf6e13c4e8a09cf695bca818b6ee52c8eb079ed5da4ab72f"
   end
 
   depends_on "go"
 
   conflicts_with "air", because: "both install binaries with the same name"
 
-  def install
-    ldflags = [
-      "-s", "-w",
-      "-X", "'main.BuildTimestamp=#{time.iso8601}'",
-      "-X", "'main.airVersion=v#{version}'",
-      "-X", "'main.goVersion=#{Formula["go"].version}'"
-    ]
+  deny_network_access!
 
-    system "go", "build", *std_go_args(ldflags: ldflags.join(" "), output: bin/"air")
+  def fetch
+    system "go", "mod", "download"
+  end
+
+  def install
+    ldflags = %W[
+      -X main.BuildTimestamp=#{time.iso8601}
+      -X main.airVersion=v#{version}
+      -X main.goVersion=#{Formula["go"].version}
+    ]
+    system "go", "build", *std_go_args(ldflags:, output: bin/"air")
   end
 
   test do
-    assert_match version.to_s, shell_output("#{bin}/air -v")
+    assert_match version.to_s, shell_output("#{bin}/air -v 2>&1")
     (testpath/"air-test").mkpath
     cd testpath/"air-test" do
       system "go", "mod", "init", "air-test"

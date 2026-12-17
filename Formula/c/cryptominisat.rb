@@ -1,8 +1,8 @@
 class Cryptominisat < Formula
   desc "Advanced SAT solver"
   homepage "https://www.msoos.org/cryptominisat5/"
-  url "https://github.com/msoos/cryptominisat/archive/refs/tags/release/v5.14.3.tar.gz"
-  sha256 "0ed3b7ec51ae44a9c58858459552b58783b6ab5663b11b79a8289de4b9ed6cab"
+  url "https://github.com/msoos/cryptominisat/archive/refs/tags/release/v5.18.1.tar.gz"
+  sha256 "4ab7054aa1821e34badd0954fc352110bed1403de34d23066fb61321f0e5315b"
   # Everything that's needed to run/build/install/link the system is MIT licensed. This allows
   # easy distribution and running of the system everywhere.
   license "MIT"
@@ -14,16 +14,17 @@ class Cryptominisat < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "793241bdc8bff995a4db02cce9bda882ab6e148011f92a4f5e9b59e41a79edee"
-    sha256 cellar: :any,                 arm64_sequoia: "213c68da9d40f83b531728a8693da5b69b1ca5397c70e37d4c5090e2fcf08ff7"
-    sha256 cellar: :any,                 arm64_sonoma:  "75233926b63055af5ae7274e0ec09746393eb43a180732832935fab093d88925"
-    sha256 cellar: :any,                 sonoma:        "1ad17d8a2bf7e6135a86b97af2b16e206c0fb7578c7fdd7317b21bdec700c4e0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8ba0cbf372ec2733828781b1f981552a061424eafdcde43273a132b4841f1474"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ebc4fe546bc60bf4c13c60e2350cb905caf69b6ead1db90dd6250d16376570f0"
+    manifest_sha256 "51a4227313132bb6e1bf800d99d6fa62fbf3b2ba793dbd492df82edfd3097610"
+    sha256 cellar: :any, arm64_golden_gate: "2f55e85119d46613481ccbb9280bb11b5dd30b6211985e0c7fdd71f787e1e95c"
+    sha256 cellar: :any, arm64_tahoe:       "d8c4130f8c482d8d2a5595801defaa4e7fd884dfc1e77679be0126b38a6487c5"
+    sha256 cellar: :any, arm64_sequoia:     "f470047ec3d381d98ac15d808787b219f621b32354699d58974e638faabf34e6"
+    sha256 cellar: :any, arm64_linux:       "51659635a1ad98e5d602ba59a622d594a06018673d898c98371fa48561e5a56d"
+    sha256 cellar: :any, x86_64_linux:      "1792fff31414464cb9523aef869104670bdba49b8ba20b6e20571386534b7ffa"
   end
 
   depends_on "cmake" => :build
-  depends_on "python@3.14" => [:build, :test]
+  depends_on "pkgconf" => :build
+  depends_on "python@3.15" => [:build, :test]
   depends_on "gmp"
 
   on_linux do
@@ -32,54 +33,55 @@ class Cryptominisat < Formula
 
   # Currently using revision in flake.lock
   resource "cadical" do
-    url "https://github.com/meelgroup/cadical/archive/25c12aac83fd2f8627ca5c9a82cd864feea8783f.tar.gz"
-    version "25c12aac83fd2f8627ca5c9a82cd864feea8783f"
-    sha256 "d36995e5bac5feb6503ae76f201a618da26cbca414284a6caf33c71a9a835f54"
+    url "https://github.com/meelgroup/cadical/archive/c3fa517de47e7089cd80b491397cd333b1938302.tar.gz"
+    version "c3fa517de47e7089cd80b491397cd333b1938302"
+    sha256 "d780b28c82f631aae161ba47814dbceefb52270a1e6996c1b80caf8924b5f430"
 
     livecheck do
       url "https://raw.githubusercontent.com/msoos/cryptominisat/refs/tags/release/v#{LATEST_VERSION}/flake.lock"
       strategy :json do |json|
-        json.dig("nodes", "cadical", "locked", "rev")
+        json.dig("nodes", "meel-cadical", "locked", "rev")
       end
     end
   end
 
   # Currently using revision in flake.lock
   resource "cadiback" do
-    url "https://github.com/meelgroup/cadiback.git",
-        revision: "798d069b99e030ddb4e612fb6ef7ccaaa2d3a5e5"
-    version "798d069b99e030ddb4e612fb6ef7ccaaa2d3a5e5"
+    url "https://github.com/meelgroup/cadiback/archive/a214a0e5ef5de1274489cefae5598662160768e4.tar.gz"
+    version "a214a0e5ef5de1274489cefae5598662160768e4"
+    sha256 "c4169e0701111eaf7667461dd7796f8b9d868dc3148abfbd325d033dcd7b93ce"
 
     livecheck do
       url "https://raw.githubusercontent.com/msoos/cryptominisat/refs/tags/release/v#{LATEST_VERSION}/flake.lock"
       strategy :json do |json|
-        json.dig("nodes", "cadiback", "locked", "rev")
+        json.dig("nodes", "meel-cadiback", "locked", "rev")
       end
     end
   end
 
-  def python3
-    "python3.14"
-  end
+  deny_network_access!
 
   def install
     # fix audit failure with `lib/libcryptominisat5.5.7.dylib`
     inreplace "src/GitSHA1.cpp.in", "@CMAKE_CXX_COMPILER@", ENV.cxx
 
-    (buildpath/name).install buildpath.children
-    (buildpath/"cadical").install resource("cadical")
-    (buildpath/"cadiback").install resource("cadiback")
+    # Build static libraries as these are only installed into `buildpath` to link into cryptominisat
+    resource("cadical").stage do
+      inreplace "src/cadical_gitsha1.cpp.in", "@CMAKE_CXX_COMPILER@", ENV.cxx
 
-    ENV.append_to_cflags "-fPIC" if OS.linux?
-
-    cd "cadical" do
-      system "./configure"
-      system "make", "-C", "build", "libcadical.a"
+      args = ["-DBUILD_SHARED_LIBS=OFF"]
+      system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args(install_prefix: buildpath/"cadical")
+      system "cmake", "--build", "build"
+      system "cmake", "--install", "build"
     end
 
-    cd "cadiback" do
-      system "./configure"
-      system "make", "libcadiback.a"
+    resource("cadiback").stage do
+      inreplace "CMakeLists.txt", 'set(CADIBACK_BUILD "${CMAKE_CXX_COMPILER}")', "set(CADIBACK_BUILD \"#{ENV.cxx}\")"
+
+      args = ["-DBUILD_SHARED_LIBS=OFF", "-Dcadical_DIR=#{buildpath}/cadical"]
+      system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args(install_prefix: buildpath/"cadiback")
+      system "cmake", "--build", "build"
+      system "cmake", "--install", "build"
     end
 
     site_packages = prefix/Language::Python.site_packages(python3)
@@ -87,11 +89,11 @@ class Cryptominisat < Formula
       -DBUILD_PYTHON_EXTENSION=ON
       -DCMAKE_INSTALL_RPATH=#{rpath};#{rpath(source: site_packages)}
       -DMIT=ON
+      -Dcadical_DIR=#{buildpath}/cadical
       -Dcadiback_DIR=#{buildpath}/cadiback
-      -Dcadical_DIR=#{buildpath}/cadical/build
     ]
 
-    system "cmake", "-S", name, "-B", "build", *args, *std_cmake_args
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
     site_packages.install prefix.glob("pycryptosat.*.so")

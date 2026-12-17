@@ -1,8 +1,8 @@
 class Asdf < Formula
   desc "Extendable version manager with support for Ruby, Node.js, Erlang & more"
   homepage "https://asdf-vm.com/"
-  url "https://github.com/asdf-vm/asdf/archive/refs/tags/v0.18.1.tar.gz"
-  sha256 "3dbde020f345d397f4cf1eb1fceabba552ea3aaf83108785b1a9e9a1d6430f18"
+  url "https://github.com/asdf-vm/asdf/archive/refs/tags/v0.20.2.tar.gz"
+  sha256 "29f5b702f532f345270e2f7bb8b01ea07dbc6892e34ec8c97a180002794684e3"
   license "MIT"
   head "https://github.com/asdf-vm/asdf.git", branch: "master"
 
@@ -12,22 +12,28 @@ class Asdf < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2755a56914e02b70ecb080a9c7923252eb556d0f4e1831054217cd9c280144e7"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2755a56914e02b70ecb080a9c7923252eb556d0f4e1831054217cd9c280144e7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2755a56914e02b70ecb080a9c7923252eb556d0f4e1831054217cd9c280144e7"
-    sha256 cellar: :any_skip_relocation, sonoma:        "361fc9c9cd741886725d249116b97e54b5179afa8bfad181f2dd6de43c62498b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8d4bf5331ed531f43d7a0e5293138c50e2f8115cb80ca44194edab4d30a697f5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ed50651cba368e74c59aa7e99205831c0002e976dc7cfb1fb88c8ba47dcaf359"
+    manifest_sha256 "5bb88c08613194a6dea142abd7ec2b43cf20c2e3bfd6ed492daf7b1069545aa8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "11395793631019858ca30d90a18dc1a91d2d73312d01365488d03f8c3a641fbd"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "11395793631019858ca30d90a18dc1a91d2d73312d01365488d03f8c3a641fbd"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "11395793631019858ca30d90a18dc1a91d2d73312d01365488d03f8c3a641fbd"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "eb4859574064a3e8ba599b447ee8d96853b02c62f4692ffbf1a7398f6db5642d"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "73c846eac2f880bd73f8675780a30ffd43ef151febc5a50333a3cd66760bfd9f"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     # fix https://github.com/asdf-vm/asdf/issues/1992
     # relates to https://github.com/Homebrew/homebrew-core/issues/163826
     ENV["CGO_ENABLED"] = OS.mac? ? "1" : "0"
 
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.version=#{version}"), "./cmd/asdf"
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}"), "./cmd/asdf"
     generate_completions_from_executable(bin/"asdf", "completion")
     libexec.install Dir["asdf.*"]
   end

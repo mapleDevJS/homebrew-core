@@ -1,29 +1,30 @@
 class Urx < Formula
   desc "Extracts URLs from OSINT Archives for Security Insights"
-  homepage "https://github.com/hahwul/urx"
-  url "https://github.com/hahwul/urx/archive/refs/tags/0.9.0.tar.gz"
-  sha256 "a0e711229d26dc88682d383b656c8e2eb17a63b8316a94f1b69c090e79ea43cd"
+  homepage "https://urx.hahwul.com"
+  url "https://github.com/hahwul/urx/archive/refs/tags/0.11.0.tar.gz"
+  sha256 "ff8f5d9bbd4c3ca1c3cdafb17a4742bc0f8a132ca2edc9b76d9c871af3cb4dec"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "865f128ab19987d17236c1555768a52dcc5e5372a4440311b8e5f6713f1099c7"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "36cc8d2ead79e4aa553b4ecee1fe09329a0030bb4aac954cb409121492f27a39"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "49aee02616032da6bf8bd44d807e865aee40b33a8c0c18d7b0fe22f4fa3d9923"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9460b73fd81f82ba9000d80736b1a55c2199e8356f91ea3c36cbde4e8b95157e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5b714988c3733c987a0c3178f8b6efba31f683c704f89b20efdd0ba9988e28d9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8eaf1b6bfe9e371e1005a9659125ecf545cb6c18dfbee03d0a853d355da240fb"
+    manifest_sha256 "2aac8aaae7daf3dc39c33b0b146d9a76b3d255f4646e608a3e673d6c5dacf6ec"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b7926fa5f1e35a4ce2cebc4f524094c0330fb219cc34603988bad470d1d9fe41"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f82e46383b5606735a9967c4cff334a1a1c39322c4720ac05d41cae483c7d0b9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "fdf94721cf7a4b18c9df53faf8ccc96e6dfa0e046289b06555280cb761176173"
+    sha256 cellar: :any,                 arm64_linux:       "442d16eec1c295dc6f126ac2307b487b4d4363f2f97ce0445b0aec566ee5956a"
+    sha256 cellar: :any,                 x86_64_linux:      "d36ed6bba8077396faeaa99011b7a0814f68b619483a150abaffb8e09753df51"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  on_linux do
-    depends_on "openssl@3"
+
+  # `test do` block queries Common Crawl and a remote sitemap.
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
-
     system "cargo", "install", *std_cargo_args
   end
 

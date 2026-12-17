@@ -1,22 +1,28 @@
 class CargoAuditable < Formula
   desc "Make production Rust binaries auditable"
   homepage "https://github.com/rust-secure-code/cargo-auditable"
-  url "https://github.com/rust-secure-code/cargo-auditable/archive/refs/tags/v0.7.4.tar.gz"
-  sha256 "4ce3fefc10d704db496c8701d8b2c8623abfbf5af1c673ff607fd1afa6c68052"
+  url "https://github.com/rust-secure-code/cargo-auditable/archive/refs/tags/v0.7.8.tar.gz"
+  sha256 "42dc4181cccccac38b38d877febece32e324c3f72b2664c628113c1686926adc"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/rust-secure-code/cargo-auditable.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f3fce86e8db8ffe764d2ba4316d86dd1ee8ae2947f581e29e43c0a2730e09359"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c27346d4bcda316d8618b7e7b88ca673ba24d2df3c0c96c30360af2c2f61417b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a9748e63e96fe055d2eac69a31e1117269f69be8052f09e71969802543e47deb"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5bd3dbb96e21148f93e8f20fa136ab151c325bc850d2e776c2e9781015f625da"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "df75796af0beced442d90fcf41d5849174d05acabf8b9c282b29ba48aa3d52a9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4e1c83ef6cd06c3df7d29e57937050e2779c90d08d18ff316c422f08a05d4edf"
+    manifest_sha256 "43cdf9df6c1a7022fd637db16970497ef0d4eaca9d2217ff51c98a849aa81e21"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "325f720916da4a4f344149ba23c13decaa8dde70511f43b32f8173e390dba131"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3e87873e6f081d6e31946a0590feb4d9b36b683b18247a2c8ed0c81b7b8280d0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a8411069c9dbf7a51929217467238d49493eef3e2aa7a8d5bf3922d62506eec0"
+    sha256 cellar: :any,                 arm64_linux:       "5f74eeeb8bc9c23c5b670f45125b2b2062c51e5870e0b1113de23d92f2af4d2b"
+    sha256 cellar: :any,                 x86_64_linux:      "2f61483a342ee9343cee74f0ac1863b3f9396d11d428fd41efabc07b3c4fdad1"
   end
 
   depends_on "rust" => :build
   depends_on "rustup" => :test
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "cargo-auditable")
@@ -26,7 +32,7 @@ class CargoAuditable < Formula
   test do
     # Show that we can use a different toolchain than the one provided by the `rust` formula.
     # https://github.com/Homebrew/homebrew-core/pull/134074#pullrequestreview-1484979359
-    ENV.prepend_path "PATH", Formula["rustup"].bin
+    ENV.prepend_path "PATH", formula_opt_bin("rustup")
     system "rustup", "set", "profile", "minimal"
     system "rustup", "default", "beta"
 

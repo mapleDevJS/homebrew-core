@@ -1,8 +1,8 @@
 class GoSizeAnalyzer < Formula
   desc "Analyzing the dependencies in compiled Golang binaries"
-  homepage "https://github.com/Zxilly/go-size-analyzer"
-  url "https://github.com/Zxilly/go-size-analyzer/archive/refs/tags/v1.12.0.tar.gz"
-  sha256 "d5276c378d58f11f34bde4b12ec6fd1a9b9e9a22374abcb80b58eeff6e9c539b"
+  homepage "https://gsa.zxilly.dev/"
+  url "https://github.com/Zxilly/go-size-analyzer/archive/refs/tags/v1.15.0.tar.gz"
+  sha256 "6a1f942df8d6f320cd0ed39467a5a2b1975e18eb55b882ce55f0edeb28b88fa1"
   license "AGPL-3.0-only"
   head "https://github.com/Zxilly/go-size-analyzer.git", branch: "master"
 
@@ -12,30 +12,45 @@ class GoSizeAnalyzer < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "75244bc0bdddab0344658695825f387d21e2ee409b0ea25b5f7dcd27da9f324e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "345b29acb158ce911270583f72a6edbb3aac9871087308b1349f07e5b7e2ea6e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7a936db277ffc6dcb30cdc02cd1452224e755e9fa723b6b72d1cfcee47305f67"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1a4d2a983340a6e6f3da84fc50613be699653a65c52d8a7a50d62f933a957686"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "68056c7d54ff9d58a5b299f00bd69b1719f37162135c82948734986e80da987f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "759547c4fa20e347784a7cdb03d618decd515e6da3bb6978cc1ebfcb4a81eab0"
+    manifest_sha256 "2262a59690f2e861d7947eb26aa15089f5a1aeacc08c3e580097476ecfcc30a4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b2cbf145bea30bc89480de6e97cfbd450c8e72044cdb5f783f69795a9c125995"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4630aa7d193522d54911675d5794505640a57a71b8bc221bb68402566f483540"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c845a41072537a2c7d7578f54474b3912ca85e2a16c74f384a89f950562256a4"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "80d57a255382241e55ef6a7406a27d9e7720653bfdb82ef290a87f61cad15986"
+    sha256 cellar: :any,                 x86_64_linux:      "e0128d2ea9d760b75835a35c0a8dfdd205e9f3e4ed12ba9e3df3d5566a2946dd"
   end
 
   depends_on "go" => [:build, :test]
   depends_on "node" => :build
-  depends_on "pnpm" => :build
+  depends_on "pnpm@10" => :build # frozen build (default on CI) needs upstream changes for pnpm 11
 
   conflicts_with "gwenhywfar", because: "both install `gsa` binaries"
 
+  deny_network_access!
+
+  def fetch
+    # Prevent pnpm from downloading another copy due to `packageManager` feature
+    odie "Switch to `pnpm with current`!" if deps.map(&:name).exclude?("pnpm@10")
+    (buildpath/"ui/pnpm-workspace.yaml").write <<~YAML
+      managePackageManagerVersions: false
+    YAML
+
+    system "pnpm", "--dir", "ui", "fetch"
+    system "go", "mod", "download"
+  end
+
   def install
-    system "pnpm", "--dir", "ui", "install"
+    system "pnpm", "--offline", "--dir", "ui", "install", "--frozen-lockfile"
     system "pnpm", "--dir", "ui", "build:ui"
 
     mv "ui/dist/webui/index.html", "internal/webui/index.html"
 
+    # Set experimental feature for go
+    ENV["GOEXPERIMENT"] = "jsonv2"
+
     ldflags = %W[
-      -s -w
       -X github.com/Zxilly/go-size-analyzer.version=#{version}
-      -X github.com/Zxilly/go-size-analyzer.buildDate=#{Time.now.iso8601}
+      -X github.com/Zxilly/go-size-analyzer.buildDate=#{time.iso8601}
       -X github.com/Zxilly/go-size-analyzer.dirtyBuild=false
     ]
 

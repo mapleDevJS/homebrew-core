@@ -1,10 +1,9 @@
 class DsdaDoom < Formula
   desc "Fork of prboom+ with a focus on speedrunning"
   homepage "https://github.com/kraflab/dsda-doom"
-  url "https://github.com/kraflab/dsda-doom/archive/refs/tags/v0.29.4.tar.gz"
-  sha256 "f866db79381862080718668f582b0f358811a016db17680e507abb9250afbea5"
+  url "https://github.com/kraflab/dsda-doom/archive/refs/tags/v0.30.2.tar.gz"
+  sha256 "702fa19d03bc386f02b0126f7042888c320baa6a293ce2b5793877efc34c8076"
   license "GPL-2.0-only"
-  revision 1
   head "https://github.com/kraflab/dsda-doom.git", branch: "master"
 
   livecheck do
@@ -13,13 +12,12 @@ class DsdaDoom < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "8701e733a61839e8a4dd604f981070c7767340ee1d631e59b359cf6e1956c008"
-    sha256 arm64_sequoia: "3aac3390bc253c004d90862f0d3f255f7b8040a006580fb537e6073bc61e9896"
-    sha256 arm64_sonoma:  "034195036cc006dcbd1f2421411e96e9d25e37550c726f06043ac3572e03f932"
-    sha256 sonoma:        "4ff911beb7b369f23aaeaff11085d13c82415489a7b602f8049ee7608bf97c82"
-    sha256 arm64_linux:   "abaabc928dea3ce2cdd7a7ee142f20d7abf49d1abb0ea2b86cf0ca86afe6acec"
-    sha256 x86_64_linux:  "d5c2769b080becbee945530cb009a8f67557ed78447bd39b26d32c1f698e90b8"
+    manifest_sha256 "4bfba54299ad535c1d17783ca668be088ea23e282c315100dd0225687e27fd5d"
+    sha256 arm64_golden_gate: "b8b562f8c053ec88e9a1c84d366239b8d879c41c32c44466a07d8155f1c4c4de"
+    sha256 arm64_tahoe:       "ca6b0b76e95ce634d6f0f758650271bb5afab5e6d8a24b241474bb830aadfefd"
+    sha256 arm64_sequoia:     "84a71df699809e4b7d011ae6c0434154ccca51484322a02f417add2e44cc5241"
+    sha256 arm64_linux:       "bda0c1360714e0e98d89308befca53e366efd4359705e599b56a9f4747bc5e40"
+    sha256 x86_64_linux:      "65f20c02493399c59af987b770ad88685f193ce7f7952eebde202dca6762e1a8"
   end
 
   depends_on "cmake" => :build
@@ -32,7 +30,7 @@ class DsdaDoom < Formula
   depends_on "libzip"
   depends_on "mad"
   depends_on "portmidi"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "sdl2_image"
   depends_on "sdl2_mixer"
 
@@ -45,6 +43,8 @@ class DsdaDoom < Formula
   def doomwaddir(root)
     root/"share/games/doom"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", "prboom2", "-B", "build",
@@ -60,10 +60,29 @@ class DsdaDoom < Formula
                     *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
+
+    (libexec/"post-install").write <<~SH
+      #!/bin/sh
+      set -e
+      parent="#{HOMEBREW_PREFIX}/share/games"
+      if [ -L "$parent" ]; then
+        original="$(cd "$parent" && pwd -P)"
+        rm "$parent"
+        mkdir -p "$parent"
+        if [ -d "$original" ]; then
+          for child in "$original"/* "$original"/.[!.]* "$original"/..?*; do
+            [ -e "$child" ] || [ -L "$child" ] || continue
+            ln -s "$child" "$parent/$(basename "$child")"
+          done
+        fi
+      fi
+      mkdir -p "$parent/doom"
+    SH
+    chmod 0755, libexec/"post-install"
   end
 
-  def post_install
-    doomwaddir(HOMEBREW_PREFIX).mkpath
+  post_install_steps do
+    run "post-install", base: :libexec
   end
 
   def caveats

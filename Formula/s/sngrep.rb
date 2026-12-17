@@ -1,17 +1,17 @@
 class Sngrep < Formula
   desc "Command-line tool for displaying SIP calls message flows"
   homepage "https://github.com/irontec/sngrep"
-  url "https://github.com/irontec/sngrep/releases/download/v1.8.3/sngrep-1.8.3.tar.gz"
-  sha256 "794224f4cd08978a6115a767e9945f756fdf7cbc7c1a34eabca293e0293b21b8"
-  license "GPL-3.0-or-later" => { with: "openvpn-openssl-exception" }
+  url "https://github.com/irontec/sngrep/releases/download/v1.10.1/sngrep-1.10.1.tar.gz"
+  sha256 "ea7c0d19a9a9bc43f475483680142cd63696cc387130a3edbe47e725c112487f"
+  license "GPL-3.0-or-later" => { with: "cryptsetup-OpenSSL-exception" }
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "061db6e59e8b46db369feba26f33ad4d50082baf87580affeff0bdfbcb42f566"
-    sha256 cellar: :any,                 arm64_sequoia: "7cff7081ff7899992673f68269bfafa11e62a143b39c9de3ad9731136ae72123"
-    sha256 cellar: :any,                 arm64_sonoma:  "d128fa1a31902c76abfb557e18552670b54087cec17a9a32d7599ba93ad251f8"
-    sha256                               sonoma:        "dd3ceac2f13d770f905b245f456f553fc6d0aa3335cb1513f28efa21068fff91"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c5a86128da8d87abf69575b2dbd298c2e2a75e3ccbe88b14624df356e723bbe6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2ab8d1e61cb58f5ab80ee2e230da31057941225c29cf867d176ca70ef3123da2"
+    manifest_sha256 "a0bb710ff2e829ad52dc4ed6f6da0bf793ecefc395a8a6cc27e8818b525e396b"
+    sha256 cellar: :any, arm64_golden_gate: "da2f8119d562e1399510c1d1f661eeec686d2dd6095ce598f5e5d646e2d3afba"
+    sha256 cellar: :any, arm64_tahoe:       "638928d372adf29556bb21a47f4e4c7f50ce0d7468d546e2a8218bf880d52c78"
+    sha256 cellar: :any, arm64_sequoia:     "3185017d6af7195b85b079d78b2148807b5ae4bc3bd48aaa632947d5934c23f7"
+    sha256 cellar: :any, arm64_linux:       "a398e4342aa8128df2639b85405f6a1c32d9e4c127677662a7e7da20830d3e86"
+    sha256 cellar: :any, x86_64_linux:      "bc21c2ae32ad0a30331f839e4680b37c8e458aa3338cd277076d4216a86b2390"
   end
 
   depends_on "autoconf" => :build
@@ -19,19 +19,14 @@ class Sngrep < Formula
   depends_on "pkgconf" => :build
 
   depends_on "ncurses"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "libpcap"
 
-  on_linux do
-    depends_on "libgcrypt"
-  end
+  deny_network_access!
 
   def install
-    # Fix compile with newer Clang
-    ENV.append_to_cflags "-Wno-implicit-function-declaration" if DevelopmentTools.clang_build_version >= 1403
-
-    ENV.append_to_cflags "-I#{Formula["ncurses"].opt_include}/ncursesw" if OS.linux?
+    ENV.append_to_cflags "-I#{formula_opt_include("ncurses")}/ncursesw" if OS.linux?
 
     system "./bootstrap.sh"
     system "./configure", "--disable-silent-rules",

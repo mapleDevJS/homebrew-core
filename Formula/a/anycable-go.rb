@@ -1,8 +1,8 @@
 class AnycableGo < Formula
   desc "WebSocket server with action cable protocol"
-  homepage "https://github.com/anycable/anycable"
-  url "https://github.com/anycable/anycable/archive/refs/tags/v1.6.12.tar.gz"
-  sha256 "c6d63143de21970c10ced2ef2d4b70eca8bfbef7d398419adbd05695ef478fc6"
+  homepage "https://anycable.io"
+  url "https://github.com/anycable/anycable/archive/refs/tags/v1.6.23.tar.gz"
+  sha256 "35de0b0f73398c62466bcfd9d13d0c1c931d77eb7fae3ac8559f7c80d17a2d21"
   license "MIT"
   head "https://github.com/anycable/anycable.git", branch: "main"
 
@@ -12,21 +12,24 @@ class AnycableGo < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e954c4e618512aa9c78010a32ce7d40526fe274eae8c0df5c28429d8192b36c0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e954c4e618512aa9c78010a32ce7d40526fe274eae8c0df5c28429d8192b36c0"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e954c4e618512aa9c78010a32ce7d40526fe274eae8c0df5c28429d8192b36c0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7ed4d2b742b9601c39a22c56ecd1cc96cbc47663e01f5af26b0b6ba3671140b3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "52dbfc38b601245c7a85b7070af0b8f9dcaa241ac67bf2f8e286a2067b71dbba"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "45e94a5e316d515df89e3c6b92659e77c9db671d89ae6dcaf163c33274000129"
+    manifest_sha256 "a3b116e09cd181c1a05460974473f98098cb8abf47d6fc1c6e8b853f11385e79"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7266915c9463675bd95964caab6c341054cc9cf9864e896e8590c523094c6028"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7266915c9463675bd95964caab6c341054cc9cf9864e896e8590c523094c6028"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7266915c9463675bd95964caab6c341054cc9cf9864e896e8590c523094c6028"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "29c0e9507767f4fb12869ea31e9c4de344b70647296c3bbcc47830e4c8d22acf"
+    sha256 cellar: :any,                 x86_64_linux:      "87ab1a0a2ca26ca2121c9c9640492fa10b77164b9f907c9e47b6a6dd37598dfe"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %w[
-      -s -w
-    ]
-    ldflags << if build.head?
+    ldflags = if build.head?
       "-X github.com/anycable/anycable/utils.sha=#{version.commit}"
     else
       "-X github.com/anycable/anycable/utils.version=#{version}"
@@ -37,12 +40,9 @@ class AnycableGo < Formula
 
   test do
     port = free_port
-    pid = spawn bin/"anycable-go", "--port=#{port}"
-    sleep 1
-    sleep 2 if OS.mac? && Hardware::CPU.intel?
-    output = shell_output("curl -sI http://localhost:#{port}/health")
-    assert_match(/200 OK/m, output)
-  ensure
-    Process.kill("HUP", pid)
+    with_test_process(bin/"anycable-go", "--host=127.0.0.1", "--port=#{port}") do
+      output = shell_output("curl -sSI --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:#{port}/health")
+      assert_match "200 OK", output
+    end
   end
 end

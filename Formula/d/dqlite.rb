@@ -1,13 +1,14 @@
 class Dqlite < Formula
   desc "Embeddable, replicated and fault-tolerant SQLite-powered engine"
-  homepage "https://dqlite.io"
-  url "https://github.com/canonical/dqlite/archive/refs/tags/v1.18.5.tar.gz"
-  sha256 "491a460ba61282447faeba75238c9d0e461cbd743a84f122417ae6507c455868"
+  homepage "https://canonical.com/dqlite"
+  url "https://github.com/canonical/dqlite/archive/refs/tags/v1.18.8.tar.gz"
+  sha256 "09a4b6f498943bafdc3cd2455b698e85c60bebf8663dcb6734fdc685e901a1c7"
   license "LGPL-3.0-only"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "e9364da2df2f613b1fb2fbfca0c78faab1578b9085b8128ebc32bc7c22934fe1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "5c5961a37d4bb0127ac28d0d94445deb15737164321f5f2bc5621a37f1a029ae"
+    manifest_sha256 "9fc475b13d7f5d4159bd59ce5baf404d7a34f5c91df34c3c5dd864b7c9a59324"
+    sha256 cellar: :any, arm64_linux:  "d9f030049616e01621ac30642c6fc09f99ed887be08feaf00ef6d53a67d853d1"
+    sha256 cellar: :any, x86_64_linux: "9ec7579c9fc1d0ac5bb5f38678b1ae8324b18a28ecdca5a62492624ea22344e5"
   end
 
   depends_on "autoconf" => :build
@@ -20,6 +21,13 @@ class Dqlite < Formula
   depends_on "lz4"
   depends_on "sqlite"
 
+  resource "dqlite-demo", :test do
+    url "https://raw.githubusercontent.com/canonical/go-dqlite/2425f137a185a27e2b2fee7c2cb5f97d459e695d/cmd/dqlite-demo/dqlite-demo.go"
+    sha256 "302890eb50419e7fee4d8c5dc27a77353ed7e9d9047f65e872def971fd3ef178"
+  end
+
+  allow_network_access! :test
+
   def install
     ENV["CGO_ENABLED"] = "1" if Hardware::CPU.arm?
 
@@ -30,11 +38,6 @@ class Dqlite < Formula
 
   test do
     ENV["CGO_ENABLED"] = "1" if Hardware::CPU.arm?
-
-    resource "dqlite-demo" do
-      url "https://raw.githubusercontent.com/canonical/go-dqlite/2425f137a185a27e2b2fee7c2cb5f97d459e695d/cmd/dqlite-demo/dqlite-demo.go"
-      sha256 "302890eb50419e7fee4d8c5dc27a77353ed7e9d9047f65e872def971fd3ef178"
-    end
 
     (testpath/"testproject").mkpath
     (testpath/"testproject").install resource("dqlite-demo")

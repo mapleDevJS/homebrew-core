@@ -1,24 +1,30 @@
 class EfmLangserver < Formula
   desc "General purpose Language Server"
   homepage "https://github.com/mattn/efm-langserver"
-  url "https://github.com/mattn/efm-langserver/archive/refs/tags/v0.0.56.tar.gz"
-  sha256 "6b2c44c904a0a3c54909688ccebc8ca32bba319abbd7f6a8a26590a6359e4950"
+  url "https://github.com/mattn/efm-langserver/archive/refs/tags/v0.0.58.tar.gz"
+  sha256 "0e3c111ce6b2382703482c027439cc0a7df12f94acd0de2d087d323e9acd8049"
   license "MIT"
   head "https://github.com/mattn/efm-langserver.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ba4fff52f0034987c392a947853d93e874376f575c4abbbac224e0a60ca694f3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ba4fff52f0034987c392a947853d93e874376f575c4abbbac224e0a60ca694f3"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ba4fff52f0034987c392a947853d93e874376f575c4abbbac224e0a60ca694f3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "18553b3aabe22c67ca3f5880b51e3072e8c92d5bce83a60267b53b3daee032b6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "44141d8853b027305d2f7fe25403f841a1df68850375fdb7811c2b48a0b5ff2b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a4498e74e5258997cef6eca090ee7f75e33f4f8e761c906fda78a407ad871821"
+    manifest_sha256 "0c5ce71d7e46e1f6f4349a1ec7dd961991d55b1f349a15bb4a524f1bcc6471a5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "dc8598164efb88063ad84574a8185d84e57a93968b38d13469769d335c28045b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "dc8598164efb88063ad84574a8185d84e57a93968b38d13469769d335c28045b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "dc8598164efb88063ad84574a8185d84e57a93968b38d13469769d335c28045b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f2dfd957a89f397731d6feceaa8c512bbee9b23cf0baf7bbf6fc072e3ece518e"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "033e56f9fe235c6bf51a0cdbdf3c6d263f99803b00954735635d00700e12d931"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
   end
 
   test do
@@ -31,7 +37,7 @@ class EfmLangserver < Formula
           - lint-command: "flake8 --stdin-display-name ${INPUT} -"
             lint-stdin: true
     YAML
-    output = shell_output("#{bin}/efm-langserver -c #{testpath/"config.yml"} -d")
+    output = shell_output("#{bin}/efm-langserver -c #{testpath}/config.yml -d")
     assert_match "version: 2", output
     assert_match "lint-command: flake8 --stdin-display-name ${INPUT} -", output
   end

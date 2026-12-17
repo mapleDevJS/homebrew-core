@@ -1,38 +1,39 @@
 class BazelRemote < Formula
   desc "Remote cache for Bazel"
   homepage "https://github.com/buchgr/bazel-remote/"
-  url "https://github.com/buchgr/bazel-remote/archive/refs/tags/v2.6.1.tar.gz"
-  sha256 "7e554caa4c9c7033459acc053ee8470208012223e72c81aabe2b48fb0e6c3fbc"
+  url "https://github.com/buchgr/bazel-remote/archive/refs/tags/v2.6.4.tar.gz"
+  sha256 "b717b9724127f673e847de4f1a757671b800f5772ee63a148cb04183eeb66b42"
   license "Apache-2.0"
   head "https://github.com/buchgr/bazel-remote.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2938e4a481635cdd39a709bea02ae00526d5a787f650e8f48580f7dd54d6680d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f178f73163a7e5ce8c6e9e62d2d908d0a7c625f1e328503bd3b5aad8fe323145"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "95ae768b03b5831ff2354090c2b35868184f7d6ae1f979e9a29c138697b12c66"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5146c3be66190b6c9261402cd452e5b76599a4c585d279eb287ae762035ccdf1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6130ae2d7c9df9b569c8ec35f5348ddb9386723a4c203872ce3f2ee3fdb4d0e4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f0fcc2d87fe990f1c6cc2385e2f10a08a9e16580282782ea0fcde57725284680"
+    manifest_sha256 "4dc0d318270c45904434def77938de955659a5ec3522d1c001d8dca1053b6f9b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "cf3efbae3bf7f9892e0562be8305ba6f9c60c30ecda3a26e6c01e1641a0bac2a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "71c7ee727cd4039693b067a9b05e79b721c8016c0278b5c1c154f93641a15239"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "99964b04e4b93d0d888bb30bfc7cb15ec8743bf92b52b8952dd6005c1c33dd48"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "5192a97b6590ff212acf4b882fbfc0eb152a87219a25d8dd66e5c8338f5bd753"
+    sha256 cellar: :any,                 x86_64_linux:      "b1960915ff290394492956a6d2da84eb1fd3aaa859a6a57c666e6722a67ab1d8"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.gitCommit=#{version}"
-    system "go", "build", *std_go_args(ldflags:)
+    system "go", "build", *std_go_args(ldflags: "-X main.gitCommit=#{version}")
   end
 
   test do
     ENV["BAZEL_REMOTE_DIR"] = "test"
     ENV["BAZEL_REMOTE_MAX_SIZE"] = "10"
 
-    begin
-      pid = spawn bin/"bazel-remote"
+    with_test_process(bin/"bazel-remote", signal: "INT") do
       sleep 2
       assert_path_exists testpath/"test", "Failed to create test directory"
-    ensure
-      Process.kill("SIGINT", pid)
-      Process.wait(pid)
     end
   end
 end

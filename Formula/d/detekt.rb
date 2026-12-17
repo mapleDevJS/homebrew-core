@@ -1,20 +1,23 @@
 class Detekt < Formula
   desc "Static code analysis for Kotlin"
-  homepage "https://github.com/detekt/detekt"
+  homepage "https://detekt.dev"
   url "https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8-all.jar"
   sha256 "2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1"
   license "Apache-2.0"
 
   livecheck do
-    url :homepage
+    url :stable
     regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
   bottle do
+    manifest_sha256 "e2cdb722a2af1691fd098ce168dbd800da752e906f154caba77f970b92f8da4d"
     sha256 cellar: :any_skip_relocation, all: "37152acb3b7195f62c6e972c3deb2d8423a59f907e1e3452a94628c6e4023ea0"
   end
 
   depends_on "openjdk@21"
+
+  deny_network_access!
 
   def install
     libexec.install "detekt-cli-#{version}-all.jar"

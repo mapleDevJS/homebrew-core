@@ -1,8 +1,8 @@
 class Crow < Formula
   desc "Fast and Easy to use microframework for the web"
   homepage "https://crowcpp.org"
-  url "https://github.com/CrowCpp/Crow/archive/refs/tags/v1.3.2.tar.gz"
-  sha256 "82926bba66a48fa8dd0165cbc1f1b96b6dc9c3e56d08d318d901196e13eccf1a"
+  url "https://github.com/CrowCpp/Crow/archive/refs/tags/v1.3.5.tar.gz"
+  sha256 "4783bb3522b1de2e6300efd337ac2e234fa8f7fe9853131ee53ee47bf90cf03f"
   license "BSD-3-Clause"
   head "https://github.com/CrowCpp/Crow.git", branch: "master"
 
@@ -12,11 +12,14 @@ class Crow < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "ea8ea782dc4dfa04e0be6da9cf4755adf6fc93ae84674fde27fa8c049b59ddcb"
+    manifest_sha256 "caf02fc4ec04d54c8165facf9671fff6f53f3c14da5077daed7b050ff2024189"
+    sha256 cellar: :any_skip_relocation, all: "ff555a0376db9bf4a757267a399d54936323076a05e91c99a21948d3ec4819bb"
   end
 
   depends_on "cmake" => :build
   depends_on "asio"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build",

@@ -1,9 +1,9 @@
 class Mpich < Formula
   desc "Implementation of the MPI Message Passing Interface standard"
   homepage "https://www.mpich.org/"
-  url "https://www.mpich.org/static/downloads/5.0.0/mpich-5.0.0.tar.gz"
-  mirror "https://fossies.org/linux/misc/mpich-5.0.0.tar.gz"
-  sha256 "e9350e32224283e95311f22134f36c98e3cd1c665d17fae20a6cc92ed3cffe11"
+  url "https://www.mpich.org/static/downloads/5.0.2/mpich-5.0.2.tar.gz"
+  mirror "https://github.com/pmodels/mpich/releases/download/v5.0.2/mpich-5.0.2.tar.gz"
+  sha256 "928c2f18d350a91443fe8024ad01ce2c6009e9c551e0a73e797fc567f119137d"
   license "mpich2"
 
   livecheck do
@@ -12,12 +12,12 @@ class Mpich < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "cddd7243c9fc14d85739eb391df96403eacd14858dedd6c26860c40f541d21d4"
-    sha256 cellar: :any,                 arm64_sequoia: "9ac8e014021c59e7e9398546d331ee23bdabd8834bff814cd2b24089d0456242"
-    sha256 cellar: :any,                 arm64_sonoma:  "1af6d998ddf081cdcbd71e5c94889ffb1717cf4ffe1f135c979f61f978f387be"
-    sha256 cellar: :any,                 sonoma:        "53d20db6489f7d0926a3a2de398fe7aa0ee3c8fd001626cd05a6b5a4212b8b5e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "22ecf35c9bbbdf4349cbd7fe58ce4a960795f3a0cace045294e63d4371a87130"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "efd3020248992ffe6f2c3f1104022f140d516628990ebf4ac4bc0207273da3e6"
+    manifest_sha256 "f8097e833e05f5856e45cf4bf76129226b28beff5f25e5007cb496bea0bf6613"
+    sha256 cellar: :any, arm64_golden_gate: "7fa7d793d7ef08522a15208bac4a4b8ef9d2d716dcb602cb1f91c3f6cb7f86e2"
+    sha256 cellar: :any, arm64_tahoe:       "8d59adbbb2547d363b71121c4eb7e7fd52ada889332dd1fcd7e1251f1d688710"
+    sha256 cellar: :any, arm64_sequoia:     "932cc239fdbbd5b75f644c5f1271a7d24e6f331f6648fae54ba0180e9ecfd479"
+    sha256 cellar: :any, arm64_linux:       "1d9b96a6fc6ba36227116cee5017ae2faf5e60b763b14926e170c3315f5950fd"
+    sha256 cellar: :any, x86_64_linux:      "6cb3a31b31f2614fad70ff761a048404c71ae10123d84d98516cd38d4b6d07ff"
   end
 
   head do
@@ -44,6 +44,8 @@ class Mpich < Formula
 
   conflicts_with "open-mpi", because: "both install MPI compiler wrappers"
 
+  allow_network_access! :test
+
   def install
     if build.head?
       # ensure that the consistent set of autotools built by homebrew is used to
@@ -59,7 +61,7 @@ class Mpich < Formula
       --enable-g=dbg
       --enable-romio
       --enable-shared
-      --with-hwloc=#{Formula["hwloc"].opt_prefix}
+      --with-hwloc=#{formula_opt_prefix("hwloc")}
       --with-pm=hydra
       --prefix=#{prefix}
       --mandir=#{man}
@@ -70,7 +72,7 @@ class Mpich < Formula
     if OS.linux?
       # Use libfabric https://lists.mpich.org/pipermail/discuss/2021-January/006092.html
       args << "--with-device=ch4:ofi"
-      args << "--with-libfabric=#{Formula["libfabric"].opt_prefix}"
+      args << "--with-libfabric=#{formula_opt_prefix("libfabric")}"
     end
 
     system "./configure", *args

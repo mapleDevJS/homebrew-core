@@ -1,8 +1,8 @@
 class LandoCli < Formula
   desc "Cli part of Lando"
   homepage "https://docs.lando.dev/cli"
-  url "https://github.com/lando/core/archive/refs/tags/v3.26.2.tar.gz"
-  sha256 "ae08ffd64fd558af43b4ce4cbb0996550ac3c1e7d89713544e7519922be2e2da"
+  url "https://github.com/lando/core/archive/refs/tags/v3.26.9.tar.gz"
+  sha256 "0e552b37ed2a38e6cc1467ed170bad9781b2eba4302545661dc00e6981a2456c"
   license "MIT"
   head "https://github.com/lando/core.git", branch: "main"
 
@@ -12,15 +12,19 @@ class LandoCli < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1874c04bb99e224f34e6227389e226ec15c85a623c29dbc301343f13bce4107f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1874c04bb99e224f34e6227389e226ec15c85a623c29dbc301343f13bce4107f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1874c04bb99e224f34e6227389e226ec15c85a623c29dbc301343f13bce4107f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1874c04bb99e224f34e6227389e226ec15c85a623c29dbc301343f13bce4107f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "048f67620bae8ac7f9d90a99cf9b74eb3915af1118f10b709bf1c69d47468b3e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "048f67620bae8ac7f9d90a99cf9b74eb3915af1118f10b709bf1c69d47468b3e"
+    manifest_sha256 "405363881d275a23d37f27b1a2b78b6bb29cbddc9681116087950ba375386a76"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0ef94e0a91d24dec7cd9ec3238ffbfc004dbdc7eb1c98c8221f1151003e53370"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "48514fa0c92ef770de24b85dc19dd2364f1a54fa8a3f4ae4675998ecc1ec934a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "48514fa0c92ef770de24b85dc19dd2364f1a54fa8a3f4ae4675998ecc1ec934a"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "48514fa0c92ef770de24b85dc19dd2364f1a54fa8a3f4ae4675998ecc1ec934a"
+    sha256 cellar: :any_skip_relocation, sonoma:            "48514fa0c92ef770de24b85dc19dd2364f1a54fa8a3f4ae4675998ecc1ec934a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f63020fe76bb1e48d488562506c947b90e3251b4100c6fcc1cda59754a3c7d4c"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "f63020fe76bb1e48d488562506c947b90e3251b4100c6fcc1cda59754a3c7d4c"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

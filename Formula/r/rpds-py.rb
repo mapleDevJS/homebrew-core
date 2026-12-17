@@ -1,41 +1,41 @@
 class RpdsPy < Formula
-  include Language::Python::Virtualenv
-
   desc "Python bindings to Rust's persistent data structures"
   homepage "https://rpds.readthedocs.io/en/latest/"
-  url "https://files.pythonhosted.org/packages/20/af/3f2f423103f1113b36230496629986e0ef7e199d2aa8392452b484b38ced/rpds_py-0.30.0.tar.gz"
-  sha256 "dd8ff7cf90014af0c0f787eea34794ebf6415242ee1d6fa91eaba725cc441e84"
+  url "https://files.pythonhosted.org/packages/42/68/3bd46b8a5e01d3c2ebdf9c5e9497912e3fe0cde02bac21a7130ca866e403/rpds_py-2026.9.1.tar.gz"
+  sha256 "4793ef7f78268b124b73fa933440f01d258bbae01de9fa53e9080c9ab0425a12"
   license "MIT"
+  revision 1
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "715388516c58816ba10a5458011fb92a77970c58544d4167c6e36de71b193f6e"
-    sha256 cellar: :any,                 arm64_sequoia: "bd16aebf97d58de866e2041ee66bcca16c9f55a652100f9514cc0d313b8803fd"
-    sha256 cellar: :any,                 arm64_sonoma:  "6e1ce5a078da634180ffd96bebf737afab0967954852a16c90f733f2eb858138"
-    sha256 cellar: :any,                 sonoma:        "3808dbe98500333e04280e14b13b13eaf99d72273ed0080dcc2d2f69debe7044"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1f51f49db0cdc7e4096374c349e02cca662493409941321c9a5975cfcc3c25ab"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1e2de518db42c0db26a5d5bc60bca0af22ed32d44043bf6bb42755213523a659"
+    manifest_sha256 "80668513c736cca992c529a695ebe6b6a82d40058d5f76a610c50e52892b46cc"
+    sha256 cellar: :any, arm64_golden_gate: "a154a5dfe03e74b4c9e234b03857192b03d6481ed8778cdb10153520cdf71eb0"
+    sha256 cellar: :any, arm64_tahoe:       "cda0d16b742cbd255f000cec01112f8355b1dcd38d5b8258559867c0e69e4922"
+    sha256 cellar: :any, arm64_sequoia:     "7d5a8f7549ab54ef273b015bdb5c954f06854f2b15f42eba37a715023ed3d63d"
+    sha256 cellar: :any, arm64_linux:       "81a8d22e6e5b2ae6e6d1a3be6c2ff199ea67b54f00b8ad273ae8e1f920c529c6"
+    sha256 cellar: :any, x86_64_linux:      "1110f82cf16b2b59f14a609975a8ed0d96bbdf15db592427aab441437b6e979d"
   end
 
   depends_on "maturin" => :build
-  depends_on "python@3.13" => [:build, :test]
   depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
   depends_on "rust" => :build
 
-  def pythons
-    deps.map(&:to_formula)
-        .select { |f| f.name.start_with?("python@") }
-        .map { |f| f.opt_libexec/"bin/python" }
+  deny_network_access!
+
+  def fetch
+    # Maturin needs all targets fetched
+    system "cargo", "fetch", "--locked"
   end
 
   def install
-    pythons.each do |python3|
+    python3_interpreters.each do |python3|
       system python3, "-m", "pip", "install", *std_pip_args, "."
     end
   end
 
   test do
-    (testpath/"test.py").write <<~EOS
+    (testpath/"test.py").write <<~PYTHON
       from rpds import HashTrieMap, HashTrieSet, List
 
       m = HashTrieMap({"foo": "bar", "baz": "quux"})
@@ -49,9 +49,9 @@ class RpdsPy < Formula
       L = List([1, 3, 5])
       assert L.push_front(-1) == List([-1, 1, 3, 5])
       assert L.rest == List([3, 5])
-    EOS
+    PYTHON
 
-    pythons.each do |python3|
+    python3_interpreters.each do |python3|
       system python3, "test.py"
     end
   end

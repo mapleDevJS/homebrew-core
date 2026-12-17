@@ -1,18 +1,19 @@
 class CBlosc2 < Formula
   desc "Fast, compressed, persistent binary data store library for C"
   homepage "https://www.blosc.org"
-  url "https://github.com/Blosc/c-blosc2/archive/refs/tags/v2.23.1.tar.gz"
-  sha256 "3a1a55d1e3794fb2b51a12e722d611b3e577443abb7ff9951666511f576ea3da"
+  url "https://github.com/Blosc/c-blosc2/archive/refs/tags/v3.9.2.tar.gz"
+  sha256 "eb512806b40dd7fa823e27625fae2a47549a88cf709c5b0355d1a976c9bc81ce"
   license "BSD-3-Clause"
+  compatibility_version 1
   head "https://github.com/Blosc/c-blosc2.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "91448eaa6c8e16b006c19886acea4ac58264283dbf3ea8fd162ff1d39e6db9f0"
-    sha256 cellar: :any,                 arm64_sequoia: "0be8067bbf25c9d6b967ca40b1b00e104b6360e94dde074bfea9d9513e1708a5"
-    sha256 cellar: :any,                 arm64_sonoma:  "c5389b2626af39a505b153259d9293f76b687622a920d498725e9ed1a17d6d99"
-    sha256 cellar: :any,                 sonoma:        "bf86940c02cd637d88301284e74a606c4d4bffc830d53a48d711a4e744b8fbdf"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fc07ddbf6019521e4c51d1207772f53066a4e5edc613b52e46e578bdff046d1e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a9905447e2b2599757bebab05c143b0f94f5708d943d1e58b4520553abd1373c"
+    manifest_sha256 "13378e805eb64083189fb8bf14e4dc26b768731a20c16a34c5b0cd4443232862"
+    sha256 cellar: :any, arm64_golden_gate: "245e9326f087b1943090efa0c31c00e655d0be14aaebbb68699befffd2d8b728"
+    sha256 cellar: :any, arm64_tahoe:       "c84049f5072dbe13ba3036c5bfad491e533e8f9955356db5f71ea2e2821534e1"
+    sha256 cellar: :any, arm64_sequoia:     "b17da35154b4166441ad621fa94bace9b1e31897f16cf3b5461b1c24e9e3ce90"
+    sha256 cellar: :any, arm64_linux:       "7ca0e6d44dc097caafd6392d758cef0af3f46371449730862121223669db47c0"
+    sha256 cellar: :any, x86_64_linux:      "cc3b9e2eaa7ea7d834ba32f896a2d6bddf630084a2842c9708419443213835eb"
   end
 
   depends_on "cmake" => :build
@@ -31,17 +32,16 @@ class CBlosc2 < Formula
     build 1400
   end
 
-  def install
-    rm_r("internal-complibs")
+  deny_network_access!
 
+  def install
     args = %w[
       -DBUILD_TESTS=OFF
       -DBUILD_FUZZERS=OFF
       -DBUILD_BENCHMARKS=OFF
       -DBUILD_EXAMPLES=OFF
-      -DPREFER_EXTERNAL_LZ4=ON
-      -DPREFER_EXTERNAL_ZLIB=ON
-      -DPREFER_EXTERNAL_ZSTD=ON
+      -DBLOSC_DEPENDENCY_MODE=EXTERNAL
+      -DBLOSC_ENABLE_ZFP=OFF
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args

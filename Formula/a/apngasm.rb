@@ -4,24 +4,23 @@ class Apngasm < Formula
   url "https://github.com/apngasm/apngasm/archive/refs/tags/3.1.10.tar.gz"
   sha256 "8171e2c1d37ab231a2061320cb1e5d15cee37642e3ce78e8ab0b8dfc45b80f6c"
   license "Zlib"
-  revision 20
+  revision 22
   head "https://github.com/apngasm/apngasm.git", branch: "master"
 
   bottle do
     rebuild 1
-    sha256                               arm64_tahoe:   "f648a9450c38c86f0a2790b194a3f44534dbf8eb4cdca060ed4ba011aaf106dd"
-    sha256                               arm64_sequoia: "48cff36bc137fc8a4369555a5fe2741830c12cf7d7ab4cb6719e5235806d352d"
-    sha256                               arm64_sonoma:  "0e34041c1528674faf22b6dbf0270cae0ec788391b2ca39d5e68eeaac80a8130"
-    sha256                               sonoma:        "d0cab8f5fe072f029bde277f83e27f77ff135e261eb37f7af74d9cd3dc531b9c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7020b0940d9cf23dbd77afd912001b9d759d4b26722fecc4e1d482d54a8df890"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7fd1796b7defa25851257aa4245f02d0b3e31f23c9bf88440c1a3ee910e1ef66"
+    manifest_sha256 "adf81920489cd011537b10d1d2e36ed1edda238de8df212356cd136a0ec058e3"
+    sha256 cellar: :any, arm64_golden_gate: "75b1327544e974d85649c29f0459eac6121f140741b07af0d6bd4c2082cf243a"
+    sha256 cellar: :any, arm64_tahoe:       "cad720aa3a4ebf3e2daf37a133b3210d9f93acf077eb83942c8667415e8c43d2"
+    sha256 cellar: :any, arm64_sequoia:     "c725e8e680b67caee6618cfcc39344fbc78d85fe7e766599ba7b708ac989bb57"
+    sha256 cellar: :any, arm64_linux:       "ae3457772e3ad32de6dfd7c1c6566dd011434762073025d02e825563227a3cd8"
+    sha256 cellar: :any, x86_64_linux:      "83682c2d412d224f02281b2b7ac9d0d724f696a68075c70ec8d3b0b30bf7b11d"
   end
 
   depends_on "cmake" => :build
   depends_on "boost"
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "libpng"
-  depends_on "lzlib"
 
   on_linux do
     depends_on "zlib-ng-compat"
@@ -36,12 +35,15 @@ class Apngasm < Formula
   patch do
     url "https://github.com/apngasm/apngasm/commit/7bf77bdefd348c629f650e2a5102a26ab6bee7b8.patch?full_index=1"
     sha256 "cbb9d679c5d46424bb00962481903f12b8b0e943dfdc98910ad05af7c7dacf5b"
+    type :unofficial
+    resolves "https://github.com/apngasm/apngasm/pull/111"
   end
+
+  deny_network_access!
 
   def install
     inreplace "cli/CMakeLists.txt", "${CMAKE_INSTALL_PREFIX}/man/man1",
                                     "${CMAKE_INSTALL_PREFIX}/share/man/man1"
-    ENV.cxx11
     ENV.deparallelize # Build error: ld: library not found for -lapngasm
 
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args, "-DCMAKE_INSTALL_RPATH=#{rpath}"

@@ -1,9 +1,9 @@
 class Cdi < Formula
   desc "C and Fortran Interface to access Climate and NWP model Data"
   homepage "https://code.mpimet.mpg.de/projects/cdi"
-  url "https://code.mpimet.mpg.de/attachments/download/30181/cdi-2.6.0.tar.gz"
-  sha256 "1040430a305aad6e8d78cecff5137da4466a72b834a65042634368cb9d35af68"
-  license "GPL-2.0-only"
+  url "https://code.mpimet.mpg.de/attachments/download/30225/cdi-2.6.3.tar.gz"
+  sha256 "7256a0771cb827b9058701d8460e51549736d630b2d4354cdc652221f0f654e2"
+  license "BSD-3-Clause"
 
   livecheck do
     url "https://code.mpimet.mpg.de/projects/cdi/files"
@@ -13,12 +13,14 @@ class Cdi < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8a330b1485d0f2946c11c80ac4d90579c74afc2cfd1fba035f4d6058b13034bb"
-    sha256 cellar: :any,                 arm64_sequoia: "81869260131131fcf2816a6288969bbeee4545a0ae67e14fb8cde95d2175da7a"
-    sha256 cellar: :any,                 arm64_sonoma:  "1493255fc9b380d748d802165f0689889f376e4103a3f3002cc651ce64a3664f"
-    sha256 cellar: :any,                 sonoma:        "8874e946c7f954081da61f2c6c12207c412c8a7229c1c3e6a5cb6e3226fe2ca2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "aaf2ac68fef9354156f06864a46eff351e7100dcd687bc1fb579a62fab4330f8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "237db750a11e5a226e617b6c571ccbe252d9c251a62163eb01fcbe0f8b29a267"
+    manifest_sha256 "66ea8db8bbc3615f9dbf4fae3d564236308ff53a19396227fd557092e139b3b1"
+    sha256 cellar: :any, arm64_golden_gate: "c1ed3d1e4569e336de107b5eb6563eb1f19687b813aec0ed17126f23f0817385"
+    sha256 cellar: :any, arm64_tahoe:       "aeb4725741da8c0583292caff67df6ed5609ca1f34b0287a65d5ab2ca73f7781"
+    sha256 cellar: :any, arm64_sequoia:     "a45f9bd22edf7b9f856ea31dd48fd255d6387a6d868b34f8a05b30ec038ec69d"
+    sha256 cellar: :any, arm64_sonoma:      "666b827d57742e5a54ad7d0c9ed52609dcef39f1b3258e5496bf228ffe49570d"
+    sha256 cellar: :any, sonoma:            "fe67c713bed4693445fa84f50e95dc5d31d2b0b7656879cce9c4815e176c2867"
+    sha256 cellar: :any, arm64_linux:       "404bf01e222d2e5385dbea2096166cd915a95b36c57b2a4cb4d8f7504f79af17"
+    sha256 cellar: :any, x86_64_linux:      "2688072e65c1edf8cb25c440e3e2f8cd0654287eeca0b2cbc49a122976d24dc4"
   end
 
   depends_on "eccodes"
@@ -31,12 +33,14 @@ class Cdi < Formula
     depends_on "util-linux"
   end
 
+  deny_network_access!
+
   def install
     args = %W[
       --disable-silent-rules
-      --with-eccodes=#{Formula["eccodes"].opt_prefix}
-      --with-netcdf=#{Formula["netcdf"].opt_prefix}
-      --with-szlib=#{Formula["libaec"].opt_prefix}
+      --with-eccodes=#{formula_opt_prefix("eccodes")}
+      --with-netcdf=#{formula_opt_prefix("netcdf")}
+      --with-szlib=#{formula_opt_prefix("libaec")}
     ]
 
     system "./configure", *args, *std_configure_args

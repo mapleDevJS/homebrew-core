@@ -1,14 +1,15 @@
 class Katago < Formula
   desc "Neural Network Go engine with no human-provided knowledge"
-  homepage "https://github.com/lightvector/KataGo"
+  homepage "https://katagotraining.org/"
   # Occasionally check upstream docs in case recommended model/network is changed.
   # Ref: https://github.com/lightvector/KataGo?tab=readme-ov-file#other-questions
-  url "https://github.com/lightvector/KataGo/archive/refs/tags/v1.16.4.tar.gz"
-  sha256 "51b1a9b48053b0de910f44abf2cc95160de7b6d43bb22300e0b80ea0b3ed0ca8"
+  url "https://github.com/lightvector/KataGo/archive/refs/tags/v1.19.0.tar.gz"
+  sha256 "f3f4529fa70a962805bb4e4de544bc447619ea753dfd142b88dc705387c1090b"
   license all_of: [
     "MIT",
     "CC0-1.0", # g170 resources
   ]
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -16,13 +17,12 @@ class Katago < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "9a745eb869cb6483a6874ef3461d1783182d1baed31516306165658f8d93f4bf"
-    sha256 cellar: :any,                 arm64_sequoia: "22d43916ce8a2c5881b7065d7aa74b8ad2a91e0254484c08b3dbe0e8379041c9"
-    sha256 cellar: :any,                 arm64_sonoma:  "b5c8c0a2f05134e7b9c04ffee2f31c5758011648fd87be94084f0fdfed0089c1"
-    sha256 cellar: :any,                 sonoma:        "77c6344b5729fe74169718809c61a81aa241e9dd8810035a18f5126f1b53a922"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "505e647b8eb34d86230447b9a6099247c2688451c7eb7477c746eed34d70e4fa"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6e3f0a950c6729864b6fc2c91e2930d53c2691ce05fccb60eedd5671c71c0f64"
+    manifest_sha256 "b797bf8d4fa27af1a6934d67f17f151a02afda12c0b46d7a47bbed606801b807"
+    sha256 cellar: :any, arm64_golden_gate: "b7b0a72fa515871dbcb871f43cf9f6f9311e63705b97fc3c1bf3dae257503987"
+    sha256 cellar: :any, arm64_tahoe:       "8a48b4ffad1e724bdf96d1604a4dfa26aeccf2a47922144fff0bc177220401eb"
+    sha256 cellar: :any, arm64_sequoia:     "74b50b31fa72937e7adad86c03e8cce120d4e9ab2b17c0af0fcc57098a86526b"
+    sha256 cellar: :any, arm64_linux:       "f1649f6b123cb9e4e717efde6c63ff12b5155e2a1b518745ecba160aed69ac97"
+    sha256 cellar: :any, x86_64_linux:      "3934958489c85387cf5c3685855f94e95d645e8b361ab6b910fe3f9534a6b93d"
   end
 
   depends_on "cmake" => :build
@@ -30,6 +30,16 @@ class Katago < Formula
 
   on_macos do
     depends_on "ninja" => :build
+
+    on_arm do
+      depends_on "pkgconf" => :build
+      depends_on "abseil"
+      depends_on "protobuf"
+    end
+
+    on_intel do
+      depends_on "eigen" => :build
+    end
   end
 
   on_sequoia do
@@ -72,12 +82,18 @@ class Katago < Formula
     end
   end
 
+  deny_network_access!
+
   def install
+    # `quick_exit` is absent from the macOS 14 SDK; map it to the equivalent `_Exit`.
+    ENV.append_to_cflags "-Dquick_exit=_Exit" if OS.mac? && DevelopmentTools.clang_build_version <= 1600
+
     args = ["-DNO_GIT_REVISION=1"]
-    args += if OS.mac?
-      ["-DUSE_BACKEND=METAL", "-GNinja"]
+    args += if OS.mac? && Hardware::CPU.arm?
+      # Reserve header space for relocation (executable is linked by swiftc).
+      ["-DUSE_BACKEND=METAL", "-GNinja", "-DCMAKE_Swift_FLAGS=-Xlinker -headerpad_max_install_names"]
     else
-      ["-DUSE_BACKEND=EIGEN", "-DEIGEN3_INCLUDE_DIRS=#{Formula["eigen"].opt_include}/eigen3"]
+      ["-DUSE_BACKEND=EIGEN", "-DEIGEN3_INCLUDE_DIRS=#{formula_opt_include("eigen")}/eigen3"]
     end
 
     system "cmake", "-S", "cpp", "-B", "build", *args, *std_cmake_args

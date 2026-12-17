@@ -1,23 +1,25 @@
 class Fastp < Formula
   desc "Ultra-fast all-in-one FASTQ preprocessor"
   homepage "https://github.com/OpenGene/fastp"
-  url "https://github.com/OpenGene/fastp/archive/refs/tags/v1.3.1.tar.gz"
-  sha256 "c4ace9d14dd412954efdfb6160a6069175fc470cbcdbd4d379eab6b7eb835d30"
+  url "https://github.com/OpenGene/fastp/archive/refs/tags/v1.4.0.tar.gz"
+  sha256 "28c0537e9d1f32f5a5c404562e6a282bf373b034a4c3a3610d9aa31d6429b550"
   license "MIT"
   head "https://github.com/OpenGene/fastp.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f8ab56fce15d17d4f3c1683533074d0bee1986b9ff064b407c318c1555ea24d9"
-    sha256 cellar: :any,                 arm64_sequoia: "a56898f08b7ee4d2e79df0100818cd65f1880e6309b01d06f75d0fb637f993b3"
-    sha256 cellar: :any,                 arm64_sonoma:  "78c63fb2fab9c71a6d91d4af248096445285766df125dd61bedeebfa612b40a3"
-    sha256 cellar: :any,                 sonoma:        "3fad557ef62ffcc4c6ea69131a95efd6efe518993abf70ed45db703cb09c6757"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "97987dcd4ede63426b9dcc9d442cdb6140f642d1d053752b0b8a6e380cbfa5a8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "62d4248e49e4f85e5c51ab1ff6d25ba6c20e7cf593a9f21153992100bd99895f"
+    manifest_sha256 "f08bb3ee35d8c46ed26f6aeee37901fd1f40910fbcd64c3095868e3cc2fa57d0"
+    sha256 cellar: :any, arm64_golden_gate: "7b18c03f4b78f860f7a59a04898a97faf07a32c9380c286dcdac0648768c0ec5"
+    sha256 cellar: :any, arm64_tahoe:       "995312e7f01fa658e4d2c4d29c0350819fc48d2bcd00a37a51c82c867fab4f55"
+    sha256 cellar: :any, arm64_sequoia:     "fe550341fb5db9415ef784843397dbe04f26459ba5d14c2707f5bcb3bc30581b"
+    sha256 cellar: :any, arm64_linux:       "c68f24192b8fe96ad6a239682aa88c518794dff09539e22e740d1edca7c0b937"
+    sha256 cellar: :any, x86_64_linux:      "2c5c87a9f9aa944f14f022ee4eabe31f0ce0bb030448887a6d09cfbb46fe675b"
   end
 
   depends_on "highway"
   depends_on "isa-l"
   depends_on "libdeflate"
+
+  deny_network_access!
 
   def install
     mkdir prefix/"bin"

@@ -1,15 +1,14 @@
 class Qtdatavis3d < Formula
   desc "Provides functionality for 3D visualization"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtdatavis3d-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtdatavis3d-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtdatavis3d-everywhere-src-6.11.0.tar.xz"
-  sha256 "eebd8cef3f790a0e70250d6833a5517e7595098e9f18e65493417272f75c23cb"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtdatavis3d-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtdatavis3d-everywhere-src-6.12.1.tar.xz"
+  sha256 "dddb1c9a752c18ef4d23937076c0322e89bfedd8a9b6c90081c0b9fb5d58fba9"
   license all_of: [
     "GPL-3.0-only",
     "BSD-3-Clause", # *.cmake
   ]
-  compatibility_version 1
+  compatibility_version 2
   head "https://code.qt.io/qt/qtdatavis3d.git", branch: "dev"
 
   livecheck do
@@ -17,12 +16,12 @@ class Qtdatavis3d < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "3bc7e37ec7ca7a161f8691ffc924751558bb6b65235bc255b3ff77a0a7c8edb3"
-    sha256 cellar: :any,                 arm64_sequoia: "6c603c9d200912a81ad2655d71b349cd3b4361b3ffb2d645a6b18148b813d1e8"
-    sha256 cellar: :any,                 arm64_sonoma:  "6b73ccfbe3210dfff4f911b3b2eee9df88ac78b5c57dd3c27d6a5d15e2e0e610"
-    sha256 cellar: :any,                 sonoma:        "68a2119037600aa0152267e3f7932c87837fb7c72dafc648ae90f6b85237b0e8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e7f24e002cdaf4968f172783d487d908d2da807b426cb89d4a66a883b35d7e1f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "65aebe38c9f45417556cc0976aaa462149c4b532a40d62d2d0c9afa7ef1693f0"
+    manifest_sha256 "c76637fe13b2995e53bbf5c42352c0cea5083657671a4ca365c2e133d34117f2"
+    sha256 cellar: :any, arm64_golden_gate: "17a04a49e10404112949ae1b068b288cb1fe643b2790fff691ff5f9a68762711"
+    sha256 cellar: :any, arm64_tahoe:       "5c8be4a268ac3798945c70232c0b643d30a628570428fad2f269b8b400130770"
+    sha256 cellar: :any, arm64_sequoia:     "7b1597de34418b077c410afeac95bf53da761a1f055bdb60032cf32a09df89a9"
+    sha256 cellar: :any, arm64_linux:       "e5b5e5f822c8205fde844f6f970abbde2da7205f86baca63f2c887d04daf7207"
+    sha256 cellar: :any, x86_64_linux:      "71bf7500920603a1c9d417d7117110af39e9eb6631cc411a9c9f04f8f454d866"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -31,6 +30,10 @@ class Qtdatavis3d < Formula
 
   depends_on "qtbase"
   depends_on "qtdeclarative"
+
+  conflicts_with "qt@5", because: "both link conflicting binaries"
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -85,7 +88,7 @@ class Qtdatavis3d < Formula
 
     ENV.delete "CPATH" if OS.mac?
     mkdir "qmake" do
-      system Formula["qtbase"].bin/"qmake", testpath/"test.pro"
+      system formula_opt_bin("qtbase")/"qmake", testpath/"test.pro"
       system "make"
       system "./test"
     end

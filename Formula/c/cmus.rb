@@ -1,44 +1,18 @@
 class Cmus < Formula
   desc "Music player with an ncurses based interface"
   homepage "https://cmus.github.io/"
+  url "https://github.com/cmus/cmus/archive/refs/tags/v2.13.1.tar.gz"
+  sha256 "b328827cfbb683e645d236d58d633127a2ed3eb703377151b18ad8a66b1f6837"
   license "GPL-2.0-or-later"
-  revision 3
   head "https://github.com/cmus/cmus.git", branch: "master"
 
-  stable do
-    url "https://github.com/cmus/cmus/archive/refs/tags/v2.12.0.tar.gz"
-    sha256 "44b96cd5f84b0d84c33097c48454232d5e6a19cd33b9b6503ba9c13b6686bfc7"
-
-    # Backport FFmpeg 8 support using Debian patches as recommended by upstream
-    # https://github.com/cmus/cmus/issues/1459#issuecomment-3733435414
-    # The same patches are used by Arch Linux.
-    patch do
-      url "https://deb.debian.org/debian/pool/main/c/cmus/cmus_2.12.0-2.debian.tar.xz"
-      sha256 "e7b29301e3edd7446fa7bc4c4e89ea5a4580a13e183cc57a59974ca385ec9818"
-      apply "patches/0003-ip-ffmpeg-more-precise-seeking.patch",
-            "patches/0004-ip-ffmpeg-skip-samples-only-when-needed.patch",
-            "patches/0005-ip-ffmpeg-remove-excessive-version-checks.patch",
-            "patches/0006-ip-ffmpeg-major-refactor.patch",
-            "patches/0007-Validate-sample-format-in-ip_open.patch",
-            "patches/0008-ip-ffmpeg-flush-swresample-buffer-when-seeking.patch",
-            "patches/0009-ip-ffmpeg-remember-swr_frame-s-capacity.patch",
-            "patches/0010-ip-ffmpeg-reset-swr_frame_start-when-seeking.patch",
-            "patches/0011-ip-ffmpeg-better-frame-skipping-logic.patch",
-            "patches/0012-ip-ffmpeg-don-t-process-empty-frames.patch",
-            "patches/0013-ip-ffmpeg-improve-readability.patch",
-            "patches/0014-ip-ffmpeg-fix-building-for-ffmpeg-8.0.patch",
-            "patches/0015-ip-ffmpeg-change-sample-format-conversions.patch"
-    end
-  end
-
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "51b42ebc31527eea5562974b745eb1c961436282882ffed5a183e043a997987d"
-    sha256 arm64_sequoia: "9878efe2232228b9e5e67a588ebd22867bb0b13fb9d7155bb1c697d2ecaf0376"
-    sha256 arm64_sonoma:  "c13b26723f0d2547bb8fcc31d8437c738c437f01f4245b281e294e0c3928d7f7"
-    sha256 sonoma:        "09934b3459b7b8d617aa3f46f6a7012d245d92d85d70a3c46fd22f80d8dff083"
-    sha256 arm64_linux:   "5ac1322da5e1d6ab4dd872e5a50dfc938628f9d6e57d2454c8e6435c4eb004cf"
-    sha256 x86_64_linux:  "47bdd3c67a317fd239b8af7b6e0a177e16ba1047c729e30af4dfb4b6598ed878"
+    manifest_sha256 "dfe7fc9ae3ad41738175516f36ca7fc647f21e273840a7c63a7d05c6ee956eab"
+    sha256 arm64_golden_gate: "5ae5c906c646f2f879508b904c731e6ed194abcda9e36c04028e6791fc774d7d"
+    sha256 arm64_tahoe:       "abc235f2f4b297048cd83cc7ce4770a3b61282cdeefab0d225fb08ff5960282c"
+    sha256 arm64_sequoia:     "b991d252c9d9e610057449153c48be7a3cb7d940f9aac4b99cd0621f6d6cc90d"
+    sha256 arm64_linux:       "e6b2110932e2d9101d57ccebc4f82406009994252510aabf2aefe13221ea9221"
+    sha256 x86_64_linux:      "cdd8d11d3cd92751346310e452f2014784bae4e69a449532f24a047b91d9beab"
   end
 
   depends_on "pkgconf" => :build
@@ -48,7 +22,6 @@ class Cmus < Formula
   depends_on "libao" # See https://github.com/cmus/cmus/issues/1130
   depends_on "libvorbis"
   depends_on "mad"
-  depends_on "mp4v2"
   depends_on "ncurses"
   depends_on "opusfile"
 
@@ -57,7 +30,14 @@ class Cmus < Formula
     depends_on "pulseaudio"
   end
 
+  deny_network_access!
+
   def install
+    # https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=765634#10
+    # https://www.gnu.org/licenses/license-list.html#MPL
+    # https://www.mozilla.org/en-US/MPL/1.1/FAQ/
+    odie "mp4v2 is licensed under MPL-1.1 which is incompatible with GPL!" if deps.map(&:name).include?("mp4v2")
+
     args = [
       "prefix=#{prefix}",
       "mandir=#{man}",
@@ -83,11 +63,7 @@ class Cmus < Formula
       wav
       ao
     ]
-    expected_plugins += if OS.mac?
-      %w[coreaudio]
-    else
-      %w[alsa pulse]
-    end
+    expected_plugins += OS.mac? ? %w[coreaudio] : %w[alsa pulse]
 
     expected_plugins.each do |plugin|
       assert_match plugin, plugins, "#{plugin} plugin not found!"

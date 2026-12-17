@@ -1,25 +1,35 @@
 class Filebrowser < Formula
   desc "Web File Browser"
   homepage "https://filebrowser.org/"
-  url "https://github.com/filebrowser/filebrowser/archive/refs/tags/v2.63.0.tar.gz"
-  sha256 "68ef79b4e48aa80a4921f395a55b6ba9efa58c0fa95a6de0915fd27348af59bf"
+  url "https://github.com/filebrowser/filebrowser/archive/refs/tags/v2.63.23.tar.gz"
+  sha256 "18020983f6a4e43d679738738c3f95c52a333a282144046ec152491f2341a152"
   license "Apache-2.0"
   head "https://github.com/filebrowser/filebrowser.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bb179e76053127f6a1a68264bddeea445bde6b748c7c645c926b690de41b3ef9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4430562df642917241f57ae9607a31f869a4442327c0013dd9a181061387c59d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "fc4684a83c6500eaf8d38fc18fba086fef987abffdc1a94599aac3695d5ba85a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "fbf1135e49b2589fa002615df78e74baf77325e0af7a5d92ef62224cce81142f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "67f8b3922c5d05ffe1e0070392ebe341834a8ce7da1305a4c8e9a1c648f51b7d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "405d507310885864d82e6152f6d182b1e1a8444d6176a4ecfdba982852c2d532"
+    manifest_sha256 "3d7390ea325538d0a0032ec17572dcf1340e7581bc6b45ad2ec65ac7943e123b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "fad797c2f580c6ec91b61d5f5c224648c7902c3b7262b96a014f6ae6661f6040"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8789bd5961b8beb37f046a7adb9b17bd273d54f2207ad059cf30f660fc273028"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c055be1423a5a17e9877f6cb7d43f0a83adce33761f6e57b319c64020e04fba5"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "46a7e990c3ea079ca1c181b17dd3c810552a2c08d8a49b465b7899ad9b92541f"
+    sha256 cellar: :any_skip_relocation, sonoma:            "19ab0bb605b587c78696d2a59d6d1b9300f65da1392c30b1ef6918458336e4a3"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "639a8f3c6ab1e304030542e019c80a5d15f7d38fb872af02b10fd96e897a823e"
+    sha256 cellar: :any,                 x86_64_linux:      "6977f455d22496075ddc355d6b8dc41cb4c16afcfd938c16953c60432379b138"
   end
+
+  deprecate! date: "2026-11-02", because: :repo_archived
+  disable! date: "2027-05-02", because: :repo_archived
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/filebrowser/filebrowser/v2/version.Version=#{version}
       -X github.com/filebrowser/filebrowser/v2/version.CommitSHA=#{tap.user}
     ]

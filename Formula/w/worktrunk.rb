@@ -1,25 +1,39 @@
 class Worktrunk < Formula
   desc "CLI for Git worktree management, designed for parallel AI agent workflows"
   homepage "https://worktrunk.dev"
-  url "https://github.com/max-sixty/worktrunk/archive/refs/tags/v0.34.1.tar.gz"
-  sha256 "1f173b8ab34c08d7fa1b1c5cfdad3dc68c6325464e8e6734066b47f490d5a0fe"
+  url "https://github.com/max-sixty/worktrunk/archive/refs/tags/v0.85.1.tar.gz"
+  sha256 "d3a855a669218e4d838df7ebf9435067248b26a980a7d713e5a1112a4d20a813"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/max-sixty/worktrunk.git", branch: "main"
 
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "42851595e1a8ba2ae4e9149d0b2850c83786466798bb6f41eb67cb02c9adbd5e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b473a76f9230d93d36a3d600b68f5960b53d48cf9ad97352e466eb86447ad1ba"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "4ef45f47e69aac1446f4bd2d55f9af9177e043a591af22a68c3031988f116dbf"
-    sha256 cellar: :any_skip_relocation, sonoma:        "dc2f861c765443add8f7f5953c6a865026c35a282fe384dada241dbb2b1e6b56"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fb4964ffefae7fcbd4281b4c975fb0f450332b7c7bc9a4fc9ffdddf162308ba2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0dbbbf51d0b31cd35bbf35086ede169e1fc2b35392b02e58d9dbd7ec45b8e420"
+    manifest_sha256 "f185964385dd0f0cfe0e377faa9d2ad5b846868151754f0cff0eeec5ba90d83b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "76ca1d54ddcde9caaa9545ea26f20e4134b2a7d59027f6f1c1d335df39a2c625"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0d6da04fd07b54f30a529701d21b0897f4cb4ee80b3ca212ad7edcdaefec8ad6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "524cf6ee5282da7413e96b3fab6ea5dcc8a0df4661c76abca5205aa84b20bd1e"
+    sha256 cellar: :any,                 arm64_linux:       "f35e459f05ee46f5ff00d832b84c19a28cf64fc3bdfd1a9e5771b38aede4e727"
+    sha256 cellar: :any,                 x86_64_linux:      "c599d46a83c7cc267168278247ee724d04840966620129c437339439ba237f3e"
   end
 
   depends_on "rust" => :build
+  depends_on "git" => :test # Needs git 2.43+
 
   conflicts_with "wiredtiger", because: "both install `wt` binaries"
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
+    ENV["VERGEN_GIT_DESCRIBE"] = "v#{version}"
+
     system "cargo", "install", *std_cargo_args
     generate_completions_from_executable(bin/"wt", "config", "shell", "completions")
   end
@@ -33,7 +47,7 @@ class Worktrunk < Formula
       system "git", "commit", "--allow-empty", "-m", "Initial commit"
 
       # Test that wt can list worktrees (output includes worktree count)
-      output = shell_output("#{bin}/wt list")
+      output = shell_output("#{bin}/wt list 2>&1")
       assert_match "Showing 1 worktree", output
     end
   end

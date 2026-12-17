@@ -1,8 +1,8 @@
 class WxwidgetsAT32 < Formula
   desc "Cross-platform C++ GUI toolkit"
   homepage "https://www.wxwidgets.org"
-  url "https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.10/wxWidgets-3.2.10.tar.bz2"
-  sha256 "d66e929569947a4a5920699539089a9bda83a93e5f4917fb313a61f0c344b896"
+  url "https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.12/wxWidgets-3.2.12.tar.bz2"
+  sha256 "a62719bb5e1dcc41c1a6fc1eecd499c7ee8521f70402c7b1bb3342a1e16344e0"
   license "LGPL-2.0-or-later" => { with: "WxWindows-exception-3.1" }
   compatibility_version 1
 
@@ -13,12 +13,12 @@ class WxwidgetsAT32 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "74d1a1c9bcf676f71f37091d5dc8070c0582dee03507d0d8cb49a7be43cbd225"
-    sha256 cellar: :any,                 arm64_sequoia: "087534b47e6145c177e14b283e4aa481275e24cd5434d373fa7568560862ce6f"
-    sha256 cellar: :any,                 arm64_sonoma:  "2496f42ac6c200388af114193b96d61f47b911460bee0c1a273ebdcd166e543a"
-    sha256 cellar: :any,                 sonoma:        "6fdcb464921d5f8c6e6970af6cc0cecfce808492b5ee527162f1c155593d873c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5d37fc9e718dc139fdc289f4bd24d496d857f92c93195cfb82ca0a625e6e5317"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "77e184af60c727675b07335acaa9aaaaa2c2029512c62a56026592faffe6d74e"
+    manifest_sha256 "3a6f5d7bcf8ee78ebc8651690d2b1074f151843db4ec70c46dabb717ba5f1395"
+    sha256 cellar: :any, arm64_golden_gate: "b79a10b5d1b192df7347c5f4fc393cfed189ddbc9fe72a5182b2cd226cd4753a"
+    sha256 cellar: :any, arm64_tahoe:       "0f261fd4269bbe6bc56ef5b702c3df7eb6a1cc4e73def625843a6f6299f5ccfe"
+    sha256 cellar: :any, arm64_sequoia:     "0cc1f249b77dfd7cd22d22412ca659f8de99a890e7a8cb43e3b06db508348cdf"
+    sha256 cellar: :any, arm64_linux:       "f2a29f86d532c34e900e771dd7b50226592320d1216b51d4d6d6b9ef8834af76"
+    sha256 cellar: :any, x86_64_linux:      "df339caa3258d75f55559128ac9b252e8c7dcb6b577bf6bc3439ebaea170a4f6"
   end
 
   depends_on "pkgconf" => :build
@@ -46,6 +46,8 @@ class WxwidgetsAT32 < Formula
     depends_on "wayland"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     # Remove all bundled libraries excluding `nanosvg` which isn't available as formula

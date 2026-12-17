@@ -1,20 +1,26 @@
 class Cot < Formula
   desc "Rust web framework for lazy developers"
   homepage "https://cot.rs"
-  url "https://github.com/cot-rs/cot/archive/refs/tags/cot-v0.6.0.tar.gz"
-  sha256 "3c53fb5c2a19daec1d4b495c7b61e04801e2b162ec7016893cc26f1dc312c319"
+  url "https://github.com/cot-rs/cot/archive/refs/tags/cot-v0.8.0.tar.gz"
+  sha256 "89530ac4e9b49df21679b55f9d7fb392bbc9b167da9707fbd6862365f85c009b"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "454d155e10b009831d5014f79f25db39a0cb49f42c290ae531283a08d6dab395"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "39d5e27f1c722bb31492aada8e6e8dda1f5103863750bfcd8e869517aedaa656"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "194f4bb4e1373580f4b0c8d5bd8a02b0cdcc7be750d2e2831ce53a997da9fc9f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ee3848a97acaa1726100b12d22f0f4cfef4965f36093b124d00f7c1eaf50f4a6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "05d0532eba3440e1f11ee348c9083c20818ce887c4b3e9b3b1dc674161933eaa"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8951a89b95eeb21287693d27f179d40aec1bef8b4497742b01af87d1095c4b6b"
+    manifest_sha256 "5b5822915aa323ab385fe5c0966949622142fa220b8e8f14d25404d6c6e34603"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7b70f92f3b2443222d07c433fd74e1e52632eae59248c1c0a86fd079a8f71fbd"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6e6ff6083caf34cb7f4c5a2223d901ed8f7728ec7e9e2eb9292db66b153da068"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5875227a4e5b95c54b81a5478b0b01500466644044b5257fc07e5a78e035b88a"
+    sha256 cellar: :any,                 arm64_linux:       "83477338b2b6f724a135341b2cfb05fc2df241079fba2f455a13e693b0a3307d"
+    sha256 cellar: :any,                 x86_64_linux:      "530af6518f69d8537afab58b82ca9f91105ff92b69e10ae3edbf98d44a0ab80f"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "cot-cli")

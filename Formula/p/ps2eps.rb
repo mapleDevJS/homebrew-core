@@ -1,36 +1,31 @@
 class Ps2eps < Formula
   desc "Convert PostScript to EPS files"
   homepage "https://github.com/roland-bless/ps2eps"
-  url "https://github.com/roland-bless/ps2eps/archive/refs/tags/v1.70.tar.gz"
-  sha256 "cd7064e3787ddb79246d78dc8f76104007a21c2f97280b1bed3e7d273af97945"
+  url "https://github.com/roland-bless/ps2eps/archive/refs/tags/v1.72.tar.gz"
+  sha256 "03bd71d8f1cc86369ec865486e8d371f3bd9a3741e86c9f0780797b9ab0a3fd4"
   license "GPL-2.0-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:    "07c8fdeb6cd50b5a03d6cd29b80a45cddb0c40149d3e739ab56d8ac33f0ccd45"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia:  "0cd7a84b33465e03768eb2c76ec181b730c775f18e57eeb282df636ee1a8e10f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:   "09d6e7f0fbbec5bd6e494715028e9730c32ddb1284261d5593734d1bd35c79da"
-    sha256 cellar: :any_skip_relocation, arm64_ventura:  "0993f1da048518572c4388a4eab1e7c37151c97859eec0802b639ef803d71eca"
-    sha256 cellar: :any_skip_relocation, arm64_monterey: "bdadaaab653031dd42695d12d97e7b831e15d6e823f00abc74a5a2f89a7e4954"
-    sha256 cellar: :any_skip_relocation, arm64_big_sur:  "cb048bafbe5b44a17151bc81c5743045f3f4963d6f3cf2adf38685bba82c8c67"
-    sha256 cellar: :any_skip_relocation, sonoma:         "2fc82fc12235919d0057debb4376ad1102a9f914f8e0da4bb473c74506fa020e"
-    sha256 cellar: :any_skip_relocation, ventura:        "1942c75b041b2ffd5b15664549297c06a558564f487f49b16bad3abb329c5fe9"
-    sha256 cellar: :any_skip_relocation, monterey:       "692aad4f078bddacb438898e625887ae1278fc07de6a1c9ce37ee9683cc5f7fe"
-    sha256 cellar: :any_skip_relocation, big_sur:        "91e08e8ced4f5394ad3f4990a092fa61a547cce4264127350f97912c50dda5f3"
-    sha256 cellar: :any_skip_relocation, catalina:       "b2d84470b90f037632206b6318f87bf1024e0d0ed83fb8344e44642dc8751187"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "2cc5adea6dcc3ef017b112ef05708e0fef1ee7a8205bc26542ee9ba023bc8732"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "e392648b006b21de93a33d1fbb1b5505c1de5353d0168368a71f15efd9a39df6"
+    manifest_sha256 "300f70c41f4a12c1bd298f1ec13a9442f1b488920337e24f384909bae6037878"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1e614f533ddb0aebccbd70e89a4fee6a93720896dea44ea06495ff4d91525426"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "23f0a910cf3c5b530be5011b50666016d7d5cb27285355d46063442b6e98af34"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5152b64948cc7677eb73600d2273b89d056786e6479483dcc00fc1ecb71aa3ee"
+    sha256 cellar: :any,                 arm64_linux:       "780aa02d4c08cfaaf5c82e5d8771b7a15d8d5f2ba2667c63abf0b95d66894220"
+    sha256 cellar: :any,                 x86_64_linux:      "c982b8dc27a5fc60f3908ca8710e077e3700105e01ad7a4b541a8b16bc4516e8"
   end
 
   depends_on "ghostscript"
+
+  deny_network_access!
 
   def install
     system ENV.cc, "src/C/bbox.c", "-o", "bbox"
     bin.install "bbox"
     (libexec/"bin").install "src/perl/ps2eps"
-    (bin/"ps2eps").write <<~EOS
+    (bin/"ps2eps").write <<~SH
       #!/bin/sh
       perl -S #{libexec}/bin/ps2eps "$@"
-    EOS
+    SH
     man1.install Dir["doc/*.1"]
     doc.install Dir["doc/*.pdf", "doc/*.html"]
   end

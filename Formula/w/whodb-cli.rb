@@ -1,43 +1,92 @@
 class WhodbCli < Formula
   desc "Database management CLI with TUI interface, MCP server support, AI, and more"
   homepage "https://whodb.com/"
-  url "https://github.com/clidey/whodb/archive/refs/tags/0.104.0.tar.gz"
-  sha256 "9e40840d938bf4d09e6af332d44b3ba6472691881ebcb401f4e6f6c434e32aee"
   license "Apache-2.0"
-  head "https://github.com/clidey/whodb.git", branch: "main"
+
+  stable do
+    url "https://github.com/clidey/whodb/archive/refs/tags/0.142.0.tar.gz"
+    sha256 "5243a4fd7523a9a6ec03fa8fe293bb6029b6ff4cb05c3f992fe5ddebc0178f57"
+
+    resource "baml" do
+      url "https://github.com/BoundaryML/baml/archive/refs/tags/0.226.3.tar.gz"
+      sha256 "49e6863ba52eaacd8dbc08997e977923489940a97e23930c8802edb569476fcb"
+
+      livecheck do
+        url "https://raw.githubusercontent.com/clidey/whodb/#{LATEST_VERSION}/core/go.mod"
+        regex(%r{github\.com/boundaryml/baml\s+v?(\d+(?:\.\d+)+)}i)
+      end
+    end
+  end
+
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8c229af2f46fbb0118f14cc6aa73faf7acaddc8b2a0a8525e55835d993aa4589"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5bb25d16c2f8c794c2074468ee86d4de8b03b625ccd261d6e9ee290da9e8cc1f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6e46184f35f0159f3f16e46da4b719ff6a3823c609c72cb2f6acbd62e0519d2e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "73d897118d079d83ee9f1f43fa08f282bf092926e99a6e4d3b27b2df2293e96e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7202e5a6fa2221a91043eaff42ac1c392ca21bf5e91b555bb78390bdbe2e558e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1a3d0642477e78e4d345e22b4155a8215c7c19008a424f8bd045113680d95106"
+    manifest_sha256 "b039cc2103300e0c439466c7f8185df82480c920537ed32767d67a2700c245d4"
+    sha256 cellar: :any, arm64_golden_gate: "3c82c98737fa2fcc8f0ea596f037fe3f84693d1a102fe6478bfdc5222af66078"
+    sha256 cellar: :any, arm64_tahoe:       "3975a3c8b22ea7bea4efb50dd8ff5bef3d4156823712aed7b7aa07f9099efdbf"
+    sha256 cellar: :any, arm64_sequoia:     "e1fcd167cc4c1f8d83d6927ef3bab4526b51a3ca0957cb9eea7aaa0e34935e5b"
+    sha256 cellar: :any, arm64_linux:       "53a3baa48f09e6a1327168c9c77556a0d934a54caaea969295919e9d58c799c1"
+    sha256 cellar: :any, x86_64_linux:      "1203ac1b5e7c88b6859a93b313c32c48ee4dd4217879cd7b38cedd910ba2ee91"
+  end
+
+  head do
+    url "https://github.com/clidey/whodb.git", branch: "main"
+
+    resource "baml" do
+      url "https://github.com/BoundaryML/baml.git", branch: "main"
+    end
   end
 
   depends_on "go" => :build
+  depends_on "protoc-gen-go" => :build
+  depends_on "rust" => :build
+
+  deny_network_access!
+
+  def baml_version
+    File.read("core/go.mod")[%r{github\.com/boundaryml/baml\s+v?(\d+(?:\.\d+)+)}i, 1]
+  end
+
+  def fetch
+    resource("baml").stage("baml")
+    system "git", "-C", "baml", "checkout", baml_version if build.head?
+    system "go", "mod", "download"
+    # Not using std_cargo_fetch_args as cbindgen needs all targets
+    system "cargo", "fetch", "--locked", "--manifest-path", "baml/engine/language_client_cffi/Cargo.toml"
+  end
 
   def install
+    ENV["BAML_LIBRARY_DISABLE_DOWNLOAD"] = "true"
+    ENV["BAML_LIBRARY_PATH"] = libexec/shared_library("libbaml_cffi")
+    ENV["CARGO_NET_OFFLINE"] = "true"
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
+    ENV["PROTOC_GEN_GO_PATH"] = formula_opt_bin("protoc-gen-go")/"protoc-gen-go"
 
-    baml_version = File.read("core/go.mod")[%r{github\.com/boundaryml/baml\s+v?([\d.]+)}, 1]
+    system "cargo", "build", "--lib", "--release", "--manifest-path", "baml/engine/language_client_cffi/Cargo.toml",
+           *std_cargo_args.reject { |arg| arg["--root"] || arg["--path"] }
+    libexec.install shared_library("baml/engine/target/release/libbaml_cffi")
+
     ldflags = %W[
-      -s -w
       -X github.com/clidey/whodb/cli/pkg/version.Version=#{version}
       -X github.com/clidey/whodb/cli/pkg/version.Commit=#{tap.user}
       -X github.com/clidey/whodb/cli/pkg/version.BuildDate=#{time.iso8601}
       -X github.com/clidey/whodb/cli/internal/baml.BAMLVersion=#{baml_version}
     ]
 
-    system "go", "build", *std_go_args(ldflags:), "./cli"
+    system "go", "build", *std_go_args(output: libexec/"whodb", ldflags:), "./cli"
+    (bin/"whodb").write_env_script libexec/"whodb", BAML_LIBRARY_PATH: ENV["BAML_LIBRARY_PATH"]
+    bin.install_symlink bin/"whodb" => "whodb-cli"
 
-    generate_completions_from_executable(bin/"whodb-cli", shell_parameter_format: :cobra)
+    generate_completions_from_executable(bin/"whodb", shell_parameter_format: :cobra)
   end
 
   test do
-    assert_match version.to_s, shell_output("#{bin}/whodb-cli version")
+    assert_match version.to_s, shell_output("#{bin}/whodb version")
 
-    output = shell_output("#{bin}/whodb-cli connections list --format json")
+    output = shell_output("#{bin}/whodb connections list --format json")
     assert_kind_of Array, JSON.parse(output)
   end
 end

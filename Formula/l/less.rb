@@ -1,8 +1,8 @@
 class Less < Formula
   desc "Pager program similar to more"
   homepage "https://www.greenwoodsoftware.com/less/index.html"
-  url "https://www.greenwoodsoftware.com/less/less-692.tar.gz"
-  sha256 "61300f603798ecf1d7786570789f0ff3f5a1acf075a6fb9f756837d166e37d14"
+  url "https://www.greenwoodsoftware.com/less/less-710.tar.gz"
+  sha256 "d1008fb78dcae1323ddab664bcb352a61f022b1b131bd8018548e021d975ec7a"
   license "GPL-3.0-or-later"
   compatibility_version 1
 
@@ -12,12 +12,12 @@ class Less < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b722c9aa81a00fae94f5db080f405fe169691d739adfe87773538f911b4f7f6b"
-    sha256 cellar: :any,                 arm64_sequoia: "49025d79f5e34f8d10a247b84c108113473d7bc4286f3cedcfdf527f6d7b006a"
-    sha256 cellar: :any,                 arm64_sonoma:  "d3ad99fc4a0d87f3b9d8fbb6ae632f9b346edcade504df137b237c8e2feaccbb"
-    sha256 cellar: :any,                 sonoma:        "11411cbab4a546b0017adcc73aad460a36698512f8c7db96e7a483667cf8ccf8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7aa23eb672f228b03513584c06a12a182bfb31bc48ba23bda1d46b3e8c7eaba0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f4ebb640487e5fde5b887326fe22373eafc0af64bbc9da3ad9d03a5d65c8e92b"
+    manifest_sha256 "32658d3814f56285a42274a14a08fe9dd2688a68990ff0f0d2c68138a1b60fb3"
+    sha256 arm64_golden_gate: "4424cbf3a1ce87d36b39ab1918bb5d871289f1e6e33a012bd9483f16fb4b82a2"
+    sha256 arm64_tahoe:       "4a25aee751a4c5a12886744cbaedd6d60ab039989f764f2e74591567097ebd55"
+    sha256 arm64_sequoia:     "1059c6f2cab177f99362517f59e249bd9fa33e8c417056c5acde2804f4861870"
+    sha256 arm64_linux:       "c2c82e6f10e8ece95d96a020bfdcb08d87775a1db4ea487a8b57a73867f700ad"
+    sha256 x86_64_linux:      "bbc93622a13a6aeae4640938a4fab6f5298d255c1f352b433ff288db2bb68cc5"
   end
 
   head do
@@ -30,6 +30,8 @@ class Less < Formula
   depends_on "ncurses"
   depends_on "pcre2"
 
+  deny_network_access!
+
   def install
     system "make", "-f", "Makefile.aut", "distfiles" if build.head?
     system "./configure", "--prefix=#{prefix}", "--with-regex=pcre2"
@@ -37,6 +39,7 @@ class Less < Formula
   end
 
   test do
-    system bin/"lesskey", "-V"
+    (testpath/"test.txt").write "Hello, Homebrew!\n"
+    assert_equal "Hello, Homebrew!\n", shell_output("#{bin}/less test.txt")
   end
 end

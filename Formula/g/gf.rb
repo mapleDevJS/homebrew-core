@@ -1,25 +1,31 @@
 class Gf < Formula
   desc "App development framework of Golang"
   homepage "https://goframe.org"
-  url "https://github.com/gogf/gf/archive/refs/tags/v2.10.0.tar.gz"
-  sha256 "31d74e7a9027a75cc19419b43b8839d67fe4aa7f6a042c67e54be1548dc141e6"
+  url "https://github.com/gogf/gf/archive/refs/tags/v2.10.7.tar.gz"
+  sha256 "8be2a944762b0ed682a6dff94d73d54e7d618a7770accd4dbfa573caf3a9eee6"
   license "MIT"
   head "https://github.com/gogf/gf.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a4d7a8a438475499ad52ea4fc1777812671d01423c5e4dfc2aad975eded1c888"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a4d7a8a438475499ad52ea4fc1777812671d01423c5e4dfc2aad975eded1c888"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a4d7a8a438475499ad52ea4fc1777812671d01423c5e4dfc2aad975eded1c888"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ef452d21db984ffa75e083a8829f0688f1d41de9f72df7c3288cb1eef20d7363"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2269f3db515de33608d4c9638318b6cb73b3bd7a91631b1c6e7882a30a1189be"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4483f55ac441f0c233fd906ce76c9c296af1f62e8b37fba20bc10609dcbaf99c"
+    manifest_sha256 "f846da89bd0aac729622cd0f80cd76dcd40dee4d219ee6866ac04353666d5e92"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a0103b50e0ae719b40ef17a1bede4957802ed01514d16f083f1411425c0b02b6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a0103b50e0ae719b40ef17a1bede4957802ed01514d16f083f1411425c0b02b6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a0103b50e0ae719b40ef17a1bede4957802ed01514d16f083f1411425c0b02b6"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1837c074498aa2bad2790bc4a9d759dea705cff1e833947f02e26eb5ba860db5"
+    sha256 cellar: :any,                 x86_64_linux:      "9c429a5504ffcdca3ea8a8533ed8b4a3d3337f2aa5eff9000e45588e68062fb6"
   end
 
   depends_on "go" => [:build, :test]
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download", "-C", "cmd/gf"
+  end
+
   def install
     cd "cmd/gf" do
-      system "go", "build", *std_go_args(ldflags: "-s -w")
+      system "go", "build", *std_go_args
     end
   end
 

@@ -1,10 +1,10 @@
 class R < Formula
   desc "Software environment for statistical computing"
   homepage "https://www.r-project.org/"
-  url "https://cran.r-project.org/src/base/R-4/R-4.5.3.tar.gz"
-  sha256 "aa5c1ed4293c7271ac513d654670356ac0e8a6ad5e42be014365d11150b5b8f2"
+  url "https://cran.r-project.org/src/base/R-4/R-4.6.2.tar.gz"
+  sha256 "c297040f6392b1dac6e5c0eb398422cfdaedf540ae2205edb9ad0d10cb10ee00"
   license "GPL-2.0-or-later"
-  compatibility_version 1
+  compatibility_version 2
 
   livecheck do
     url "https://cran.rstudio.com/banner.shtml"
@@ -12,21 +12,20 @@ class R < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "105e5063aac542e22cb7a719388b6dd561b0c78ac267559a86c6f06b23860c04"
-    sha256 arm64_sequoia: "e6f0ee355146c44928260519c57ebe2df2dc5989a35a8b759c8777a5657ecc91"
-    sha256 arm64_sonoma:  "683d06da1605257d59d4c73f8ebd554bae2ada95ab78514a6c3447d3eea430f5"
-    sha256 sonoma:        "3e0eda8d501baebbb69ca33c5acc5d338db7b27f31121adac1e983b5542061b3"
-    sha256 arm64_linux:   "41c89f763f71a180f6fc5044cd4a57eb413582d7b576159bf1798be84c52076b"
-    sha256 x86_64_linux:  "dce56d2b881ae1297a7502b0c5753577a6742aa8cdf6be14229244f24f968c26"
+    manifest_sha256 "2ee47c3f2a06fcd74844ebe16d08afb813d54d181c8bec8450edc350ff988258"
+    sha256 arm64_golden_gate: "cf990e2739ad2d52c02563a3016b70423489733c35eddd6432c333393c947b2e"
+    sha256 arm64_tahoe:       "cf6f4ae138301d670a64a1d73e663cb6efeab416c2590878d0c74f7a4be0368b"
+    sha256 arm64_sequoia:     "693465d972470df591d0badb722aa2d647519dc38000973a1bec8ce20cfa3ab9"
+    sha256 arm64_linux:       "b8c4dc4642336ac31c6ae35847f2ff20c71e6cc4e88d808144f26c965d2a3f25"
+    sha256 x86_64_linux:      "aac2321bae195fb93c24e4395f3d79b99940948d82a3e6363359b06a8ce6e714"
   end
 
   depends_on "pkgconf" => :build
   depends_on "cairo"
   depends_on "gcc" # for gfortran
-  depends_on "gettext"
   depends_on "jpeg-turbo"
   depends_on "libpng"
-  depends_on "libxext"
+  depends_on "libx11"
   depends_on "openblas"
   depends_on "pcre2"
   depends_on "readline"
@@ -36,27 +35,24 @@ class R < Formula
 
   uses_from_macos "bzip2"
   uses_from_macos "curl"
-  uses_from_macos "libffi"
 
   on_macos do
+    depends_on "brotli"
     depends_on "fontconfig"
     depends_on "freetype"
-    depends_on "libx11"
+    depends_on "gettext"
     depends_on "libxau"
     depends_on "libxcb"
     depends_on "libxdmcp"
+    depends_on "libxext"
     depends_on "libxrender"
     depends_on "pixman"
   end
 
   on_linux do
     depends_on "glib"
-    depends_on "harfbuzz"
-    depends_on "icu4c@78"
-    depends_on "libice"
-    depends_on "libsm"
+    depends_on "icu4c@79"
     depends_on "libtirpc"
-    depends_on "libx11"
     depends_on "libxt"
     depends_on "pango"
     depends_on "zlib-ng-compat"
@@ -64,6 +60,9 @@ class R < Formula
 
   # needed to preserve executable permissions on files without shebangs
   skip_clean "lib/R/bin", "lib/R/doc"
+  skip_clean "lib/R/site-library"
+
+  allow_network_access! :test
 
   def install
     # `configure` doesn't like curl 8+, but convince it that everything is ok.
@@ -73,16 +72,16 @@ class R < Formula
     args = [
       "--prefix=#{prefix}",
       "--enable-memory-profiling",
-      "--with-tcl-config=#{Formula["tcl-tk"].opt_lib}/tclConfig.sh",
-      "--with-tk-config=#{Formula["tcl-tk"].opt_lib}/tkConfig.sh",
-      "--with-blas=-L#{Formula["openblas"].opt_lib} -lopenblas",
+      "--with-tcl-config=#{formula_opt_lib("tcl-tk")}/tclConfig.sh",
+      "--with-tk-config=#{formula_opt_lib("tcl-tk")}/tkConfig.sh",
+      "--with-blas=-L#{formula_opt_lib("openblas")} -lopenblas",
       "--enable-R-shlib",
       "--disable-java",
       "--with-cairo",
       # This isn't necessary to build R, but it's saved in Makeconf
       # and helps CRAN packages find gfortran when Homebrew may not be
       # in PATH (e.g. under RStudio, launched from Finder)
-      "FC=#{Formula["gcc"].opt_bin}/gfortran",
+      "FC=#{formula_opt_bin("gcc")}/gfortran",
     ]
 
     if OS.mac?
@@ -98,16 +97,17 @@ class R < Formula
       # search those directories. Remove -LHOMEBREW_PREFIX/lib from LDFLAGS.
       ENV.remove "LDFLAGS", "-L#{HOMEBREW_PREFIX}/lib"
 
-      ENV.append "CPPFLAGS", "-I#{Formula["libtirpc"].opt_include}/tirpc"
-      ENV.append "LDFLAGS", "-L#{Formula["libtirpc"].opt_lib}"
+      ENV.append "CPPFLAGS", "-I#{formula_opt_include("libtirpc")}/tirpc"
+      ENV.append "LDFLAGS", "-L#{formula_opt_lib("libtirpc")}"
     end
 
     # Help CRAN packages find gettext and readline
-    ["gettext", "readline", "xz"].each do |f|
-      ENV.append "CPPFLAGS", "-I#{Formula[f].opt_include}"
-      ENV.append "LDFLAGS", "-L#{Formula[f].opt_lib}"
+    %w[gettext readline xz].each do |f|
+      ENV.append "CPPFLAGS", "-I#{formula_opt_include(f)}"
+      ENV.append "LDFLAGS", "-L#{formula_opt_lib(f)}"
     end
 
+    ENV["TZ"] = "UTC"
     system "./configure", *args
     system "make"
     ENV.deparallelize do
@@ -133,18 +133,16 @@ class R < Formula
 
     # avoid triggering mandatory rebuilds of r when gcc is upgraded
     inreplace lib/"R/etc/Makeconf", Formula["gcc"].prefix.realpath,
-                                    Formula["gcc"].opt_prefix,
+                                    formula_opt_prefix("gcc"),
                                     audit_result: OS.mac?
-  end
 
-  def post_install
+    # `lib/R` is a :mkpath link directory
     short_version = Utils.safe_popen_read(bin/"Rscript", "-e", "cat(as.character(getRversion()[1,1:2]))")
-    site_library = HOMEBREW_PREFIX/"lib/R"/short_version/"site-library"
+    site_library = lib/"R"/short_version/"site-library"
     site_library.mkpath
     touch site_library/".keepme"
     site_library_cellar = lib/"R/site-library"
-    site_library_cellar.unlink if site_library_cellar.exist?
-    site_library_cellar.parent.install_symlink site_library
+    site_library_cellar.parent.install_symlink HOMEBREW_PREFIX/"lib/R"/short_version/"site-library"
   end
 
   test do

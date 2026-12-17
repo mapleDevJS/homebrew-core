@@ -1,26 +1,24 @@
 class Amber < Formula
   desc "Crystal web framework. Bare metal performance, productivity and happiness"
   homepage "https://amberframework.org/"
-  url "https://github.com/amberframework/amber/archive/refs/tags/v1.4.1.tar.gz"
-  sha256 "92664a859fb27699855dfa5d87dc9bf2e4a614d3e54844a8344196d2807e775c"
+  url "https://github.com/amberframework/amber/archive/refs/tags/v1.5.0.tar.gz"
+  sha256 "12c7b576a5f2e0dba53962ca23d18435526a2b685924783d57cb0d507bd93a03"
   license "MIT"
-  revision 2
+  revision 1
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "3f029e40ff7e31d3768f46e99580bce3b3c7d1b509deaa7812dd3da9cdb624b1"
-    sha256 arm64_sequoia: "b41377d50fd655c9bd41f3a894c57e6662fb55189b4b410f6be681bfd0038ab6"
-    sha256 arm64_sonoma:  "9cee3079e0c86fd4db11501fe0ebb08a686e8fa8d8aaada670ae0b83f73ecbd7"
-    sha256 sonoma:        "41d3124e51cd3918c92660744aa2a3a8432c9f8a89d553aa8e30517f36c0ea06"
-    sha256 arm64_linux:   "c5a94b2181e3729c44668843bb97e9a51b6372eb991511a7dbde980e08c42c08"
-    sha256 x86_64_linux:  "c8379f58651cf3bf1ecf4489e40c9232367e9827a7657b27ceb341f7547d40d9"
+    manifest_sha256 "23dfd9306eb65cb086ed96ec7d20037f208ed3f948b73c5221ececcc68599d35"
+    sha256 arm64_golden_gate: "c5f84b98a879b6e845b43ade33c7cfbc3dd94b152e9510a69358c6bf9b5c7272"
+    sha256 arm64_tahoe:       "3b6c4bed6b888ed5253130c3c131205d114823e2b99e8c4c6f67ca660a644e1f"
+    sha256 arm64_sequoia:     "b70ddfdd4ef5bc01ae3c8c10d8ff0ef8683b5c819dc85cd6b656fb984d09086a"
+    sha256 arm64_linux:       "37e4f44c761eab1d58a3698693dbcc5a2ce7375016b91373bede311874cfe653"
+    sha256 x86_64_linux:      "8384d89aad94347eca84037576acddbc92f2103a896593837d1dc1c73febe301"
   end
 
   depends_on "bdw-gc"
   depends_on "crystal"
-  depends_on "libevent"
   depends_on "libyaml"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "sqlite"
 
@@ -28,15 +26,13 @@ class Amber < Formula
     depends_on "zlib-ng-compat"
   end
 
-  # patch granite to fix db dependency resolution issue
-  # upstream patch https://github.com/amberframework/amber/pull/1339
-  patch do
-    url "https://github.com/amberframework/amber/commit/54b1de90cd3e395cd09326b1d43074e267c79695.patch?full_index=1"
-    sha256 "be0e30f08b8f7fcb71604eb01136d82d48b7e34afac9a1c846c74a7a7d2f8bd6"
+  allow_network_access! :test
+
+  def fetch
+    system "shards", "install", "--without-development"
   end
 
   def install
-    system "shards", "install"
     system "make", "install", "PREFIX=#{prefix}"
   end
 
@@ -55,7 +51,8 @@ class Amber < Formula
     end
 
     cd "test_app" do
-      assert_match "Building", shell_output("#{Formula["crystal"].bin}/shards build test_app")
+      shards = formula_opt_bin("crystal")/"shards"
+      assert_match "Building", shell_output("#{shards} --without-development build test_app -Dwithout_mt")
     end
     assert_path_exists testpath/"test_app/bin/test_app"
   end

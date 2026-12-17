@@ -1,46 +1,50 @@
 class Surelog < Formula
   desc "SystemVerilog Pre-processor, parser, elaborator, UHDM compiler"
   homepage "https://github.com/chipsalliance/Surelog"
-  url "https://github.com/chipsalliance/Surelog/archive/refs/tags/v1.86.tar.gz"
-  sha256 "5bffc61334f38b16b5dd57e5209d38bc1e07b0e0bda452e4580678aa3e9daf53"
+  url "https://github.com/chipsalliance/Surelog/archive/refs/tags/v2.3.tar.gz"
+  sha256 "3db07c84a93269431fe66a385ead45ba318317046acd0d1bcc2b247934276ea6"
   license "Apache-2.0"
-  revision 1
   head "https://github.com/chipsalliance/Surelog.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "0978fd1dbcfe7d7bb43219ad2be34f104c1ab1a2ed0f04e1a31821bfdc7c8d12"
-    sha256 cellar: :any,                 arm64_sequoia: "12181b6b8eb393a178a5c156814b71cb16b6bbacf405b66e0f69c4940505647b"
-    sha256 cellar: :any,                 arm64_sonoma:  "ee77a01b7424f9b02d68f0dfa0d9c3f0b600276edc193e643fdaefddb2c9977c"
-    sha256 cellar: :any,                 sonoma:        "81f5930c01af25a0952ea3edbcc6638814fa2a3ea8c7d67343278470e7f541ac"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "baf400ac5af969702fcdc432fed2afdf7722cc2c5f8b6b1ba49f44dc5964d4dc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0cd2cd9d2f89d3771e7a7e1416756a9ae50f613bb189a2051c3187de09e8e8c8"
+    manifest_sha256 "a266bc7f12e16cea291d645967bcd95e2e2daed951a37cd49a51382070ab65d9"
+    sha256 cellar: :any, arm64_golden_gate: "ff9ddd2351e7ece316e1918ba1eafcc8aad704dcb1f6dfd3291a995dd3c6cfb6"
+    sha256 cellar: :any, arm64_tahoe:       "e64319cb867294079570a6c48744be2be3d62d02a04e078fe18d609358bc3bb9"
+    sha256 cellar: :any, arm64_sequoia:     "2a58c79e5ef65f5eb66a79504369e73fbc6c05af85a44eadce0d10c2f2907988"
+    sha256 cellar: :any, arm64_linux:       "130366d22bbb2aa1983c79efdda3d51a03d8584596775e510267b2ca1921fb4d"
+    sha256 cellar: :any, x86_64_linux:      "2a6b650696a212bcecc48633f1bdff8c8ca5d3f4b41b5ade0c72ecc13584579a"
   end
 
   depends_on "antlr" => :build
   depends_on "cmake" => :build
   depends_on "nlohmann-json" => :build
   depends_on "openjdk" => :build
-  depends_on "python@3.14" => :build
   depends_on "pkgconf" => :test
   depends_on "antlr4-cpp-runtime"
   depends_on "capnp"
   depends_on "uhdm"
 
-  uses_from_macos "zlib"
+  uses_from_macos "python" => :build
+
+  on_linux do
+    depends_on "zlib-ng-compat"
+  end
 
   conflicts_with "open-babel", because: "both install `roundtrip` binaries"
 
+  deny_network_access!
+
   def install
     antlr = Formula["antlr"]
-    system "cmake", "-S", ".", "-B", "build",
-                    "-DANTLR_JAR_LOCATION=#{antlr.opt_prefix}/antlr-#{antlr.version}-complete.jar",
-                    "-DBUILD_SHARED_LIBS=ON",
-                    "-DCMAKE_INSTALL_RPATH=#{rpath}",
-                    "-DPython3_EXECUTABLE=#{which("python3.14")}",
-                    "-DSURELOG_BUILD_TESTS=OFF",
-                    "-DSURELOG_USE_HOST_ALL=ON",
-                    "-DSURELOG_WITH_ZLIB=ON",
-                    *std_cmake_args
+    args = %W[
+      -DANTLR_JAR_LOCATION=#{antlr.opt_prefix}/antlr-#{antlr.version}-complete.jar
+      -DBUILD_SHARED_LIBS=ON
+      -DCMAKE_INSTALL_RPATH=#{rpath}
+      -DSURELOG_BUILD_TESTS=OFF
+      -DSURELOG_USE_HOST_ALL=ON
+      -DSURELOG_WITH_ZLIB=ON
+    ]
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end
@@ -106,7 +110,7 @@ class Surelog < Formula
 
     flags = shell_output("pkgconf --cflags --libs Surelog").chomp.split
     system ENV.cxx, testpath/"test.cpp", "-o", "test",
-                    "-L#{Formula["antlr4-cpp-runtime"].opt_prefix}/lib",
+                    "-L#{formula_opt_prefix("antlr4-cpp-runtime")}/lib",
                     "-fPIC", "-std=c++17", *flags
     system testpath/"test"
   end

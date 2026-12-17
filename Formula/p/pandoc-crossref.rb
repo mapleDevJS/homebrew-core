@@ -1,19 +1,19 @@
 class PandocCrossref < Formula
   desc "Pandoc filter for numbering and cross-referencing"
-  homepage "https://github.com/lierdakil/pandoc-crossref"
-  url "https://github.com/lierdakil/pandoc-crossref/archive/refs/tags/v0.3.23a.tar.gz"
-  version "0.3.23a"
-  sha256 "7b3638c8b8d416f28e950cf650c52d3e961f53ce6cc640133caf8ee99b2efade"
+  homepage "https://lierdakil.github.io/pandoc-crossref/"
+  url "https://github.com/lierdakil/pandoc-crossref/archive/refs/tags/v0.3.26b.tar.gz"
+  version "0.3.26b"
+  sha256 "c4f3cba662ab5e66a0f3081ac88ecc03b4eda9e2319a4afda1a77fae20392b47"
   license "GPL-2.0-or-later"
-  revision 2
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b9b183c44cac850fb1b9fed061f569e237aa661897ebde73b25fab4dcc680a2a"
-    sha256 cellar: :any,                 arm64_sequoia: "5f5b1c921a1ec12673fed139bc30d0081a9e3907576924b37a99031e6b6a4ba3"
-    sha256 cellar: :any,                 arm64_sonoma:  "7cd1f3f54aca0e4ca23b0763a767dbf6954e616d8476ad487305c44cce44a435"
-    sha256 cellar: :any,                 sonoma:        "d372123947b5b6ba2e2855d54698d05cca6834c79d05aa02e93948a973dbc3a6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e2d364ba6b6b1ed44f8420fa662a609c156e111b13940842fe445dbe8c61f214"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c968d8b3f4e2fea0abf4d45e88de701b529de113e77527fd155313712faeb505"
+    manifest_sha256 "ac5ad621e48ee4b73dd1f2618eabaf5feacb5ec560d37ace2e16c51e180171a9"
+    sha256 cellar: :any, arm64_golden_gate: "74cd8696e6620b2aaaec1849704b3f9ce7d8f67eaaca7793b099cf4b56615ee0"
+    sha256 cellar: :any, arm64_tahoe:       "8d7f71cb31f0e0546588b280f84cde52adbcf911e8403aa725bf0119bcbb7993"
+    sha256 cellar: :any, arm64_sequoia:     "0c4f7d51ea1cc61510da16c51da816dc844854027d28901424ab5894ca844c28"
+    sha256 cellar: :any, arm64_linux:       "2fd8e9550cb579cadc6125de944fd34865c4f95593bed765c76bf44ef3c1c3fc"
+    sha256 cellar: :any, x86_64_linux:      "c9c3f0b0d59789d55f3df6e1d8eba8d668821b30062e944388028e6b241acc2d"
   end
 
   depends_on "cabal-install" => :build
@@ -28,14 +28,16 @@ class PandocCrossref < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
+  deny_network_access!
+
+  def fetch
     rm("cabal.project.freeze")
-
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
-
     system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args
   end
 
   test do
@@ -46,7 +48,7 @@ class PandocCrossref < Formula
 
       $$ P_i(x) = \\sum_i a_i x^i $$ {#eq:eqn1}
     MARKDOWN
-    output = shell_output("#{Formula["pandoc"].bin}/pandoc -F #{bin}/pandoc-crossref -o out.html hello.md 2>&1")
+    output = shell_output("#{formula_opt_bin("pandoc")}/pandoc -F #{bin}/pandoc-crossref -o out.html hello.md 2>&1")
     assert_match "∑", (testpath/"out.html").read
     refute_match "WARNING: pandoc-crossref was compiled", output
   end

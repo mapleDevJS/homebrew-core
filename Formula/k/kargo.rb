@@ -1,25 +1,30 @@
 class Kargo < Formula
   desc "Multi-Stage GitOps Continuous Promotion"
   homepage "https://kargo.io/"
-  url "https://github.com/akuity/kargo/archive/refs/tags/v1.9.5.tar.gz"
-  sha256 "5c20b78f69e3b0888360224c668a77d5b22308b373593659935326d261eb25e8"
+  url "https://github.com/akuity/kargo/archive/refs/tags/v1.12.9.tar.gz"
+  sha256 "43a5484ef2e10dbe29bc092c80caf52bfed8381d4ae7c20683f4491c87fd0a0e"
   license "Apache-2.0"
   head "https://github.com/akuity/kargo.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "634e2ee428f118a68fa134e02c494f55b6e5b3379beb718aefaf281191536803"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6a9f542d3e70c3fad197ea9874677f75e9b052d3af047c10d388cb5f2652bc0e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3fbb6b62d9fff62e6dc568bc9bbc9d3ded703074867a925bfe9a70223f74dd51"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ec82caa5f4bc007ed2ff2b828c67926ca179c87c95e341565c2866cb60b94f11"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4702b02897ec13b941972494829be61454324b5af8a521fe6b0344d9f70c2bea"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3ee37705bab0a9953c522315743530957746faf4cfaa74adf0455214230becd2"
+    manifest_sha256 "4c26c591da7959054f9dc8f7bead3be8f72bb7b1e4e7bbd85a6879049aa119d9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9c325fc3babd88f0d51a99c696287336a54c5725b133be89abe616385aa4089e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "adf629be0f3cc87136ff94ee718b66a3dc83b5fc406f097a7c46c2c156f71a95"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "fd8116f46882d15f32da261ee88f733f3a7acbd0f74d5e75e5c069940191b00c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1ba035f7c43dbabcfe5c22cd2cd53dd57ce36cc4dec2c4bd1c66be8c54aac31f"
+    sha256 cellar: :any,                 x86_64_linux:      "fa638427296532a87d67029f7064842804fba42d103c930aa88a30a6739c2344"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/akuity/kargo/pkg/x/version.version=#{version}
       -X github.com/akuity/kargo/pkg/x/version.buildDate=#{time.iso8601}
       -X github.com/akuity/kargo/pkg/x/version.gitCommit=#{tap.user}

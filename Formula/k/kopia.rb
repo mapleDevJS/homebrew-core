@@ -2,24 +2,31 @@ class Kopia < Formula
   desc "Fast and secure open-source backup"
   homepage "https://kopia.io"
   url "https://github.com/kopia/kopia.git",
-      tag:      "v0.22.3",
-      revision: "154bf56899228e5c95fb3176b9c6901bbe4ca97b"
+      tag:      "v0.23.1",
+      revision: "72ec08fd8edb86c67ed27099bf1b955e1f308ffa"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fa152b482994174f3ea5582caeb5674e22e5390dced68cce594f95b29644ac9d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5d38c87a9fa5b835c7c13054677da890b446fa6128d8f3d83fd81aab1b1000c9"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1e93703cda60780cb19fe06adfff30cc3ae47f3c427c67d069a101385e4199fb"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1b31399352d4faab38b09d24f8dfabbbb0a625c2639c75162e974b0db1b1550d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "82829ed3e6a53242459ff107c1ef096dbb1ea7f388e399626f7993fa135d53bc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6ae8a88153ab2bc98543b57a5b6b8e5ca6d2a9bfa090fe5dba92ca23dfd1a9b4"
+    manifest_sha256 "ff5d84f4f2168c83b0ba34f6b2a89a158c1b6b761c0e6f1228a0fe63ea5c168c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b70816877b395e2726750d2d8e3a2acb6aa7898fa349c884def90124a302832b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "33461d9506786f717e21efac9d3a14f5198df27763ff38972fda41c51c593f61"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cc15f731c30fa347cbfdd76fbdd345d20cc0d2383e1668819d66117bb4a4c5a5"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "ebcb3082ccc4f3bd6bc1615b462701ca2cae4c493e043c1bb6e830a8bc9cde41"
+    sha256 cellar: :any_skip_relocation, sonoma:            "9d82488ba5fd33cae7a98359b7547898e01c16ef31f894231281756a15bfc8e2"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1075ae0938f655826dc3f7d522bc862e00e5175d01a4e91f01935df37673a503"
+    sha256 cellar: :any,                 x86_64_linux:      "ddae72b1e2eb3dab3693036df2afb71709d46fa20e59bc85b447f9687d19003a"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/kopia/kopia/repo.BuildInfo=#{Utils.git_head}
       -X github.com/kopia/kopia/repo.BuildVersion=#{version}
     ]

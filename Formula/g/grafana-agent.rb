@@ -6,6 +6,7 @@ class GrafanaAgent < Formula
   license "Apache-2.0"
 
   bottle do
+    manifest_sha256 "73ae778b80da8b22843c36b2ccb87c23ea86d6e96475e610107607cb35a12c56"
     sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a073781d8d5c01bb3f630038e0e02aa197d63d5c364924067f15f71b9477d999"
     sha256 cellar: :any_skip_relocation, arm64_sequoia: "fdceb11b537cf0ba0f9f25c13c2dd9807ef4e36e5bedf1cb5901cca082155c16"
     sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2c787b87e2bddf06935d599e13ec9883fbaaa96ef2a79d525e20139b005e866c"
@@ -26,9 +27,10 @@ class GrafanaAgent < Formula
     depends_on "systemd" => :build
   end
 
+  allow_network_access! [:build, :test]
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/grafana/agent/internal/build.Branch=HEAD
       -X github.com/grafana/agent/internal/build.Version=v#{version}
       -X github.com/grafana/agent/internal/build.BuildUser=#{tap.user}
@@ -47,8 +49,8 @@ class GrafanaAgent < Formula
     system "go", "build", *args, "-o", bin/"grafana-agentctl", "./cmd/grafana-agentctl"
   end
 
-  def post_install
-    (etc/"grafana-agent").mkpath
+  post_install_steps do
+    mkdir_p "grafana-agent", base: :etc
   end
 
   def caveats

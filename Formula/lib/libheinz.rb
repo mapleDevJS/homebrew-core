@@ -1,15 +1,20 @@
 class Libheinz < Formula
   desc "C++ base library of Heinz Maier-Leibnitz Zentrum"
-  homepage "https://jugit.fz-juelich.de/mlz/libheinz"
-  url "https://jugit.fz-juelich.de/mlz/libheinz/-/archive/v3.0.0/libheinz-v3.0.0.tar.bz2"
-  sha256 "faf949e2cd336a7db8da3d16eb86757c9106d4fa67abd5bfafd58a9a71bfe31f"
+  homepage "https://jugit.fz-juelich.de/mlz/lib/heinz"
+  url "https://jugit.fz-juelich.de/mlz/lib/heinz/-/archive/v4.1.0/heinz-v4.1.0.tar.bz2"
+  sha256 "86daa9a501270bc0d1b8dfa1e83ed2dc1b598b0bd129cc73abca70018138a3ff"
   license "0BSD"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "67948152c574c30d8166f03ad0c64a713f59e862bce1ba3d3df1b0729b5b2144"
+    rebuild 1
+    manifest_sha256 "3286c9ab67babdca7d18f91964de7e71bf90700cd4d49669d87e8328400a282e"
+    sha256 cellar: :any_skip_relocation, all: "92053ba8b668210ee819953fd0e47dd4d41ab8b8315920f9b9d4939bca8cbd01"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

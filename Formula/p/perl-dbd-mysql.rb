@@ -3,20 +3,19 @@
 class PerlDbdMysql < Formula
   desc "MySQL driver for the Perl5 Database Interface (DBI)"
   homepage "https://dbi.perl.org/"
-  url "https://cpan.metacpan.org/authors/id/D/DV/DVEEDEN/DBD-mysql-5.013.tar.gz"
-  sha256 "aeb0a6e1c26fc28a5cf6de1161e0f056ddcbb739f87954dba7cb1c5acb4e1c33"
+  url "https://cpan.metacpan.org/authors/id/D/DV/DVEEDEN/DBD-mysql-5.014.tar.gz"
+  sha256 "c5fee5207e6a340e59cfa67df211698271f7b4c885f740e52bb5c2c3a10df55c"
   license any_of: ["Artistic-1.0-Perl", "GPL-1.0-or-later"]
-  revision 1
   compatibility_version 1
   head "https://github.com/perl5-dbi/DBD-mysql.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "46058ff8375c1910f2659d74bf7d970660caa254c904a8ce7471404dd92ea753"
-    sha256 cellar: :any,                 arm64_sequoia: "04dab546b5f1b2beea4f48e2652ee330e291d1de91be072e4551f7778fed0b70"
-    sha256 cellar: :any,                 arm64_sonoma:  "3de7bb854dd36cf5a4814534fd458ec7bcd5f321b07c820d439fbe353024641a"
-    sha256 cellar: :any,                 sonoma:        "63fc77caa080333bb8c3d556a63a118b37de0e0ed1d3d2693ee7742dd89ea238"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e5ef3810cdbdef812e17eb7853009477a2ee8d2686cf167bf508009235542b63"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7f4505f4880b300ef75af71b5c4628b3406f358bfbd35098688747292a9f2f0b"
+    manifest_sha256 "ba2778065b50339a64f7b49d461c68ede032100ac91e928a30f6e746a59827d3"
+    sha256 cellar: :any, arm64_golden_gate: "05199c71ae2bc27bbc225029a14f7a93496023fce856841c3e62b979cf97306c"
+    sha256 cellar: :any, arm64_tahoe:       "4e6bf13b65ca2a5f764b27946fb7810c5ef9eef5fdeb97b55e7e5dfb04d31c0b"
+    sha256 cellar: :any, arm64_sequoia:     "48a49b9a8bd7c5870b43539ba2a749f100e4f31c859ce66d432bdb864aca448c"
+    sha256 cellar: :any, arm64_linux:       "c61289c0493e37e82a1ff1e993d9dabdcdb9f8fef05115c70326c6c9e3a5349f"
+    sha256 cellar: :any, x86_64_linux:      "bda812a50fb7a97a1db7d765b2976ca4c8425a751326d28cd04aa2738fb5d2ad"
   end
 
   keg_only <<~EOS
@@ -41,13 +40,19 @@ class PerlDbdMysql < Formula
     end
   end
 
+  allow_network_access! :test
+
   def install
     ENV.prepend_create_path "PERL5LIB", buildpath/"build_deps/lib/perl5"
     ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"
 
     resources.each do |r|
       r.stage do
-        install_base = (r.name == "Devel::CheckLib") ? buildpath/"build_deps" : libexec
+        install_base = if r.name == "Devel::CheckLib"
+          buildpath/"build_deps"
+        else
+          libexec
+        end
         system "perl", "Makefile.PL", "INSTALL_BASE=#{install_base}", "INSTALLMAN1DIR=none", "INSTALLMAN3DIR=none"
         system "make", "install"
       end
@@ -62,7 +67,7 @@ class PerlDbdMysql < Formula
       # Work around macOS DBI generating broken Makefile
       inreplace "Makefile" do |s|
         old_dbi_instarch_dir = s.get_make_var("DBI_INSTARCH_DIR")
-        new_dbi_instarch_dir = "#{MacOS.sdk_path_if_needed}#{old_dbi_instarch_dir}"
+        new_dbi_instarch_dir = "#{MacOS.sdk_path}#{old_dbi_instarch_dir}"
         s.change_make_var! "DBI_INSTARCH_DIR", new_dbi_instarch_dir
         s.gsub! " #{old_dbi_instarch_dir}/Driver_xst.h", " #{new_dbi_instarch_dir}/Driver_xst.h"
       end
@@ -72,7 +77,11 @@ class PerlDbdMysql < Formula
   end
 
   test do
-    perl = OS.mac? ? "/usr/bin/perl" : Formula["perl"].bin/"perl"
+    perl = if OS.mac?
+      "/usr/bin/perl"
+    else
+      formula_opt_bin("perl")/"perl"
+    end
     port = free_port
     socket = testpath/"mysql.sock"
     mysql = Formula["mysql"]
@@ -108,13 +117,13 @@ class PerlDbdMysql < Formula
     PERL
 
     system mysql.bin/"mysqld", *mysqld_args, "--initialize-insecure"
-    pid = spawn(mysql.bin/"mysqld", *mysqld_args)
-    with_env(PERL5LIB: libexec/"lib/perl5") do
-      sleep 5
-      assert_equal "1,Tim\n2,Jochen\n", shell_output("#{perl} test.pl")
+    with_test_process(mysql.bin/"mysqld", *mysqld_args) do
+      with_env(PERL5LIB: libexec/"lib/perl5") do
+        sleep 5
+        assert_equal "1,Tim\n2,Jochen\n", shell_output("#{perl} test.pl")
+      end
     ensure
       system mysql.bin/"mysqladmin", "--port=#{port}", "--socket=#{socket}", "--user=root", "--password=", "shutdown"
-      Process.kill "TERM", pid
     end
   end
 end

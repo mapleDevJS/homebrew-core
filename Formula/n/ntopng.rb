@@ -1,19 +1,19 @@
 class Ntopng < Formula
   desc "Next generation version of the original ntop"
   homepage "https://www.ntop.org/products/traffic-analysis/ntop/"
-  url "https://github.com/ntop/ntopng/archive/refs/tags/6.6.tar.gz"
-  sha256 "2e97fbd26c2f9ac526214e2a2e22ecb218e38f5e99a688c25ae6cedbbc3a892c"
+  url "https://github.com/ntop/ntopng/archive/refs/tags/7.0.tar.gz"
+  sha256 "fba4607596526d26c15bec3619a9b1ec7c0a482fdd4495cbbf29bb4cb2271521"
   license "GPL-3.0-only"
+  revision 2
   head "https://github.com/ntop/ntopng.git", branch: "dev"
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "ad21a48529fb2d9342fae2ccd7917ea2ec48db11f39f1502b295a08d0014ab0c"
-    sha256 arm64_sequoia: "8aca05d9e9e80b09d69c3840cbfca39c10ce988433b7a3855df7d6479c3598e0"
-    sha256 arm64_sonoma:  "6af02e8b862c98dcd92ecd8447f4b1b8a3ff31c4a7be6fa8c958e85b8c2402ad"
-    sha256 sonoma:        "70de138eb5a6b07cc28c555f784011e9c423cb61b0758ee24440f68debb8af8f"
-    sha256 arm64_linux:   "febfe7fde846b678bcfd8f2aefeea4d807315d4a490cb9e8daee9ae34f6c7792"
-    sha256 x86_64_linux:  "94c2efe3b6277a3f4942865476a329ae413a58c73047a9faed559344a9103654"
+    manifest_sha256 "dc709218cc00ce82e589a469b8455e6d162fddf17b701243749fe6e14df8d7e7"
+    sha256 arm64_golden_gate: "37381eb9f9831c10fa8fa1e877853324e768ff8ac963382f843fc62813ab7f7f"
+    sha256 arm64_tahoe:       "06b606903dd365640d36987212d1017eaeff8e40cf52ea9472b0b9ac58700a4c"
+    sha256 arm64_sequoia:     "58f10c0010a276626927d010d9ec96f00a25060293aed36c40c1e9ce87f5d3e9"
+    sha256 arm64_linux:       "075cebeca6de2af471b3f37f5eb03350fc35b641747b68246c0623c851454a4f"
+    sha256 x86_64_linux:      "fb5deecbb7da730f08c307ba7b29ff09bdab7a0bb2e9f8865e84be0d1c30110a"
   end
 
   depends_on "autoconf" => :build
@@ -29,7 +29,7 @@ class Ntopng < Formula
   depends_on "libsodium"
   depends_on "mariadb-connector-c"
   depends_on "ndpi"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "rrdtool"
   depends_on "sqlite"
   depends_on "zeromq"
@@ -48,9 +48,11 @@ class Ntopng < Formula
   end
 
   resource "clickhouse-cpp" do
-    url "https://github.com/ClickHouse/clickhouse-cpp/archive/refs/tags/v2.6.0.tar.gz"
-    sha256 "f694395ab49e7c2380297710761a40718278cefd86f4f692d3f8ce4293e1335f"
+    url "https://github.com/ClickHouse/clickhouse-cpp/archive/refs/tags/v2.6.2.tar.gz"
+    sha256 "bac497857759e991fa4e1638bccf936cb36d10ad79273695a570272cc4891428"
   end
+
+  allow_network_access! :test
 
   def install
     # Remove bundled libraries
@@ -60,7 +62,7 @@ class Ntopng < Formula
 
     args = %W[
       --with-dynamic-ndpi
-      --with-ndpi-includes=#{Formula["ndpi"].opt_include}/ndpi
+      --with-ndpi-includes=#{formula_opt_include("ndpi")}/ndpi
     ]
 
     system "./autogen.sh"
@@ -70,14 +72,17 @@ class Ntopng < Formula
 
   test do
     valkey_port = free_port
-    valkey_bin = Formula["valkey"].bin
-    spawn valkey_bin/"valkey-server", "--port", valkey_port.to_s
-    sleep 10
+    valkey_bin = formula_opt_bin("valkey")
+    with_test_process(valkey_bin/"valkey-server", "--port", valkey_port.to_s) do
+      sleep 10
 
-    mkdir testpath/"ntopng"
-    spawn bin/"ntopng", "-i", test_fixtures("test.pcap"), "-d", testpath/"ntopng", "-r", "localhost:#{valkey_port}"
-    sleep 30
+      mkdir testpath/"ntopng"
+      with_test_process(bin/"ntopng", "-i", test_fixtures("test.pcap"), "-d", testpath/"ntopng",
+                        "-r", "localhost:#{valkey_port}") do
+        sleep 30
 
-    assert_match "list", shell_output("#{valkey_bin}/valkey-cli -p #{valkey_port} TYPE ntopng.trace")
+        assert_match "list", shell_output("#{valkey_bin}/valkey-cli -p #{valkey_port} TYPE ntopng.trace")
+      end
+    end
   end
 end

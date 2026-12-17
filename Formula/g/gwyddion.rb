@@ -4,8 +4,8 @@ class Gwyddion < Formula
   license "GPL-2.0-or-later"
 
   stable do
-    url "https://downloads.sourceforge.net/project/gwyddion/gwyddion/2.70/gwyddion-2.70.tar.xz"
-    sha256 "942f4e041945a850bc32d05193a115ac8a5118a6f841afa6d4dea510f9913f59"
+    url "https://downloads.sourceforge.net/project/gwyddion/gwyddion/2.71/gwyddion-2.71.tar.xz"
+    sha256 "2df721befccbe4d5ee2ba564b32e69341f8ce1de637e2045838a09a2d46b5dba"
 
     depends_on "gtk+"
   end
@@ -16,13 +16,13 @@ class Gwyddion < Formula
   end
 
   bottle do
-    rebuild 2
-    sha256 arm64_tahoe:   "4600005e4a74dc2e9b3e0ec17f9e0e52c5cdebeaf4830f16e187d2b06415b44b"
-    sha256 arm64_sequoia: "f95d7836e09dfc7cdc666fd93d7125734d4b07fec1308b9c01cb3a7a875265b1"
-    sha256 arm64_sonoma:  "3c532cc85266974f4af9ba3f04b971ba1116f7a763dd9a9b9fa373033971225c"
-    sha256 sonoma:        "960dbce3c3045c936ec5bcbda40626a20664b2e8540224211e573b2784569cd4"
-    sha256 arm64_linux:   "799e34fbff79d604bdf29e5ba6e91e68466ea8ce4c208631021f73d9e0822175"
-    sha256 x86_64_linux:  "d9f991bd16d1e0e3412b2f61c9d6a6b8806c8db047482381a4f77f951294dd1f"
+    rebuild 1
+    manifest_sha256 "8c2710c172aad041197ceaba613fdfbcaabd9dfc3f3b470daf4634a1d5ef8104"
+    sha256 arm64_golden_gate: "0e98c179fbc6b04f19fda239c020380d532d13a3c75afb18efacc38cdc581372"
+    sha256 arm64_tahoe:       "4eb0ec4c6d67cc4fb1ccf43a7d59e94b411cfccb485521a30b2209e8b0d38eee"
+    sha256 arm64_sequoia:     "20b1a41d80218345defef9ab299277dccdf2e49f127d710d9919ef795ff9eff2"
+    sha256 arm64_linux:       "ea90ad30db6da25be39eac715197cf5937914306cf8812bed4fb61a5a54fe3ab"
+    sha256 x86_64_linux:      "d1bd85a414c63f04bf18bf24ed6b07f26bf54e169cd6d71e1a691bf892e0904a"
   end
 
   head do
@@ -44,6 +44,11 @@ class Gwyddion < Formula
     end
   end
 
+  # Can be undeprecated if gwyddion 4.x is released. Can also consider shipping
+  # the unstable 3.x series if sufficiently usable around disable time.
+  deprecate! date: "2026-08-28", because: "needs EOL `gtk+`"
+  disable! date: "2027-08-28", because: "needs EOL `gtk+`"
+
   depends_on "pkgconf" => [:build, :test]
   depends_on "cairo"
   depends_on "fftw"
@@ -53,6 +58,8 @@ class Gwyddion < Formula
   depends_on "libxml2"
   depends_on "libzip"
   depends_on "pango"
+  depends_on "webp"
+  depends_on "zstd"
 
   uses_from_macos "bzip2"
 
@@ -74,6 +81,8 @@ class Gwyddion < Formula
 
   # Fix Autoconf ≥2.72 compatibility by explicitly declaring gettext version.
   patch :DATA
+
+  deny_network_access!
 
   def install
     configure = if build.head?

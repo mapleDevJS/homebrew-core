@@ -1,8 +1,8 @@
 class Fio < Formula
   desc "I/O benchmark and stress test"
   homepage "https://github.com/axboe/fio"
-  url "https://github.com/axboe/fio/archive/refs/tags/fio-3.41.tar.gz"
-  sha256 "38f2c723eda1d94fd25c91dbad30da7a551a58840b7a6368eaee3daa700fb088"
+  url "https://github.com/axboe/fio/archive/refs/tags/fio-3.43.tar.gz"
+  sha256 "efa49b3f36eda9adf29294f27a87d7e457747d676cd0f73996d6365357832cfe"
   license "GPL-2.0-only"
 
   livecheck do
@@ -11,13 +11,12 @@ class Fio < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3cb5e54c2ed3c71f2ee65c468d09f5517fd0a907a964ee65239fff10f0cc3e92"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2ca6ff0e4b9d6cb31e7136b3b3ee3e2bb48cd23f112c516025c78c34213e9208"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "4ac4827580d3218212dbf2dd97859b5c95cea622c1dcbe9821ebe6f473be6873"
-    sha256 cellar: :any_skip_relocation, sonoma:        "402d67954f91a966b989ef13a06f131d2179c643f7d5dd40ccb3745d52e9fe16"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "11567a64f191b14ac26cc2d05a805c61a12f76fd2a135e2cc5b7bc06a733d72c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c8d5370cc5ea1c91fa145ba9f59f214d3a87c5c59758e00164d9a18aa3258edc"
+    manifest_sha256 "2e6e00ada5e2032b2a3a15e1306d87ef0a203348abd5b146e7540cc4ab2ef3bd"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4b7197238360929e9f2b3ba6d2fb8e359061dc07dd23a055405440ae9991fe91"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b1f4fa60ee65027f3689aa11fe168bde90ffc169c20a92625a18ca6454474b4b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7f18f3fa32b5893cc37db51000a8c52ca2b01fadea876a3de006c50307e89a77"
+    sha256 cellar: :any,                 arm64_linux:       "38c2bf604b600681233a88c987ed04480bd86ebe85ec3e202ed7d40d4565f3ab"
+    sha256 cellar: :any,                 x86_64_linux:      "0a1b798a44a7027561385f294a36a2710ad163d378ea4caa89442a9978e38e3a"
   end
 
   on_linux do
@@ -26,9 +25,22 @@ class Fio < Formula
 
   conflicts_with "fiona", because: "both install `fio` binaries"
 
+  deny_network_access!
+
   def install
+    # fio's configure script passes `-march` flags as part of detecting CRC
+    # support on ARM. By default brew's logic removes such flags, resulting
+    # in the prope falsely succeeding (probes compile when they shouldn't)
+    # and `ARCH_HAVE_CRC_CRYPTO` being enabled when it shouldn't, giving a
+    # compile time failure later in the build.
+    # Solve by enabling `runtime_cpu_detection` which configures brew not
+    # to strip those flags, so the configure probe fails correctly when it
+    # should.
     ENV.runtime_cpu_detection
-    system "./configure"
+    # fio's' configure script enables `-march=native` by default. Disable
+    # this to ensure binaries are portable. Ordinarily brew's logic would
+    # remove `-march` flags by default - but we disabled that above.
+    system "./configure", "--disable-native"
     # fio's CFLAGS passes vital stuff around, and crushing it will break the build
     system "make", "prefix=#{prefix}",
                    "mandir=#{man}",

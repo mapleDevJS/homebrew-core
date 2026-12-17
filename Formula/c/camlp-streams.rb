@@ -4,35 +4,39 @@ class CamlpStreams < Formula
   url "https://github.com/ocaml/camlp-streams/archive/refs/tags/v5.0.1.tar.gz"
   sha256 "ad71f62406e9bb4e7fb5d4593ede2af6c68f8b0d96f25574446e142c3eb0d9a4"
   license "LGPL-2.1-only" => { with: "OCaml-LGPL-linking-exception" }
-  revision 6
+  revision 9
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "76394abee9ae7ef19a15ab56903b9464bbfdb87b41190971771c4434dcc93e47"
-    sha256 cellar: :any,                 arm64_sequoia: "af06355d22d11b04eb464579829aa50b85f731966bc624e1518307e190259e16"
-    sha256 cellar: :any,                 arm64_sonoma:  "610058986c20012b42f12681aa6960f0ab73c91bb29a773ec671793eabf371c9"
-    sha256 cellar: :any,                 sonoma:        "c9d510f707c518f3722cdea9e5a94b3807adf87185cac0e4a522c5abcde6c949"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "488c452c708981035a8158417c2b451228f0d2cf5119a1d3a86ef918d8a65674"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "15081fcdb9677e8cd2f645899eed800d8e7ce5d0f379fd6e286b3026075b0175"
+    manifest_sha256 "fdf16a6256abb51aa1077e7d541471aeaf1e537cf7604aa336a0e52b0a8fefed"
+    sha256 cellar: :any, arm64_golden_gate: "9ebe9ddfd875fb22f45f25ff0709fa92b5e3074068ac0726e0590bf3e48318cc"
+    sha256 cellar: :any, arm64_tahoe:       "a5c519c377b6436f0d1c2936eb7ffd60508528e7b84cfcc16f439fbf5c9a6b6c"
+    sha256 cellar: :any, arm64_sequoia:     "c70602c608ec248880aebee12d42f4aeb69403b6ce62137adc78e0953500c70b"
+    sha256 cellar: :any, arm64_linux:       "78e283cd0b41018d1a1fdc2fdd676a800090300133982ed3d9a20605da586a20"
+    sha256 cellar: :any, x86_64_linux:      "9ee5e440faa3f86571c01e8d8035f003fbf3ca7949ff6082edca8a5d6f1e68c8"
   end
 
   depends_on "dune" => :build
   depends_on "ocaml-findlib" => :test
   depends_on "ocaml"
 
+  deny_network_access!
+
   def install
-    system "dune", "build", "@install"
+    # Use the release profile like opam so `Stream` matches copies bundled by other formulae
+    system "dune", "build", "-p", name, "@install"
     system "dune", "install", "--prefix=#{prefix}", "--libdir=#{lib}/ocaml", "--docdir=#{doc.parent}"
   end
 
   test do
     # Work around for https://github.com/Homebrew/homebrew-test-bot/issues/805
     if ENV["HOMEBREW_GITHUB_ACTIONS"] && !(Formula["ocaml-findlib"].etc/"findlib.conf").exist?
-      ENV["OCAMLFIND_CONF"] = Formula["ocaml-findlib"].opt_libexec/"findlib.conf"
+      ENV["OCAMLFIND_CONF"] = formula_opt_libexec("ocaml-findlib")/"findlib.conf"
     end
 
-    (testpath/"test.ml").write <<~EOS
+    (testpath/"test.ml").write <<~OCAML
       let stream = Stream.of_list ([] : unit list)
-    EOS
+    OCAML
     system "ocamlfind", "ocamlopt", "-linkpkg", "-package", "camlp-streams",
                                     "-warn-error", "+3", "-o", "test", "test.ml"
     assert_path_exists testpath/"test"

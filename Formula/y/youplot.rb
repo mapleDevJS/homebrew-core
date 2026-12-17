@@ -1,25 +1,26 @@
 class Youplot < Formula
   desc "Command-line tool that draw plots on the terminal"
   homepage "https://github.com/red-data-tools/YouPlot/"
-  url "https://github.com/red-data-tools/YouPlot/archive/refs/tags/v0.4.6.tar.gz"
-  sha256 "126278103f6dbc4e28983b9e90a4e593f17e78b38d925a7df16965b5d3c145a4"
+  url "https://github.com/red-data-tools/YouPlot/archive/refs/tags/v0.5.0.tar.gz"
+  sha256 "2d17a58a5faf684d5df1008d373caed796a88f880dab1d36023bacae97096180"
   license "MIT"
-  revision 2
 
   bottle do
-    sha256                               arm64_tahoe:   "1c739f9e27747bdbec27e82a88c3cc9ce882974a6918a3815cf5547d19f255e3"
-    sha256                               arm64_sequoia: "3188353334f66de3bc164af96efd052c0cd7041164d7f04be0fe6d24bdb0d66d"
-    sha256                               arm64_sonoma:  "02fa87a89be61f440f0729e7b2a89f51a898e7a94f167500244de0d345988d1b"
-    sha256                               sonoma:        "c0f738a4dd673db99a6541d7ec7a94314c7d9823a6a543902f1a090c39ed46b3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5765565dd1195a9709e85821ae349f88b87b4519fc27f6305260460d6e4eb545"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7cf27ee6dd3a4fc889a2d085f897132c2586462351eb9e8731e8b8bd6952afb7"
+    manifest_sha256 "1065ca99adc3e7ed49e6df466da3295455a2ac03c8bff2ea34e7ad0abdaad624"
+    sha256 cellar: :any,                 arm64_golden_gate: "71d4f30f11ea7a156bb6beda0f2a52c7d0e8751996684b1f0fa821bc0c2a1b8f"
+    sha256 cellar: :any,                 arm64_tahoe:       "dc94ee1841953db68429b184f1ccf38608174114f6560ecf9469f72c1e95f7bf"
+    sha256 cellar: :any,                 arm64_sequoia:     "9136892172c5aa99186e6dcf0fdef334339f4b0cb0c15efa580d28b1ac72c6b3"
+    sha256 cellar: :any,                 arm64_sonoma:      "fe8890b71a8dcd5ed49f2697b4d28b5ebce4ac8af848fc89163d6d7b61275305"
+    sha256 cellar: :any,                 sonoma:            "b4881454d9f25cc985533b8ac3bb4258fd55d93e79a4d06e332bd2c02a883d73"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "27d6f5919c287738dda830625f2e474d8b3902aaf6c5b96e2f87b4288cca59cd"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "d52bd59e045e634d0f5f5a476235989bf766615bcf6d76912aa4f34d7e237744"
   end
 
-  uses_from_macos "ruby"
+  depends_on "ruby"
 
   resource "enumerable-statistics" do
-    url "https://rubygems.org/downloads/enumerable-statistics-2.0.8.gem"
-    sha256 "1e0d69fcdec1d188dd529e6e5b2c27e8f88029c862f6094663c93806f6d313b3"
+    url "https://rubygems.org/downloads/enumerable-statistics-2.0.9.gem"
+    sha256 "9d92f049489b6ad794789814250e8a40e40e5aa6fc742bc7c6192e1ac52cbe3c"
   end
 
   resource "unicode_plot" do
@@ -31,6 +32,8 @@ class Youplot < Formula
     url "https://rubygems.org/downloads/csv-3.3.0.gem"
     sha256 "0bbd1defdc31134abefed027a639b3723c2753862150f4c3ee61cab71b20d67d"
   end
+
+  deny_network_access!
 
   def install
     ENV["GEM_HOME"] = libexec
@@ -52,12 +55,12 @@ class Youplot < Formula
       D,50
     CSV
     expected_output = [
-      "     ┌           ┐ ",
-      "   A ┤■■ 20.0      ",
-      "   B ┤■■■ 30.0     ",
-      "   C ┤■■■■ 40.0    ",
-      "   D ┤■■■■■ 50.0   ",
-      "     └           ┘ ",
+      "     ┌          ┐ ",
+      "   A ┤■■ 20       ",
+      "   B ┤■■■■ 30     ",
+      "   C ┤■■■■■ 40    ",
+      "   D ┤■■■■■■ 50   ",
+      "     └          ┘ ",
       "",
     ].join("\n")
     output_youplot = shell_output("#{bin}/youplot bar -o -w 10 -d, #{testpath}/test.csv")

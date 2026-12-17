@@ -1,10 +1,10 @@
 class WasmMicroRuntime < Formula
   desc "WebAssembly Micro Runtime (WAMR)"
-  homepage "https://github.com/bytecodealliance/wasm-micro-runtime"
-  url "https://github.com/bytecodealliance/wasm-micro-runtime/archive/refs/tags/WAMR-2.4.4.tar.gz"
-  sha256 "03ad51037f06235577b765ee042a462326d8919300107af4546719c35525b298"
+  homepage "https://github.com/wasm-micro-runtime/wasm-micro-runtime"
+  url "https://github.com/wasm-micro-runtime/wasm-micro-runtime/archive/refs/tags/WAMR-2.4.6.tar.gz"
+  sha256 "6a8de3f74671a72698b4bd61a96c1ce8966db077b2adad7b720757cfd9caff62"
   license "Apache-2.0" => { with: "LLVM-exception" }
-  head "https://github.com/bytecodealliance/wasm-micro-runtime.git", branch: "main"
+  head "https://github.com/wasm-micro-runtime/wasm-micro-runtime.git", branch: "main"
 
   # Upstream creates releases that use a stable tag (e.g., `v1.2.3`) but are
   # labeled as "pre-release" on GitHub before the version is released, so it's
@@ -15,15 +15,22 @@ class WasmMicroRuntime < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cb1fb11460b0ba366b42a53826db2f0dc32c572650a5658f741696f76a0af5aa"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4ca95524c2802e0fa4abc778ae0a597688ff236d4a250c23fe60325899e37341"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "887b91d48d7b797b7b8fed98196dfa5c3bed74193195143df8df7c5f8255e0d8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1f916c8ea659a2ea61fa5e5058475823a22002ee0b282cf45c49861428b95e88"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c465af087d23419ecdf9895fe47703c6dcff7a9707c923ee6d8330d9f135ee3f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "50a35bc9d1fd6da9029443fd5120883f0deee39044e87bbb755f109c5197c374"
+    manifest_sha256 "6a24f2560a3d7db1d16aa23078275064d41e330d785150016c185639c8cadda3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "061c8bbfeef2fb74276f11f5a16fd3e3a393e64e270ec75c7d8df84f85b67b6a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "868ae97be1441e76511383f63b9676e039119993966ced1b09ee6b36e0894b46"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "90d8de07b469d3b8141011c79a8c1e0cc7a78914a9be15c570bdded91177fb60"
+    sha256 cellar: :any,                 arm64_linux:       "802b41cb6e3f5057925868740571ac166bfbebd5c66687f294cb1c19ed05bb2c"
+    sha256 cellar: :any,                 x86_64_linux:      "188d238a6e51a3e883c071f573803cf513ac0da22c2718dbc7280f080e92cf15"
   end
 
   depends_on "cmake" => :build
+
+  resource "homebrew-fib_wasm", :test do
+    url "https://github.com/wasm3/wasm3/raw/main/test/lang/fib.c.wasm"
+    sha256 "e6fafc5913921693101307569fc1159d4355998249ca8d42d540015433d25664"
+  end
+
+  allow_network_access! :test
 
   def install
     # Prevent CMake from downloading and building things on its own.
@@ -51,11 +58,6 @@ class WasmMicroRuntime < Formula
   end
 
   test do
-    resource "homebrew-fib_wasm" do
-      url "https://github.com/wasm3/wasm3/raw/main/test/lang/fib.c.wasm"
-      sha256 "e6fafc5913921693101307569fc1159d4355998249ca8d42d540015433d25664"
-    end
-
     resource("homebrew-fib_wasm").stage testpath
 
     output = shell_output("#{bin}/iwasm -f fib #{testpath}/fib.c.wasm 2>&1", 1)

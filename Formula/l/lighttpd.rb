@@ -1,9 +1,10 @@
 class Lighttpd < Formula
   desc "Small memory footprint, flexible web-server"
   homepage "https://www.lighttpd.net/"
-  url "https://download.lighttpd.net/lighttpd/releases-1.4.x/lighttpd-1.4.82.tar.xz"
-  sha256 "abfe74391f9cbd66ab154ea07e64f194dbe7e906ef4ed47eb3b0f3b46246c962"
+  url "https://download.lighttpd.net/lighttpd/releases-1.4.x/lighttpd-1.4.85.tar.xz"
+  sha256 "18de51b393bac4a6827879e1a7ff377c169e414bae92cd245091d80fc2601d13"
   license "BSD-3-Clause"
+  revision 1
 
   livecheck do
     url :homepage
@@ -11,13 +12,12 @@ class Lighttpd < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "8e6000d9ebee3364d83babba1271abfb827020f0ac611bd1f137c59229132b84"
-    sha256 arm64_sequoia: "50093f112787c67d9ca3d236eff0441751c453dd59ad065ec2c76b7ddfe47614"
-    sha256 arm64_sonoma:  "d50f7214b9644d56e9a5c2c048fb60b4ba10038e667ec19099abcf82b52287e6"
-    sha256 sonoma:        "cfdb31aa3e83547b1fc22979098f00453307751d367e5407825d1dcddb198123"
-    sha256 arm64_linux:   "84f45685dc6ea785eec1794bf41316bc38c85a3c11980d4d3dafa2b27cdae2ba"
-    sha256 x86_64_linux:  "1895e77ef23228f1640ac369440fecfb78acc4d8ce9fcbd56af8a8fc01947aa6"
+    manifest_sha256 "e92e6118f19b2963254a47454d0090cd14be6d65f7b53179076b97396d894662"
+    sha256 arm64_golden_gate: "bb69103596c6d5b04302ded5975f29a2a39ffb122e600e25c425497a6df935c5"
+    sha256 arm64_tahoe:       "caaeebba435c9d6237f049fa4a06044d33c399e5b1fe3f8be70cf7e8e4040b8d"
+    sha256 arm64_sequoia:     "0991c84254249a542ac502c1834be45c1ffa25de91fcd1b1f9ede7935a6e1120"
+    sha256 arm64_linux:       "5252e7f10083b1b309efcf30f7f47f3f312d855151b3a9b445c103b333cafc63"
+    sha256 x86_64_linux:      "39742874601902b04313dc9b4eb554d934b0dfc2fdee83a0fec7d89d2c1e0480"
   end
 
   depends_on "autoconf" => :build
@@ -25,7 +25,7 @@ class Lighttpd < Formula
   depends_on "libtool" => :build
   depends_on "pkgconf" => :build
   depends_on "openldap"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
 
   uses_from_macos "bzip2"
@@ -34,6 +34,8 @@ class Lighttpd < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   # default max. file descriptors; this option will be ignored if the server is not started as root
   MAX_FDS = 512

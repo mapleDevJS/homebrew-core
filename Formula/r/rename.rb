@@ -8,6 +8,7 @@ class Rename < Formula
 
   bottle do
     rebuild 2
+    manifest_sha256 "9d9efa7e289ba33d7d776f4a456fbafbfee4507d5f81eb7f6927d1854cd81a8c"
     sha256 cellar: :any_skip_relocation, all: "ef28d01adefde7f83ad97aeb21b4af98f66b5594ac7d69bb76f01b3f2ac80145"
   end
 
@@ -19,8 +20,10 @@ class Rename < Formula
     conflicts_with "util-linux", because: "both install `rename` binaries"
   end
 
+  deny_network_access!
+
   def install
-    system "#{Formula["pod2man"].opt_bin}/pod2man", "rename", "rename.1"
+    system "#{formula_opt_bin("pod2man")}/pod2man", "rename", "rename.1"
     bin.install "rename"
     man1.install "rename.1"
   end

@@ -1,11 +1,12 @@
 class Goenv < Formula
   desc "Go version management"
   homepage "https://github.com/go-nv/goenv"
-  url "https://github.com/go-nv/goenv/archive/refs/tags/2.2.38.tar.gz"
-  sha256 "ec22b8ca7f869f67e657fe6a2155e3fd1407a364429bdbaf04bb3daf33e12aeb"
+  url "https://github.com/go-nv/goenv/archive/refs/tags/3.2.3.tar.gz"
+  sha256 "8d389babcbe2f24d84996b3f2ec613c3cf0cf06654db59b7066705c3441f5056"
   license "MIT"
   version_scheme 1
-  head "https://github.com/go-nv/goenv.git", branch: "master"
+  # TODO: Uncomment when default branch is changed from 'master' to 'main'
+  # head "https://github.com/go-nv/goenv.git", branch: "main"
 
   livecheck do
     url :stable
@@ -13,30 +14,43 @@ class Goenv < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d21c7170f8e183cfe24327e6c1439d20ca5faaf4dfbb26e12af4e6b6986c448f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d21c7170f8e183cfe24327e6c1439d20ca5faaf4dfbb26e12af4e6b6986c448f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d21c7170f8e183cfe24327e6c1439d20ca5faaf4dfbb26e12af4e6b6986c448f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f4c4c6446bde9d0afb8a348c6af67d4f6848eb1b0aeaf4bfda78342f31ec77bf"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d21c7170f8e183cfe24327e6c1439d20ca5faaf4dfbb26e12af4e6b6986c448f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d21c7170f8e183cfe24327e6c1439d20ca5faaf4dfbb26e12af4e6b6986c448f"
+    manifest_sha256 "4c4ba9eb12304fcf5409c3edc62457f9e8c46d26ecef1a324568e8f58eaa4c3c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1405930ab4cb53c47c82a93b7ffab29bb05905ca9b077b0f7eec3c0eaa5bdffc"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1405930ab4cb53c47c82a93b7ffab29bb05905ca9b077b0f7eec3c0eaa5bdffc"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1405930ab4cb53c47c82a93b7ffab29bb05905ca9b077b0f7eec3c0eaa5bdffc"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "eb52a47a75ca2872c2958b0fda6174977292033e90477fcf72792f718485f4d5"
+    sha256 cellar: :any,                 x86_64_linux:      "271ad5dc89bd2aa9018e853aefc47164c203f580625efc576ede6aca08da600f"
+  end
+
+  depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
   end
 
   def install
-    inreplace_files = [
-      "libexec/goenv",
-      "plugins/go-build/install.sh",
-      "test/goenv.bats",
-      "test/test_helper.bash",
+    build_user = tap&.user || "homebrew"
+    ldflags = %W[
+      -X main.version=#{version}
+      -X main.commit=#{build_user}
+      -X main.buildTime=#{time.iso8601}
     ]
-    inreplace inreplace_files, "/usr/local", HOMEBREW_PREFIX
+    system "go", "build", *std_go_args(ldflags:, output: bin/"goenv")
+  end
 
-    prefix.install Dir["*"]
-    %w[goenv-install goenv-uninstall go-build].each do |cmd|
-      bin.install_symlink "#{prefix}/plugins/go-build/bin/#{cmd}"
-    end
+  def caveats
+    <<~EOS
+      If you are upgrading from goenv v2, you may need to remove the stale shim:
+        rm -f "${GOENV_ROOT:-$HOME/.goenv}/shims/goenv"
+    EOS
   end
 
   test do
-    assert_match "Usage: goenv <command> [<args>]", shell_output("#{bin}/goenv help")
+    ENV["GOENV_ROOT"] = testpath/".goenv"
+
+    output = shell_output("#{bin}/goenv root")
+    assert_equal testpath/".goenv", Pathname(output.chomp)
   end
 end

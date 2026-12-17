@@ -1,17 +1,19 @@
 class AddDeterminism < Formula
   desc "Build postprocessor to reset metadata fields for build reproducibility"
   homepage "https://github.com/keszybz/add-determinism"
-  url "https://github.com/keszybz/add-determinism/archive/refs/tags/v0.7.3.tar.gz"
-  sha256 "d1f5eac303807fa31e25b4f8ccb08fed23d15f4ffdbe3bb4ee35a29504c766b2"
+  url "https://static.crates.io/crates/add-determinism/add-determinism-0.7.3.crate"
+  sha256 "c4e7290ec7ac71e8292fc71657e173ad4f50745b196391c648be2d994e3501b5"
   license "GPL-3.0-or-later"
+  head "https://github.com/keszybz/add-determinism.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a4acaeccbe7f1e8390d00e81f85104468a061865aa885de7bd2c5980583d47ca"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ca533c86ffccf0438b6498f38fc7ec05fd10bb74bb8afeaef4a22f378ca6eb42"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "913e2ae4671e6be498e000325049cbe2637b2f6ebb480e8ff12a174132e61325"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4a6e9027ec99269def2d6823502b933e3290ab59fd64003cb68ce3836d0d65a0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f81478dd7b06b5f7d120447e2552aad28a48edb0ac53c77d402137d27ecbc6f2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e38dcf219d4522e98b3b313c830f480c0bc318fa8243b0586e7053cde7691aac"
+    rebuild 2
+    manifest_sha256 "29581a5fee6723b558f639fe1b46b80294563fd845708e2ce40d9f9da9a09adf"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "502754d857be8def74ac72a629fd740e70eda83cc94fd2fc006c8b976aea7f0e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5112c9697dce39b82608d86eaee231d3ea2b9aef4089042bbd25d2cddfd34609"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "88bba9a7d573d49125884507b22aecf7795fc4df8d1df723561d736c4fb6e77a"
+    sha256 cellar: :any,                 arm64_linux:       "6995310f00a1bcd0d1978395af2f589c9fa8e634b70d01ecab080a6e8dae8ca5"
+    sha256 cellar: :any,                 x86_64_linux:      "f6a0886443e7757b02e8f42f68ca9a7cb515172d64a5293b4801ea48a32bc60b"
   end
 
   depends_on "pkgconf" => :build
@@ -24,8 +26,15 @@ class AddDeterminism < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "generate-lockfile" if build.head?
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
-    ENV["RUSTFLAGS"] = "-C link-arg=-lselinux" if OS.linux?
+    ENV.append_to_rustflags "-C link-arg=-lselinux" if OS.linux?
     system "cargo", "install", *std_cargo_args
   end
 

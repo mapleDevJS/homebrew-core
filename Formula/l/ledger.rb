@@ -4,8 +4,8 @@ class Ledger < Formula
   url "https://github.com/ledger/ledger/archive/refs/tags/v3.4.1.tar.gz"
   sha256 "1cf012cdc8445cab0efc445064ef9b2d3f46ed0165dae803c40fe3d2b23fdaad"
   license "BSD-3-Clause"
-  revision 1
-  head "https://github.com/ledger/ledger.git", branch: "master"
+  revision 2
+  head "https://github.com/ledger/ledger.git", branch: "main"
 
   livecheck do
     url :stable
@@ -13,22 +13,24 @@ class Ledger < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "afa0ba3d1ce8b6b36853e2f440429535dbdb0ca7c8a87802ebb4b43238291dc7"
-    sha256 cellar: :any,                 arm64_sequoia: "23780fbf483e4ba89a0639b27407207ea8134ce8e06e17ebf2d7130beda7da4c"
-    sha256 cellar: :any,                 arm64_sonoma:  "99bd6079ab40e3bc792762167c71ad8076fe61ca96ce8cfa0b1caf793ae68901"
-    sha256 cellar: :any,                 sonoma:        "2fea951eeccff3bc8ecde0a05f8583bab5d33fbfabf88040476cad0fe940465f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "128c7d8d7ad3481d4f56dba950236df2433e2d07582fa1f0a0ac8e79dcd88543"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5520b6e7dec3bbb30c4962b507962dc0c0ea3fae89141d4e74497a169b0cf100"
+    rebuild 1
+    manifest_sha256 "149c7cd407d333662e1af7ffaea78edccd736e68692472ec97a3a3fb185ba267"
+    sha256 cellar: :any, arm64_golden_gate: "f0adc9be4b8bc90b8527fba0106347f5e81ef37ffadbf81f6746cc4d6205c055"
+    sha256 cellar: :any, arm64_tahoe:       "cf894e129f3f47955025c8ecf25eec2c77b295ba90dfa4c0ce9ac7a7040c93c3"
+    sha256 cellar: :any, arm64_sequoia:     "9437a3112a16f1b19696a7107aba68511b1b415d27f82e65bec7b15f62e56e31"
+    sha256 cellar: :any, arm64_linux:       "9eb605f899f7f93aae4d54535668e2b041bc50e258a9e962c2b4c9a8c374e9d1"
+    sha256 cellar: :any, x86_64_linux:      "efab455daed135b2f75a99989fc9c5b0c58b67f9cd5eb7a5c3a4f63daeb82d9b"
   end
 
   depends_on "cmake" => :build
+
   depends_on "texinfo" => :build # for makeinfo
   depends_on "boost"
   depends_on "gmp"
   depends_on "gpgme"
   depends_on "gpgmepp"
   depends_on "mpfr"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   uses_from_macos "mandoc" => :build
   uses_from_macos "libedit"
@@ -37,21 +39,23 @@ class Ledger < Formula
     depends_on "libassuan"
   end
 
+  deny_network_access!
+
   def install
-    ENV.prepend_path "PATH", Formula["python@3.14"].opt_libexec/"bin"
+    ENV.prepend_path "PATH", dep("python").opt_libexec/"bin"
 
     args = %W[
       --jobs=#{ENV.make_jobs}
       --output=build
       --prefix=#{prefix}
-      --boost=#{Formula["boost"].opt_prefix}
+      --boost=#{formula_opt_prefix("boost")}
       --
       -DBUILD_DOCS=1
       -DBUILD_WEB_DOCS=1
       -DBoost_NO_BOOST_CMAKE=ON
       -DPython_FIND_VERSION_MAJOR=3
       -DUSE_GPGME=1
-      -DCMAKE_CXX_STANDARD=14
+      -DCMAKE_CXX_STANDARD=17
     ] + std_cmake_args
 
     system "./acprep", "opt", "make", *args

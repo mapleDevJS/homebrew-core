@@ -1,12 +1,13 @@
 class Insect < Formula
   desc "High precision scientific calculator with support for physical units"
-  homepage "https://github.com/sharkdp/insect"
+  homepage "https://numbat.dev/"
   url "https://registry.npmjs.org/insect/-/insect-5.9.0.tgz"
   sha256 "dcb8d696e9209157f596c7c102cdc436d520629d2aed71585767af77bde2cb70"
   license "MIT"
 
   bottle do
     rebuild 1
+    manifest_sha256 "bf5e6387aa3177409ab3a0b81ee2e2a0e2e22d14b13537253b181fb2b1968f65"
     sha256 cellar: :any_skip_relocation, arm64_tahoe:    "eb278d9ceaa0da3c5395e9d08344e843df1ab88ecb69944c0c5af8feb5a910a6"
     sha256 cellar: :any_skip_relocation, arm64_sequoia:  "29f76c8e217cd55d3cda29df44ef5a8d18b795c72ffb408d2d81385ed7455bb7"
     sha256 cellar: :any_skip_relocation, arm64_sonoma:   "a246e04de19ce3736e0c839afc375de68b0358dd475676268b30f369caf4c85f"
@@ -30,6 +31,8 @@ class Insect < Formula
     depends_on "xsel"
   end
 
+  allow_network_access! [:build, :test]
+
   def install
     system "npm", "install", *std_npm_args
     bin.install_symlink libexec.glob("bin/*")
@@ -40,7 +43,7 @@ class Insect < Formula
       linux_dir = clipboardy_fallbacks_dir/"linux"
       linux_dir.mkpath
       # Replace the vendored pre-built xsel with one we build ourselves
-      ln_sf (Formula["xsel"].opt_bin/"xsel").relative_path_from(linux_dir), linux_dir
+      ln_sf (formula_opt_bin("xsel")/"xsel").relative_path_from(linux_dir), linux_dir
     end
   end
 

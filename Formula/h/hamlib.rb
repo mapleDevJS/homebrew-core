@@ -1,18 +1,21 @@
 class Hamlib < Formula
   desc "Ham radio control libraries"
   homepage "http://www.hamlib.org/"
-  url "https://github.com/Hamlib/Hamlib/releases/download/4.7.0/hamlib-4.7.0.tar.gz"
-  sha256 "24542b09cb2432458ba239b2ba8f5b7fb67cde64df6553f150e6eb8475a87a23"
+  url "https://github.com/Hamlib/Hamlib/releases/download/4.7.2/hamlib-4.7.2.tar.gz"
+  sha256 "ae1fcf2dbc80ea0786ea8f047b09399c3f7737d1930442f61a031708ed33e88f"
   license "LGPL-2.1-or-later"
+  compatibility_version 1
   head "https://github.com/hamlib/hamlib.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "795fb006175fc13444cf579440e6e125ac2b93f663eb91e465575ad928efb8b2"
-    sha256 cellar: :any,                 arm64_sequoia: "797eacb1d1c19c05626d504f2fc89d3879ff0815edad0a7fc5dd9bbbdebe6535"
-    sha256 cellar: :any,                 arm64_sonoma:  "cd7a308c3b60fd7eb35050f53d6d594c4aa396c882764d9de35ac377db85de8a"
-    sha256 cellar: :any,                 sonoma:        "07a248953520ac1cb124b0c2658c8c09be0368263978a72af2a0cb0bcae3e621"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "03dd51b236f22b14d4c4facdba2785626461b158f6b9cf5efec2dbfecbebc6ab"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fe36a3eb41674900111dd9754872026ced061dd66447d5e932fc7fd153e511eb"
+    manifest_sha256 "32cd7bd7810da7cb68127a68b9e2899ce382be7577929916d64213faa03b9101"
+    sha256 cellar: :any, arm64_golden_gate: "263a802c143423537fc9d94ae9aa21f4eee0067edbb1573ca70140019581166d"
+    sha256 cellar: :any, arm64_tahoe:       "5b3121253c6c02cb3e4408c34ecc4ad5d0e542df2370b4d62a945c080a68fdcc"
+    sha256 cellar: :any, arm64_sequoia:     "0272727195c00b85ac9991545e3a86ea1d1c84c2da785a1573879d10d59db69f"
+    sha256 cellar: :any, arm64_sonoma:      "45a87a2b474931b39d2e8407ef931b7753681be7d992536acbf9c71b9e54bc29"
+    sha256 cellar: :any, sonoma:            "fba407c9ce0e3a36dfe739e5df61ee05c4d437d350a851a6b9b1d78fa1ff6f8a"
+    sha256 cellar: :any, arm64_linux:       "e4b13e3f8b5c3721fc3edceb8cc75310e9c247ebba62399cd6097facc482e1ce"
+    sha256 cellar: :any, x86_64_linux:      "30656fd2ae24e51a21f81b28ca3e47f1d5b9d657a8ec67b5a606f1d61fd0a2d2"
   end
 
   depends_on "autoconf" => :build
@@ -25,6 +28,8 @@ class Hamlib < Formula
   on_linux do
     depends_on "readline"
   end
+
+  deny_network_access!
 
   def install
     system "./bootstrap" if build.head?

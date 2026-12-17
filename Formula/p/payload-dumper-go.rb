@@ -1,33 +1,36 @@
 class PayloadDumperGo < Formula
   desc "Android OTA payload dumper written in Go"
   homepage "https://github.com/ssut/payload-dumper-go"
-  url "https://github.com/ssut/payload-dumper-go/archive/refs/tags/1.3.0.tar.gz"
-  sha256 "d7ba33a80c539674c0b63443b8c6dd9c2040ec996323f38ffe72e024d302eb2d"
+  url "https://github.com/ssut/payload-dumper-go/archive/refs/tags/2.1.0.tar.gz"
+  sha256 "a08b778cab580d3e30b4867f9598ffa99b85d63cab2b4dab7a4c29694f04112c"
   license "Apache-2.0"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "97ce35198d98de962751f7815760e8ba1a9887feb3b999aa65f68a04d2e47e57"
-    sha256 cellar: :any,                 arm64_sequoia: "298d73ff6bdcbe98ec51938eda5d6df35f4a67eb48538ab3d0a8d5e7f5ededea"
-    sha256 cellar: :any,                 arm64_sonoma:  "a6be6a71b98e5cbccf85f5fd5ddf49ec28792545ebdff739a275c6c32a7ee34c"
-    sha256 cellar: :any,                 arm64_ventura: "adc25ef9cc348ff0f4e72aee84a8d73d4eecc77ec8228b8ef451a1ba52947a3c"
-    sha256 cellar: :any,                 sonoma:        "43c27225c84681b696cc133dd3027dcdb8a99434eaaae57adf9d24b10a761b09"
-    sha256 cellar: :any,                 ventura:       "9a7fe312cc474f61625712007bb096a34ec93fb165afe887cd2786c7fbd71ee1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f89b0e2f2ffb8fc2ec9c58f91aa50ea18243bbb2c15c4682df72931fda29c21c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "dec1676646bcf9b015900ac1d9c7f5f1912671bdd034e511235b38c95e63cc3c"
+    manifest_sha256 "7205b5a312f786571acdb563f6fcf0f79afa46a64c1462d3e107ae6e1467fa32"
+    sha256 cellar: :any, arm64_golden_gate: "0fec05bd01f42f1eea69c5a7a7dcf26c29bfa48eb3d7583ddd61f4b2df8a9609"
+    sha256 cellar: :any, arm64_tahoe:       "a7ac9a4f7d075a9b5f30199c213524c3a9fa7c9731f1b4de61fa105781161916"
+    sha256 cellar: :any, arm64_sequoia:     "807b512a330347c3edfc92ad305106f0698a011aedcdf7332998e6c31dd14f14"
+    sha256 cellar: :any, arm64_linux:       "2fb22a52d86e908876570e4ae71379f8add08dfa9ebaa59cc778ba801d4b39e2"
+    sha256 cellar: :any, x86_64_linux:      "59257b1d11a9096ad059fa0b234f549625f75531a4704f4c7c653d6ba7cc46e7"
   end
 
   depends_on "go" => :build
   depends_on "xz"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
+
+    system "go", "build", *std_go_args
   end
 
   test do
-    require "base64"
-
-    (testpath/"payload.bin").write ::Base64.decode64 <<~EOS
+    (testpath/"payload.bin").write <<~EOS.unpack1("m")
       Q3JBVQAAAAAAAAACAAAAAAAAAQEAAAAAGIAgYABqlgEKBmtlcm5lbDonCICAgAISIMUdnt6vEEPv
       5BJXyuvBM2rCHkEau27UGDMkvm6EHESMQjAIARAAGL4KMgUIABCABEIg4dp6wOpVauyGK1xdrKTF
       UvIDzO1u9nPhCGdU58+dK05CMQgBEL4KGE8yBgiABBCABEIgknB+/7eKIOYXKq8Be1HG6J582bBO

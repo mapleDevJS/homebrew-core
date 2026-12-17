@@ -1,24 +1,32 @@
 class Asc < Formula
   desc "Fast, lightweight CLI for App Store Connect"
   homepage "https://asccli.sh"
-  url "https://github.com/rudrankriyam/App-Store-Connect-CLI/archive/refs/tags/1.0.1.tar.gz"
-  sha256 "438ccc377a7bc2105e2322ffc78e401a6f7fe3d8cac2c501d22af5737800e9e5"
+  url "https://github.com/rorkai/App-Store-Connect-CLI/archive/refs/tags/7.19.2.tar.gz"
+  sha256 "f761a5fcea8e806dc97d5eebb3af116dfc81e83a291c608a14176ec2d2308b3f"
   license "MIT"
-  head "https://github.com/rudrankriyam/App-Store-Connect-CLI.git", branch: "main"
+  head "https://github.com/rorkai/App-Store-Connect-CLI.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b37fd8441455a9ed728898d11938a6fd08450dfbf8dfce484e18d28ad7377b7a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3b7524b5906a7de563d0aa1db3bcb4d031a4057e5ec05e8168214ca7f10c7740"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "065e977d507b013fbc2cf6427894763e65aa237edb7cdce1ae7ba5e333cca3ed"
-    sha256 cellar: :any_skip_relocation, sonoma:        "44aa4990e3bdfce4fb48a8e044ca25938ec4774b0202bae823626159cd3e38ae"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bc6d675933d0466601f85fcb8449446d70e04235b80c8372a451a7b651ecbe28"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c7b0debb580e2dde9f0ae6053a669cbffcd918de370dafe1e022c8c3557f2fd9"
+    manifest_sha256 "9d03154a66c3adb565c03002ebdf0af09f58bd15cf80204814fdd285ff753f8b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c30bbdfbb756b236aa04ea85f9e4495fd3392f0bff64820b9e70786a2b855438"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1728f49a65eb844a0b7d8bd82219751b9771f92b52a6db3083c7efadf63fa0a0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2da4135d26d3152276047b7755158ced9ff6bf1b10cea1f070e566367e5fc3d4"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "3d8e9cd629705cba90920076b2a52f3ac22c0883cb4367f401c28d6155640cea"
+    sha256 cellar: :any,                 x86_64_linux:      "f718935151788f61f40fd1c6df12a7d0db012ea3f768395a0353da4f85f2a02d"
   end
 
   depends_on "go" => :build
 
+  conflicts_with "asccli", because: "both install `asc` binaries"
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.version=#{version}"
+    ldflags = "-X main.version=#{version}"
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"asc", "completion", "--shell")

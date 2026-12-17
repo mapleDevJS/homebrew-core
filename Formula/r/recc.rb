@@ -1,19 +1,18 @@
 class Recc < Formula
   desc "Remote Execution Caching Compiler"
   homepage "https://buildgrid.gitlab.io/recc"
-  url "https://gitlab.com/BuildGrid/buildbox/buildbox/-/archive/1.4.1/buildbox-1.4.1.tar.gz"
-  sha256 "3463e6ed7100dc8ae601cfa38badc3fd9e771873980defc5a583fd8d251f9118"
+  url "https://gitlab.com/BuildGrid/buildbox/buildbox/-/archive/1.4.37/buildbox-1.4.37.tar.gz"
+  sha256 "aafd569070c50da24b8d64a04c63116e383a391a892d518d54e799985914ab6d"
   license "Apache-2.0"
-  revision 1
   head "https://gitlab.com/BuildGrid/buildbox/buildbox.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "18aa114b20340cdc853baea32f02dfc0b54c470b338484a490357574ba3edc3d"
-    sha256 arm64_sequoia: "a0293e9ebe5a010953caf85bd3672a4d451f44f38eda75008a553ed766421e44"
-    sha256 arm64_sonoma:  "77c90ba36550fd6db8f22db32321583a334b2f6ab53a1a6b7078907faf714bb8"
-    sha256 sonoma:        "1255ac409614f4cbbdd7776e3c3728a0df52d694567709deb348f2555ff753b9"
-    sha256 arm64_linux:   "731127fb86f2539574a67e37ff5079734865ee2c4fb3c72ddaf36ad720f124af"
-    sha256 x86_64_linux:  "21de7d94bd0cd65230549e905fccef9d39190c49e4ecd37ae71c548b3b6228c8"
+    manifest_sha256 "336fe7c70637ee4dab9819bd23d885b6843a00ec41814f4060c528598f8e6381"
+    sha256 arm64_golden_gate: "4939f31e5b3b8e12e42812dca5d7b884b5e4ef1f99940e454044cdd3d4bd87ae"
+    sha256 arm64_tahoe:       "8814cb1296131e387b2f1f0463ef3bba50af2ab07f9f1d6db6ba70458cac2298"
+    sha256 arm64_sequoia:     "a569e45567c3d791aa8701a8a7bda9ab7174179aed3707a31d7d2cde526b9bbe"
+    sha256 arm64_linux:       "ff0fc6e1c7618c0b78e54047473b6ac04411939c8e346a7360916b1eaaf57ec4"
+    sha256 x86_64_linux:      "99e8a4e3e9285bdeb1fda5d994689db3de5b99079ac5afdb8cfd0955c749f5f5"
   end
 
   depends_on "cmake" => :build
@@ -22,20 +21,22 @@ class Recc < Formula
   depends_on "pkgconf" => :build
   depends_on "tomlplusplus" => :build
   depends_on "abseil"
-  depends_on "c-ares"
   depends_on "grpc"
-  depends_on macos: :sonoma # Needs C++20 features not in Ventura
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "protobuf"
-  depends_on "re2"
 
   uses_from_macos "curl"
+
+  on_macos do
+    depends_on macos: :sonoma # Needs C++20 features not in Ventura
+  end
 
   on_linux do
     depends_on "pkgconf" => :build
     depends_on "util-linux"
-    depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     buildbox_cmake_args = %W[
@@ -58,6 +59,8 @@ class Recc < Formula
       -DWORKER=OFF
       -DRECC_CONFIG_PREFIX_DIR=#{etc}
     ]
+    buildbox_cmake_args << "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-dead_strip_dylibs" if OS.mac?
+
     system "cmake", "-S", ".", "-B", "build", *buildbox_cmake_args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
@@ -97,31 +100,20 @@ class Recc < Formula
   end
 
   test do
-    # Start recc server
-    recc_cache_dir = testpath/"recc_cache"
-    recc_cache_dir.mkdir
-    recc_casd_pid = spawn bin/"recc-server", "--local-server-instance", "recc-server", recc_cache_dir
-
-    # Create a source file to test caching
-    test_file = testpath/"test.c"
-    test_file.write <<~C
-      int main() {}
+    (testpath/"main.c").write <<~C
+      #include <stdio.h>
+      int main(void) { puts("recc works"); return 0; }
     C
 
-    # Wait for the server to start
-    sleep 2 unless (recc_cache_dir/"casd.sock").exist?
+    # The action digest is recc's cache key, computed without any CAS server.
+    ENV["RECC_VERBOSE"] = "1"
+    digest_regex = %r{Action Digest: (\h+/\d+)}
+    cache_key = shell_output("#{bin}/recc-cc -c main.c 2>&1")[digest_regex, 1]
+    refute_nil cache_key
+    assert_equal cache_key, shell_output("#{bin}/recc-cc -c main.c 2>&1")[digest_regex, 1]
+    refute_equal cache_key, shell_output("#{bin}/recc-cc -c -DGREETING=1 main.c 2>&1")[digest_regex, 1]
 
-    # Override default values of server and log_level
-    ENV["RECC_SERVER"] = "unix://#{recc_cache_dir}/casd.sock"
-    ENV["RECC_LOG_LEVEL"] = "info"
-    recc_test=[bin/"recc-cc", "-c", test_file]
-
-    # Compile the test file twice. The second run should get a cache hit
-    system(*recc_test)
-    output = shell_output("#{recc_test.join(" ")} 2>&1")
-    assert_match "Action Cache hit", output
-
-    # Stop the server
-    Process.kill("TERM", recc_casd_pid)
+    system bin/"recc-cc", "main.o", "-o", "main"
+    assert_equal "recc works", shell_output("./main").chomp
   end
 end

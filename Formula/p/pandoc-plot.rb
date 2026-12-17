@@ -1,18 +1,18 @@
 class PandocPlot < Formula
   desc "Render and include figures in Pandoc documents using many plotting toolkits"
-  homepage "https://github.com/LaurentRDC/pandoc-plot"
-  url "https://hackage.haskell.org/package/pandoc-plot-1.9.1/pandoc-plot-1.9.1.tar.gz"
-  sha256 "a34a08faf483ed7c9c5e7c439ac275077b9262bb3384d1f551e47d6aa59dd434"
+  homepage "https://laurentrdc.github.io/pandoc-plot/"
+  url "https://hackage.haskell.org/package/pandoc-plot-1.9.2/pandoc-plot-1.9.2.tar.gz"
+  sha256 "3e94528e2fd42029054addaea25ff09ee55b78b4f1b0e610ede6f04eb859aead"
   license "GPL-2.0-or-later"
 
   bottle do
     rebuild 2
-    sha256 cellar: :any,                 arm64_tahoe:   "2f4b7184bb86193122734de1913d2d31056b99c8c7fa981397b3f276f62ee9aa"
-    sha256 cellar: :any,                 arm64_sequoia: "32b7df218917c6d8052e2729c493ad901d7a0a255ebf15290ddba6a65a16189b"
-    sha256 cellar: :any,                 arm64_sonoma:  "98fe64430c6d6d3074dfc8968905cd7aa61fc58adb039bcbaf25328d0590d384"
-    sha256 cellar: :any,                 sonoma:        "3ab7fd029b2f04f9f5ac7c37f659b3134cc589b7ff018e637889a869a7ea0b1e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "824d73e31ddaa745a587e66165f12aed3505a896b93db23837dd5aab07965260"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "25be6dd6c818cae1074655c956e2d1643d4a143025c3a61fbb01e0c787763cb0"
+    manifest_sha256 "b466822e53713ab462bde6d75658c6fba417b6934d93858e70eed4ccd073b69b"
+    sha256 cellar: :any, arm64_golden_gate: "9a53d9c205d76705f6d131af146fad195389ee73bc998ef3cdb7022c9d990e2c"
+    sha256 cellar: :any, arm64_tahoe:       "c92340ba0ca97a6ed8c389d42faa13452250de3d61725c78bd52331bd358e0f9"
+    sha256 cellar: :any, arm64_sequoia:     "85cfcac7074546f2111cdf9773d338015bfbe621c94dd0a227142f208be02734"
+    sha256 cellar: :any, arm64_linux:       "f1d87810e7a194267652ea7b0c4b0204dc42db772602d880d65a91bcc75d467d"
+    sha256 cellar: :any, x86_64_linux:      "e31f1e9df5838e67dd027ebdca96e2153b18d2d56b22cea98348e97429651607"
   end
 
   depends_on "cabal-install" => :build
@@ -20,6 +20,7 @@ class PandocPlot < Formula
   depends_on "graphviz" => :test
 
   depends_on "gmp"
+  depends_on "libyaml"
   depends_on "pandoc"
 
   uses_from_macos "libffi"
@@ -28,12 +29,16 @@ class PandocPlot < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
+  deny_network_access!
 
+  def fetch
+    system "cabal", "v2-configure", "--constraint=libyaml +system-libyaml"
     system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args
   end
 
   test do
@@ -63,9 +68,7 @@ class PandocPlot < Formula
 
     expected_html_2 = <<~HTML
       <h1 id="repeat-the-same-thing">repeat the same thing</h1>
-      <figure>
       <img src="#{filename}" />
-      </figure>
     HTML
 
     assert_equal expected_html_2, output_html_2

@@ -1,26 +1,35 @@
 class Oauth2l < Formula
   desc "Simple CLI for interacting with Google oauth tokens"
   homepage "https://github.com/google/oauth2l"
-  url "https://github.com/google/oauth2l/archive/refs/tags/v1.3.3.tar.gz"
-  sha256 "a27f643949baa9f057bceb490c170d589728d3bda0a3066f57e17bb02b383cd9"
+  url "https://github.com/google/oauth2l/archive/refs/tags/v1.3.6.tar.gz"
+  sha256 "5e09371bc245946cadecd3c73de7b782c1f933816678f7f5dff0d5632da5ae0a"
   license "Apache-2.0"
   head "https://github.com/google/oauth2l.git", branch: "master"
 
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "879e5bfdd9fa0af54da369fa085e549dfff5416dd09be7415e34e3d0bda8b7a0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4410571958fb9512c71c88460b8c5ce402fd02885e6f157422ca133598dc4fbb"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "4410571958fb9512c71c88460b8c5ce402fd02885e6f157422ca133598dc4fbb"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "4410571958fb9512c71c88460b8c5ce402fd02885e6f157422ca133598dc4fbb"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5ad00aec35684048304e9840cf3e9353045d127684d94462bf3fdeec803ba1a0"
-    sha256 cellar: :any_skip_relocation, ventura:       "5ad00aec35684048304e9840cf3e9353045d127684d94462bf3fdeec803ba1a0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "446f2ea6782b001238cf497d81915460915841527e853e1ffdb22cdd506822e1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c0efdf0d0bcb9385726a0a090a0e576e1cd91efca08eede002743787eff1d4af"
+    manifest_sha256 "97d7766f06c24bae08e164d9fe3d63defad9a3cc045aa71f681d3b8a4224b068"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6c61591ae14f4782c3056235af85119ecaf92cb044fcfeb56406222b0680f9b9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6c61591ae14f4782c3056235af85119ecaf92cb044fcfeb56406222b0680f9b9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6c61591ae14f4782c3056235af85119ecaf92cb044fcfeb56406222b0680f9b9"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0389f1000fe2739e2e265b2c195dc1a25823a4b93ae4416dc46502de40ff474a"
+    sha256 cellar: :any,                 x86_64_linux:      "6d0f185f5202808bc62e620c388020124bd88a7c531910aa4984fa931f340b2a"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
   end
 
   test do

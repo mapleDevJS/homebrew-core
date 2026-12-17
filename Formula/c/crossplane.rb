@@ -1,10 +1,10 @@
 class Crossplane < Formula
   desc "Build control planes without needing to write code"
-  homepage "https://github.com/crossplane/crossplane"
-  url "https://github.com/crossplane/crossplane/archive/refs/tags/v2.2.0.tar.gz"
-  sha256 "0b0149e37743dae57f6a8923365e5afc6e56aac16bfc4171fa0379b67219b1b1"
+  homepage "https://github.com/crossplane/cli"
+  url "https://github.com/crossplane/cli/archive/refs/tags/v2.5.1.tar.gz"
+  sha256 "a6d3f18aa8dac4895ba1db6b3ad576f8550259404b0b1287f7f2d284ca9f90e5"
   license "Apache-2.0"
-  head "https://github.com/crossplane/crossplane.git", branch: "main"
+  head "https://github.com/crossplane/cli.git", branch: "main"
 
   livecheck do
     url :stable
@@ -12,22 +12,25 @@ class Crossplane < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "18e81f1842d84d0c0e21ec536aed04b04e5abbbc20f2c3624641d55c37c5bc05"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3b4836b5f90e5ca20179cab628f06c094e3dba9c40fc477d7ee8a4003e71c6d9"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7f33b9adb8d17764c9ff82aed5da893fb52dccce85acc5e4a8bf80a1cf108c6d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9247214b1aa8565d2e5705bf636b4b69e9e88b8ede46ab122321bce8f91174f3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d94e7c908f93bbe5dd524d86ce2e160314f5f0911fd44fc9ddbb8bb5afdd7c3e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d926dda317d6c98ceddc525e97ae34fd0299ac501ecaabbdf1ac27efd2efcfad"
+    manifest_sha256 "28ca6d6b48c42bde95f38fd0c044dc1ea5a0f5a3221e09f8cc8b440d5708d5ee"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "60d16367267af233987cda679d07fa83d94cea41ed8a2055a24d567c1b1a888b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ce0ce2709f2da31da26fa7ba11f15721fe95992d442c7b49a1781c99298c23e4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "010f70ed4b91d6e79477e838369fa1aacde5cb05fd85a46bf98bc93a74c6e33a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "54e438be74ae1c31c8821697a817d0801c6eaec92ec73ec0b5c1f43d5111d332"
+    sha256 cellar: :any,                 x86_64_linux:      "3fd8119280f7026170491a476cae4637bc002298c3d849df94455a1a49a96219"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X github.com/crossplane/crossplane/v#{version.major}/internal/version.version=v#{version}
-    ]
-    system "go", "build", *std_go_args(ldflags:), "./cmd/crank"
+    ldflags = %W[-X github.com/crossplane/crossplane-runtime/v#{version.major}/pkg/version.version=v#{version}]
+    system "go", "build", *std_go_args(ldflags:), "./cmd/crossplane"
   end
 
   test do
@@ -49,7 +52,7 @@ class Crossplane < Formula
               name: example-function
     YAML
 
-    output = shell_output("#{bin}/crossplane beta convert composition-environment " \
+    output = shell_output("#{bin}/crossplane composition convert composition-environment " \
                           "composition.yaml -o converted.yaml 2>&1")
     assert_match "No changes needed", output
   end

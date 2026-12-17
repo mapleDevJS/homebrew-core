@@ -1,17 +1,17 @@
 class Cljfmt < Formula
   desc "Formatting Clojure code"
   homepage "https://github.com/weavejester/cljfmt"
-  url "https://github.com/weavejester/cljfmt/archive/refs/tags/0.16.3.tar.gz"
-  sha256 "31e0588f3db0f7f1a69cc4c4922d5686731ef9353fee4d15b0bcef05bf3fc86b"
+  url "https://github.com/weavejester/cljfmt/archive/refs/tags/0.16.6.tar.gz"
+  sha256 "f993bfddf454f0ab07dd9f5dc6524a2639385ae7ba6b32b0a89c71077ce71fc7"
   license "EPL-1.0"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d441d82fcc778ff7aa68e14b694b441ae52e980803bad99f3cf473103581d4dd"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5a1707a0c262ea634b8cb9b128b2998af073b16ad973b129067c535c5383c01e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "82924449623b3b1a525828d09c35cb04108bd57be253cc9e8fe6826ebb8b9273"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c415c412c4a7efbc239d3a2f41055578ce792e279fdac99b3bbfa7d33d185679"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2187def5891156d64fee59d5497d91b0e6bac236611353ac8d74103cc4deed57"
+    manifest_sha256 "1291d143674eda85a85aa0a8b146c138e44846f1dc4c7a2811fe26a255d30320"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "21ebf43190a4e4b09056fa2cdb074df9982bb265b3e0b3bc2ef4412dbb9ababa"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d249a95ce20042eb921b8c9bbb92ad03a972fe4088bbe971736c755c970001eb"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "81ffc6b9fc567661b82f095467c2aed4467f02a36817aba9470ed0e3fcb7d067"
+    sha256 cellar: :any,                 arm64_linux:       "adfb571d200e55ee3ccf8d40d62164ceec9dd83c2658cace2ee1f20897ed9262"
+    sha256 cellar: :any,                 x86_64_linux:      "c93dab5a9e271d164abd55206cb430c88a10219706a161f44650d104089af6ef"
   end
 
   depends_on "graalvm" => :build
@@ -21,8 +21,24 @@ class Cljfmt < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
+  def fetch
+    cd "cljfmt" do
+      system "lein", "deps"
+    end
+  end
+
   def install
-    native_image_env = ENV.keys.grep(/^HOMEBREW_/).map { |key| "-E#{key}" }
+    required_keys = %w[
+      HOMEBREW_RUBY_PATH
+      HOMEBREW_CC
+      HOMEBREW_CELLAR
+      HOMEBREW_OPT
+      HOMEBREW_LIBRARY_PATHS
+      HOMEBREW_RPATH_PATHS
+    ]
+    native_image_env = required_keys.map { |key| "-E#{key}" }
     ENV.prepend "NATIVE_IMAGE_OPTIONS", native_image_env.join(" ")
 
     cd "cljfmt" do

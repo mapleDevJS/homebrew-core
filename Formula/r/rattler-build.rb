@@ -1,8 +1,8 @@
 class RattlerBuild < Formula
   desc "Universal conda package builder"
   homepage "https://rattler.build"
-  url "https://github.com/prefix-dev/rattler-build/archive/refs/tags/v0.61.4.tar.gz"
-  sha256 "d73fb88f13e2d10c9f97b300d5095570780c61a864df0e7d00d96a28f61acd06"
+  url "https://github.com/prefix-dev/rattler-build/archive/refs/tags/v0.81.0.tar.gz"
+  sha256 "e4796afaeabb93094dfb990c9718ddf420f96a8c468845afcbb3dd48bba1dbc8"
   license "BSD-3-Clause"
   head "https://github.com/prefix-dev/rattler-build.git", branch: "main"
 
@@ -15,23 +15,29 @@ class RattlerBuild < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cebeb428894dac1daa992a528735afdcf0aac484744ecef5217cf5008500345c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6ec1d94392719bff1dc2442402b555e5b9234e75ed3d31daaef2da53ba30a638"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b50104dc7c3bc76f8f9551623144ab92d46220b8da2c176deb7cdfa2dfe1e8b8"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9114d465febb87c865bc66c7f2df694c3a52b3c790d8fa1145d00188d0f8547d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7cfddd0819cdec8ee4db9c519c372c0dd8a22a5e06569456a1f914079e827967"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6ac72c4e8d5e9ad4b2de6887c28dacddb926bb863863910c8aa5a0e01570bd6c"
+    manifest_sha256 "7b8c4c47d680ca9850531d2870fc30a68f48b2551edf0ef4a179149171409cab"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5351dcb3c00acacf70fade0d5196c5af597af0415e535568ee853559db6ebb78"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4b98d399fb772e0bc0cbb5101e43603cb487eafafdde7e8670b1a43fb7647766"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f3270dbe518ab06c28a09e151bc93f728635bae36b442b7b9c21f7b0e25958e9"
+    sha256 cellar: :any,                 arm64_linux:       "334f32f525ba4061f2d5962aa720a6ac6c56f488606fb8b490a80cb5655635a2"
+    sha256 cellar: :any,                 x86_64_linux:      "c6893f37013d4d14bee0563eee8bcce32d9edb7199b6bed06296d9df29de6efb"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "xz"
 
   uses_from_macos "bzip2"
 
   on_linux do
     depends_on "zlib-ng-compat"
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

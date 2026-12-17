@@ -1,19 +1,19 @@
 class Tracy < Formula
   desc "Real-time, nanosecond resolution frame profiler"
-  homepage "https://github.com/wolfpld/tracy"
+  homepage "https://tracy.nereid.pl/"
   # NOTE: Do not report issues with dependencies upstream as they only support
   # vendored dependencies, see https://github.com/wolfpld/tracy/issues/1079
-  url "https://github.com/wolfpld/tracy/archive/refs/tags/v0.13.1.tar.gz"
-  sha256 "d4efc50ebcb0bfcfdbba148995aeb75044c0d80f5d91223aebfaa8fa9e563d2b"
+  url "https://github.com/wolfpld/tracy/archive/refs/tags/v0.15.0.tar.gz"
+  sha256 "3d57da54aa67d7875da1e8fecd0bd5957675cef73c27dd52bffb6ab8d290a5e6"
   license "BSD-3-Clause"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b6ca03823befeec20af1c9f3ee4117560d64d94b371d59c1617a8e00ebfb8353"
-    sha256 cellar: :any,                 arm64_sequoia: "dcc660c342ecff72fe7f7a596323e609283c45922789d800ecef66c5455ea57b"
-    sha256 cellar: :any,                 arm64_sonoma:  "19d370d5bc621409f2cb0213a70cd03802ce75dcd9ac28263bb366c58fad0085"
-    sha256 cellar: :any,                 sonoma:        "350b91756e80530a10096160624ba921bd13426660e51839759b360509a891f3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d829d6d75d94b266bd79a25887ba6a2eb910d378bb836fc938e2324b32f5ac3a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e7cdff0be4cca4002493400ca693c0638ea51957a556555a32f4df5bbb25b3bc"
+    manifest_sha256 "e3601242a17ae8121562f03fb4d7920f55e6ea0acafd1989c1872472886a05ed"
+    sha256 cellar: :any, arm64_golden_gate: "6163cb10b3d30890fdfcb096ebe2a4994ffe936eecb4b0716365bf1331f13141"
+    sha256 cellar: :any, arm64_tahoe:       "a5dde636b3875485e2f329105a90682420d68643979da705226661dfe9579895"
+    sha256 cellar: :any, arm64_sequoia:     "ec2b049029e222e2518e17d00c1b53c8121aa2aed68adb32c88bf8b3cd45ff78"
+    sha256 cellar: :any, arm64_linux:       "7dc720e12f049686f0e10ef86b70bdecfa0e8599419320c82d9ae9a72c84514c"
+    sha256 cellar: :any, x86_64_linux:      "b99ed1057fb77eec27b71eb2324fa3eaaef0da96b83983c2fef0a3a3fefe8ffe"
   end
 
   depends_on "cmake" => :build
@@ -43,6 +43,8 @@ class Tracy < Formula
     depends_on "wayland"
   end
 
+  conflicts_with "tracy-genomics", because: "both install `tracy` binaries"
+
   resource "capstone" do
     url "https://github.com/capstone-engine/capstone/releases/download/6.0.0-Alpha6/capstone-6.0.0-Alpha6.tar.xz"
     sha256 "8ad244c35508b28d6c0751e3610a25380f34ddd892c968212794ed6a90d8e3cb"
@@ -55,8 +57,8 @@ class Tracy < Formula
 
   resource "usearch" do
     url "https://github.com/unum-cloud/USearch.git",
-        tag:      "v2.23.0",
-        revision: "7306bb446be5f0f0c529ec8acdc57361cef8a8a7"
+        tag:      "v2.26.4",
+        revision: "1e8a19253138510f35ee2c68dc641e5b5c83c7b5"
   end
 
   def install
@@ -68,6 +70,17 @@ class Tracy < Formula
     # Upstream only allows vendored deps so add some workarounds to use brew formulae instead
     inreplace "cmake/server.cmake", " libzstd ", " zstd::libzstd_shared "
     inreplace "cmake/vendor.cmake", /NAME json$/, "NAME nlohmann_json"
+    inreplace "cmake/vendor.cmake", /NAME nfd$/,
+              "NAME nfd\n            VERSION #{Formula["nativefiledialog-extended"].version}"
+
+    # md4c does not install a CMake package version file, so use pkg-config.
+    (staging_prefix/"Findmd4c.cmake").write <<~CMAKE
+      find_package(PkgConfig REQUIRED)
+      pkg_check_modules(md4c REQUIRED IMPORTED_TARGET md4c)
+      add_library(md4c ALIAS PkgConfig::md4c)
+      include(FindPackageHandleStandardArgs)
+      find_package_handle_standard_args(md4c REQUIRED_VARS md4c_LIBRARIES VERSION_VAR md4c_VERSION)
+    CMAKE
 
     # Workaround to bypass upstream vendoring tidy-html5 by adding a find module
     (staging_prefix/"Findtidy.cmake").write <<~CMAKE
@@ -108,16 +121,20 @@ class Tracy < Formula
       system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args(install_prefix: staging_prefix)
       system "cmake", "--build", "build"
       system "cmake", "--install", "build"
-      (staging_prefix/"fp16").install "fp16/include"
     end
 
     args = %w[CAPSTONE GLFW FREETYPE LIBCURL PUGIXML].map { |arg| "-DDOWNLOAD_#{arg}=OFF" }
     args << "-DCMAKE_MODULE_PATH=#{staging_prefix}"
+    args << "-DNO_CCACHE=ON"
+
+    # `monitor` uses Linux `perf_event` APIs and is unguarded upstream
+    skip_dirs = %w[python test]
+    skip_dirs << "monitor" if OS.mac?
 
     buildpath.each_child do |child|
       next unless child.directory?
       next unless (child/"CMakeLists.txt").exist?
-      next if %w[python test].include?(child.basename.to_s)
+      next if skip_dirs.include?(child.basename.to_s)
 
       # Workaround to link to shared nativefiledialog-extended. Upstream only supports vendored libs
       extra_args = ["-DCMAKE_EXE_LINKER_FLAGS=-lobjc"] if OS.mac? && child.basename.to_s == "profiler"
@@ -127,20 +144,26 @@ class Tracy < Formula
       bin.install child.glob("build/tracy-*").select(&:executable?)
     end
 
-    system "cmake", "-S", ".", "-B", "build", "-DBUILD_SHARED_LIBS=ON", *std_cmake_args
+    system "cmake", "-S", ".", "-B", "build", "-DBUILD_SHARED_LIBS=ON", "-DTRACY_ENABLE=ON", *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
     bin.install_symlink "tracy-profiler" => "tracy"
   end
 
   test do
-    assert_match "Tracy Profiler #{version}", shell_output("#{bin}/tracy --help")
+    (testpath/"test.cpp").write <<~CPP
+      #include <tracy/Tracy.hpp>
+      #include <iostream>
+      int main() {
+        ZoneScoped;
+        FrameMark;
+        std::cout << "instrumented client" << std::endl;
+      }
+    CPP
+    system ENV.cxx, "test.cpp", "-std=c++17", "-DTRACY_ENABLE", "-DTRACY_IMPORTS", "-I#{include}/tracy",
+           "-L#{lib}", "-lTracyClient", "-pthread", "-o", "test"
+    assert_equal "instrumented client", shell_output("./test").strip
 
-    port = free_port
-    pid = spawn bin/"tracy", "-p", port.to_s
-    sleep 1
-  ensure
-    Process.kill("TERM", pid)
-    Process.wait(pid)
+    assert_match "Tracy Profiler #{version}", shell_output("#{bin}/tracy --help")
   end
 end

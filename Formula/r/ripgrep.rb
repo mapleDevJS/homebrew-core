@@ -1,8 +1,8 @@
 class Ripgrep < Formula
   desc "Search tool like grep and The Silver Searcher"
   homepage "https://github.com/BurntSushi/ripgrep"
-  url "https://github.com/BurntSushi/ripgrep/archive/refs/tags/15.1.0.tar.gz"
-  sha256 "046fa01a216793b8bd2750f9d68d4ad43986eb9c0d6122600f993906012972e8"
+  url "https://github.com/BurntSushi/ripgrep/archive/refs/tags/16.0.0.tar.gz"
+  sha256 "17e7a1a0db80ed9618a0963c7ae4aecb8fce25c70cf7ebed514daf2b38a0d153"
   license "Unlicense"
   compatibility_version 1
   head "https://github.com/BurntSushi/ripgrep.git", branch: "master"
@@ -13,18 +13,24 @@ class Ripgrep < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f4dc761b07edb8e6438b618d22f7e57252903e2f2b973e2c7aa0da518fc374b9"
-    sha256 cellar: :any,                 arm64_sequoia: "0153b06af62b4b8c6ed3f2756dcc4859f74a6128a286f976740468229265cfbe"
-    sha256 cellar: :any,                 arm64_sonoma:  "d9c83b35f30d48925b8c573afa83ec32b10aaca8f247bc938650a838d188c5df"
-    sha256 cellar: :any,                 sonoma:        "ab382b4ae86aba1b7e6acab3bc50eb64be7bb08cf33a37a32987edb8bc6affe4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bbdef955d5752e53473be06b698c45ce31682cd47d75e7c706365450bd08ff44"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "349bc55db5ad4b4e8935b889d44c745ae23605c1d57d6eb639dbd5c86d573a88"
+    manifest_sha256 "5cdebd01ee932680c82b2631473e61e0a17d9cfe0f8b3cf06940a173ebb9db3e"
+    sha256 cellar: :any, arm64_golden_gate: "2a271df3360bfd5faea4a128f3db751f663d7eb00c8b0a7291b559ddff47bcc0"
+    sha256 cellar: :any, arm64_tahoe:       "15e2b23e8774d6876b857705bb8bc2ac94d8694aaea8dd61895e4a66b4d4a319"
+    sha256 cellar: :any, arm64_sequoia:     "466909c89cbf077281bacc1167bb95be35c5f59af75c34585f91cb1e2d98bbbe"
+    sha256 cellar: :any, arm64_linux:       "537d00273767baca9ee5a4bd66b59e47bfcd498ea5dc36036dddbfc25c3a5bbb"
+    sha256 cellar: :any, x86_64_linux:      "862724e6e257ef757dcdcd7c7484eca6c2ca8ca11575d600cdbf54a5dc1e757d"
   end
 
   depends_on "asciidoctor" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "pcre2"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(features: "pcre2")

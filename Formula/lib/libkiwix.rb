@@ -1,24 +1,25 @@
 class Libkiwix < Formula
   desc "Common code base for all Kiwix ports"
   homepage "https://github.com/kiwix/libkiwix"
-  url "https://github.com/kiwix/libkiwix/archive/refs/tags/14.2.0.tar.gz"
-  sha256 "244b69120d132de3079774ee439f9adfb7b556e88b9ef6ce5300f37dfc3737bc"
+  url "https://github.com/kiwix/libkiwix/archive/refs/tags/14.2.1.tar.gz"
+  sha256 "cff1eb06d62ab42e1720a49f473b7d9364f02ee77a8a455c9adb26db419e0fff"
   license "GPL-3.0-or-later"
+  revision 1
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "132be22c4c38d0a38bb9abd44f55819a2bf224d12b632c375147d0b5f5ddf5eb"
-    sha256 cellar: :any, arm64_sequoia: "9dd1e2695e741fe45f53cc39a182aec9eb6c7dd560e1617d6271c3d81e73cb37"
-    sha256 cellar: :any, arm64_sonoma:  "6e4e61c755de76c0f9fd34f30a3b5a1e5d3695f84229bdbac673bdcf0f0a6188"
-    sha256 cellar: :any, sonoma:        "0327b82809f8cfdd81c877c47d232e8a123055650f73bf8f5cc00f5b02cfb4e9"
-    sha256               arm64_linux:   "6d3ac88f2d9da9fb5e0efa7a7eee3898b2e1dcc6ff7ecd4e55adae1667eb8744"
-    sha256               x86_64_linux:  "b286d91977b93151dbc7277b31b803b7577d8e19f5d76a05ef25e8bf61a3dfb5"
+    manifest_sha256 "d910dc3c8f3555cd7ce03d10bff1df2d68a465267fb5c627c1e13ee2abcfb7eb"
+    sha256 cellar: :any, arm64_golden_gate: "3e1d04dffbd54f59317d6da825cd0d61f59c212fde33a53e8bae3576bfc78d1c"
+    sha256 cellar: :any, arm64_tahoe:       "f32925d681d9b06efcc3294fc75589aecf814500c111f3fa734b7f05f6fc2934"
+    sha256 cellar: :any, arm64_sequoia:     "930af927b39e421dca7198e4321af5c1ab046ccd2153b7149231f828d0033ffd"
+    sha256 cellar: :any, arm64_linux:       "6d08d70889893f69ed0ce636bd4f6d96ff48fcab00cd08fda2dc87206d3206ac"
+    sha256 cellar: :any, x86_64_linux:      "790ec4d64537b29fde3d13bfed4f39d7833812602536600c6aa5c478d11ded64"
   end
 
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
 
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "libmicrohttpd"
   depends_on "libzim"
   depends_on "pugixml"
@@ -26,13 +27,18 @@ class Libkiwix < Formula
 
   uses_from_macos "python" => :build
   uses_from_macos "curl"
-  uses_from_macos "zlib"
+
+  on_linux do
+    depends_on "zlib-ng-compat"
+  end
 
   # TODO: separate as a new formula once upstream release a new tag
   resource "mustache" do
     url "https://github.com/kainjow/Mustache/archive/refs/tags/v4.1.tar.gz"
     sha256 "acd66359feb4318b421f9574cfc5a511133a77d916d0b13c7caa3783c0bfe167"
   end
+
+  deny_network_access!
 
   def install
     resource("mustache").stage do
@@ -41,7 +47,7 @@ class Libkiwix < Formula
 
     ENV.append_to_cflags "-I#{buildpath}/mustache"
 
-    system "meson", "setup", "build", *std_meson_args
+    system "meson", "setup", "build", "-Dwerror=false", *std_meson_args
     system "meson", "compile", "-C", "build", "--verbose"
     system "meson", "install", "-C", "build"
   end
@@ -92,7 +98,7 @@ class Libkiwix < Formula
       }
     CPP
 
-    icu4c = Formula["icu4c@78"]
+    icu4c = Formula["icu4c@79"]
     system ENV.cxx, "test.cpp", "-std=c++17", "-o", "test", "-I#{include}", "-I#{icu4c.opt_include}",
                     "-L#{lib}", "-L#{icu4c.opt_lib}", "-lkiwix"
 

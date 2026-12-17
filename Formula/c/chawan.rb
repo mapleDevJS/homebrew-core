@@ -1,18 +1,18 @@
 class Chawan < Formula
   desc "TUI web browser with CSS, inline image and JavaScript support"
   homepage "https://sr.ht/~bptato/chawan/"
-  url "https://git.sr.ht/~bptato/chawan/archive/v0.3.3.tar.gz"
-  sha256 "3ebcd653e90684ba2e871968b19af77ced082f224cd084e70998db7e1512d1c5"
+  url "https://git.sr.ht/~bptato/chawan/archive/v0.5.4.tar.gz"
+  sha256 "2be3e06668664e981569c22167543e61cd6ed1a3b114dbcbda6679020eb82ef9"
   license "Unlicense"
   head "https://git.sr.ht/~bptato/chawan", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "90360e8b7da49b4271a5b0e6cfc783fa0c74828cc9f13192642f2814b173e187"
-    sha256 cellar: :any,                 arm64_sequoia: "badfd78d8b446524beafd88668ff9fd5cdfffdd378f693a49635505c76f878d0"
-    sha256 cellar: :any,                 arm64_sonoma:  "42718595d114ce89567fcafd5460fa929fe432bbab899ce33fcbd9fab8917719"
-    sha256 cellar: :any,                 sonoma:        "d74463206c96e4fed9e95878d3cde9a748a181c40b526a608a747218cbb0e129"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0034327f3c9aa289cb2bcb96df0aea048f5b32ffc3e4c87ce5cbffdda2dffd89"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f746919e0b1b5957d148061e859fc8267fd700b0c989b8d719ac23f20ca7b26f"
+    manifest_sha256 "52001f26477ac4d3e5db5608b6076cfc99bc378edc18e195b2c8c6ec92bd2481"
+    sha256 cellar: :any, arm64_golden_gate: "351bbd422250cf400bb738661f063ab5a84698e512a7b7d0eb05a666949f77b6"
+    sha256 cellar: :any, arm64_tahoe:       "ad5c97abdea697bffbe7c1aeb15d2d680492282a55869b12c7a22e5fc46b33d1"
+    sha256 cellar: :any, arm64_sequoia:     "dee69498a13c662481a1bcc58b091fe587faf1a0e198a03a374e0de27e8cc378"
+    sha256 cellar: :any, arm64_linux:       "d7f92dd16a1fa6eafbd5f8f3baea0645b6c0d8b8e5c9deccce0fc8ad4db30076"
+    sha256 cellar: :any, x86_64_linux:      "efa0cea56be7f616ddc15b7d72d2073d7e9e288988b021b5cfbb7866128a4f29"
   end
 
   depends_on "nim" => :build
@@ -20,10 +20,12 @@ class Chawan < Formula
 
   depends_on "brotli"
   depends_on "libssh2"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "curl"
   uses_from_macos "ncurses"
+
+  deny_network_access!
 
   def install
     system "make"
@@ -32,6 +34,8 @@ class Chawan < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/cha --version")
-    assert_match "Example Domain", shell_output("#{bin}/cha --dump https://example.com")
+
+    (testpath/"index.html").write("<h1>Hello, Homebrew!</h1>")
+    assert_equal "Hello, Homebrew!", shell_output("#{bin}/cha --dump #{testpath}/index.html").strip
   end
 end

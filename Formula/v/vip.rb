@@ -32,24 +32,52 @@ class Vip < Formula
 
   bottle do
     rebuild 2
+    manifest_sha256 "b6296aededfadd7ee9234bacbabdbbee6feed102c9a3784b6e64effa59e340b3"
     sha256 cellar: :any_skip_relocation, all: "4168bb377aa3ca2722f484c1bfbd8c5d89e9231565439ac1ad2ad06ddfeb3d20"
   end
 
   resource "man" do
-    url "https://www.cs.duke.edu/~des/scripts/vip.man"
+    url "https://cs.duke.edu/~des/scripts/vip.man"
     sha256 "37b2753f7c7b39c81f97b10ea3f8e2dd5ea92ea8d130144fa99ed54306565f6f"
   end
 
   # use awk and /var/tmp as temporary directory
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/vip/19971113.patch"
-    sha256 "96879c8d778f21b21aa27eb138424a82ffa8e8192b8cf15b2c4a5794908ef790"
+    file "Patches/vip/19971113.patch"
+    type :unofficial
   end
+
+  deny_network_access!
 
   def install
     bin.install "vip"
     resource("man").stage do
       man1.install "vip.man" => "vip.1"
     end
+  end
+
+  test do
+    require "pty"
+
+    # Non-interactive "editor" that upcases the file it is given
+    (testpath/"editor").write <<~SH
+      #!/bin/sh
+      tr a-z A-Z < "$1" > "$1.new" && mv "$1.new" "$1"
+    SH
+    chmod 0755, testpath/"editor"
+
+    # vip reads from and writes to /dev/tty, so run it in a pseudo-terminal
+    output = +""
+    env = { "VISUAL" => (testpath/"editor").to_s, "TMPDIR" => testpath.to_s }
+    PTY.spawn(env, bin/"vip", "echo hello world") do |r, _w, pid|
+      begin
+        r.each_line { |line| output << line }
+      rescue Errno::EIO
+        # GNU/Linux raises EIO when read is done on closed pty
+      end
+      Process.wait(pid)
+      assert_equal 0, $CHILD_STATUS.exitstatus
+    end
+    assert_equal "HELLO WORLD", output.strip
   end
 end

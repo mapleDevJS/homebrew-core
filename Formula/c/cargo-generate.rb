@@ -1,55 +1,38 @@
 class CargoGenerate < Formula
   desc "Use pre-existing git repositories as templates"
   homepage "https://github.com/cargo-generate/cargo-generate"
-  url "https://github.com/cargo-generate/cargo-generate/archive/refs/tags/v0.23.8.tar.gz"
-  sha256 "52455036c3ec98567de0d2529621b93d5811de48e67c2e0a25798578f85ad3f7"
+  url "https://github.com/cargo-generate/cargo-generate/archive/refs/tags/v0.26.1.tar.gz"
+  sha256 "aca22bdcc79e7a4c67d991b047c28b52657fd4e05c6c86f5d9f53e6a90cf3a7e"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/cargo-generate/cargo-generate.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "01f08ea11d7c5127a6b745f2852c2107ae88f9ea122491dea7f9189c1f0c5bb1"
-    sha256 cellar: :any,                 arm64_sequoia: "c9f67573672dae847b4d8e89aee742504320ac3ff8c9c5000f0509b2416964eb"
-    sha256 cellar: :any,                 arm64_sonoma:  "439e4a5d2a705ae907f5d11623b20846c64eda813c8ab66037581203d810131f"
-    sha256 cellar: :any,                 sonoma:        "273a63c51e32bf38bdfb6af61dfb53924fd7e8b55bd1f0f2522c03317a7e76d3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7ab3b97088e8e29508ee9bde36efa65ea5195fa9da91b2c0c629309fe049db54"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "13cfc93d4845b502cfa9c4f87bbe254b602a81ce2ec4c6086dcc897849c1f1f0"
+    manifest_sha256 "2f90149bfedff2ceb664e719a7bc7920d76c3c32213cfaa87b2d712580a844a1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d0153e131ffeff6da20b653d48227d9a3dee2aa5bbfa2f5ed6361e04f9f24f3a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f9f79c13ffa32b7afdd6134e9a039e23ee19e8e782a0d89346bf3551aeb9f71d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "22269b650de01625d4a2606f664469089e49f21be3c6661b9271558a94d5b99a"
+    sha256 cellar: :any,                 arm64_linux:       "15445ae1a5139edacb50741f99f0766ce2141e1c8ff6e54803451a22b79d9b3c"
+    sha256 cellar: :any,                 x86_64_linux:      "a09afc64e05c3914a64dc7a89e6819bbf2c9be649369901b63fa47f8033055d9"
   end
 
-  depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "libgit2"
-  depends_on "libssh2"
-  depends_on "openssl@3"
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
-    ENV["LIBGIT2_NO_VENDOR"] = "1"
-    ENV["LIBSSH2_SYS_USE_PKG_CONFIG"] = "1"
-    # Ensure the correct `openssl` will be picked up.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
-
-    system "cargo", "install", "--no-default-features", *std_cargo_args
+    system "cargo", "install", *std_cargo_args
   end
 
   test do
-    require "utils/linkage"
-
-    assert_match "No favorites defined", shell_output("#{bin}/cargo-generate gen --list-favorites")
+    assert_match "No favorites defined", shell_output("#{bin}/cargo-generate gen --list-favorites 2>&1")
 
     system bin/"cargo-generate", "gen", "--git", "https://github.com/ashleygwilliams/wasm-pack-template",
                                  "--name", "brewtest"
     assert_path_exists testpath/"brewtest"
     assert_match "brewtest", (testpath/"brewtest/Cargo.toml").read
-
-    linked_libraries = [
-      Formula["libgit2"].opt_lib/shared_library("libgit2"),
-      Formula["libssh2"].opt_lib/shared_library("libssh2"),
-      Formula["openssl@3"].opt_lib/shared_library("libssl"),
-    ]
-    linked_libraries << (Formula["openssl@3"].opt_lib/shared_library("libcrypto")) if OS.mac?
-    linked_libraries.each do |library|
-      assert Utils.binary_linked_to_library?(bin/"cargo-generate", library),
-             "No linkage with #{library.basename}! Cargo is likely using a vendored version."
-    end
   end
 end

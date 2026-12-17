@@ -1,25 +1,18 @@
 class Jemalloc < Formula
   desc "Implementation of malloc emphasizing fragmentation avoidance"
   homepage "https://jemalloc.net/"
-  url "https://github.com/jemalloc/jemalloc/releases/download/5.3.0/jemalloc-5.3.0.tar.bz2"
-  sha256 "2db82d1e7119df3e71b7640219b6dfe84789bc0537983c3b7ac4f7189aecfeaa"
+  url "https://github.com/jemalloc/jemalloc/releases/download/5.4.0/jemalloc-5.4.0.tar.bz2"
+  sha256 "200776fac271093e7c2f21edd6d62657ecd2be578d9328633f2a86bfa6ef4f1d"
   license "BSD-2-Clause"
-
-  # TODO: See if Meta continues releases https://github.com/facebook/jemalloc/discussions/7
-  livecheck do
-    skip "archived, see https://jasone.github.io/2025/06/12/jemalloc-postmortem/"
-  end
+  compatibility_version 1
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "e4143a4cc719df4053a6f3c77a92afc0c24444d305fe8a5f1be4fafa6771403f"
-    sha256 cellar: :any,                 arm64_sequoia: "10573a40eb77f7ded7ce5825c5f03e3daf53ae04bd01670341418652bc84f0d6"
-    sha256 cellar: :any,                 arm64_sonoma:  "d6eb24407abe8727ef33a295a9685ffbc3c89cd4772c95768575b76dc52d03e7"
-    sha256 cellar: :any,                 arm64_ventura: "63744266dcd09077be2d6803f4f22b19826f9f088282f16ac227d580c6731be9"
-    sha256 cellar: :any,                 sonoma:        "aad0662c3aa09d15cdff15575506efa347c8ea2d83fbd7b62d18df87c6825175"
-    sha256 cellar: :any,                 ventura:       "8979f7acc83f0ac5c7d90b5071ed90b7f60a54237d2f9c43b0e8be6e5520494b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "397758abcc63244fc47ab9183027c9817c37d1d84620cb836049440de3a83147"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "463bbcc1146e18ce0221638a152c6ee3f4820dc27b48b8cc1a39350778fca22d"
+    manifest_sha256 "a70d307c93a41bbba67a0bbd08737233b50a1cced96c2f0fc1c17580efcc2bfb"
+    sha256 cellar: :any, arm64_golden_gate: "ebc856c594fac98560d03ee45b1a74dafc7564cfd1cc54223c717b8976697096"
+    sha256 cellar: :any, arm64_tahoe:       "2d6b12cd49be74b19e4fbae76ee7d7cb8b9556bbc3ee8a16a001742ab866675b"
+    sha256 cellar: :any, arm64_sequoia:     "100f278db6678ee5e3487e6e56c679759739195010755498d2c25d5f9013b6f9"
+    sha256 cellar: :any, arm64_linux:       "c7783f196bc57093dfbd6c1eb0a9c146b5cef2ae2cfabcf7d2972f3a4060a51a"
+    sha256 cellar: :any, x86_64_linux:      "6c66c4b42238fe1015bd74f76efdc03e9f745590c03502a237028a0c7fc05981"
   end
 
   head do
@@ -29,16 +22,18 @@ class Jemalloc < Formula
     depends_on "docbook-xsl" => :build
   end
 
+  deny_network_access!
+
   def install
     args = %W[
       --disable-debug
       --prefix=#{prefix}
       --with-jemalloc-prefix=
     ]
-    args << "--with-lg-page=16" if Hardware::CPU.arch == :arm64 && OS.linux?
+    args << "--with-lg-page=16" if Hardware::CPU.arm64? && OS.linux?
 
     if build.head?
-      args << "--with-xslroot=#{Formula["docbook-xsl"].opt_prefix}/docbook-xsl"
+      args << "--with-xslroot=#{formula_opt_prefix("docbook-xsl")}/docbook-xsl"
       system "./autogen.sh", *args
       system "make", "dist"
     else

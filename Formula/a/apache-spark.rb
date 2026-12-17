@@ -1,11 +1,12 @@
 class ApacheSpark < Formula
   desc "Engine for large-scale data processing"
   homepage "https://spark.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=spark/spark-4.1.1/spark-4.1.1-bin-hadoop3.tgz"
-  mirror "https://archive.apache.org/dist/spark/spark-4.1.1/spark-4.1.1-bin-hadoop3.tgz"
-  version "4.1.1"
-  sha256 "f5874d9d6a4935f26bc9f761467971d26812a17d94c6493b8eb4b810e7db31ae"
+  url "https://www.apache.org/dyn/closer.lua?path=spark/spark-4.3.0/spark-4.3.0-bin-hadoop3.tgz"
+  mirror "https://archive.apache.org/dist/spark/spark-4.3.0/spark-4.3.0-bin-hadoop3.tgz"
+  version "4.3.0"
+  sha256 "48f4eb55fe42758b3aff52c027b310479c7afe96205eddff3869cd951fa02505"
   license "Apache-2.0"
+  compatibility_version 1
   head "https://github.com/apache/spark.git", branch: "master"
 
   # The download page creates file links using JavaScript, so we identify
@@ -16,10 +17,13 @@ class ApacheSpark < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "7cde4c6decf8ac3a4272f63d6ed60ee578413a7fec9dae076284b8d31d36640b"
+    manifest_sha256 "cf30518a6f13ae467523f2cfa08dfdf4cc5918ce0e4aa99277e4a8d9d78046a9"
+    sha256 cellar: :any_skip_relocation, all: "500f8553701e92439afe9ea084e75ed2c514bfc20602726d41f68ba7338ff5b9"
   end
 
   depends_on "openjdk@21"
+
+  allow_network_access! :test
 
   def install
     # Rename beeline to distinguish it from hive's beeline
@@ -28,7 +32,7 @@ class ApacheSpark < Formula
     rm(Dir["bin/*.cmd"])
     libexec.install Dir["*"]
     bin.install Dir[libexec/"bin/*"]
-    bin.env_script_all_files(libexec/"bin", JAVA_HOME: Language::Java.overridable_java_home_env("21")[:JAVA_HOME])
+    bin.env_script_all_files(libexec/"bin", Language::Java.overridable_java_home_env("21"))
   end
 
   test do

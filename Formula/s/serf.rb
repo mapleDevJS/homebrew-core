@@ -1,30 +1,32 @@
 class Serf < Formula
   desc "Service orchestration and management tool"
   homepage "https://github.com/hashicorp/serf"
-  url "https://github.com/hashicorp/serf/archive/refs/tags/v0.10.2.tar.gz"
-  sha256 "bcccbf847024af099e164faf6d6d111345edf166eb24e53e3ccc7f37d6e281a1"
+  url "https://github.com/hashicorp/serf/archive/refs/tags/v0.11.0.tar.gz"
+  sha256 "9b1705247d0e325d4050b79fb4ef05db899095d20ffbbf72f23161df6fd91143"
   license "MPL-2.0"
   head "https://github.com/hashicorp/serf.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2901eb9d2de6b46caefd9bf736b479a4fdbde4f83856c4c57bc114411a332134"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "13e3b04200c7af32b917a447452939a6dbf82ebc40e7937465e4150c2fa2418d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "13e3b04200c7af32b917a447452939a6dbf82ebc40e7937465e4150c2fa2418d"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "13e3b04200c7af32b917a447452939a6dbf82ebc40e7937465e4150c2fa2418d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d6d6ae5c6519299a5066731b9a37a7503453400849633423839d85cdf80e7d98"
-    sha256 cellar: :any_skip_relocation, ventura:       "d6d6ae5c6519299a5066731b9a37a7503453400849633423839d85cdf80e7d98"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8a687881da8ed7915ff023c57afcbece681a54dd3c9a267df6d3c849db209de2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bd73aa1d5303d52c424bb871db029524e8f64619c0aa0dfd1bccde4f9d023211"
+    manifest_sha256 "ea3aaa44911103d7566d12162757e12637c408372be04b20ac8b27521fbaabbb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "cde5efa135b027ccc05a06d2530f37bf40fb6ccddb83999057d8f91fd1af8c23"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "cde5efa135b027ccc05a06d2530f37bf40fb6ccddb83999057d8f91fd1af8c23"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cde5efa135b027ccc05a06d2530f37bf40fb6ccddb83999057d8f91fd1af8c23"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "56957740c2ee1379419824632086979e5ac768d44dcf2ca45e1327a8346c10dc"
+    sha256 cellar: :any,                 x86_64_linux:      "c6051672372425d9d971f60b5025d568456cd8fb0aa8854c0ba513f0ed04291d"
   end
 
   depends_on "go" => :build
 
   uses_from_macos "zip" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/hashicorp/serf/version.Version=#{version}
       -X github.com/hashicorp/serf/version.VersionPrerelease=
     ]

@@ -1,9 +1,9 @@
 class RomTools < Formula
   desc "Tools for Multiple Arcade Machine Emulator"
   homepage "https://www.mamedev.org/"
-  url "https://github.com/mamedev/mame/archive/refs/tags/mame0287.tar.gz"
-  version "0.287"
-  sha256 "85f5e91b0f31f0c398834b888cd5a83dc2466569250069cb6e3712158d015f44"
+  url "https://github.com/mamedev/mame/archive/refs/tags/mame0289.tar.gz"
+  version "0.289"
+  sha256 "0929cc749afabcef892900e10dd90bd8b05f94a7dde8f367ac6a5d2082589f84"
   license "GPL-2.0-or-later"
   head "https://github.com/mamedev/mame.git", branch: "master"
 
@@ -14,12 +14,14 @@ class RomTools < Formula
   no_autobump! because: :incompatible_version_format
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "c61bcf511c9e7d15aa8255d66175fd97a8204816ba900f280cfc77e567d25592"
-    sha256 cellar: :any,                 arm64_sequoia: "8e790ac5295d563abe94fc78706e7ddb5da0c6f6d90c5fc187b3c01c8ea30fa5"
-    sha256 cellar: :any,                 arm64_sonoma:  "1fa738d6d64a501e611dab154f7678ea6062e8593bec6ac504ad1b08a72a3a10"
-    sha256 cellar: :any,                 sonoma:        "fc18ee5f7ab45ff9d53bc75683b5f76a6a4c07c340b7ce056aad4b375753cf6a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9776746aeec25dcd7315cebf5f7d420ac4be7a689a7c55f9fd043db474ed6336"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "70bfba55bf1bdc438480357fcec21142889285cc997c5f1e4998f3eedce8d8d8"
+    manifest_sha256 "cb71299f415628b3f93c58d16a29a8d7d9f272d60b9fea36de9b0191ef800913"
+    sha256 cellar: :any, arm64_golden_gate: "1d73952e45a38400886bd8e2369660346eba130008941c7af6ad561c0633e203"
+    sha256 cellar: :any, arm64_tahoe:       "9a296c6977cfba6eb1060fb34adef2e9c698fd644c767c4ca8b0aa2b2b695a87"
+    sha256 cellar: :any, arm64_sequoia:     "85268495f1b335cd63003f2e6a64a788c4a7db871f9cbcbd1e3f6053d066529d"
+    sha256 cellar: :any, arm64_sonoma:      "189deed5e097b61a91e8d76d837519a8b7596e1a63e94551fd4f9f4eec42a990"
+    sha256 cellar: :any, sonoma:            "6bf2b4db725361ae33ab46c206212ede78bfcc069fba1631e94b3be6bb0dc86a"
+    sha256 cellar: :any, arm64_linux:       "6af319393f4b40e8b3d6c83a2ad89a462dffec0f7c2412a221c2384398dc01cd"
+    sha256 cellar: :any, x86_64_linux:      "7a5f205dd63429dcc371fc46f06b4ca1c1f396247980c1595f0ca5a77a5174bd"
   end
 
   depends_on "asio" => :build
@@ -41,8 +43,10 @@ class RomTools < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    ENV["QT_HOME"] = Formula["qtbase"].opt_prefix if OS.linux?
+    ENV["QT_HOME"] = formula_opt_prefix("qtbase") if OS.linux?
 
     # Cut sdl2-config's invalid option.
     inreplace "scripts/src/osd/sdl.lua", "--static", ""
@@ -72,7 +76,6 @@ class RomTools < Formula
       nltool nlwav pngcmp regrep romcmp srcclean testkeys unidasm
     ]
     bin.install "split" => "rom-split"
-    bin.install "aueffectutil" if OS.mac?
     man1.install Dir["docs/man/*.1"]
   end
 

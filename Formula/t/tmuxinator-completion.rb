@@ -1,9 +1,10 @@
 class TmuxinatorCompletion < Formula
   desc "Shell completion for Tmuxinator"
   homepage "https://github.com/tmuxinator/tmuxinator"
-  url "https://github.com/tmuxinator/tmuxinator/archive/refs/tags/v3.3.8.tar.gz"
-  sha256 "1d2b8b888fb5dbc3ddae5d48a47c8a2287ef533b68475132c63e006f4a60eef1"
+  url "https://github.com/tmuxinator/tmuxinator/archive/refs/tags/v3.4.3.tar.gz"
+  sha256 "b96f1824ac05e9f7f21cdd01415257123cf47427d1ab6d3bbdd3a3ace6b0e804"
   license "MIT"
+  compatibility_version 1
   head "https://github.com/tmuxinator/tmuxinator.git", branch: "master"
 
   livecheck do
@@ -11,8 +12,11 @@ class TmuxinatorCompletion < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "959da8e5b961ca56ad3baf8bdd1d8c9a4b4bf8e9cac6dd0ef7f64295548ab791"
+    manifest_sha256 "f442f1f729c4820f3a08e4bad3fdeb2ae72fa3e3b33925dc8c9112d1f1e69fda"
+    sha256 cellar: :any_skip_relocation, all: "61b54f16e6e2afcda7f87bedbc383456e5d327e53272861386530dc829190ed5"
   end
+
+  deny_network_access!
 
   def install
     bash_completion.install "completion/tmuxinator.bash" => "tmuxinator"

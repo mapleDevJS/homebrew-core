@@ -1,19 +1,19 @@
 class Edencommon < Formula
   desc "Shared library for Watchman and Eden projects"
   homepage "https://github.com/facebookexperimental/edencommon"
-  url "https://github.com/facebookexperimental/edencommon/archive/refs/tags/v2026.03.30.00.tar.gz"
-  sha256 "12f34d70b75ffd58e027ad98d48f6da96ec1b60ec679cafb6b6b4c03c0c5069b"
+  url "https://github.com/facebookexperimental/edencommon/archive/refs/tags/v2026.12.14.00.tar.gz"
+  sha256 "e33ab577d896a0b95823bfe3c3e399b0e1dcbb56690adba7605632ca473bf0eb"
   license "MIT"
   compatibility_version 1
   head "https://github.com/facebookexperimental/edencommon.git", branch: "main"
 
   bottle do
-    sha256                               arm64_tahoe:   "476bc7dda4a2e7cab69900b5fa50f325e3b8a2892afe682e2904c8daddfc1f24"
-    sha256                               arm64_sequoia: "3cfd72e9e3e6484a5b38c0258942ef03306f87167b4223016b5d3761300a861a"
-    sha256                               arm64_sonoma:  "3dd19e97e4bcee6ee69211f0732185574300fea9a005940f14a12695510d500f"
-    sha256 cellar: :any,                 sonoma:        "dcb6ab010fec030dc2d8d205f05720d2442b2801696b35289281e15474af20a9"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d661a0ae4248c6058e7b9db8c607d250c538440e89810aa35dd813b3913648af"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ad34f6dd2c09affa40a90ea98012c9e770fa151b6160e9bfdd0f154f66287958"
+    manifest_sha256 "cd676ceb3435723d2ebd32aeceede6f86f7b5a8e7a85b7a421bc3885f8f46a2b"
+    sha256 cellar: :any, arm64_golden_gate: "8696a6ab151b119179051fc3be34b78a95f2f8ee3833547be777fba29f688776"
+    sha256 cellar: :any, arm64_tahoe:       "920843eb1b6fd69c1dbe662f1aa419322b4c344097e8c788a25573186a901b3a"
+    sha256 cellar: :any, arm64_sequoia:     "4c17561ffc846046ec52f8097a04e2d9e0a1fe670764b68e40de48e8799953ff"
+    sha256 cellar: :any, arm64_linux:       "4c8c3b9b2ae38bb248e3ee1918d7273aae07ff4a3f524788401740ac2847994e"
+    sha256 cellar: :any, x86_64_linux:      "a0369de1606ea22cd3bb31962ebc0d776d199e637586b2b39f253157e84d0a94"
   end
 
   depends_on "cmake" => :build
@@ -27,6 +27,8 @@ class Edencommon < Formula
   depends_on "fb303"
   depends_on "fmt"
   depends_on "folly"
+
+  deny_network_access!
 
   def install
     # Fix "Process terminated due to timeout" by allowing a longer timeout.
@@ -69,8 +71,8 @@ class Edencommon < Formula
     CPP
 
     system ENV.cxx, "-std=c++20", "-I#{include}", "test.cc",
-                    "-L#{lib}", "-L#{Formula["folly"].opt_lib}",
-                    "-L#{Formula["boost"].opt_lib}", "-L#{Formula["glog"].opt_lib}", "-L#{Formula["fmt"].opt_lib}",
+                    "-L#{lib}", "-L#{formula_opt_lib("folly")}",
+                    "-L#{formula_opt_lib("boost")}", "-L#{formula_opt_lib("glog")}", "-L#{formula_opt_lib("fmt")}",
                     "-ledencommon_utils", "-lfolly", "-lfmt", "-lboost_context", "-lglog", "-o", "test"
     assert_match "ruby", shell_output("./test #{Process.pid}")
   end

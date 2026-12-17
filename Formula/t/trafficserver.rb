@@ -1,39 +1,20 @@
 class Trafficserver < Formula
   desc "HTTP/1.1 and HTTP/2 compliant caching proxy server"
   homepage "https://trafficserver.apache.org/"
+  url "https://www.apache.org/dyn/closer.lua?path=trafficserver/trafficserver-10.2.2.tar.bz2"
+  mirror "https://archive.apache.org/dist/trafficserver/trafficserver-10.2.2.tar.bz2"
+  sha256 "f4be2b5cd49d50414d520e64b4aa6695a1d5be3ab9f1c115d1bc88c78afabe9d"
   license "Apache-2.0"
-
-  stable do
-    url "https://www.apache.org/dyn/closer.lua?path=trafficserver/trafficserver-10.1.2.tar.bz2"
-    mirror "https://archive.apache.org/dist/trafficserver/trafficserver-10.1.2.tar.bz2"
-    sha256 "39d4882a00f9b0c31ce9e435a11812f10948fc06fa3c16126221e6cc937a4a2b"
-
-    depends_on "pcre" # PCRE2 issue: https://github.com/apache/trafficserver/issues/8780
-  end
-
-  # Allow livechecking for new releases while deprecated.
-  livecheck do
-    url :stable
-  end
+  head "https://github.com/apache/trafficserver.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "182206020fb8c695477d8d9eac13639ef9c57c7a93f47b8d3375e7455afb7233"
-    sha256 arm64_sequoia: "be8cc8e7c923c76a39d93bba355e3cc79567a8086141322b01d8dbd8e1a47ec8"
-    sha256 arm64_sonoma:  "f4d6f283b58d779341d107cecb7ad108710b079305649c5c71cb6baac7e0f2dc"
-    sha256 sonoma:        "76799f443752a33873f1436f6d149b6c5370d3ebf9d9c5764631c8b723ea875c"
-    sha256 arm64_linux:   "5895ebc5784cebb124bd0720b846f8b88717c924801c2452c2a5d5ccff0efeb2"
-    sha256 x86_64_linux:  "776fec6d372542a73e29590c57546f5343145c0e63c47921fe8eb0ffb9fef61d"
+    manifest_sha256 "3005406720f8f795b711ec15d3d45b67815bca83052427a58002034413081273"
+    sha256 arm64_golden_gate: "0dd8d6fba304141c1e5f31a4c72759f561d4e7ee4f8a78d195337adc0320cc6a"
+    sha256 arm64_tahoe:       "7178f2cdb1de3b1c281e0c05576228d6220355779af5b6682567e88908c02d77"
+    sha256 arm64_sequoia:     "8e15ceb0259463848276d833a8948e08e1022b999ff3b0ebd2432705d9f8e599"
+    sha256 arm64_linux:       "65df406ae310331b58e139b5464b19d16cc237071c0cbe54affeb30d6e710c99"
+    sha256 x86_64_linux:      "084936905a1869bb3d6274ef3f37429aeeeec933efb433d0ce5ca2dfd57be18e"
   end
-
-  head do
-    url "https://github.com/apache/trafficserver.git", branch: "master"
-
-    depends_on "zstd"
-  end
-
-  # Can be undeprecated with 10.2.0 release.
-  # Backporting PCRE2 support requires 30+ commits and resolving conflicts, so not worth it.
-  deprecate! date: "2026-01-14", because: "needs EOL `pcre`"
 
   depends_on "cmake" => :build
   depends_on "ninja" => :build
@@ -45,13 +26,13 @@ class Trafficserver < Formula
   depends_on "libmaxminddb"
   depends_on "luajit"
   depends_on "nuraft"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "xz"
   depends_on "yaml-cpp"
+  depends_on "zstd"
 
   uses_from_macos "flex" => :build
-  uses_from_macos "curl"
   uses_from_macos "ncurses"
 
   on_linux do
@@ -60,26 +41,26 @@ class Trafficserver < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    odie "Remove `pcre` dependency!" if build.stable? && version >= "10.2.0"
+  deny_network_access!
 
+  def install
     system "cmake", "-S", ".", "-B", "build",
                     "-DBUILD_EXPERIMENTAL_PLUGINS=ON",
+                    "-DCMAKE_INSTALL_LOCALSTATEDIR=#{var}",
+                    "-DCMAKE_INSTALL_RUNSTATEDIR=#{var}/run/trafficserver",
                     "-DEXTERNAL_YAML_CPP=ON",
                     *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
-  end
 
-  def post_install
+    # CMAKE_INSTALL_SYSCONFDIR doesn't work as install_configs.cmake prepends the prefix
+    configs = (prefix/"etc/trafficserver").children.select(&:file?)
+    pkgetc.install configs
+    (prefix/"etc/trafficserver").install_symlink configs.map { |config| pkgetc/config.basename }
+
     (var/"log/trafficserver").mkpath
+    (var/"run/trafficserver").mkpath
     (var/"trafficserver").mkpath
-
-    config = etc/"trafficserver/records.config"
-    return unless File.exist?(config)
-    return if File.read(config).include?("proxy.config.admin.user_id STRING #{ENV["USER"]}")
-
-    config.append_lines "CONFIG proxy.config.admin.user_id STRING #{ENV["USER"]}"
   end
 
   test do

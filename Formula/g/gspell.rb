@@ -1,18 +1,18 @@
 class Gspell < Formula
   desc "Flexible API to implement spellchecking in GTK+ applications"
   homepage "https://gitlab.gnome.org/GNOME/gspell"
-  url "https://download.gnome.org/sources/gspell/1.14/gspell-1.14.3.tar.xz"
-  sha256 "e8b39c67556f75495362952f81ca241b5a3c17c75960b77fc93fa702c612a5a4"
+  url "https://download.gnome.org/sources/gspell/1.14/gspell-1.14.6.tar.xz"
+  sha256 "d02a6f1ff3cf324798f184062a6777302ef4b325deab277d8469d3816c69282d"
   license "LGPL-2.1-or-later"
   compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "36da9381aa9011726e9c7c425a3f7723606f9dfea27c821f60b9f7236ab863ee"
-    sha256 arm64_sequoia: "a7215bb0f1b92a26f9e24038f1a99b6ede7b504c7c543f4b5fb6a06a0f74bdc3"
-    sha256 arm64_sonoma:  "3f7b78a875626ae35214f1143d94f19036eae21336c5a00ee1bb4230714ff56e"
-    sha256 sonoma:        "6014def47ac458969afdeb4cf672b0ee50b6c02f52f70f8034ad2f22056686ea"
-    sha256 arm64_linux:   "00815cf404aaa7f036ca40686b60961b90f5d9f6bab4465721aa2e71dd4613c3"
-    sha256 x86_64_linux:  "c7ffe182b68ab3ff701927cd247b05391e16e0731349abb4a913009ff859ced5"
+    manifest_sha256 "f052213da99532cdd463d63923da41e4982e8839d10c9fa629f558c10ef9ee2c"
+    sha256               arm64_golden_gate: "bbdc7a46fb1b3fdf42715145dc13f7aafa0918bba6267f8f350f363e1fa28f68"
+    sha256               arm64_tahoe:       "93988cd51a1e82fbe8a5724874ab99e2567eadf24a973e377b87af90cf02de23"
+    sha256               arm64_sequoia:     "cdb3e628c5c857836599465b0d02774cbec7cb494847e076d173864c4e3dcf8a"
+    sha256 cellar: :any, arm64_linux:       "331b84c075abedcf68bc225d78d15f57b342895f45f16bf3e9f48ff2fa5be090"
+    sha256 cellar: :any, x86_64_linux:      "3d5f1c276c95c8e882b17f8dd8f52369bbc9f6d55f41f969424fad0650661ad7"
   end
 
   depends_on "gobject-introspection" => :build
@@ -28,12 +28,14 @@ class Gspell < Formula
   depends_on "glib"
   depends_on "gtk+3"
   depends_on "harfbuzz"
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "pango"
 
   on_macos do
     depends_on "gettext"
   end
+
+  deny_network_access!
 
   def install
     args = %w[
@@ -57,8 +59,7 @@ class Gspell < Formula
       }
     C
 
-    icu4c = deps.map(&:to_formula).find { |f| f.name.match?(/^icu4c@\d+$/) }
-    ENV.prepend_path "PKG_CONFIG_PATH", icu4c.opt_lib/"pkgconfig"
+    ENV.prepend_path "PKG_CONFIG_PATH", dep("icu4c").opt_lib/"pkgconfig"
     flags = shell_output("pkgconf --cflags --libs gspell-1").chomp.split
     system ENV.cc, "test.c", "-o", "test", *flags
     ENV["G_DEBUG"] = "fatal-warnings"

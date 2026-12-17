@@ -1,8 +1,8 @@
 class Livekit < Formula
   desc "Scalable, high-performance WebRTC server"
   homepage "https://livekit.io"
-  url "https://github.com/livekit/livekit/archive/refs/tags/v1.10.1.tar.gz"
-  sha256 "9570251c26b5936a7ab241cb2b99d8947290afa5eecab2c23df253979cc56f47"
+  url "https://github.com/livekit/livekit/archive/refs/tags/v1.14.1.tar.gz"
+  sha256 "89382b8770c6da8e1ee1f5b61144582b152fe42ecc12ccb35b7bba9508767f73"
   license "Apache-2.0"
   head "https://github.com/livekit/livekit.git", branch: "master"
 
@@ -15,26 +15,34 @@ class Livekit < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9af75c770651f60c5569d3e85249caba4261e1653c9bac7fa76c29ba840e2771"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cb486ca9a9824d42bf556fd12bf85084eb2104bd689b1af4b40dc1d2fe3cdb6e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "dd6127b662ec7454c1d2fb4ef6da3070c4c5846ff1ff74d2eed8af91aae9c282"
-    sha256 cellar: :any_skip_relocation, sonoma:        "4b1c1350cb11f533791c3fc4602180f209863a683c982f3399d87a9d8f5ecae7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a8618a1b9a4372fcbd1ad538fd4d0c68699038f185e368ea2e74412bba32f000"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "47e2bd23b7cd2fa7f1d71a49451742138978a57d0ae7dc9135d16afdf31b3e16"
+    manifest_sha256 "c046c00a3c2a15ec8ff18c377821c5fa9d0fd883ec3a742967e3c67979060d4c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "eb54fea313e37cf50911f59e4f9487a456e79d2338c783ee6d095c27849ed58a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "38a7ee14bf3c71628e4f214be87f72a41f96d3a7aec01e7857cab388c24c4399"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "52b4edad3b8c1aef3a4b7be343de5e86b91ff6ae57e2d18fd7a7bab852f8fab3"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e6230002248841f5b5180bf287c345949025c1e9999d24487dbf31d80485d2a6"
+    sha256 cellar: :any,                 x86_64_linux:      "fca57b4df13ac19727336dca5ded9bec224614cf2a4c6c43f7b1e8d64a79b9d9"
   end
 
   depends_on "go" => :build
 
+  # `test do` block runs a local server
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w", output: bin/"livekit-server"), "./cmd/server"
+    system "go", "build", *std_go_args(output: bin/"livekit-server"), "./cmd/server"
   end
 
   test do
     http_port = free_port
     random_key = "R4AA2dwX3FrMbyY@My3X&Hsmz7W)LuQy"
-    spawn bin/"livekit-server", "--keys", "test: #{random_key}", "--config-body", "port: #{http_port}"
-    sleep 3
-    assert_match "OK", shell_output("curl -s http://localhost:#{http_port}")
+    with_test_process(bin/"livekit-server", "--keys", "test: #{random_key}", "--config-body", "port: #{http_port}") do
+      sleep 3
+      assert_match "OK", shell_output("curl -s http://localhost:#{http_port}")
+    end
 
     output = shell_output("#{bin}/livekit-server --version")
     assert_match "livekit-server version #{version}", output

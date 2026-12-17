@@ -1,8 +1,8 @@
 class Oxen < Formula
   desc "Data VCS for structured and unstructured machine learning datasets"
-  homepage "https://www.oxen.ai/"
-  url "https://github.com/Oxen-AI/Oxen/archive/refs/tags/v0.46.10.tar.gz"
-  sha256 "9f34b45e77431a6c6528b3b6b54d678106ea78cc4195edd4b677da91c527915b"
+  homepage "https://www.oxen.ai/", browsed: "2026-10-12"
+  url "https://github.com/Oxen-AI/Oxen/archive/refs/tags/v0.71.0.tar.gz"
+  sha256 "0f8349c913e232f3333910e341363756d19eb4cad2a0eb0ed998d829bacac939"
   license "Apache-2.0"
   head "https://github.com/Oxen-AI/Oxen.git", branch: "main"
 
@@ -11,33 +11,35 @@ class Oxen < Formula
   livecheck do
     url :stable
     regex(/^v?(\d+(?:\.\d+)+)$/i)
+    strategy :github_latest
   end
 
   no_autobump! because: :bumped_by_upstream
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6cd438aedad2dc3dc97195181c48a7c888a9127d3fa4db33e24035b6c696a84b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f7a87eb2ecebef058bfaaf0f3bc007ff189d1e6753001160b58d4f8b2370b6ef"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "114e26007f245b4fdd0bd9bd42bd3875f0dae55304d623f21523df36fddde36a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "93ab3054fed509aa16904ab28b50b1500d2b11aaf4ea407f0bc2035213b9be41"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "db99709a9b384a27f37557f818cad7e43de89bfb2f3cae92f54aa1c9be563829"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "69334d3f6dc3a3b942b7fc2e0c10436c52f62aaf3895cc4567795ecd0ee480fb"
+    manifest_sha256 "91643f0a97f4d4a2e811f81d8e23f2fc9b63c19a26d234cc0165f62944c3c6cf"
+    sha256 cellar: :any, arm64_golden_gate: "a3d904ce3192ec4a63ad0900077939bfcc5d8a16f860a4cb86029d50934c239a"
+    sha256 cellar: :any, arm64_tahoe:       "5c76ff0b89614dd4c872f4b901988f426653cf301f48cc7df51c376df28de925"
+    sha256 cellar: :any, arm64_sequoia:     "8f06fc183ae872297dafa5b407564d73e0bc7c4a47c7b689ea69aebd633ae326"
+    sha256 cellar: :any, arm64_linux:       "f54af24281ddabdd7c1b70e6dc27b2ee307bb185f5eae48384adc111d2f987d6"
+    sha256 cellar: :any, x86_64_linux:      "1d96657f22168618a9f7422400f62ecf897bfdefc4de4de68a13d29baea22f08"
   end
 
   depends_on "cmake" => :build # for libz-ng-sys
-  depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "xz"
+  depends_on "rocksdb"
 
-  uses_from_macos "bzip2"
-  uses_from_macos "llvm" # for libclang
+  uses_from_macos "llvm" => :build # for libclang
 
-  on_linux do
-    depends_on "openssl@3"
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
-    system "cargo", "install", *std_cargo_args(path: "crates/cli")
+    ENV["ROCKSDB_LIB_DIR"] = formula_opt_lib("rocksdb")
+    system "cargo", "install", *std_cargo_args(path: "crates/oxen-cli")
   end
 
   test do

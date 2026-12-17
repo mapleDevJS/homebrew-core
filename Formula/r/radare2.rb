@@ -1,23 +1,23 @@
 class Radare2 < Formula
   desc "Reverse engineering framework"
   homepage "https://radare.org"
-  url "https://github.com/radareorg/radare2/archive/refs/tags/6.1.2.tar.gz"
-  sha256 "f0677266eeb505bec4df12961cbb2adb92cf8202ff3dab05690bcb24c4bf5c52"
+  url "https://github.com/radareorg/radare2/archive/refs/tags/6.2.6.tar.gz"
+  sha256 "ef5ae9a0785be28ff38ea61e3b1351232c068691868bab98613c67a8b7aa4872"
   license "LGPL-3.0-only"
   head "https://github.com/radareorg/radare2.git", branch: "master"
 
   livecheck do
     url :stable
-    regex(/^v?(\d+(?:\.\d+)+)$/i)
+    strategy :github_latest
   end
 
   bottle do
-    sha256 arm64_tahoe:   "c66e164a25e51f9541809dd9805ec73c4a32be833668567e55cca46ea51240de"
-    sha256 arm64_sequoia: "9ab9a6576292eb3ecd8d60bb0cd9072295e7095bdce49756397837a7007c0a3f"
-    sha256 arm64_sonoma:  "a296a11560c19a53b6ea46aea77072037c1a22670db277ffa2b0eaf4eebc8104"
-    sha256 sonoma:        "cae424479ec46e426c7b40f216167fdbe4e2b2f91c8deca416533ed306f0098d"
-    sha256 arm64_linux:   "93df5fd2ee1c6f04af6cf8df40958f0226b588170ae717a0165a339ced077eea"
-    sha256 x86_64_linux:  "1918965bb1cc81e5adbe486e274c03f8f70086df3776482a832d5b70cc659d7a"
+    manifest_sha256 "54acb22a3c81aff04d798ba2d7b457e9259811b74a4353bf1dcb6ee973af5bcf"
+    sha256 arm64_golden_gate: "0bed9020b7c86c96978a80d221fdec515465fc40cc18c57355b795c788a56c94"
+    sha256 arm64_tahoe:       "71ea634a42bc91f525bf64100e7e6a7289c469e9ce00a65bcafcb7a4aeef20cf"
+    sha256 arm64_sequoia:     "99e156b9163a7617f6573ac804cbecee9066db97a99c0d38f166ff1c610f16d4"
+    sha256 arm64_linux:       "620641c6471c49f1575cb15f767af30ae42652574228e6fb93259c471abf2af5"
+    sha256 x86_64_linux:      "cc6109ceb473994dd891c790512f357ec90b81e6d7a3aff2fcae7fe1459988db"
   end
 
   # Required for r2pm (https://github.com/radareorg/radare2-pm/issues/170)

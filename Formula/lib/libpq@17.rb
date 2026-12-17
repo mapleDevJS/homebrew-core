@@ -1,8 +1,8 @@
 class LibpqAT17 < Formula
   desc "Postgres C API library"
   homepage "https://www.postgresql.org/docs/17/libpq.html"
-  url "https://ftp.postgresql.org/pub/source/v17.9/postgresql-17.9.tar.bz2"
-  sha256 "3b9a62538a8da151e807a3ddb1198e8605f2032544d78f403ae883d27ecf1ee4"
+  url "https://ftp.postgresql.org/pub/source/v17.12/postgresql-17.12.tar.bz2"
+  sha256 "9cf136a703d8ee2f83465c43be4e9e8e7930c82b0bfba13be7e2537be769ac55"
   license "PostgreSQL"
 
   livecheck do
@@ -11,12 +11,12 @@ class LibpqAT17 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "18d66cdaf01865d8cd66e0a82314c7d4971ce47339fcd143df25947f66231821"
-    sha256 arm64_sequoia: "d8ccaaa7807af311cd271ef2adc1e97c704a916e14da64819e8282b2f5ac7cca"
-    sha256 arm64_sonoma:  "5c446b09f979caddb24a56e108009c309ffafbd8c3aff40dfa4de797cc747a2d"
-    sha256 sonoma:        "9805aadf1206a4923691baa104b8819670897ecf5721e82ff8cb6f18a4bd3bed"
-    sha256 arm64_linux:   "d92840086748e86d357146e9491be72def4ca025a2e2b7c0b83374455b8329f7"
-    sha256 x86_64_linux:  "1d93fd1892634a7edfc9f37c8fa1ba2168b36796c43418207dcfdad843269956"
+    manifest_sha256 "5832113425673e160db5c48bfbc86f8f97f82001873f7b27c4887dcc915b0e0b"
+    sha256 arm64_golden_gate: "1c59e474b739b3122c236a9e4e7f98dc61dc3083bcfb5b89cd9aba09262ad539"
+    sha256 arm64_tahoe:       "cf4e955e989a86a74531f13f42d66efb4e39f02606b248c802c36b131850ac7e"
+    sha256 arm64_sequoia:     "6385e1b88a67dcdb3a718b90a7dcd1c83d1f0000621868b3ab79e91c99a0a244"
+    sha256 arm64_linux:       "430108c3acaa49b8d547d41a71497d8a65b726abe58d5fbc564fb9682b90d62e"
+    sha256 x86_64_linux:      "56c5d4927f9c75f39e84bf7d39d646608a1206bf0ee85dece6a859aa72e1b5fe"
   end
 
   keg_only :versioned_formula
@@ -24,11 +24,11 @@ class LibpqAT17 < Formula
   depends_on "docbook" => :build
   depends_on "docbook-xsl" => :build
   depends_on "pkgconf" => :build
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   # GSSAPI provided by Kerberos.framework crashes when forked.
   # See https://github.com/Homebrew/homebrew-core/issues/47494.
   depends_on "krb5"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "bison" => :build
   uses_from_macos "flex" => :build
@@ -39,6 +39,8 @@ class LibpqAT17 < Formula
     depends_on "readline"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     ENV["XML_CATALOG_FILES"] = "#{etc}/xml/catalog"

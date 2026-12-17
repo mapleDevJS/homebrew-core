@@ -1,14 +1,13 @@
 class FalcosecurityLibs < Formula
   desc "Core libraries for Falco and Sysdig"
   homepage "https://falcosecurity.github.io/libs/"
-  url "https://github.com/falcosecurity/libs/archive/refs/tags/0.23.1.tar.gz"
-  sha256 "38c580626b072ed24518e8285a629923c8c4c6d6794b91b3b93474db7fd85cf7"
+  url "https://github.com/falcosecurity/libs/archive/refs/tags/0.26.1.tar.gz"
+  sha256 "4ded90e99fe0ecdd50d63395e8c9a2333cfe1d839dcf4fdbbcc2201cf44628f6"
   license all_of: [
     "Apache-2.0",
     { any_of: ["GPL-2.0-only", "MIT"] }, # driver/
     { "GPL-2.0-only" => { with: "Linux-syscall-note" } }, # userspace/libscap/compat/
   ]
-  revision 2
 
   livecheck do
     url :stable
@@ -16,13 +15,12 @@ class FalcosecurityLibs < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "bf2f9695deefb36e9ecda067f29d4134499aa7cdd6c857c74b40bc80314c74a5"
-    sha256 cellar: :any,                 arm64_sequoia: "5efe954a4ff97547b86942b62c1ce5d346bdb649e47e676e1494f23751439a65"
-    sha256 cellar: :any,                 arm64_sonoma:  "f9176e3d5a422bd5d3a7f1877b3e7bea15ec50fa027ff4ce803a26089795d9ae"
-    sha256 cellar: :any,                 sonoma:        "f53b2e4e2a12a693126e96185025d9e2ef39e7498a4890a1ac3c357868931646"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "997b5c2ce454d5eddc87686eb9e86d9312603fd37d24ae9daef035bf0e978764"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "aa384b8a9d032ca4cf0abec8d7a99a55efff9abd7d577ba8198ad7cdc8a2b470"
+    manifest_sha256 "52a2e7a7432e3defb50aca556eb97e2971ed167540b3978034cd3d47f07819ee"
+    sha256 cellar: :any, arm64_golden_gate: "7faa0312af9cd0e728a6fb559661244844e30d2e4240f8af8322184e447434a9"
+    sha256 cellar: :any, arm64_tahoe:       "4358066777cbe6488a6dda0c13138a19e79ace55afe5a44a86f5ea1bff8bd456"
+    sha256 cellar: :any, arm64_sequoia:     "22380eb8a07e5c78185ec00e8ba8ce4f022417ea4b94a6377074afebc36f3466"
+    sha256 cellar: :any, arm64_linux:       "c94eb38240a294c6290739cc37374a12ffcad7dc463429bef1b21ca3a7364f90"
+    sha256 cellar: :any, x86_64_linux:      "f7d8872ef9d2dbbca707233685106332459d27ee8cca676e1b86df0bbf591cc0"
   end
 
   depends_on "cmake" => :build
@@ -37,6 +35,8 @@ class FalcosecurityLibs < Formula
     depends_on "elfutils"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     args = %W[

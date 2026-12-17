@@ -1,24 +1,26 @@
 class Mago < Formula
   desc "Toolchain for PHP to help developers write better code"
   homepage "https://github.com/carthage-software/mago"
-  url "https://github.com/carthage-software/mago/releases/download/1.18.1/source-code.tar.gz"
-  sha256 "4e5f4b862c924123c8f138d2041920a7f1b5929e406623d4f12d6aec17b52cea"
+  url "https://github.com/carthage-software/mago/releases/download/1.66.3/source-code.tar.gz"
+  sha256 "9ecd3a250b3e19f4087ec913267486a6cf657dc45a96edd8b26c128c94f626b1"
   license any_of: ["Apache-2.0", "MIT"]
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d0491d89ef510427bef77c0e2582f70ef123e668751aadafbc0be19b4f8c1898"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0c94905064617130030f08590c2196a652ec9f8017850ae3c0b9f1dd53b35a39"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6a1cc356ef2fa2bdb932982f7c832534408301da2dfdc393fc1f2ee4cd498101"
-    sha256 cellar: :any_skip_relocation, sonoma:        "411b46ff4536242ddd817038dc38abec997a63b1c8f4f09f5add1fcffeddd4fa"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d79b26b23d86059e9f1d3acd5d8e3cfcdc81dd6c8e9e557d033845e9f063b58b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "909d1c36e30bf9777dad8b668c7a4be5145c64f4dae115df049077d02ae50a62"
+    manifest_sha256 "f4206d6cc4e79bde8e983ee167a69ee05a3b5c3cbaac50e2125645c44a82c22d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e9536998b5d5507093c50ea7d247ed09ab8f2f23651e531dfed5cbb8ec6740a6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "396b384b5c79336d977b61fd53c445f6d9c107ab161df1face024d71fdfc3d22"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "11dada9d33b222281ac2ea6ce369fef63e327f769b14fdf519f9eb88539ff362"
+    sha256 cellar: :any,                 arm64_linux:       "331a99c06e7912ba7c4d5eba7e8db30d5553db9387f53858f75007bebce4df67"
+    sha256 cellar: :any,                 x86_64_linux:      "8388eace8d1ede9ca53639e03e778a175eb26dc382935b685b061314608b33d2"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
 
-  on_linux do
-    depends_on "openssl@3"
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

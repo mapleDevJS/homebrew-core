@@ -1,8 +1,8 @@
 class Spack < Formula
   desc "Package manager that builds multiple versions and configurations of software"
   homepage "https://spack.io"
-  url "https://github.com/spack/spack/archive/refs/tags/v1.1.1.tar.gz"
-  sha256 "a0160ae5e84adc81ac7832562a65ad79053d5c135996815dbb0d2eee6b2fca1c"
+  url "https://github.com/spack/spack/archive/refs/tags/v1.2.3.tar.gz"
+  sha256 "4be1ecacededdb59a280a88e7fad781beccfa15daf91d11642ff1e7947d90579"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/spack/spack.git", branch: "develop"
 
@@ -12,12 +12,15 @@ class Spack < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "5b9d292cf251fbbd0995691c36c9771913a67cc80647bd94dd95ceb94e49bea9"
+    manifest_sha256 "4953825a92c6f6f6c55bbd51e99bc77580cf53e736b723a7877c611625351fd5"
+    sha256 cellar: :any_skip_relocation, all: "9a8a663669487981d56984fe7e63e5fd7069b9c35c1259fcb205b765dc7855d4"
   end
 
   uses_from_macos "python"
 
   skip_clean "var/spack/junit-report"
+
+  allow_network_access! :test
 
   def install
     # Remove Windows files

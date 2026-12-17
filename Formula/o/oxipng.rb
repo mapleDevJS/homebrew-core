@@ -1,20 +1,30 @@
 class Oxipng < Formula
   desc "Multithreaded PNG optimizer written in Rust"
   homepage "https://github.com/oxipng/oxipng"
-  url "https://github.com/oxipng/oxipng/archive/refs/tags/v10.1.0.tar.gz"
-  sha256 "6c5e1d021a844ba730193943ab63ad99e7d9f1089c36f3db59014517ea99cf99"
+  url "https://github.com/oxipng/oxipng/archive/refs/tags/v10.2.1.tar.gz"
+  sha256 "460ccfcdcc9c3877b9f7fae1dfd4f2a3f93d3b2a2af3e3b62ca32b163f923cca"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "aab81d7715316e8bf9607ec5ec2cbc209c604b270d49b654702b756169214436"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f4a71bfc9065ca9401544197d36d450efd9c1c10242bb4252ac8e278e7ea85d5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b50b4a903a98f4d6e108469943fd43c1b7fdee81f67db6a286ff0f862ebb1365"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e047c7786bb1a05c04715b218cb9c6a9f17fe6dd2b1c019cb2b159c7c3753f32"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8e507eac69b17c22b416f9b9be62e0d8a1b43e9e0767ca91ba7e358c326cf74a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ed32b9803da3cf6d1dd947c3046b162a84b6f61c4afb589ab9221e60bc626d65"
+    manifest_sha256 "c8cd8d61878fc435f6840321f1a00c6e3c3c34ff3085b87bc8e92fd44861999e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "db9a337fddbb8d2153ac22b5a9761298bfbb3b8ec6d6d51085a4586877843977"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "860172692307e908ce2fbef75e7a877a66b1d3dd8d70692108389519ca6a9d6c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e5e927976512c5418e0e34bc29cb29a5b14054cf180881234b6fa802d787e5ce"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "8034f39876c03d3c85d2955ef4bfb26123d021bd0ec85390a5c9b4cbe9515b5b"
+    sha256 cellar: :any,                 arm64_linux:       "bcc4caf4f5799b424e2da229f3bb1b1163f6587db9d88a6aaf8716d4a1eb0592"
+    sha256 cellar: :any,                 x86_64_linux:      "07babc404b99d6cf41571149878e95edb9457f247bf72327c634722901e4d25c"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+    # `xtask` (used for man page generation) is a standalone manifest with its
+    # own lockfile, outside the root workspace.
+    system "cargo", "fetch", *std_cargo_fetch_args, "--manifest-path", "xtask/Cargo.toml"
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

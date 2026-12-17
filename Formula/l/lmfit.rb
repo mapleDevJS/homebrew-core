@@ -1,20 +1,23 @@
 class Lmfit < Formula
   desc "C library for Levenberg-Marquardt minimization and least-squares fitting"
-  homepage "https://jugit.fz-juelich.de/mlz/lmfit"
-  url "https://jugit.fz-juelich.de/mlz/lmfit/-/archive/v10.0/lmfit-v10.0.tar.bz2"
-  sha256 "232658736984365ad71ac76adf94d125ee0df1f570a6c69ce3a34f892be14150"
+  homepage "https://jugit.fz-juelich.de/mlz/lib/lmfit"
+  url "https://jugit.fz-juelich.de/mlz/lib/lmfit/-/archive/v11.0.1/lmfit-v11.0.1.tar.bz2"
+  sha256 "f4bdadcf959261c7dfc93402012493ae2ff307caed3418badde202a59a680d18"
   license "BSD-2-Clause"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e30e6afe8c7246d88c2ecc8cfd62cc3c326e035a8ea67fd2546960d23d476f55"
-    sha256 cellar: :any,                 arm64_sequoia: "6d995c18ee8647862cc3ef8f49a89b3260b74f8b0162b27ea63eb965adcee02e"
-    sha256 cellar: :any,                 arm64_sonoma:  "b540071bc480f6f445d956611bed6d3818f41de82a2e02e0337cc0322780adcc"
-    sha256 cellar: :any,                 sonoma:        "9ba0e39ce1f606cf8ef93827b70ace200f5847094d02c2001b930c4baacc6582"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "39da5cc940190e897a5b4cd90787d8cf75c68ddba48a02936b3f2e214f049883"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "97ced0fb2d37329984bd28388f20b26c0633bbd79c7f53dfa38201678f730233"
+    manifest_sha256 "5e889009ff23a6b123935c6f9721ca6f8097de493c2c7863c323a6cb4f52c9a5"
+    sha256 cellar: :any, arm64_golden_gate: "5fddb0bcd6abb2a223e53da9d98d398786f323a268b2b644dccead0eb8cf4cd3"
+    sha256 cellar: :any, arm64_tahoe:       "839792cbf8dd7a8627bdc500caf8ae6c279dce94937ca0a29bc64eac84b04a61"
+    sha256 cellar: :any, arm64_sequoia:     "62cb813717de3f62c9e223d3d5e1ed666ffd9978858bd8975f29bf8f9b8d16f6"
+    sha256 cellar: :any, arm64_linux:       "1483d5045101dd23fd4a750e097b1821ceb01991e3318725be59ae450584d1e6"
+    sha256 cellar: :any, x86_64_linux:      "e5ee64c71c21fd70b457d6fb2c9e5c5cd02f62d10466a19051e1d8ba1ff6b46a"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

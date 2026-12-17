@@ -1,24 +1,31 @@
 class Slumber < Formula
   desc "Terminal-based HTTP/REST client"
   homepage "https://slumber.lucaspickering.me/"
-  url "https://github.com/LucasPickering/slumber/archive/refs/tags/v5.2.4.tar.gz"
-  sha256 "feefd7341026e78fad6025d8e2c3419071288bd3e6d8672e91b2d7023d58ba34"
+  url "https://github.com/LucasPickering/slumber/archive/refs/tags/v5.4.5.tar.gz"
+  sha256 "9741d711a73a322a0a3ec95a419d4c2f5ff064d8321953574361f6cb617a85de"
   license "MIT"
   head "https://github.com/LucasPickering/slumber.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3ac41a5b0820b5f79ec50ecdeb02ba1692b4e3a65b9b2968b95c00c307dc96d4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a319a7e28a8ed5b8d702ce8cf458573f2fd0bc1c160dfe18c6c9763895f412b2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "86565f70f8a8be3238d113ffabf1dc19c557ec80d4138499234d760154228be1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a7c061998946f8f398dbbe3226e39e6034a9e6a214dcc9d4a061eb1d730479cc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d058109ecbdf77d26ad3cdd08e5eee11f677b159a1d2f17c7404aedfe56d1aac"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "91fdedb61a6d690cc3c2cc296a79d427a69529bb0efa9d53073cce9fa04d39e1"
+    manifest_sha256 "f7fc3c850e56d5863805a45e03f59c8a9d381e855a1e5064adc3f05dbdcef1bb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1a03ab32ec867ede909a765b9ac89520aef39632846eca5254934c71e8a29276"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ff24e93aeae2fd6f2379ae9f96ee697508101dcd8e526969dcda6328df08c18e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f726e2f87275f901ff8e76587b3d6924820e980724839d1e25d4d0f7d2480f53"
+    sha256 cellar: :any,                 arm64_linux:       "cc0e619a21093f427fc7ddaed010f7b969dd07f6d521c2a804ae3e00a8e23bff"
+    sha256 cellar: :any,                 x86_64_linux:      "32ef1c32f81663622bd6bdb5054af02d0fabb61c2913ba2278d900ad32ae48de"
   end
 
   depends_on "rust" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     system "cargo", "install", *std_cargo_args
+    generate_completions_from_executable(bin/"slumber", shell_parameter_format: :clap)
   end
 
   test do

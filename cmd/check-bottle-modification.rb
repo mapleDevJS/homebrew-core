@@ -21,6 +21,8 @@ module Homebrew
 
       def get_pull_request_commits(pull_request)
         owner, repo = ENV.fetch("GITHUB_REPOSITORY").split("/")
+        raise "Unable to fetch `GITHUB_REPOSITORY` environment variable" if !owner || !repo
+
         response = GitHub::API.open_rest(GitHub.url_to("repos", owner, repo, "pulls", pull_request, "commits"))
 
         response.reject! do |item|
@@ -34,6 +36,8 @@ module Homebrew
 
       def commit_modifies_bottle_block?(sha)
         owner, repo = ENV.fetch("GITHUB_REPOSITORY").split("/")
+        raise "Unable to fetch `GITHUB_REPOSITORY` environment variable" if !owner || !repo
+
         response = GitHub::API.open_rest(GitHub.url_to("repos", owner, repo, "commits", sha))
 
         files = response.fetch("files")
@@ -55,7 +59,13 @@ module Homebrew
         pr = args.named.first.to_i
         commits = get_pull_request_commits(pr)
 
-        odie "PR##{pr} modifies the bottle block" if commits.any? { |sha| commit_modifies_bottle_block?(sha) }
+        return unless commits.any? { |sha| commit_modifies_bottle_block?(sha) }
+
+        if (github_output = ENV.fetch("GITHUB_OUTPUT", nil))
+          File.write(github_output, "bottle_modified=true\n", mode: "a")
+        end
+
+        odie "PR##{pr} modifies the bottle block"
       end
     end
   end

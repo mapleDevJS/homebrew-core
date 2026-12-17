@@ -1,40 +1,46 @@
 class Proxelar < Formula
   desc "Man-in-the-Middle proxy for HTTP/HTTPS traffic"
-  homepage "https://github.com/emanuele-em/proxelar"
-  url "https://github.com/emanuele-em/proxelar/archive/refs/tags/v0.4.0.tar.gz"
-  sha256 "f74df23f56cdf420afbe122a3c5992bf24efa63ca0ecacd9b01e4bbb204ad7a8"
+  homepage "https://proxelar.micheletti.io"
+  url "https://github.com/emanuele-em/proxelar/archive/refs/tags/v0.9.0.tar.gz"
+  sha256 "7d4679ac9f23f5a12d2e9b63f224e97fdb4e2d11b844a7949ff1c6d757dd40d0"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b495e25c4df9de87aaee9e31e7eec5d1b0d97a9495547835af525825a05a0bd3"
-    sha256 cellar: :any,                 arm64_sequoia: "10a65ba497f5a800672f9f4200de414c8389c4419a485663572bcabf5ea660d0"
-    sha256 cellar: :any,                 arm64_sonoma:  "845bf504a668ba58bf1c6a89d08972be063e99f550a350bfd38b85a2a6aeff77"
-    sha256 cellar: :any,                 sonoma:        "d3cc648a32b2ce9e3991ba94a91be3f213ce31e7b04230d342d57af5b0bed0c5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "46332d085a5c9849edd808f4e4d4101b0cd9d3fb4f6f73c2db6c9b51860ee13f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "920d9a1f3ac0b3358e2c6a9ffe5028e9bb76a7514b34ac370cc253995880576a"
+    manifest_sha256 "bc0a55765d1f7c4f77a2e98d5b1dbc58390a95b87239a9fa17f9d81d5b94a4b1"
+    sha256 cellar: :any, arm64_golden_gate: "3d2c8577f192083d7b09ae146983203ca340633736710e5fff2bbb4d590ac655"
+    sha256 cellar: :any, arm64_tahoe:       "2873c233030aab8fcb3d52df3ab2ffa22f131199fb30282b90774de01d12fa7a"
+    sha256 cellar: :any, arm64_sequoia:     "783f74dbb0c343e4011de450b6dd187c02c88c79183f3476adfa0a7b999d2660"
+    sha256 cellar: :any, arm64_linux:       "a271a03b602405e8664512324286c95d7e858b57b67f0df4b5182abc59a78f1d"
+    sha256 cellar: :any, x86_64_linux:      "d20922cfa614bcbfc8d199a070fb7666e5602c931114a2703da5261a99fe2016"
   end
 
+  depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
+  depends_on "lua"
+  depends_on "openssl@4"
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    system "cargo", "install", *std_cargo_args(path: "proxelar-cli")
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
+    features = ["scripting"]
+    inreplace "proxyapi/Cargo.toml", "lua54", "lua55" # Allow bindings for the latest Lua version
+    system "cargo", "install", "--no-default-features", *std_cargo_args(path: "proxelar-cli", features:)
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/proxelar --version")
 
     port = free_port
-    pid = spawn bin/"proxelar", "--interface", "terminal", "--port", port.to_s, "--ca-dir", testpath
-    sleep 2
-    begin
+    with_test_process(bin/"proxelar", "--interface", "terminal", "--port", port.to_s, "--ca-dir", testpath) do
+      sleep 2
       output = shell_output("curl --silent --max-time 5 --proxy http://127.0.0.1:#{port} http://example.com/")
       assert_match "Example Domain", output
-    ensure
-      Process.kill("SIGTERM", pid)
-      Process.wait(pid)
     end
   end
 end

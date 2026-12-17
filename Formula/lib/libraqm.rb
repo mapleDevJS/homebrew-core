@@ -1,18 +1,20 @@
 class Libraqm < Formula
   desc "Library for complex text layout"
   homepage "https://github.com/HOST-Oman/libraqm"
-  url "https://github.com/HOST-Oman/libraqm/archive/refs/tags/v0.10.4.tar.gz"
-  sha256 "6b583fb0eb159a3727a1e8c653bb0294173a14af8eb60195a775879de72320a3"
+  url "https://github.com/HOST-Oman/libraqm/archive/refs/tags/v0.11.0.tar.gz"
+  sha256 "2ba3521d3f24e9696185a67a16f1a9643429d6c897d89d83dfb2aad3a398732a"
   license "MIT"
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "80573133b47b2923ed7e407a873c31f71c88acd9c84553a289757a908bcaf386"
-    sha256 cellar: :any, arm64_sequoia: "d6d61caf0cfea3c41e461f5a1025cccb581df32833095c54deb9ac1a9c7a1782"
-    sha256 cellar: :any, arm64_sonoma:  "7123cff4762e4ec7d1045f20789fc1eecc2529a69c84e0c3f8a89c1cd91acc18"
-    sha256 cellar: :any, sonoma:        "85ebe16cdd41a156dac23c0d97faf8efb6456ca34cb016ba1c94110f21c1e317"
-    sha256               arm64_linux:   "b39145fa67adc360e8bbb66372ca603600a7c4a206d528f552554742f74d0a8f"
-    sha256               x86_64_linux:  "5163492384bc5eb6606b7d7cc490962fe0da9cfcf24f0557408d5bdfe4f84675"
+    manifest_sha256 "a38208e3523e5e5eeab9feeab124a3e989b1d98c60142dc697f70a2544051791"
+    sha256 cellar: :any, arm64_golden_gate: "5a92ed6de2ac727b9e9331d4c55b056d666f54fa4e0e7e4587a87db6982cf5f7"
+    sha256 cellar: :any, arm64_tahoe:       "cc58087be4b56fc11117a57536b22de178c9349003baa4d2d46b1f650468bbbe"
+    sha256 cellar: :any, arm64_sequoia:     "562eae89ec18a9e0fe45e3c3337e029802fe59263acf4fb4da8509c8a6986a43"
+    sha256 cellar: :any, arm64_sonoma:      "4b8a1afeeb2e0a26d645fa7af7f141df7b72f62ce0be71b68d0b7b81e36b8fb6"
+    sha256 cellar: :any, sonoma:            "d97d2ceadd75f4d04d4dcec710e804acf7c7843e975f2a89d19314807101c172"
+    sha256               arm64_linux:       "06e46b668a296337559f390e852f76677dc4b31c9ac691d95fab45d19f4c623c"
+    sha256               x86_64_linux:      "fd5e6f285625d73d32d5869a0d364479c2251a7a7e53ecdbc477444631cf8603"
   end
 
   depends_on "meson" => :build
@@ -21,6 +23,8 @@ class Libraqm < Formula
   depends_on "freetype"
   depends_on "fribidi"
   depends_on "harfbuzz"
+
+  deny_network_access!
 
   def install
     system "meson", "setup", "build", *std_meson_args
@@ -39,7 +43,7 @@ class Libraqm < Formula
 
     system ENV.cc, "test.c",
                    "-I#{include}",
-                   "-I#{Formula["freetype"].include/"freetype2"}",
+                   "-I#{formula_opt_include("freetype")}/freetype2",
                    "-o", "test"
     system "./test"
   end

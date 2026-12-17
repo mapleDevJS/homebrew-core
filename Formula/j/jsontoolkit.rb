@@ -1,11 +1,12 @@
 class Jsontoolkit < Formula
   desc "Swiss-army knife library for expressive JSON programming in modern C++"
   homepage "https://jsontoolkit.sourcemeta.com/"
-  url "https://github.com/sourcemeta/jsontoolkit/archive/refs/tags/v2.0.0.tar.gz"
+  url "https://github.com/sourcemeta/core/archive/refs/tags/v2.0.0.tar.gz"
   sha256 "00f82f02166beabec80522e2bbc7b839ee9b7ccb631411c42e6fab65186e80ba"
   license "AGPL-3.0-only"
 
   bottle do
+    manifest_sha256 "10a673f12f52161ceb04e4da29dfcd6397314c94acc794fcdfab38a0e8e7d43b"
     sha256 cellar: :any,                 arm64_sequoia:  "4bdb1c92bc5d58c6ecff06644af109f714e087e7005bfd86db5cb623610d0be3"
     sha256 cellar: :any,                 arm64_sonoma:   "db44ed711e76947fdcb106dbc0501306e04cb649e66c523ad68b79513b5b5128"
     sha256 cellar: :any,                 arm64_ventura:  "cdfad362acd1612e6bfca265a162775f56839029cba214b98caa4dd68d65ca7f"
@@ -18,8 +19,11 @@ class Jsontoolkit < Formula
 
   # Original source is no longer available after repo change
   deprecate! date: "2025-04-17", because: :does_not_build
+  disable! date: "2026-04-17", because: :does_not_build
 
   depends_on "cmake" => :build
+
+  allow_network_access! [:build, :test]
 
   def install
     args = %W[

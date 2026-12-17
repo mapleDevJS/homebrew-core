@@ -3,15 +3,19 @@ class Repren < Formula
 
   desc "Rename anything using powerful regex search and replace"
   homepage "https://github.com/jlevy/repren"
-  url "https://files.pythonhosted.org/packages/3c/7c/482295a3e0613df0732d69533d5f53e41f41ec86acf86bca8fd8ffa59e8e/repren-2.0.0.tar.gz"
-  sha256 "5a0de4f7708ad3b86944da7c369c69a18e4d085adbb72f261aa8da13eae9bca8"
+  url "https://files.pythonhosted.org/packages/8f/2b/74f60c028f4ad0d74b700e508486cf837749c9d1d5a12d56c6086942375e/repren-3.1.1.tar.gz"
+  sha256 "f0bf25b08824bc9e34f343aaf6bd1ae8a88b54efb3520de3beb366847e57e98a"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "c09a2852d09607acb30bb60525e255c652f6dc0cc2312f4e086884d2a3aa7364"
+    rebuild 1
+    manifest_sha256 "5cc1f38da6c457cdb5679285a02df121e55cd8111fc3bb5e583baac0fa590e0f"
+    sha256 cellar: :any_skip_relocation, all: "c03ca2e24b9d9d78324552efa5976f01a8b48a965880e0c5ea7647d7a4bd8bcc"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

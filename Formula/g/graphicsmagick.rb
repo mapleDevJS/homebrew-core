@@ -1,10 +1,9 @@
 class Graphicsmagick < Formula
   desc "Image processing tools collection"
   homepage "https://graphicsmagick.sourceforge.io/"
-  url "https://downloads.sourceforge.net/project/graphicsmagick/graphicsmagick/1.3.46/GraphicsMagick-1.3.46.tar.xz"
-  sha256 "c7c706a505e9c6c3764156bb94a0c9644d79131785df15a89c9f8721d1abd061"
+  url "https://downloads.sourceforge.net/project/graphicsmagick/graphicsmagick/1.3.50/GraphicsMagick-1.3.50.tar.xz"
+  sha256 "86d0e17c428ca8fbd7a313879831a2d3cd8f62ff436ab906fdec0b9b83a13d8f"
   license "MIT"
-  revision 1
   compatibility_version 1
   head "http://hg.code.sf.net/p/graphicsmagick/code", using: :hg
 
@@ -13,13 +12,12 @@ class Graphicsmagick < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "6b65ffb0b494077277b0c9b654d1e2185cd88ed612a3ceac6f3c6ad5fc677cd2"
-    sha256 arm64_sequoia: "194bbe7820974cab77ef83a827efa00af0bc2fad86e1f076dc20cc53861f138f"
-    sha256 arm64_sonoma:  "a784999a5a54fe74fa72c6cc97c421993b3f22b6c54df621384a14269b4697e0"
-    sha256 sonoma:        "2c1d774a217f0dcd8951cff4e1e93f397a1e6f8040cd4c37ce4134443c68c5c6"
-    sha256 arm64_linux:   "c2769339084f247efba341dc9580863597526503ab5fc7ad96445e2531a54554"
-    sha256 x86_64_linux:  "8053553100e6ffbefe17bbf8cf563937ed988da6723ca8522d80bd261a096b63"
+    manifest_sha256 "69919579e79d8aa39aa8c882c0b88c9f16c686f10ff97c5307c56ce35fdc8a0b"
+    sha256 arm64_golden_gate: "00b35dcf827091f86ab84f6bfd4e001a9695ae07fdf2395dda0d88732d6cd69f"
+    sha256 arm64_tahoe:       "7b9503b994e8402599e6a9e7445959245f88b5d7566e94fedf370ece5b8d21cd"
+    sha256 arm64_sequoia:     "e12467a075fa3a64f38e9d633fe8deb7f1cf7f4618ee85da67c66dd54d2bdc7b"
+    sha256 arm64_linux:       "ac9ec13a847e6ae78fd213a743e3e3bdd96b917ea144b5d8af5ef813dd2384d9"
+    sha256 x86_64_linux:      "d3d5d66710137b06979afee487430477b2ec40f225f7cacd4cb1934d3caa36fb"
   end
 
   depends_on "pkgconf" => :build
@@ -44,6 +42,8 @@ class Graphicsmagick < Formula
   end
 
   skip_clean :la
+
+  deny_network_access!
 
   def install
     args = %W[

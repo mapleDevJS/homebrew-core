@@ -1,9 +1,10 @@
 class Fakeroot < Formula
   desc "Provide a fake root environment"
   homepage "https://tracker.debian.org/pkg/fakeroot"
-  url "https://deb.debian.org/debian/pool/main/f/fakeroot/fakeroot_1.37.2.orig.tar.gz"
-  sha256 "0eea60fbe89771b88fcf415c8f2f0a6ccfe9edebbcf3ba5dc0212718d98884db"
+  url "https://ftp.debian.org/debian/pool/main/f/fakeroot/fakeroot_2.1.4.orig.tar.xz"
+  sha256 "0822bd5a9f0cf19d2ba0546b88b0432d4d3d9917db62c57b74044ccadba06e49"
   license "GPL-3.0-or-later"
+  compatibility_version 1
 
   livecheck do
     url "https://deb.debian.org/debian/pool/main/f/fakeroot/"
@@ -11,19 +12,29 @@ class Fakeroot < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "eb496ad0f12203de3fb0ba287620f65883f1e90cf2f67dc53021a1dfdd448430"
-    sha256 cellar: :any,                 arm64_sequoia: "bff583cc0931e9a01bf287230b319bd68d8f8083881ca9fadeba02f2b61b45ee"
-    sha256 cellar: :any,                 arm64_sonoma:  "b463fc4605df2dd647baea44571170e058a9662f0df507ca6e2ed1a0b6e68593"
-    sha256 cellar: :any,                 sonoma:        "38c3bbe68895d203e84372ab3f1f5658fa160d8edc241e3ab01d19b37cd773ea"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "63d8636c69b2bad7bda249e7273d95079ea10ea6ccfadc654ba9282d114a9f84"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c24ea0f7754e65c3243a293aff65150a855485b760f42e7a230de0c4bf508681"
+    manifest_sha256 "23c3182738051e8a28368559c748ff5bda18cf12a2bb3f456f80349a8d05f9d9"
+    sha256 cellar: :any, arm64_golden_gate: "70c1191d5d83f29b22b75cbf7912144066dc6bf00df61ce69c80869ac42be20b"
+    sha256 cellar: :any, arm64_tahoe:       "fff7162710a0bf52e0046c2409e2be2c718b6aa4f3d92d8872b8bfb8aa84c03c"
+    sha256 cellar: :any, arm64_sequoia:     "250a594622dff9f0d70faaba52d14ed86a7217834481bdde6c44933a1e728bbd"
+    sha256 cellar: :any, arm64_sonoma:      "3d6d3c7bea77e4d57840156baec430b3b4a52915d38be369a6a1aa18b61a05c2"
+    sha256 cellar: :any, sonoma:            "83d4fd2e5c4ebb409ea59395e577a9978bcaf9a1ede0c41ff3f6b88846a90e09"
+    sha256 cellar: :any, arm64_linux:       "bbca4b36f7d495ca938df2c04976cfcbcd6b3c47376e55f4ecc41daec914807d"
+    sha256 cellar: :any, x86_64_linux:      "cce849b081964ed904093aaa338aa71533d97e3cfd78e2c77e040a2f5d4db94d"
   end
+
+  depends_on "autoconf" => :build
+  depends_on "automake" => :build
+  depends_on "libtool" => :build
 
   on_linux do
     depends_on "libcap" => :build
   end
 
+  deny_network_access!
+
   def install
+    system "autoreconf", "--force", "--install", "--verbose"
+
     args = ["--disable-silent-rules"]
     args << "--disable-static" if OS.mac?
 

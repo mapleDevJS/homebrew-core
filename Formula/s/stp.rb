@@ -1,20 +1,12 @@
 class Stp < Formula
   desc "Simple Theorem Prover, an efficient SMT solver for bitvectors"
   homepage "https://stp.github.io/"
+  url "https://github.com/stp/stp/archive/refs/tags/2.4.1.tar.gz"
+  sha256 "6f8bca3612e3d61868450dbf7771897b2a909f446e8de460bdf31f13a6cd0318"
   license "MIT"
-  revision 9
+  revision 2
+  compatibility_version 1
   head "https://github.com/stp/stp.git", branch: "master"
-
-  stable do
-    url "https://github.com/stp/stp/archive/refs/tags/2.3.4.tar.gz"
-    sha256 "dc197e337c058dc048451b712169a610f7040b31d0078b6602b831fbdcbec990"
-
-    # Replace distutils for python 3.12+
-    patch do
-      url "https://github.com/stp/stp/commit/fb185479e760b6ff163512cb6c30ac9561aadc0e.patch?full_index=1"
-      sha256 "7e50f26901e31de4f84ceddc1a1d389ab86066a8dcbc5d88e9ec1f0809fa0909"
-    end
-  end
 
   livecheck do
     url :stable
@@ -22,53 +14,69 @@ class Stp < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a116d5592fa317bbda40cb6b5b8704b95adea1f89322d6183a20ec695a3a609e"
-    sha256 cellar: :any,                 arm64_sequoia: "5b49ea62bc28988aee733b93243f04fe061dd9ce89275caf430391f6262f95fc"
-    sha256 cellar: :any,                 arm64_sonoma:  "b677368cd71d24a6477f011838407cb2814e3efd66e35749e27824017ebac958"
-    sha256 cellar: :any,                 sonoma:        "22ab44a28ba6d44ff38f6850eaa040b58ff5139ee5e7519061bb8eb6212807f3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "39f08ceaa72d2762cc56c642af6bd9f943bd3b8ca6ac82a57a1a53883d640d26"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8a8f6222a9dcb368f00e9abfd4025b772354644b99ae3e34209690c9ac09bd86"
+    rebuild 1
+    manifest_sha256 "cd28770eed9b2a5df8988c11e695d31c0a96cd4ee8c5dee1b1f548a102a8c479"
+    sha256 cellar: :any, arm64_golden_gate: "41281347fbfeb8f59414020e6f13f462329814541a4c722ac272d1afc794fedb"
+    sha256 cellar: :any, arm64_tahoe:       "9ed629ee0192796326d57997ab3303864237546c5b786046e5e9148ed4a7373f"
+    sha256 cellar: :any, arm64_sequoia:     "9229f0e0d9b34120eba3cbcb35280dd1d9417a295d64e29790148f952473f584"
+    sha256 cellar: :any, arm64_linux:       "7f6f3e0d7e1f7a07411f2e597bb5e6155db424bf342e75de4569707a69f2b27c"
+    sha256 cellar: :any, x86_64_linux:      "beccd9007cedfa158ced9155d8531c198f516ce60bc2543efecd3d34fab4ec94"
   end
 
   # stp refuses to build with system bison and flex
   depends_on "bison" => :build
   depends_on "cmake" => :build
   depends_on "flex" => :build
+  depends_on "pkgconf" => :build
   depends_on "boost"
   depends_on "cryptominisat"
-  depends_on "gmp"
   depends_on "minisat"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
-  uses_from_macos "perl"
+  uses_from_macos "perl" => :build
 
-  # Use relative import for library_path
-  patch do
-    url "https://github.com/stp/stp/commit/f81d16c4f15863dd742d220d31db646b5d1c824d.patch?full_index=1"
-    sha256 "c0c38f39371cfc9959df522957f45677f423a6b2d861f4ad87097c9201e00ff4"
+  # Must match the `lib/extlib-abc` submodule as stp builds only the ABC sources that revision needs
+  resource "extlib-abc" do
+    url "https://github.com/berkeley-abc/abc.git",
+      revision: "95393064368b7c05da4d6f0264fc3419c175c7cb"
+    version "95393064368b7c05da4d6f0264fc3419c175c7cb"
+
+    livecheck do
+      url "https://api.github.com/repos/stp/stp/contents/lib/extlib-abc?ref=#{LATEST_VERSION}"
+      strategy :json do |json|
+        json["sha"]
+      end
+    end
   end
 
+  deny_network_access!
+
   def install
-    python = "python3.14"
-    site_packages = prefix/Language::Python.site_packages(python)
+    resource("extlib-abc").stage buildpath/"lib/extlib-abc"
+
+    site_packages = prefix/Language::Python.site_packages(python3)
     site_packages.mkpath
     inreplace "lib/Util/GitSHA1.cpp.in", "@CMAKE_CXX_COMPILER@", ENV.cxx
 
-    system "cmake", "-S", ".", "-B", "build",
-                    "-DPYTHON_EXECUTABLE=#{which(python)}",
-                    "-DPYTHON_LIB_INSTALL_DIR=#{site_packages}",
-                    *std_cmake_args
+    args = %W[
+      -DPYTHON_EXECUTABLE=#{python3}
+      -DPYTHON_LIB_INSTALL_DIR=#{site_packages}
+      -DSTP_ALLOCATOR=system
+    ]
+    args << "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-dead_strip_dylibs" if OS.mac? # strip gmp linkage
+
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end
 
   test do
-    (testpath/"prob.smt").write <<~EOS
+    (testpath/"prob.smt").write <<~LISP
       (set-logic QF_BV)
       (assert (= (bvsdiv (_ bv3 2) (_ bv2 2)) (_ bv0 2)))
       (check-sat)
       (exit)
-    EOS
+    LISP
     assert_equal "sat", shell_output("#{bin}/stp --SMTLIB2 prob.smt").chomp
 
     (testpath/"test.c").write <<~C
@@ -111,6 +119,6 @@ class Stp < Formula
       print(s.check())
     PYTHON
 
-    assert_equal "True\n", shell_output("python3.14 test.py")
+    assert_equal "True\n", shell_output("#{python3} test.py")
   end
 end

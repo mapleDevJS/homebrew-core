@@ -1,23 +1,26 @@
 class Hpack < Formula
   desc "Modern format for Haskell packages"
   homepage "https://github.com/sol/hpack"
-  url "https://hackage.haskell.org/package/hpack-0.39.3/hpack-0.39.3.tar.gz"
-  sha256 "75c51500435219f30ef685ef53c91f56c7addeee1eac01c86e96878188f83ab2"
+  url "https://hackage.haskell.org/package/hpack-0.39.6/hpack-0.39.6.tar.gz"
+  sha256 "267459c3961bf66428a1570a71b3aac577c11a07b775b91872282634418ea936"
   license "MIT"
+  compatibility_version 1
   head "https://github.com/sol/hpack.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f3f5948c10791930b1aed31aba527dff2bb7e086cd33303e372569a08c50526b"
-    sha256 cellar: :any,                 arm64_sequoia: "2973a038dc0b48304f972f7bbeca5e02f73fe19275d64d580e872456c84a6afa"
-    sha256 cellar: :any,                 arm64_sonoma:  "02076f191366ad4ac0f2c608b6b05598f6fdeed51eb7cf6fb884fca665289756"
-    sha256 cellar: :any,                 sonoma:        "27634d3c6a9fe105e13a8fcc97b6bf94d277cd8ff97b7b973ed699a33622efa8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3d5886ee0551e5e8ae39476a2e6b81436ef17e39a108950190f56f26a85dbd45"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fe50bbf64a54ba812c21c4437b0e41be51ba935ffeacc976d932d335009af166"
+    rebuild 2
+    manifest_sha256 "188b699956998a16d8bbae6c6cbf23a68fda0d368259388cce420802647df0f2"
+    sha256 cellar: :any, arm64_golden_gate: "f6470e1a2e76d5109bc259dd087fdce5afe8d4f461487d9de2dc7cd89ec85d54"
+    sha256 cellar: :any, arm64_tahoe:       "5b5fdcd9f9354bf89fd68e55185d5d2ceea485db80b31bd5a984bc47da2e1f65"
+    sha256 cellar: :any, arm64_sequoia:     "4c137cbe3e3a90aa4c656cdea263ae7bcb84f71610b3ad0315215ea5003602e8"
+    sha256 cellar: :any, arm64_linux:       "803061de872158a3848016509868d0c1593678fc315b00c78b7b9049cfceeaab"
+    sha256 cellar: :any, x86_64_linux:      "85ff493c56008bcb151559ba99451412b55d65088ff941bd8e9a3e7789b4092e"
   end
 
   depends_on "cabal-install" => :build
   depends_on "ghc" => :build
   depends_on "gmp"
+  depends_on "libyaml"
 
   uses_from_macos "libffi"
 
@@ -25,12 +28,16 @@ class Hpack < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
+  deny_network_access!
 
+  def fetch
+    system "cabal", "v2-configure", "--constraint=libyaml +system-libyaml"
     system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args
   end
 
   # Testing hpack is complicated by the fact that it is not guaranteed
@@ -45,7 +52,7 @@ class Hpack < Formula
       library:
         exposed-modules: Homebrew
     YAML
-    expected = <<~EOS
+    expected = <<~CABAL
       name:           homebrew
       version:        0.0.0
       build-type:     Simple
@@ -58,7 +65,7 @@ class Hpack < Formula
         build-depends:
             base
         default-language: Haskell2010
-    EOS
+    CABAL
 
     system bin/"hpack"
 

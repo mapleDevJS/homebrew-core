@@ -1,12 +1,14 @@
 class Ffmpeg < Formula
   desc "Play, record, convert, and stream select audio and video codecs"
   homepage "https://ffmpeg.org/"
-  url "https://ffmpeg.org/releases/ffmpeg-8.1.tar.xz"
-  sha256 "b072aed6871998cce9b36e7774033105ca29e33632be5b6347f3206898e0756a"
+  url "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz"
+  sha256 "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433"
   # None of these parts are used by default, you have to explicitly pass `--enable-gpl`
   # to configure to activate them. In this case, FFmpeg's license changes to GPL v2+.
-  license "GPL-2.0-or-later"
-  compatibility_version 2
+  # Passing `--enable-version3` changes the license to GPL v3+.
+  license "GPL-3.0-or-later"
+  revision 1
+  compatibility_version 3
   head "https://github.com/FFmpeg/FFmpeg.git", branch: "master"
 
   livecheck do
@@ -15,46 +17,50 @@ class Ffmpeg < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "7799f9b312c176157e897e87f07d23249b0da377573f93863f2a0934a8eb5da2"
-    sha256 arm64_sequoia: "fa65fab570180030fde32541493ba0c9ad81b2bd527f355e08942b89df6709e9"
-    sha256 arm64_sonoma:  "51b2f2fad949f77f845d5b3a597df20eac4433538c36034ff6a0f3756e8f99bc"
-    sha256 sonoma:        "da49bd1a0fb3cda65ccb444321a53f91e763051f41ac910e418187dd9ee6ccba"
-    sha256 arm64_linux:   "62b4efe1ea8f74a3f677a3a3aa7321476eb8f6baccaf7c466bc7467f20d7cf2f"
-    sha256 x86_64_linux:  "08a5335d86b762b5079a1ccb37496dd59c4064490f2aff40f21f107cb51ff5c6"
+    manifest_sha256 "1d4705180f87d1cf546c06f020cd2328d869cbcd9c089d525eded8c1a0a42e0e"
+    sha256 arm64_golden_gate: "c1b6435415eb4c0690f8216681a355f14e23d6dc7a2dcaf3c04d20b8b2e833e8"
+    sha256 arm64_tahoe:       "8e3f538a39ef822eb3e9c916bbb6765084a953eb7f2bdc21381a21de8bd3eef2"
+    sha256 arm64_sequoia:     "ea595af930edd643ed39dc46f0f7bc216268dc3b21a3982405612e7f48ac6566"
+    sha256 arm64_linux:       "6f68a9e17d7a4aa8e18df9724df2f38a8de692975e74016345272ee9f5b7a11c"
+    sha256 x86_64_linux:      "b960dd06c8204d7ec0006a4925f3acbc89841757d52c6d908dd15435b95a54f9"
   end
 
   depends_on "pkgconf" => :build
 
   # Only add dependencies required for dependents in homebrew-core
   # or INCREDIBLY widely used and light codecs in the current year (2026).
-  # Add other dependencies to ffmpeg-full formula or consider making
-  # formulae dependent on ffmpeg-full.
+  # Add other dependencies to ffmpeg-full formula.
   # We should expect to remove e.g. x264 eventually (>=2027) when usage of it is
   # negligible and has all moved to e.g. x265 instead.
   depends_on "dav1d"
   depends_on "lame"
+  depends_on "libvmaf" # dependent: ab-av1
   depends_on "libvpx"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "opus"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "svt-av1"
   depends_on "x264"
   depends_on "x265"
+  depends_on "xz"
 
   uses_from_macos "bzip2"
   uses_from_macos "libxml2"
 
   on_linux do
     depends_on "alsa-lib"
+    depends_on "libx11"
     depends_on "libxcb"
-    depends_on "xz"
+    depends_on "libxext"
+    depends_on "libxv"
     depends_on "zlib-ng-compat"
   end
 
   on_intel do
     depends_on "nasm" => :build
   end
+
+  deny_network_access!
 
   def install
     # The new linker leads to duplicate symbol issue https://github.com/homebrew-ffmpeg/homebrew-ffmpeg/issues/140
@@ -76,13 +82,20 @@ class Ffmpeg < Formula
       --enable-libx264
       --enable-libmp3lame
       --enable-libdav1d
+      --enable-libvmaf
       --enable-libvpx
       --enable-libx265
       --enable-openssl
     ]
+    # Avoid opportunistic Vulkan support from headers installed for other formulae
+    args << "--disable-vulkan"
 
-    # Needs corefoundation, coremedia, corevideo
-    args += %w[--enable-videotoolbox --enable-audiotoolbox] if OS.mac?
+    if OS.mac?
+      # Needs corefoundation, coremedia, corevideo
+      args += %w[--enable-videotoolbox --enable-audiotoolbox]
+      # Avoid opportunistic linkage to X11 libraries installed for other formulae
+      args += %w[--disable-libxcb --disable-xlib]
+    end
     args << "--enable-neon" if Hardware::CPU.arm?
 
     system "./configure", *args

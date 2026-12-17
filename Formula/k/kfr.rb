@@ -1,21 +1,21 @@
 class Kfr < Formula
   desc "Fast, modern C++ DSP framework"
   homepage "https://www.kfrlib.com/"
-  url "https://github.com/kfrlib/kfr/archive/refs/tags/7.0.1.tar.gz"
-  sha256 "42b36126f2af8719eff6f26e87e9f155816bc3bb110376e4747ba5de536c2cce"
+  url "https://github.com/kfrlib/kfr/archive/refs/tags/7.3.0.tar.gz"
+  sha256 "4341bb0876816869a4d590ddcc9a21f5100510760f27c969a27fdf20a4afbd1f"
   license "GPL-2.0-or-later"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "86b96b05477af3f3661276b223983fadd610b7e471407430f7cc1cf2e314a8eb"
-    sha256 cellar: :any,                 arm64_sequoia: "6949146a34c9d4a8b7b5103627af381974e099ac00db4585e4868352db3f112a"
-    sha256 cellar: :any,                 arm64_sonoma:  "10b71e67e14e341e2929939d3e0ad45f41bdaf04ae6f8821eca18be2ec6cffd7"
-    sha256 cellar: :any,                 sonoma:        "1fdb1f8bef584d04821453d680e647e7391d33c5a99508f2c7a1c166dc4a8a54"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "02b2233a450327c2fe7981153fa72dd2ae1f06ab752d805f66343753b27f66ae"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ae7a12b26f03bbc10216e6b018499cf826967814c5067df3631928b84bce4eb5"
+    manifest_sha256 "543083a9bc4829cf79aa1af56e5ffb88fe4e38e5aeaa6c84636fc52305eb8d47"
+    sha256 cellar: :any,                 arm64_golden_gate: "70fa46a1f96ceb5bd46fe6f6e261ad29092ca40ef92f44be28cb6cb8327a9e85"
+    sha256 cellar: :any,                 arm64_tahoe:       "1d948d9243452e815b91df0d4f3a9460446a546d6b5c6382eedf23afcf4b7467"
+    sha256 cellar: :any,                 arm64_sequoia:     "02d84e3bef42d1846fa708c0ca18e50b9c899a66f0cd342652f35be7c135f0b4"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "83ae13a92bbad5fe27236fc3312e5561a03222f3019f8d5daa740aee9090b618"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "3a730e8e56d74d5390efae00a764107d981e89a7817f95ed53bd028d6b412777"
   end
 
+  depends_on "boost" => :build
   depends_on "cmake" => :build
-  depends_on "boost"
 
   on_arm do
     # FIXME: `uses_from_macos` is not allowed in `on_arm` block
@@ -28,10 +28,14 @@ class Kfr < Formula
     end
   end
 
+  deny_network_access!
+
   def install
     args = ["-DKFR_USE_BOOST=ON"]
     # C API requires some clang extensions.
-    args << "-DKFR_ENABLE_CAPI_BUILD=ON" if ENV.compiler == :clang
+    if ENV.compiler == :clang
+      args += ["-DKFR_ENABLE_CAPI_BUILD=ON", "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"]
+    end
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"

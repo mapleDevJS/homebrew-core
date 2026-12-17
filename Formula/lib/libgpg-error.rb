@@ -1,8 +1,8 @@
 class LibgpgError < Formula
   desc "Common error values for all GnuPG components"
   homepage "https://www.gnupg.org/related_software/libgpg-error/"
-  url "https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.59.tar.bz2"
-  sha256 "a19bc5087fd97026d93cb4b45d51638d1a25202a5e1fbc3905799f424cfa6134"
+  url "https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.62.tar.bz2"
+  sha256 "d83366a8b18ed79fcd8225bf5711bf7091edde40728b6a490b8ad0a7c012efd7"
   license "LGPL-2.1-or-later"
   compatibility_version 1
 
@@ -12,17 +12,19 @@ class LibgpgError < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "755e4e1aee069c7352e12e1d343fee26efbc805f4592941300de2ea3b9c0baa7"
-    sha256 arm64_sequoia: "9d4c4ca00463b61a3d2229a5334e323a2897e83077d2112802d700b8e2b2f4af"
-    sha256 arm64_sonoma:  "ccf4a15cc557216b7fab52ba4c0760d7d80904ca353ded597a2d60ff1686f39c"
-    sha256 sonoma:        "4ea60f17b51fbd0ced9664250070a4676a2b87e6f9390197106cd1c299958420"
-    sha256 arm64_linux:   "1c941ca9f52a119095cf7b07fa119798c05d1712c28c797527b958ec3daae0fa"
-    sha256 x86_64_linux:  "8944d7d755ec39de4a4a052971cf5f8246189f0e3e3c6e2a172ab274925a89ec"
+    manifest_sha256 "5e293b240d1d9edc92b91dcfe0cceada02542f36e79946d3ebb0cc155d695710"
+    sha256 arm64_golden_gate: "aa117eaa83e53074a6aa1b8eaf6af4b53712dfe20d24996da2ceafa3525e78a9"
+    sha256 arm64_tahoe:       "c0f626f568ee8fc597dc6878fb5c282b919f6141303f9ef5b8f7789119fd02e5"
+    sha256 arm64_sequoia:     "dc88aad34dac8736ba30a0b223f331b2f4e4ab362a2face97a3e6bcbc48f9312"
+    sha256 arm64_linux:       "3e95a51ea16be3e6bc8e92a723a860b035c6d9c555a7cbf5c6a2eb88b73cfbc7"
+    sha256 x86_64_linux:      "fd50d1424b3e747e413a548dc61033aabe4a51c13b03df9a047bf1ac8c4956a8"
   end
 
   on_macos do
     depends_on "gettext"
   end
+
+  deny_network_access!
 
   def install
     # NOTE: gpg-error-config is deprecated upstream, so we should remove this at some point.

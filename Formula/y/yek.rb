@@ -1,8 +1,8 @@
 class Yek < Formula
   desc "Fast Rust based tool to serialize text-based files for LLM consumption"
   homepage "https://github.com/mohsen1/yek"
-  url "https://github.com/mohsen1/yek/archive/refs/tags/v0.25.2.tar.gz"
-  sha256 "9e8dc80daafcadff586cff6d1e3f586e25cd43cd60bc7bbec1ac8b1a96a359da"
+  url "https://github.com/mohsen1/yek/archive/refs/tags/v0.26.0.tar.gz"
+  sha256 "1010f804ac6e535e0b626d6e4d947dde707d0d972398ab200e966c7f922378f4"
   license "MIT"
   head "https://github.com/mohsen1/yek.git", branch: "main"
 
@@ -12,27 +12,42 @@ class Yek < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "7c708d2466411a06f586155d5fcd3b2a2a8047280d82eb2f8b8475370b47dce9"
-    sha256 cellar: :any,                 arm64_sequoia: "ea895a535de86d4aa18601d5334e7f26e525448f5945ffc7d2eda186caa1a2e9"
-    sha256 cellar: :any,                 arm64_sonoma:  "75686e073310efef5eed37caf9b515ea48e290f8f7273ce73e3c36ec060ed823"
-    sha256 cellar: :any,                 sonoma:        "50f16ea3b12bda86ae072fd28bac2bc6294868bafc92184e5639729d41b24ca5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "70c00518e83711b7ba8b1a9c3f6fab4fa87f4aeb6200620bc647832715b2bb1a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "482dd8f60fe32a2a7c8f3611757d343b3e7ab0e6c503683b52446a9c94c14324"
+    manifest_sha256 "889f1808182466a0d6e88908724642e6e5709112851ad5073b020434c7829e26"
+    sha256 cellar: :any, arm64_golden_gate: "6d25e43b54e733dfacd3fe1ec12cd82aa4a6a607de1ec58be23aa8c9e2adcbf7"
+    sha256 cellar: :any, arm64_tahoe:       "9e22a2a0ff0e0fefd30d4c3f7e3c1c2776b763c11e8ed4c992beba350eb01eb5"
+    sha256 cellar: :any, arm64_sequoia:     "9e168e801f4a5c2ed746f965ec1f08145c286c2563e4d0bd8a6ceef65c2c2ab7"
+    sha256 cellar: :any, arm64_linux:       "9c863fc47070b448bb779a822bfc502a4d40890c934280f67ba5890beb896080"
+    sha256 cellar: :any, x86_64_linux:      "a930f21cb19c8ccba39e24a73fc395348dc42a4f3cd81e8f47d63784584d3c31"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-
-  depends_on "openssl@3"
+  depends_on "libgit2"
+  depends_on "libssh2"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
+  # Support system libgit2 1.9 and OpenSSL 4.
+  patch do
+    url "https://github.com/prooflinedev/yek/commit/9588c24b24fbf9f1724eee598d46823fdbf222ad.patch?full_index=1"
+    sha256 "c3c2b5cde9a705d686e5f0952865752c0d2899ab54379ccc3e5e558a3d6c2573"
+    type :unofficial
+    resolves "https://github.com/prooflinedev/yek/pull/259"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    ENV["LIBGIT2_NO_VENDOR"] = "1"
+    ENV["LIBSSH2_SYS_USE_PKG_CONFIG"] = "1"
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
 
     system "cargo", "install", *std_cargo_args
   end

@@ -3,8 +3,8 @@ class Hk < Formula
   homepage "https://hk.jdx.dev"
   # pull from git tag to get submodules
   url "https://github.com/jdx/hk.git",
-      tag:      "v1.40.0",
-      revision: "1d36621a06e312ff3f4b3b845754bccbe4e53773"
+      tag:      "v2.17.0",
+      revision: "140b6d6f28fbf42408a844b3efcaea80fe400ae5"
   license "MIT"
   head "https://github.com/jdx/hk.git", branch: "main"
 
@@ -14,18 +14,17 @@ class Hk < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "21a7135c85d864b771e344bb50932bee5406b3dd40d4e6c8415772798abbc65d"
-    sha256 cellar: :any,                 arm64_sequoia: "df6d37d1214a80e595722c2f32b9de457fc64a18062bcacc3a45a5f9ff0f3482"
-    sha256 cellar: :any,                 arm64_sonoma:  "87cbe6eb372e965feb45659fd2f7d1d780439aabd743f973ac56de8c87b072c4"
-    sha256 cellar: :any,                 sonoma:        "6a8ed6749a83b14fb83ee860396c4be7d12fd8834c2e93de6b0966bffe892c74"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8ee7f2042bf640e6aa56109e6672a0acf7a8457ea1f938f0ff8f45688abc34dd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fd39d6911c5dc584574fc8d23fbca83f9509d4249bee795dd1b40a8a66e303fc"
+    manifest_sha256 "a6c6e8f4580b2d3919437a02477941b9745651603499cbc3cf583ec8b007c4f1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d6c7a2dc3f4eea53212883f89c7d9baf4381439610aa08de5112e7543cce549a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "264ef9414eb8a16470d4a8564d757f362146c3f743639c20a3e63181ad822daf"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "61d0b5dc18d4fa1b3d4682846e2cd73a0ab68e12efb5bd5a37fbd08967b93093"
+    sha256 cellar: :any,                 arm64_linux:       "c8b7a85c00ab03ff0b20abad916bc41e775f165ba64dbb47a3c7185b3f1cf552"
+    sha256 cellar: :any,                 x86_64_linux:      "c8506b2fa245a4919f1eb616cc4ab51d4104afbd15464373d5a8b88e18faad7e"
   end
 
+  depends_on "pkl" => :build
   depends_on "rust" => [:build, :test]
 
-  depends_on "openssl@3"
-  depends_on "pkl"
   depends_on "usage"
 
   uses_from_macos "python" => :build
@@ -34,11 +33,13 @@ class Hk < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    # Ensure the correct `openssl` will be picked up.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+  deny_network_access!
 
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
+  def install
     system "cargo", "install", *std_cargo_args
 
     generate_completions_from_executable(bin/"hk", "completion")
@@ -62,15 +63,17 @@ class Hk < Formula
       }
     PKL
 
-    system "cargo", "init", "--name=brew"
+    system "cargo", "init", "homebrew", "--name=brew"
 
-    system "git", "config", "user.name", "BrewTestBot"
-    system "git", "config", "user.email", "BrewTestBot@test.com"
+    cd "homebrew" do
+      system "git", "config", "user.name", "BrewTestBot"
+      system "git", "config", "user.email", "BrewTestBot@test.com"
 
-    system "git", "add", "--all"
-    system "git", "commit", "-m", "Initial commit"
+      system "git", "add", "--all"
+      system "git", "commit", "-m", "Initial commit"
 
-    output = shell_output("#{bin}/hk run pre-commit --all 2>&1")
-    assert_match "cargo-clippy", output
+      output = shell_output("#{bin}/hk run pre-commit --all 2>&1")
+      assert_match "cargo-clippy", output
+    end
   end
 end

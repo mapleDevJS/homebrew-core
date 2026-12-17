@@ -4,8 +4,10 @@ class Libosmium < Formula
   url "https://github.com/osmcode/libosmium/archive/refs/tags/v2.23.1.tar.gz"
   sha256 "eb47d8163396c73870dbf27819dcadda0c56f0191935c4f8659d1e61b261552f"
   license "BSL-1.0"
+  compatibility_version 1
 
   bottle do
+    manifest_sha256 "92a768399e30c2fa9d0b7feff0812e144b12b798b2529e3f1bd4db19ef4c2e2a"
     sha256 cellar: :any_skip_relocation, all: "fd58fa48dfc0c19e696e717b13215cc2bf965667f018b708e6f2264f1fc4f1c0"
   end
 
@@ -21,13 +23,15 @@ class Libosmium < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     args = %W[
       -DBUILD_EXAMPLES=OFF
       -DBUILD_WITH_CCACHE=OFF
       -DINSTALL_GDALCPP=ON
       -DINSTALL_UTFCPP=ON
-      -DPROTOZERO_INCLUDE_DIR=#{Formula["protozero"].opt_include}
+      -DPROTOZERO_INCLUDE_DIR=#{formula_opt_include("protozero")}
     ]
 
     # We only install headers, so we can skip `cmake --build`.
@@ -36,7 +40,7 @@ class Libosmium < Formula
   end
 
   test do
-    (testpath/"test.osm").write <<~EOS
+    (testpath/"test.osm").write <<~XML
       <?xml version="1.0" encoding="UTF-8"?>
       <osm version="0.6" generator="handwritten">
         <node id="1" lat="0.001" lon="0.001" user="Dummy User" uid="1" version="1" changeset="1" timestamp="2015-11-01T19:00:00Z"></node>
@@ -51,7 +55,7 @@ class Libosmium < Formula
           <member type="way" ref="1" role=""/>
         </relation>
       </osm>
-    EOS
+    XML
 
     (testpath/"test.cpp").write <<~CPP
       #include <cstdlib>

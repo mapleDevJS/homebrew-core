@@ -1,8 +1,8 @@
 class MariadbAT1011 < Formula
   desc "Drop-in replacement for MySQL"
   homepage "https://mariadb.org/"
-  url "https://archive.mariadb.org/mariadb-10.11.16/source/mariadb-10.11.16.tar.gz"
-  sha256 "e4f9f2035d38345464ae8abaeaf68380d1ceadbafb4e84744ed2ed5b7aab64e7"
+  url "https://archive.mariadb.org/mariadb-10.11.20/source/mariadb-10.11.20.tar.gz"
+  sha256 "ac5c003f725950a4cbf9829bd9b191b73f8ab0f2630d6dbc6292fc5244d3c7cb"
   license "GPL-2.0-only"
 
   livecheck do
@@ -18,13 +18,12 @@ class MariadbAT1011 < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "56514623ce42b6c09dfe376443ee5e13f1190c36560f6f1d8e512e8e32cad780"
-    sha256 arm64_sequoia: "04786a359724c47ebc0c7ffd04ea98f496d7a7267754f64afde235b3c4c88386"
-    sha256 arm64_sonoma:  "6d6c31bc118d10c08a155fc2d352ac46462d4aa6d0fa51a311fe1820e8036c03"
-    sha256 sonoma:        "ef13f089920228ae931c3cf1718e59768eaa3d2f016879ece266de8d67c6920e"
-    sha256 arm64_linux:   "1c316c1e7a400972e3c65362a66141591c03059710db2f4b81add552fa3e3b05"
-    sha256 x86_64_linux:  "549869067344719d58eeae7b5110d229d6405f73ef27212c16528013298ddba0"
+    manifest_sha256 "dd060e655069606077bf7fb7df6686f0a3376ce3e53a32b8580b65c942ea5e2d"
+    sha256 arm64_golden_gate: "0cb683954ecf7738a92af02f291c03129333e448ccdc35cd5a48e076273a2e83"
+    sha256 arm64_tahoe:       "d709d5a77ca2c94a0e753d47bc48ae9b817f6ab25829d1f5a91c5c615118e5a8"
+    sha256 arm64_sequoia:     "2c47db682699f6444df0986ce90671f16f1674ae69f675e798b6aa3b8cb1f0c7"
+    sha256 arm64_linux:       "4af688451be80b304357b6157ba6174816dc48d710df29f34382a246fd472e1d"
+    sha256 x86_64_linux:      "0a163277a77a0f0a77abd3206f3efdbef2cef3059523433c04b144b3687519b6"
   end
 
   keg_only :versioned_formula
@@ -42,7 +41,7 @@ class MariadbAT1011 < Formula
   depends_on "groonga"
   depends_on "lz4"
   depends_on "lzo"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "xz"
   depends_on "zstd"
@@ -59,9 +58,10 @@ class MariadbAT1011 < Formula
     depends_on "zlib-ng-compat"
   end
 
+  allow_network_access! :test
+
   def install
     ENV.runtime_cpu_detection
-    ENV.cxx11
 
     # Backport fix for CMake 4.0 in columnstore submodule
     # https://github.com/mariadb-corporation/mariadb-columnstore-engine/commit/726cc3684b4de08934c2b14f347799fd8c3aac9a
@@ -154,18 +154,10 @@ class MariadbAT1011 < Formula
     etc.install "my.cnf"
   end
 
-  def post_install
+  post_install_steps do
     # Make sure the var/mysql directory exists
-    (var/"mysql").mkpath
-
     # Don't initialize database, it clashes when testing other MySQL-like implementations.
-    return if ENV["HOMEBREW_GITHUB_ACTIONS"]
-
-    unless File.exist? "#{var}/mysql/mysql/user.frm"
-      ENV["TMPDIR"] = nil
-      system bin/"mysql_install_db", "--verbose", "--user=#{ENV["USER"]}",
-        "--basedir=#{prefix}", "--datadir=#{var}/mysql", "--tmpdir=/tmp"
-    end
+    init_data_dir "mysql", using: :mariadb, base: :var
   end
 
   def caveats

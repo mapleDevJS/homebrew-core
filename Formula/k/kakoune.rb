@@ -1,8 +1,8 @@
 class Kakoune < Formula
   desc "Selection-based modal text editor"
   homepage "https://github.com/mawww/kakoune"
-  url "https://github.com/mawww/kakoune/releases/download/v2025.06.03/kakoune-2025.06.03.tar.bz2"
-  sha256 "ced5941f1bdfb8ef6b0265b00bfd7389e392fb41b2bf11990cee9d6e95316499"
+  url "https://github.com/mawww/kakoune/releases/download/v2026.05.21/kakoune-2026.05.21.tar.bz2"
+  sha256 "be1deb3fe9808a0733ab1057309da380bb757307e8fdbb22dc478b674b6bad34"
   license "Unlicense"
   head "https://github.com/mawww/kakoune.git", branch: "master"
 
@@ -12,18 +12,15 @@ class Kakoune < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "03936d0c26ebf7cf2b8dcd6bdbfc7e5c91161451613ff9ed6e65a006d56456fe"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "52ec390affc0aca70a37bd33a836f66e8f77a96fcc26a37b7777ed5c3f73acba"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "336e9e558392f3bb81120d5c375aae69b53616d58040c3ae82b03a01068d0541"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "25ce4465344272466a956d0bae5e15fa9e667567a236efbd0bf89554e6cbfdf4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "76186fe32293e045547ecc46c5be8ed2c99756a4d6ea9f50f2a0a1028a42641a"
-    sha256 cellar: :any_skip_relocation, ventura:       "ab3088baa28ba656c0ff6df2af0e39142505248964c7de5d33b01471269f5f81"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3b47987edb2a32934aac363d1082478f7fde6cf25c17aad67d25f1c6c77e392a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cd10c0b50a1c649bc8512af7615575e9a233277c3ed7780d51dc5daf76820060"
-  end
-
-  on_catalina :or_older do
-    depends_on "llvm" => :build
+    rebuild 1
+    manifest_sha256 "5c4e08bfebc899273a93bb4d6dfafcbd4a3a0debe5464296b4ae15f8d2457726"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d78143a94a544946a133c111ed69b5bc592b51b3a3799b7994c658ade4127935"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "af949c2fa7e4f6f6e0b31f51f70b4e72594e251f16dc4613e92242a0f93bd6da"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c0395267de4d2c982d25951d65219ba1327df38c19bcbd9c9575b71d84550ba8"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "609dd30082a5dd8f0f22cf29a2077c9b23f6b18d60af2104f1e0e18b3c619fd3"
+    sha256 cellar: :any_skip_relocation, sonoma:            "1d9858048c95de9968cde5b364ce02131993c269b8fe2e7f20535dbba6acfd60"
+    sha256 cellar: :any,                 arm64_linux:       "6ee1adf9a500941b4b72f4870dfd68880904fd7da4dcd3b95a3a319d3eb74e53"
+    sha256 cellar: :any,                 x86_64_linux:      "e278d31043e2b11dde3115cf6f0a2263db88c7cc3ced7fea0a631f2eab863d7a"
   end
 
   on_linux do
@@ -40,6 +37,8 @@ class Kakoune < Formula
     version "10.2"
     cause "Requires GCC >= 10.3"
   end
+
+  deny_network_access!
 
   def install
     system "make", "install", "debug=no", "PREFIX=#{prefix}"

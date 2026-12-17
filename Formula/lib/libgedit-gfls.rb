@@ -1,18 +1,19 @@
 class LibgeditGfls < Formula
   desc "Gedit Technology - File loading and saving"
   homepage "https://gitlab.gnome.org/World/gedit/libgedit-gfls"
-  url "https://gitlab.gnome.org/World/gedit/libgedit-gfls/-/archive/0.4.0/libgedit-gfls-0.4.0.tar.bz2"
-  sha256 "ce6431fa532ae8d5c43f2b84e32913744d0eb8043bd753cf9e23e225f6147d75"
+  url "https://gitlab.gnome.org/World/gedit/libgedit-gfls/-/archive/0.5.1/libgedit-gfls-0.5.1.tar.bz2"
+  sha256 "e493de416315345d554f6b3f89b885556edf28b1110fc0656a152332a299acb1"
   license "LGPL-3.0-or-later"
+  compatibility_version 1
   head "https://gitlab.gnome.org/World/gedit/libgedit-gfls.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "91820ae5f87904f923ef6723e3929dc62d63785ebf15710600f4ce47cb705501"
-    sha256 cellar: :any, arm64_sequoia: "34cab0af8812f4ac20e28cb89b2fb5d63e7d126a7de1f2bec249bcca94608e84"
-    sha256 cellar: :any, arm64_sonoma:  "8918d916c908c7da785fd94d0b3eff1b0cd78dcebd1179c32fbdfffd35050a9f"
-    sha256 cellar: :any, sonoma:        "0abd9a21bedeffb94a7f8ca4d14915a9c0adf80ad304ea44790bd081be8d55d7"
-    sha256               arm64_linux:   "35e65f702ee0de556170df628119c689e70613278ffebdbe272b895af18cf986"
-    sha256               x86_64_linux:  "a50e4438a2f1d34617ee014754e09c7248ebf1efc848d0c74b3aec2e609da60a"
+    manifest_sha256 "9dae52b92cbef47f25d16a03330a39d61f97bab906b982a31a7e5ddef644c65a"
+    sha256 cellar: :any, arm64_golden_gate: "1f62a8e5f034323de4753bd4d8733210ff366627daf4f35ea7626c0235562341"
+    sha256 cellar: :any, arm64_tahoe:       "f4b649cfa9170e976cf5d26c4600f451ed5a8d89a71fe5734faba242f88971ea"
+    sha256 cellar: :any, arm64_sequoia:     "11c84911ddfe33c23ec3ffefab87f17bc67639c049d1ce80b62d417c1e564902"
+    sha256 cellar: :any, arm64_linux:       "509475469ba3c0bfd132941244bcdfa68a760a16246b3f10eef7fdc3ae744140"
+    sha256 cellar: :any, x86_64_linux:      "9dffdf88258aa6dc9b9b2e3369883de77d947becb9a9790ccf956af34cabc4fe"
   end
 
   depends_on "gobject-introspection" => :build
@@ -21,6 +22,8 @@ class LibgeditGfls < Formula
   depends_on "pkgconf" => [:build, :test]
   depends_on "glib"
   depends_on "gtk+3"
+
+  deny_network_access!
 
   def install
     system "meson", "setup", "build", "-Dgtk_doc=false", *std_meson_args

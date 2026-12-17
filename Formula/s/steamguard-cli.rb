@@ -1,22 +1,27 @@
 class SteamguardCli < Formula
   desc "CLI for steamguard"
   homepage "https://github.com/dyc3/steamguard-cli"
-  url "https://github.com/dyc3/steamguard-cli/archive/refs/tags/v0.17.1.tar.gz"
-  sha256 "dc02e2a40c5bfc8f28195c99a9575ef10c1fe67f3075d402091e81f53440626d"
+  url "https://github.com/dyc3/steamguard-cli/archive/refs/tags/v0.19.0.tar.gz"
+  sha256 "e17a687a41f99800bc3e7207db75e9f02ee4a4c828cdcc2046e2151e65a16bed"
   license "GPL-3.0-or-later"
+  head "https://github.com/dyc3/steamguard-cli.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "81a075cea4c7595936f22b9454c239a1c915657653242032faa8cdd5afaa1712"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1adfdef80cdbf5fb66f54c66d02fe223d80377fca70da7de5485e8021e43c8c8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "49e799bf9b06cc6316798ab1f1c2102f8d1ef32f327e10afcad9a0b59f940c7c"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "392352450743b4b7defe304c7601448bbae63dc81cdbdd614ab40c29b3fb2732"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f4b364956ebc494e435ab63d2a16885f71d35fa7d99f6a94a299598e24a73c3a"
-    sha256 cellar: :any_skip_relocation, ventura:       "1f92c1c691f2f3dad3f3cb596dbc281878c021c9b905aa1d20c10a4e2f0d3c5e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "29f056815ab5b0055bb09e8b813d2799e3e3a90e0dd0720764ebe65797155d78"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "aab0d522a9b69debbfc758612a4649a00e221567065b311b745bc7f9342d9d50"
+    manifest_sha256 "eb53a6f25f712b6b98078bbf95dacc8d91dc96482b9614e64d52e88453fd0b4e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b63e6853efdeb40a27df8910fb2723ec02879d2bc2459d21a658c320e0af2aa5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "819512daf787477ec98ebf3737b0f02cb7b8a5f8438c72f91b14970883332d2d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e319654e9083a67eeb077062a1163a6a3d4f5de872644ebf0fa12f63026bfd32"
+    sha256 cellar: :any,                 arm64_linux:       "05286651046849ce3818e301cf5adae6e15ac3f58fd0fcc311d0aaa7610a9499"
+    sha256 cellar: :any,                 x86_64_linux:      "81c25075673d219af4a6ca9b97ad0ff1fa919b728b37e1a3612ced17bed0aca8"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

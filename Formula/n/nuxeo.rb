@@ -12,8 +12,14 @@ class Nuxeo < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "6f52b49b558fcdb9ddfa6f0edbba2c2b39f8d53ad8cea505827932255ee69a3c"
     sha256 cellar: :any_skip_relocation, all: "f770ff60d304faa14d16aa72548f2601afbdd6f622a5ae481aa1a460cfc19b9f"
   end
+
+  # Upstream no longer tags versions and doesn't provide distribution tarballs.
+  # Latest LTS 2025 versions are only available with Nuxeo Online Services account,
+  # https://doc.nuxeo.com/nxdoc/tomcat-server-zip/
+  disable! date: "2026-08-14", because: :unmaintained
 
   depends_on "exiftool"
   depends_on "ghostscript"
@@ -21,6 +27,8 @@ class Nuxeo < Formula
   depends_on "libwpd"
   depends_on "openjdk"
   depends_on "poppler"
+
+  allow_network_access! [:build, :test]
 
   def install
     libexec.install Dir["#{buildpath}/*"]

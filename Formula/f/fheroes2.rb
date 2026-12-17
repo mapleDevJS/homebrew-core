@@ -1,8 +1,8 @@
 class Fheroes2 < Formula
   desc "Recreation of the Heroes of Might and Magic II game engine"
   homepage "https://ihhub.github.io/fheroes2/"
-  url "https://github.com/ihhub/fheroes2/archive/refs/tags/1.1.14.tar.gz"
-  sha256 "754fac793547789e52b8b449416a2d141fb2e473c77cc7fffb8b20870a846daa"
+  url "https://github.com/ihhub/fheroes2/archive/refs/tags/1.1.18.tar.gz"
+  sha256 "5ea493f0120962d52ea042ba2f0593417a9643d16102445c2eb6ffc4ada0b4a5"
   license "GPL-2.0-or-later"
   head "https://github.com/ihhub/fheroes2.git", branch: "master"
 
@@ -12,24 +12,26 @@ class Fheroes2 < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "8620201b916f80c41e29abf98366468995e569c3a9760415e568a1da188c7d64"
-    sha256 cellar: :any, arm64_sequoia: "2b311991996d2412f34b579cd239d1c3e78fb22a47d10d6b2fa3c1a2f3cfaa77"
-    sha256 cellar: :any, arm64_sonoma:  "b339cf36779fbee8cacf00ac8cc1de547f571b609d1e5c9a356ed0e93ea6968a"
-    sha256 cellar: :any, sonoma:        "de36b55c8b2658b670e102cb00c3c72bd2ad85a3c5264db1f40eb3a101e02a99"
-    sha256               arm64_linux:   "537c848c20c57627e64b4b74e31a6a55b81522e7a2bc470ea682abb2fc9d12da"
-    sha256               x86_64_linux:  "7ae81f625cb8a11fff6b552eb93c033dfd6b5d47728f7e94d747e205372efd12"
+    manifest_sha256 "1af6164b45dcaf3e2463eee0862ad6d72c0a333805cedb1945d8c6667bea7a6b"
+    sha256 cellar: :any, arm64_golden_gate: "979a0550b236b29a76b703deaf4f6ac57d5cab5cf552e33f5aad1ca16f96fd3f"
+    sha256 cellar: :any, arm64_tahoe:       "1d106935e8d78fd6cf547df6d61b2c8c52517d010299610528d2bac1a70e59cb"
+    sha256 cellar: :any, arm64_sequoia:     "965575020e258e941605f223279cda81bea985cf7c1b27236b5811a58fa59755"
+    sha256               arm64_linux:       "82c1c7f71dcc36111504a03b8ee139192a83c0dcb1de5a690dba1bc2a29a9183"
+    sha256               x86_64_linux:      "f217c3471f81c5da9f2740f6d9ed34525abb66b82d2940a41469f8760dcd2e08"
   end
 
   depends_on "cmake" => :build
   depends_on "gettext" => :build
 
   depends_on "innoextract"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "sdl2_mixer"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     # Avoid running dylibbundler to prevent copying dylibs

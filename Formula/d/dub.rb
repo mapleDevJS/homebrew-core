@@ -1,10 +1,11 @@
 class Dub < Formula
   desc "Build tool for D projects"
   homepage "https://code.dlang.org/getting_started"
-  url "https://github.com/dlang/dub/archive/refs/tags/v1.41.0.tar.gz"
-  sha256 "3376d15c740d8e6f02a9e5d388bb7e5d4ffccf2ae8e386e5b2839a22221afb2f"
+  url "https://github.com/dlang/dub/archive/refs/tags/v1.43.0.tar.gz"
+  sha256 "f69ebd696d0e7c7d826fa835dc8594b20e62c475c0d7e60cfb2f342b4a5887b3"
   license "MIT"
   version_scheme 1
+  compatibility_version 1
   head "https://github.com/dlang/dub.git", branch: "master"
 
   # Upstream may not create a GitHub release for tagged versions, so we check
@@ -18,18 +19,20 @@ class Dub < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "14e5c58fae52a4fe7de9f0bb1c9d277178513b1528ca339550bec833abd5343f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "948ed009ea10b96767305f5ac498277b265366278dd7137f0b4aae139ce2c01c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b836f2cafaa560121c7ef603b0c7a9eb8ec543f0b80f2f0b326bc0737e788718"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ba184d2c4039bb02bcc5908d55e1138c4260ac7ab755266f39058100454fc9a4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "35d4bf7abf381b325283caaa3faff5f111ea8c1569a19e148455a3f02e0aef94"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8f5bf9ce785be7215f80822c4d58da0ead701e3a89f08c4f4d2d243de2f7fe48"
+    manifest_sha256 "c76e4428f73399293c6945fffd31977e5d9cfe1b9fd7a183e0f34cc031ea036f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f2455cc59a797bc6f8c0701a702d2b7fbf8719d92a75b3faa645bdf104495082"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "762c179465207a6481448a33cb3adac12ce9253b20922bbf7add92ceb799a18a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b04324f5af0bec5ee837aced9d850bb063139004b878eb2a8596e16c1830926a"
+    sha256 cellar: :any,                 arm64_linux:       "64fd3c0c6b296a1fdf1dae62b9ef696edeebb1bdcadbd6856f52c5663ba7091b"
+    sha256 cellar: :any,                 x86_64_linux:      "d769f1ffcdfb649ee0514dc0f428afd5b56e2e7bf5d3c11304db43b4ae6ae312"
   end
 
   depends_on "ldc" => [:build, :test]
   depends_on "pkgconf"
 
   uses_from_macos "curl"
+
+  deny_network_access!
 
   def install
     ENV["GITVER"] = version.to_s
@@ -56,7 +59,7 @@ class Dub < Formula
       import std.stdio;
       void main() { writeln("Hello, world!"); }
     D
-    system bin/"dub", "build", "--compiler=#{Formula["ldc"].opt_bin}/ldc2"
+    system bin/"dub", "build", "--compiler=#{formula_opt_bin("ldc")}/ldc2"
     assert_equal "Hello, world!", shell_output("#{testpath}/brewtest").chomp
   end
 end

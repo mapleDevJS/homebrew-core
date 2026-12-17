@@ -1,25 +1,31 @@
 class Codesnap < Formula
   desc "Generates code snapshots in various formats"
-  homepage "https://github.com/codesnap-rs/codesnap"
-  url "https://github.com/codesnap-rs/codesnap/archive/refs/tags/v0.13.1.tar.gz"
-  sha256 "e1636f08781fdb6e380428bd54f458f59b7764702271a7f2f407ad4432753c33"
+  homepage "https://codesnap-docs.netlify.app/"
+  url "https://github.com/codesnap-rs/codesnap/archive/refs/tags/v0.14.0.tar.gz"
+  sha256 "21599899581c0a8dcdd3a8fcb30e212a521aa99bac35b9ad04ace2ae8059e256"
   license "MIT"
   head "https://github.com/codesnap-rs/codesnap.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b09e81e2e477b4766f7131c2c7cce96c0c4f324ed6b536b8c7f620be8925ed8b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e9984bfb2152fb6cb6d32f5dadcbf192786fe6e6da6a5d1daabebeaab13df014"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d45c584ac455a83be1b596f9a8e063bcbb5300d7ff75d43641737b423b41d376"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5a408a988e5588a6105fe3fda0fc271aaebc86c84f97fbacf8a743f1787b5925"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9bd2da94e62d3648e54e1cb6428f6842e500e46c7a04bcb83c7c1147aaee92d2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "82461844e1d7743af3f1ed81053a3478c68161d031b6de6cf6715d0340b50579"
+    manifest_sha256 "ab71516a13662b69093f7a05d2c2b217886a783722a192e77bbd0adbabe6baa9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b20f87a33e824b93d3dd868c1ece15310970aa4754e6ff637a9c494cded69528"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "27c8a0ddb9593df4eaff34c151cf1991e4d95d0c3bc284b34a67163397554b9e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ccd056eeda264fca17d44c0b8a1985c8c3574a6108811b42a58a48f12fbd5246"
+    sha256 cellar: :any,                 arm64_linux:       "2ccd4c71eed7eeab7bedff6913fbeefb05854d0d5a27d155a2d37d2f8f0dd398"
+    sha256 cellar: :any,                 x86_64_linux:      "9e4d02cc56df7fc995c1507e65035201eb618b2ec858d4ce3e695c13032d4e55"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

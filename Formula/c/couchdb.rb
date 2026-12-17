@@ -1,19 +1,18 @@
 class Couchdb < Formula
   desc "Apache CouchDB database server"
   homepage "https://couchdb.apache.org/"
-  url "https://www.apache.org/dyn/closer.lua?path=couchdb/source/3.5.1/apache-couchdb-3.5.1.tar.gz"
-  mirror "https://archive.apache.org/dist/couchdb/source/3.5.1/apache-couchdb-3.5.1.tar.gz"
-  sha256 "c22cf31d6d91a3f5aa04f0cad493babdc723213494cb5e6170a507d359c50136"
+  url "https://www.apache.org/dyn/closer.lua?path=couchdb/source/3.5.4/apache-couchdb-3.5.4.tar.gz"
+  mirror "https://archive.apache.org/dist/couchdb/source/3.5.4/apache-couchdb-3.5.4.tar.gz"
+  sha256 "cb673af5621bb945d6dd72ab2b63513fb859b5dbf139957c77831ff79fb16ca4"
   license "Apache-2.0"
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any,                 arm64_tahoe:   "b82b5b5a4b8eb3288a1a4fae6c95c275580ea9559f1caaebd287a06584208b21"
-    sha256 cellar: :any,                 arm64_sequoia: "f0e6024d3ff3e28497c84bd5276c7c6670cebdfae50bf4c619aab8df47e83cf6"
-    sha256 cellar: :any,                 arm64_sonoma:  "a8fbb5840644059150b97b5ceea647f9ee2c52eedbe6ee471b0b6ff284a345a9"
-    sha256 cellar: :any,                 sonoma:        "6829502be2b2ef5a4caabeb6f6471838e7125f3cc1b0d44625025faaac4d24cb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b5a37c144e35ca34649860426938a992fb8e84a97c254da671508b2d648bf4ca"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ed51cd3f5e7a3362173412c76b84393a68855bfec5b01dc68a9bc3513b559236"
+    manifest_sha256 "ee0116d169d871471b52fef57bf6f15431e182c8c0ea4a5978910c92b966d41b"
+    sha256 cellar: :any, arm64_golden_gate: "f6c6bca6851985e16b2246f48686ed3b105236fe18bb0a2ee85831496a8b958d"
+    sha256 cellar: :any, arm64_tahoe:       "9670b4642d222d6cdc25452e48855f4bfa4172e755db94a1cb957040faad1f7c"
+    sha256 cellar: :any, arm64_sequoia:     "3ef1ac00a3f72280998a62d8f98407ac870d04d7260d5e1f78424b8979256830"
+    sha256 cellar: :any, arm64_linux:       "400a797a29a5b89718a1f181c2d98371d673599bf650e55517dc9c72dd2e3cac"
+    sha256 cellar: :any, x86_64_linux:      "4d2d3e01c2b73b81a85ad3d7f07a1ae32387cec9bb97c3d13444fe7c4a5eb7b6"
   end
 
   depends_on "autoconf" => :build
@@ -22,8 +21,8 @@ class Couchdb < Formula
   depends_on "erlang" => :build
   depends_on "libtool" => :build
   depends_on "pkgconf" => :build
-  depends_on "icu4c@78"
-  depends_on "openssl@3"
+  depends_on "icu4c@79"
+  depends_on "openssl@4"
 
   uses_from_macos "ncurses"
 
@@ -32,6 +31,8 @@ class Couchdb < Formula
   end
 
   conflicts_with "ejabberd", because: "both install `jiffy` lib"
+
+  allow_network_access! :test
 
   def install
     system "./configure", "--disable-spidermonkey", "--js-engine=quickjs"
@@ -69,8 +70,9 @@ class Couchdb < Formula
       s.gsub! "#{var}/couchdb/data", testpath/"data"
     end
 
-    spawn bin/"couchdb", "-couch_ini", testpath/"etc/default.ini", testpath/"etc/local.ini"
-    output = JSON.parse(shell_output("curl --silent --retry 5 --retry-connrefused localhost:#{port}"))
-    assert_equal "Welcome", output["couchdb"]
+    with_test_process(bin/"couchdb", "-couch_ini", testpath/"etc/default.ini", testpath/"etc/local.ini") do
+      output = JSON.parse(shell_output("curl --silent --retry 5 --retry-connrefused localhost:#{port}"))
+      assert_equal "Welcome", output["couchdb"]
+    end
   end
 end

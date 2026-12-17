@@ -1,8 +1,8 @@
 class Astro < Formula
   desc "To build and run Airflow DAGs locally and interact with the Astronomer API"
   homepage "https://www.astronomer.io/"
-  url "https://github.com/astronomer/astro-cli/archive/refs/tags/v1.40.1.tar.gz"
-  sha256 "a2c736a944d451fe146aa68d2a3cb9a98fcab6b1a60947d8389c4cecdd18add9"
+  url "https://github.com/astronomer/astro-cli/archive/refs/tags/v1.48.1.tar.gz"
+  sha256 "79a8e4298eb0fc772e3a63f38a59eb6c05dd695820e71b2e3e7803f3c22551cf"
   license "Apache-2.0"
   head "https://github.com/astronomer/astro-cli.git", branch: "main"
 
@@ -12,12 +12,12 @@ class Astro < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9b8db8ac3c6051a40d9c0f49b80559fe4e786322ce77ddf6056aff6d04776d19"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "609ce7192493d37f1ac4618949342275ca7ce522e63563c4a57da6a361b5505d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "269268d26d86e5d302e0f37c1d2765d2a557a74b25a4938b6bf19cff7e7359c3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "35db1aed6245c700f209609341a168be66b46fe62aa3149f530a1d1012b08495"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f9aa45f5310ebb865c649e00258469fd09aaa1142667d5932f1778ae1d372430"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "80ff107b4b4cd0f668e4c537d85e758a23f0f56597110361a3609aa6074268e3"
+    manifest_sha256 "30a0c65e839205a9e66935508431e7e0c8c78a4672171c52138cb65e40d00a31"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5e65b8c7d5fb047361d9dfc94571787f7826f3b15eb31271a32722c8ffa30bb4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b06cde6b1f47e9c4070b3e9554e4de1e31c283223a8d49cf3b4c9f39cae3bdca"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4a906d0a1633d902335a0ada210f1c2e47557dbedcc6c2dee34439e98c7484d2"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "8038b37411419b74435e83f8872b03f1d2375198254f99c4209aaa60afa5ef1b"
+    sha256 cellar: :any,                 x86_64_linux:      "385b54492bd2bb66cc2785b2878d7498d8231200e507431857dd7a822b38e6b8"
   end
 
   depends_on "go" => :build
@@ -26,8 +26,15 @@ class Astro < Formula
     depends_on "podman"
   end
 
+  # `test do` block queries updates.astronomer.io
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X github.com/astronomer/astro-cli/version.CurrVersion=#{version}")
+    system "go", "build", *std_go_args(ldflags: "-X github.com/astronomer/astro-cli/version.CurrVersion=#{version}")
 
     generate_completions_from_executable(bin/"astro", shell_parameter_format: :cobra)
   end

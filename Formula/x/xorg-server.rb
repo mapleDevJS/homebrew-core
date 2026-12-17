@@ -1,18 +1,23 @@
 class XorgServer < Formula
   desc "X Window System display server"
   homepage "https://www.x.org"
-  url "https://www.x.org/releases/individual/xserver/xorg-server-21.1.21.tar.xz"
-  sha256 "c0cbe5545b3f645bae6024b830d1d1154a956350683a4e52b2fff5b0fa1ab519"
+  url "https://www.x.org/releases/individual/xserver/xorg-server-21.1.26.tar.xz"
+  sha256 "c8609f9cdafde14de7ec7cb406dac9507add1d536df8d3c3e3d3d9c1cd864066"
   license all_of: ["MIT", "APSL-2.0"]
   compatibility_version 1
 
+  livecheck do
+    url :stable
+    regex(/href=.*?xorg-server[._-]v?(\d+\.\d+(?:\.(?:\d|[0-8]\d+))+)\.t/i)
+  end
+
   bottle do
-    sha256 arm64_tahoe:   "f058e8d9ef4de941cd6666f08eccc1438ad6d270f5670d22a828047c8fe03326"
-    sha256 arm64_sequoia: "eee2c1c2c080f6453514590a41691aee01de049b8e9caa3284bf47a0d7aa7a65"
-    sha256 arm64_sonoma:  "3e8f16dbda81adb975791175b81187068bbba3b74b03f133307a214d12ee9e55"
-    sha256 sonoma:        "c5cd0e5ddc3485c4e871ac0a6713f9e33c62ad3bd26b9aba02f51ca3be24b4b9"
-    sha256 arm64_linux:   "5d8bc153d1aa91bf152d10f0a2adf6d044d08643a1534e34bd80e8c586341812"
-    sha256 x86_64_linux:  "71a264687ab492cb3e77004426f7c8bca0602232ec8867a3aa72b6eb17459d19"
+    manifest_sha256 "cd0432488541773bff3bd9bf0c6086b1ed8c253cb55ff0956176bee246cf6ad7"
+    sha256 arm64_golden_gate: "922de97e843c2e71284312cb1fa37a89d296932629ccb0aa46f4044198292cbe"
+    sha256 arm64_tahoe:       "ab2bb8bc44572c96888b3a27cc6471130d8c23301e827b2bf0b761f13aa628a9"
+    sha256 arm64_sequoia:     "3b40ba7aa4d4ce84cb782c82ed2aa02188a20f77edb3a507d5c4cff881b201f0"
+    sha256 arm64_linux:       "ea45c1138a74868d0a4ed3990666027ebb0f561a78db7efd93ee48f5dd16f87e"
+    sha256 x86_64_linux:      "1a3adaa3335656b2f3561eedc92869225ccbdc63bcdf8f7bae85915c44834149"
   end
 
   depends_on "font-util"   => :build
@@ -57,7 +62,7 @@ class XorgServer < Formula
     depends_on "libtirpc"
     depends_on "libxcvt"
     depends_on "libxshmfence"
-    depends_on "nettle"
+    depends_on "openssl@4"
     depends_on "systemd"
 
     resource "xvfb-run" do
@@ -71,25 +76,31 @@ class XorgServer < Formula
     end
   end
 
+  allow_network_access! :test
+
   def install
     # ChangeLog contains some non relocatable strings
     rm "ChangeLog"
-    meson_args = std_meson_args.map { |s| s.sub prefix, HOMEBREW_PREFIX } + %W[
+    bundle_id_prefix = Formula["xinit"].plist_name.chomp ".startx"
+    meson_args = std_meson_args(prefix: HOMEBREW_PREFIX) + %W[
       -Dxephyr=true
       -Dxf86bigfont=true
       -Dxcsecurity=true
 
-      -Dbundle-id-prefix=#{Formula["xinit"].plist_name.chomp ".startx"}
+      -Dbundle-id-prefix=#{bundle_id_prefix}
       -Dbuilder_addr=#{tap.remote}
       -Dbuilder_string=#{tap.name}
     ]
-    # macOS doesn't provide `authdes_cred` so `secure-rpc=false`
-    # glamor needs GLX with `libepoxy` on macOS
-    if OS.mac?
-      meson_args += %w[
+    meson_args += if OS.mac?
+      # macOS doesn't provide `authdes_cred` so `secure-rpc=false`
+      # glamor needs GLX with `libepoxy` on macOS
+      %w[
         -Dsecure-rpc=false
         -Dapple-applications-dir=libexec
       ]
+    else
+      # Linux dependency tree already includes OpenSSL
+      %w[-Dsha1=libcrypto]
     end
 
     # X11.app need startx etc. in the same directory
@@ -130,17 +141,18 @@ class XorgServer < Formula
         return 0;
       }
     C
-    xcb = Formula["libxcb"]
-    system ENV.cc, "./test.c", "-o", "test", "-I#{xcb.include}", "-L#{xcb.lib}", "-lxcb"
+    system ENV.cc, "./test.c", "-o", "test", "-I#{formula_opt_include("libxcb")}",
+                                             "-L#{formula_opt_lib("libxcb")}", "-lxcb"
 
-    xvfb_pid = spawn bin/"Xvfb", ":1"
-    with_env(DISPLAY: ":1") do
+    display = free_port - 6000
+    xvfb_pid = spawn bin/"Xvfb", ":#{display}", "-nolisten", "unix", "-listen", "tcp"
+    with_env(DISPLAY: "127.0.0.1:#{display}") do
       sleep 10
-      sleep 30 if OS.mac? && Hardware::CPU.intel?
       system "./test"
       system bin/"xvfb-run", "./test" if OS.linux?
     ensure
       Process.kill("TERM", xvfb_pid)
+      Process.wait(xvfb_pid)
     end
   end
 end

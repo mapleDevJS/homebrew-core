@@ -1,8 +1,8 @@
 class RakudoStar < Formula
   desc "Rakudo compiler and commonly used packages"
   homepage "https://rakudo.org/"
-  url "https://github.com/rakudo/star/releases/download/2026.03/rakudo-star-2026.03.tar.gz"
-  sha256 "e68a7c697c27ada1b9f4f2f8038a9d446fb5b1e32ad8aa290c22c6c85b3ec25e"
+  url "https://github.com/rakudo/star/releases/download/2026.11/rakudo-star-2026.11.tar.gz"
+  sha256 "97d226d46c2d52bb32e7de125e0c817d08f4d61fedff1624dc8d805493074913"
   license "Artistic-2.0"
 
   livecheck do
@@ -11,19 +11,19 @@ class RakudoStar < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "8837e4d7da49087c2a3c5d66fba3d3cfa61768333bef3f369cc705a4cc086934"
-    sha256 arm64_sequoia: "5600c5465c089800c856d8b942e81231c81ab109a424586bdb22c643c43e97a2"
-    sha256 arm64_sonoma:  "db0b17b33d278f55b0994621e469fefa3eb9a392ef11dc23eb197cc80b83c293"
-    sha256 sonoma:        "2e715541a6771fa72c1a46e014b9046ecf1caf50683d724e734bc5ffaf9be20f"
-    sha256 arm64_linux:   "f0f21555a39118b60750dafb4a2743214b7f7a0180eca932201d9277541d55b8"
-    sha256 x86_64_linux:  "0fff45c9f086cfe22bb581101a788be116525eb06cd227c93325c35f243be371"
+    manifest_sha256 "7cc49609abc7957d1ea50051a35815bcc4074f3eb437269996cf88ac02565784"
+    sha256 arm64_golden_gate: "52830b43b5ea24c92b4cfa09485e210da95282c4c6a3ab5e6b2f353cc8019895"
+    sha256 arm64_tahoe:       "8ec9dec07bb4c270c8c0256ed7b502c3c008aa21323d1197009488291e329d70"
+    sha256 arm64_sequoia:     "075539a36b060c32aa1f599c1bc736900ef434b68025a24291a697099a50fbbd"
+    sha256 arm64_linux:       "46749dbae11c9d45c2675afc2bc9e6cc345283e755a40f6fd086c4b545f5f9a8"
+    sha256 x86_64_linux:      "87bc1554d931591b82704996e08aaa21c2731126861e8e89b126125bd7d5701a"
   end
 
   depends_on "pkgconf" => :build
   depends_on "sqlite" => [:build, :test]
   depends_on "libtommath"
   depends_on "mimalloc"
-  depends_on "openssl@3" => :no_linkage # for OpenSSL module, loaded by path
+  depends_on "openssl@4" => :no_linkage # for OpenSSL module, loaded by path
   depends_on "readline" => :no_linkage # for Readline module, loaded by path
   depends_on "zstd"
 
@@ -38,7 +38,6 @@ class RakudoStar < Formula
 
   conflicts_with "moor", because: "both install `moar` binaries"
   conflicts_with "moarvm", "nqp", because: "rakudo-star currently ships with moarvm and nqp included"
-  conflicts_with "parrot"
   conflicts_with "rakudo"
 
   skip_clean "share/perl6/vendor/short"
@@ -55,7 +54,7 @@ class RakudoStar < Formula
       --has-libffi
       --has-libtommath
       --has-mimalloc
-      --pkgconfig=#{Formula["pkgconf"].opt_bin}/pkgconf
+      --pkgconfig=#{formula_opt_bin("pkgconf")}/pkgconf
     ]
     # FIXME: brew `libuv` causes runtime failures on Linux, e.g.
     # "Cannot find method 'made' on object of type NQPMu"
@@ -65,15 +64,10 @@ class RakudoStar < Formula
     end
     inreplace "lib/actions/install.bash", "@@MOARVM_CONFIGURE_ARGS@@", moarvm_configure_args.join(" ")
 
-    # Workaround for https://github.com/rakudo/star/issues/217
-    inreplace "src/rakudo-star-modules/DBIish/t/01-Basic.rakutest",
-              "::('X::DBIish::DriverNotFound')",
-              "::X::DBIish::DriverNotFound"
-
     # Help Readline module find brew `readline` on Linux
     inreplace "src/rakudo-star-modules/Readline/lib/Readline.pm",
               %r{\((\n *)('/lib/x86_64-linux-gnu',)},
-              "(\\1'#{Formula["readline"].opt_lib}',\\1\\2"
+              "(\\1'#{formula_opt_lib("readline")}',\\1\\2"
 
     ENV.deparallelize # An intermittent race condition causes random build failures.
 
@@ -82,13 +76,19 @@ class RakudoStar < Formula
     ENV["NO_NETWORK_TESTING"] = "1"
 
     # Help DBIish module find sqlite shared library
-    ENV["DBIISH_SQLITE_LIB"] = Formula["sqlite"].opt_lib/shared_library("libsqlite3")
+    ENV["DBIISH_SQLITE_LIB"] = formula_opt_lib("sqlite")/shared_library("libsqlite3")
 
     # openssl module's brew --prefix openssl probe fails so set value here
-    ENV["OPENSSL_PREFIX"] = Formula["openssl@3"].opt_prefix
+    ENV["OPENSSL_PREFIX"] = dep("openssl").opt_prefix
 
     rm buildpath.glob("src/rakudo-star-modules/**/*.o")
-    system "bin/rstar", "install", "-p", prefix.to_s
+    # Skip module tests probe for optional DB/client libraries and rely on the test block instead
+    system "bin/rstar", "install", "-T", "-p", prefix.to_s
+
+    # TODO: Remove once upstream stops caching build-only environment paths.
+    # https://github.com/rakudo/star/issues/230
+    # The generated module cache embeds the build environment, including Homebrew shims.
+    rm_r share/"perl6/site/precomp"
 
     #  Installed scripts are now in share/perl/{site|vendor}/bin, so we need to symlink it too.
     bin.install_symlink (share/"perl6/vendor/bin").children.select(&:executable?)

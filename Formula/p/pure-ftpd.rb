@@ -1,9 +1,10 @@
 class PureFtpd < Formula
   desc "Secure and efficient FTP server"
   homepage "https://www.pureftpd.org/"
-  url "https://download.pureftpd.org/pub/pure-ftpd/releases/pure-ftpd-1.0.53.tar.gz"
-  sha256 "b3f2b0194223b1e88bf8b0df9e91ffb5d1b9812356e9dd465f2f97b72b21265f"
+  url "https://download.pureftpd.org/pub/pure-ftpd/releases/pure-ftpd-1.0.54.tar.gz"
+  sha256 "dc9140420ec44f7829579591ff378aa6396b4604b9c6aeae847368e0f35bd7b2"
   license all_of: ["BSD-2-Clause", "BSD-3-Clause", "BSD-4-Clause", "ISC"]
+  revision 1
 
   livecheck do
     url "https://download.pureftpd.org/pub/pure-ftpd/releases/"
@@ -11,22 +12,24 @@ class PureFtpd < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "03cfef54d53503a02151f0fa412d98d81e1aabc3467338279bd85d058dd41415"
-    sha256 cellar: :any,                 arm64_sequoia: "2b8251dbfc4608c839b7605809ea418d4d1cac9b4ffb3f6a4641c282d14c1d1f"
-    sha256 cellar: :any,                 arm64_sonoma:  "a3758a3a8e337de890de59cf10f3f0c45e8c35f9dc396dffc860acdfe502b7db"
-    sha256 cellar: :any,                 sonoma:        "d8f87d56821a23a8c1c8c81b0c4ff5f68670b710500964603194102161f901d2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c8588b13b6b674e8d0b73ada5692c1af5fe752a4c27439be3f6f324bcbef6cd6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "24c58c62b5c4ec5c7ace78c73ef9859b65f53ab3dfd15eeaf58d7ac7e52f51bc"
+    manifest_sha256 "a836ba93f0fc97d64dbb4f534b835ebb3a07f68e77c60baf4517c709868f09a6"
+    sha256 cellar: :any, arm64_golden_gate: "d56b653caa9fe8125947e025d3ddcacb9e1aec9855de22386e5a15923d0aef7a"
+    sha256 cellar: :any, arm64_tahoe:       "b66cf2bb6d7f300cfcd30e70e90cfc1cc9678bf82487468d69f2939d1a8b3eb8"
+    sha256 cellar: :any, arm64_sequoia:     "b24971fd167c7d137d2082ddfa81837756fd003eadf42dd8224eb406dd95edaa"
+    sha256 cellar: :any, arm64_linux:       "fb23303d3c562b72d2548eda08c620bd13c623e80a7915b82d2e5966cd21daba"
+    sha256 cellar: :any, x86_64_linux:      "8673aa329400ce8d62e19bd026baf9309568c58e660c1b90eb9e1d49c63bccb3"
   end
 
   depends_on "libsodium"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "libxcrypt"
 
   on_linux do
     depends_on "linux-pam"
   end
+
+  deny_network_access!
 
   def install
     args = %W[

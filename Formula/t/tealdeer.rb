@@ -1,24 +1,30 @@
 class Tealdeer < Formula
   desc "Very fast implementation of tldr in Rust"
   homepage "https://tealdeer-rs.github.io/tealdeer/"
-  url "https://github.com/tealdeer-rs/tealdeer/archive/refs/tags/v1.8.1.tar.gz"
-  sha256 "8b9ea7ef8dd594d6fb8b452733b0c883a68153cec266b23564ce185bdf22fcfa"
+  url "https://github.com/tealdeer-rs/tealdeer/archive/refs/tags/v1.9.1.tar.gz"
+  sha256 "78e7dbfcc2c8975c143a9746b073a3af875cdee72819bc383fbd411bae2c553c"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/tealdeer-rs/tealdeer.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "321141551f399aa5609cb97feb5f2c8fdfb4bebcaa1e8477f4989bfd396f581b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7b6c5618e65d4e910025fe8f878532ef3a99f05837b8058236a60aa4cfa8b59a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ca99e9f1dd7c009b339e5a3ccfd005f2f6eab770f42f1dab2430d1d0d8c61156"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5230103bb0be717cd7c36e3f281ae9685c46c7d983a4afdc6f059e3afc3ea230"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5984da1671a69eb623c7f5e47d2d8ffb3c6e7f96aecb13eaa25f3ffef0873da6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "06887fc14d9db667bcbd2bcf871fc4b7ab16d5f9755c1d1bb75afc52a90a3af9"
+    manifest_sha256 "aabd5e01036a59e84411192fbbc4cc8bd08b153136ca7f1883e3f13d71c3c5e9"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0484a48458699481e077219fe8853741375707358bbc48f03db3c7847cfa0294"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "aa27939498be34ee09fcfb9e82faf022df9bdf5cd8a27ccb79e8ed484ba60895"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "58947a0d7b708b657b51b59319e95b05350eb7ea43697ca1e8ae6ff09d3eeb87"
+    sha256 cellar: :any,                 arm64_linux:       "53d756ef58fdc2997046a183c76dd4ea188899ea36ffbce9b381ad101295b864"
+    sha256 cellar: :any,                 x86_64_linux:      "1ad9546e9ec87d7353b4c499e14d69caf50f6a998eefb1ab84da985f4e8b9c7f"
   end
 
   depends_on "rust" => :build
 
   conflicts_with "tlrc", because: "both install `tldr` binaries"
-  conflicts_with "tldr", because: "both install `tldr` binaries"
+
+  # `test do` block downloads the tldr pages cache
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

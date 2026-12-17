@@ -1,11 +1,11 @@
 class Kubeseal < Formula
   desc "Kubernetes controller and tool for one-way encrypted Secrets"
-  homepage "https://github.com/bitnami-labs/sealed-secrets"
-  url "https://github.com/bitnami-labs/sealed-secrets.git",
-      tag:      "v0.36.1",
-      revision: "94bd9538c8770a5a051d5c0d5f9936f968933dad"
+  homepage "https://github.com/bitnami/sealed-secrets"
+  url "https://github.com/bitnami/sealed-secrets.git",
+      tag:      "v0.41.2",
+      revision: "51799eb6dd970239e356c1ccffd354fe74408700"
   license "Apache-2.0"
-  head "https://github.com/bitnami-labs/sealed-secrets.git", branch: "main"
+  head "https://github.com/bitnami/sealed-secrets.git", branch: "main"
 
   livecheck do
     url :stable
@@ -13,15 +13,21 @@ class Kubeseal < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f676da3a1e0ab1050df197fa2cc2f10ae73672389c20ebf76927eea797b79cd9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "eba8641ce5b11ec402cd39ebe0dd6f8224695782a13d3ba47ae44a883532a2b4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a205d838e1a1151649349039287c8d7c52e6a8c43bf7e2aa86c67bef24b22303"
-    sha256 cellar: :any_skip_relocation, sonoma:        "10396e9aa41f57d0af791d46ad123599743c5050b895363d543a2378df6f3540"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8d62153e332e408820200c8700ac7e791bf4aa343c4b64d6c99f8edb12fe8361"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fda6863a65ffc9f6db95d8ad4fd6928402e1d26f2c47e1110899b80d9d940011"
+    manifest_sha256 "66140449dda82e9f1b60f4b983bad99e02e93687b12ec37757d69d174cc06bea"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6d227e2c5c127da29836f8ce23f90b44b7cc52df8d82efd097cec84d6ad90a0e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e144a53b4e6992d1bf17ed85aaf9918c4e097fd136a6cfd13ae1da6ef6106630"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ae410afc9a28dc28cc2925304b6548eb5d88c7fc969ea5ba2518f8b347ac94ec"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "cfb1b6fbd18fcaa49da1ac3300785ed4dab4c05f52751ba702c8073861ac0ab3"
+    sha256 cellar: :any,                 x86_64_linux:      "7cf02a2c8b746211b465273b67c398213f2a98adcfe0ebcf6d799ded791f2791"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "make", "kubeseal", "DIRTY="

@@ -1,31 +1,33 @@
 class Hledger < Formula
   desc "Easy plain text accounting with command-line, terminal and web UIs"
   homepage "https://hledger.org/"
-  url "https://github.com/simonmichael/hledger/archive/refs/tags/1.52.tar.gz"
-  sha256 "5da2baa4cdb8a391961c66ad2b9d502898f0d7cb534c07703ea05696475ea42b"
+  url "https://github.com/simonmichael/hledger/archive/refs/tags/2.0.tar.gz"
+  sha256 "577fd10ed72edc9bef94b4f4beb4ea636fd7c8a8f002b2d655d542b7ce662d78"
   license "GPL-3.0-or-later"
-  head "https://github.com/simonmichael/hledger.git", branch: "master"
+  head "https://github.com/simonmichael/hledger.git", branch: "main"
 
   # A new version is sometimes present on Hackage before it's officially
   # released on the upstream homepage, so we check the first-party download
   # page instead.
   livecheck do
     url "https://hledger.org/install.html"
-    regex(%r{href=.*?/tag/(?:hledger[._-])?v?(\d+(?:\.\d+)+)(?:#[^"' >]+?)?["' >]}i)
+    regex(%r{href=.*?/tag/(?:hledger[._-])?v?(\d+\.(?:\d|[1-8]\d+)(?:\.\d+)*)(?:#[^"' >]+?)?["' >]}i)
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "77ab2f1fd71757c8902f2f6e53e2d5c67653e6d31d3fd231216fffd09aebbcd4"
-    sha256 cellar: :any,                 arm64_sequoia: "f4424389b4191b7f027624c750b7e2955b61ab900eee85fddc85dda5b60c665a"
-    sha256 cellar: :any,                 arm64_sonoma:  "0fbf25faf6f31f7af7f5bd2670f4a7e1914b4855f71a1622b05b93880e28a154"
-    sha256 cellar: :any,                 sonoma:        "5c34c6349ed9b32a0690b02f215d82a9a2f12aebd6e72a9e80cc470f3290b47c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8df4e6f3f40c895abc80dda7c0161c63ebf6e46ea9ea07bb55c6030d3889ebe6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f098bd1c127e3475a312eb996b374c80e36e33e1c9c6844522556499ed1ce77f"
+    manifest_sha256 "68b69bc4fb140da48bf6f92c0daee9b836738e844b91e8d31243e20920002be3"
+    sha256 cellar: :any, arm64_golden_gate: "f634fe3302226778a81a93978a05c11f7db13013bd309b0f211c326bd0e8e1f5"
+    sha256 cellar: :any, arm64_tahoe:       "53f6f194fa805b44555b79c157f4fd2d9b6873589d512a1fc95368f9b2cd80cf"
+    sha256 cellar: :any, arm64_sequoia:     "07cfa78e58272b07664bb6997c2eba05a14ccb0dd993b488df45ea18835401d2"
+    sha256 cellar: :any, arm64_linux:       "e5a160d05aa710fdf9674f66ff79f68a1339246c7e717cf66af821ce027f7de2"
+    sha256 cellar: :any, x86_64_linux:      "75709d9573919735f14b35583ef3b9f0f5796c245ba2f06fc5cdfded8307f9df"
   end
 
   depends_on "ghc" => :build
   depends_on "haskell-stack" => :build
+  depends_on "pkgconf" => :build
   depends_on "gmp"
+  depends_on "libyaml"
 
   uses_from_macos "libffi"
   uses_from_macos "ncurses"
@@ -35,15 +37,39 @@ class Hledger < Formula
   end
 
   def install
-    system "stack", "update"
-    system "stack", "install", "--system-ghc", "--no-install-ghc", "--skip-ghc-check", "--local-bin-path=#{bin}"
-    man1.install Dir["hledger*/*.1"]
-    info.install Dir["hledger*/*.info"]
+    args = %W[
+      --flag=libyaml:system-libyaml
+      --jobs=#{ENV.make_jobs}
+      --local-bin-path=#{bin}
+      --no-install-ghc
+      --skip-ghc-check
+      --system-ghc
+    ]
+    if OS.linux?
+      args << "--ghc-options=-pie"
+
+      # Using global configuration to apply options to all dependencies.
+      # -split-sections helps reduce installation size by over 50%.
+      Pathname("#{Dir.home}/.stack/config.yaml").write <<~YAML
+        ghc-options:
+          "$everything": -split-sections -fPIC -fexternal-dynamic-refs
+      YAML
+    end
+
+    # Let `stack` handle its own parallelization
+    ENV.deparallelize { system "stack", "install", *args }
+
+    # Strip binaries to reduce size by ~100MB (~25%) on macOS. This has no impact on Linux. Also done upstream:
+    # https://github.com/simonmichael/hledger/blob/hledger-1.52.1/.github/workflows/binaries-mac-arm64.yml#L156-L158
+    system "strip", *bin.children if OS.mac?
+
+    man1.install Utils::Gzip.compress(*Dir["hledger*/*.1"])
+    info.install Utils::Gzip.compress(*Dir["hledger*/*.info"])
     bash_completion.install "hledger/shell-completion/hledger-completion.bash" => "hledger"
   end
 
   test do
-    system bin/"hledger", "test"
+    system bin/"hledger", "--test"
     system bin/"hledger-ui", "--version"
     system bin/"hledger-web", "--test"
   end

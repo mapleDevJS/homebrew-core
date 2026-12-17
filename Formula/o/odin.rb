@@ -2,67 +2,56 @@ class Odin < Formula
   desc "Programming language with focus on simplicity, performance and modern systems"
   homepage "https://odin-lang.org/"
   url "https://github.com/odin-lang/Odin.git",
-      tag:      "dev-2026-04",
-      revision: "a896fb2b4c8367f5e10caf76e09d90db07728929"
-  version "2026-04"
+      tag:      "dev-2026-12",
+      revision: "709b1cf510c95f4890976aae2f57e06e2efde230"
+  version "2026-12"
   license "Zlib"
+  compatibility_version 1
   head "https://github.com/odin-lang/Odin.git", branch: "master"
 
   bottle do
-    sha256                               arm64_tahoe:   "a55225c73a874a52fff95b05a15cc68782c7acdbcb57bd5d99b058984de5cd94"
-    sha256                               arm64_sequoia: "838fbcbb1c7439f5adf6ec524a77554c473e2b4db1f60dbec76c682f8cb86b47"
-    sha256                               arm64_sonoma:  "cc9c0fde4915d6fdb0f8a4acb77074b14e06db677235ac17276a9e8bea49c12b"
-    sha256 cellar: :any,                 sonoma:        "3272d7a6797a9bb2138fc55cd1680631a0fe7c766782ee1be56919a91ec67669"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d110a6a824e31b0fe28d62d01876612c77298250295183f39c8f2fe9d8b66092"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e40b4817601d1ef4433c00c023b4c5076b862d169f01c1d3bc26a888aa621c9a"
+    manifest_sha256 "1994615253b717ba1ddfd51979484e62860c0201ea79bed5d232facf6aea4817"
+    sha256               arm64_golden_gate: "d6e09efd72fec2dd26f6dbb2626a2f7e6d1fd974c9d5aa948d87a51496ba9317"
+    sha256               arm64_tahoe:       "eab16ec0b3e453648f84fd34299696995b238274275a16d82dab350f67b1ec62"
+    sha256               arm64_sequoia:     "990a1d0353bba4d46dc0b52166564bc51e45df18ae6ba18dcc9d21c3a739309e"
+    sha256 cellar: :any, arm64_linux:       "cb096e246dd1cd8815f27885bdd2e9aeba6cb888ed679ca7af0f7414323a265c"
+    sha256 cellar: :any, x86_64_linux:      "aff9f5b117fdcd9c5032af43a048f391717ed9b89a6587fbf9a1d2d853b45789"
   end
 
   depends_on "glfw" => :no_linkage
-  depends_on "lld@21"
-  depends_on "llvm@21"
+  depends_on "lld@22"
+  depends_on "llvm@22" # TODO: LLVM 23 - https://github.com/odin-lang/Odin/pull/7491
   depends_on "raylib"
+
+  on_linux do
+    # Upstream stopped shipping prebuilt Linux raygui libs and links `system:raygui` instead,
+    # so link the libraygui compiled from the header-only `raygui` resource below, as on macOS.
+    patch :DATA
+  end
 
   fails_with :gcc do
     cause "requires Clang"
   end
 
   resource "raygui" do
-    url "https://github.com/raysan5/raygui/archive/refs/tags/4.0.tar.gz"
-    sha256 "299c8fcabda68309a60dc858741b76c32d7d0fc533cdc2539a55988cee236812"
+    url "https://github.com/raysan5/raygui/archive/refs/tags/5.0.tar.gz"
+    sha256 "0f194c4a5e837c0930aca0b6315db45d00f76fa0052d841eea94598d390c39d6"
   end
 
+  deny_network_access!
+
   def install
-    llvm = deps.map(&:to_formula).find { |f| f.name.match?(/^llvm(@\d+(\.\d+)*)?$/) }
+    llvm = dep("llvm")
     ENV["LLVM_CONFIG"] = (llvm.opt_bin/"llvm-config").to_s
     ENV.append "LDFLAGS", "-Wl,-rpath,#{llvm.opt_lib}" if OS.linux?
 
     # Delete pre-compiled binaries which brew does not allow.
     buildpath.glob("vendor/**/*.{lib,dll,a,dylib,so,so.*}").map(&:unlink)
 
-    cd buildpath/"vendor/miniaudio/src" do
-      system "make"
-    end
-
-    cd buildpath/"vendor/stb/src" do
-      system "make", "unix"
-    end
-
-    cd buildpath/"vendor/cgltf/src" do
-      system "make", "unix"
-    end
-
-    raylib_installpath = if OS.linux?
-      "vendor/raylib/linux"
-    else
-      "vendor/raylib/macos"
-    end
-
-    raygui_installpath = if OS.linux?
-      "vendor/raylib/linux"
-    elsif Hardware::CPU.intel?
-      "vendor/raylib/macos"
-    else
-      "vendor/raylib/macos-arm64"
+    %w[cgltf miniaudio stb].each do |vendored_dep|
+      cd buildpath/"vendor"/vendored_dep/"src" do
+        system "./build_#{vendored_dep}.sh"
+      end
     end
 
     glfw_installpath = if OS.linux?
@@ -70,39 +59,58 @@ class Odin < Formula
     else
       "vendor/glfw/lib/darwin"
     end
-
     ln_s Formula["glfw"].lib/"libglfw3.a", buildpath/glfw_installpath/"libglfw3.a"
 
-    ln_s Formula["raylib"].lib/"libraylib.a", buildpath/raylib_installpath/"libraylib.a"
-    # In order to match the version 500 used in odin
-    ln_s Formula["raylib"].lib/shared_library("libraylib", "5.5.0"),
-      buildpath/raylib_installpath/shared_library("libraylib", "550")
+    # glfw 3.5 references `CAMetalLayer` directly, so static links need QuartzCore
+    if OS.mac?
+      inreplace "vendor/glfw/bindings/bindings.odin", "\"../lib/darwin/libglfw3.a\",",
+                "\\0\n\t\t\t\"system:QuartzCore.framework\","
+    end
+
+    raylib = Formula["raylib"]
+    vendor = buildpath/"vendor/raylib"
+
+    # Odin's `vendor:raylib` bindings link raylib from fixed per-OS/arch dirs
+    raylib_dir = if OS.mac?
+      "macos"
+    elsif Hardware::CPU.arm?
+      "linux-arm64"
+    else
+      "linux"
+    end
+
+    ln_s raylib.lib/"libraylib.a", vendor/raylib_dir/"libraylib.a"
+    ln_s raylib.lib/shared_library("libraylib"), vendor/raylib_dir/shared_library("libraylib", "620")
+
+    raygui_dir = vendor/(OS.mac? ? "macos" : "linux")
+    raygui_name = if OS.mac? && Hardware::CPU.arm?
+      "libraygui-arm64"
+    else
+      "libraygui"
+    end
 
     resource("raygui").stage do
       cp "src/raygui.h", "src/raygui.c"
 
-      # build static library
       system ENV.cc, "-c", "-o", "raygui.o", "src/raygui.c",
-        "-fpic", "-DRAYGUI_IMPLEMENTATION", "-I#{Formula["raylib"].include}"
-      system "ar", "-rcs", "libraygui.a", "raygui.o"
-      cp "libraygui.a", buildpath/raygui_installpath
+        "-fpic", "-DRAYGUI_IMPLEMENTATION", "-I#{raylib.include}"
+      system "ar", "-rcs", "#{raygui_name}.a", "raygui.o"
+      cp "#{raygui_name}.a", raygui_dir
 
-      # build shared library
       args = [
-        "-o", shared_library("libraygui"),
+        "-o", shared_library(raygui_name),
         "src/raygui.c",
         "-shared",
         "-fpic",
         "-DRAYGUI_IMPLEMENTATION",
         "-lm", "-lpthread", "-ldl",
-        "-I#{Formula["raylib"].include}",
-        "-L#{Formula["raylib"].lib}",
+        "-I#{raylib.include}",
+        "-L#{raylib.lib}",
         "-lraylib"
       ]
-
       args += ["-framework", "OpenGL"] if OS.mac?
       system ENV.cc, *args
-      cp shared_library("libraygui"), buildpath/raygui_installpath
+      cp shared_library(raygui_name), raygui_dir
     end
 
     # By default the build runs an example program, we don't want to run it during install.
@@ -164,6 +172,8 @@ class Odin < Formula
         assert(42 <= num && num <= 1337)
       }
     ODIN
+    # raylib's bindings link libX11 on Linux; make it loadable at runtime.
+    ENV.prepend_path "LD_LIBRARY_PATH", Formula["libx11"].lib if OS.linux?
     system bin/"odin", "run", "raylib.odin", "-file"
 
     if OS.mac?
@@ -187,3 +197,19 @@ class Odin < Formula
     system bin/"odin", "run", "glfw.odin", "-file", "-define:GLFW_SHARED=false"
   end
 end
+
+__END__
+--- a/vendor/raylib/raygui.odin
++++ b/vendor/raylib/raygui.odin
+@@ -10,8 +10,9 @@
+ 		"windows/rayguidll.lib" when RAYGUI_SHARED else "windows/raygui.lib",
+ 	}
+ } else when ODIN_OS == .Linux  {
+-	// No raygui libs are shipped for Linux: they depend on the glibc of the machine that builds them.
+-	foreign import lib "system:raygui"
++	foreign import lib {
++		"linux/libraygui.so" when RAYGUI_SHARED else "linux/libraygui.a",
++	}
+ } else when ODIN_OS == .Darwin {
+ 	when ODIN_ARCH == .arm64 {
+ 		foreign import lib {

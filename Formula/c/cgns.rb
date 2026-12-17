@@ -1,10 +1,9 @@
 class Cgns < Formula
   desc "CFD General Notation System"
   homepage "https://cgns.github.io/"
-  url "https://github.com/CGNS/CGNS/archive/refs/tags/v4.5.1.tar.gz"
-  sha256 "ae63b0098764803dd42b7b2a6487cbfb3c0ae7b22eb01a2570dbce49316ad279"
+  url "https://github.com/CGNS/CGNS/archive/refs/tags/v4.5.2.tar.gz"
+  sha256 "95075e1fd0b51d97b1b96b73ebe03b1a551fbcc9cd2b2b6f487ccccedcff5964"
   license "BSD-3-Clause"
-  revision 1
   compatibility_version 1
   head "https://github.com/CGNS/CGNS.git", branch: "develop"
 
@@ -14,17 +13,21 @@ class Cgns < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "274b220aacb028fec11a4f272d7b24461431a7b7b00b19b4446a3cb097044b6a"
-    sha256                               arm64_sequoia: "655fca22fe9c033af766b7d849e760aa9ff7b38bfa73234ed286fb553a021b4d"
-    sha256                               arm64_sonoma:  "c807458cd9027b7151c53a27bae5c57b3bfe3cd8555e0001fec20fa1be82c995"
-    sha256                               sonoma:        "b5608db10d3e167bbecb376532a8ce96d1a5e5d3dcff72f0dab2a74ac1b1e01f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9d6f73711962658578e623e3eb4351027eee086086aebec4e2232875d12f04af"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a5447f14d57dcd51381c2db73025529bb7eab9ac74c210b5ee6e45bf9a44f18a"
+    manifest_sha256 "c1ad3a476a81eba9746dc5afabaabcf37604b46115d8245fe6abce7e8318f9ea"
+    sha256                               arm64_golden_gate: "c47b62c4cb81ad6533e0d7072ae6af4d6a555961b257acf7c6feb576e73af132"
+    sha256                               arm64_tahoe:       "c8229b3a6b131912d7652140857ece7f0a44a190488c01ebc747d31f94e127c2"
+    sha256                               arm64_sequoia:     "e1d1bdba8c38e5099a1f8e2027a5856ec8eb8ccd0cb92fcb23f09d696f6eb73b"
+    sha256                               arm64_sonoma:      "c2c6e7e1d6388b718e48607bdddb0603de381678962e5d37ac42fdc54a32d1de"
+    sha256                               sonoma:            "71fa5029c484e5d8d390250e5c57d9bd0db745bf505b3395ae5234a1766f8431"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "843d70b36039426534c8a6f123f20284849718c92014a11d3c778cea68bf008e"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "0cf25cd9e1e520b2fc26339c0b9c1de09df89cea53e9f8b3785fc3964be8ebe3"
   end
 
   depends_on "cmake" => :build
   depends_on "gcc" # for gfortran
   depends_on "hdf5"
+
+  deny_network_access!
 
   def install
     # CMake FortranCInterface_VERIFY fails with LTO on Linux due to different GCC and GFortran versions
@@ -56,8 +59,8 @@ class Cgns < Formula
       }
     C
     flags = %W[-L#{lib} -lcgns]
-    flags << "-Wl,-rpath,#{lib},-rpath,#{Formula["libaec"].opt_lib}" if OS.linux?
-    system Formula["hdf5"].opt_prefix/"bin/h5cc", "test.c", *flags
+    flags << "-Wl,-rpath,#{lib},-rpath,#{formula_opt_lib("libaec")}" if OS.linux?
+    system formula_opt_prefix("hdf5")/"bin/h5cc", "test.c", *flags
     system "./a.out"
   end
 end

@@ -1,19 +1,17 @@
 class Evince < Formula
   desc "GNOME document viewer"
   homepage "https://apps.gnome.org/Evince/"
-  url "https://download.gnome.org/sources/evince/48/evince-48.1.tar.xz"
-  sha256 "7d8b9a6fa3a05d3f5b9048859027688c73a788ff6e923bc3945126884943fa10"
+  url "https://download.gnome.org/sources/evince/48/evince-48.5.tar.xz"
+  sha256 "0c7aba9485d0b6fb9f3e0ee75be916544744dc2ed9d58a2f9936a2e0434ac4a6"
   license "GPL-2.0-or-later"
-  revision 1
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "3b7e9c903699d610e7e118ac6268b5f2b0dcbbadd553257be807aaca0b2ff4d9"
-    sha256 arm64_sequoia: "c79bd492a970f0a2faaa173dd9129a9ddee30f3cb67f6700cce4564bdafe0b2a"
-    sha256 arm64_sonoma:  "4146849007042d512b61feeb08fa4db530eeb43a55d4b7718b77ba477a2cd3c0"
-    sha256 sonoma:        "3a2e85b4add1137e10a843ef53563a53ef6bbaf2d92b05223edfee1009880767"
-    sha256 arm64_linux:   "9d5b11ec7436eec5ece2dfd76ddc9b912135f1b5f5c0493fb5aca1fad97a9e33"
-    sha256 x86_64_linux:  "696a73056be75f55f4ebeb0ad5976bf7366cfebc128a13436a1a1d606354cd6d"
+    manifest_sha256 "d877617a02760c4c9c01f98fcd759382ab95f2619c469b026fa706d3fc692bca"
+    sha256 arm64_golden_gate: "46463020ba0f562b6fe94d836fcf4a786e9e72661045ed80de2e5fb9d07310c2"
+    sha256 arm64_tahoe:       "b1d5f9ad6fab5f058ad3940b413441692af461bcdaf44dc541af04cd49a8d4be"
+    sha256 arm64_sequoia:     "6d0a8b81ffdab3b822401aae5f00437b800afe058e91c9622dd0551db59f8b14"
+    sha256 arm64_linux:       "3c361b443ce0f91ac9e53b80dfda98a92f952e24b32e1974f37670bd7c11dd51"
+    sha256 x86_64_linux:      "815096b5b4d0f14b68a76e8b00ae65a9609346b8ea3357db91cc3626f9ad653f"
   end
 
   depends_on "desktop-file-utils" => :build # for update-desktop-database
@@ -52,7 +50,13 @@ class Evince < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
+    # `test-ev-spawn` needs `gio/gdesktopappinfo.h`, which macOS GLib does not install.
+    inreplace "shell/meson.build", "if gio_unix_dep.found()",
+              "if gio_unix_dep.found() and cc.has_header('gio/gdesktopappinfo.h', dependencies: gio_unix_dep)"
+
     ENV["DESTDIR"] = "/"
 
     args = %w[
@@ -73,9 +77,9 @@ class Evince < Formula
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system "#{Formula["glib"].opt_bin}/glib-compile-schemas", "#{HOMEBREW_PREFIX}/share/glib-2.0/schemas"
-    system "#{Formula["gtk+3"].opt_bin}/gtk3-update-icon-cache", "-f", "-t", "#{HOMEBREW_PREFIX}/share/icons/hicolor"
+  post_install_steps do
+    compile_gsettings_schemas
+    update_gtk_icon_cache
   end
 
   test do

@@ -1,10 +1,11 @@
 class Postgis < Formula
   desc "Adds support for geographic objects to PostgreSQL"
   homepage "https://postgis.net/"
-  url "https://download.osgeo.org/postgis/source/postgis-3.6.2.tar.gz"
-  sha256 "d488089a64ee4060bce7dbba0291fcca358e7f7ac5230e2ee5b344e7485729c4"
+  url "https://download.osgeo.org/postgis/source/postgis-3.7.0.tar.gz"
+  sha256 "832bbf50f2b6f57fab053bc9676b3bfe641e5bf966cdcb28c7926f8d4b3c5e04"
   license "GPL-2.0-or-later"
-  compatibility_version 1
+  revision 1
+  compatibility_version 2
 
   livecheck do
     url "https://download.osgeo.org/postgis/source/"
@@ -12,12 +13,12 @@ class Postgis < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d1530f71ddfd1229308739475a02d5d569a853efdccd6f4f3848d9d5cf30d824"
-    sha256 cellar: :any,                 arm64_sequoia: "d5339cd23e2e8d1611352c5843085827b8f9ddfc525fa34f95e6187490504e67"
-    sha256 cellar: :any,                 arm64_sonoma:  "fe35643027281d8029b530d3ece678002fb66849c1458ba9da588f08db32245a"
-    sha256 cellar: :any,                 sonoma:        "2ab361e0b2270c2088946c0cf1daa03a60ac1639634c33823f117eff3b19d27f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0ccd63a1425bd72261233bc8523220965631897fe2402cdd8dedbebd0c339a2e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "36288526e76b3bd6ec4daee709c2f845f2a26e32f54ca4d7979de166990ef449"
+    manifest_sha256 "62437290b5403daaffe51635a94790c52fadf5dedca6cfcf7d90d2b1b559b6dc"
+    sha256 cellar: :any, arm64_golden_gate: "2f1b9274adde3ae5b09e919d926aa7b62a18c328818fc6462da83aa775dcb400"
+    sha256 cellar: :any, arm64_tahoe:       "4f77712e7ce00b697325f79378c905070cad295fc0cc41695f3b542712719ea9"
+    sha256 cellar: :any, arm64_sequoia:     "3e0e225813f837b098e9b4886df6e83967306a0b73d77d08213071dfd5bc3011"
+    sha256 cellar: :any, arm64_linux:       "820375324dab8f12786ebb1973563d866611384f1958b00241a2ac0506803f81"
+    sha256 cellar: :any, x86_64_linux:      "d903bee5848976f685fa56e942acbb1b6b264f7cad4645c0fb955a849a580873"
   end
 
   head do
@@ -29,12 +30,13 @@ class Postgis < Formula
   end
 
   depends_on "pkgconf" => :build
-  depends_on "postgresql@17" => [:build, :test]
   depends_on "postgresql@18" => [:build, :test]
+  depends_on "postgresql@19" => [:build, :test]
 
   depends_on "gdal"
   depends_on "geos"
-  depends_on "icu4c@78"
+  depends_on "gmp"
+  depends_on "icu4c@79"
   depends_on "json-c"
   depends_on "libpq"
   depends_on "libxml2"
@@ -50,9 +52,10 @@ class Postgis < Formula
   end
 
   def postgresqls
-    deps.filter_map { |dep| dep.to_formula if dep.name.start_with?("postgresql@") }
-        .sort_by(&:version)
+    deps(/\Apostgresql@/).map(&:to_formula).sort_by(&:version)
   end
+
+  allow_network_access! :test
 
   def install
     odie "Too many postgresql dependencies!" if postgresqls.count > 2
@@ -78,21 +81,21 @@ class Postgis < Formula
       bin.install_symlink postgresql.opt_bin/"postgres"
 
       mkdir "build-pg#{postgresql.version.major}" do
-        system "../configure", "--with-projdir=#{Formula["proj"].opt_prefix}",
-                               "--with-jsondir=#{Formula["json-c"].opt_prefix}",
+        system "../configure", "--with-projdir=#{formula_opt_prefix("proj")}",
+                               "--with-jsondir=#{formula_opt_prefix("json-c")}",
                                "--with-pgconfig=#{postgresql.opt_bin}/pg_config",
-                               "--with-protobufdir=#{Formula["protobuf-c"].opt_bin}",
+                               "--with-protobufdir=#{formula_opt_bin("protobuf-c")}",
                                *std_configure_args
         # Force `bin/pgsql2shp` to link to `libpq`
-        system "make", "PGSQL_FE_CPPFLAGS=-I#{Formula["libpq"].opt_include}",
-                       "PGSQL_FE_LDFLAGS=-L#{Formula["libpq"].opt_lib} -lpq"
+        system "make", "PGSQL_FE_CPPFLAGS=-I#{formula_opt_include("libpq")}",
+                       "PGSQL_FE_LDFLAGS=-L#{formula_opt_lib("libpq")} -lpq"
         # Override the hardcoded install paths set by the PGXS makefiles
         system "make", "install", "bindir=#{bin}",
                                   "docdir=#{doc}",
                                   "mandir=#{man}",
-                                  "pkglibdir=#{lib/postgresql.name}",
-                                  "datadir=#{share/postgresql.name}",
-                                  "PG_SHAREDIR=#{share/postgresql.name}"
+                                  "pkglibdir=#{lib}/#{postgresql.name}",
+                                  "datadir=#{share}/#{postgresql.name}",
+                                  "PG_SHAREDIR=#{share}/#{postgresql.name}"
       end
 
       rm(bin/"postgres")
@@ -111,8 +114,7 @@ class Postgis < Formula
 
   test do
     ENV["LC_ALL"] = "C"
-    require "base64"
-    (testpath/"brew.shp").write ::Base64.decode64 <<~EOS
+    (testpath/"brew.shp").write <<~EOS.unpack1("m")
       AAAnCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoOgDAAALAAAAAAAAAAAAAAAA
       AAAAAADwPwAAAAAAABBAAAAAAAAAFEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       AAAAAAAAAAAAAAAAAAEAAAASCwAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAA
@@ -122,7 +124,7 @@ class Postgis < Formula
       AAAAAAAAAAAABQAAABILAAAAAAAAAAAAAAAAAAAAAAAUQAAAAAAAACJAAAAA
       AAAAAEA=
     EOS
-    (testpath/"brew.dbf").write ::Base64.decode64 <<~EOS
+    (testpath/"brew.dbf").write <<~EOS.unpack1("m")
       A3IJGgUAAABhAFsAAAAAAAAAAAAAAAAAAAAAAAAAAABGSVJTVF9GTEQAAEMA
       AAAAMgAAAAAAAAAAAAAAAAAAAFNFQ09ORF9GTEQAQwAAAAAoAAAAAAAAAAAA
       AAAAAAAADSBGaXJzdCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
@@ -137,7 +139,7 @@ class Postgis < Formula
       ICAgICAgICAgICAgICAgICBQb2ludCAgICAgICAgICAgICAgICAgICAgICAg
       ICAgICAgICAgICAg
     EOS
-    (testpath/"brew.shx").write ::Base64.decode64 <<~EOS
+    (testpath/"brew.shx").write <<~EOS.unpack1("m")
       AAAnCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARugDAAALAAAAAAAAAAAAAAAA
       AAAAAADwPwAAAAAAABBAAAAAAAAAFEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       AAAAAAAAAAAAAAAAADIAAAASAAAASAAAABIAAABeAAAAEgAAAHQAAAASAAAA
@@ -146,7 +148,7 @@ class Postgis < Formula
 
     result = shell_output("#{bin}/shp2pgsql #{testpath}/brew.shp")
     assert_match "Point", result
-    assert_match "AddGeometryColumn", result
+    assert_match "geometry(POINTZM,0)", result
 
     postgresqls.each do |postgresql|
       pg_version = postgresql.version.major
@@ -160,14 +162,15 @@ class Postgis < Formula
 
       datadir = testpath/postgresql.name
       system pg_ctl, "initdb", "-D", datadir
-      (datadir/"postgresql.conf").write <<~EOS, mode: "a+"
+      (datadir/"postgresql.conf").write <<~CONF, mode: "a+"
 
         shared_preload_libraries = 'postgis-3'
         port = #{port}
-      EOS
+        unix_socket_directories = '#{testpath}'
+      CONF
       system pg_ctl, "start", "-D", datadir, "-l", testpath/"log-#{postgresql.name}"
       begin
-        system psql, "-p", port.to_s, "-c", "CREATE EXTENSION \"postgis\";", "postgres"
+        system psql, "-h", testpath, "-p", port.to_s, "-c", "CREATE EXTENSION \"postgis\";", "postgres"
       ensure
         system pg_ctl, "stop", "-D", datadir
       end

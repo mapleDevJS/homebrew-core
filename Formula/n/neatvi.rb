@@ -2,19 +2,21 @@ class Neatvi < Formula
   desc "Clone of ex/vi for editing bidirectional utf-8 text"
   homepage "https://repo.or.cz/neatvi.git"
   url "https://repo.or.cz/neatvi.git",
-      tag:      "18",
-      revision: "fba47f02d25be4350571e4daf7bb1373b37a5a90"
+      tag:      "21",
+      revision: "c45f9d5898fb39cc6d6e7795f90b2e8a4e5840d8"
   license "ISC"
   head "https://repo.or.cz/neatvi.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ad23d3dc375b18d42f5770acd705bf1adf326ead97fc33c59bc153444f694258"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0867c5e807d39e68956ea122e6fac4d718b038c47d0f39ff05619fd53b3095a7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f1a010c8cbca6029bfa4f61a564bbfff611e0da4c2f67419f4122f85ae632b3d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1373111890204196e4708c8c34246b3a5f81921a405245c31f99f213d1675dc5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "63c7f69520b21ce2c06436b7421166b5d1fec5abfc98bf0ca696952bf9877a4f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0f97e1611e5ff8c3ccff3672e89db785d2d807ab7d7816e41935ba5ddbe28c0c"
+    manifest_sha256 "8f44b0c02305452d9cf354cbe7fe792fa86badfed864bdefaa10d83ee2d8701a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6aaf7668d0eec16a01c2fda8b53d14eb84a3c7c4fc2e5e601c0fc89fc4ff50a9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "093a19fbc9af472d4847a0f85aadf91409801e3ea55140a4d37b4f1237fc6927"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e8a67c8ee1f6d387d9dc720b3a8cb09f2ad035661e14e3c3be9384cc60f8a501"
+    sha256 cellar: :any,                 arm64_linux:       "fe683f257241e436f8dfbb5e1a89eb12fdd14b710fbc2026389a0a960d014b24"
+    sha256 cellar: :any,                 x86_64_linux:      "437805c447a28d4ee662cd9d15918f1c338b13b5ac4496122e341d823228d86c"
   end
+
+  deny_network_access!
 
   def install
     system "make"

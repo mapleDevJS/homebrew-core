@@ -1,34 +1,23 @@
 class Gdal < Formula
   desc "Geospatial Data Abstraction Library"
   homepage "https://gdal.org/en/stable/"
+  url "https://github.com/OSGeo/gdal/releases/download/v3.13.4/gdal-3.13.4.tar.gz"
+  sha256 "5322358853bffd5d62f1123cfffb54197cfef71fb750fc5b5d549ad795f005ca"
   license "MIT"
-  revision 1
-  compatibility_version 1
-
-  stable do
-    url "https://github.com/OSGeo/gdal/releases/download/v3.12.3/gdal-3.12.3.tar.gz"
-    sha256 "1fdfe51181d08b9b83037b611da4de4a7cf1fca69e6564945ac99d3f7d0367dd"
-
-    # Fix compatibility with new poppler version
-    # https://github.com/OSGeo/gdal/pull/14243
-    patch do
-      url "https://github.com/OSGeo/gdal/commit/0ad9529d5fd5e03880147221d56bfee08383d7dc.patch?full_index=1"
-      sha256 "fba9b0f6591f83b7837c3fc9e649e902b7490f877190a6d9535f969ea5fd87ab"
-    end
-  end
+  compatibility_version 2
 
   livecheck do
-    url "https://download.osgeo.org/gdal/CURRENT/"
-    regex(/href=.*?gdal[._-]v?(\d+(?:\.\d+)+)\.t/i)
+    url :stable
+    strategy :github_latest
   end
 
   bottle do
-    sha256 arm64_tahoe:   "da4988d3972da0188f0cd25dc1bae927b094bdb0ec3a9f2fde89504eb0651ab8"
-    sha256 arm64_sequoia: "97fb597a0b94044e239ec9ad27bdbdfe8a9086406174392a038a170f0ace0e98"
-    sha256 arm64_sonoma:  "3de6199757030217dc12fb9e3965463afd99281163717a647f856360fbc1a169"
-    sha256 sonoma:        "be7e148351b10e61d92108a861867a811b68735440966c280fda6217eb0cfc1a"
-    sha256 arm64_linux:   "119d5bf7d4dc729af9333d41a69f0977fa9e9c6e10167e2bf137b08d41dfc3c1"
-    sha256 x86_64_linux:  "d4a83643944948a56f8d1ce208a421651e37eb826f663f876ec82c0b7d7f9276"
+    manifest_sha256 "9d1ee94bc2940fb38bd63bba80c40b5f6fce915aef817e8fa729d538b127f7b9"
+    sha256 arm64_golden_gate: "8ddf0e6e143a60702e6462d1740ca30d7a7041fb83b1e3193ce7dade3203a76b"
+    sha256 arm64_tahoe:       "0bb6b900f570900567fb9647b680ffaa8ed497726343cbd548e4d5295bd7b184"
+    sha256 arm64_sequoia:     "bbab3ead2c499e3bd646b38389fcfcbaa405b6e0c209427d0fe1a7e78c82101a"
+    sha256 arm64_linux:       "2389b6748486524bb88dc74ec04f3c99f588411d48e8ed8aec7eb289bba99c18"
+    sha256 x86_64_linux:      "3f212f3e65677883c8da3b620dd967aa1f73c0d6e21ec620214a621b2dffb7e4"
   end
 
   head do
@@ -36,6 +25,7 @@ class Gdal < Formula
     depends_on "doxygen" => :build
   end
 
+  depends_on "ant" => :build
   depends_on "boost" => :build
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
@@ -70,11 +60,11 @@ class Gdal < Formula
   depends_on "numpy"
   depends_on "openexr"
   depends_on "openjpeg"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "poppler"
   depends_on "proj"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
   depends_on "qhull"
   depends_on "sfcgal"
   depends_on "sqlite"
@@ -85,7 +75,7 @@ class Gdal < Formula
   depends_on "zstd"
 
   uses_from_macos "curl"
-  uses_from_macos "expat"
+  uses_from_macos "expat", since: :sequoia
 
   on_macos do
     depends_on "minizip"
@@ -100,22 +90,17 @@ class Gdal < Formula
   conflicts_with "avce00", because: "both install a cpl_conv.h header"
   conflicts_with "cpl", because: "both install cpl_error.h"
 
-  def python3
-    "python3.14"
+  # One `extra_compile_args` list is shared by every `Extension`, so `-std=c++11` also hits C-only `_gdalconst`.
+  patch do
+    url "https://github.com/OSGeo/gdal/commit/f68c6ba6551f67dbc6b18e9461b197711283dd87.patch?full_index=1"
+    sha256 "b4b502b4a0988bb438bb7e5bb40d21ac0c148afb1a7c90aaf1a78b92e9e4cb4d"
+    type :unofficial
+    resolves "https://github.com/OSGeo/gdal/pull/15042"
   end
 
-  # Work around superenv to avoid mixing `expat` usage in libraries across dependency tree.
-  # Brew `expat` usage in Python has low impact as it isn't loaded unless pyexpat is used.
-  # TODO: Consider adding a DSL for this or change how we handle Python's `expat` dependency
-  def remove_brew_expat
-    env_vars = %w[CMAKE_PREFIX_PATH HOMEBREW_INCLUDE_PATHS HOMEBREW_LIBRARY_PATHS PATH PKG_CONFIG_PATH]
-    ENV.remove env_vars, /(^|:)#{Regexp.escape(Formula["expat"].opt_prefix)}[^:]*/
-    ENV.remove "HOMEBREW_DEPENDENCIES", "expat"
-  end
+  deny_network_access!
 
   def install
-    remove_brew_expat if OS.mac? && MacOS.version < :sequoia
-
     site_packages = prefix/Language::Python.site_packages(python3)
     # Work around Homebrew's "prefix scheme" patch which causes non-pip installs
     # to incorrectly try to write into HOMEBREW_PREFIX/lib since Python 3.10.
@@ -125,19 +110,18 @@ class Gdal < Formula
 
     osgeo_ext = site_packages/"osgeo"
     rpaths = [rpath, rpath(source: osgeo_ext)]
-    ENV.append "LDFLAGS", "-Wl,#{rpaths.map { |rp| "-rpath,#{rp}" }.join(",")}"
+    linker_rpaths = rpaths.map { |rp| "-rpath,#{rp}" }.join(",")
+    ENV.append "LDFLAGS", "-Wl,#{linker_rpaths}"
     # keep C++ standard in sync with `abseil.rb`
     args = %W[
       -DENABLE_PAM=ON
       -DBUILD_PYTHON_BINDINGS=ON
       -DCMAKE_INSTALL_RPATH=#{rpaths.join(";")}
-      -DPython_EXECUTABLE=#{which(python3)}
+      -DPython_EXECUTABLE=#{python3}
       -DGDAL_PYTHON_INSTALL_LIB=#{site_packages}
       -DCMAKE_CXX_STANDARD=17
+      -DGDAL_USE_OPENMP=OFF
     ]
-
-    # JavaVM.framework in SDK causing Java bindings to be built
-    args << "-DBUILD_JAVA_BINDINGS=OFF" if OS.mac? && MacOS.version <= :catalina
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"

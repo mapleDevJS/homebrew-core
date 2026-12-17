@@ -1,8 +1,8 @@
 class Flarectl < Formula
   desc "CLI application for interacting with a Cloudflare account"
   homepage "https://github.com/cloudflare/cloudflare-go/tree/v0/cmd/flarectl"
-  url "https://github.com/cloudflare/cloudflare-go/archive/refs/tags/v0.116.0.tar.gz"
-  sha256 "d594cdf6730046eae27240324d32a8f43a2affa7f61706459ae912fa9f4d085b"
+  url "https://github.com/cloudflare/cloudflare-go/archive/refs/tags/v0.119.0.tar.gz"
+  sha256 "96592a5ea285ec198a6557618131bf502d938c3a3105b7dbbd9e01677fcb8abd"
   license "BSD-3-Clause"
   head "https://github.com/cloudflare/cloudflare-go.git", branch: "v0"
 
@@ -13,20 +13,24 @@ class Flarectl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1ad5f090588698e86d1167e4229eebe2a108d4e2577139d567bb01e45977d80f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1ad5f090588698e86d1167e4229eebe2a108d4e2577139d567bb01e45977d80f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1ad5f090588698e86d1167e4229eebe2a108d4e2577139d567bb01e45977d80f"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "1ad5f090588698e86d1167e4229eebe2a108d4e2577139d567bb01e45977d80f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "23fddbdb9310f7d645c7f2958819d39b8f91efeed247d2c4555852bce7a4245b"
-    sha256 cellar: :any_skip_relocation, ventura:       "23fddbdb9310f7d645c7f2958819d39b8f91efeed247d2c4555852bce7a4245b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "396cd2459e80c6ed540d39bb72542acfdda3c603bdecf5b02df222224ec8a313"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "43110a60ec6ce3bbaf46360197b2dc7eb17e7cb321eb8e630760c22b3e79706a"
+    manifest_sha256 "746a54fa44f22b46d87f8505acfa03121a57fc9a54c80d06a278b171df4a3636"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "634d8db04e95446faa40475897c2cf60e8684ee6908f18faf7fc4494d118aa2a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "634d8db04e95446faa40475897c2cf60e8684ee6908f18faf7fc4494d118aa2a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "634d8db04e95446faa40475897c2cf60e8684ee6908f18faf7fc4494d118aa2a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b536762049b9ec69827a388aced7ff2492cb581af7f334ef754fd76a1f9bfe65"
+    sha256 cellar: :any,                 x86_64_linux:      "1622b344a715b8cb3fbcc90077b65799b8355149e7e277d91312961ab4aa702b"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/flarectl"
+    system "go", "build", *std_go_args, "./cmd/flarectl"
   end
 
   test do

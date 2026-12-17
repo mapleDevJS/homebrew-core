@@ -1,10 +1,10 @@
 class Qca < Formula
   desc "Qt Cryptographic Architecture (QCA)"
   homepage "https://userbase.kde.org/QCA"
-  url "https://download.kde.org/stable/qca/2.3.10/qca-2.3.10.tar.xz"
-  sha256 "1c5b722da93d559365719226bb121c726ec3c0dc4c67dea34f1e50e4e0d14a02"
+  url "https://download.kde.org/stable/qca/2.3.12/qca-2.3.12.tar.xz"
+  sha256 "d4a2b3aa0272d73ea0c4cd2140960177fa34ddc2030e59a48ecfb80c757572c3"
   license "LGPL-2.1-or-later"
-  revision 4
+  revision 2
   head "https://invent.kde.org/libraries/qca.git", branch: "master"
 
   livecheck do
@@ -13,12 +13,12 @@ class Qca < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "818d341dae76b762accb69b2ce4f4c9c07c58639d82dbeff6b7f1c55fd9e7a66"
-    sha256 cellar: :any,                 arm64_sequoia: "b3eb68077400ddb74b629e06466409ee5891e0dc385cbae4da39f4b7e30aa979"
-    sha256 cellar: :any,                 arm64_sonoma:  "35373ce735224f22bdfb260586ce6f1aa7a85be8bc63a0e3949d45dc055a3c4c"
-    sha256 cellar: :any,                 sonoma:        "05b9faa226a1ffc150cd6ddc6e6d7328725b81413b8e56e0007bfceebe34de47"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4f5b7027eff968ab96d3eb53db93deb0b1ae3d51d08617abbfc94c689ee0f995"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "697e728c265a6852dc25ebd2a87b62a87a6abb4d2f76ae9de6b669b406bf24e8"
+    manifest_sha256 "3589aab69563ed6cc5fa4ea433e3d3b9a01ab5673cb6b4bf05f3778baecbe66c"
+    sha256 cellar: :any, arm64_golden_gate: "ad641ecdad18785111bdb66b1b4640f9d0bb45ef4fca3aea611e9dbc6efce6d8"
+    sha256 cellar: :any, arm64_tahoe:       "fe698c5e4735687ade5f2e7c36fa498e7e94037f47463dcae03856a1fdd0d1e1"
+    sha256 cellar: :any, arm64_sequoia:     "4bc45847b84e7bf714d0482acb1f8aa5ad81089af94686907ad80bdf9e3f77a6"
+    sha256 cellar: :any, arm64_linux:       "79d42fc6eee4d323a65e4192d9acaafde89ada253f0bfe4337823b9b95842f21"
+    sha256 cellar: :any, x86_64_linux:      "0b94aa9d5c72f016cf02041e2b9118f8249a2b106a2035347b4e57536d86648a"
   end
 
   depends_on "cmake" => :build
@@ -28,7 +28,7 @@ class Qca < Formula
   depends_on "gnupg"
   depends_on "libgcrypt"
   depends_on "nss"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pkcs11-helper"
   depends_on "qt5compat"
   depends_on "qtbase"
@@ -45,9 +45,11 @@ class Qca < Formula
     cause "Requires C++20"
   end
 
+  deny_network_access!
+
   def install
     if OS.mac? && DevelopmentTools.clang_build_version <= 1400
-      ENV.append "LDFLAGS", "-L#{Formula["llvm"].opt_lib}/c++ -L#{Formula["llvm"].opt_lib}/unwind -lunwind"
+      ENV.append "LDFLAGS", "-L#{formula_opt_lib("llvm")}/c++ -L#{formula_opt_lib("llvm")}/unwind -lunwind"
     end
 
     ENV["QC_CERTSTORE_PATH"] = Formula["ca-certificates"].pkgetc/"cert.pem"

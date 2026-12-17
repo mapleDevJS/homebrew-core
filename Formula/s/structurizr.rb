@@ -1,17 +1,17 @@
 class Structurizr < Formula
   desc "Software architecture models as code"
   homepage "https://structurizr.com/"
-  url "https://github.com/structurizr/structurizr/archive/refs/tags/v2026.03.06.tar.gz"
-  sha256 "5b47d506ff4735bd2d52d5aedb546e1711a50c9042f6bfdc02e3f5dc2d1f91e8"
+  url "https://github.com/structurizr/structurizr/archive/refs/tags/v2026.10.26.tar.gz"
+  sha256 "cf841dec442e4cb4970ce3bb692eacc55e8e29cb755a4e557091d8d5e575beea"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "23b6747d7dcc0469f809c9cdcf28403fe30c92cd6bf59bc7de8a221188f4d5f3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e6118c897d07fae4aa3cae44b100ef7db432444d11c9f3d2b7533597c8982abd"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cf6b43f2a15abeb2d2abcd9ba6fc14ac2dfe303231ac80a1eddfaf8262cb0cfd"
-    sha256 cellar: :any_skip_relocation, sonoma:        "dfe13f558fbd106fe14e7ec7bfd3536edbda012387df1c2935161ee5d1c78925"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2d0bc4f4c9a693a31d2e381461324b65c5f3e874881e9d9a871748b1fab45693"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "bcd73da1fcfdd759004803edd2f2f49617860e30508ed277548b7e7de1f6a8f4"
+    manifest_sha256 "aa18da3d061c5a48c3c085a0a7eb9ca9009ac3e01836440d34766fc0b6937988"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d90e0bc830044703d251452daa61d0574c01d326f2baaf4d0b5664db38094cf4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d90e0bc830044703d251452daa61d0574c01d326f2baaf4d0b5664db38094cf4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d90e0bc830044703d251452daa61d0574c01d326f2baaf4d0b5664db38094cf4"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e29af0bab627d6a7e2d1f6a6fe30f86481ee390ac5fccf9596eb1835000b3da7"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "e29af0bab627d6a7e2d1f6a6fe30f86481ee390ac5fccf9596eb1835000b3da7"
   end
 
   depends_on "maven" => :build

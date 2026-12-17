@@ -1,8 +1,8 @@
 class Calc < Formula
   desc "Arbitrary precision calculator"
   homepage "http://www.isthe.com/chongo/tech/comp/calc/"
-  url "https://github.com/lcn2/calc/archive/refs/tags/v2.16.1.2.tar.gz"
-  sha256 "cb5b0576c3d206ed55b6929cc3a1ebc5afedbfdc70d528274cbac8e650c56d77"
+  url "https://github.com/lcn2/calc/archive/refs/tags/v2.17.0.2.tar.gz"
+  sha256 "12471c2c23ae6b8a010be7472ef58e877a94022bd2e8c172cb60bede98b6417f"
   license "LGPL-2.1-or-later"
   head "https://github.com/lcn2/calc.git", branch: "master"
 
@@ -12,12 +12,12 @@ class Calc < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "f481b5265878ae4d158320b74275baaa57265b3c9e04a546935792f95624ddb8"
-    sha256 arm64_sequoia: "304fd017949b04a0df257d62e7b5705c32c5bc70a6d4b79238b0232442a9d92f"
-    sha256 arm64_sonoma:  "eee19c041e17491d0f192950d7e1dd0726dbcc7ef1f68e848fce9c5affc7460e"
-    sha256 sonoma:        "6aa4af49e85b6e11394ead0c9ca3574638809b12c2db96f2886e6379a9b21133"
-    sha256 arm64_linux:   "720d3c2070a317cad9a01e76427644bf9c318b5749444967df4688494b71269c"
-    sha256 x86_64_linux:  "d38bf2e1f599b1d351d013276e37ec6d87f8dc999d8b2effaaabe5145fb72392"
+    manifest_sha256 "97b50996e251b4c9fd4fbd0c95b1991bd8f3d6a1de377ca424e4af8453b2733c"
+    sha256 arm64_golden_gate: "0edf5361bf3a7a3e59c5cf28cb131be9d56404567909df0ac5d8ba6f1a30db74"
+    sha256 arm64_tahoe:       "2b97b124467e1165ac167933d6c4c8da8ba8bb41affba09d02ecd7cbabe0030a"
+    sha256 arm64_sequoia:     "3dc9dfbf237fd68855b2f611bf671054fbdd38fb78b9d357ecc5792c4d0f8ee8"
+    sha256 arm64_linux:       "045ffa26795a0462d71f3538e3caa7285f4709b2f69bd75a189c3aa04141697d"
+    sha256 x86_64_linux:      "7f75a8453e4f35233aefc1d1541a584fe8baa5741229c9eff9bc860176bbc623"
   end
 
   depends_on "readline"
@@ -25,6 +25,8 @@ class Calc < Formula
   on_linux do
     depends_on "util-linux" # for `col`
   end
+
+  deny_network_access!
 
   def install
     ENV.deparallelize
@@ -39,7 +41,7 @@ class Calc < Formula
       "CALC_INCDIR=#{include}/calc",
       "CALC_SHAREDIR=#{pkgshare}",
       "USE_READLINE=-DUSE_READLINE",
-      "READLINE_LIB=-L#{Formula["readline"].opt_lib} -lreadline",
+      "READLINE_LIB=-L#{formula_opt_lib("readline")} -lreadline",
       "READLINE_EXTRAS=-lhistory -lncurses",
     ]
     args << "INCDIR=#{MacOS.sdk_path}/usr/include" if OS.mac?

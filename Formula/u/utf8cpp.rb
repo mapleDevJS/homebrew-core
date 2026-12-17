@@ -1,17 +1,20 @@
 class Utf8cpp < Formula
   desc "UTF-8 with C++ in a Portable Way"
   homepage "https://github.com/nemtrif/utfcpp"
-  url "https://github.com/nemtrif/utfcpp/archive/refs/tags/v4.0.9.tar.gz"
-  sha256 "397a9a2a6ed5238f854f490b0177b840abc6b62571ec3e07baa0bb94d3f14d5a"
+  url "https://github.com/nemtrif/utfcpp/archive/refs/tags/v5.0.1.tar.gz"
+  sha256 "e9f2bf7fa5f6a0729cbdb9084658951a05016962c223924b956b1f0f1f607942"
   license "BSL-1.0"
   version_scheme 1
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "5e326ac5dcf874a01fe9feab70c26db351f7cf272b07c127f8af2aca5dd98e72"
+    manifest_sha256 "8e1aa99ef3d56e5f7582530e6f1d56453d9b8f44323cefc8a68017c00384b90a"
+    sha256 cellar: :any_skip_relocation, all: "f64444fb1d01e7ca8c9e24c96b86986c28f47ec1bd8342ab36126705c8ed3e27"
   end
 
   depends_on "cmake" => [:build, :test]
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

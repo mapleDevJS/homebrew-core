@@ -1,8 +1,8 @@
 class Istioctl < Formula
   desc "Istio configuration command-line utility"
   homepage "https://istio.io/"
-  url "https://github.com/istio/istio/archive/refs/tags/1.29.1.tar.gz"
-  sha256 "b99745fb1b32438807a66b3114ef914529ed21d7ac36f479c1a25ba703db728c"
+  url "https://github.com/istio/istio/archive/refs/tags/1.32.1.tar.gz"
+  sha256 "b7c0081986e782c44fc920d05eb3eb07809a8c61368e67f987d6982bcf21befb"
   license "Apache-2.0"
   head "https://github.com/istio/istio.git", branch: "master"
 
@@ -12,19 +12,24 @@ class Istioctl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fed25d036aa0c12385da48f2eef9f2b2e455f1f5a9d1932c3680f5af231f99ae"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1e7dd25658143461b39d0a2fbf5854e2434fb1a01f80ad46892d0c3babbba295"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "fd15631cc61ce6c12e4bd6162341ffdd8f19bca15c3a587c4c4c952f5f5f3c80"
-    sha256 cellar: :any_skip_relocation, sonoma:        "73360cec01a472bd3ee27f436b727cf2255d9c8c4a3a9986a2b672b7c48719e1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "98016f2f261e1a5b06904ff0e86db36d1404f043e386a08c0b1c2f269bfd0621"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e7d4140e59a831cc315828a74bba413886a7b3fd09575b279199ded3d87206fb"
+    manifest_sha256 "c4f9cda5d632ac5a09eaaf828bcd013c2a7fe7523092f26f6b2b4e2734be08ec"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "35cb39e61dffd9282fc96b8c343b7d0660bdb855bd13e0972931efc091720dd7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3b07d1f30fc7af6d7b18eda32c80eb6fa2be05fd25502d59bafe8bcc379041d1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6ea623f64c327ac1b6e27f30e218213770577587a071b438687e7ec5351040e2"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e5d2d955ac59c377d17b6738488b871041afbc371c5f9a8732b2c9d5443946c2"
+    sha256 cellar: :any,                 x86_64_linux:      "936d12368c8536b6d81542e9b5de578b085c17ebd820cc86126be96298c58d73"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X istio.io/istio/pkg/version.buildVersion=#{version}
       -X istio.io/istio/pkg/version.buildGitRevision=#{tap.user}
       -X istio.io/istio/pkg/version.buildStatus=#{tap.user}

@@ -1,19 +1,20 @@
 class Gssdp < Formula
   desc "GUPnP library for resource discovery and announcement over SSDP"
   homepage "https://wiki.gnome.org/GUPnP/"
-  url "https://download.gnome.org/sources/gssdp/1.6/gssdp-1.6.4.tar.xz"
-  sha256 "ff97fdfb7f561d3e6813b4f6a2145259e7c2eff43cc0e63f3fd031d0b6266032"
+  url "https://download.gnome.org/sources/gssdp/1.6/gssdp-1.6.6.tar.xz"
+  sha256 "767d2275254ce0efeaeac64419ff9f4f0ad470d134ef672f5c556b2abb786bcb"
   license "LGPL-2.1-or-later"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "757813a4572ec251ec2b0b5d08fac402448d7eb07e798f4ddae34beafb4dd786"
-    sha256 cellar: :any, arm64_sequoia: "ebe88f533fe10a5c8bcd40124a1eba3be1fb2d7b1f519b8d52c8e5d72de9a252"
-    sha256 cellar: :any, arm64_sonoma:  "583257d286536b6fbb04901b527beeb0782578c667e13cf9fa943bb59bde6a36"
-    sha256 cellar: :any, arm64_ventura: "259745694e0f5e9ec0cf3590c2e2e7cfb5ef85a606be7b5399a0e5af5cbaff47"
-    sha256 cellar: :any, sonoma:        "bc05bf33af411e1488903ff6cd774eef71232b4ac8da91bbcab9089ccbef0c16"
-    sha256 cellar: :any, ventura:       "e2a98e88c932592c7dc25135c1d142159531c5c247621eae87d01ddaefe9b1e4"
-    sha256               arm64_linux:   "30d8f9d8c169ad2f144275e2d20a6594aed7532e8050f236dd0ccf208e6a1392"
-    sha256               x86_64_linux:  "912c3889c750253f08a991711db1d2cf6cfa44e99933d733c7441d42665251c3"
+    manifest_sha256 "daa7df85a086c0c0e442ff8e77726f396431cf9a98b56bba360385107a0fddd5"
+    sha256 cellar: :any, arm64_golden_gate: "e193e87206ffddd6b3c50aecdb66ad41dd246d9f03ecae3f23cf6a4d025e53ff"
+    sha256 cellar: :any, arm64_tahoe:       "4e0ed096a873cd3c8ccc2407bad5c975aa3b6cbb3e54e309f3457dc779efc926"
+    sha256 cellar: :any, arm64_sequoia:     "f23aacffe48fc74672e44f272db8f929911725b0cd6d54b5069b665847825dc3"
+    sha256 cellar: :any, arm64_sonoma:      "f151fbe7b2f92e07dc7768691dddbe2cb5a84cbf6613f7394c571dddbb8ded23"
+    sha256 cellar: :any, sonoma:            "3ae47d87ad29f55685a8eb12eccbf29ef39c9f44b4f5d857875b2befd6bc92c0"
+    sha256               arm64_linux:       "d8f578ef049a3a68fe2a094d8cd6847903a1cd7611ad59534d908ce04374265e"
+    sha256               x86_64_linux:      "a219300565d729549e5774cc58eda097008db267c981d647fc6fbc461a0d73be"
   end
 
   depends_on "gobject-introspection" => :build
@@ -30,6 +31,8 @@ class Gssdp < Formula
   on_macos do
     depends_on "gettext"
   end
+
+  deny_network_access!
 
   def install
     ENV.prepend_path "XDG_DATA_DIRS", HOMEBREW_PREFIX/"share"

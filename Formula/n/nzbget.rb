@@ -1,24 +1,31 @@
 class Nzbget < Formula
   desc "Binary newsgrabber for nzb files"
   homepage "https://nzbget.com"
-  url "https://github.com/nzbgetcom/nzbget/archive/refs/tags/v26.0.tar.gz"
-  sha256 "9b683ce96d7a2e5e702a169e3fbfd16824cfe0ce8ed887c76cc25a574f69c9cd"
   license "GPL-2.0-or-later"
   head "https://github.com/nzbgetcom/nzbget.git", branch: "develop"
 
+  stable do
+    url "https://github.com/nzbgetcom/nzbget/archive/refs/tags/v26.3.tar.gz"
+    sha256 "3a6a2a7c8bf5e7156dacb563e76d65df4aa53390e24040115c4406771ec3a19b"
+
+    # Backport const-correctness changes from
+    # https://github.com/nzbgetcom/nzbget/commit/f81d3f4de58fbfae9e0657a7eb3041ff6ab5adfd
+    patch :DATA
+  end
+
   bottle do
     rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "0ef5b4f7469e5631621c1ed63d84933f7352abc73b937864bef5daecf00fa087"
-    sha256 cellar: :any,                 arm64_sequoia: "64f66197a63d763cb07c3cdf1d7fc7b6700133ebb028aed7333838cee038b9ad"
-    sha256 cellar: :any,                 arm64_sonoma:  "c57ca253d74301155b648a4998f5ed5c24f878995ceaaf5142aefd1429ec18c5"
-    sha256                               sonoma:        "cfc0132db636459975d13d7670b11bc3be865932135ab4e4d079c1bfb9f55fea"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c5d6e7929ac4cafac423cee1b6429a3d2728b9973d512af8ef478437d4402c48"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5baf160d0c98f2e683488824e3ee822a58b6f5abaab36f6f820036d53931965a"
+    manifest_sha256 "e41e6a25a0001be9b4e54b84a8a0d5440856e1c5fe126d372ce19cce18374870"
+    sha256 cellar: :any, arm64_golden_gate: "d6cd2be80c4eed77d5eedaaa2749fadca1255e924def4ac12507e0664b1ecf94"
+    sha256 cellar: :any, arm64_tahoe:       "928e9f4486cf45d1806ef6dee8a99d6de7f38c656217c5c9b51ed7ca8e3b8d3a"
+    sha256 cellar: :any, arm64_sequoia:     "2e962f0bf0eefbcf4dd5e914b14a38f884cee57fa283903276e4310c6cea12f9"
+    sha256 cellar: :any, arm64_linux:       "635e164164e9a637190c8ccec96ce07d7c603c724355451edf5abe2e71ee31fa"
+    sha256 cellar: :any, x86_64_linux:      "e6e92c83062f465de2123529aecac0e28c691b15310d262a31e514994cefac32"
   end
 
   depends_on "cmake" => :build
   depends_on "boost"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "sevenzip"
 
   uses_from_macos "libxml2"
@@ -66,3 +73,23 @@ class Nzbget < Formula
     system bin/"nzbget", "-Q", "-c", etc/"nzbget.conf"
   end
 end
+
+__END__
+diff --git a/daemon/connect/TlsSocket.cpp b/daemon/connect/TlsSocket.cpp
+index 686032984..241832ddd 100644
+--- a/daemon/connect/TlsSocket.cpp
++++ b/daemon/connect/TlsSocket.cpp
+@@ -258,11 +258,11 @@ bool TlsSocket::ValidateCert()
+ 		if (common_name_loc >= 0)
+ 		{
+ 			// Extract the CN field
+-			X509_NAME_ENTRY* common_name_entry = X509_NAME_get_entry(X509_get_subject_name(cert.get()), common_name_loc);
++			const X509_NAME_ENTRY* common_name_entry = X509_NAME_get_entry(X509_get_subject_name(cert.get()), common_name_loc);
+ 			if (common_name_entry != nullptr)
+ 			{
+ 				// Convert the CN field to a C string
+-				ASN1_STRING* common_name_asn1 = X509_NAME_ENTRY_get_data(common_name_entry);
++				const ASN1_STRING* common_name_asn1 = X509_NAME_ENTRY_get_data(common_name_entry);
+ 				if (common_name_asn1 != nullptr)
+ 				{
+ 					certHost = ASN1_STRING_get0_data(common_name_asn1);

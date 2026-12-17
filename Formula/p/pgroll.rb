@@ -1,28 +1,35 @@
 class Pgroll < Formula
   desc "Postgres zero-downtime migrations made easy"
   homepage "https://pgroll.com"
-  url "https://github.com/xataio/pgroll/archive/refs/tags/v0.16.1.tar.gz"
-  sha256 "10130a21ec97eed79e2adfc933e4652932694d06cef5d4aace6f04a3461a924e"
+  url "https://github.com/xataio/pgroll/archive/refs/tags/v0.16.3.tar.gz"
+  sha256 "28531c0021773e82867c7d0df8859d4fc2eadfc444c6e451f39c58265c9c2a69"
   license "Apache-2.0"
   head "https://github.com/xataio/pgroll.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "613fa928565d4ed0c5d4d0811f2b5d216eda6bb51c7ffdc0289115d6b94c2dcb"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b4b0d954f87a75ea80ff468b13a95ca0c2fb32b461cb4fe87fb3fc0e1dec5d7a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9971a6553c2f17e889a1ca1ed0fb319c039e9acc125ad2ac9c6d9908f54c5467"
-    sha256 cellar: :any_skip_relocation, sonoma:        "cbd5116889f85fdd4faf7af01310926f662ba86127cc3025354d07d778adffb7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7070edf104264980fa5cc5269e4d9ed6eef503d5fd3e8cf7836a080685ec555b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c01a2858ba6cb267d8e9f2d318d6f300d1db8cf7fe115a8b205d3e31d529a156"
+    manifest_sha256 "97fc91925a2fcfae3276383230d466c525b8011f88e31ff4108e6b1948c46576"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e416b3be5b7a6b97fe695570b6d368f8fb3f14a472d770e7d13bccefdd766366"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4119e292ff7bb8f544116391f3b4b56e974b2df840e52e790084afd98f417bc5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "258f31882d431af6aacf8c34ca71a39972c2c1ad8943e7974d12ecdf6e0086ad"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "7ee13cf6d6cab105d1c4f22cb23c6d7861c79bb7b25972f818eee8a831035968"
+    sha256 cellar: :any,                 arm64_linux:       "f60dca2d7c789ceb06a6fd1aa62f52cb110e82210bdfa9627f9961f6657afb98"
+    sha256 cellar: :any,                 x86_64_linux:      "c4b8470bd3a8a490068e1569c6816e4befaf8099fe1431f92ff4781f4dd40c15"
   end
 
   depends_on "go" => :build
-  depends_on "postgresql@18" => :test
+  depends_on "postgresql@19" => :test
   depends_on "libpg_query"
+
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["CGO_ENABLED"] = "1"
 
-    ldflags = "-s -w -X github.com/xataio/pgroll/cmd.Version=#{version}"
+    ldflags = "-X github.com/xataio/pgroll/cmd.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"pgroll", shell_parameter_format: :cobra)
@@ -35,16 +42,13 @@ class Pgroll < Formula
 
     cp_r pkgshare/"01_create_tables.yaml", testpath
     ENV["LC_ALL"] = "C"
+    ENV["PGDATA"] = testpath/"test"
 
-    postgresql = Formula["postgresql@18"]
-    pg_ctl = postgresql.opt_bin/"pg_ctl"
+    pg_ctl = formula_opt_bin("postgresql@19")/"pg_ctl"
     port = free_port
 
-    system pg_ctl, "initdb", "-D", testpath/"test"
-    (testpath/"test/postgresql.conf").write <<~EOS, mode: "a+"
-      port = #{port}
-    EOS
-    system pg_ctl, "start", "-D", testpath/"test", "-l", testpath/"log"
+    system pg_ctl, "initdb", "--options=-c port=#{port}"
+    system pg_ctl, "start", "--log=#{testpath}/log"
 
     begin
       pg_uri = "postgres://#{ENV["USER"]}@localhost:#{port}/postgres?sslmode=disable"
@@ -58,7 +62,7 @@ class Pgroll < Formula
       complete_output = shell_output("#{bin}/pgroll --postgres-url #{pg_uri} complete 2>&1")
       assert_match "Migration successful", complete_output
     ensure
-      system pg_ctl, "stop", "-D", testpath/"test"
+      system pg_ctl, "stop"
     end
   end
 end

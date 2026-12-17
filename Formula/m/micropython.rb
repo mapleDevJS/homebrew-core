@@ -1,24 +1,27 @@
 class Micropython < Formula
   desc "Python implementation for microcontrollers and constrained systems"
   homepage "https://www.micropython.org/"
-  url "https://github.com/micropython/micropython/releases/download/v1.27.0/micropython-1.27.0.tar.xz"
-  sha256 "9874b20646c3bbe81d524f779a16875e5d088b7065e175ffd2aa2a02f50573c9"
+  url "https://github.com/micropython/micropython/releases/download/v1.29.0/micropython-1.29.0.tar.xz"
+  sha256 "d925a7c664e79a2bdf3dfcb285ba5e2237041cc35a0bd4ee573b6c5711efeca0"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5392dcf56b201508f151c1a149296b693aa9f91fb48478365c967cf5351fc257"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e27ce56e280a609a42f302ffa2ece5ba1dde88e70b3713c02096cca7f0c0e8d2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "484b01b9e68a5ae8d6826ef89494d3a7d96065b74349a0eb334584dfc106efa1"
-    sha256 cellar: :any_skip_relocation, tahoe:         "df392e2818faded81b4596d98073a2ace572493f081337b0c861021124b3f4b4"
-    sha256 cellar: :any_skip_relocation, sequoia:       "018c5e63b1d8c8b180fd9e7f512e0e372715a2314deea95daa38ddedcaae1c87"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e7fd12774208d0d5578bb9b2bf69b271b54edf3aaf6f5332134555d1209dd7a0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "501a9d4456b62405f9be50f9774e3213afc0b17d2164eaade991ea0c7329585b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5be6aa91a71cb44c4e7a312e81452450428587cb04b4f0051ff163c5a6731758"
+    manifest_sha256 "9432817a91f399bc162e854b34bcbb69a0edb4ecd5abedde735e1e1a8b7178e1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6907d511cdd5e334bcc8e20e06fe661bac2c30607de06871de7b409ef12366a4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "94590668f87b4e8c68591b0ebaefa7ec7aa739082a66abfc87327fb40e188046"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e753189ff0d5b5b8c23c5d586d466ea195ed0fd54c6ce396791d7da063c657d7"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "be511518e1ed503262886c4ed7a50c712b722f0878bd5462ff4bc6d244c7cab8"
+    sha256 cellar: :any_skip_relocation, sequoia:           "a4c6635bd2a429043a64ff3416a03cd162c8513eaf45f1edf47d417ded3846b7"
+    sha256 cellar: :any_skip_relocation, sonoma:            "c478690e086c6e89447463ab23e7368cb6ef7a41f244dc32b696579289a6452f"
+    sha256 cellar: :any,                 arm64_linux:       "5c38fe5e92841b7e294bc1d17e1e37cd1279a3cd0a68215bd1c91b9dbf240831"
+    sha256 cellar: :any,                 x86_64_linux:      "7cf32cd611e2cad51408a2daaa974a105868f36e85a3e2c43706a7c6efc9d556"
   end
 
   depends_on "pkgconf" => :build
   uses_from_macos "libffi"
   uses_from_macos "python" # Requires libffi v3 closure API
+
+  deny_network_access!
 
   def install
     system "make", "-C", "ports/unix", "install", "PREFIX=#{prefix}"

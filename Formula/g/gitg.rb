@@ -1,10 +1,9 @@
 class Gitg < Formula
   desc "GNOME GUI client to view git repositories"
   homepage "https://wiki.gnome.org/Apps/Gitg"
-  url "https://download.gnome.org/sources/gitg/44/gitg-44.tar.xz"
-  sha256 "342a31684dab9671cd341bd3e3ce665adcee0460c2a081ddc493cdbc03132530"
+  url "https://download.gnome.org/sources/gitg/50/gitg-50.tar.xz"
+  sha256 "331216a86920cd4e8ab9b0036e63cecb3e1a1d1162c61aa31bd6924e985a8154"
   license "GPL-2.0-or-later"
-  revision 8
 
   livecheck do
     url :stable
@@ -12,12 +11,15 @@ class Gitg < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "7e0c120472cfb2223b7615d56e431e51a865850aa768160458f27c8b0e8ba30a"
-    sha256 arm64_sequoia: "6d64e919f7a876eb31d1f3e21b5d2122a7848d85c7255c58cebc041c2ca0d76b"
-    sha256 arm64_sonoma:  "f039601407fbfc1a05514dad5ca9554fc7579b896f0295e96d2600d9f84b1089"
-    sha256 sonoma:        "b010e10497311ebb97003411fc0bb89e6ba1f0d65369ce9f7d0a47c6ee99cbd6"
-    sha256 arm64_linux:   "175fd3c4967bc7c203ffccf8a49b95c918f238d4c586194131c3f2307c9d38cf"
-    sha256 x86_64_linux:  "9367ce2434837207a786ae3faaec0362f577fe08d8820bf02436d0d01ce5572d"
+    rebuild 1
+    manifest_sha256 "8e4640f28a3439836c9c9a5563b31293c0ce25ca828d532820814163480fb391"
+    sha256 arm64_golden_gate: "cf8bbcbdcf258286243965dea44f4ce5e049f5366f4b4373420ecc75909c749e"
+    sha256 arm64_tahoe:       "758cebd9f9840d9442de01e5a2bc5e81578a8c64e138f58b239059e886554328"
+    sha256 arm64_sequoia:     "08f44f87de55735b7c2fc3d1b746f5665424272c989ff4ee36daf7687a6d9d4d"
+    sha256 arm64_sonoma:      "a0ff5c6d15c3888ed58cb2e48e0596991ea7935174d89038c7b5dff4931654a3"
+    sha256 sonoma:            "225d5ac61e02754ebcac9aac3fd1791dcea6722a287fd0bb5a869249b6e43190"
+    sha256 arm64_linux:       "70ebb27ddc945b5bcdb1f016383363dc190deaf90f5445e9b0aa44ae5ba1e49a"
+    sha256 x86_64_linux:      "915657a8a8e1ce9b86adfd7b8397ccf41e915166c5180d6b28b794b3028173e9"
   end
 
   depends_on "gettext" => :build # for `msgfmt`
@@ -52,9 +54,25 @@ class Gitg < Formula
     depends_on "gettext"
   end
 
+  # Fix build with newer GCC rejecting an invalid ESC universal character name
+  patch do
+    url "https://gitlab.gnome.org/GNOME/gitg/-/commit/22db29e9069042b4e5c07ee496c62c8c63e9b7d5.diff"
+    sha256 "570f15ebcf61ff7779ad638120a6542b0f045272c77a5b185a27d2c50f2d3a18"
+    type :backport
+    resolves "https://gitlab.gnome.org/GNOME/gitg/-/merge_requests/410"
+  end
+
+  deny_network_access!
+
   def install
     # Work-around for build issue with Xcode 15.3: https://gitlab.gnome.org/GNOME/gitg/-/issues/465
     ENV.append_to_cflags "-Wno-incompatible-function-pointer-types" if DevelopmentTools.clang_build_version >= 1500
+
+    # Drop girepository-1.0 typelib loading (Python loader only, disabled here)
+    # as it conflicts with libpeas 1.38's girepository-2.0.
+    inreplace "gitg/gitg-plugins-engine.vala" do |s|
+      s.gsub!(/\t\tvar repo = Introspection\.Repository.*?\n\t\tcatch \(Error e\)\n\t\t\{.*?return;\n\t\t\}\n/m, "")
+    end
 
     ENV["DESTDIR"] = "/"
     system "meson", "setup", "build", "-Dpython=false", *std_meson_args
@@ -62,9 +80,9 @@ class Gitg < Formula
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system "#{Formula["glib"].opt_bin}/glib-compile-schemas", "#{HOMEBREW_PREFIX}/share/glib-2.0/schemas"
-    system "#{Formula["gtk+3"].opt_bin}/gtk3-update-icon-cache", "-f", "-t", "#{HOMEBREW_PREFIX}/share/icons/hicolor"
+  post_install_steps do
+    compile_gsettings_schemas
+    update_gtk_icon_cache
   end
 
   test do
@@ -80,7 +98,7 @@ class Gitg < Formula
       }
     C
 
-    ENV.prepend_path "PKG_CONFIG_PATH", Formula["libgit2"].opt_lib/"pkgconfig"
+    ENV.prepend_path "PKG_CONFIG_PATH", formula_opt_lib("libgit2")/"pkgconfig"
     flags = shell_output("pkgconf --cflags --libs libgitg-1.0").chomp.split
     system ENV.cc, "test.c", "-o", "test", *flags
     system "./test"

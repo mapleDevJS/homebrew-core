@@ -1,10 +1,9 @@
 class Fail2ban < Formula
   desc "Scan log files and ban IPs showing malicious signs"
   homepage "https://www.fail2ban.org/"
-  url "https://github.com/fail2ban/fail2ban/archive/refs/tags/1.1.0.tar.gz"
-  sha256 "474fcc25afdaf929c74329d1e4d24420caabeea1ef2e041a267ce19269570bae"
+  url "https://github.com/fail2ban/fail2ban/archive/refs/tags/1.1.1.tar.gz"
+  sha256 "4be0ea0488e32de260058462a44a040f0542cd26a9fb6fa6d2514f9dd8ec1609"
   license "GPL-2.0-or-later"
-  revision 2
   head "https://github.com/fail2ban/fail2ban.git", branch: "master"
 
   livecheck do
@@ -13,28 +12,20 @@ class Fail2ban < Formula
   end
 
   bottle do
-    rebuild 3
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "677ea8041843e75cde2773a39155890cc3612fb584411d85316538caf4193168"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "677ea8041843e75cde2773a39155890cc3612fb584411d85316538caf4193168"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "677ea8041843e75cde2773a39155890cc3612fb584411d85316538caf4193168"
-    sha256 cellar: :any_skip_relocation, sonoma:        "cf820863820ce92f23210ed7a2a390ab1cbe86f67db6f68c911e1d11670dad3e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5684265cee6688d49e34a7bc00c529bad87825df415a613b300cf91735e6e53c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5684265cee6688d49e34a7bc00c529bad87825df415a613b300cf91735e6e53c"
+    rebuild 1
+    manifest_sha256 "274a9621ce43ff17c40070a722ad5dcd7892cb96d297315d98fa25b10826daa0"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c341041f3941e1b5d1e9ab68f5b18e4707f88e91e9e8da2e404075dbb3b5f2c6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c341041f3941e1b5d1e9ab68f5b18e4707f88e91e9e8da2e404075dbb3b5f2c6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c341041f3941e1b5d1e9ab68f5b18e4707f88e91e9e8da2e404075dbb3b5f2c6"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "044e488e28be6c12bd14a17d4abe37e6041b86d96dfe570a79266f0e6947fbf4"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "044e488e28be6c12bd14a17d4abe37e6041b86d96dfe570a79266f0e6947fbf4"
   end
 
+  depends_on "python-setuptools" => :build
   depends_on "sphinx-doc" => :build
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
-  # Drop distutils: https://github.com/fail2ban/fail2ban/pull/3728
-  patch do
-    url "https://github.com/fail2ban/fail2ban/commit/a763fbbdfd6486e372965b4009eb3fe5db346718.patch?full_index=1"
-    sha256 "631ca7e59e21d4a9bbe6adf02d0b1ecc0fa33688d145eb5e736d961e0e55e4cd"
-  end
-
-  def python3
-    deps.map(&:to_formula)
-        .find { |f| f.name.start_with?("python@") }
-  end
+  deny_network_access!
 
   def install
     Pathname.glob("config/paths-*.conf").reject do |pn|
@@ -43,6 +34,13 @@ class Fail2ban < Formula
 
     # Replace paths in config
     inreplace "config/jail.conf", "before = paths-debian.conf", "before = paths-osx.conf"
+
+    # 1.1.1 moved the default `banaction` into the platform paths files dropped
+    # above, so restore the defaults upstream commented out to keep configs valid
+    inreplace "config/jail.conf" do |s|
+      s.gsub! "#banaction = iptables-multiport", "banaction = iptables-multiport"
+      s.gsub! "#banaction_allports = iptables-allports", "banaction_allports = iptables-allports"
+    end
 
     # Replace hardcoded paths
     inreplace_etc_var(Pathname.glob("config/{action,filter}.d/**/*").select(&:file?), audit_result: false)
@@ -59,9 +57,9 @@ class Fail2ban < Formula
       s.gsub! "platform_system in ('linux',", "platform_system in ('linux', 'darwin',"
     end
 
-    system python3.opt_libexec/"bin/python", "-m", "pip", "install", *std_pip_args(build_isolation: true), "."
+    system python3, "-m", "pip", "install", *std_pip_args, "."
     # Fix symlink broken by python upgrades
-    ln_sf python3.opt_libexec/"bin/python", bin/"fail2ban-python"
+    ln_sf python3, bin/"fail2ban-python"
     etc.install (prefix/"etc").children
 
     # Install docs

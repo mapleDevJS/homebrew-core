@@ -1,9 +1,10 @@
 class Armadillo < Formula
   desc "C++ linear algebra library"
   homepage "https://arma.sourceforge.net/"
-  url "https://downloads.sourceforge.net/project/arma/armadillo-15.2.4.tar.xz"
-  sha256 "bb03a16da6b2cca43962b65a2890faf4e6b16607220cf60270436a11e09e6f46"
+  url "https://downloads.sourceforge.net/project/arma/armadillo-15.8.1.tar.xz"
+  sha256 "16f3248cb9c6479ee99e0e7e8e50a1b2f9597b1a0a7190861a7552b8516263a2"
   license "Apache-2.0"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -11,18 +12,20 @@ class Armadillo < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8e90fcc27881c4c0fd2fbdc18d40e7f0dd3d3e78f7e00e97afe88d1826bea7b3"
-    sha256 cellar: :any,                 arm64_sequoia: "b59b82996fa2f7e515367298e89c2e8f766468fa59d12b418110f050d5f946e2"
-    sha256 cellar: :any,                 arm64_sonoma:  "ff019baa3b8931954b1ff80a33726fe905c07374d5410749dcced8918ba34f08"
-    sha256 cellar: :any,                 sonoma:        "b044572101ba8802a95f00a705ef1d78ae65233a2907502934799521f718d2a7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5386633bf0ec3ed2ba7e99b556532507832983e1e35a143359a71fc8cce1fc9a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3a3f9de2cf0d522cc5e2cdc833d703f91c4dc774f51d94f29855225151afe6b5"
+    manifest_sha256 "fbe9b0608351ec59e827fc1d825d1e07db215d315c8a61f58756dd7fb95fe1b4"
+    sha256 cellar: :any, arm64_golden_gate: "528dba9cd7758b07e640e1e6ac8b0283c0b7e636986ed2dcc2ce2fda114a9043"
+    sha256 cellar: :any, arm64_tahoe:       "51faea78fa88e051cc0086748e7cc07c8ddc38211653c1ac833f8e879389674b"
+    sha256 cellar: :any, arm64_sequoia:     "afe5d772e788f3f32c74d62086307ba13b153c508ae087431958876d61cd0cb6"
+    sha256 cellar: :any, arm64_linux:       "01b665b25916b82dffff5802053d86464e6c1d95ca3f375082e689f46e3abc02"
+    sha256 cellar: :any, x86_64_linux:      "c7255fcc90fcbb72f341591ff40517a2db9d96c64903a4975120a962b81c78e5"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "arpack"
   depends_on "openblas"
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DALLOW_OPENBLAS_MACOS=ON", *std_cmake_args

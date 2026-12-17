@@ -1,15 +1,17 @@
 class MlxC < Formula
   desc "C API for MLX"
   homepage "https://ml-explore.github.io/mlx-c/build/html/index.html"
-  url "https://github.com/ml-explore/mlx-c/archive/refs/tags/v0.6.0.tar.gz"
-  sha256 "6ec2eab86ed3ce661c0d9b834027870651546138b7b4470fa8ef5533498c79aa"
+  url "https://github.com/ml-explore/mlx-c/archive/refs/tags/v0.8.0.tar.gz"
+  sha256 "ea6251d37968ec3a7975982d2eb38b008ee2a6bfa75bee1132cae178a39765e2"
   license "MIT"
-  compatibility_version 1
+  revision 2
+  compatibility_version 3
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "99a5c7e3ef0c954f183a4d50b47f80654cfa5befd4f08616f8be47c0c5cb3094"
-    sha256 cellar: :any, arm64_sequoia: "b28ea774761c31eb6b0116ba146952d5fd6a3a8ae6e7b8381d3fca0b4af87e01"
-    sha256 cellar: :any, arm64_sonoma:  "70c199289ebbc065bc1d287f7e26d4be4bdc0f50146baaadce3f75137cbb7772"
+    manifest_sha256 "43c5000f99494a85d7079ba6ab7dcc1d452e38979a6b6f337790eeda28f793e5"
+    sha256 cellar: :any, arm64_golden_gate: "2d7e3651c914821fd4c73b53c6000811cc6f4496715f9c123f91014d9ac35a01"
+    sha256 cellar: :any, arm64_tahoe:       "05a3c339b4c92bbba1bd660d5976dbcecb692b2af495d18726084323bb75b968"
+    sha256 cellar: :any, arm64_sequoia:     "a468268e92edc14b6994e71b5e6002e39d12260717570bffa5486ffebc4c1e32"
   end
 
   depends_on "cmake" => :build
@@ -25,6 +27,16 @@ class MlxC < Formula
     build 1500
     cause "Requires C++20 support"
   end
+
+  # Support mlx 0.32.5, adding `window_size` to SDPA and `mlx_cuda_get_arch_list`
+  patch do
+    url "https://github.com/ml-explore/mlx-c/commit/c7fb7448013aa46ca8bc7b229426728433255377.patch?full_index=1"
+    sha256 "65f6208fc241290a0dfbe27879637a7078337514491330af321d1f0a01813e5c"
+    type :backport
+    resolves "https://github.com/ml-explore/mlx-c/pull/148"
+  end
+
+  deny_network_access!
 
   def install
     args = %w[

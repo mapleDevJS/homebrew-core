@@ -1,50 +1,70 @@
 class Nift < Formula
-  desc "Cross-platform open source framework for managing and generating websites"
+  desc "Fast dependency-aware website generator"
   homepage "https://nift.dev/"
-  url "https://github.com/nifty-site-manager/nsm/archive/refs/tags/v3.0.3.tar.gz"
-  sha256 "4900247b92e0ae0d124391ec710a38b322ae83170e2c39191f8ad497090ffd24"
+  url "https://github.com/nift-dev/nift/archive/refs/tags/v4.14.0.tar.gz"
+  sha256 "424b9ec8cf5d3b2e3574a901a38f0ac135776db762167528e928b8d5fde74767"
   license "MIT"
 
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+  end
+
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:    "cffde6265d86b958248a1f0acbb45874f3319a9fed29b5bac84afc5bd1f9799e"
-    sha256 cellar: :any,                 arm64_sequoia:  "ec431ecc4b58ffa4a1a11fee47560dacd95b7868b4a49510d760e63c5d509d69"
-    sha256 cellar: :any,                 arm64_sonoma:   "d956ac86be1b6ba12faa5fd44203b5528e7449118bf10529ccc92b9e99870cdd"
-    sha256 cellar: :any,                 arm64_ventura:  "a7b8a8bb2bae90045ea083bb172b1209c3a9afb6cd7c23dcb9daaacb33a8a5e3"
-    sha256 cellar: :any,                 arm64_monterey: "318f8e6c52625ac950dd133d0842f679b8fdfcfcf81291e7c62681dd9841833d"
-    sha256 cellar: :any,                 sonoma:         "be9f28e1d59a40c8f7eb2ef64706389a7e3983ecc884072c925fd4ea5f058d4a"
-    sha256 cellar: :any,                 ventura:        "c2261dd8442c08a37c268f6b5192abfed469b4edbde6bf640873a8db0f1c78f4"
-    sha256 cellar: :any,                 monterey:       "a72728301c2f93e669868c547353a2bc1cb09d68a8bd0a14ebeab4556877e2fc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "0fe98d910ca3b4ddaf7ba53a135e62cc0fb506aeae507482b0fc85af9f78eaf4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "a4ceda3cb7527a85aac01357fa0e8fe3a1adb2d8dc4be618b7e93cacd97e6754"
+    manifest_sha256 "7256901bb0509a10313df5475daf54b24bf023cd30b84d35ad0628b0c78fcff2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b8d3259358f4b1f0d8ae5ac38909a44aa0c27f6dfb1daf06947a0c42e6c6da26"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6a5f35667d5b9cbaceb7d9628895933b07124d8859218cc4fbae25c6ec541c2a"
+    sha256 cellar: :any,                 arm64_sequoia:     "48ff2cccb66236521e02155930a461ae0aff35706c8d115dab11b330734823c5"
+    sha256 cellar: :any,                 arm64_linux:       "131328ae3852da2b5e6113513314e8c5d9de081bd6a89c5d1deca22a6ccf1f5a"
+    sha256 cellar: :any,                 x86_64_linux:      "b8f87f11cdc8bc4bab97d147add662d1aa4489416af7ca536361554e8d05afbb"
   end
 
-  depends_on "luajit"
+  uses_from_macos "python" => :build
 
-  # Fix build on Apple Silicon by removing -pagezero_size/-image_base flags.
-  # TODO: Remove if upstream PR is merged and included in release.
-  # PR ref: https://github.com/nifty-site-manager/nsm/pull/33
+  on_sequoia :or_older do
+    depends_on "llvm"
+
+    fails_with :clang do
+      cause "floating-point `std::from_chars` requires macOS 26 libc++"
+    end
+  end
+
   patch do
-    url "https://github.com/nifty-site-manager/nsm/commit/00b3ef1ea5ffe2dedc501f0603d16a9a4d57d395.patch?full_index=1"
-    sha256 "c05f0381feef577c493d3b160fc964cee6aeb3a444bc6bde70fda4abc96be8bf"
+    url "https://github.com/nift-dev/nift/commit/ca04565f20c8c8b0b4c2e1f4707c485f6904369d.patch?full_index=1"
+    sha256 "935243c8885c69d194750b8657b096d0578184a87d4e855f08a622cf1f672094"
+    type :unofficial
+    resolves "https://github.com/nift-dev/nift/pull/4"
   end
 
-  # Fix to error: a template argument list is expected after a name prefixed by the template keyword
-  # PR ref: https://github.com/nifty-site-manager/nsm/pull/38
   patch do
-    url "https://github.com/nifty-site-manager/nsm/commit/d8a54c08a218d6f6823a4e76472708bdc94d1128.patch?full_index=1"
-    sha256 "534871043624b409c60d17e08a5e9917ad55ef245df6286d6ea00cc706b3e09f"
+    url "https://github.com/nift-dev/nift/commit/e18edb4a6bca80f56b4220934abcd42377e3d841.patch?full_index=1"
+    sha256 "f3483a2a4aecd08d438f5906fe482cd081695eddb7d986e77fce35b2460b7b8c"
+    type :unofficial
+    resolves "https://github.com/nift-dev/nift/pull/5"
   end
+
+  patch do
+    url "https://github.com/nift-dev/nift/commit/ce276b55b21d2c5c7dfaae399f25bcf3c6300138.patch?full_index=1"
+    sha256 "96c5258bbcc3fdc1bedce919f0c4fa83ae254607073829b1b5188aff96868c8c"
+    type :unofficial
+    resolves "https://github.com/nift-dev/nift/pull/6"
+  end
+
+  deny_network_access!
 
   def install
-    inreplace "Lua.h", "/usr/local/include", Formula["luajit"].opt_include
-    system "make", "BUNDLED=0", "LUAJIT_VERSION=2.1"
+    if OS.mac? && MacOS.version <= :sequoia
+      # Link LLVM's libc++ as the system one lacks floating-point `std::from_chars` before macOS 26
+      ENV.prepend_path "HOMEBREW_LIBRARY_PATHS", formula_opt_lib("llvm")/"c++"
+      inreplace "Makefile", /^CXXFLAGS \?= /, "\\0-D_LIBCPP_DISABLE_AVAILABILITY "
+    end
+
+    system "make"
     system "make", "install", "PREFIX=#{prefix}"
   end
 
   test do
-    mkdir "empty" do
-      system bin/"nsm", "init", ".html"
-      assert_path_exists testpath/"empty/output/index.html"
-    end
+    system bin/"nift", "init", "--ext=.html"
+    assert_path_exists testpath/"public/index.html"
   end
 end

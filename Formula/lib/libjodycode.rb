@@ -1,21 +1,31 @@
 class Libjodycode < Formula
   desc "Shared code used by several utilities written by Jody Bruchon"
   homepage "https://codeberg.org/jbruchon/libjodycode"
-  url "https://codeberg.org/jbruchon/libjodycode/archive/v4.1.2.tar.gz"
-  sha256 "a7085da591e0c314eb3442e7b258a6b6944e6978ecb2764ab33f3cb840f47ff4"
+  url "https://codeberg.org/jbruchon/libjodycode/archive/v4.2.tar.gz"
+  sha256 "eeb54fc50b9ebec4e43c954704e69f56c104fede67aaee9f375fbecbb87933b0"
   license "MIT"
+  compatibility_version 1
+
+  livecheck do
+    url "https://codeberg.org/api/v1/repos/jbruchon/libjodycode/releases"
+    strategy :json do |json|
+      json.filter_map { |tag| tag["tag_name"]&.delete_prefix("v") }
+    end
+  end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "cbf0084259a113c633054d13f127c2aadb4bb670a1016f020b92c21d9aa17ff2"
-    sha256 cellar: :any,                 arm64_sequoia: "f942693372181f793814c287c4187e2eb8bc44fc02f9ad9c0537693c496af973"
-    sha256 cellar: :any,                 arm64_sonoma:  "1df1a7a4d35139f0e3f1a45261ec1667688a21ebc34c9b00fbbc8866b445a560"
-    sha256 cellar: :any,                 sonoma:        "982e433a5603a6b091b884171edab27a4df399a641c55db26f98bf393593f6cc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b56b85c6feda4344b3b5609ff88f7391f48b9264dbbfbd3ad6ecc55038393060"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3f0585287d1de468c0e1f3ae89d22e78827f76c527baaed13424629c3d2e5ad0"
+    manifest_sha256 "801fbf33145ab77d9b0aafb60359581df7f4498ecde3b5e0f0743add3d24b5b6"
+    sha256 cellar: :any, arm64_golden_gate: "83e23477ee5a814cd9f6801c5d8fcad6161ba6dc1d941cfb620474a25eaa9176"
+    sha256 cellar: :any, arm64_tahoe:       "073330f62fd7c97addcf3b43fd146b401b9cc2801fc5fc44e7369f55f2b6c8af"
+    sha256 cellar: :any, arm64_sequoia:     "2431749499aabc426faa6f7108f5eea6b5112ed9160cf32232dc4a8e3e9bc9ed"
+    sha256 cellar: :any, arm64_linux:       "eb03e31193bda2be8b75368c1e26caaf364eed93271fbc4bf859993f2a0ac4b9"
+    sha256 cellar: :any, x86_64_linux:      "0b2096e2952453b9016c2f306361fef6ea335f5bdd07c04a7d47faf667f84dbb"
   end
 
   # These files used to be distributed as part of the jdupes formula
   link_overwrite "include/libjodycode.h", "share/man/man7/libjodycode.7", "lib/libjodycode.a"
+
+  deny_network_access!
 
   def install
     system "make"
@@ -23,7 +33,7 @@ class Libjodycode < Formula
   end
 
   test do
-    (testpath/"test.c").write <<~EOS
+    (testpath/"test.c").write <<~C
       #include <stdio.h>
       #include <libjodycode.h>
 
@@ -34,7 +44,7 @@ class Libjodycode < Formula
           int d = jc_strneq("foo", "FOO", 3);
           printf("%d\\n%d\\n%d\\n%d", a, b, c, d);
       }
-    EOS
+    C
     system ENV.cc, "test.c", "-I#{include}", "-L#{lib}", "-ljodycode", "-o", "test"
     assert_equal [0, 1, 0, 1], shell_output("./test").lines.map(&:to_i)
   end

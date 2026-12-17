@@ -1,30 +1,37 @@
 class Inlyne < Formula
   desc "GPU powered yet browserless tool to help you quickly view markdown files"
   homepage "https://github.com/Inlyne-Project/inlyne"
-  url "https://github.com/Inlyne-Project/inlyne/archive/refs/tags/v0.5.0.tar.gz"
-  sha256 "0473d154469c4f078029c2fdb58dca19b8d415633934773c41930536b54e71e0"
+  url "https://github.com/Inlyne-Project/inlyne/archive/refs/tags/v0.5.3.tar.gz"
+  sha256 "ee96cafd254e50290ff64da80bf3240002cfc1d8d204defcfa7243e6fe86c47f"
   license "MIT"
   head "https://github.com/Inlyne-Project/inlyne.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b032f9a33f0c8c3c9a1ca03cb6cf0453740b45756ffb0843eba0676f69b71426"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "08618c2b26c159f199bb3b0ec92f989d0cc101f615288f1eec2a587f60fb0622"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "93ba8afea50e4112475f7d41b4a4a952b242f48e6791550dcf4459430b0c6d70"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "ce4fafe2f79643c467a358a1ad72309be4f791eade01de70dfb7e91d4ef41298"
-    sha256 cellar: :any_skip_relocation, sonoma:        "420ff2e57ec6742be5eb6074b489dd8a04a5811a471ba3448ddfedf821447de8"
-    sha256 cellar: :any_skip_relocation, ventura:       "34aee2a7ddd8c4b85a2f4187a0d380f69a9830ef00e2c57d3165f7e55319056c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b2a1671d0354386d01527ce7fceb5d00eebbe9ed629760c8a4aff044b38be002"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1c1df3c19155248403249b2d8f39a1633c058142eaa20c9023925a21d18d5c48"
+    manifest_sha256 "6b574add9e61ff567189d4be7fea54c932dfbcc1ba578782cad3cf3687f7bdc3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ce498ba06b53df4ef865efab6ef51410dc3a5fc5129f22ad50468c2c40aa75ab"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b00ec365f5db144e8a09ca07667d6024905242832219fd64a7200b34fac6125c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "fc6106f1e65801808dd7f67ff7931284d94a67ec1e8c8d8ae8b3250650e1d163"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "d9ad410ce577fc199ffd0c2743c8fe0816ba2c55998dd8755d510c77ef2e501e"
+    sha256 cellar: :any_skip_relocation, sonoma:            "400deb0a0094c4b8f1243ba87a1b15826e77318c1be8baffca37a3271b9c0205"
+    sha256 cellar: :any,                 arm64_linux:       "40e55cf5da45ea8cbbfc461b501c68710954d7807b6ffd819a6d044e9bd4d480"
+    sha256 cellar: :any,                 x86_64_linux:      "ecc93ce124a7a093922be8e87fc5989a9005e85c8cf3466ce9c8d56d7ea775df"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
 
-  uses_from_macos "expect" => :test
-
   on_linux do
+    depends_on "fontconfig" => :test
+    depends_on "libxcursor" => :test
+    depends_on "xorg-server" => :test
     depends_on "libxkbcommon"
     depends_on "wayland"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
@@ -38,27 +45,38 @@ class Inlyne < Formula
   test do
     assert_match version.to_s, shell_output("#{bin}/inlyne --version")
 
-    # Fails in Linux CI with
-    # "Failed to initialize any backend! Wayland status: XdgRuntimeDirNotSet X11 status: XOpenDisplayFailed"
-    return if OS.linux? && ENV["HOMEBREW_GITHUB_ACTIONS"]
-
     test_markdown = testpath/"test.md"
-    test_markdown.write <<~EOS
+    test_markdown.write <<~MARKDOWN
       _lorem_ **ipsum** dolor **sit** _amet_
-    EOS
+    MARKDOWN
 
-    script = (testpath/"test.exp")
-    script.write <<~EOS
-      #!/usr/bin/env expect -f
-      set timeout 2
+    # The configuration is parsed before any window is created
+    (testpath/"config.toml").write 'theme = "purple"'
+    output = shell_output("#{bin}/inlyne view --config #{testpath}/config.toml #{test_markdown} 2>&1", 1)
+    assert_match "unknown variant `purple`", output
 
-      spawn #{bin}/inlyne #{test_markdown}
+    # Rendering needs a window server, which the macOS test sandbox does not provide
+    return if OS.mac?
 
-      send -- "q\r"
+    pids = []
+    # Not using xvfb-run which can leave behind processes running after test
+    IO.pipe do |read_io, write_io|
+      pids << spawn(formula_opt_bin("xorg-server")/"Xvfb", "-displayfd", write_io.fileno.to_s, write_io => write_io)
+      write_io.close
+      ENV["DISPLAY"] = ":#{read_io.read.strip}"
+    end
+    ENV["FONTCONFIG_FILE"] = Formula["fontconfig"].etc/"fonts/fonts.conf"
+    ENV["INLYNE_LOG"] = "cosmic_text::font::system::std=trace,cosmic_text::shape=trace"
+    ENV["NO_COLOR"] = "1"
 
-      expect eof
-    EOS
-
-    system "expect", "-f", "test.exp"
+    output_log = testpath/"output.log"
+    pids << spawn(bin/"inlyne", test_markdown, [:out, :err] => output_log.to_s)
+    sleep 5
+    assert_match(/style: Italic.*\n.*'lorem'/, output_log.read)
+  ensure
+    pids&.reverse_each do |pid|
+      Process.kill "TERM", pid
+      Process.wait pid
+    end
   end
 end

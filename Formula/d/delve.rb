@@ -1,24 +1,31 @@
 class Delve < Formula
   desc "Debugger for the Go programming language"
   homepage "https://github.com/go-delve/delve"
-  url "https://github.com/go-delve/delve/archive/refs/tags/v1.26.1.tar.gz"
-  sha256 "16bc1b7ae9277e109d4a8c3c607aa676ebd2ce07fd5fe44d4f4ac83fc12f9c20"
+  url "https://github.com/go-delve/delve/archive/refs/tags/v1.27.2.tar.gz"
+  sha256 "8ea5979dfc5978c9690dc1dd533a830815441dd33617f4a61bcdff7d2c3c7e90"
   license "MIT"
   head "https://github.com/go-delve/delve.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "860a3030deba778d991e3f7f32a82f8c85df8fc53e2f52861f3cf3ae5da6e85a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "860a3030deba778d991e3f7f32a82f8c85df8fc53e2f52861f3cf3ae5da6e85a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "860a3030deba778d991e3f7f32a82f8c85df8fc53e2f52861f3cf3ae5da6e85a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "73eabe3da7276ed59abe741cf3d4af043b84bf03ad34d28645bce04ea6e580a2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6600bcd3fe110c6b453b36b5055ed23dced1125c25d4e20cdcb1333f8c089ab3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e61ef4e5c1178f6bc95f5be201e8f56541ce2d0a3487d281107b2de069b557f8"
+    manifest_sha256 "4869d61eeddae631df69ddfde2271bc2c28f5ff856254a6a0a509f2f59db70b3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2b95af1ceba96c075ff60bdbbd7ba5ea120a0f8a73cab85a47b123d3cf405638"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2b95af1ceba96c075ff60bdbbd7ba5ea120a0f8a73cab85a47b123d3cf405638"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "2b95af1ceba96c075ff60bdbbd7ba5ea120a0f8a73cab85a47b123d3cf405638"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "2b95af1ceba96c075ff60bdbbd7ba5ea120a0f8a73cab85a47b123d3cf405638"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "6dbd2cb7b11055a81966f06164d73b8143bf1430e21fc78d07a91767c9951c1b"
+    sha256 cellar: :any,                 x86_64_linux:      "a15fd6e27bf78aea43375733c495ecab278c090a4ea11bb9af9d43564594ac39"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w", output: bin/"dlv"), "./cmd/dlv"
+    system "go", "build", *std_go_args(output: bin/"dlv"), "./cmd/dlv"
 
     generate_completions_from_executable(bin/"dlv", shell_parameter_format: :cobra)
   end

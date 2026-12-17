@@ -1,27 +1,39 @@
 class Pkgx < Formula
   desc "Standalone binary that can run anything"
   homepage "https://pkgx.sh"
-  url "https://github.com/pkgxdev/pkgx/archive/refs/tags/v2.10.3.tar.gz"
-  sha256 "6df90a10139006a9ab36102b1e4394a2a6741120b197d1e84da7ec3b9f211b95"
+  url "https://github.com/pkgxdev/pkgx/archive/refs/tags/v2.11.1.tar.gz"
+  sha256 "553019a0f9e67111568a6a193bcd63281e6252982d9a1d3835f1f0bc65313a0b"
   license "Apache-2.0"
   head "https://github.com/pkgxdev/pkgx.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6f1ad62d8baef97a5719648f8474d104c766b5a302dd851d2c60fcd4a617d006"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5d1675caac03cbe6d7440398dc439cf5c018909443180be43a982ddeea9ae689"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c31fa1c2ae16d736a323c053d6efb2d1dba5cb8f233396ffe9113580442b5fdf"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0788ae2f351d725cb1b0d4bb38d4860c6869e4155d6aa97440fc5e5873ec92a1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1dae000456643ada790f9bbd0330985cad0292f29f5eb45eeafde486bbf32ed0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ec9e6613fb9d4197d862897c369189597579a1845358f57a0728a98d83ad6601"
+    manifest_sha256 "7a834a766656d039242512e3ebf206765ef63738be1520aa3da083a43e60b2e3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d7548ac6909cef11bff52d255fd1b55074244a410ce021f9dc32c1dd15c31de4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "30620d0360cce336169ad1a4e7aa63225d5801af5431580601a987d062bbe2c4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "00dc6ba2028fb87a8b9abf86f7cebfcd83f1b01b4d583dc2220877934ad4a74a"
+    sha256 cellar: :any,                 arm64_linux:       "518fb3dd56c12aa6d81aebc4f3dc8573b0ea90dedfe19dde0e63d99c95fe5d4f"
+    sha256 cellar: :any,                 x86_64_linux:      "df6b8f9ae73472211a094969e224dadcdda02ab489e522f3bed4e9c486b85fba"
   end
 
+  depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
+
+  uses_from_macos "sqlite"
+
+  on_linux do
+    depends_on "openssl@4" => :build
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
+    ENV["LIBSQLITE3_SYS_USE_PKG_CONFIG"] = "1"
     # Ensure that the `openssl` crate picks up the intended library.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix if OS.linux?
 
     system "cargo", "install", *std_cargo_args(path: "crates/cli")
   end

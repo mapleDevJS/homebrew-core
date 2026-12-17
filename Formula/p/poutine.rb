@@ -1,31 +1,30 @@
 class Poutine < Formula
   desc "Security scanner that detects vulnerabilities in build pipelines"
   homepage "https://boostsecurityio.github.io/poutine/"
-  url "https://github.com/boostsecurityio/poutine/archive/refs/tags/v1.0.8.tar.gz"
-  sha256 "86d3ba3e1a5ab9046b8bbf52f89fecbcb5cf9e4c43a3611f9ce39caff9eecad1"
+  url "https://github.com/boostsecurityio/poutine/archive/refs/tags/v1.1.7.tar.gz"
+  sha256 "6dbdac41694f43c6ab8663a6bd517e6d640b8714d3286b8bba2c87ca2a8c6422"
   license "Apache-2.0"
   head "https://github.com/boostsecurityio/poutine.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9bee380c7d222906d0f81c486b0fbc43dd37851ef42c46d20aafb65fb61bfeb7"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "8b183657a602c0c0b30247cb96c7c09d7d8c4757c47bb9cd468806ea990bc6a0"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ef7f320850a970d3f33ba78d183e8efd10ce061350004e5317edd23c232bbefe"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7ee7187db58b70a21456a4b8fed0a54875ca87b65fddf2fa11a2b7f8bebc2c74"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7a1c67753cad06511f711b697152b59502cf2b7d86620677d5609cd15db48714"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d12e63b971324d50593d81375dc0041dc7cc68877c7234a84fba5700033a0d8c"
+    manifest_sha256 "d9360c063db1e05523c326ae0a2f809053e999664b3930ec85054a0c288cdbe4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a5a769c6888ae3d4ed0c67cc894db65bad9f22e7e509539740f5f0e51fb0d161"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a5a769c6888ae3d4ed0c67cc894db65bad9f22e7e509539740f5f0e51fb0d161"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a5a769c6888ae3d4ed0c67cc894db65bad9f22e7e509539740f5f0e51fb0d161"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b5bb3ce716180a8c3e26de1733fed26e90114f6067bc29d3e126d2ca7b107320"
+    sha256 cellar: :any,                 x86_64_linux:      "8c7be618bff2b15c608bacdea510e30ff3e25ea6cbd5fd9b29ad823b3dda5a63"
   end
 
   depends_on "go" => :build
 
-  def install
-    ldflags = %W[
-      -s -w
-      -X main.version=#{version}
-      -X main.commit=#{tap.user}
-      -X main.date=#{time.iso8601}
-    ]
+  deny_network_access!
 
-    system "go", "build", *std_go_args(ldflags:)
+  def fetch
+    system "go", "mod", "download"
+  end
+
+  def install
+    system "go", "build", *std_go_args(ldflags: :goreleaser)
 
     generate_completions_from_executable(bin/"poutine", shell_parameter_format: :cobra)
   end
@@ -55,6 +54,7 @@ class Poutine < Formula
           - uses: actions/checkout@v3
             with:
               ref: ${{ github.event.pull_request.head.sha }}
+              allow-unsafe-pr-checkout: true
           - run: make test
     YAML
     system "git", "-C", testpath/"repo", "add", ".github/workflows/build.yml"

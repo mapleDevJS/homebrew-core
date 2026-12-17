@@ -2,22 +2,24 @@ class Picoruby < Formula
   desc "Smallest Ruby implementation for microcontrollers"
   homepage "https://picoruby.org"
   url "https://github.com/picoruby/picoruby.git",
-      tag:      "3.4.2",
-      revision: "9b94521d56e6082793db861801546fc5808b5211"
+      tag:      "4.0.5",
+      revision: "604666ec366bd9c597756e3d671bfa4c378f165d"
   license "MIT"
   head "https://github.com/picoruby/picoruby.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "c0b959d579ccd02283e3a85e48d978960bab223849a5e8d8ce5bfcbb6beae197"
-    sha256 cellar: :any,                 arm64_sequoia: "f405aa5343d7cc6266a018a8984203554a60e1630dd0322371669a8ec4aacf8b"
-    sha256 cellar: :any,                 arm64_sonoma:  "a9c32939321321aa0f6f18888349abc2fb37f07e8ac948f1443b4b3ac445e656"
-    sha256 cellar: :any,                 sonoma:        "77a83c62f0a3845fb5e2c75d829ec1001d1a65742c89cf8d208cbdb4886ae3f8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f537dec966c24f54b234edd1854edb59c4b4c3f4c94fc126c10d563b51373d55"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c2770fe645257a1739d06f49c632c8bba23d9d06f794f883d783c85918bab9ec"
+    manifest_sha256 "55de7be59f3261e3cd0b6b6ae80d1bccf4d9cf43b0c080696d9d45f243248162"
+    sha256 cellar: :any, arm64_golden_gate: "d9e6b1683906d6780b22fc60329b3a7506134624d9a3006a507b51d4cc1f7baa"
+    sha256 cellar: :any, arm64_tahoe:       "6927124044346dd746515773ff8487cff8b8c4752b9ebaebd713163f74867377"
+    sha256 cellar: :any, arm64_sequoia:     "7192567af2a309905edbeac4324758a235a91f212880aa164540e79187c020fe"
+    sha256 cellar: :any, arm64_linux:       "832cd04b8e20e0317796605ddac31d7a3ec04d8dd9a22b008d06dfbb40979e34"
+    sha256 cellar: :any, x86_64_linux:      "028242ac84c0436b41e8b18539482180196e2db476edd60303d354d9349c98da"
   end
 
   depends_on "ruby" => :build # for numbered block parameter `_1'
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  deny_network_access!
 
   def install
     ENV["MRUBY_CONFIG"] = buildpath/"build_config/default.rb"

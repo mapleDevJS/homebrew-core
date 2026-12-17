@@ -1,10 +1,10 @@
 class Libunibreak < Formula
   desc "Implementation of the Unicode line- and word-breaking algorithms"
   homepage "https://github.com/adah1972/libunibreak"
-  url "https://github.com/adah1972/libunibreak/releases/download/libunibreak_6_1/libunibreak-6.1.tar.gz"
-  sha256 "cc4de0099cf7ff05005ceabff4afed4c582a736abc38033e70fdac86335ce93f"
+  url "https://github.com/adah1972/libunibreak/releases/download/libunibreak_8_0_1/libunibreak-8.0.1.tar.gz"
+  sha256 "ac0dcc96c395bc86ff7f86f6b91d8b45bc8c39db775f3f1e73f947a11520737b"
   license "Zlib"
-  compatibility_version 1
+  compatibility_version 3
 
   livecheck do
     url :stable
@@ -15,17 +15,15 @@ class Libunibreak < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:    "f8e19cd9a1e7407650ab46af15961b94a709b7848d54d57d8243453ac7f79efb"
-    sha256 cellar: :any,                 arm64_sequoia:  "0bed33fbc272073291fa047e1f72422aff56e83276de789d02a0f3f82f117b45"
-    sha256 cellar: :any,                 arm64_sonoma:   "687db532bdd75f70882b9b40e0f5b14fdac91ce6c81a94067757e46cc6f84566"
-    sha256 cellar: :any,                 arm64_ventura:  "66f1874dbc3a0761b53cf03a7a72d2ca161b129c251a922a4109f93be947086e"
-    sha256 cellar: :any,                 arm64_monterey: "f14809e82b501d33b043d4943c9dcf5b8667adeddcefff7356d41c993575de35"
-    sha256 cellar: :any,                 sonoma:         "e567abc03dc6d7df4bb3f5e6347dd58b8738d1b79cb03e151b44fce2ea9b6ce1"
-    sha256 cellar: :any,                 ventura:        "60c6227dc928dca0478e06214ecb17f1e8103cfb42c7109509d4ed565acfde91"
-    sha256 cellar: :any,                 monterey:       "871afc806ba2cae52184f857040c6b74f354025f502edebef37a443355994902"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "dc218bf31fe34b65e6888466900ffa5659033b9f1811e69034af6d2a87a2a1cc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "a2662de1e1149d0aa2ed06f7bed26ab1ad27f7fc1bc5aa1689a9a320179b124a"
+    manifest_sha256 "d682a7f0a50250437d8e85baab4c756d271836af6ac7692fd508ee288f862ba0"
+    sha256 cellar: :any, arm64_golden_gate: "37e043da80de9d9cc918a656465cccae1fee285d44b493da83f0a98093b7a92a"
+    sha256 cellar: :any, arm64_tahoe:       "d3886397eb0c32473b50792a788f54c8243ae68d05a96608875030b870c9b6b9"
+    sha256 cellar: :any, arm64_sequoia:     "840390fa9037b1a870aa8c703a8040c137b2699eb80a59f207b1548b4e2d7a04"
+    sha256 cellar: :any, arm64_linux:       "c1ac7b388fa8692ff87352efb4add26c49ff9735bce4ac9f1aabfb1d87c8783e"
+    sha256 cellar: :any, x86_64_linux:      "4d3efcb62fde85cf06fd5e7b7a0a28fd751f5db0ffdfc8be508871a91c56f0ff"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", *std_configure_args, "--disable-silent-rules"

@@ -1,17 +1,17 @@
 class Watch < Formula
   desc "Executes a program periodically, showing output fullscreen"
   homepage "https://gitlab.com/procps-ng/procps"
-  url "https://downloads.sourceforge.net/project/procps-ng/Production/procps-ng-4.0.6.tar.xz"
-  sha256 "67bea6fbc3a42a535a0230c9e891e5ddfb4d9d39422d46565a2990d1ace15216"
+  url "https://downloads.sourceforge.net/project/procps-ng/Production/procps-ng-4.0.8.tar.xz"
+  sha256 "a809a371a568a35d7d827ab585061e0cea344b2967c3af864cfd3d3ba3c2d0b3"
   license all_of: ["GPL-2.0-or-later", "LGPL-2.1-or-later"]
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e18cef797bea2fae7d4fb254c5e04f671f245aa8cf13f6dde6e8e73e8dc9b2f5"
-    sha256 cellar: :any,                 arm64_sequoia: "cb2385d58eaa16939399bc3e5d63eb4eec867160324317cbf936bee9cfcfc8d8"
-    sha256 cellar: :any,                 arm64_sonoma:  "f77561460720d4113a39394edadf007fa15e1ac5fc1af29b770973bb5145f832"
-    sha256 cellar: :any,                 sonoma:        "df9d846e7d79ae58e6324eef960c20d8dd6d6f4e6daeba0d87ffbd84481ae6cc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1967de3c71371a3d0d2062d3a86e5724e8db863a6d13242a52980f1584c4ab41"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "01316c06ebb730cadb23fc62031039fda7d59cbacea80b41b021b28aa4ecd676"
+    manifest_sha256 "5b0b3e9970d9508df19c0ab0f62ccc5f1655061b16fbeeb1702524c444a2cb0d"
+    sha256 cellar: :any, arm64_golden_gate: "f2715650fc1cfd0edb19061f1965c7a4c389dd1f1fd948601423c8cf34c99663"
+    sha256 cellar: :any, arm64_tahoe:       "18fef2a916c9cf7d57e586856dae528e06e2d7db61a577efc244dc17cad05345"
+    sha256 cellar: :any, arm64_sequoia:     "96154dc77c6854dcfe2c9c038252c0960455c1d0d0bbbb0ae93879a7d5033dec"
+    sha256 cellar: :any, arm64_linux:       "2e4eefd34409d902d7a7e48afa82b5356a905d16f79319df66c639a967ca12f1"
+    sha256 cellar: :any, x86_64_linux:      "0a3eb21fdb7a0aca5c04519cde19a4a4975806ea57919d6f15a45ad63a8cd1da"
   end
 
   head do
@@ -27,6 +27,8 @@ class Watch < Formula
   depends_on "ncurses"
 
   conflicts_with "visionmedia-watch"
+
+  deny_network_access!
 
   def install
     args = %w[

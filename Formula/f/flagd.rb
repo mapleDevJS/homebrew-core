@@ -1,9 +1,9 @@
 class Flagd < Formula
   desc "Feature flag daemon with a Unix philosophy"
-  homepage "https://github.com/open-feature/flagd"
+  homepage "https://flagd.dev"
   url "https://github.com/open-feature/flagd.git",
-      tag:      "flagd/v0.15.0",
-      revision: "b4fc89c758a7083513f4fe0a187f1b7ac5c0a2d6"
+      tag:      "flagd/v0.19.0",
+      revision: "11037220611eab982261d2348b13147b4450b562"
   license "Apache-2.0"
   head "https://github.com/open-feature/flagd.git", branch: "main"
 
@@ -18,26 +18,32 @@ class Flagd < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "91f25000a0dcb427f565605b429523a16f481b089c40dd54a9b074514b3193cc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "bebf3c949775757c376453f09c1c080110ab27c078e9606e01725df69160168f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9133f2e3dd6ea918d3c3c00e3c4e6590a67f7389a5ef17f7214131a2ab9af5b1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "01fae10bf52d166b73dd9e4ae25440e3117b00e609ffb9cfaab7651397b2b94a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "684ee0952915537ce53c5b2ef5bec57d036048514cc3e4761fe6a8c0249708c6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a34f7cd59b92dbd93770ed47070cbb82a2f167dc0096248110030c8701e7ac5e"
+    manifest_sha256 "01922833cd23d5ffcb3407e61f920387e00f3c78dd7d83d285356e5961a3375d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4bd434c992a08ed2c9e1333f372ef4ca775c3983497e1a57094790d0fbc9ffa2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4325693a58531b01d95c3b56619a3b41981db8e4c6a7be65cf5e2a59001c40f5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e300ebbf405990ddf36b748aaed03fd4bd9c87ef60a7dd75bc0366e763c4f52f"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "dd6a8a7be6633347a1cb6c3d217b88812573e300fbd45db952542b60d82f558c"
+    sha256 cellar: :any,                 x86_64_linux:      "dc6c2eee84cd86cb5678534ae221dd79af3e31afbca0c961fb51ba0f70dd4690"
   end
 
   depends_on "go" => :build
 
-  def install
+  # `test do` block runs a local flagd server with flags from a remote URL
+  allow_network_access! :test
+
+  def fetch
     ENV["GOPRIVATE"] = "buf.build/gen/go"
+    system "make", "workspace-init"
+    system "go", "mod", "download"
+  end
+
+  def install
     ldflags = %W[
-      -s -w
       -X main.version=#{version}
       -X main.commit=#{Utils.git_head}
       -X main.date=#{time.iso8601}
     ]
 
-    system "make", "workspace-init"
     system "go", "build", *std_go_args(ldflags:), "./flagd/main.go"
     generate_completions_from_executable(bin/"flagd", shell_parameter_format: :cobra)
   end
@@ -53,13 +59,9 @@ class Flagd < Formula
       localhost:#{port}/schema.v1.Service/ResolveBoolean
     BASH
 
-    pid = spawn bin/"flagd", "start", "-f", json_url, "-p", port.to_s
-    begin
+    with_test_process(bin/"flagd", "start", "-f", json_url, "-p", port.to_s) do
       sleep 3
       assert_match(/true/, shell_output(resolve_boolean_command))
-    ensure
-      Process.kill("TERM", pid)
-      Process.wait(pid)
     end
   end
 end

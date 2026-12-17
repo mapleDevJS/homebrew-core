@@ -1,8 +1,8 @@
 class Asio < Formula
   desc "Cross-platform C++ Library for asynchronous programming"
   homepage "https://think-async.com/Asio/"
-  url "https://downloads.sourceforge.net/project/asio/asio/1.36.0%20%28Stable%29/asio-1.36.0.tar.bz2"
-  sha256 "7bf4dbe3c1ccd9cc4c94e6e6be026dcc2110f9201d286bb9500dc85d69825524"
+  url "https://downloads.sourceforge.net/project/asio/asio/1.38.2%20%28Stable%29/asio-1.38.2.tar.bz2"
+  sha256 "c04e0e66ac29741faad763a56f3c50196421d4b968009fc237c53314769bf8ad"
   license "BSL-1.0"
   compatibility_version 1
 
@@ -12,14 +12,9 @@ class Asio < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "c270edee8c7f97079ae4f4cf2c6ea3f072a02e3966354fa233a72df2dff6834b"
-    sha256 cellar: :any,                 arm64_sequoia: "701828b9474caf60d19e538ae4988a86d9df9a09ce95c9cf0e2de1cc8a6cbda6"
-    sha256 cellar: :any,                 arm64_sonoma:  "acbee89e1effe0135dd01fec0bc94243cffbe5c2f5c7d5b0f7340428d9516dde"
-    sha256 cellar: :any,                 arm64_ventura: "f6758226362135efb7485211bfe170ee4c3788c46a1275dca59c477ae8c6051c"
-    sha256 cellar: :any,                 sonoma:        "6a4f0422454474b28955a8d9bb203d703bdbb7c857096dc32bd6c191fb8a0ba5"
-    sha256 cellar: :any,                 ventura:       "0e1a5a2d7537a2ef0cd946cb75edcf3e72e615f78bc610f77987b0bacaad3231"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8d1cda2230726d6339c1233ea2a126525d9044aacac103fb6da0fd195698a68b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7b3a5307039ebc24abeba8e99bf96fdff91577b4d2a413715c3e83ff755c4ed4"
+    rebuild 1
+    manifest_sha256 "f6cd170bfa7eaa39ed1d6403e1f4fc3314c57b035eb7f1c087256a36d4caebda"
+    sha256 cellar: :any_skip_relocation, all: "11ef27f86eddd6a508404e15a51fe2b18d87c25bbc93660df71c04fc210fe0a5"
   end
 
   head do
@@ -28,35 +23,32 @@ class Asio < Formula
     depends_on "automake" => :build
   end
 
-  depends_on "openssl@3"
+  allow_network_access! :test
 
   def install
-    ENV.cxx11
-
     if build.head?
       cd "asio"
       system "./autogen.sh"
     end
 
+    # NOTE: OpenSSL is only used at build time for examples and tests.
+    # Dependents can still use optional SSL feature with any supported SSL
+    # (e.g. OpenSSL/WolfSSL) without needing to force a dependency.
     system "./configure", "--disable-silent-rules",
                           "--without-boost",
-                          "--with-openssl=#{Formula["openssl@3"].opt_prefix}",
                           *std_configure_args
     system "make", "install"
-    pkgshare.install "src/examples"
+    (pkgshare/"example_http_server").install Dir["src/examples/cpp11/http/server/*.{cpp,hpp}"]
   end
 
   test do
-    found = Dir[pkgshare/"examples/cpp{11,03}/http/server/http_server"]
-    raise "no http_server example file found" if found.empty?
+    cp_r (pkgshare/"example_http_server").children, testpath
+    system ENV.cxx, "-std=c++11", "-o", "http_server", *Dir["*.cpp"]
 
     port = free_port
-    pid = spawn found.first, "127.0.0.1", port.to_s, "."
-    begin
+    with_test_process("./http_server", "127.0.0.1", port.to_s, ".", signal: "KILL") do
       sleep 5
       assert_match "404 Not Found", shell_output("curl http://127.0.0.1:#{port}")
-    ensure
-      Process.kill 9, pid
     end
   end
 end

@@ -1,11 +1,11 @@
 class Openrtsp < Formula
   desc "Command-line RTSP client"
   homepage "http://www.live555.com/openRTSP"
-  url "https://download.live555.com/live.2026.04.01.tar.gz"
-  mirror "https://download.videolan.org/pub/videolan/testing/contrib/live555/live.2026.04.01.tar.gz"
-  mirror "https://pkg.freebsd.org/ports-distfiles/live.2026.04.01.tar.gz"
+  url "https://download.live555.com/live.2026.12.08.tar.gz"
+  mirror "https://download.videolan.org/pub/videolan/testing/contrib/live555/live.2026.12.08.tar.gz"
+  mirror "https://pkg.freebsd.org/ports-distfiles/live.2026.12.08.tar.gz"
   # Keep a mirror as upstream tarballs are removed after each version
-  sha256 "dc84af6faec5342029501a8abe441dcbe0796e29a67a7ad0d61b1a242b2724c3"
+  sha256 "8a7503bcee3f194c7a10cb737c66f402a508c99b0fa84601dbcffd5b3949f75e"
   license "LGPL-3.0-or-later"
 
   livecheck do
@@ -14,23 +14,17 @@ class Openrtsp < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "80a2bd3ecb1b77cbe89083771ad4658b1b2dff9c17401e37ca71d2c9c5dae204"
-    sha256 cellar: :any,                 arm64_sequoia: "907041681b1251ff4419eda27e3bdfce0c5d4a017806331a8ce6638c95de2155"
-    sha256 cellar: :any,                 arm64_sonoma:  "fc34b5d335a90d50f07d360ae8684eac4e723e3874d80a1f4ca820537d73f007"
-    sha256 cellar: :any,                 sonoma:        "690eca27141c4e2b24311c65a70bad56f3819c8908131872114d57dedce30586"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5a9598b7937f9840c379f818febbc232e96cebf0acb3b1cf342d82af1e8db22a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2e78efdf7892384e3ba0402fd6904ceacd1597048ea54e6671fce4dba5f76c25"
+    manifest_sha256 "f5e5efaa01ccbbc3cc71365e7a58bc7ec0ae1d99ee0b9dc8d8451680d577df3d"
+    sha256 cellar: :any, arm64_golden_gate: "4360c642c42925659113fa0167872588806725935efc5262ca0f24974f41ed6d"
+    sha256 cellar: :any, arm64_tahoe:       "4ec0f012b6857c1128e197929c73dacf6f93eb857f0db8397e9fca2683755e7d"
+    sha256 cellar: :any, arm64_sequoia:     "d089bc8ae13a08f23c763f2b29aff5dca7f7fdca361a433acfede4d5d35eff28"
+    sha256 cellar: :any, arm64_linux:       "e63843597a8cb1515a722d6575e2d7bca8290cd60596d02ad65fa41fd5b78896"
+    sha256 cellar: :any, x86_64_linux:      "480633bf1a9ff7c13dd70f3de1d4129ee5f0d011022c91c075c4c9538f54798c"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
-  # Support CXXFLAGS when building on macOS
-  # PR ref: https://github.com/rgaufman/live555/pull/46
-  # TODO: Remove once changes land in a release
-  patch do
-    url "https://github.com/rgaufman/live555/commit/16701af5486bb3a2d25a28edaab07789c8a9ce57.patch?full_index=1"
-    sha256 "2d98a782081028fe3b7daf6b2db19e99c46f0cadab2421745de907146a3595cb"
-  end
+  deny_network_access!
 
   def install
     # "test" was added to std::atomic_flag in C++20
@@ -39,8 +33,8 @@ class Openrtsp < Formula
 
     # Avoid linkage to system OpenSSL
     libs = [
-      Formula["openssl@3"].opt_lib/shared_library("libcrypto"),
-      Formula["openssl@3"].opt_lib/shared_library("libssl"),
+      dep("openssl").opt_lib/shared_library("libcrypto"),
+      dep("openssl").opt_lib/shared_library("libssl"),
     ]
 
     os_flag = OS.mac? ? "macosx-bigsur" : "linux"

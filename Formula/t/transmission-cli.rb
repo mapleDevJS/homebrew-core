@@ -1,8 +1,8 @@
 class TransmissionCli < Formula
   desc "Lightweight BitTorrent client"
   homepage "https://transmissionbt.com/"
-  url "https://github.com/transmission/transmission/releases/download/4.1.1/transmission-4.1.1.tar.xz"
-  sha256 "e743283ee03a42c4d0b08fed2bd52b554aa6c9f65b4d4d45b795c32d98762a79"
+  url "https://github.com/transmission/transmission/releases/download/4.1.5/transmission-4.1.5.tar.xz"
+  sha256 "187b86e72850fad36d0cc29ec8a7e7983668c497c674c09247be881efe386105"
   license any_of: ["GPL-2.0-only", "GPL-3.0-only"]
 
   livecheck do
@@ -11,32 +11,36 @@ class TransmissionCli < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "fe9261335dbea9b764860e7f7896c130224e8303c5531396c4c7ed10169c3e80"
-    sha256 arm64_sequoia: "997dba537fe42c31fe13aeadfe1c5b5916a8e4908d1712261ce9ac0cba98fabb"
-    sha256 arm64_sonoma:  "5ce3057c3dbefc13502befd6def3826b118441d3680010a94460df0502e0e4fb"
-    sha256 sonoma:        "416b077bc874b0cb0a5da08a14162401d6edae76bf23c15e78fbd218d965fa82"
-    sha256 arm64_linux:   "54110a1b36c0687ce75ff829bb125bb338790574bbc13a5412552f20523b7261"
-    sha256 x86_64_linux:  "48925f46cf3a75f1538b3860fc126eee79b69a56858c7a33f78af872aa56b82b"
+    manifest_sha256 "21f51bc525d7203271d59154766f787e0f4227c6fd2082f7e49ed4b8d19ebe50"
+    sha256 arm64_golden_gate: "e07da3fffb09451fd335874058e7b042e7a78af44b1a6abe2c32519c4506f852"
+    sha256 arm64_tahoe:       "d785d5881c8da556c3c8c8b223c41674d79ce169e6030b0c1402447dfa00a0fc"
+    sha256 arm64_sequoia:     "997bb2a09ba63d543124bf0f7b8bafac98bc93960e3d3d1f588679491b03af33"
+    sha256 arm64_linux:       "7836f5240a77f7a38678566880c61bbd9a33b851a37b0ef75bac03cda28afa7a"
+    sha256 x86_64_linux:      "cc2b9b2c3bb906880dca8ac4b8046bc775b680e07f3fcbbe6475290a087983a0"
   end
 
   depends_on "cmake" => :build
   depends_on "gettext" => :build
   depends_on "pkgconf" => :build
   depends_on "libevent"
+  depends_on "libpsl"
   depends_on "miniupnpc"
 
   uses_from_macos "python" => :build
   uses_from_macos "curl"
 
   on_linux do
-    depends_on "openssl@3" # Uses CommonCrypto on macOS
+    depends_on "openssl@4" # Uses CommonCrypto on macOS
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     args = %w[
       -DENABLE_CLI=ON
       -DENABLE_DAEMON=ON
+      -DENABLE_GTK=OFF
       -DENABLE_MAC=OFF
       -DENABLE_NLS=OFF
       -DENABLE_QT=OFF

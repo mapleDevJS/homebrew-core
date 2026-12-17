@@ -1,17 +1,17 @@
 class FileRoller < Formula
   desc "GNOME archive manager"
   homepage "https://wiki.gnome.org/Apps/FileRoller"
-  url "https://download.gnome.org/sources/file-roller/44/file-roller-44.6.tar.xz"
-  sha256 "9e873b5005bc425799a8cd4b237e1fff430ec8d6b34a992c6033f1dfc6e3764e"
+  url "https://download.gnome.org/sources/file-roller/44/file-roller-44.8.tar.xz"
+  sha256 "40a560efe9fff957376fd92358580839acc79e2065addbf8491f7a14438c5755"
   license "GPL-2.0-or-later"
 
   bottle do
-    sha256 arm64_tahoe:   "95587f5b3683fe7adedfbeb595298ad7523a2d49f42c56afcf197f8d5d0abd8f"
-    sha256 arm64_sequoia: "85dcd5458ca17191e75fc28a1825f0dc85394ec6f69c831bf33b0dfe266578cf"
-    sha256 arm64_sonoma:  "8900422edf3663ad4d46171c5b2cc9f0135aefd198bb8de4d860b277136858bf"
-    sha256 sonoma:        "f7b65189d4a73f7e6301cd87cc6bbe9495992190d87fbdceed98241956516747"
-    sha256 arm64_linux:   "772259e557db001964b5ff2cc5df3b041aba0df75f54e8a41d33c8c9251b4db2"
-    sha256 x86_64_linux:  "babf70dc9b287f09aada756e1b44743e01c39e89137f3b66725e7cf3f1960a3a"
+    manifest_sha256 "18c43b8c8cd1e3a501d4b5fe944bee75b84f52ec8f1d777805d112dc10c8a66e"
+    sha256 arm64_golden_gate: "3c3dc6c47c4107cf489201e47eb5e2d69c4f56cdfbd58eda151d4bbd5de515f2"
+    sha256 arm64_tahoe:       "709d9681bfe54f3605b9a5f14f15f8c40b998231f7aabc0179eb93463a43d60c"
+    sha256 arm64_sequoia:     "a11745caeb911951a4103ad42640733644a0be448a3cb6583c2e013045156af5"
+    sha256 arm64_linux:       "0af07070a0f6a0fdd157d92f8b54df3441e3078c7af318f8af325ec3d812d042"
+    sha256 x86_64_linux:      "32b70469ab052631fe7f09e25e0f5d9aa5f473fd78f934bdd2bb83fe38a58348"
   end
 
   depends_on "gettext" => :build
@@ -37,6 +37,8 @@ class FileRoller < Formula
     depends_on "xorg-server" => :test
   end
 
+  deny_network_access!
+
   def install
     ENV["DESTDIR"] = "/"
 
@@ -45,15 +47,26 @@ class FileRoller < Formula
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system Formula["glib"].opt_bin/"glib-compile-schemas", HOMEBREW_PREFIX/"share/glib-2.0/schemas"
-    system Formula["gtk4"].opt_bin/"gtk4-update-icon-cache", "-f", "-t", HOMEBREW_PREFIX/"share/icons/hicolor"
-    system Formula["desktop-file-utils"].opt_bin/"update-desktop-database", HOMEBREW_PREFIX/"share/applications"
+  post_install_steps do
+    compile_gsettings_schemas
+    update_gtk_icon_cache
+    update_desktop_database
   end
 
   test do
-    cmd = "#{bin}/file-roller --help"
-    cmd = "#{Formula["xorg-server"].bin}/xvfb-run #{cmd}" if OS.linux? && ENV.exclude?("DISPLAY")
-    assert_match "Create and modify an archive", shell_output(cmd)
+    pids = []
+    if OS.linux?
+      IO.pipe do |read_io, write_io|
+        pids << spawn(formula_opt_bin("xorg-server")/"Xvfb", "-displayfd", write_io.fileno.to_s, write_io => write_io)
+        write_io.close
+        ENV["DISPLAY"] = ":#{read_io.read.strip}"
+      end
+    end
+    assert_match "Create and modify an archive", shell_output("#{bin}/file-roller --help")
+  ensure
+    pids.reverse_each do |pid|
+      Process.kill "TERM", pid
+      Process.wait pid
+    end
   end
 end

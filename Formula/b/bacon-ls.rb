@@ -1,25 +1,26 @@
 class BaconLs < Formula
   desc "Rust diagnostic provider based on Bacon"
   homepage "https://github.com/crisidev/bacon-ls"
-  url "https://github.com/crisidev/bacon-ls/archive/refs/tags/0.26.0.tar.gz"
-  sha256 "7964f7c20d9d466ac24e5d0ceb482d130b277df43fbc4c0917249af71e6cf598"
+  url "https://github.com/crisidev/bacon-ls/archive/refs/tags/0.32.0.tar.gz"
+  sha256 "45c0ff8fecb33ce96c7e464566d338e500e37673a82bb3c80bb96fcea4c502fd"
   license "MIT"
   head "https://github.com/crisidev/bacon-ls.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "19cfe53cfbe6f2678ef39ad539c91ef137b7758dd82b5ebd7314c8acb4ab7a9d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "da4bf1442f0bfd21fbfbbec5a7cd7b0f05eb624578ff53a2bbda3b29664da68c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "80eb6c86849bd113a7650235ab1a7efcdf47564fe7b34117f84ea216e4ebc027"
-    sha256 cellar: :any_skip_relocation, sonoma:        "412876e7da24accfc7f15ef33b7ede13b609b925998b470987190480a3201402"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "99fdae0423cc88bded73bfd25ff31cd9496baefd17f3ef162828be7760b4b464"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "82f4b0dcafcee4bb3c35a894e7685905fba7b6d44eec9efa3d8e883fcaf44509"
+    manifest_sha256 "4a0698fac4c41467e196d012be2100f60e78e48318d64c28ef9627ec059e5d03"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1aeb120945ca71a3d73b92a6475521b7eadd2ed3f3355335012084b18f989886"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "34a5cfa6615f60c999083bd9f42455271340513cb7014d2ed0a56d0aec369617"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "63f5a8fec139aa8a5c94945cd48ce33eb3a15ef5704badc6890a1e9e86751123"
+    sha256 cellar: :any,                 arm64_linux:       "10df2676d947252767bada254012689862e9f1c7bbe80ea2222d3deb6d0fdf26"
+    sha256 cellar: :any,                 x86_64_linux:      "c5aa83edc535b0d5f2022456d63eb320d6c53ba1e2f26b359aa32f220aa3b502"
   end
 
-  depends_on "pkgconf" => :build
   depends_on "rust" => :build
 
-  on_linux do
-    depends_on "openssl@3"
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

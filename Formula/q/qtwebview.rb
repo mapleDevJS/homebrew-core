@@ -1,15 +1,14 @@
 class Qtwebview < Formula
   desc "Displays web content in a QML application"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtwebview-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtwebview-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtwebview-everywhere-src-6.11.0.tar.xz"
-  sha256 "cb0eaed94a12d5f650863d346c423e9f4383dbce1d05866869c40118c6e8c4b3"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtwebview-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtwebview-everywhere-src-6.12.1.tar.xz"
+  sha256 "4b42a261247b0c6188216d026754c2c779f622a1e5cca5b863339e36c1332798"
   license all_of: [
     { any_of: ["LGPL-3.0-only", "GPL-2.0-only", "GPL-3.0-only"] },
     "BSD-3-Clause", # *.cmake
   ]
-  compatibility_version 1
+  compatibility_version 2
   head "https://code.qt.io/qt/qtwebview.git", branch: "dev"
 
   livecheck do
@@ -17,11 +16,12 @@ class Qtwebview < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "41052efd041cb2e013ee13a5dc5f51a6be4394d5e7dcbe8e8de4e8ba9b4faabd"
-    sha256 cellar: :any,                 arm64_sequoia: "8585eb79ee20e4c4bc4462b111ed962a44d19989a9f04a85982a0e0d6361e126"
-    sha256 cellar: :any,                 arm64_sonoma:  "ff5b84d3a0d86a6d8e14468827bb8ba364336e100e16fc812a5ed95498a933df"
-    sha256 cellar: :any,                 sonoma:        "7e893151bbb90939bf14f7aaeea5a7f5386f8ad2d089d421c03577d30a86284a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "38ee0420ddc45b43263fa2a7f9eadf5c0f734358af15c3a9ce4a170889def5b1"
+    manifest_sha256 "d3e4a373c3b654cacaa72ddf6fd09f70f39756976f8f8d59ea57642d6f61e572"
+    sha256 cellar: :any, arm64_golden_gate: "abe3de94afe97a43327ff5f464b656438cfa83ce0469be3c8c036f1f029b0e58"
+    sha256 cellar: :any, arm64_tahoe:       "2e970d2e5a47ed3dfb5fb453ace980b83f0668abea31ec0f24740a4c329a2373"
+    sha256 cellar: :any, arm64_sequoia:     "23efc7d576d910fb1fd064f53f383b174039f9be850ea3bb26f1da1ac82542c9"
+    sha256 cellar: :any, arm64_linux:       "969b606b2e27009400018febd81b2c968f17f362bc40458f19439b8c743a9e8c"
+    sha256 cellar: :any, x86_64_linux:      "a0f8cbb43b00fd572163a3902908b4191feaf922594dde0c9ac23e33786fbe0a"
   end
 
   depends_on "cmake" => :build
@@ -36,9 +36,12 @@ class Qtwebview < Formula
     depends_on "qtwebchannel"
   end
 
+  allow_network_access! :test
+
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
     args << "-DQT_NO_APPLE_SDK_AND_XCODE_CHECK=ON" if OS.mac?
+    args << "-DQT_NO_PACKAGE_VERSION_CHECK=TRUE" # TODO: remove once QtWebEngine 6.140.0 is available
 
     system "cmake", "-S", ".", "-B", "build", "-G", "Ninja",
                     *args, *std_cmake_args(install_prefix: HOMEBREW_PREFIX, find_framework: "FIRST")
@@ -69,7 +72,7 @@ class Qtwebview < Formula
     QML
 
     ENV["LC_ALL"] = "en_US.UTF-8"
-    ENV["QT_QPA_PLATFORM"] = "minimal" if OS.linux? && ENV["HOMEBREW_GITHUB_ACTIONS"]
-    system Formula["qtdeclarative"].bin/"qml", "test.qml"
+    ENV["QT_QPA_PLATFORM"] = "minimal"
+    system formula_opt_bin("qtdeclarative")/"qml", "test.qml"
   end
 end

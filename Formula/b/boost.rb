@@ -1,11 +1,11 @@
 class Boost < Formula
   desc "Collection of portable C++ source libraries"
   homepage "https://www.boost.org/"
-  url "https://github.com/boostorg/boost/releases/download/boost-1.90.0/boost-1.90.0-b2-nodocs.tar.xz"
-  sha256 "9e6bee9ab529fb2b0733049692d57d10a72202af085e553539a05b4204211a6f"
+  url "https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-b2-nodocs.tar.xz"
+  sha256 "ea7b982002cc9dfbe59b0b217b206f470dc75f3de0bb2973d844118934d82411"
   license "BSL-1.0"
   revision 1
-  compatibility_version 1
+  compatibility_version 2
   head "https://github.com/boostorg/boost.git", branch: "master"
 
   livecheck do
@@ -17,15 +17,15 @@ class Boost < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "47ceccf6792941c223a6464f974b6ac56e1d3457e6d72e1f71b4fdb742cef1d0"
-    sha256                               arm64_sequoia: "48b32cf2c35011a4b7e9b6ac8a68247aebb872b39f4629dbfc3f343d9f6a2b2d"
-    sha256                               arm64_sonoma:  "900f3a5db294a038351027a97e5de0c72d3f3fb754b081294dbea4267b69963d"
-    sha256 cellar: :any,                 sonoma:        "29e1095cff0cab11964d27ad12ca18556ff9715f2c6b3216f0deb389ffdba653"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "533706af6bd0f1e62589e7421f190466451755f4e7bc91937661e3b2a13560c3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "175119f6f95179930c676c24615133249fea40b9bd86e1f37340c1544c18f9bc"
+    manifest_sha256 "8965ccdacc54866374e7242f7046b360a11e081cea8c4d96fb7e8d61a9f4e408"
+    sha256               arm64_golden_gate: "007333f4d5d919653b401a0aed4da917ca9004da4b01f7ae5c1d9bfaaffb902f"
+    sha256               arm64_tahoe:       "4f6a8e1e42e5d7f53b0c1458e571d0368ad79fd88eba171b9944541a64156734"
+    sha256               arm64_sequoia:     "bc88ce997d845e2aac0a1cebc6c89447ae4c31489064f000744fa5c3683c48a6"
+    sha256 cellar: :any, arm64_linux:       "039557b2aebfd808349f902889e36fc34edc8b432b6c01898874145342d78db5"
+    sha256 cellar: :any, x86_64_linux:      "ea658fd6375ac6702e1295ceb1c6ba31a795389968a771a78577cd5c864396cb"
   end
 
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "xz"
   depends_on "zstd"
 
@@ -35,12 +35,7 @@ class Boost < Formula
     depends_on "zlib-ng-compat"
   end
 
-  # Fix for `ncmpcpp`, pr ref: https://github.com/boostorg/range/pull/157
-  patch :p3 do
-    url "https://github.com/boostorg/range/commit/9ac89e9936b826c13e90611cb9a81a7aa0508d20.patch?full_index=1"
-    sha256 "914464ffa1d53b3bf56ee0ff1a78c25799170c99c9a1cda075e6298f730236ad"
-    directory "boost"
-  end
+  deny_network_access!
 
   def install
     # Force boost to compile with the desired compiler
@@ -53,11 +48,11 @@ class Boost < Formula
     end
 
     # libdir should be set by --prefix but isn't
-    icu4c = deps.map(&:to_formula).find { |f| f.name.match?(/^icu4c@\d+$/) }
+    icu4c_prefix = dep("icu4c").opt_prefix
     bootstrap_args = %W[
       --prefix=#{prefix}
       --libdir=#{lib}
-      --with-icu=#{icu4c.opt_prefix}
+      --with-icu=#{icu4c_prefix}
     ]
 
     # Handle libraries that will not be built.
@@ -142,7 +137,7 @@ class Boost < Formula
       }
     CPP
     system ENV.cxx, "test.cpp", "-std=c++17", "-o", "test", "-L#{lib}", "-lboost_iostreams",
-                    "-L#{Formula["zstd"].opt_lib}", "-lzstd"
+                    "-L#{formula_opt_lib("zstd")}", "-lzstd"
     system "./test"
   end
 end

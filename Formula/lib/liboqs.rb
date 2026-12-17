@@ -1,8 +1,8 @@
 class Liboqs < Formula
   desc "Library for quantum-safe cryptography"
   homepage "https://openquantumsafe.org/"
-  url "https://github.com/open-quantum-safe/liboqs/archive/refs/tags/0.15.0.tar.gz"
-  sha256 "3983f7cd1247f37fb76a040e6fd684894d44a84cecdcfbdb90559b3216684b5c"
+  url "https://github.com/open-quantum-safe/liboqs/archive/refs/tags/0.17.0.tar.gz"
+  sha256 "1f80061524a1db057e18197492cb5dc7aeea6210d24050fb314e2c94c22e11e7"
   license "MIT"
 
   livecheck do
@@ -11,23 +11,31 @@ class Liboqs < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "66a64fa3c0a45af280679399c5834168bdb8ad8e663336071a2e6922e3d60026"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b20974a09a4e7778815711de5956f92ceead897455ffa636349b1de26feb9a99"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2702ef0480eceb63b78613404c9f77ec281067683a14cb238093a7eaa82a64dd"
-    sha256 cellar: :any_skip_relocation, sonoma:        "27fd2fc81eed55057d6b3e4bff5f79987fc8ba4c6122475f1dc79f5aae6d41f2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "44c8ae89e2ecbc135ba7f6ffb9b5c159671c00e6f5633dc785fdca1b820ea4c4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6716f67f3792c83e20161edbf20cc11cf8b6d9e7506cba2271b5986fcb5d2b55"
+    manifest_sha256 "f137cc5360367029d862143ce63ccf17e5228430ea338e85731ba12b53d8fddc"
+    sha256 cellar: :any, arm64_golden_gate: "b8904ece58374fb950c491f9b4c9c6263411dd32e66cc2d7df939935bbdbf094"
+    sha256 cellar: :any, arm64_tahoe:       "6ae630cb7da471cd1a95159ac7025daf09c898d998aa71b37e41c8727ee6b069"
+    sha256 cellar: :any, arm64_sequoia:     "6ca8fa575694887da9bc91e8e9f8a681eba20721330b8b3d2ec8dceafeb7ca2b"
+    sha256 cellar: :any, arm64_linux:       "15cf3da6ada7b3908afb21f7fd99e5927d74cbc1c2742295002097fdac4f9a59"
+    sha256 cellar: :any, x86_64_linux:      "d58df22c38a6f27b5380e2b2e6705ad6ea26c03e223caad67a206bfd469b0e3b"
   end
 
   depends_on "cmake" => :build
   depends_on "doxygen" => :build
   depends_on "ninja" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  deny_network_access!
+
+  def openssl = dep("openssl")
 
   def install
+    # Preserve per-target `-march` flags for code selected by runtime CPU detection (`OQS_DIST_BUILD`)
+    ENV.runtime_cpu_detection
+
     args = %W[
+      -DBUILD_SHARED_LIBS=ON
       -DOQS_USE_OPENSSL=ON
-      -DOPENSSL_ROOT_DIR=#{Formula["openssl@3"].opt_prefix}
+      -DOPENSSL_ROOT_DIR=#{openssl.opt_prefix}
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
@@ -40,8 +48,8 @@ class Liboqs < Formula
   test do
     cp pkgshare/"tests/example_kem.c", "test.c"
     system ENV.cc, "test.c",
-                  "-I#{Formula["openssl@3"].include}", "-I#{include}",
-                  "-L#{Formula["openssl@3"].lib}", "-L#{lib}",
+                  "-I#{openssl.opt_include}", "-I#{include}",
+                  "-L#{openssl.opt_lib}", "-L#{lib}",
                   "-loqs", "-lssl", "-lcrypto", "-o", "test"
     assert_match "operations completed", shell_output("./test")
   end

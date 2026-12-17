@@ -7,15 +7,23 @@ class Afuse < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "76dd6b19272805e93b4e3dcb8694191853345210fb3756fea9c0cb99ea85f9cb"
     sha256 cellar: :any_skip_relocation, arm64_linux:  "22032cf3dd5fe4a2aa623d7bc1f542eebd796f749a63e62907bf1006b2f42d26"
     sha256 cellar: :any_skip_relocation, x86_64_linux: "2d36270c3d62319e03cf6f11756308f5a1f1daef36cebb7ef19376a795002014"
   end
+
+  # Last release on 2022-02-21. Needs `libfuse@2` to build.
+  # Can be undeprecated if https://github.com/pcarrier/afuse/pull/14 is merged
+  deprecate! date: "2026-06-21", because: :unmaintained
+  disable! date: "2027-06-21", because: :unmaintained
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "pkgconf" => :build
   depends_on "libfuse@2"
   depends_on :linux # on macOS, requires closed-source macFUSE
+
+  deny_network_access!
 
   def install
     system "./autogen.sh"

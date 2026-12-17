@@ -1,22 +1,25 @@
 class I686ElfBinutils < Formula
   desc "GNU Binutils for i686-elf cross development"
   homepage "https://www.gnu.org/software/binutils/"
-  url "https://ftpmirror.gnu.org/gnu/binutils/binutils-2.46.0.tar.bz2"
-  mirror "https://ftp.gnu.org/gnu/binutils/binutils-2.46.0.tar.bz2"
-  sha256 "0f3152632a2a9ce066f20963e9bb40af7cf85b9b6c409ed892fd0676e84ecd12"
+  url "https://ftpmirror.gnu.org/binutils/binutils-2.47.tar.bz2"
+  mirror "https://ftp.gnu.org/gnu/binutils/binutils-2.47.tar.bz2"
+  sha256 "3068128c75cda9f898ccb4211d360246e8e195ffcc9dfb655b23ae23a54800e8"
   license "GPL-3.0-or-later"
+  compatibility_version 1
 
   livecheck do
     formula "binutils"
   end
 
   bottle do
-    sha256 arm64_tahoe:   "87db49adee329e93df84eca55a4ff3f6fadf3a89e3ed3c18121d306165fdf148"
-    sha256 arm64_sequoia: "faefb092ac8e2fec628f74a5000c921538be37dc0bdcd410d072ce68db60d89b"
-    sha256 arm64_sonoma:  "42ff6dc6f62429f01c7b2285aac6411509b12d5c166dbb84b5be60697bd61315"
-    sha256 sonoma:        "2a590a39a38f43d4e102d994d0c0b8597e0760ec5efeb1f04b4a93e0c97e2994"
-    sha256 arm64_linux:   "d9faaa4252d154dd14f32457aded90c2ccf5138be6049eb64d4421eff08fc5b6"
-    sha256 x86_64_linux:  "c9c3b79f8a3cf007aef14725df7f8c2ba8544bd251b3fd7f3d3ec1e289545b2e"
+    manifest_sha256 "6c05491fdced061a3f02b639605fc8fc0b712ca0c4840d419c05fae49c52046b"
+    sha256 arm64_golden_gate: "9a64002ed5bba5923f046b13a643d852b825fa2ecd71299ef70d4f2b2c3c5ece"
+    sha256 arm64_tahoe:       "3b5572694f797642f3e5821a8f731cbc4a89c3648236905478da2c13fb3adb2c"
+    sha256 arm64_sequoia:     "6e515db53aace13e2ffe1144d2b59536792c67dadad41ec653c81ae7cc4df645"
+    sha256 arm64_sonoma:      "8bc03676ebcacb88487c56eb88d93198f08918d5d0229dfe4a6501ef444818b5"
+    sha256 sonoma:            "0ef5df0fe25948c9fe2e7e14c14e25c6ffd98e5143968a67f1a628bd13f167c7"
+    sha256 arm64_linux:       "e21b73fab4aa7bf7bea22ed3ef8a8d7594476ed66d89b99cb66794a886fe8f0c"
+    sha256 x86_64_linux:      "b2f1ff4ef14e5201981baf7480b0dd931f9c1651ba5fd07045b08422d9018855"
   end
 
   depends_on "pkgconf" => :build
@@ -29,6 +32,8 @@ class I686ElfBinutils < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     target = "i686-elf"

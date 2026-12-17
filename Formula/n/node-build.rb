@@ -1,8 +1,8 @@
 class NodeBuild < Formula
   desc "Install NodeJS versions"
   homepage "https://github.com/nodenv/node-build"
-  url "https://github.com/nodenv/node-build/archive/refs/tags/v5.4.33.tar.gz"
-  sha256 "e07b8e6d6859537e07a6d3caf690c530f233812704b71f900029f2d8c43dd6e8"
+  url "https://github.com/nodenv/node-build/archive/refs/tags/v6.0.2.tar.gz"
+  sha256 "9dd130de5bdae4c1671e42184de41d83a76d4fb15c154e795c1d3812391c71c5"
   license "MIT"
   compatibility_version 1
   head "https://github.com/nodenv/node-build.git", branch: "main"
@@ -12,15 +12,16 @@ class NodeBuild < Formula
     regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
-  no_autobump! because: :bumped_by_upstream
-
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "968c280b1bfaff9c0fa822ac15df52f3b3e1d1bd5677d3a718ef06bbe9da6c75"
+    manifest_sha256 "5a2a4e64605d099bab1fc055abab641f8e0753391067cb769a2779d14f8dff87"
+    sha256 cellar: :any_skip_relocation, all: "e85d2d622ade2afe5152b4752c40a97e908b65ca04d51a5ebd70d56106e38286"
   end
 
   depends_on "autoconf"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pkgconf"
+
+  deny_network_access!
 
   def install
     ENV["PREFIX"] = prefix

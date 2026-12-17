@@ -1,23 +1,30 @@
 class Graphqlite < Formula
   desc "SQLite graph database extension"
   homepage "https://colliery-io.github.io/graphqlite/"
-  url "https://github.com/colliery-io/graphqlite/archive/refs/tags/v0.4.3.tar.gz"
-  sha256 "1886f9f817500fcbbf47fe957bde54eb7d6c34a19de5fd9f9568249903c8d879"
+  url "https://github.com/colliery-io/graphqlite/archive/refs/tags/v1.0.0.tar.gz"
+  sha256 "528e730aad5c398e56280237d6a1fe6ed880235b8e82b67d1063fc3ac325966e"
   license "MIT"
 
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+  end
+
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "74ec0153dae2cff17ebb9409e474ff94f7becc5d1be353592434a42cb1f89d60"
-    sha256 cellar: :any,                 arm64_sequoia: "5fec9eaccc924e23127767ceca27d33c744abb93ff51c751061dcf29e1c9a911"
-    sha256 cellar: :any,                 arm64_sonoma:  "f02578acf41d1865794ee6386f181095a574dafabbcd0dd5452c3dd0bd7b6c25"
-    sha256 cellar: :any,                 sonoma:        "d7d99588bc68286b33ffeb369c1d27c7a00e6779fd6b6df37dde56baf5063b2a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2c15826428e5cd9b225772d92a8790ce6d2596353e86bbe0a7ed2bf4bf2c187c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "00396c1c5a282a3f8a586dd6d8c611e4ca1a6a57b4c332ea95d6e73427c52d8c"
+    manifest_sha256 "9646174d5762ec89a6c58e74e4ec425daa43fcb47ad11698cf2ff0a1f2dde649"
+    sha256 cellar: :any, arm64_golden_gate: "5404cb86426c77d02184619a6fec55a0aff49f54bd0dbd8a64a701b24d4be8f9"
+    sha256 cellar: :any, arm64_tahoe:       "6d643c8d993361fc3909d981420020d533a12904103c64fc2abb83baa5b4bb18"
+    sha256 cellar: :any, arm64_sequoia:     "938fa7fdd1832ca7cb039d867cbc2121374f315c86a2f952ac1b87538991779e"
+    sha256 cellar: :any, arm64_linux:       "8cfc695d26369ec9a0c462a47cae504a0dc75a4c72f2b8cd0903a5b807966404"
+    sha256 cellar: :any, x86_64_linux:      "fe7b204ead898d9f79a16993da9a7fde13b1febcfc0b931ab9f1a128bdac6540"
   end
 
   depends_on "bison" => :build # macOS bison is too old
   depends_on "sqlite"          # macOS sqlite can't load extensions
 
   uses_from_macos "flex" => :build
+
+  deny_network_access!
 
   def install
     system "make", "extension", "RELEASE=1"
@@ -57,6 +64,6 @@ class Graphqlite < Formula
           RETURN fof.name
       ');
     SQL
-    assert_match '{"fof.name": "Charlie"}', pipe_output("#{Formula["sqlite"].opt_bin}/sqlite3", sql)
+    assert_match '{"fof.name": "Charlie"}', pipe_output("#{formula_opt_bin("sqlite")}/sqlite3", sql)
   end
 end

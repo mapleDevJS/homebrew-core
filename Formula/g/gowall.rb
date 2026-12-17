@@ -1,19 +1,19 @@
 class Gowall < Formula
   desc "Tool to convert a Wallpaper's color scheme / palette"
   homepage "https://achno.github.io/gowall-docs/"
-  url "https://github.com/Achno/gowall/archive/refs/tags/v0.2.3.tar.gz"
-  sha256 "ff5289250cd1bfe7adef728c85c4c97aed906330e9bd79760be540eb49343d51"
+  url "https://github.com/Achno/gowall/archive/refs/tags/v0.2.4.tar.gz"
+  sha256 "df19d8a7f4d138cfa233415ad71250c788aa1a3d310b4b19ca952fb0750c0c36"
   license "MIT"
-  revision 2
+  revision 8
   head "https://github.com/Achno/gowall.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "0b1f1aa0078ac05b46c70b74261bd9f30d63a4ebab6c3ada4eab89e6b2311497"
-    sha256 cellar: :any,                 arm64_sequoia: "0898329d1b65f72929f4e5ff3b0487f04307e1f5fdecc261769281f478cf72df"
-    sha256 cellar: :any,                 arm64_sonoma:  "8d05f78a141972f50e304a0851597edab6792edd3c14844bb532f8555e04c24b"
-    sha256 cellar: :any,                 sonoma:        "1d2a9a2c7a89efbd9562623f87587e4fc38171955464727de01b4e77fc1da775"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e3c6cdbc1ee9bdfbab964f423a21ae86f3c65e2912ea2b4b529fc0c7862e04c6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0d071f57db77904d4a293c760949c5bdc01b92d6ffd9933faaae0638815cd742"
+    manifest_sha256 "ea005a5b04fe903ea6ed3d830c39a1a8dddb88b6991b7608b83f14996c312f66"
+    sha256 cellar: :any, arm64_golden_gate: "f55468bfe8a4d160d2ebb9478282186acf0379d6cf451066ecde523f73a335dc"
+    sha256 cellar: :any, arm64_tahoe:       "6ca6dedb15953b65022ccf281006fa59fbd54e6f785660ddbd9c7af7b0e0c403"
+    sha256 cellar: :any, arm64_sequoia:     "740c8fecb39b822a8245dac3e148df96af9b4903781041516f55461744e5ded6"
+    sha256 cellar: :any, arm64_linux:       "6dedd32341f341fc135f725c45de511ae1d1dc993d59a3544d8f8ba66beb5cdb"
+    sha256 cellar: :any, x86_64_linux:      "0b48e75c1a81724f3f731abda4064f4b59ecc1247cbf21950a82924006c0f9c4"
   end
 
   depends_on "go" => :build
@@ -24,11 +24,18 @@ class Gowall < Formula
     sha256 "086b656bbb00c314083b7097b1d295f98034f4d75ffddf4fc706a5f1c3c5cf6b"
   end
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download", "all"
+  end
+
   def install
     # Work around https://github.com/gen2brain/go-fitz/issues/143
     (buildpath/"go-fitz").install resource("go-fitz")
+    go_version = Formula["go"].version.major_minor
     (buildpath/"go.work").write <<~GOMOD
-      go #{Formula["go"].version.major_minor}
+      go #{go_version}
       use .
       replace github.com/gen2brain/go-fitz => ./go-fitz
     GOMOD
@@ -41,7 +48,7 @@ class Gowall < Formula
       ENV.append "GOFLAGS", "-buildmode=pie"
     end
 
-    system "go", "build", *std_go_args(ldflags: "-s -w", tags: "extlib")
+    system "go", "build", *std_go_args(tags: "extlib")
 
     generate_completions_from_executable(bin/"gowall", shell_parameter_format: :cobra)
   end

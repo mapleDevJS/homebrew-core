@@ -1,32 +1,27 @@
 class Slowhttptest < Formula
   desc "Simulates application layer denial of service attacks"
   homepage "https://github.com/shekyan/slowhttptest"
-  url "https://github.com/shekyan/slowhttptest/archive/refs/tags/v1.9.0.tar.gz"
-  sha256 "a3910b9b844e05ee55838aa17beddc6aa9d6c5c0012eab647a21cc9ccd6c8749"
+  url "https://github.com/shekyan/slowhttptest/archive/refs/tags/v1.10.0.tar.gz"
+  sha256 "9e1e18e32c761b97eb92d4c3680bcbe60dc2fae852c1dc339460ac50c51be444"
   license "Apache-2.0"
   head "https://github.com/shekyan/slowhttptest.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:    "a3f7cc9030661fa31e4cf6db7862dcd47a586303bd71df203b6be39c3fbebb19"
-    sha256 cellar: :any,                 arm64_sequoia:  "2708483fcbd6bb9badf73319ba021792a02638eae74315f9b7489cfa1b1ed526"
-    sha256 cellar: :any,                 arm64_sonoma:   "69e91887b20b8954627ba289b3eb711567f93a75582cc9df504d11036cf97a10"
-    sha256 cellar: :any,                 arm64_ventura:  "68f9552d0393f75f8530f7e2100e7325178dff70197e0db2df7037f4396bc55f"
-    sha256 cellar: :any,                 arm64_monterey: "f44686a2cd459960a69bba155aadf7d83e1bd550d894b349dc6f457a7232c13d"
-    sha256 cellar: :any,                 arm64_big_sur:  "d7ac9431e1ae5708175dcd3f8cfbb96189a78621eed8ac99bd06b9b8b6ba22b7"
-    sha256 cellar: :any,                 sonoma:         "4ff751d6c6b99c9d2d6786468bfd53e524883d21b6bdb0a1add1ed8c89690176"
-    sha256 cellar: :any,                 ventura:        "a4a82aed233b8a3e14f2e6870a5460edd7f5645f6b8c60033355b1ef6fe4e800"
-    sha256 cellar: :any,                 monterey:       "85676dfbf81eddac78cb31816f86f8667e6726398ef68be3d2b490f3e78028bc"
-    sha256 cellar: :any,                 big_sur:        "1818300aa4c7c76e0eb05f100009faf97a07fe43133a7f66e09abefb61a5c229"
-    sha256 cellar: :any,                 catalina:       "bce898dc331e6dbbd7af3c39c8b385eb6deb67eedb1e0ca7344d2a45f7f98442"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "46166ade359384ffdf6af2bc9e5dba58cfa680ad8ee9e8bfe3c380e71c1ec853"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "b3c40357c9bd384b991dc20163d7a1575f2ab2df0f53dfde971a044fd2304e50"
+    manifest_sha256 "41156a682597d33bfd79a56a28b5612cc03208d9f54d724470b83a05e94ea09e"
+    sha256 cellar: :any, arm64_golden_gate: "a1badc963312bc7914fba98612947774cbdcaa3e74690d7c9c2db5c56cc09176"
+    sha256 cellar: :any, arm64_tahoe:       "1c19b284bf057656fd5c6c6743493b1d06571ca5badcfb83229ca57de7d12324"
+    sha256 cellar: :any, arm64_sequoia:     "1ab4364c0107dcc24d4dcbd0198b1c6da3a4e8acdadae31b829cf0660d1733d7"
+    sha256 cellar: :any, arm64_sonoma:      "13547730d4662201ed4169a552f67f82587de2ce2a1ff5baf01f9afedca01bda"
+    sha256 cellar: :any, arm64_linux:       "27ecf68b6805caf1b8630d77c60b8ef1715770cf391c70526cab364e616b5d63"
+    sha256 cellar: :any, x86_64_linux:      "bfbe8efd92510eb7d3a57eb3a9e3ef55ffe3e14995537c7a1afe5c291fa074ce"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  allow_network_access! :test
 
   def install
-    system "./configure", *std_configure_args, "--disable-silent-rules"
+    system "./configure", "--disable-silent-rules", *std_configure_args
     system "make", "install"
   end
 

@@ -1,15 +1,18 @@
 class Aicommits < Formula
   desc "Writes your git commit messages for you with AI"
   homepage "https://github.com/Nutlope/aicommits"
-  url "https://registry.npmjs.org/aicommits/-/aicommits-3.1.0.tgz"
-  sha256 "9d3076be57328572c1628fc1edbde2874ee8c5354b81f7d613aa491938955778"
+  url "https://registry.npmjs.org/aicommits/-/aicommits-5.0.1.tgz"
+  sha256 "be31bfdab4fc077a288d0ab0e628099ad19d475fb5691e334a31ecb6ffe4169b"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "1ca0efdeba790c4b7bca1fca460ffc4d47f20b29594092576cf864d2bdc0ea8c"
+    manifest_sha256 "389f3c2d26140d2c62d5dc5a8bf5e4818eeb698fce396a9cd0e337089c4a5835"
+    sha256 cellar: :any_skip_relocation, all: "d0c583607160e54e5a41566102bcdb13ea36b1bdf71fe2bf1445d3715066e3e5"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

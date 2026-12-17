@@ -1,20 +1,22 @@
 class LsHpack < Formula
   desc "HTTP/2 HPACK header compression library"
   homepage "https://github.com/litespeedtech/ls-hpack"
-  url "https://github.com/litespeedtech/ls-hpack/archive/refs/tags/v2.3.4.tar.gz"
-  sha256 "4abeeb786d6211d0aaf13ef3df7651c765c2ffb58cd226ec5c9e6e8b6d801ca1"
+  url "https://github.com/litespeedtech/ls-hpack/archive/refs/tags/v2.4.0.tar.gz"
+  sha256 "2139dda7f4f45b6d4217ca8a2307104df05497a887a40fa6f4a6da65799c56ce"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "1f91663e7b38b1f45409a01931768ffdb3bc2c51718213bdfdaa71b2eb0a2358"
-    sha256 cellar: :any,                 arm64_sequoia: "bd14209d3b86ebd0eaf6918a9b21b9f2539a88812c7523ec95320495bd3ce487"
-    sha256 cellar: :any,                 arm64_sonoma:  "2d8e795e730e48b08df95f10b0a11c16541894bba05028fb6306c833e4577b9a"
-    sha256 cellar: :any,                 sonoma:        "311fc1dc37b213162568e624a2b80142023fbce581443f4245b0d2c83b388d2e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cb97b47e4d51ebc3e308a82d206d8d7e1763be91b2a351619b09093def373860"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f6edeb50e88418f23113ed87ebfc7e39d834f718e2c379750869e60d2cb7bf7f"
+    manifest_sha256 "9e0c921799649cf1b730f047aa8e7b241cbb5c9958912d295444535a559b8f59"
+    sha256 cellar: :any, arm64_golden_gate: "b61824263191d0c5807ed36c7cd735c4d5561e685d1d8c2d85e8ac2214454e95"
+    sha256 cellar: :any, arm64_tahoe:       "aad03d86a64f6fea82b7bc3d82a4ec57b5761d428c31bb0758f5b2298fdc328f"
+    sha256 cellar: :any, arm64_sequoia:     "046ea4a0ac59f613fbfdc91caac4f283c4c027aa2e2196baaec9388187f70adf"
+    sha256 cellar: :any, arm64_linux:       "f4bd1aae4b925fbe4d0a72308bf44eb6a887e65cf0e581e6f8cb112276b5f029"
+    sha256 cellar: :any, x86_64_linux:      "8afa89800af507c6cb9dedd8142553e0737de67f5bf1b075384d5b19a4298231"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     # Upstream has no install() rules in CMakeLists, so install artifacts manually.

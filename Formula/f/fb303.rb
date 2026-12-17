@@ -1,19 +1,19 @@
 class Fb303 < Formula
   desc "Thrift functions for querying information from a service"
-  homepage "https://github.com/facebook/fb303"
-  url "https://github.com/facebook/fb303/archive/refs/tags/v2026.03.30.00.tar.gz"
-  sha256 "b7193385301d8aa64dc8bf145f5e8990ed5ac34c566076f91bc35cdffb0e1d4d"
+  homepage "https://github.com/meta/fb303"
+  url "https://github.com/meta/fb303/archive/refs/tags/v2026.12.14.00.tar.gz"
+  sha256 "ff28bd98b8c7fcf7b7074a569418157eedde7bcbb3acb035dc423a585b8a528f"
   license "Apache-2.0"
   compatibility_version 1
-  head "https://github.com/facebook/fb303.git", branch: "main"
+  head "https://github.com/meta/fb303.git", branch: "main"
 
   bottle do
-    sha256                               arm64_tahoe:   "386da334bd7bb178f71f3a84c421ba71afd60a8dbb74a741da1c5afe6f2bca6e"
-    sha256                               arm64_sequoia: "ec232834087010f944f20634c9f8f5b6d6aa410dc577418727183c5ea0b0dd53"
-    sha256                               arm64_sonoma:  "7c105f2f3e5c26823572178803d6af9860cb678057579e9c78c34a1304f23734"
-    sha256 cellar: :any,                 sonoma:        "ad0261048457fb1b0ea494bb8271bc1db1f2490998e8216e6acbb181d101a94c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "10bf39a9ccb045d70655b2dbe69d7214972887c85610a22c9a12c1921e0f6867"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d99a7e732a341dec45b478fafb89f051554e38d0001336e2f0a4a6e6111a851e"
+    manifest_sha256 "ba6142bc7085d9fe26411894a12761596d2b422b5ca36aa45f82bbae5cadc7e6"
+    sha256 cellar: :any, arm64_golden_gate: "4a118f2b25e0152be4a98db42c428888b8b23e721845909f689e47074508e507"
+    sha256 cellar: :any, arm64_tahoe:       "8d9de07e6126dd614b12f701eb5c3e8ac4ed3831363761fedd1dbcca8b490347"
+    sha256 cellar: :any, arm64_sequoia:     "4c1a845fd058507895f9ef64a5c8355cfed35e8bac0596ce2edb83081f0f7c31"
+    sha256 cellar: :any, arm64_linux:       "194fc20f96450e7e63225d0f2c8b9e9859144ff8cc4ee7b2e175313e4957057b"
+    sha256 cellar: :any, x86_64_linux:      "d4a928a58b6d3c1a55f0029d98f4a5c011d583bc8edc342f390e6c77ce775fee"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -24,6 +24,8 @@ class Fb303 < Formula
   depends_on "folly"
   depends_on "gflags"
   depends_on "glog"
+
+  deny_network_access!
 
   def install
     shared_args = ["-DBUILD_SHARED_LIBS=ON", "-DCMAKE_INSTALL_RPATH=#{rpath}"]
@@ -50,8 +52,8 @@ class Fb303 < Formula
       project(test LANGUAGES CXX)
       set(CMAKE_CXX_STANDARD 20)
 
-      list(APPEND CMAKE_MODULE_PATH "#{Formula["fizz"].opt_libexec}/cmake")
-      list(APPEND CMAKE_MODULE_PATH "#{Formula["fbthrift"].opt_libexec}/cmake")
+      list(APPEND CMAKE_MODULE_PATH "#{formula_opt_libexec("fizz")}/cmake")
+      list(APPEND CMAKE_MODULE_PATH "#{formula_opt_libexec("fbthrift")}/cmake")
       find_package(FBThrift CONFIG REQUIRED)
       find_package(wangle CONFIG REQUIRED)
       find_package(fb303 CONFIG REQUIRED)
@@ -61,10 +63,13 @@ class Fb303 < Formula
     CMAKE
 
     ENV.delete "CPATH" if OS.mac?
-    if Tab.for_formula(Formula["folly"]).built_as_bottle
+    folly = Formula["folly"]
+    if Tab.for_formula(folly).built_as_bottle
       ENV.remove_from_cflags "-march=native"
       ENV.append_to_cflags "-march=#{Hardware.oldest_cpu}" if Hardware::CPU.intel?
     end
+
+    ENV.append_path "CMAKE_PREFIX_PATH", folly.dep("openssl").opt_prefix
 
     args = OS.mac? ? [] : ["-DCMAKE_BUILD_RPATH=#{lib};#{HOMEBREW_PREFIX}/lib"]
     system "cmake", "-S", ".", "-B", ".", *args, *std_cmake_args

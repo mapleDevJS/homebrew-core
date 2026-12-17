@@ -2,8 +2,8 @@ class Mimirtool < Formula
   desc "CLI for interacting with Grafana Mimir"
   homepage "https://grafana.com/docs/mimir/latest/operators-guide/tools/mimirtool/"
   url "https://github.com/grafana/mimir.git",
-        tag:      "mimir-3.0.5",
-        revision: "7f53a94e516d5a7b55966ebdfb369c8b8fb1718b"
+        tag:      "mimir-3.2.7",
+        revision: "8ee7c07863ad0692dea3cc149d2a0d2279e5a330"
   license "AGPL-3.0-only"
   head "https://github.com/grafana/mimir.git", branch: "main"
 
@@ -17,15 +17,17 @@ class Mimirtool < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "428bdde9be8864e29b6654481e87ee698eb2ee4b202f187cb57d9a3ef541a2d3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "035530cdde31e0acc58e8b55ecb761529a413f8a61803839a764028eda164684"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b7bfd29198f3b7ed496d34258e81965f4b603363c8213f0fe5773413b9884ac0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d4cb2a048b3a406287442001d779cdc666e31691bfb9da24d5e6ae491ec8555f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "500c910433e82a3476cce1874e6f2f68a770c05e79722a2a8363df2059f89368"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "59c7be42543db0b201324e901e410b15132369fa807708d1ef340472ddc0453a"
+    manifest_sha256 "bb36c473c0e82d34633e4f41398f2f40b9e09e2e366be63342a68ae8fe8fb515"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "757b69a3251fb2876acbebaa90bf7948e748385c7d93191f44fbad43d12d377b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2bc3be715f536e1eff7823e9e3819420f3fe032a5130b18309865712cdd937cf"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "badd6d02fc05e07df9a0c9dbf161bf98cccbf9ef506c3e47dfb0683ad2fda874"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "df952882aba7959405c23359d81bf8d8edb823eba7923b61b45c133988cd4608"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "10e7a17c362e0288345ed709764b7aa2c81d2dd8b6a0f86c1bdfc043259884a2"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
 
   def install
     system "make", "BUILD_IN_CONTAINER=false", "GENERATE_FILES=false", "cmd/mimirtool/mimirtool"
@@ -49,7 +51,7 @@ class Mimirtool < Formula
 
     (testpath/"rule.yaml").write(test_rule)
 
-    output = shell_output("#{bin}/mimirtool rules check #{testpath / "rule.yaml"} 2>&1", 1)
+    output = shell_output("#{bin}/mimirtool rules check #{testpath}/rule.yaml 2>&1", 1)
     expected = "recording rule name does not match level:metric:operation format, must contain at least one colon"
     assert_match expected, output
   end

@@ -1,9 +1,10 @@
 class Sdl3Image < Formula
   desc "Library for loading images as SDL surfaces and textures"
   homepage "https://github.com/libsdl-org/SDL_image"
-  url "https://github.com/libsdl-org/SDL_image/releases/download/release-3.4.0/SDL3_image-3.4.0.tar.gz"
-  sha256 "2ceb75eab4235c2c7e93dafc3ef3268ad368ca5de40892bf8cffdd510f29d9d8"
+  url "https://github.com/libsdl-org/SDL_image/releases/download/release-3.4.10/SDL3_image-3.4.10.tar.gz"
+  sha256 "081f583c499b34e0b573d84b7e13cdb6f74328eb35510e1a38504f22a20f7ebb"
   license "Zlib"
+  compatibility_version 1
   head "https://github.com/libsdl-org/SDL_image.git", branch: "main"
 
   livecheck do
@@ -12,12 +13,12 @@ class Sdl3Image < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "747ea7edb3b3be0c4b68e2d7a5596ff506aecc5c747f23d707c8096bf76d1823"
-    sha256 cellar: :any,                 arm64_sequoia: "8fb4937c21da8ae59022692ecb8a98cb9ea78edcd07c24d58c9aefb479f4487c"
-    sha256 cellar: :any,                 arm64_sonoma:  "f0ca74255314552aeb66991fedd4653879e9a5c274a95e95ff3221865683df49"
-    sha256 cellar: :any,                 sonoma:        "ade19831bd658d85858ba693fa23863ed07d6a889a2cb7202610137671da8e2f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3a426057a80eed6a63bf4c1ade0126fd2c4cf5b3c40a50a89163fc14dd7aef80"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "20ea7ba27dcefae4c2f4d6d20e272faaa299d6c2407965d148d2ddc81c18277f"
+    manifest_sha256 "96d3732ecddd54c8af4739bd72fa8e06a02063611ac60a87efe9cf5c35ce0fc8"
+    sha256 cellar: :any, arm64_golden_gate: "f09704590a25428c1d9397727bae9768f34b666210cfa5bcaefa73b9959193b4"
+    sha256 cellar: :any, arm64_tahoe:       "c4bbe62a895a69a9f1245e727faf9d8781901e4eb1857d84d62faa29fdaf93c3"
+    sha256 cellar: :any, arm64_sequoia:     "08990332c822a03d69eba0c97c65fbbc2af1fb878f67ddf4caa40d6f3c4d7a87"
+    sha256 cellar: :any, arm64_linux:       "a3128b1cfa03d436e3ea59e22039a0c56b8ad6cdb15a4b1929508db3a0477ba9"
+    sha256 cellar: :any, x86_64_linux:      "c9d0957e2d5873ae77bf8657c5fd166182d1b2e665378cb29f4ed45f2d8fde2d"
   end
 
   depends_on "cmake" => :build
@@ -31,6 +32,8 @@ class Sdl3Image < Formula
   depends_on "webp"
 
   uses_from_macos "perl" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".",
@@ -57,7 +60,7 @@ class Sdl3Image < Formula
         return IMG_Version() == SDL_IMAGE_VERSION ? EXIT_SUCCESS : EXIT_FAILURE;
       }
     C
-    system ENV.cc, "test.c", "-I#{Formula["sdl3"].opt_include}", "-L#{lib}", "-lSDL3_image", "-o", "test"
+    system ENV.cc, "test.c", "-I#{formula_opt_include("sdl3")}", "-L#{lib}", "-lSDL3_image", "-o", "test"
     system "./test"
   end
 end

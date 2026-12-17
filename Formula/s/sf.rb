@@ -1,8 +1,8 @@
 class Sf < Formula
   desc "Command-line toolkit for Salesforce development"
-  homepage "https://developer.salesforce.com/tools/salesforcecli"
-  url "https://registry.npmjs.org/@salesforce/cli/-/cli-2.129.8.tgz"
-  sha256 "54f39e66e2a646e9a5d45b8aa324229488461037676db6d3f6a8962a28b8ba54"
+  homepage "https://developer.salesforce.com/tools/salesforcecli", browsed: "2026-09-05"
+  url "https://registry.npmjs.org/@salesforce/cli/-/cli-2.162.7.tgz"
+  sha256 "c617228feb484611793d9322a7593bd3a255c76f159a37df4371323fdf39f4c4"
   license "BSD-3-Clause"
 
   livecheck do
@@ -13,14 +13,28 @@ class Sf < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "ecb95c4098d4e047bbed7bee21f156d023f3b8e34a06117668e18234dc387e84"
+    manifest_sha256 "630d79240a281b1e5ec198d874c1f96e28188bf4195bbafeb31952c45fc0abd9"
+    sha256 cellar: :any, arm64_golden_gate: "c781204ebf5ac9684e1f93658714b531cbfc53938d8613210edfc2b805296b35"
+    sha256 cellar: :any, arm64_tahoe:       "c781204ebf5ac9684e1f93658714b531cbfc53938d8613210edfc2b805296b35"
+    sha256 cellar: :any, arm64_sequoia:     "c781204ebf5ac9684e1f93658714b531cbfc53938d8613210edfc2b805296b35"
+    sha256 cellar: :any, arm64_linux:       "32aec43e8d9e1e74393980cee29c1631a96991111f11973a910fdacc817560ac"
+    sha256 cellar: :any, x86_64_linux:      "b1ef3f247a292c3c73138d18a48d2ce49fd69582274fcfda7d9af8403854e9a2"
   end
 
   depends_on "node"
 
+  allow_network_access! :build
+
   def install
     system "npm", "install", *std_npm_args
     bin.install_symlink libexec.glob("bin/*")
+
+    # Remove incompatible pre-built binaries
+    os = OS.kernel_name.downcase
+    arch = Hardware::CPU.intel? ? "x64" : Hardware::CPU.arch.to_s
+    node_modules = libexec/"lib/node_modules/@salesforce/cli/node_modules"
+    node_modules.glob("bare-{buffer,fs,path,url}/prebuilds/*")
+                .each { |dir| rm_r(dir) if dir.basename.to_s != "#{os}-#{arch}" }
   end
 
   test do

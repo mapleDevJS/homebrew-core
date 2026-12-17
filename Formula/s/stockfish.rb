@@ -1,10 +1,25 @@
 class Stockfish < Formula
   desc "Strong open-source chess engine"
   homepage "https://stockfishchess.org/"
-  url "https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_18.tar.gz"
-  sha256 "22a195567e3493e7c9ca8bf8fa2339f4ffc876384849ac8a417ff4b919607e7b"
-  license "GPL-3.0-only"
+  license all_of: ["GPL-3.0-only", "CC0-1.0"]
   head "https://github.com/official-stockfish/Stockfish.git", branch: "master"
+
+  stable do
+    url "https://github.com/official-stockfish/Stockfish/archive/refs/tags/sf_19.tar.gz"
+    sha256 "519b653d0d1ffb96531d982ccbe5c6a19425e8388e0e3c2f70f34b424ab32d76"
+
+    resource "network" do
+      url "https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue"
+      version "1a298aa575a0"
+      sha256 "1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2"
+
+      livecheck do
+        # For each update, consult src/evaluate.h for updated network file name
+        url "https://raw.githubusercontent.com/official-stockfish/Stockfish/refs/tags/sf_#{LATEST_VERSION}/src/evaluate.h"
+        regex(/EvalFileDefaultName\s+"nn-(\h{12})\.nnue"/i)
+      end
+    end
+  end
 
   livecheck do
     url :stable
@@ -12,12 +27,23 @@ class Stockfish < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9a5b9fefb7c4839d8c27bade2699cc10a567224b1c8eed3138cec4a8baa6766d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e0378e13eeb77a7f96d73e52043cd76cd7b17f9b4a1066257165dbb3128a6be2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2ed8c211d3e313b17d1fcf588c0e370b34acff7c76dcd3cb5b0ab43357088759"
-    sha256 cellar: :any_skip_relocation, sonoma:        "013a1a1baf3128725386ad3828dfd47f1d5daf24ca923ea71b863a40c367b169"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "70c600097da4cf8be54ce859cf65b060c8acb50f9b8d5e470e4fa99263352744"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9bfa9ba2618027d9e2a95148008f77151521014fcc992e28799eda4299b9f63d"
+    rebuild 1
+    manifest_sha256 "8b054407b326d0e4c48fffb3c6226511f3a55f2e06103d34f5037886438332c3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1d8feeb40839678eacfd6a8afbc6d1b077ae4f690c0266f772ad48660a4ea85f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ed9abf25a13559c8c171dd4956998da30e46be61c5eb1642f91686af8b7cf60e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "17f082147af64d5b5f53cec7f368b39e2716cfe38556f890146510e2557e44ac"
+    sha256 cellar: :any,                 arm64_linux:       "beefac0079e9ac5bc76b3791f7c70a4ac5d6b8c2d8a06a60da37f4f21f335aed"
+    sha256 cellar: :any,                 x86_64_linux:      "fd5c4e86f30f72837e1a65b01cd40ca029a1ec3c6d849a89d772965fc4be11c5"
+  end
+
+  deny_network_access!
+
+  def fetch
+    if build.head?
+      system "make", "-C", "src", "net"
+    else
+      resource("network").stage "src"
+    end
   end
 
   def install
@@ -27,14 +53,18 @@ class Stockfish < Formula
       "apple-silicon"
     elsif Hardware::CPU.arm?
       "armv8"
-    elsif OS.mac? && MacOS.version.requires_sse41?
-      "x86-64-sse41-popcnt"
     else
       "x86-64-ssse3"
     end
 
-    system "make", "-C", "src", "build", "ARCH=#{arch}"
-    bin.install "src/stockfish"
+    args = %W[
+      CXX=#{ENV.cxx}
+      ARCH=#{arch}
+      PREFIX=#{prefix}
+    ]
+
+    system "make", "-C", "src", "profile-build", *args
+    system "make", "-C", "src", "install", *args
   end
 
   test do

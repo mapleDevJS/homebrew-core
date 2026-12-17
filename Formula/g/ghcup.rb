@@ -1,33 +1,28 @@
 class Ghcup < Formula
   desc "Installer for the general purpose language Haskell"
   homepage "https://www.haskell.org/ghcup/"
-  # There is a tarball at Hackage, but that doesn't include the shell completions.
-  url "https://github.com/haskell/ghcup-hs/archive/refs/tags/v0.1.50.2.tar.gz"
-  sha256 "ba2a2ef799fa7810970e09b19a7fdd7b2360ddd64d8e9b0624ab640cca627b89"
+  url "https://hackage.haskell.org/package/ghcup-0.2.7.1/ghcup-0.2.7.1.tar.gz"
+  sha256 "6938329d3a268876accc645da5d6924748c6f438df3c817eef6fe09ea500fcfe"
   license "LGPL-3.0-only"
-  head "https://github.com/haskell/ghcup-hs.git", branch: "master"
-
-  # Upstream has retagged a version before, so we check releases instead.
-  livecheck do
-    url :stable
-    strategy :github_latest
-  end
+  head "https://codeberg.org/haskell/ghcup-hs.git", branch: "master"
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any,                 arm64_tahoe:   "811917322d97837106d12170b91163432ae7c85aa638d1d96f029f9dec0cbb0e"
-    sha256 cellar: :any,                 arm64_sequoia: "ec991d6ddea9fbcb3c419543dfccaab1bb6d1d0902ba195f1e42f1a37241ee0a"
-    sha256 cellar: :any,                 arm64_sonoma:  "78dc9e2eaaf35e85f6d5a11a3bf1ea93bdc7288f614bb81eeafb162942eeebbb"
-    sha256 cellar: :any,                 sonoma:        "198abd421c4cc7e9aaa9274920e01306f42d98946ac6c87266a810048eb542db"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "515f3d49492075a8d3d9c54442061f468485701be58045c3e2f19da055e10a43"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8cf4e303d7c63d8dc7094cb14558d753ca914f5b71515b26dae21a4c20004df3"
+    manifest_sha256 "5d6e055a4fdbfba8d57e95247e5a120c7b5fbb30e1b08ebee6e91db95beee0f5"
+    sha256 cellar: :any, arm64_golden_gate: "67424c8e979eaf06d063a085f3cdf55e22217cd83f988a63ed25b75a9f46e1f6"
+    sha256 cellar: :any, arm64_tahoe:       "61390835a0424524308f22ad04c30cfdcff388e638ca85973133e3868036881b"
+    sha256 cellar: :any, arm64_sequoia:     "97fb8549c43dc3d674f6c360422dc225ec9cb652adc15393b08db0b536533f24"
+    sha256 cellar: :any, arm64_linux:       "4c98179b42cd3cd0e42936c5eecffb2ef18f7e5aeadc844d6537a62413ca6d54"
+    sha256 cellar: :any, x86_64_linux:      "31246990458ae7b29be2b4861ffb0fc6c60006148cbd10c8bf5ff189d9633c83"
   end
 
   depends_on "cabal-install" => :build
   depends_on "ghc" => :build
+  depends_on "pkgconf" => :build
   depends_on "gmp"
+  depends_on "libarchive"
+  depends_on "libyaml"
+  depends_on "xz"
 
-  uses_from_macos "bzip2"
   uses_from_macos "libffi"
   uses_from_macos "ncurses"
 
@@ -35,13 +30,26 @@ class Ghcup < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
+  allow_network_access! :test
+
+  def fetch
+    # Avoid developer flags. cabal.project.release is for release build but bundles libs
+    rm "cabal.project" if build.head?
+
+    # Allow newer is a workaround for GHC 9.14 until serialise > 0.2.6.1 and dhall > 1.42.3.
+    # Enable yaml-streamly to match upstream binary but disable bundled library fallbacks.
+    system "cabal", "v2-configure", "--allow-newer=base,template-haskell",
+                                    "--constraint=libarchive +system-libarchive",
+                                    "--constraint=libyaml-streamly +system-libyaml",
+                                    "--constraint=xz +system-xz",
+                                    "--flags=+yaml-streamly"
 
     system "cabal", "v2-update"
-    # `+disable-upgrade` disables the self-upgrade feature.
-    system "cabal", "v2-install", *args, *std_cabal_v2_args, "--flags=+disable-upgrade"
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args
 
     bash_completion.install "scripts/shell-completions/bash" => "ghcup"
     fish_completion.install "scripts/shell-completions/fish" => "ghcup.fish"

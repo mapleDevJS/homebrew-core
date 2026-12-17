@@ -1,18 +1,21 @@
 class Cgrep < Formula
   desc "Context-aware grep for source code"
   homepage "https://awgn.github.io/cgrep/"
-  url "https://hackage.haskell.org/package/cgrep-9.1.0/cgrep-9.1.0.tar.gz"
-  sha256 "0bcdc712fcf21422a51338a7a152e3d3095343f595fd600f0e6e530b6565ecff"
+  url "https://hackage.haskell.org/package/cgrep-9.2.3/cgrep-9.2.3.tar.gz"
+  sha256 "80119410ad24c668e4668773e21ac50439051bdf12d61668995a7cf652304691"
   license "GPL-2.0-or-later"
   head "https://github.com/awgn/cgrep.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b42f9383d5a41f744a18add208aafc128c66e2c92350b23d09eaab77ea5db7fb"
-    sha256 cellar: :any,                 arm64_sequoia: "6fc1f842532ccc160c04bc2eab3b9adad196b4ef96e6eb611b7ab79203dfdda3"
-    sha256 cellar: :any,                 arm64_sonoma:  "7d85747ed757e85ab4dae3aa4c75abef1fdebdf4a667c0ee5ac5fd5550b41128"
-    sha256 cellar: :any,                 sonoma:        "8753927f7c4b5d1319579cf37128e000e5b126ef2ff37b407f52b59290650b8f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e01e5f966e2a0f4a7bf75801e7de78663703e5b6c816553d6a038ea69f408718"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0ca071d935a0beb72a598f0beef64be30482c475d5d373c025b0ca2bac3ec639"
+    rebuild 1
+    manifest_sha256 "f1d1ee2d91372569a1d781a5c1bc0202333783fb7ef8759469b02cced3643426"
+    sha256 cellar: :any, arm64_golden_gate: "6f6ff12d966729cbd0e01729655baf600a221a9a5089045105545fc4d364a2bb"
+    sha256 cellar: :any, arm64_tahoe:       "01fdd42f0f899829a1d424775f007c97038081b10d8c415b57060e9899fd5c4d"
+    sha256 cellar: :any, arm64_sequoia:     "f942a582bb2c973b99a9c72c4884d4976d9256d7a1b2382167e37f868dceb1a2"
+    sha256 cellar: :any, arm64_sonoma:      "9ba33d511c7e54ab3214f6b214b5a4ac2cce87b484624b8217de9882b293f0b5"
+    sha256 cellar: :any, sonoma:            "99684e8c50a0abc2423afbfa7cc48c320b8bc76f6aff279784a364166d1cf544"
+    sha256 cellar: :any, arm64_linux:       "19bf36369385f53e73b8e9c5f17d0c00ac11cf18e520066bf112f9f579a1a5cf"
+    sha256 cellar: :any, x86_64_linux:      "2301142f2d5801d53ab94ecb5a32fe18a6e4d302fd17a0f65f655fb2dbca5e71"
   end
 
   depends_on "cabal-install" => :build
@@ -24,12 +27,15 @@ class Cgrep < Formula
 
   conflicts_with "aerleon", because: "both install `cgrep` binaries"
 
-  def install
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
+  deny_network_access!
 
+  def fetch
     system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args
   end
 
   test do

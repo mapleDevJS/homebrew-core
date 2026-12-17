@@ -1,8 +1,8 @@
 class Bottom < Formula
   desc "Yet another cross-platform graphical process/system monitor"
   homepage "https://clementtsang.github.io/bottom/"
-  url "https://github.com/ClementTsang/bottom/archive/refs/tags/0.12.3.tar.gz"
-  sha256 "1c70894f0eceb7034075959ff3080cf4706c11d7c012912c24e777abe4e62b70"
+  url "https://github.com/ClementTsang/bottom/archive/refs/tags/0.15.0.tar.gz"
+  sha256 "9b38fd551ef9e67bb8dc09a658e7c9594913fc5c43154f264d5b776416ad1c4d"
   license "MIT"
   head "https://github.com/ClementTsang/bottom.git", branch: "main"
 
@@ -15,15 +15,21 @@ class Bottom < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5a02813cfb7ca84b845f962deead91139eed67c2bbae957324542893d94e6368"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e69cf8d61670780996c1f3b284f9ec4d80824e99104f60a54d77df4f8797ca7a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "38e0d26e3850e0cc1cc3efd218447951bc29036dacbd77cbddb84e123c0a0651"
-    sha256 cellar: :any_skip_relocation, sonoma:        "c76de8e325b1aff84e084aa957c2f9b265d69334ff892958d1dd0a3e5f34aeae"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bedc68cfbb094ff38f13238f5962d8945d18820bd5478e4feb046d4913ac9198"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f36dfcc415534dc27bea91f8b8748875b56481733aee085df9e47752822d1af5"
+    manifest_sha256 "0bdafac359f90e5c3d118f6b97b4c76b4afc68ddd346e566883b95e683febd7c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "a1cb6e27476216833e1e8263d381f4b721125c838b3e1c6ca403fc3c515812b7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "c9e84aeea6b89def7fd3d56d00de7e8d4060d8777ef6d5af0af9c7f14a6534f5"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "23a62bc24a45b35fa1ece605c5f794a3c865feee54ec367cd329ac1653fc0d92"
+    sha256 cellar: :any,                 arm64_linux:       "86956acff4d762328b669d2057298ac229449d01d5c4fce21299a938459c63ce"
+    sha256 cellar: :any,                 x86_64_linux:      "091a1ce4bc50de72a4d5d15f52645b16db63ede897b94f66fb575ca027c0444c"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     # enable build-time generation of completion scripts and manpage
@@ -37,6 +43,7 @@ class Bottom < Formula
     bash_completion.install "#{out_dir}/completion/btm.bash" => "btm"
     fish_completion.install "#{out_dir}/completion/btm.fish"
     zsh_completion.install "#{out_dir}/completion/_btm"
+    pwsh_completion.install "#{out_dir}/completion/_btm.ps1"
     man1.install "#{out_dir}/manpage/btm.1"
   end
 

@@ -1,19 +1,19 @@
 class Uv < Formula
   desc "Extremely fast Python package installer and resolver, written in Rust"
   homepage "https://docs.astral.sh/uv/"
-  url "https://github.com/astral-sh/uv/archive/refs/tags/0.11.3.tar.gz"
-  sha256 "27cfb1bc7de94c7bb4079b1d14dc7a3afa4313653baa244107fc479729502383"
+  url "https://github.com/astral-sh/uv/archive/refs/tags/0.13.17.tar.gz"
+  sha256 "7571ba3b4ff03a0151f543f2f5ec3de24c4895c117724b55f909a9be6293016b"
   license any_of: ["Apache-2.0", "MIT"]
   compatibility_version 1
   head "https://github.com/astral-sh/uv.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "aa94c5c098eced889b33848fd60e43a832226e7652cc1ddbdcb033d5b54db3e8"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "460c43658d220efbf3a64218c64713e6ead0afd56d54b6b58df3a2900fb15eaa"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b988b757619a98de93cd99645b0935720a100be7fb87aebe5b51a8659304e4d5"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a62ad268ffadfcf5bc52213aad85301ba5b8921f9a7d8c82ee28ebffa5b7aa96"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "beca310efca252a8d0db10f1a0e2515fff22193a8843f2260702c4dacd6ebdf4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "61d19041934623fe364e3b08c864d1e86c30ce0a7693dbc57dad46afa8705297"
+    manifest_sha256 "b46e756a77705c477e8e6de3fc2d8cd04597bf20fd91bff1155f2082024d0870"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c2dbb2c2abd4dc020573a888f6d446ef5315e6a1f623d209db85ad8d6e509e27"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e57a46f8e31a0e9b1e9c2a9337dc0ac1666e1cf7cc5c3e57688466548f03a7c8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "52caefcb94076e7de99987e847181b552604c754649336bb7b4c381c8538152c"
+    sha256 cellar: :any,                 arm64_linux:       "74e762e96f35c2879af12bd0e7b71b0769545cbd4f6e7d90b7ad5fbf3177ce64"
+    sha256 cellar: :any,                 x86_64_linux:      "6f8bcc7bee3ab75616db41b66a0862abfab8017669694514d31fc500dacc660a"
   end
 
   depends_on "pkgconf" => :build
@@ -22,6 +22,13 @@ class Uv < Formula
   uses_from_macos "python" => :test
   uses_from_macos "bzip2"
   uses_from_macos "xz"
+
+  # downloads wheels in test
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     ENV["UV_COMMIT_HASH"] = ENV["UV_COMMIT_SHORT_HASH"] = tap.user

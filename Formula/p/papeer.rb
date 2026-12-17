@@ -1,24 +1,31 @@
 class Papeer < Formula
   desc "Convert websites into eBooks and Markdown"
   homepage "https://papeer.tech"
-  url "https://github.com/lapwat/papeer/archive/refs/tags/v0.8.7.tar.gz"
-  sha256 "8055548c34cfe21a993e41339a94f2fcb3c88cb27aeeaa2d3df3e6f63d2b1aff"
+  url "https://github.com/lapwat/papeer/archive/refs/tags/v0.9.1.tar.gz"
+  sha256 "102c77d982228794028d83b637a2491de10fb34314a2a9f07a363a45fd73eaea"
   license "GPL-3.0-only"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e8778c94187605165f90672abdef21ed925ae452bc9fbfd96c3d3c7113ca6369"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e8778c94187605165f90672abdef21ed925ae452bc9fbfd96c3d3c7113ca6369"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e8778c94187605165f90672abdef21ed925ae452bc9fbfd96c3d3c7113ca6369"
-    sha256 cellar: :any_skip_relocation, sonoma:        "78b781f8cb851cbf0ec770b898b87f10698a8dde95a890e6c44dbf0f92e7e0ad"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e252dbf3abfee873b4bec0c119e4a5fd3393dc5a15a9272a3e9bdfb90ab0c68d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "94d5180edd9948ef214b562ad6e566733e1b0b4dfa80ce67ac8c097b9868dc13"
+    manifest_sha256 "a1cef162ed303acac329854f0df7d9d2c92fc53a0fd5fd9c145334114e016f88"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6a512bf95dd2f47af7e7dac912e036c0ce6965f4cc7c636ecd97db515290c690"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "368b648e41961c76013cdd6d37d7ef1828fdc883255db228ed45ae11a93f5dff"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "368b648e41961c76013cdd6d37d7ef1828fdc883255db228ed45ae11a93f5dff"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "368b648e41961c76013cdd6d37d7ef1828fdc883255db228ed45ae11a93f5dff"
+    sha256 cellar: :any_skip_relocation, sonoma:            "dcc81fd87cccb77418e2cbbc70645b1e20f52c88ce72b9a9ef19e4f1bb5afbc8"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "7ecace08c32bc5549e4497324406a26771783fbe0111aefb8fca6f75f2d04fff"
+    sha256 cellar: :any,                 x86_64_linux:      "3475bfe96ec8bbda2ecee4396762c4a30f75701368010f41d0f1ffabb62f32d6"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
 
     generate_completions_from_executable(bin/"papeer", shell_parameter_format: :cobra)
   end

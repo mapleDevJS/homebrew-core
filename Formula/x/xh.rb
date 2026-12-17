@@ -1,21 +1,27 @@
 class Xh < Formula
   desc "Friendly and fast tool for sending HTTP requests"
   homepage "https://github.com/ducaale/xh"
-  url "https://github.com/ducaale/xh/archive/refs/tags/v0.25.3.tar.gz"
-  sha256 "ba331c33dc5d222f43cc6ad9f602002817772fd52ae28541976db49f34935ae3"
+  url "https://github.com/ducaale/xh/archive/refs/tags/v0.26.3.tar.gz"
+  sha256 "8c54c7e8e878600d1a322151e0158c4fa6e6793283a45e355d0c1f87ca6d5640"
   license "MIT"
   head "https://github.com/ducaale/xh.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e4a8f271b52fc229048df16f0e422010c50d10484d8d6eb1b5fa2a9724b5d3ab"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "22dacb461b1174a85e381e512a06f88329b905f0d66a2f129362dc06c34d8696"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ecb25ebe2e75782784f1049ab84eaa78f327527bc835cd4c10d1bf31625f4bb9"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d44547a1508f6ebf8de1943b226971b02ca2958f7a5b57e2b6812470f8b6cb92"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "143b423684816dafd6748cce6f394499d1150f677eed136758ceae3dde7c3d8e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "997b2b36f8648efe2c3ea81e77edcbd3111470c5b13346f850d7f4f03ff4ea3e"
+    manifest_sha256 "fcbb18b5a5635851c1ba7df6eb5d29e35097bf3a7267136f4c56517124e4345b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "cdfe778ca3c14fe721f7d7d16e23fb2608fd2128983ef9c4a6ffce613001dca4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9e757a2ef860ddea72a59c353923a50176a73eff3fba4078b9fa92d9a50e8f78"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "36e4112dd55f49239d99b491acda4a0a0f764d00deef64d3c12adaef6f97d054"
+    sha256 cellar: :any,                 arm64_linux:       "a6333eae3cb87c763c1f41cd3aa688f220403671acd39aacceb637fc9b4d3152"
+    sha256 cellar: :any,                 x86_64_linux:      "61b30b810b3bcc4a9e428a57ea18522cb821ad9537c686ae2312267420aeb3a1"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

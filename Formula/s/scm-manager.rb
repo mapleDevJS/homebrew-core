@@ -1,8 +1,8 @@
 class ScmManager < Formula
   desc "Manage Git, Mercurial, and Subversion repos over HTTP"
   homepage "https://www.scm-manager.org"
-  url "https://packages.scm-manager.org/repository/releases/sonia/scm/packaging/unix/3.11.7/unix-3.11.7.tar.gz"
-  sha256 "a6bbfa075361c90a35a74f477bc555c10a1261f4b5929d97747884727342b991"
+  url "https://packages.scm-manager.org/repository/releases/sonia/scm/packaging/unix/3.12.6/unix-3.12.6.tar.gz"
+  sha256 "7a57db86af23c6b38c0e50ee7cdf26d3d7d89cabf4a3c6115b0efd23c9ef5364"
   license all_of: ["Apache-2.0", "MIT"]
 
   livecheck do
@@ -11,19 +11,22 @@ class ScmManager < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "076288965c03b7a3f10608bb7bd2fc3b00a38821733271c38d4ec9c9fd5cfcf7"
+    manifest_sha256 "9c75382c9b6d473f937faef7bebfcd1922062711f75e3f343c04bab882c48d42"
+    sha256 cellar: :any_skip_relocation, all: "174620610429cdb888eec8506ca2faea81ebf160e4db6e4bcfb01ea6d097259d"
   end
 
   depends_on "jsvc"
-  depends_on "openjdk@21"
+  depends_on "openjdk"
+
+  allow_network_access! :test
 
   def install
     # Replace pre-built `jsvc` with formula to add Apple Silicon support
-    inreplace "bin/scm-server", %r{ \$BASEDIR/libexec/jsvc-.*"}, " #{Formula["jsvc"].opt_bin}/jsvc\""
+    inreplace "bin/scm-server", %r{ \$BASEDIR/libexec/jsvc-.*"}, " #{formula_opt_bin("jsvc")}/jsvc\""
     rm Dir["libexec/jsvc-*"]
     libexec.install Dir["*"]
 
-    env = Language::Java.overridable_java_home_env("21")
+    env = Language::Java.overridable_java_home_env
     env["BASEDIR"] = libexec
     env["REPO"] = libexec/"lib"
     (bin/"scm-server").write_env_script libexec/"bin/scm-server", env

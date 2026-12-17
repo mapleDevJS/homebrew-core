@@ -1,10 +1,10 @@
 class AzureStorageBlobsCpp < Formula
   desc "Microsoft Azure Storage Blobs SDK for C++"
   homepage "https://github.com/Azure/azure-sdk-for-cpp/tree/main/sdk/storage/azure-storage-blobs"
-  url "https://github.com/Azure/azure-sdk-for-cpp/archive/refs/tags/azure-storage-blobs_12.16.0.tar.gz"
-  sha256 "66f2bbb0d1ce4af80c985fd9c212643007bf30d5d4b76a840014c4ac05ab7c25"
+  url "https://github.com/Azure/azure-sdk-for-cpp/archive/refs/tags/azure-storage-blobs_12.19.1.tar.gz"
+  sha256 "2f7af311f5c21b3eaf797d3184b50ac741652e534b3b3d0346a4bb88427c6d06"
   license "MIT"
-  revision 2
+  revision 1
 
   livecheck do
     url :stable
@@ -12,21 +12,30 @@ class AzureStorageBlobsCpp < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f4db6c252fb3c5776b33bef0da927099fbfa1421c075affe0e46b4a751d5d964"
-    sha256 cellar: :any,                 arm64_sequoia: "3d4f5e65f00d379266c6471b72a0ff185482c09929a19abdf8f48c2d10102874"
-    sha256 cellar: :any,                 arm64_sonoma:  "a3a3aee492489fc5d9d5990d934fe1ab20a24e39d7f86e759b971595afbbcd30"
-    sha256 cellar: :any,                 sonoma:        "b3f9c1d973e7fc8e23889c17df8d97bb0df6312797d2f6f49b406441535896cd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "24c6fbc3e40268d843a852bb1abe69a86e38e4ce052d97664db914a19d31f762"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b53502b8d56a46a937dfd3b2ae449d0f341e277bea1bbbc56f7de966ac50f66a"
+    manifest_sha256 "e16ace1eaaccc67fb1e81db14836cd9d0e1929f07e6d4f25649af4fd83acf28f"
+    sha256 cellar: :any, arm64_golden_gate: "0fabcc228a842632f21264871ddba432a283d28fcf074d5ce70fbce85dd935f7"
+    sha256 cellar: :any, arm64_tahoe:       "a7ad6489caf8ee88209c8e47bd71788443f9e5b0cd146753d90f216df1053a13"
+    sha256 cellar: :any, arm64_sequoia:     "c0e0c58a8def77f6123c181db33b64501636be7fbd44d31bf5cd846cda7019ce"
+    sha256 cellar: :any, arm64_linux:       "d9d85c1f7bfeaee87293c3c66b4fd3616f7a5e3d22c91865f0d64960ac9b6de9"
+    sha256 cellar: :any, x86_64_linux:      "f60bd9db55003d748b3a03b7372cfb1f35ba6dd404f1398700c302e1a06318d4"
   end
 
   depends_on "cmake" => :build
   depends_on "azure-core-cpp"
   depends_on "azure-storage-common-cpp"
+  depends_on "flatcc"
+  depends_on "nanoarrow"
+
+  deny_network_access!
 
   def install
     ENV["AZURE_SDK_DISABLE_AUTO_VCPKG"] = "1"
-    system "cmake", "-S", "sdk/storage/azure-storage-blobs", "-B", "build", "-DBUILD_SHARED_LIBS=ON", *std_cmake_args
+    # TODO: Remove when upstream supports shared flatcc: https://github.com/Azure/azure-sdk-for-cpp/issues/7437
+    args = %W[
+      -DBUILD_SHARED_LIBS=ON
+      -DFLATCCRT_LIB_PATH_RELEASE=#{formula_opt_lib("flatcc")}/#{shared_library("libflatccrt")}
+    ]
+    system "cmake", "-S", "sdk/storage/azure-storage-blobs", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end
@@ -59,7 +68,7 @@ class AzureStorageBlobsCpp < Formula
     CPP
     system ENV.cxx, "-std=c++14", "test.cpp", "-o", "test",
                     "-L#{lib}", "-lazure-storage-blobs",
-                    "-L#{Formula["azure-core-cpp"].opt_lib}", "-lazure-core"
+                    "-L#{formula_opt_lib("azure-core-cpp")}", "-lazure-core"
     system "./test"
   end
 end

@@ -1,37 +1,44 @@
 class Dagu < Formula
   desc "Lightweight and powerful workflow engine"
   homepage "https://dagu.sh"
-  url "https://github.com/dagu-org/dagu/archive/refs/tags/v2.4.1.tar.gz"
-  sha256 "43542faf5a2e88b07a0ebafa0afdc20d1454f6d167922f8a325747c9b1a98593"
+  url "https://github.com/dagucloud/dagu/archive/refs/tags/v2.30.1.tar.gz"
+  sha256 "a213edf522c54572f9f79110f1d11cdcf8a5ba1d7f1e4b7347c6cde16605157b"
   license "GPL-3.0-only"
-  head "https://github.com/dagu-org/dagu.git", branch: "main"
+  head "https://github.com/dagucloud/dagu.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7b2ebf13fe61d25bc4514db2545df5be851f565ee69ea7f53ca1e78a590bd558"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "05fcfde3169b306973c7b4f62d10ffb050da79ca78d584a729f2e68503dfb1fa"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1f3050e0203e169ac1c0d28bb403ae424c022aa749bd300976d765194f172553"
-    sha256 cellar: :any_skip_relocation, sonoma:        "fc15cf76dd5c3b2c3ea9abbebf9b4c9a5f2063bce501806dacf53277ef28d292"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "49cf7f13244ca086898817a2ad55828250a2676abfefa98f1edcfe9c4478cd10"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a28902f29de2ed98dca750a048cfdb65f40881e362a9f96e83cdb996e9620a0c"
+    manifest_sha256 "f6d0e4467a4c80cceb7307b9cc99cf1bcb9dd21b6c17a5bb457fb0d753050bf3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "78cdd0a1eb64e8fc918e252fb03c0c37f86b986480f2def2eb55a3ffbcadf2bc"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "bf20fa64295abf0278524e73ec863ecd9e9aecf775a10ce6d12d78353c8b82a6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "64d4bb36b54691cb945672898c9eabd72a973adbb05d2ba104453b0c0bdc6088"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2b232c978d51caa8d5bb97aaf543e78d2f067ea49b8131a8ca59d2ef37f49298"
+    sha256 cellar: :any,                 x86_64_linux:      "75bd454745fc49e399390fd79f629e78442cb8a8a8291d18cd181d12a0075ac4"
   end
 
   depends_on "go" => :build
   depends_on "node" => :build
   depends_on "pnpm" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "pnpm", "with", "current", "--dir", "ui", "fetch", "--ignore-scripts"
+    system "go", "mod", "download"
+  end
+
   def install
-    system "pnpm", "--dir=ui", "install", "--frozen-lockfile"
-    system "pnpm", "--dir=ui", "run", "build"
+    system "pnpm", "--offline", "with", "current", "--dir", "ui", "install", "--frozen-lockfile", "--ignore-scripts"
+    system "pnpm", "with", "current", "--dir", "ui", "run", "build"
     (buildpath/"internal/service/frontend/assets").install (buildpath/"ui/dist").children
 
-    ldflags = "-s -w -X main.version=#{version}"
-    system "go", "build", *std_go_args(ldflags:), "./cmd"
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}"), "./cmd"
     generate_completions_from_executable(bin/"dagu", shell_parameter_format: :cobra)
   end
 
   service do
     run [opt_bin/"dagu", "start-all"]
     keep_alive true
+    environment_variables PATH: std_service_path_env
     error_log_path var/"log/dagu.log"
     log_path var/"log/dagu.log"
     working_dir var

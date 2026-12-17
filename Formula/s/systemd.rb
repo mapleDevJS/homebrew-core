@@ -3,8 +3,8 @@ class Systemd < Formula
 
   desc "System and service manager"
   homepage "https://systemd.io"
-  url "https://github.com/systemd/systemd/archive/refs/tags/v260.1.tar.gz"
-  sha256 "11b9821892b75d19af7b21f0f7f4e53636638147faf3e6a4ded78b40cb38993f"
+  url "https://github.com/systemd/systemd/archive/refs/tags/v262.2.tar.gz"
+  sha256 "116432ee9dce9bfef4c7da7963c6de41899ab44197f2876ee99545707a5c7c1f"
   license all_of: [
     # Main license is LGPL-2.1-or-later while systemd-udevd is GPL-2.0-or-later
     "LGPL-2.1-or-later",
@@ -31,8 +31,9 @@ class Systemd < Formula
   head "https://github.com/systemd/systemd.git", branch: "main"
 
   bottle do
-    sha256 arm64_linux:  "656847f65475829d4119db387293eb4e07ac205972e3cebe6c4237e8d31d4187"
-    sha256 x86_64_linux: "d331feeb4bbac12b2f7390a19e65cae3aca6236b2bfe355e9d595e8a7af9c125"
+    manifest_sha256 "0fc23a9c4a8302b371dcf9d8fb3ac0df6fc13ce4e6045df6b4e1158618fb5f60"
+    sha256 arm64_linux:  "f5bd02faabb94d8f1f5d1032023c2387f87549d7bbebbfffe424305828420e3c"
+    sha256 x86_64_linux: "7fd66c1eced33a927c0713cf6bec221235c6f404794ca917639552dea09b4257"
   end
 
   keg_only "it will shadow system systemd if linked"
@@ -41,19 +42,16 @@ class Systemd < Formula
   depends_on "docbook-xsl" => :build
   depends_on "gettext" => :build
   depends_on "gperf" => :build
-  depends_on "icu4c@78" => :build # FIXME: brew should add to PKG_CONFIG_PATH as dependency of libxml2
   depends_on "libxml2" => :build
   depends_on "libxslt" => :build
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
-  depends_on "python@3.14" => :build
-  depends_on "glib"
-  depends_on "libcap"
+  depends_on "python@3.15" => :build
   depends_on "libxcrypt"
   depends_on :linux
   depends_on "lz4"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "util-linux" # for libmount
   depends_on "xz"
   depends_on "zstd"
@@ -67,17 +65,17 @@ class Systemd < Formula
   end
 
   resource "lxml" do
-    url "https://files.pythonhosted.org/packages/aa/88/262177de60548e5a2bfc46ad28232c9e9cbde697bd94132aeb80364675cb/lxml-6.0.2.tar.gz"
-    sha256 "cd79f3367bd74b317dda655dc8fcfa304d9eb6e4fb06b7168c5cf27f96e0cd62"
+    url "https://files.pythonhosted.org/packages/23/ad/28ecd7cb894d172f3c9c80a075eeeb2017ac62e3632cee05a5f9493547eb/lxml-6.1.3.tar.gz"
+    sha256 "45222d94ddd511536f3b2f7d9deae3b2339b4ce0f075f1ca25703b07cad9dd21"
   end
 
   resource "markupsafe" do
-    url "https://files.pythonhosted.org/packages/7e/99/7690b6d4034fffd95959cbe0c02de8deb3098cc577c67bb6a24fe5d7caa7/markupsafe-3.0.3.tar.gz"
-    sha256 "722695808f4b6457b320fdc131280796bdceb04ab50fe1795cd540799ebe1698"
+    url "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz"
+    sha256 "2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6"
   end
 
   def install
-    venv = virtualenv_create(buildpath/"venv", "python3.14")
+    venv = virtualenv_create(buildpath/"venv", python3)
     venv.pip_install resources
     ENV.prepend_path "PATH", venv.root/"bin"
     ENV.append "LDFLAGS", "-Wl,-rpath,#{lib}/systemd"
@@ -86,9 +84,6 @@ class Systemd < Formula
     args = %W[
       --localstatedir=#{var}
       --sysconfdir=#{etc}
-      -Dsysvinit-path=#{etc}/init.d
-      -Dsysvrcnd-path=#{etc}/rc.d
-      -Drc-local=#{etc}/rc.local
       -Dpamconfdir=#{etc}/pam.d
       -Dbashcompletiondir=#{bash_completion}
       -Dmode=release
@@ -107,6 +102,14 @@ class Systemd < Formula
       -Dp11kit=disabled
       -Dpam=disabled
       -Dshellprofiledir=no
+    ]
+
+    # D-Bus dirs default to the read-only dbus keg via pkg-config; use our own prefix
+    args += %W[
+      -Ddbuspolicydir=#{share}/dbus-1/system.d
+      -Ddbussessionservicedir=#{share}/dbus-1/services
+      -Ddbussystemservicedir=#{share}/dbus-1/system-services
+      -Ddbus-interfaces-dir=#{share}/dbus-1/interfaces
     ]
 
     system "meson", "setup", "build", *args, *std_meson_args

@@ -1,10 +1,11 @@
 class Xterm < Formula
   desc "Terminal emulator for the X Window System"
   homepage "https://invisible-island.net/xterm/"
-  url "https://invisible-mirror.net/archives/xterm/xterm-407.tgz"
-  mirror "https://deb.debian.org/debian/pool/main/x/xterm/xterm_407.orig.tar.gz"
-  sha256 "2136eba530068a1b7565abbf17823274f5cefb7fe3618355cbc89dc55c8b7b6a"
-  license "X11"
+  url "https://invisible-mirror.net/archives/xterm/xterm-414.tgz"
+  mirror "https://deb.debian.org/debian/pool/main/x/xterm/xterm_414.orig.tar.gz"
+  sha256 "1c51b31fa05e07cc4d9f18d72b1ceb5cb7bebb6575118f99e6fe2539467ad2b4"
+  license all_of: ["X11", "HPND"]
+  compatibility_version 1
 
   livecheck do
     url "https://invisible-mirror.net/archives/xterm/"
@@ -12,12 +13,12 @@ class Xterm < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "22779daf2a5913a70149800eb1ab29b6a45bfe34cc77694d94885f567f91b060"
-    sha256 arm64_sequoia: "4db1cdbb0e0f9501001e41b19c6cb66e0d89b49634763be499353d619c3a536d"
-    sha256 arm64_sonoma:  "120c33d6f1a4f0e366bf9c9370fe3920725f33bf33346018b309a6895ff40585"
-    sha256 sonoma:        "e85424417569eeb0b0fff5615d04a214cc8f55b2a5e2272c2e1c10dc783ff3f3"
-    sha256 arm64_linux:   "fd10db3e7d81b9c3cd8d3a158e3d8907f89d823484a093f2c00b2d34ad13dbe7"
-    sha256 x86_64_linux:  "1d38b87e26eaf0a2fe17e2dd7f89df4b2f1d10f2bc872a307aabef06be5ffe15"
+    manifest_sha256 "3329d826488036eba5287dd4fe0b2c921d2c60bbe15d66ec688f3a430b8f6dd0"
+    sha256 arm64_golden_gate: "06bf78079c92ab37a758ca20b6a2832e00637cc8f32359757e39d126f9b758df"
+    sha256 arm64_tahoe:       "65be2e6fbccb22a22337c2e49c6442828dbdd20b451290fc1b75cd2d0680131d"
+    sha256 arm64_sequoia:     "d9c21e314ac3af8b376016e4c1f0288918229c390e1764928ff4c2fc4819a93e"
+    sha256 arm64_linux:       "4593b3c546e4c24eef682917232cc02ea1ef85f914ae5dc2478a1513132c7ad3"
+    sha256 x86_64_linux:      "254ed411e47f06e435c9928a8d66d1ebae9e3b619ed3357b7ad4d233b42ef122"
   end
 
   depends_on "pkgconf" => :build
@@ -35,11 +36,10 @@ class Xterm < Formula
 
   uses_from_macos "ncurses"
 
+  deny_network_access!
+
   def install
-    system "./configure", "--disable-debug",
-                          "--disable-dependency-tracking",
-                          "--disable-silent-rules",
-                          "--prefix=#{prefix}"
+    system "./configure", "--disable-silent-rules", *std_configure_args
     system "make", "install"
   end
 

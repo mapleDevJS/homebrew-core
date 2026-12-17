@@ -2,38 +2,46 @@ class Sqlite3ToMysql < Formula
   include Language::Python::Virtualenv
 
   desc "Transfer data from SQLite to MySQL"
-  homepage "https://github.com/techouse/sqlite3-to-mysql"
-  url "https://files.pythonhosted.org/packages/22/02/e7f13224a40003084f593783eed4973ab3058e54da16a6d0f2a743539567/sqlite3_to_mysql-2.5.7.tar.gz"
-  sha256 "a9775fa19e947e328fc65bc65da537ca94a88140d0de307f3412c6d8de4c92df"
+  homepage "https://techouse.github.io/sqlite3-to-mysql/"
+  url "https://files.pythonhosted.org/packages/59/7e/cb1f5f1b238ea0ce7479641144acb7560e5c3564813e6f9f7a58c3529b20/sqlite3_to_mysql-2.6.1.tar.gz"
+  sha256 "40fe6b82cb4dad3a3746bade8f3cd843c905b0da5e8663e4ecd00db8911f60ef"
   license "MIT"
+  revision 1
   head "https://github.com/techouse/sqlite3-to-mysql.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e61921b7deb6bd9b32c28c900a8cf1be09fba6c5ad56efec0bf80295ab683cc4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e59efb9e6d8c77f26e9b254ac111b786a912ae571e8088d568c7d885155ac357"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "fd86c64595281e67e446df64db6dfcbfb46e5c34eb8a542b024f0b0c1786de4d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1367f3af2a658b3ff6fc9b302329f4e0e9568fff3298852e9aa0c6b39c5794d7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ef4937ddd0dca72efc90549da034c200c76ceda246f55dd413e4518acc8f7972"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "36f3a77f2c56afc34a79b4428bf3e49680116322cb1eaf56b0d88af153f9cff2"
+    manifest_sha256 "e78d2797c060179327a81dfe4bd94a6d150e442b11aeaf9d5523dfef2f397e73"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2c6e3d9dd0a5b5d29186a3d7a6ef0b63fa0617fccc5400d4f5834323f200b383"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ab9ddc4b241fdcf85cb8ecab90b5763b8e50c3bd9a5452070ef1f7375937f7af"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "bfb76d90a33d94b314f2145f6900248db3881969ed36d60be66cc5d4d7d3e145"
+    sha256 cellar: :any,                 arm64_linux:       "4959d2adfcc7cde4e4fa975659a1098663efd59f1781baeacd12bbe0a0c379eb"
+    sha256 cellar: :any,                 x86_64_linux:      "67b447c420e1624523a24be6b39bce422a8b6b62c65790dc33c1882e1238c504"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   uses_from_macos "sqlite"
 
   resource "click" do
-    url "https://files.pythonhosted.org/packages/3d/fa/656b739db8587d7b5dfa22e22ed02566950fbfbcdc20311993483657a5c0/click-8.3.1.tar.gz"
-    sha256 "12ff4785d337a1bb490bb7e9c2b1ee5da3112e94a8622f26a6c77f5d2fc6842a"
+    url "https://files.pythonhosted.org/packages/c7/0e/7fa0ef50764b67090eca4114772a2abf8b6148198475e54c660b97caeee6/click-8.5.0.tar.gz"
+    sha256 "ba0d2089de75ea0310e2dde03160e6ca10009947fb95a182f9b54021bb272e34"
   end
 
   resource "mysql-connector-python" do
-    url "https://files.pythonhosted.org/packages/6f/6e/c89babc7de3df01467d159854414659c885152579903a8220c8db02a3835/mysql_connector_python-9.6.0.tar.gz"
-    sha256 "c453bb55347174d87504b534246fb10c589daf5d057515bf615627198a3c7ef1"
+    url "https://files.pythonhosted.org/packages/f2/ce/a53b169388f8c6a595cfa9a653138381f3afef1d2af60f5c1972d015f52f/mysql_connector_python-26.7.0.tar.gz"
+    sha256 "d8ff5ee236ea46661ee639336323e124ed868e37f3ea991bdc5de5a146f39fd5"
+
+    # Apply Fedora patch to support OpenSSL 4 / Python 3.15
+    # https://src.fedoraproject.org/rpms/mysql-connector-python/blob/rawhide/f/mysql-connector-python-python315-ssl.patch
+    patch :p2 do
+      file "Patches/mysql-connector-python/mysql-connector-python-python315-ssl.patch"
+      type :unofficial
+    end
   end
 
   resource "packaging" do
-    url "https://files.pythonhosted.org/packages/65/ee/299d360cdc32edc7d2cf530f3accf79c4fca01e96ffc950d8a52213bd8e4/packaging-26.0.tar.gz"
-    sha256 "00243ae351a257117b6a241061796684b084ed1c516a08c48a3f7e147a9d80b4"
+    url "https://files.pythonhosted.org/packages/7d/fa/3944b40b07da9ce895c0e6303a5ab7d53da063554f534556b134a54d6093/packaging-26.3.tar.gz"
+    sha256 "94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79"
   end
 
   resource "python-dateutil" do
@@ -47,8 +55,8 @@ class Sqlite3ToMysql < Formula
   end
 
   resource "simplejson" do
-    url "https://files.pythonhosted.org/packages/41/f4/a1ac5ed32f7ed9a088d62a59d410d4c204b3b3815722e2ccfb491fa8251b/simplejson-3.20.2.tar.gz"
-    sha256 "5fe7a6ce14d1c300d80d08695b7f7e633de6cd72c80644021874d985b3393649"
+    url "https://files.pythonhosted.org/packages/f1/e3/1cc7dbf4deebc16e9dc42db37f473b5b612d021eb10e69974be308425171/simplejson-4.1.2.tar.gz"
+    sha256 "6ae4186f90362e9c03c80a1cd5062a20f3a11ac9d391f7ee0ef0701a0e2b7394"
   end
 
   resource "six" do
@@ -57,8 +65,8 @@ class Sqlite3ToMysql < Formula
   end
 
   resource "sqlglot" do
-    url "https://files.pythonhosted.org/packages/d7/ae/afee950eff42a9c8ceab4a2e25abfeaa8278c578f967201824287cf530ce/sqlglot-30.1.0.tar.gz"
-    sha256 "7593aea85349c577b269d540ba245024f91464afdcf61c6ef7765f4691c46ef8"
+    url "https://files.pythonhosted.org/packages/e4/73/5b5ce3e23b3ded3ea1986c2c2991217460d5fd5161b3e00a8425f5dcb8a3/sqlglot-30.18.0.tar.gz"
+    sha256 "e57e1b205e341979d1df5b1212c1435c598a0437e4619e3f428b15d5bc3a5cc6"
   end
 
   resource "tabulate" do
@@ -67,14 +75,16 @@ class Sqlite3ToMysql < Formula
   end
 
   resource "tqdm" do
-    url "https://files.pythonhosted.org/packages/09/a9/6ba95a270c6f1fbcd8dac228323f2777d886cb206987444e4bce66338dd4/tqdm-4.67.3.tar.gz"
-    sha256 "7d825f03f89244ef73f1d4ce193cb1774a8179fd96f31d7e1dcde62092b960bb"
+    url "https://files.pythonhosted.org/packages/0d/ea/b2a5bd54b28a324dae8211928b2d730b6547500342c7e6c6dea08bd0a485/tqdm-4.70.1.tar.gz"
+    sha256 "cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4"
   end
 
   resource "unidecode" do
     url "https://files.pythonhosted.org/packages/94/7d/a8a765761bbc0c836e397a2e48d498305a865b70a8600fd7a942e85dcf63/Unidecode-1.4.0.tar.gz"
     sha256 "ce35985008338b676573023acc382d62c264f307c8f7963733405add37ea2b23"
   end
+
+  allow_network_access! [:build, :test]
 
   def install
     virtualenv_install_with_resources

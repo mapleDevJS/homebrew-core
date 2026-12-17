@@ -1,18 +1,17 @@
 class Hadolint < Formula
   desc "Smarter Dockerfile linter to validate best practices"
   homepage "https://github.com/hadolint/hadolint"
-  url "https://github.com/hadolint/hadolint/archive/refs/tags/v2.14.0.tar.gz"
-  sha256 "002a411ac608696327d65aaa6e77c8fafe2561429ce56cca0ccb67c2956f8dd5"
+  url "https://hackage.haskell.org/package/hadolint-2.16.1/hadolint-2.16.1.tar.gz"
+  sha256 "a42f0887d8a739fd9ac9cb78955a05f90eb6552dd5593adaed4dde1d41a8e2af"
   license "GPL-3.0-only"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "5fb72dd7116d76a9c78806853ed98d4da2f15f8ca46c9f5511ef66e3c9c36225"
-    sha256 cellar: :any,                 arm64_sequoia: "7af3406142276fb1dfe68ed7211fe9bca1e348114de6390c53f08dc5d11b5c3c"
-    sha256 cellar: :any,                 arm64_sonoma:  "29512bf0e04e72b3085f88b9240bb30c91665b622c1d8cc2d7c961d985280a47"
-    sha256 cellar: :any,                 sonoma:        "d3fb60d34da4c25bde58751038a8b9d794fe6c9863e5a945250bfa7877e5446b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f6bbbbade4308b73a44f059afe1d9926e0d787ba9a48d1508789a74d7913d0ae"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e5b8c9a91f19e10eced2063d35eb89e54c239e0270caed1a3ff72afd62292674"
+    manifest_sha256 "2a76217308ff662adbfaf3572a0950d09795402af6833f1f3865b2286d985f31"
+    sha256 cellar: :any, arm64_golden_gate: "9abc5b19ad47c068d4227e801568715f9766ae0535b39556f333e4af461739b5"
+    sha256 cellar: :any, arm64_tahoe:       "87865668240290ad78ea28f1b0be3aae3c13c8d3d7c66f49802780b7024f09dd"
+    sha256 cellar: :any, arm64_sequoia:     "d6fd385a1e72bb501d4f53acc84aec56110d78780332e8aa991e7869e61392c1"
+    sha256 cellar: :any, arm64_linux:       "c9ce142dd1d6cfe60754f4ee4e5cb20eca690b535c7ed5d2bad6d338cb9978cf"
+    sha256 cellar: :any, x86_64_linux:      "30171078895a4c4fc19a16c5652a96cac5404efd5cd390bf4f23f0707abc40ce"
   end
 
   depends_on "cabal-install" => :build
@@ -26,14 +25,18 @@ class Hadolint < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    # Workaround for GHC 9.12 until https://github.com/phadej/puresat/pull/7
-    # and base is updated in https://github.com/phadej/spdx
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
+  deny_network_access!
+
+  def fetch
+    # Workaround for GHC 9.14 until hadolint allows parallel >= 3.3
+    system "cabal", "v2-configure", "--allow-newer=base,time"
 
     system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args
   end
 
   test do

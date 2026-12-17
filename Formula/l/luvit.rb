@@ -4,16 +4,16 @@ class Luvit < Formula
   url "https://github.com/luvit/luvit/archive/refs/tags/2.18.1.tar.gz"
   sha256 "b792781d77028edb7e5761e96618c96162bd68747b8fced9a6fc52f123837c2c"
   license "Apache-2.0"
-  revision 9
+  revision 44
   head "https://github.com/luvit/luvit.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "2dd434c93f0afc0ddc7ceca10dcf8b253b1a3cc55eef3da2d0e8503a14ef5029"
-    sha256 cellar: :any,                 arm64_sequoia: "d0507ebe14741d7f3f5ffa9ce8faa32f8e0357f4c652886924f70afebf4a558f"
-    sha256 cellar: :any,                 arm64_sonoma:  "08db22b368139dc3ddd86589c4eecb68355ea945e3be760cf420123c43f809b1"
-    sha256 cellar: :any,                 sonoma:        "aeac6721627f2ab7880a486ef3d7d1f707671b52c072000093a2d703d6bf7513"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1d703e85d6f537b9a53a628f409f0ed9c6811489adfca3962f148a22012ad5a1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4c53ca21ca69db9f50df32f4494b176e2adb143963b5dfcdde588ff4bd6a6ef8"
+    manifest_sha256 "79f3cc953c560f9130a2205ee4e40934de273a07bf526ee02f17ff73b1e000ee"
+    sha256 cellar: :any, arm64_golden_gate: "ce62fcfb0c6c330516ef3747780337c13671a615a04530c850a803f7042601bf"
+    sha256 cellar: :any, arm64_tahoe:       "97b1050e4968e9c45d6e8291b8f6c453f1d9f8ad6cc0366353ea9af92875b065"
+    sha256 cellar: :any, arm64_sequoia:     "95a0da3c112e5cda74e1361dfc0992c45d7d3b3349a7dcf44a952d2a92825bf9"
+    sha256 cellar: :any, arm64_linux:       "5b66cd543d8cd855650ed7388616b2505b433b80abdd4188034ebd7b9aa3ef43"
+    sha256 cellar: :any, x86_64_linux:      "17a11c7948694c76a5b3cda7f868f7ccda399944016f2e120dbc8347549e276f"
   end
 
   depends_on "cmake" => :build
@@ -21,7 +21,7 @@ class Luvit < Formula
   depends_on "libuv"
   depends_on "luajit"
   # TODO: depends_on "luv"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
 
   conflicts_with "lit", because: "both install `lit` binaries"
@@ -61,13 +61,32 @@ class Luvit < Formula
         get_lit_page[:content][/LUVI_VERSION:-v?(\d+(?:\.\d+)+)/i, 1]
       end
     end
+
+    # Backport changes for newer lua-openssl
+    patch do
+      url "https://github.com/luvit/luvi/commit/1ca5bab12976821f7f8283982a18f4fc2076ab75.patch?full_index=1"
+      sha256 "8474fbb57bb7a60c48e3f6cffdda837b95ebda0b06e3982306247d0b1cb817a2"
+      type :backport
+    end
   end
+
+  # Needed for OpenSSL 4 support. Remove when the `luvi`
+  # resource has a new enough version as a submodule.
+  resource "lua-openssl" do
+    url "https://github.com/zhaozg/lua-openssl/releases/download/0.11.1-1/openssl-0.11.1-1.tar.gz"
+    sha256 "b49a010d254a44669d4bb84292a5211d805fdd57e312ee78f799c261525abcaf"
+  end
+
+  deny_network_access!
 
   def install
     ENV["PREFIX"] = prefix
     luajit = Formula["luajit"]
 
     resource("luvi").stage do
+      rm_r "deps/lua-openssl"
+      resource("lua-openssl").stage("deps/lua-openssl")
+
       # Build the bundled `luv` as `luvi` is not compatible with newer version.
       # We cannot use `-DWithSharedLibluv=OFF` as it will bundle `luajit` too.
       # TODO: Restore brew `luv` once support is available
@@ -95,7 +114,7 @@ class Luvit < Formula
         -DLUV_INCLUDE_DIR=#{libexec}/include/luv
         -DLUV_LIBRARY=#{libexec}/lib/#{shared_library("libluv")}
         -DLUAJIT_INCLUDE_DIR=#{luajit.opt_include}/luajit-2.1
-        -DLUAJIT_LIBRARIES=#{luajit.opt_lib/shared_library("libluajit")}
+        -DLUAJIT_LIBRARIES=#{luajit.opt_lib}/#{shared_library("libluajit")}
       ]
 
       system "cmake", "-S", ".", "-B", "build", *luvi_args, *std_cmake_args

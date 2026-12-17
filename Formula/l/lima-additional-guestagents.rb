@@ -1,23 +1,29 @@
 class LimaAdditionalGuestagents < Formula
   desc "Additional guest agents for Lima"
   homepage "https://lima-vm.io/"
-  url "https://github.com/lima-vm/lima/archive/refs/tags/v2.1.1.tar.gz"
-  sha256 "c1cb9f2a5d35715937bbf21566d58f89fc221ab285a42ddcc30fd6fdaab2c15a"
+  url "https://github.com/lima-vm/lima/archive/refs/tags/v2.3.1.tar.gz"
+  sha256 "5749c82356f6e6daedd1490b56ec74351df724789ba81c80eaee5b2e0e96bb99"
   license "Apache-2.0"
   head "https://github.com/lima-vm/lima.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fb5d44773d58b03e384b3b5ad71564370da7e414b8d76fc4051c64652518b211"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "341459917ee087c59a6a1b74852db5fe6969f2badd954d13b7ad43f3b4cc6570"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "22544ff56bbb5abb9e7a319b18c26805ce8dfc9522266a5b5fc30a9517ecfc4f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e8ed7e57b1d76ab77c394a3588fc320e431154b95dcbfd575185e99dfd2245f3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "87364da62c17b57731b698270adcbdc297ccd4a49b8a21307be988d47f8cff79"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "550ab7c92cca382f5a460194edd365785e454ef6e99c1622fe2ba48fb5576ec2"
+    manifest_sha256 "94ac8da779ebb2020ca2bff107b203f420ca102f2a3c497547bd8c32d534ceb4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1eaceca5dd8ce10b5771182c8cda53d137d07ee0a3f8808fec94e9759bf50522"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "815f4be19a9d36a0db84971500cd5d99556a0c1f128be9a9d0c895f1cb47b704"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "30df8592c802c09f6d6ea4830af1a52573df3be069f9c4c4c60eb13c8aaea0c1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "8a97f535ab78f2028ba19255b9077374bcf1c495d8244aef3f511fae5a4dab5f"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "2118646dee16ee584ff5ef66ae159d9ddc23132427ce4edef6da90ff6dcc755a"
   end
 
   depends_on "go" => :build
   depends_on "lima"
   depends_on "qemu"
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     if build.head?

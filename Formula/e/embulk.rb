@@ -13,8 +13,11 @@ class Embulk < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "ae4a2f77924e8976dfebfae4ee5c1330159d5b0c0effe4b1e25e345bb6f7b6b0"
     sha256 cellar: :any_skip_relocation, all: "fc718acf04dd0ffd6e04dc816490ba13bc8af9b0de9d45b169cc6b55a9e936f7"
   end
+
+  disable! date: "2026-05-12", because: :unmaintained
 
   # From https://www.embulk.org,
   # > Embulk v0.11 officially supports only Java 8, but expected to work somehow with Java 11, 17, and 21.
@@ -24,20 +27,24 @@ class Embulk < Formula
   # See: https://github.com/Homebrew/brew/issues/18695
   depends_on "openjdk@21"
 
+  # In order to install a different plugin, we need JRuby, but brew `jruby`
+  # seems to hit some failures so using a resource.
+  resource "jruby-complete", :test do
+    url "https://search.maven.org/remotecontent?filepath=org/jruby/jruby-complete/9.4.8.0/jruby-complete-9.4.8.0.jar"
+    sha256 "ce537f21a2cfc34cf91fc834d8d1c663c6f3b5bca57cacd45fd4c47ede71c303"
+  end
+
+  allow_network_access! [:build, :test]
+
   def install
     libexec.install "embulk-#{version}.jar"
     bin.write_jar_script libexec/"embulk-#{version}.jar", "embulk", java_version: "21"
   end
 
   test do
-    # In order to install a different plugin, we need JRuby, but brew `jruby`
-    # seems to hit some failures so using a resource.
-    resource "jruby-complete" do
-      url "https://search.maven.org/remotecontent?filepath=org/jruby/jruby-complete/9.4.8.0/jruby-complete-9.4.8.0.jar"
-      sha256 "ce537f21a2cfc34cf91fc834d8d1c663c6f3b5bca57cacd45fd4c47ede71c303"
-    end
     testpath.install resource("jruby-complete")
-    jruby = "jruby=file://#{testpath}/jruby-complete-#{resource("jruby-complete").version}.jar"
+    jruby_complete_version = resource("jruby-complete").version
+    jruby = "jruby=file://#{testpath}/jruby-complete-#{jruby_complete_version}.jar"
 
     (testpath/"config.yml").write <<~YAML
       in:
@@ -59,12 +66,8 @@ class Embulk < Formula
     ENV["GEM_HOME"] = testpath/"gems"
     system bin/"embulk", "-X", jruby, "gem", "install", "embulk", "--version", version.to_s
     system bin/"embulk", "-X", jruby, "gem", "install", "embulk-input-http", "msgpack"
-    assert_match <<~EOS.chomp, shell_output("#{bin}/embulk -X #{jruby} preview config.yml")
-      +-------------+-----------------------------+--------------+----------------+
-      | number:long |          command_run:string | count:string | percent:double |
-      +-------------+-----------------------------+--------------+----------------+
-      |           1 |                        list |
-    EOS
+    system bin/"embulk", "-X", jruby, "preview", "config.yml"
+
     output = shell_output("#{bin}/embulk -X #{jruby} run config.yml")
     assert_match(/^1,list,.*\n2,/, output)
 

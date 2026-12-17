@@ -1,8 +1,8 @@
 class PythonGdbmAT311 < Formula
   desc "Python interface to gdbm"
   homepage "https://www.python.org/"
-  url "https://www.python.org/ftp/python/3.11.15/Python-3.11.15.tgz"
-  sha256 "f4de1b10bd6c70cbb9fa1cd71fc5038b832747a74ee59d599c69ce4846defb50"
+  url "https://www.python.org/ftp/python/3.11.18/Python-3.11.18.tgz"
+  sha256 "5f62711b12470fd435f83f1451c1b1ef4a179aebc715c716874b0967567d814e"
   license "Python-2.0"
 
   livecheck do
@@ -10,20 +10,22 @@ class PythonGdbmAT311 < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "8ce1e0e7e89582c44620eaf96ede0cd00f5fcbf3618488ff79e859e0aec67411"
-    sha256 cellar: :any, arm64_sequoia: "b88c1f6c34e8015f12650e843f113138edce7f99147dc27cc3b05050ecf34810"
-    sha256 cellar: :any, arm64_sonoma:  "d9fcb84b21a90fabe130886504c41acb3da99ded5275a510e7cef78bf54687ab"
-    sha256 cellar: :any, sonoma:        "34215ebd709302711a7609a7c9164a82d7fea96a8e8cfdec905d44a1067d4506"
-    sha256               arm64_linux:   "0d2c0dd5aef81a49977d51d2f360edecc3f6cc24f86ac99626a83e43777b0dec"
-    sha256               x86_64_linux:  "10625ce8d08009a18fca4da99409be7b5171a301131db5d4ac64607aac0fa7a7"
+    manifest_sha256 "1e675d179a97ca04319d1e69796acfba1c88c5f11d1360bd03454a1c98d9052e"
+    sha256 cellar: :any, arm64_golden_gate: "8c2078841d3287b715f58c375df9ac5b14dd0d94ed4b1de000432683b6edbe8b"
+    sha256 cellar: :any, arm64_tahoe:       "19583da8acc066c817702c2840c97f65355407502086c6fccba5a20e0d19497a"
+    sha256 cellar: :any, arm64_sequoia:     "c7f4bd4a3a53adab21116d901ad8a98fd55b3c0ee6d84e82de7af9d67da41407"
+    sha256               arm64_linux:       "df89d2cb71ac3084800419d560ace1ca3768d88a10919ac81c60c4c6ffc64109"
+    sha256               x86_64_linux:      "1a542ee0b0207b149a7e35410455037d40722daaccf4d1fe786e2bc55837c39e"
   end
+
+  # https://devguide.python.org/versions/#versions
+  deprecate! date: "2027-11-01", because: :deprecated_upstream
+  disable! date: "2028-11-01", because: :deprecated_upstream
 
   depends_on "gdbm"
   depends_on "python@3.11"
 
-  def python3
-    "python3.11"
-  end
+  deny_network_access!
 
   def install
     cd "Modules" do
@@ -35,9 +37,9 @@ class PythonGdbmAT311 < Formula
               version="#{version}",
               ext_modules = [
                 Extension("_gdbm", ["_gdbmmodule.c"],
-                          include_dirs=["#{Formula["gdbm"].opt_include}"],
+                          include_dirs=["#{formula_opt_include("gdbm")}"],
                           libraries=["gdbm"],
-                          library_dirs=["#{Formula["gdbm"].opt_lib}"])
+                          library_dirs=["#{formula_opt_lib("gdbm")}"])
               ]
         )
       PYTHON

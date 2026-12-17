@@ -1,22 +1,28 @@
 class Usage < Formula
   desc "Tool for working with usage-spec CLIs"
   homepage "https://usage.jdx.dev/"
-  url "https://github.com/jdx/usage/archive/refs/tags/v3.2.0.tar.gz"
-  sha256 "cc76bc1533f572ba9aa6145df0130e5b74d9cbdfb0631d20fa97224c2117bcfc"
+  url "https://github.com/jdx/usage/archive/refs/tags/v7.6.0.tar.gz"
+  sha256 "df408e5e904475af2f0bc83f535bf5ebf042a47af4faab2372bf2da928201371"
   license "MIT"
   compatibility_version 1
   head "https://github.com/jdx/usage.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "16a104ea363b2d4af143039c9a50fc8588574b15c93a378fd317728746f6545c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f62872c22e3d678fdd9cf4cd84aa6704fe89c139385847daf83ec6563435a863"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9bd325e9cd9ae15e850f9dc1035713db34df0a415912535644d3ce3b03121319"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0ef5c3b352efb99c8ccb87bed44a687770939f1520045038560381527cc7dd20"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6f06b3ce600053c1dcaf9ff6d76d6e53ae6a357169ea6f3651a1781d3aac8fce"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2fe4b193c8ca36e652c88befcd19eb5bce3299a3c4b50d5e932d6a09e3b4a02c"
+    manifest_sha256 "c2893b3905aedc8b69d22fdf969bc25a73c1cd265db08eee2db5d1d064ba7dcf"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "060a6226e6b076c9de9b58a7289db4669a13399d1e5f4a48e0503a264e2e713a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d3e762a1e661b461fcedee999dcb79c1133f19f476be7260e12640aa509dfc91"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1777457f5f461667f43192643b1ea9ab6ef5f8a27b9710cb5ebe9441f621b114"
+    sha256 cellar: :any,                 arm64_linux:       "f1ce79cca5c7483a820040406ffdd808311c25429546b1cdc95072bbdc337450"
+    sha256 cellar: :any,                 x86_64_linux:      "54ca05d522ed25292304a42760d756179d17015391bbf48f491fe8dc6fa180d6"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "cli")
@@ -25,7 +31,7 @@ class Usage < Formula
   end
 
   test do
-    assert_match "usage-cli", shell_output("#{bin}/usage --version").chomp
-    assert_equal "--foo", shell_output("#{bin}/usage complete-word --spec 'flag \"--foo\"' -").chomp
+    assert_match version.to_s, shell_output("#{bin}/usage --version").chomp
+    assert_equal "--foo", shell_output("#{bin}/usage complete-word --spec 'flag \"--foo\"' -- --f").chomp
   end
 end

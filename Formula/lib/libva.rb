@@ -1,9 +1,10 @@
 class Libva < Formula
   desc "Hardware accelerated video processing library"
   homepage "https://github.com/intel/libva"
-  url "https://github.com/intel/libva/releases/download/2.23.0/libva-2.23.0.tar.bz2"
-  sha256 "9ac190a87017bfd49743248f5df7cf3b18a99a9962175caf6bbe3f1ea41b6dbb"
+  url "https://github.com/intel/libva/releases/download/2.24.1/libva-2.24.1.tar.bz2"
+  sha256 "eec6050b52876f229bd35e9df17cd31a06785e18e6f7990c445b584628483d67"
   license "MIT"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -11,8 +12,9 @@ class Libva < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "3c827c66f7377b89450f494ead843b57bcdee01d5ea65e84b7ba152f0090b558"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "8704b8b1f7a6086d6d7393aa9ecbc6a497d0b9cd362a8cfa342dfe41a3afb8fe"
+    manifest_sha256 "59e35d7562d6e32623bd3183bd65383efad43c5030bbce199f971df670e1f93a"
+    sha256 cellar: :any, arm64_linux:  "bc69c23e17cd2f068efdc36c190455c64069e0f7545607bda0a7eb1e2c25ae69"
+    sha256 cellar: :any, x86_64_linux: "2092e481da1a3e32d3bde715914bf2e1049b2698351e9bd45d50c98db3ee07e4"
   end
 
   depends_on "pkgconf" => [:build, :test]
@@ -23,6 +25,8 @@ class Libva < Formula
   depends_on "libxfixes"
   depends_on :linux
   depends_on "wayland"
+
+  deny_network_access!
 
   def install
     system "./configure", "--sysconfdir=#{etc}",

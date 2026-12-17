@@ -1,8 +1,8 @@
 class PipewireGstreamer < Formula
   desc "GStreamer Plugin for PipeWire"
   homepage "https://pipewire.org"
-  url "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.2/pipewire-1.6.2.tar.gz"
-  sha256 "2014c187fccdd6d245585be4eda7dabd781dcddd921604c40ab015bba6cb042d"
+  url "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz"
+  sha256 "73dd5d5c7e67993d33de0930df5189bd5cb8883d8e3c81ab7866b1370f029eb3"
   license "MIT"
   head "https://gitlab.freedesktop.org/pipewire/pipewire.git", branch: "master"
 
@@ -11,8 +11,9 @@ class PipewireGstreamer < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "ee4e435ed86521beb4b421b9e6781a00982dae23a6de7747fdb55ab1639a5530"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "154f32dce5a913be0bfac715017398d15fe38f97db96bad129dbd6d941be280b"
+    manifest_sha256 "b87d1adfacd60d62509681535aa1a9ea816fd176e9b35ade8848e8d49369e51c"
+    sha256 cellar: :any, arm64_linux:  "4c9a49a1a9aab8a8df0091237ee57af8f60dc04c2fd450ae0c2ba07f5588cfc5"
+    sha256 cellar: :any, x86_64_linux: "70000b6fd0b74b0496189ec41f6224472a59bc1ad452fded686e408b0062af63"
   end
 
   depends_on "meson" => :build
@@ -22,6 +23,8 @@ class PipewireGstreamer < Formula
   depends_on "gstreamer"
   depends_on :linux
   depends_on "pipewire"
+
+  deny_network_access!
 
   def install
     args = %W[
@@ -48,6 +51,7 @@ class PipewireGstreamer < Formula
 
   test do
     ENV["GST_PLUGIN_PATH"] = opt_lib/"gstreamer-1.0"
-    assert_match "pipewiresink: PipeWire sink", shell_output("#{Formula["gstreamer"].bin}/gst-inspect-1.0 pipewire")
+    assert_match "pipewiresink: PipeWire sink",
+      shell_output("#{formula_opt_bin("gstreamer")}/gst-inspect-1.0 pipewire")
   end
 end

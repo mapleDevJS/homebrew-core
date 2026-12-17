@@ -1,9 +1,9 @@
 class GitSvn < Formula
   desc "Bidirectional operation between a Subversion repository and Git"
   homepage "https://git-scm.com"
-  url "https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.53.0.tar.xz"
-  sha256 "5818bd7d80b061bbbdfec8a433d609dc8818a05991f731ffc4a561e2ca18c653"
-  license "GPL-2.0-only"
+  url "https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz"
+  sha256 "f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f"
+  license "GPL-2.0-or-later"
   head "https://github.com/git/git.git", branch: "master"
 
   livecheck do
@@ -11,18 +11,20 @@ class GitSvn < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "65169649154dcc5dc2ee43ee32b6073d307f63a014309416bb096cc811a12081"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "65169649154dcc5dc2ee43ee32b6073d307f63a014309416bb096cc811a12081"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "65169649154dcc5dc2ee43ee32b6073d307f63a014309416bb096cc811a12081"
-    sha256 cellar: :any_skip_relocation, sonoma:        "65169649154dcc5dc2ee43ee32b6073d307f63a014309416bb096cc811a12081"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b908775e95be7e4108cf1637f241b3d5d6063155e825d5434780ef938ecca075"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d4591b4de99d5d4ee0ad984800a5eed4fce477ba5c92cb1a0e379ee5ac38a763"
+    manifest_sha256 "e1702fbb33589601a49655b1ff9c48e77c893c18744e754d7c024f88ebe790cc"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "37d38d1e01735601b6e5e0b2598ce64c54fed4193959e4c621ff9ed9213c3bc2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "37d38d1e01735601b6e5e0b2598ce64c54fed4193959e4c621ff9ed9213c3bc2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "37d38d1e01735601b6e5e0b2598ce64c54fed4193959e4c621ff9ed9213c3bc2"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d78716bda9a4257f6031b93c6a2e74a07a3fc4e30e417e56f4b0d4c4ffc9b7b8"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "2428a17c6466f7f4d4dade236c6dc8c9b48342e97bd8db145ba9fc34d516b8be"
   end
 
   depends_on "git"
   depends_on "subversion"
 
   uses_from_macos "perl"
+
+  deny_network_access!
 
   def install
     perl = DevelopmentTools.locate("perl")

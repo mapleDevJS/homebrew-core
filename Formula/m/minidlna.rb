@@ -4,18 +4,17 @@ class Minidlna < Formula
   url "https://downloads.sourceforge.net/project/minidlna/minidlna/1.3.3/minidlna-1.3.3.tar.gz"
   sha256 "39026c6d4a139b9180192d1c37225aa3376fdf4f1a74d7debbdbb693d996afa4"
   license "GPL-2.0-only"
-  revision 2
+  revision 3
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "9fc0ed3ac5675b3dbfe74a361c9b43f7d82a29a65a12abc56ac1b9efd30d1258"
-    sha256 cellar: :any,                 arm64_sequoia: "f7e718095ef9388cd38793641bcc399107f037cbf6bc744705ce58a5deb9c291"
-    sha256 cellar: :any,                 arm64_sonoma:  "a848bf8fdcace687463088fbbbb1095d0259bd65de13e580f76c05673bf31cc3"
-    sha256 cellar: :any,                 arm64_ventura: "014e64f8d81857532e0a65c2aaf361d18090fe2ff791ef351ea02311ccd69410"
-    sha256 cellar: :any,                 sonoma:        "ff6b2f6bd3fcad653e0db52c02c40db6edb23d7bfbeb9647ed13c97e7607a9d1"
-    sha256 cellar: :any,                 ventura:       "a95db24b987a5f9139174ccffbb740b561dca9218a2f683b89aeff6ce5156985"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bb6c7d8e54a0dda78af8f46d94643bcbd11914bf8e6b20b534d4470127e4d492"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "12eec6b926c5633f8fd7565e772a4e334f2f61fa0ab9dfd3a2dfd654e594c997"
+    manifest_sha256 "e9d690c0288406a98aeee321a6701d036f59688027fd4c240943e460263396ab"
+    sha256 cellar: :any, arm64_golden_gate: "217dc4ec7fdccb9cd0a6eae0817f2709afa5d034e093afda9cbd2ea77be128c9"
+    sha256 cellar: :any, arm64_tahoe:       "0653da91cd10baff42e22dc28994fe4886ed4bce3c4e4f9dbe726c5ff2487522"
+    sha256 cellar: :any, arm64_sequoia:     "b57474142d19a4bbb15397eb9e46c5e453c89612e3214f4d497e69070b1e423d"
+    sha256 cellar: :any, arm64_sonoma:      "78110a01d94e4c5049b9dd74db05b9481657df38a32824bc78da4c73bfa0acfd"
+    sha256 cellar: :any, sonoma:            "0f689a9ffd74e5f26e174cc600445048cb1316e6d82ccda352a603b849d9bf38"
+    sha256 cellar: :any, arm64_linux:       "dcc32d273382b08b439ca5d6836e473a3a0108c89a7160ad9b190e1198a45232"
+    sha256 cellar: :any, x86_64_linux:      "aed7febbcd7a0c0cf96cac14d1a6126c83e6a9e87360f11e96c208ae8c0a8a50"
   end
 
   head do
@@ -23,13 +22,12 @@ class Minidlna < Formula
 
     depends_on "autoconf" => :build
     depends_on "automake" => :build
-    depends_on "gettext" => :build
     depends_on "libtool" => :build
   end
 
+  depends_on "gettext" => :build
   depends_on "ffmpeg"
   depends_on "flac"
-  depends_on "gettext"
   depends_on "jpeg-turbo"
   depends_on "libexif"
   depends_on "libid3tag"
@@ -37,15 +35,22 @@ class Minidlna < Formula
   depends_on "libvorbis"
   depends_on "sqlite"
 
-  # Apply Fedora's patch to support newer FFmpeg. This has an open merge request:
-  # https://sourceforge.net/p/minidlna/git/merge-requests/58/
+  on_macos do
+    depends_on "gettext"
+  end
+
+  # Apply Fedora's patch to support newer FFmpeg; the upstream merge request is still open
   patch do
     url "https://src.fedoraproject.org/rpms/minidlna/raw/5de0e84859aa974c489b999ba75c83b5697eecb9/f/0001-Add-compatibility-with-FFMPEG-7.0.patch"
     sha256 "871833e6ae0dbf629b1ff3adc9a2e1c76f7e3ac9a07d0db29ad389847ce9fab4"
+    type :unofficial
+    resolves "https://sourceforge.net/p/minidlna/git/merge-requests/58/"
   end
 
   # Add missing include: https://sourceforge.net/p/minidlna/bugs/351/
   patch :DATA
+
+  allow_network_access! :test
 
   def install
     system "./autogen.sh" if build.head?
@@ -53,26 +58,8 @@ class Minidlna < Formula
     system "make", "install"
   end
 
-  def post_install
-    conf = <<~EOS
-      friendly_name=Mac DLNA Server
-      media_dir=#{Dir.home}/.config/minidlna/media
-      db_dir=#{Dir.home}/.config/minidlna/cache
-      log_dir=#{Dir.home}/.config/minidlna
-    EOS
-
-    (pkgshare/"minidlna.conf").write conf unless (pkgshare/"minidlna.conf").exist?
-  end
-
   def caveats
-    <<~EOS
-      Simple single-user configuration:
-
-      mkdir -p ~/.config/minidlna
-      cp #{opt_pkgshare}/minidlna.conf ~/.config/minidlna/minidlna.conf
-      ln -s YOUR_MEDIA_DIR ~/.config/minidlna/media
-      minidlnad -f ~/.config/minidlna/minidlna.conf -P ~/.config/minidlna/minidlna.pid
-    EOS
+    "To use `brew services`, put your configuration at ~/.config/minidlna/minidlna.conf"
   end
 
   service do

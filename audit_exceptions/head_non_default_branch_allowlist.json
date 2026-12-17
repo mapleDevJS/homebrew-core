@@ -1,19 +1,18 @@
 {
   "awscli": "v2",
-  "botan@2": "release-2",
-  "cabal-install": "3.16",
   "flarectl": "v0",
-  "garage": "main-v2",
+  "gnu-tar": "master",
   "libngspice": "master",
   "libpng": "libpng16",
   "lmdb": "mdb.master",
   "msgpack": "c_master",
   "msgpack-cxx": "cpp_master",
   "ngspice": "master",
+  "opencv": "5.x",
   "r3": "master",
   "rtk": "develop",
-  "sdl2": "SDL2",
   "stlink": "develop",
   "swiftformat": "develop",
+  "wasmer": "main",
   "xmrig": "dev"
 }

@@ -1,8 +1,8 @@
 class MariadbAT114 < Formula
   desc "Drop-in replacement for MySQL"
   homepage "https://mariadb.org/"
-  url "https://archive.mariadb.org/mariadb-11.4.10/source/mariadb-11.4.10.tar.gz"
-  sha256 "14783ddc5edd966ff05aa0efd5ed6d3d369ed5b9e4080a448f00f87a9f0a4a6b"
+  url "https://archive.mariadb.org/mariadb-11.4.14/source/mariadb-11.4.14.tar.gz"
+  sha256 "5295025835da449871518606f50c1134047df978e43939e4553737dd078e1261"
   license "GPL-2.0-only"
 
   livecheck do
@@ -18,12 +18,12 @@ class MariadbAT114 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "58129b221ec81433ac1c296fb8bfeb2c50aa475c2ce8e657e95407b1a8ca4f06"
-    sha256 arm64_sequoia: "439febdb2f016b852efe4b330160464a2e3a557fff8b32eed9453e53eba16be6"
-    sha256 arm64_sonoma:  "aed067eb3c76e3ed80382dd4027beca7da54723083b7d2145b406d3767f016fc"
-    sha256 sonoma:        "71d85367ad1bd4d44f3e84a6690793d80ddc47000a624e87d1e5d55d01c81b85"
-    sha256 arm64_linux:   "ca81cc0c995a9ee3e6319fc0984ac298064d768e78e306d264b5fc049b3cba28"
-    sha256 x86_64_linux:  "5465421afc4c33bd990583191e16c5eac231a77f393186e39ec818704ddc5adb"
+    manifest_sha256 "4c59dfb67571be5dacaec3bf95b35fcfc6d65f9b9ca423a0d948027ef41a2dd8"
+    sha256 arm64_golden_gate: "9a8287e4cad67b55a976eb34dff974e5d1dae1182c4342d05628fc51d77827fc"
+    sha256 arm64_tahoe:       "25f19ea7fb77cc7c56c485f82f8063832752da3d1be3d05c96161735226d8e56"
+    sha256 arm64_sequoia:     "a2ab3ccb6e557f21d17c091794805893bd03f3118b4701bb35145aef544768d8"
+    sha256 arm64_linux:       "55055c72c8fe7582659dc4ed46f18755c06f6e1b86e9970c2c31e8574e27dcc1"
+    sha256 x86_64_linux:      "4a23e2d10c12e5b5db9c6362579a451af36d52992ee9830d45a26a6989e51248"
   end
 
   keg_only :versioned_formula
@@ -39,7 +39,7 @@ class MariadbAT114 < Formula
   depends_on "groonga"
   depends_on "lz4"
   depends_on "lzo"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "xz"
   depends_on "zstd"
@@ -59,6 +59,8 @@ class MariadbAT114 < Formula
     depends_on "linux-pam"
     depends_on "zlib-ng-compat"
   end
+
+  allow_network_access! :test
 
   def install
     ENV.runtime_cpu_detection
@@ -148,18 +150,10 @@ class MariadbAT114 < Formula
     etc.install "my.cnf"
   end
 
-  def post_install
+  post_install_steps do
     # Make sure the var/mysql directory exists
-    (var/"mysql").mkpath
-
     # Don't initialize database, it clashes when testing other MySQL-like implementations.
-    return if ENV["HOMEBREW_GITHUB_ACTIONS"]
-
-    unless File.exist? "#{var}/mysql/mysql/user.frm"
-      ENV["TMPDIR"] = nil
-      system bin/"mysql_install_db", "--verbose", "--user=#{ENV["USER"]}",
-        "--basedir=#{prefix}", "--datadir=#{var}/mysql", "--tmpdir=/tmp"
-    end
+    init_data_dir "mysql", using: :mariadb, base: :var
   end
 
   def caveats

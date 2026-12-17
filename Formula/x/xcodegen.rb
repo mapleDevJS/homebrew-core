@@ -1,16 +1,17 @@
 class Xcodegen < Formula
   desc "Generate your Xcode project from a spec file and your folder structure"
   homepage "https://github.com/yonaskolb/XcodeGen"
-  url "https://github.com/yonaskolb/XcodeGen/archive/refs/tags/2.45.3.tar.gz"
-  sha256 "b8df8b3cffc65621838133fcc168afe4f444dbe9dc74cd32d1445d93380b4389"
+  url "https://github.com/yonaskolb/XcodeGen/archive/refs/tags/2.49.1.tar.gz"
+  sha256 "191adae3226625dffb78ffbad8a5cab4c974ece70e204e70ce9597b7e6258a8a"
   license "MIT"
+  compatibility_version 1
   head "https://github.com/yonaskolb/XcodeGen.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d6d74e8fa238c41653e0149561f31902fd2381b6f2299508dc9eaf74afd10a9b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4c725804686c82bfa237d841e89a845306791c42c1a7e81de936953975311c96"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "fc1bec985217dd2d69db5cedc89d465d5de0bc9593a9d47503c5d84370e83761"
-    sha256 cellar: :any_skip_relocation, sonoma:        "db8e32720ad4d57a749fc0b2262240f280beb102021d5abbcb8022cdb199b6a1"
+    manifest_sha256 "c85cca5d2175e2531f7bf74c8a804c6bd931145473cc85f5b63ea53c9f62ed3c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8ddb4a526bcecce56489d315d8931a2cfa90c70fb9770ff553ce12411b665036"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "48098dd30491f87dee619129028383d1cc2cd203bb21c7e97d12715a32a77062"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "118005d5942cea9a1cb625c01ee0e87754592c226edff01b82f0bd6903c07b98"
   end
 
   depends_on xcode: ["15.3", :build]
@@ -18,8 +19,16 @@ class Xcodegen < Formula
 
   uses_from_macos "swift"
 
+  deny_network_access!
+
+  def fetch
+    # SwiftPM tries to apply its own sandbox, which cannot nest inside the
+    # build sandbox; Homebrew's sandbox still confines the whole process.
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
+
   def install
-    system "swift", "build", "--disable-sandbox", "-c", "release"
+    system "swift", "build", *std_swift_args
     bin.install ".build/release/#{name}"
     pkgshare.install "SettingPresets"
   end

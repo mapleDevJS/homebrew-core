@@ -17,6 +17,7 @@ class GhcAT98 < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "bc78d85e77dfecadb3040745cae3a6e027390280d7b7a112832bcaf1864724aa"
     sha256 cellar: :any,                 arm64_tahoe:   "9480b6b54cbcaf29cd4ad8cae23cdb03bad48485186926d66685c40c90771fcf"
     sha256 cellar: :any,                 arm64_sequoia: "489d55cbc7c039f9f97aaeb74ac050735ab3218739ed41805ef1b7a714d06e1a"
     sha256 cellar: :any,                 arm64_sonoma:  "9ad0baffde0368e14afb9c9f01373c05842e5a30f4094064e4deb9e8e67192f1"
@@ -27,6 +28,9 @@ class GhcAT98 < Formula
 
   keg_only :versioned_formula
 
+  deprecate! date: "2026-06-08", because: :versioned_formula
+  disable! date: "2026-12-08", because: :versioned_formula
+
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "python@3.14" => :build
@@ -36,9 +40,8 @@ class GhcAT98 < Formula
   uses_from_macos "m4" => :build
   uses_from_macos "ncurses"
 
-  # Build uses sed -r option, which is not available in Catalina shipped sed.
-  on_catalina :or_older do
-    depends_on "gnu-sed" => :build
+  on_macos do
+    depends_on maximum_macos: [:tahoe, :build] # needs -ld_classic
   end
 
   on_linux do
@@ -96,6 +99,7 @@ class GhcAT98 < Formula
   patch do
     url "https://gitlab.haskell.org/ghc/ghc/-/commit/c9731d6d3cad01fccb88c99c4f26070a44680389.diff"
     sha256 "f7e921f7096c97bd4e63ac488186a132eb0cc508d04f0c5a99e9ded51bf16b25"
+    type :backport
   end
 
   def install
@@ -109,7 +113,7 @@ class GhcAT98 < Formula
     ENV["CC"] = ENV["ac_cv_path_CC"] = OS.linux? ? "cc" : ENV.cc
     ENV["CXX"] = ENV["ac_cv_path_CXX"] = OS.linux? ? "c++" : ENV.cxx
     ENV["LD"] = "ld"
-    ENV["PYTHON"] = which("python3.14")
+    ENV["PYTHON"] = python3
 
     # Workaround for https://gitlab.haskell.org/ghc/ghc/-/issues/26166
     if DevelopmentTools.ld64_version >= "1221.4"
@@ -120,8 +124,8 @@ class GhcAT98 < Formula
     resource("binary").stage do
       binary_args = []
       if OS.linux?
-        binary_args << "--with-gmp-includes=#{Formula["gmp"].opt_include}"
-        binary_args << "--with-gmp-libraries=#{Formula["gmp"].opt_lib}"
+        binary_args << "--with-gmp-includes=#{formula_opt_include("gmp")}"
+        binary_args << "--with-gmp-libraries=#{formula_opt_lib("gmp")}"
       end
 
       system "./configure", "--prefix=#{binary}", *binary_args
@@ -129,17 +133,14 @@ class GhcAT98 < Formula
     end
 
     ENV.prepend_path "PATH", binary/"bin"
-    # Build uses sed -r option, which is not available in Catalina shipped sed.
-    ENV.prepend_path "PATH", Formula["gnu-sed"].libexec/"gnubin" if OS.mac? && MacOS.version <= :catalina
-
     resource("cabal-install").stage { (binary/"bin").install "cabal" }
     system "cabal", "v2-update"
 
     args = []
     if OS.mac?
       # https://gitlab.haskell.org/ghc/ghc/-/issues/22595#note_468423
-      args << "--with-ffi-libraries=#{MacOS.sdk_path_if_needed}/usr/lib"
-      args << "--with-ffi-includes=#{MacOS.sdk_path_if_needed}/usr/include/ffi"
+      args << "--with-ffi-libraries=#{MacOS.sdk_path}/usr/lib"
+      args << "--with-ffi-includes=#{MacOS.sdk_path}/usr/include/ffi"
       args << "--with-system-libffi"
     end
 
@@ -167,8 +168,8 @@ class GhcAT98 < Formula
     (lib/"ghc-#{version}/lib/package.conf.d/package.cache.lock").unlink
   end
 
-  def post_install
-    system bin/"ghc-pkg", "recache"
+  post_install_steps do
+    run "ghc-pkg", args: ["recache"], base: :bin
   end
 
   test do

@@ -7,6 +7,7 @@ class Apophenia < Formula
   revision 1
 
   bottle do
+    manifest_sha256 "8112688b9fecc2e1e39821ff1ec2f9346716f81a4a6c9e8811e5ffd173bd309c"
     sha256 cellar: :any,                 arm64_tahoe:    "44c30149c9a30ba1c3eabfde55df2aa654127cd2788bddef59c67dc61b79531d"
     sha256 cellar: :any,                 arm64_sequoia:  "45407a002d3d36f5c0e0e1b286a7097074d389691e119c42b17681e086b48473"
     sha256 cellar: :any,                 arm64_sonoma:   "46a4119ca0d9f934fad32688b6a85ae8206a5f86f8e64b9d3680201398c1bee2"
@@ -18,6 +19,14 @@ class Apophenia < Formula
     sha256 cellar: :any_skip_relocation, arm64_linux:    "d28856a30a244da835dc65df83285e22c654e7e449e56d0cf2a7748bc9ede283"
     sha256 cellar: :any_skip_relocation, x86_64_linux:   "2980951404674b5fc9a6957d6fe7ebb8ae0ded37f3c0c444c732115f5b3f6638"
   end
+
+  # GPL-2.0-only code cannot use a library under GPL-3.0-or-later, see
+  # https://www.gnu.org/licenses/gpl-faq.html#AllCompatibility
+  #
+  # In the past there was an exception to allow distributing binaries but it was removed:
+  # https://github.com/b-k/apophenia/commit/3e3fe1bfea36348f82e5efa9d49fe39e217263f4
+  # https://github.com/b-k/apophenia/commit/ce77bfccb94e68ae6ab28d07e44b4324c886c0e8
+  disable! date: "2026-05-16", because: "needs `gsl` but is under an incompatible license"
 
   depends_on "gsl"
 
@@ -32,9 +41,11 @@ class Apophenia < Formula
   # Fix compilation with POSIX basename(3)
   # Patches already accepted upstream, remove on next release
   patch do
-    url "https://raw.githubusercontent.com/Homebrew/homebrew-core/1cf441a0/Patches/apophenia/posix-basename.diff"
-    sha256 "9d8d92c850cdb671032679e3ef46dafda96ffa6daf39769573392605cea41af3"
+    file "Patches/apophenia/posix-basename.diff"
+    type :backport
   end
+
+  deny_network_access!
 
   def install
     # Regenerate configure to avoid binaries being built with flat namespace
@@ -66,7 +77,7 @@ class Apophenia < Formula
     sqlite_output = shell_output("sqlite3 baz.db '.mode csv' '.headers on' 'select * from bar'")
     assert_equal (testpath/"foo.csv").read, sqlite_output.gsub(/\r\n?/, "\n")
 
-    query_output = shell_output("#{bin}/apop_plot_query -d #{testpath/"baz.db"} -q 'select thud,bump from bar' -f-")
+    query_output = shell_output("#{bin}/apop_plot_query -d #{testpath}/baz.db -q 'select thud,bump from bar' -f-")
     assert_equal query_output, expected_gnuplot_output
   end
 end

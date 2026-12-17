@@ -1,18 +1,18 @@
 class Neovide < Formula
   desc "No Nonsense Neovim Client in Rust"
   homepage "https://neovide.dev/"
-  url "https://github.com/neovide/neovide/archive/refs/tags/0.16.0.tar.gz"
-  sha256 "035909f90c1df11fdf66c271e2e2a81e7a0d1f6d2c9c094b909653363bb7cf86"
+  url "https://github.com/neovide/neovide/archive/refs/tags/0.17.7.tar.gz"
+  sha256 "073da250168ecc2330ebc39aa0be6059fcc2a19b522d09368b95b4a618dc46d4"
   license "MIT"
   head "https://github.com/neovide/neovide.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ad5b9b5d6cbe66a8d7d9b892ef5cfeda50232b6957084c9dfa227ab08fa43bb8"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "504c5c7f6c9f13b84ea44462ebb0352a87b2c9240767f7691918633137675022"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "92d8c2c5a7c7d7cb2a647de5ba2ceec219d87e29ad2d3e3cb064c94c4210d391"
-    sha256 cellar: :any_skip_relocation, sonoma:        "33405ac4bca2ec8a413cae8b4b59dc5ad7cd79719b1f8d8a991066e426a0c015"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "dc7fba18eb8329e6ca8716df5f1e9aff62f182b9a1070a001fe28167ee9f53e9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b7abb1b88519e9b6a9c60d201a694fb107daf77eeccdc4b1f98d470355b00ae4"
+    manifest_sha256 "8e29e8b0b105f68f4ab98c28f3716f3bdceff9a314935120e71dc9abd8cec1b4"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "34fc42dd470937bb6566dc3f0c0a5857f7659d493bdcd387ca4c63ec00650d7e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e233dc7332f3320f11b5e3637e88cceda05a9ef23f9a6f5b8d4398976d1ad83a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7e5cb1cf16f6cc01482f401b622c2b10b28b9187e246e99267fec98c264130ac"
+    sha256 cellar: :any,                 arm64_linux:       "c3d6477a4662a52c91c139cb99a47bdae803fc5eac882fb3204c8becb7ce5c91"
+    sha256 cellar: :any,                 x86_64_linux:      "61e67dc523eec777ab85973d1c02c14fd3308b3f9e6954e303c7c437b6bdde41"
   end
 
   depends_on "ninja" => :build
@@ -23,15 +23,18 @@ class Neovide < Formula
   uses_from_macos "python" => :build
 
   on_macos do
-    depends_on "cargo-bundle" => :build
+    # work around https://github.com/rust-skia/rust-skia/issues/1331
+    depends_on "llvm@22" => :build if DevelopmentTools.clang_build_version >= 2100
   end
 
   on_linux do
+    depends_on "xorg-server" => :test
+    depends_on "desktop-file-utils"
     depends_on "expat"
     depends_on "fontconfig"
     depends_on "freetype"
     depends_on "harfbuzz"
-    depends_on "icu4c@78"
+    depends_on "icu4c@79"
     depends_on "jpeg-turbo"
     depends_on "libpng"
     # `libxcursor` is loaded when using X11 (DISPLAY) instead of Wayland (WAYLAND_DISPLAY).
@@ -56,30 +59,41 @@ class Neovide < Formula
       ENV["CLANG_PATH"] = which(ENV.cc) # force bindgen to use superenv clang to find brew libraries
 
       # GN doesn't use CFLAGS so pass extra paths using superenv
-      ENV.append_path "HOMEBREW_INCLUDE_PATHS", Formula["freetype"].opt_include/"freetype2"
-      ENV.append_path "HOMEBREW_INCLUDE_PATHS", Formula["harfbuzz"].opt_include/"harfbuzz"
+      ENV.append_path "HOMEBREW_INCLUDE_PATHS", formula_opt_include("freetype")/"freetype2"
+      ENV.append_path "HOMEBREW_INCLUDE_PATHS", formula_opt_include("harfbuzz")/"harfbuzz"
+    elsif DevelopmentTools.clang_build_version >= 2100
+      # Work around https://github.com/rust-skia/rust-skia/issues/1331
+      ENV["CLANG_PATH"] = formula_opt_bin("llvm@22")/"clang"
     end
 
     system "cargo", "install", *std_cargo_args
 
+    if OS.linux?
+      (share/"applications").install "assets/neovide.desktop"
+      (share/"icons/hicolor/scalable/apps").install "assets/neovide.svg"
+      %w[16x16 32x32 48x48 256x256].each do |size|
+        (share/"icons/hicolor/#{size}/apps").install "assets/neovide-#{size}.png" => "neovide.png"
+      end
+    end
+
     return unless OS.mac?
 
-    # https://github.com/burtonageo/cargo-bundle/issues/118
-    with_env(TERM: "xterm") { system "cargo", "bundle", "--release" }
-    prefix.install "target/release/bundle/osx/Neovide.app"
-    rm bin/"neovide" # Remove the original binary first
+    # Use upstream's app template, as their release builds do
+    prefix.install "extra/osx/Neovide.app"
+    (prefix/"Neovide.app/Contents/MacOS").install bin/"neovide"
     bin.write_exec_script prefix/"Neovide.app/Contents/MacOS/neovide"
   end
 
-  def nvim_connected_clients_count(socket)
-    Utils.safe_popen_read(
-      "nvim", "--headless",
-              "--server", socket,
-              "--remote-expr", 'luaeval("vim.tbl_count(vim.api.nvim_list_chans()) - 1")'
-    ).chomp.to_i
+  post_install_steps do
+    on_linux do
+      update_desktop_database
+    end
   end
 
   test do
+    assert_match version.to_s, shell_output("#{bin}/neovide --version")
+    return if OS.mac? # unable to start neovide within macOS sandbox
+
     socket = testpath/"nvim.sock"
     nvim_cmd = ["nvim", "--headless", "-i", "NONE", "-u", "NONE", "--listen", socket]
     ohai nvim_cmd.join(" ")
@@ -87,14 +101,30 @@ class Neovide < Formula
 
     sleep 1 until socket.exist? && socket.socket?
 
-    neovide_cmd = [bin/"neovide", "--no-fork", "--server=#{socket}"]
-    ohai neovide_cmd.join(" ")
-    neovide_pid = spawn(*neovide_cmd)
+    IO.pipe do |read_io, write_io|
+      xvfb = formula_opt_bin("xorg-server")/"Xvfb"
+      xvfb_pid = spawn(xvfb, "-displayfd", write_io.fileno.to_s, write_io => write_io)
+      write_io.close
+      ENV["DISPLAY"] = ":#{read_io.read.strip}"
 
-    sleep 1 until nvim_connected_clients_count(socket).positive?
-    system "nvim", "--server", socket, "--remote-send", ":q<CR>"
+      neovide_cmd = [bin/"neovide", "--no-fork", "--server=#{socket}"]
+      ohai neovide_cmd.join(" ")
+      neovide_pid = spawn(*neovide_cmd)
 
-    Process.wait nvim_pid
-    Process.wait neovide_pid
+      sleep 1 until Utils.safe_popen_read(
+        "nvim", "--headless",
+                "--server", socket,
+                "--remote-expr", 'luaeval("vim.tbl_count(vim.api.nvim_list_uis())")'
+      ).chomp.to_i.positive?
+      system "nvim", "--server", socket, "--remote-send", ":q<CR>"
+
+      Process.wait nvim_pid
+      Process.wait neovide_pid
+    ensure
+      if xvfb_pid
+        Process.kill "TERM", xvfb_pid
+        Process.wait xvfb_pid
+      end
+    end
   end
 end

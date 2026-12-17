@@ -1,36 +1,51 @@
 class SpirvLlvmTranslator < Formula
   desc "Tool and a library for bi-directional translation between SPIR-V and LLVM IR"
   homepage "https://github.com/KhronosGroup/SPIRV-LLVM-Translator"
-  url "https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/refs/tags/v22.1.1.tar.gz"
-  sha256 "83e7007b8b9b5536b30991661738a98e9cd607d4a203e9342b628aaea5ea32d7"
+  url "https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/refs/tags/v23.1.4.tar.gz"
+  sha256 "8fdf6e9f1991b883af31e7592bb535f7191a1f24438ad8b833099a0989725e86"
   license "Apache-2.0" => { with: "LLVM-exception" }
-  compatibility_version 1
+  compatibility_version 2
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "0449829fa7e6508f56d170a06eb4e09e061a7881204320ce7f9e5605095e915f"
-    sha256 cellar: :any,                 arm64_sequoia: "13c2961cfaf8a1efc7e6399ae54a5fe406057467fa34148430e51eff781330b2"
-    sha256 cellar: :any,                 arm64_sonoma:  "32266f6bf7ca04c30d41bccc9ac6cc68ef702d0546bf4e3c569199658dc27c71"
-    sha256 cellar: :any,                 sonoma:        "88a98c59819d15d57ff067cb0a663c5229515576d0cae2090f2ac5ec115300c5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5d6cfc4286473184465ed15671fc2db1a0eae264b30819b7864a295578716eef"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "38e548399334d8d8fcd63b2576aad033c2dbf3e60e83eabbf75fde01d2589441"
+    manifest_sha256 "01ef047914aa19ef893a5ccf49cfed56a5240aa745e58505794cafa4574c06b5"
+    sha256 cellar: :any, arm64_golden_gate: "4f0336bbc9310cf2e946dea1c72394d3b8e4f199d9ed13803be394b1156cc719"
+    sha256 cellar: :any, arm64_tahoe:       "8f16f9f5d8151bdad0a0e90350e4baf18bfb1cbafb39625d15be72a4edc36926"
+    sha256 cellar: :any, arm64_sequoia:     "a53a4771b179f1ddec63266286959ac6eb48f314563fd9f327e54e38115ee9b1"
+    sha256 cellar: :any, arm64_linux:       "a0d863161b72ceeb95a7483a3167c814cf02ec3b56d71f473862d3a959a29d02"
+    sha256 cellar: :any, x86_64_linux:      "e391c370c6f60a18086e1023ef3f99528972bb6d6d0cdd06bd1747f9f52ff31f"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
-  depends_on "spirv-headers" => :build
   depends_on "llvm"
 
-  def llvm
-    deps.map(&:to_formula).find { |f| f.name.match?(/^llvm(@\d+)?$/) }
+  resource "spirv-headers" do
+    # Match the upstream spirv-headers-tag.conf.
+    url "https://github.com/KhronosGroup/SPIRV-Headers/archive/5c6004e758e0c80185ef2cee93ae5c10fa342a5b.tar.gz"
+    version "5c6004e758e0c80185ef2cee93ae5c10fa342a5b"
+    sha256 "cc1bdb9d3ecee75c00eab4e60387909d27152ec5f13ac928ee984ae952b6f70c"
+
+    livecheck do
+      url "https://raw.githubusercontent.com/KhronosGroup/SPIRV-LLVM-Translator/refs/tags/v#{LATEST_VERSION}/spirv-headers-tag.conf"
+      regex(/^(\h{40})$/i)
+    end
   end
 
+  def llvm
+    dep("llvm").to_formula
+  end
+
+  deny_network_access!
+
   def install
+    resource("spirv-headers").stage(buildpath/"spirv-headers")
     ENV.append "LDFLAGS", "-Wl,-rpath,#{rpath(target: llvm.opt_lib)}" if OS.linux?
     system "cmake", "-S", ".", "-B", "build",
                     "-DBUILD_SHARED_LIBS=ON",
+                    "-DCCACHE_ALLOWED=OFF",
                     "-DCMAKE_INSTALL_RPATH=#{rpath}",
                     "-DLLVM_BUILD_TOOLS=ON",
-                    "-DLLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR=#{Formula["spirv-headers"].opt_prefix}",
+                    "-DLLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR=#{buildpath}/spirv-headers",
                     *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"

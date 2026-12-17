@@ -1,8 +1,8 @@
 class Yq < Formula
   desc "Process YAML, JSON, XML, CSV and properties documents from the CLI"
   homepage "https://github.com/mikefarah/yq"
-  url "https://github.com/mikefarah/yq/archive/refs/tags/v4.52.5.tar.gz"
-  sha256 "4b1d8f8d903793af62adf74f4810542cbd03515a728d1add0868072ea9aa00b8"
+  url "https://github.com/mikefarah/yq/archive/refs/tags/v4.55.1.tar.gz"
+  sha256 "5b1d6a76c9e2f86dc7b8440605de6416701fcfcd0749ddf98aef5dbd9dd16678"
   license "MIT"
   compatibility_version 1
   head "https://github.com/mikefarah/yq.git", branch: "master"
@@ -13,12 +13,12 @@ class Yq < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cd12fa1986a2264ae55be6f0c6f1fe87e8e2d0a115feffc2b36e844633135ee0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cd12fa1986a2264ae55be6f0c6f1fe87e8e2d0a115feffc2b36e844633135ee0"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cd12fa1986a2264ae55be6f0c6f1fe87e8e2d0a115feffc2b36e844633135ee0"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d95f1954ec38218eb33a0dbf8ede3a981a88148061561bb7c07195eefbc4de83"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2647619244eed1ee3ea137665ee7d21e2aad7c4fd31d1a12625b87634a9dd8da"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ae3363e74da1d7c440bacaf0848eca6993094548c87abc742460e1f03094ab52"
+    manifest_sha256 "323853bfd2b262f0c9d7bdb5dd3b1a519ba3b36b94cb230e3422b1cd07498406"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0426959d4541cabe3916b8232c12e06c9d77813d45f44b9e821b3771fccab8bb"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0426959d4541cabe3916b8232c12e06c9d77813d45f44b9e821b3771fccab8bb"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0426959d4541cabe3916b8232c12e06c9d77813d45f44b9e821b3771fccab8bb"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "38e45325b09d82d9e8b20db92868742fc1ec6a76cadf0b1be1df1a36cc617e08"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "a9df923466756cfeea35e0a1be5d01e62cfbe96bddee627c5d9c1f4ac46f39b9"
   end
 
   depends_on "go" => :build
@@ -26,9 +26,15 @@ class Yq < Formula
 
   conflicts_with "python-yq", because: "both install `yq` executables"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = OS.mac? ? "1" : "0"
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
 
     # Install shell completions
     generate_completions_from_executable(bin/"yq", "shell-completion")

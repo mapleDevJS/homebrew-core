@@ -1,15 +1,18 @@
 class Stylelint < Formula
   desc "Modern CSS linter"
   homepage "https://stylelint.io/"
-  url "https://registry.npmjs.org/stylelint/-/stylelint-17.6.0.tgz"
-  sha256 "306f50de78b9dea42f52e21fe84a360cd2b23883e9bc093c548e6d37c846997c"
+  url "https://registry.npmjs.org/stylelint/-/stylelint-18.2.0.tgz"
+  sha256 "3db58fafe9dda8152e06097c3cc25059fe0bea49fdbefd31d09ac8bb6d144b77"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "313d7cdc3c59c14623c23186c9e608f634ea042d63fdc879724a39591a3f5cd7"
+    manifest_sha256 "f0a3dbb016b40d8437f47ef31f47b7ba184329922a9c6cbe09019cdf1c98ca4e"
+    sha256 cellar: :any_skip_relocation, all: "621be63eaa1d9165cbca04be8e3e21b433929ae8edf2fd30a1ef88b7e42e803d"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args
@@ -31,7 +34,7 @@ class Stylelint < Formula
     CSS
 
     output = shell_output("#{bin}/stylelint test.css 2>&1", 2)
-    assert_match "Unexpected empty block", output
+    assert_match "Empty block", output
 
     assert_match version.to_s, shell_output("#{bin}/stylelint --version")
   end

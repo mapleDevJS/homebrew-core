@@ -1,8 +1,8 @@
 class Questdb < Formula
   desc "Time Series Database"
   homepage "https://questdb.io"
-  url "https://github.com/questdb/questdb/releases/download/9.3.4/questdb-9.3.4-no-jre-bin.tar.gz"
-  sha256 "51ae997af93aee833a38a26c32c7266339787c3ac65224feed965141e47fa321"
+  url "https://github.com/questdb/questdb/releases/download/10.3.0/questdb-10.3.0-no-jre-bin.tar.gz"
+  sha256 "5df59401792856249d2db1a31545e1abe16370d84dfe859e3e4b51ec5482f314"
   license "Apache-2.0"
 
   livecheck do
@@ -11,10 +11,13 @@ class Questdb < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "029ed0027db1475a3451716fba62e0ecc4641f439c05fa010996420465e155a6"
+    manifest_sha256 "cc383aba74b20481a9fc234b87963f27cfa4b5f6aa9bdb6a3110b8450870b2be"
+    sha256 cellar: :any_skip_relocation, all: "0e47d4b1f9c310a781d469bc083f9d3d200e051a14f9c86a96ab9b2f39ee3a66"
   end
 
   depends_on "openjdk"
+
+  allow_network_access! :test
 
   def install
     rm_r("questdb.exe")
@@ -23,7 +26,6 @@ class Questdb < Formula
     inreplace libexec/"questdb.sh", "/usr/local/var/questdb", var/"questdb"
 
     # Make sure the var/questdb directory exists
-    (var/"questdb").mkpath
   end
 
   service do

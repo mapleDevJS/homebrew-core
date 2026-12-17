@@ -1,11 +1,10 @@
 class Openconnect < Formula
   desc "Open client for Cisco AnyConnect VPN"
   homepage "https://www.infradead.org/openconnect/"
-  url "https://www.infradead.org/openconnect/download/openconnect-9.12.tar.gz"
-  mirror "https://deb.debian.org/debian/pool/main/o/openconnect/openconnect_9.12.orig.tar.gz"
-  sha256 "a2bedce3aa4dfe75e36e407e48e8e8bc91d46def5335ac9564fbf91bd4b2413e"
+  url "https://www.infradead.org/openconnect/download/openconnect-9.21.tar.gz"
+  mirror "https://deb.debian.org/debian/pool/main/o/openconnect/openconnect_9.21.orig.tar.gz"
+  sha256 "5b32369467db6e5f317aa1ed12cfcbb81ed00bdbc765450b6bfcbdc300944a58"
   license "LGPL-2.1-only"
-  revision 1
 
   livecheck do
     url "https://www.infradead.org/openconnect/download.html"
@@ -13,13 +12,14 @@ class Openconnect < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "fbcb589590fc3a10a33601e2dfafabaec8e58000357a655b0976e95a80f42aaf"
-    sha256 arm64_sequoia: "b5067d6b52fc350aa1391393cf637643fb8f4eb0f70536575099d8451a068123"
-    sha256 arm64_sonoma:  "5b3b175974886107af03dc6cd3ef87e69f3265123fd0ebddb6bd67f40715c2b4"
-    sha256 sonoma:        "968aca8e8f7d13c995ca44e15dbcb98bec6d7449186d47e64fc7cf2f3fcf31d1"
-    sha256 arm64_linux:   "9edbd927405417ac939217c28428d0e12fef1d3d4cb70e4d5bc5cb629d7fa5d1"
-    sha256 x86_64_linux:  "16f82b8f546ddd8a65a41c40a68e71d90829a928d567cd72f7c41ad5380fd0ed"
+    manifest_sha256 "b884582e82b12914c9c882fc0e005b777f26aa33f02a9bd47a7282053a75ba69"
+    sha256 arm64_golden_gate: "4e8c9eddb4f1032ac52a50c12912d80bff339316c7637aba8104bc1ec111a5ff"
+    sha256 arm64_tahoe:       "f409aa8b1c88ff33f1b5ce49740814bb932dba4a3877bc6a124a0f16fd39bf9e"
+    sha256 arm64_sequoia:     "e435e4d4b91995be58f866b8012adda7dcb7cfbdff02fa7abcbf017f0b389fc3"
+    sha256 arm64_sonoma:      "cc157cf32a317f138140feb5f2fa948135f504805ba5f16a28ac610806fe67b2"
+    sha256 sonoma:            "002d07d8c2aa42c02b8e9fa269b74fbccf0f1c0e1389da06f52e61c8309f4d45"
+    sha256 arm64_linux:       "3296f51486c2af4ac2f005cd309b5aa471594c3c18a8646117932b1d21f205fd"
+    sha256 x86_64_linux:      "34be5e6c7b3bec8f0ee6514998a588745a0cd1cbcec6596699c28aecb256a4fd"
   end
 
   head do
@@ -50,15 +50,8 @@ class Openconnect < Formula
   end
 
   resource "vpnc-script" do
-    url "https://gitlab.com/openconnect/vpnc-scripts/-/raw/5b9e7e4c8e813cc6d95888e7e1d2992964270ec8/vpnc-script"
-    sha256 "dee08feb571dc788018b5d599e4a79177e6acc144d196a776a521ff5496fddb8"
-  end
-
-  # Fix for GnuTLS v3.8.1
-  # https://gitlab.com/openconnect/openconnect/-/merge_requests/490
-  patch do
-    url "https://gitlab.com/openconnect/openconnect/-/commit/7512698217c4104aade7a2df669a20de68f3bb8c.diff"
-    sha256 "8a26be2116b88bf9ad491b56138498a2a18bd80bb081e90a386ee8817a1314c3"
+    url "https://gitlab.com/openconnect/vpnc-scripts/-/raw/ce9e961bd0f6b867e1c7c35f78f6fb973f6ff101/vpnc-script"
+    sha256 "f0c4d936a382f07711263242699b5e2d85d1ace37136bb78785d352997c17742"
   end
 
   def install
@@ -80,18 +73,11 @@ class Openconnect < Formula
     system "make", "install"
   end
 
-  def post_install
-    if (etc/"vpnc/vpnc-script.default").exist?
-      opoo <<~EOS
-        To avoid destroying any local changes you have made, a newer version of `vpnc-script` has
-        been installed as `vpnc-script.default`.
-      EOS
-    end
-  end
-
   def caveats
     <<~EOS
       A `vpnc-script` has been installed at #{etc}/vpnc/vpnc-script.
+      If you applied any local changes then newer versions will be
+      available at #{etc}/vpnc/vpnc-script.default
     EOS
   end
 

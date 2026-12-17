@@ -1,8 +1,8 @@
 class Traefik < Formula
   desc "Modern reverse proxy"
   homepage "https://traefik.io/"
-  url "https://github.com/traefik/traefik/releases/download/v3.6.12/traefik-v3.6.12.src.tar.gz"
-  sha256 "42a87c1061e6ae97dabac4142281b151ff5cbc7ce7bfbca4b0f61ee1ae0cf7dc"
+  url "https://github.com/traefik/traefik/releases/download/v3.8.2/traefik-v3.8.2.src.tar.gz"
+  sha256 "279b51c2a98afc5eb2abf25809e23b061d879ee93b74c606ea5f9bb262d9f4ad"
   license "MIT"
   head "https://github.com/traefik/traefik.git", branch: "master"
 
@@ -12,32 +12,31 @@ class Traefik < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2fd100930eb4d5b8dd107e630625ac68e831a800beb2bc714651da274c980d6a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "bfbbfef0eb21ee875a363e3c6dd39e73b17af26425ed53050cf643e716a4bee1"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cfa57f4ac6ce9013ba3af9e69526622208adb79b5c09ae5e6ea57ae9737a77fc"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d77676e880f853ff0aaec1ee397f44fcf02a86f78f0f14e17d5909a7e5b355f6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "969f214a036bdd6936c4b9b43f83b6533bcc9939d2e1d1430f49e70f9a0e1a7d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e7afdf3a655b866e0c15ced9b4dc4b6327aaa604c079cfdbdeb64772e8486e8f"
+    manifest_sha256 "ab5cfca9fb89ac8013417053a51ac4b98662f4955e3a3b41f69da728d10a943c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d774b46475085610e502f127f51e63f60518ef4af69f2d6f6f65cf64daf552b6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f008d903f417ce5350a03b1a7bcf53a17ec16e4bf8239e266dc8e723c6596991"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "08fbd2cb803b199d89e7b72f1765095a294cce6b7240d71dfa849242e986829b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "af624917dfd967cffa9b602e0c30855391a4cf6e316c8ba37daa50ab2359fc7c"
+    sha256 cellar: :any,                 x86_64_linux:      "de3402ecf44572abed4cbc97b4f517022d6e439b6cc3e327baf55fa570f2de0a"
   end
 
   depends_on "corepack" => :build
   depends_on "go" => :build
   depends_on "node" => :build
 
-  def install
+  allow_network_access! :test
+
+  def fetch
     ENV["COREPACK_ENABLE_DOWNLOAD_PROMPT"] = "0"
-
     system "corepack", "enable", "--install-directory", buildpath
+    system buildpath/"yarn", "--cwd=webui", "install", "--immutable"
+    system "go", "mod", "download"
+  end
 
-    cd "webui" do
-      system buildpath/"yarn", "install"
-      system buildpath/"yarn", "build"
-    end
+  def install
+    system buildpath/"yarn", "--cwd=webui", "build"
 
-    ldflags = %W[
-      -s -w
-      -X github.com/traefik/traefik/v#{version.major}/pkg/version.Version=#{version}
-    ]
+    ldflags = %W[-X github.com/traefik/traefik/v#{version.major}/pkg/version.Version=#{version}]
     system "go", "generate"
     system "go", "build", *std_go_args(ldflags:), "./cmd/traefik"
   end
@@ -65,10 +64,7 @@ class Traefik < Formula
         dashboard = true
     TOML
 
-    begin
-      pid = fork do
-        exec bin/"traefik", "--configfile=#{testpath}/traefik.toml"
-      end
+    with_test_process(bin/"traefik", "--configfile=#{testpath}/traefik.toml") do
       sleep 8
       cmd_ui = "curl -sIm3 -XGET http://127.0.0.1:#{http_port}/"
       assert_match "404 Not Found", shell_output(cmd_ui)
@@ -79,9 +75,6 @@ class Traefik < Formula
       # Make sure webui assets for dashboard are present at expected destination
       cmd_ui = "curl -XGET http://127.0.0.1:#{ui_port}/dashboard/"
       assert_match "<title>Traefik Proxy</title>", shell_output(cmd_ui)
-    ensure
-      Process.kill(9, pid)
-      Process.wait(pid)
     end
 
     assert_match version.to_s, shell_output("#{bin}/traefik version 2>&1")

@@ -1,25 +1,30 @@
 class Resterm < Formula
   desc "Terminal client for .http/.rest files with HTTP, GraphQL, and gRPC support"
   homepage "https://github.com/unkn0wn-root/resterm"
-  url "https://github.com/unkn0wn-root/resterm/archive/refs/tags/v0.24.1.tar.gz"
-  sha256 "8becf50b138034b4d31c4daeba8ae23a61ae2f94dce14cc7c0bf72265f425459"
+  url "https://github.com/unkn0wn-root/resterm/archive/refs/tags/v1.18.4.tar.gz"
+  sha256 "4e374143a73446e0f03593cc6a4ca454b4416b90d207621d7c894ef4e9ffaad6"
   license "Apache-2.0"
   head "https://github.com/unkn0wn-root/resterm.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7278836f730e15547003c5cebc1e5637ed65127f8e196cd023c4f5e50dec47dc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7278836f730e15547003c5cebc1e5637ed65127f8e196cd023c4f5e50dec47dc"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7278836f730e15547003c5cebc1e5637ed65127f8e196cd023c4f5e50dec47dc"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7ccd171e16a6c444ae23276a2614769b3a2b4b262a9209a3ca09fbf7ace9c1d5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9f886f8978ba8f4e4a6b6a724cadcb959fe633f31296c23b2cdfa1d5168b533e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b5fd1400e68ea88132f51856509bf9346db9826803afd4834173503043a7eb1d"
+    manifest_sha256 "2fa97226c219aadba758cf3ed782ae7a197521ef392e3a2553c81a7349916d23"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "956ccd04c8ea1be0fdddc46306c4cc5f7c2791771530e57866b4663675087bdc"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "956ccd04c8ea1be0fdddc46306c4cc5f7c2791771530e57866b4663675087bdc"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "956ccd04c8ea1be0fdddc46306c4cc5f7c2791771530e57866b4663675087bdc"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e3f89956fc117cf4a9fda0779927b7ff95fdead23005ab2bc7b3eadf274c61c7"
+    sha256 cellar: :any,                 x86_64_linux:      "593ee88e91024f4b52009a5eb4a3703a4eda2945cbdfecedce358f86b9cea98d"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.version=#{version} -X main.commit=#{tap.user} -X main.date=#{time.iso8601}"
-    system "go", "build", *std_go_args(ldflags:), "./cmd/resterm"
+    system "go", "build", *std_go_args(ldflags: :goreleaser), "./cmd/resterm"
   end
 
   test do

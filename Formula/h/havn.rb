@@ -1,20 +1,27 @@
 class Havn < Formula
   desc "Fast configurable port scanner with reasonable defaults"
   homepage "https://github.com/mrjackwills/havn"
-  url "https://github.com/mrjackwills/havn/archive/refs/tags/v0.3.5.tar.gz"
-  sha256 "2bc3f97cb5e57760f757865da387bcf03f6e0826ce9e0bdff85b7455d9ec1f6b"
+  url "https://github.com/mrjackwills/havn/archive/refs/tags/v0.3.12.tar.gz"
+  sha256 "58c354ad8d766296f310ea7df93ea22f73bdd59d7d1b2ff12ecaf44b6244c3c3"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5fc7da52a20e88d8f0d801cb41ffb11d2d1e9df2c3b5e2f3c5c86c9007ee558d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0424064953e9b17aa54c2242417433af9df7042ed00c20eaee74534d5836a120"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9da4aaedcc020b2393c6bf421741c0117b2c9c6e1f062387933caf4fe8ee8605"
-    sha256 cellar: :any_skip_relocation, sonoma:        "af561b41c91c0b7b580709a8c8cd589c964fe92ba69603b9e09bb434cacfabd5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e5c987e33b80aa70f9d269d698bdce60a740d5efb9fee07c0d60b149b96fe448"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "de37c4112c107a00bc27ab84a7c6fc5a7b5967d0734a7505465fa1a2e4523eba"
+    manifest_sha256 "1e24c089c3b0b1805acc55cafe5f1a02c06ab520b53e699698d996c01e9171fd"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9490d051ba470b721e8d2eedeb97769f2aa378e6d23873e96eb1819b2056b975"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "022ba6ce92d1977e20c4fb3c1920a8c406bb62a04803e236070de6324ddd6414"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "190bcdf37e2264595691a01352340e5726931ac8d4af73df11d45865a9fae609"
+    sha256 cellar: :any,                 arm64_linux:       "fb59a87c31ec036695317e5a0eb0e67f08e2cb1ef805f898567ac4922f0b2689"
+    sha256 cellar: :any,                 x86_64_linux:      "18021050dd4f343975e1d88d7c4bc6c2dcb8eba7ae04168d45611de1e1581a6c"
   end
 
   depends_on "rust" => :build
+
+  # `test do` block connects to example.com.
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

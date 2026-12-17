@@ -1,26 +1,30 @@
 class MinioWarp < Formula
   desc "S3 benchmarking tool"
   homepage "https://github.com/minio/warp"
-  url "https://github.com/minio/warp/archive/refs/tags/v1.4.0.tar.gz"
-  sha256 "48b47eecdc9c49357065740c62411aac5c87b36cf06f0f9d5cce93e8c6c5ece6"
+  url "https://github.com/minio/warp/archive/refs/tags/v1.8.2.tar.gz"
+  sha256 "e126f204aa5f8362945f0b3ed77bf1899725d35805c64006201f747125aa0bf0"
   license "AGPL-3.0-or-later"
   head "https://github.com/minio/warp.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e05bb44711400871f75125f3522a29531f887b989124090bb5a1cb54a95a19d3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1b113fed2d68680b2b5a4ef44239c5892e1cc094bfc68612219e83572ddd398d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2f8ba292adced14d74d07040c6d9371f257e32affcb9ca6c466a5caa8b2b58de"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b6360cf3dd727c777a84858faa86130e8c4cd73f89f6a1bb248133d99e5f40bd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4909a5f0223942bacae3a22afd8e7d66858f23f7a0dcedc16fba6d8bb3a3dd60"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b052276431943851117dda12c7fc842328ed4a2fed059786b2a4ff00e08ea3ef"
+    manifest_sha256 "8d250b4879ee253f563cb985f16fe8a1ca5de59b283c7e381a989b73e8f7bdb8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d3d7456bab46acc9ebd46f7d01af8494a9a579227aafa85d72d2d034c425e764"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0b06032bc44ad42f7e2f4321899e6a2f217ad7de16a45ede9fbf002ecac747df"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "76f9edc7024623aaa69bfd57c40243afd99b59abc45b323f7b2cc8c65cf7988f"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "34b9790509f4ddcdde0351ae817d2d5f74385032ad02fe97fff4b9ba4d43cc1e"
+    sha256 cellar: :any,                 x86_64_linux:      "2b02efa4508be7cbc71581ac214e41f9528739069a1db3b9317d2f45c50aa39f"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/minio/warp/pkg.ReleaseTag=v#{version}
       -X github.com/minio/warp/pkg.CommitID=#{tap.user}
       -X github.com/minio/warp/pkg.Version=#{version}
@@ -31,7 +35,7 @@ class MinioWarp < Formula
   end
 
   test do
-    output = shell_output("#{bin}/warp list --no-color 2>&1", 1)
+    output = shell_output("#{bin}/warp list --no-color --quiet 2>&1", 1)
     assert_match "warp: <ERROR> Error preparing server", output
 
     assert_match version.to_s, shell_output("#{bin}/warp --version")

@@ -1,9 +1,9 @@
 class Chuck < Formula
   desc "Concurrent, on-the-fly audio programming language"
   homepage "https://chuck.cs.princeton.edu/"
-  url "https://chuck.cs.princeton.edu/release/files/chuck-1.5.5.7.tgz"
-  mirror "https://chuck.stanford.edu/release/files/chuck-1.5.5.7.tgz"
-  sha256 "73c1391b9064fd06a5646b1c18b2b991b6cad6d98c3f893a0d10bae1ece44c8c"
+  url "https://chuck.cs.princeton.edu/release/files/chuck-1.5.5.9.tgz"
+  mirror "https://chuck.stanford.edu/release/files/chuck-1.5.5.9.tgz"
+  sha256 "b3e9f3e752d2c7a8d3eb9f359c70fc624de12a2278b3facdffb902439fa3943c"
   license "GPL-2.0-or-later"
   head "https://github.com/ccrma/chuck.git", branch: "main"
 
@@ -13,12 +13,12 @@ class Chuck < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "739dc60aaf4b4c565ea6bac04e540910a26844e8ddc67ef0892745adfb3c6f88"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f4f8382ce743d2b2badd0ce6fd744b1828d7621361d16ac4cb270fafd0d8d639"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a109184ef976411947fcf21f435517d0ee433d23f84a97a4550b427d14cfc2b6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "680e5d7d7b1b0ff75269e81b947303ae48f7bedc1fba7225417f3a07616b0202"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d6e3c18bd45e87ec2ada4a5415cf45d6ac1ac97eea28de0fb5868f16c4d593b4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fc96c971bccbabf7fc2e4d49cb6b8a878c957d7b7e0aed8361dbf9ecafcd60b0"
+    manifest_sha256 "177a214972c40a6137e36a60014969932059f381fb120107cd983aaa332c4361"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "149f6fe10c4f133fa16ec756fd186abfd15c50a03398722e74669979cfc5f1cc"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1a664c0fecf1dc40ab6f619e059ed14a670fb5b1a50576a8ed0a3bc077877e00"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ff275e1d82d708ea475783ebc541d9e1c6be6d834bc97aba682e8ff57f1d0c9f"
+    sha256 cellar: :any,                 arm64_linux:       "957e3c72739883c8fa5cb8b52c25ba7f5b016d557bd204ccf01e06db7279cf8c"
+    sha256 cellar: :any,                 x86_64_linux:      "2896e86057d198488191634fae660befd6d66027e9a1c404dceaa2305142e638"
   end
 
   uses_from_macos "bison" => :build
@@ -30,6 +30,8 @@ class Chuck < Formula
     depends_on "pulseaudio"
   end
 
+  deny_network_access!
+
   def install
     os = OS.mac? ? "mac" : "linux-pulse"
     system "make", "-C", "src", os
@@ -38,6 +40,7 @@ class Chuck < Formula
   end
 
   test do
-    assert_match "device", shell_output("#{bin}/chuck --probe 2>&1")
+    (testpath/"test.ck").write("<<< 2 + 3 >>>;\n")
+    assert_match "5 :(int)", shell_output("#{bin}/chuck --silent #{testpath}/test.ck 2>&1")
   end
 end

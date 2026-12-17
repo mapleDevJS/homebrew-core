@@ -1,8 +1,8 @@
 class SpirvCross < Formula
   desc "Performing reflection and disassembling SPIR-V"
   homepage "https://github.com/KhronosGroup/SPIRV-Cross"
-  url "https://github.com/KhronosGroup/SPIRV-Cross/archive/refs/tags/vulkan-sdk-1.4.341.0.tar.gz"
-  sha256 "b2665ac9ddb65ff75a7ca2f6d410e73da443692742a1e3a5b7728ca6069a400c"
+  url "https://github.com/KhronosGroup/SPIRV-Cross/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz"
+  sha256 "b18cbcbc564ba21853e2d77956de949157cf70cf50928a7f97a5287e70494093"
   license all_of: [
     "Apache-2.0",
     "MIT",
@@ -18,17 +18,19 @@ class SpirvCross < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1977a16037658806a6d931d7949d5f06596cb7d6ccccca7416bef5c8813617e2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5e01b56657536588654f598ad53b1a71c6ef71a066579d42a0937690f59cf31f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3ca057eed8da37851b2a40b57b15e2ccc4063af9e7c5d2e1ae5cca48a95c1194"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e1bf1109ba614d7d6f511e703868c80a5ce44443bf75ed4ce131be730e3885d0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6c7fd48dabbefd574382784f2b66f679d36293dd50af3def498b4008c83a0370"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c103084c571b223da6aa75f97471553926afc2bc4d9cab205f8084791ac6f858"
+    manifest_sha256 "084039fa24e34dc737d627840c69a3bdabb97b9723bdc1000d57123d65ed36dc"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "69055b189fb6ce3c93de567fcff3baddaf854c7b925498f637b5dd491cea35f5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8c43e35423c6254ba2391c72d88552d89fc2c969db8e40d6de329978afd6dc3a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6bd3724bc2fc6f4ac701a18efa4f8466819599d56c4263f038c7161aea906b41"
+    sha256 cellar: :any,                 arm64_linux:       "f37f635c43dd04388e9188d8eebfcc22b226b78e762a13ade435f1a0b328b904"
+    sha256 cellar: :any,                 x86_64_linux:      "a40c079bcea4761556cf627531ae98e4bc84e02b3e9325eb8e02a0bd30bea30a"
   end
 
   depends_on "cmake" => :build
   depends_on "glm" => :test
   depends_on "glslang" => :test
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args
@@ -45,7 +47,7 @@ class SpirvCross < Formula
 
     inreplace "Makefile", "-I../../include", "-I#{include}"
     inreplace "Makefile", "../../spirv-cross", bin/"spirv-cross"
-    inreplace "Makefile", "glslangValidator", Formula["glslang"].bin/"glslangValidator"
+    inreplace "Makefile", "glslangValidator", formula_opt_bin("glslang")/"glslangValidator"
 
     # fix technically invalid shader code (#version should be first)
     # allows test to pass with newer glslangValidator

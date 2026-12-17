@@ -1,26 +1,30 @@
 class SymfonyCli < Formula
   desc "Build, run, and manage Symfony applications"
-  homepage "https://github.com/symfony-cli/symfony-cli"
-  url "https://github.com/symfony-cli/symfony-cli/archive/refs/tags/v5.16.1.tar.gz"
-  sha256 "9222ea6c4996c1231577f7475c65902f2eb332ee5249d06c6017218dc35c6a19"
+  homepage "https://symfony.com/download"
+  url "https://github.com/symfony-cli/symfony-cli/archive/refs/tags/v5.23.0.tar.gz"
+  sha256 "649e6a9583c5c6456eada1ca8102e9cbe00a6b8d66ff5bfe5e5c89fd370172a5"
   license "AGPL-3.0-or-later"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3686f63b764302e774456bf898f2674bedcc295fff45a9f88e9dc229329207f0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d618f2a9539c12b70149cb84fa99e3e9be6926cb13610a59dc9339571d1b31de"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "13ec5b53e97f7f219ea9c1e62dce82936062253a6aa14bd66a50c213bf04f2e4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "2e0389f858e43fb275cf0de8728acaf09b2487f9e09641aa936f9fe9d153d1ab"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2f2af81225d2ab9e606f1fc01ad814469797a3fce2b4cf42125b02834b80942c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b96691de854b7d81284dabc89f3f1ade63e227139a250278578dba99067f67bb"
+    manifest_sha256 "0f9bf69e2d26f767d680b717d8607e6bcf86219f69c223005113ac9318e5b14b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "53674a63a7ca5ffd661d3ed2b8521f66b2669a57af6e632e8510607955726e76"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "eb25316b26b40337fbcb3c4f5a6bc47883e285edc3f141c19fd7c0a5dd79102b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ecc750fcffbfc5ec0319435129c9f904ecafcfd8006cc480aeb1b819736dc156"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b1be9f3b7fe0eb1b6dea4376f074d208247c7e165ee4184f103028dd2791cb25"
+    sha256 cellar: :any,                 x86_64_linux:      "303e75b97b1975f98278e50322d0d45cb9a0f1f4307638160870a0f7d48e0a15"
   end
 
   depends_on "go" => :build
   depends_on "composer" => :test
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X main.version=#{version}
       -X main.buildDate=#{time.iso8601}
       -X main.channel=stable

@@ -13,6 +13,7 @@ class Musikcube < Formula
     "bcrypt-Solar-Designer", # src/3rdparty/{include,src}/md5.*
     "blessing", # src/3rdparty/{include,src}/sqlite/sqlite3*
   ]
+  revision 2
   head "https://github.com/clangen/musikcube.git", branch: "master"
 
   livecheck do
@@ -21,13 +22,12 @@ class Musikcube < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "f079cd99390fa8cfde2954b29c85ec1dbb7463fcda7379d7d65a9728dd70135c"
-    sha256 cellar: :any,                 arm64_sequoia: "61f16a85ce157e22e75af7904af8dca3b3dd24a0ead22ee487303a8a231fe17e"
-    sha256 cellar: :any,                 arm64_sonoma:  "eaf80bc92fb9ff264094e71104f563709c8f5aa8c6cf6719c2b4099ff47c2559"
-    sha256 cellar: :any,                 sonoma:        "902d978d1bf5ad4507cb22e6bdbed88d4ce91a40d9978148064ff2cb31afbb4b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0aca547fb4d9aba99e8a2c85cd7c2c512699c40ab6ff058e5df2c7bf3de62e1f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6ce68dae9715ffd29bf3fbf6884ff2797f20fee61bd972dfb4bf63763bba390e"
+    manifest_sha256 "67270db92dcb83fc9423b078cb88ec815e15c49808364a5c72d7eb8d4be8e15c"
+    sha256 cellar: :any, arm64_golden_gate: "cc12ec4777c26ea49c38a5c6024b27c3c9ee18e89abf25155bb8d55c3b576c82"
+    sha256 cellar: :any, arm64_tahoe:       "bab5ac692f3b01ce87371d891bbe15765b154d3c79f641b82905a3548be609a1"
+    sha256 cellar: :any, arm64_sequoia:     "4da016a929309c881a429f48a5466ca0a71a0347ae59ca1a485e0db8aad59284"
+    sha256 cellar: :any, arm64_linux:       "8ea2023e95992dca6647dcfb68bb27aff7b5fec43be933da7485206755ebd927"
+    sha256 cellar: :any, x86_64_linux:      "2e5c5e6ba52f4e98ee2d660fabb8b8005590c5d3ee60ef6e4ac8757a59fa20ab"
   end
 
   depends_on "asio" => :build
@@ -41,7 +41,7 @@ class Musikcube < Formula
   depends_on "libmicrohttpd"
   depends_on "libopenmpt"
   depends_on "ncurses"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "portaudio"
   depends_on "taglib"
 
@@ -58,6 +58,8 @@ class Musikcube < Formula
     depends_on "systemd"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     # Pretend to be Nix to dynamically link ncurses on macOS.

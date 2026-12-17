@@ -2,22 +2,28 @@ class Metricbeat < Formula
   desc "Collect metrics from your systems and services"
   homepage "https://www.elastic.co/beats/metricbeat"
   url "https://github.com/elastic/beats.git",
-      tag:      "v9.3.2",
-      revision: "45ad74566fce5c8c6f1df8a6b90cfa76310cfcfb"
+      tag:      "v9.6.0",
+      revision: "65c673ed2474c0d30a862712d7d5289c0f169e9a"
   license "Apache-2.0"
   head "https://github.com/elastic/beats.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4075db551090e4fa9881e4a1aff31e76035baf96b4cdec5cb2aa92a2ba1e4443"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "19ea89753d75c6a371673baf9a2ac716ad6f9ee42645a0bc43e5fed8488ce1b5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3d0011be3d926db21f5abac245d46ea4f01b3d3b01095daeaaa682fabf142251"
-    sha256 cellar: :any_skip_relocation, sonoma:        "bfa9d188fd6b63d89086afbd7cde5937fdc96efe649c3f5e8410f0dd0fedfbc1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b98b6afdaea6a0b8b041d0f854e514bfc2fb1ec310ef2e43ba94f88d96388c6b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0df5ed5f6854f35e58be0ae7178079eee3c535e1394cddc969dc78796e822d48"
+    manifest_sha256 "905c158942ae2310226254f121e5334a939d4d780684041efe1b0dfc3996153d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e769f4fddf1f0d224433311a7c3dad03549f36a8e321ef5b1536c86345dcb83d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "89a0498944aaa7278041b122e5b60b24daa8df242641c3ff10f92ca1decf66dd"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "76b84933605ba0bf0fb0204bd6d449bcf67db6055b91cafbe43ce8110da963f2"
+    sha256 cellar: :any,                 arm64_linux:       "3c6020edefff9bde1188d7b0d9f74f2f31692c7f8ce7339a0a81af2e5e75a890"
+    sha256 cellar: :any,                 x86_64_linux:      "02058dbc213cce22def3fa2b81829e2a65059224e6fb17a36dd6772825b514c6"
   end
 
   depends_on "go" => :build
   depends_on "mage" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
@@ -71,19 +77,16 @@ class Metricbeat < Formula
     (testpath/"logs").mkpath
     (testpath/"data").mkpath
 
-    pid = spawn bin/"metricbeat", "--path.config", testpath/"config", "--path.data", testpath/"data"
+    with_test_process(bin/"metricbeat", "--path.config", testpath/"config", "--path.data", testpath/"data") do
+      sleep 15
 
-    sleep 15
+      output = JSON.parse((testpath/"data/meta.json").read)
+      assert_includes output, "first_start"
 
-    output = JSON.parse((testpath/"data/meta.json").read)
-    assert_includes output, "first_start"
-
-    (testpath/"data").glob("metricbeat-*.ndjson") do |file|
-      s = JSON.parse(file.read.lines.first.chomp)
-      assert_match "metricbeat", s["@metadata"]["beat"]
+      (testpath/"data").glob("metricbeat-*.ndjson") do |file|
+        s = JSON.parse(file.read.lines.first.chomp)
+        assert_match "metricbeat", s["@metadata"]["beat"]
+      end
     end
-  ensure
-    Process.kill("TERM", pid)
-    Process.wait(pid)
   end
 end

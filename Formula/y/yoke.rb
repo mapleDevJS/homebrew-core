@@ -3,24 +3,30 @@ class Yoke < Formula
   homepage "https://yokecd.github.io/docs/"
   # We use a git checkout since the build relies on tags for the version
   url "https://github.com/yokecd/yoke.git",
-      tag:      "v0.20.11",
-      revision: "1182942b8cad5c9f1c469b3d08199b45bc56b48c"
+      tag:      "v0.23.3",
+      revision: "60892cc6fb5dbea908e5ee51a32291a696444100"
   license "MIT"
   head "https://github.com/yokecd/yoke.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7a695c3acb3410ba45ca6c079f785e3d35f7ac75cd1de34ec0f6f1ea721f7bfb"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d08407146d973b615fbd812bb6f2900faf4cc27d860ced0c081088261d2cb37f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "566a3e223eeca32333c262fe129660eba3516bd0fb9f51f31432cf9de5301ee2"
-    sha256 cellar: :any_skip_relocation, sonoma:        "19b2de323d69d7b2f3c0e8240e2980ea3904a3bf836a1ec9200d6f4bf1b01185"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2e68985aac84913772c77b2e2825cbb9d37ae7e3cac85d040c8316e98ce429d1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "819b9c1d66c2893c36d0dcc55e315b4d9adb757f34ce990b3f956b9b2fb637f5"
+    manifest_sha256 "72ee798c0b55549d4299c7a19efaaa3a9245ce8fe119e6f4bf67a11ab748a3d6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0b4b52b658aa851e53ad3cb17a256b8d5e8bce162788155d804f07b3d44bf086"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "de8116a4bbf87e5954d2ae97c42011cc03e788021ac7e2af6b5a29c7fbcb6106"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a8e5c4b1624c7dcb8c27598437895d14a685c7bc49fdb580446f819b6bc7bced"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "6937b74c7b4fa5bb489168d8102b4ee6e1812c2b79835876189da86267b80948"
+    sha256 cellar: :any,                 x86_64_linux:      "89936b152cb1af7c8cdc2f3d21bdaa4721f86483dd8b2946cee425d4799289bc"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/yoke"
+    system "go", "build", *std_go_args, "./cmd/yoke"
   end
 
   test do

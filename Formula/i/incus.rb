@@ -1,8 +1,8 @@
 class Incus < Formula
   desc "CLI client for interacting with Incus"
   homepage "https://linuxcontainers.org/incus"
-  url "https://linuxcontainers.org/downloads/incus/incus-6.23.tar.xz"
-  sha256 "a84880e138db0e7497bd0ee62806a8c5299566dada5c725e65e86afd7fe71fa6"
+  url "https://linuxcontainers.org/downloads/incus/incus-7.7.tar.xz"
+  sha256 "e15430899f970472f7abfdf8151edf86d30558df2b39cf1e65aa53b9eb5a7a48"
   license "Apache-2.0"
   head "https://github.com/lxc/incus.git", branch: "main"
 
@@ -12,25 +12,31 @@ class Incus < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "aaeb3b22fc665ce65f2edc0da2a4762c28c1da1421771842065cdb52c94a8bf4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "aaeb3b22fc665ce65f2edc0da2a4762c28c1da1421771842065cdb52c94a8bf4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "aaeb3b22fc665ce65f2edc0da2a4762c28c1da1421771842065cdb52c94a8bf4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "48c038d55a72beae26dc5870406315b5bf64ee66ce8257d2288461d57b350582"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d0e75bd67f9e1d691e76a902f071f9f10a238d0c475c15266a39b163f5a04cf6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d777300bb20bc5b0222ae451418340976aed8c0bb41ad6cbfd601e77450d2a85"
+    manifest_sha256 "83140c47f1ae9f29ffaaea086cbf24aa82f11851cca712045c1d8305f4552767"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "db8bbe9d154b052236d3187cb8693b4b23dd52083a5fe002c9cfce70494b6049"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "db8bbe9d154b052236d3187cb8693b4b23dd52083a5fe002c9cfce70494b6049"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "db8bbe9d154b052236d3187cb8693b4b23dd52083a5fe002c9cfce70494b6049"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2cae8a515c526215673e8f5c076fcabb79ca39784135cc26b7481d0f2491e461"
+    sha256 cellar: :any,                 x86_64_linux:      "99fb4e5678dc34f77b63ec7ed06ed3111e5435090dfd4aad2d324a89f9957f37"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/incus"
+    system "go", "build", *std_go_args, "./cmd/incus"
 
     generate_completions_from_executable(bin/"incus", shell_parameter_format: :cobra)
   end
 
   test do
     output = JSON.parse(shell_output("#{bin}/incus remote list --format json"))
-    assert_equal "https://images.linuxcontainers.org", output["images"]["Addr"]
+    assert_equal "https://images.linuxcontainers.org", output["images"]["Addrs"][0]
 
     assert_match version.to_s, shell_output("#{bin}/incus --version")
   end

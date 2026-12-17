@@ -1,8 +1,8 @@
 class Allure < Formula
   desc "Flexible lightweight test report tool"
-  homepage "https://github.com/allure-framework/allure2"
-  url "https://repo.maven.apache.org/maven2/io/qameta/allure/allure-commandline/2.38.1/allure-commandline-2.38.1.zip"
-  sha256 "3b410bd6d85d33eaff8ea245e72da2e416b008eaae08a110c9088c76c7e5302b"
+  homepage "https://allurereport.org/"
+  url "https://repo.maven.apache.org/maven2/io/qameta/allure/allure-commandline/2.46.2/allure-commandline-2.46.2.zip"
+  sha256 "43da085ce226c239c886d2818e4eec7be2a9a09ac0f3f42a6b092cdb27be696e"
   license "Apache-2.0"
 
   livecheck do
@@ -11,10 +11,13 @@ class Allure < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "c6f9e7aaebae740af1ae1d407a54556a18754a17f6231d9755b1059102d9944d"
+    manifest_sha256 "0ebe31dd12511d7c12fe651274e128ac33f7a9962fc415325a875d709f4cae3b"
+    sha256 cellar: :any_skip_relocation, all: "9c8ffac0d1e774b6781b43510653f5bb3e3619bb7ded0cd178481a9fbd47e553"
   end
 
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     # Remove all windows files
@@ -22,7 +25,7 @@ class Allure < Formula
 
     libexec.install Dir["*"]
     bin.install libexec.glob("bin/*")
-    bin.env_script_all_files libexec/"bin", JAVA_HOME: Formula["openjdk"].opt_prefix
+    bin.env_script_all_files libexec/"bin", JAVA_HOME: formula_opt_prefix("openjdk")
   end
 
   test do

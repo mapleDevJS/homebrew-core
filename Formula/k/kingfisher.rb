@@ -1,28 +1,40 @@
 class Kingfisher < Formula
   desc "MongoDB's blazingly fast secret scanning and validation tool"
-  homepage "https://github.com/mongodb/kingfisher"
-  url "https://github.com/mongodb/kingfisher/archive/refs/tags/v1.93.0.tar.gz"
-  sha256 "32fe5df07c5202160225dee78edc2d6efaf5e395d971a1e8f4940f3a964caccc"
+  homepage "https://mongodb.github.io/kingfisher/"
+  url "https://github.com/mongodb/kingfisher/archive/refs/tags/v2.22.0.tar.gz"
+  sha256 "d4ceed8a6ae948a70cfb62750b49a72f3bdf9f5a490ff86dee727ff462a25f71"
   license "Apache-2.0"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a3e40322d4bccf5aac54969727a9ff2942e663cb83b961cf21d4114a86ebb125"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "84285788047f8a3c988bc25bcd777ca56358fb70947de450dcf88df33ddcc334"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "78f489947743bee4cf68b021a6da9485f98aa06758d2e57a066e76bede0d97f6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ba16a6df7db7f7a2df5a535ad8d16256ca58ef0db0fb5914ed64dfbbfddc26ad"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "279883bc74e9432b049e48ed782b5c0f00f35acc9ebaf714d8721de5ef72e859"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "79d809e8f7ef1eae952a9502c6c18307b402f611ed67bd14624e4a8a68c4c282"
+    manifest_sha256 "4d6a4d9ff55d03dd82b650183a5e87e64023d4d3c27d18e834869a5723494991"
+    sha256 cellar: :any, arm64_golden_gate: "cad195fe2ac8c782d2b15ed661d432c5666ddce1100c4ab515e6454faa63a816"
+    sha256 cellar: :any, arm64_tahoe:       "4a50720ec54465d1489efaf0263d297b2067f2f4e7454bef58781e4cbcdf9384"
+    sha256 cellar: :any, arm64_sequoia:     "2b442a934bd35d793ba0463d4196c7066cec9e5c5599b7287c35b405d1ec175e"
+    sha256 cellar: :any, arm64_linux:       "01ad3f2705881385648b92bd2f846ad436e528b7e9d6b560a7577685a79d6f13"
+    sha256 cellar: :any, x86_64_linux:      "53d018ed2e1414fab574d1e1088771b9781072276a7d9d88ff64987579535269"
   end
 
-  depends_on "boost" => :build
-  depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
+  depends_on "vectorscan" => :build # kingfisher-vectorscan uses static library
+  depends_on "aws-lc"
 
-  uses_from_macos "bzip2"
+  uses_from_macos "sqlite", since: :tahoe # requires sqlite3_set_clientdata
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
-    system "cargo", "install", *std_cargo_args(features: "system-alloc")
+    ENV["AWS_LC_SYS_USE_SYSTEM"] = "1"
+    ENV["HYPERSCAN_ROOT"] = formula_opt_prefix("vectorscan")
+    ENV["LIBSQLITE3_SYS_USE_PKG_CONFIG"] = "1"
+
+    args = ["--features=system-alloc"] if OS.mac?
+    system "cargo", "install", *args, *std_cargo_args
   end
 
   test do

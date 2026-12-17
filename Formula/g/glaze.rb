@@ -1,16 +1,18 @@
 class Glaze < Formula
   desc "Extremely fast, in-memory JSON and interface library for modern C++"
-  homepage "https://github.com/stephenberry/glaze"
-  url "https://github.com/stephenberry/glaze/archive/refs/tags/v7.2.3.tar.gz"
-  sha256 "6e1abf54e6ab8c9755934274b302db8b8137430cc61e667823ede7ca38955aca"
+  homepage "https://stephenberry.github.io/glaze/"
+  url "https://github.com/stephenberry/glaze/archive/refs/tags/v9.1.0.tar.gz"
+  sha256 "55f8a675397c505f9bee6c160e1c26b0085868f185d04d7a7727531fdbff4bd4"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "c5c2061bb0433fa8f22c84fab3686640dde26a5aed28987a1ee1f66b2f892f72"
+    manifest_sha256 "8fb3337fc3a89a27317da8a3c568fbbd5e9cccc56cb400b3787dabd6524c6340"
+    sha256 cellar: :any_skip_relocation, all: "db4c5f7e256452f4ecb2852c57d2fc6bc8dffd070b2b80280329f02eae9e27b6"
   end
 
   depends_on "cmake" => [:build, :test]
-  depends_on "llvm" => :test
+
+  deny_network_access!
 
   def install
     args = %w[
@@ -23,7 +25,7 @@ class Glaze < Formula
 
   test do
     (testpath/"CMakeLists.txt").write <<~CMAKE
-      cmake_minimum_required(VERSION 3.16)
+      cmake_minimum_required(VERSION 4.0)
       project(GlazeTest LANGUAGES CXX)
 
       set(CMAKE_CXX_STANDARD 20)
@@ -48,7 +50,6 @@ class Glaze < Formula
       }
     CPP
 
-    ENV.append_to_cflags "-DGLZ_USE_STD_FORMAT_FLOAT=0" if OS.linux?
     system "cmake", "-S", ".", "-B", "build", "-Dglaze_DIR=#{share}/glaze"
     system "cmake", "--build", "build"
     system "./build/glaze_test"

@@ -1,10 +1,9 @@
 class Nest < Formula
   desc "Neural Simulation Tool (NEST) with Python3 bindings (PyNEST)"
   homepage "https://www.nest-simulator.org/"
-  url "https://github.com/nest/nest-simulator/archive/refs/tags/v3.9.tar.gz"
-  sha256 "8e67b9dcb72b029f24f3d70ff6d3dd64776dc21bf3e458c822c862677d67d076"
+  url "https://github.com/nest/nest-simulator/archive/refs/tags/v3.10.tar.gz"
+  sha256 "fd4def89c109e19d50e4630ab56bb9ddd4f15bf0ef735070189f0a83e2416a55"
   license "GPL-2.0-or-later"
-  revision 1
 
   livecheck do
     url :stable
@@ -12,12 +11,13 @@ class Nest < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "e7fcbd42855eb593039616db156047167d3fccc6f61b24f4d32cd622cf8c5547"
-    sha256                               arm64_sequoia: "cb223513c56485f000e017ee6c8bb6bf08acd9d11355d50ce8ccbceb91a628cf"
-    sha256                               arm64_sonoma:  "c8179fed8ebced6ec9352eeca00d832b1e6aa9f3545eb41cec5199c53e1fb392"
-    sha256                               sonoma:        "2edddd7433fab4f1088d86fef0fc91eec7b2e4b301af08c9f4b345eeb81ad6cb"
-    sha256                               arm64_linux:   "17fcfc3ec66d959a29c1ab12cd8f18021b06e1dd9afb2363183a101cb105d9b4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "87ae024785fb40c22e03f3bfea67fc1eb3ed3c924b582cc8b782c0f76f9fc680"
+    rebuild 1
+    manifest_sha256 "8aec3bf0fc9a23cf1f9709fb9b7624b6d5264a6a585244d1ede1cf79afd4fa01"
+    sha256 arm64_golden_gate: "4526de21f025292a04991033ae3db0e4cd01d4514ab0870807b4b9f805076e75"
+    sha256 arm64_tahoe:       "d92504fd5c36cad9f8074cd9e6e0a75c0fca51b4edcc70d9d08df489e48128b2"
+    sha256 arm64_sequoia:     "a5488e8621d032e13576d5d597efdba3dbc99a8c356a53c8ae6d94db9dbfe821"
+    sha256 arm64_linux:       "5e5315405e5cc62aba772793ca34e61643e1e4d7fea2ebc96587ae90b552f83a"
+    sha256 x86_64_linux:      "cb32c5520f06bef7340c01be12e1dd12754f5c5eeeaa46444b9e78fdda46ad87"
   end
 
   depends_on "cmake" => :build
@@ -25,7 +25,7 @@ class Nest < Formula
   depends_on "gsl"
   depends_on "libtool"
   depends_on "numpy"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
   depends_on "readline"
 
   uses_from_macos "ncurses"
@@ -34,10 +34,12 @@ class Nest < Formula
     depends_on "libomp"
   end
 
+  deny_network_access!
+
   def install
     # Help FindReadline find macOS system ncurses library
-    args = if OS.mac? && (sdk = MacOS.sdk_path_if_needed)
-      ["-DNCURSES_LIBRARY=#{sdk}/usr/lib/libncurses.tbd"]
+    args = if OS.mac? && (sdk_path = MacOS.sdk_path)
+      ["-DNCURSES_LIBRARY=#{sdk_path}/usr/lib/libncurses.tbd"]
     else
       []
     end
@@ -53,20 +55,19 @@ class Nest < Formula
 
   def caveats
     <<~EOS
-      The PyNEST bindings and its dependencies are installed with the python@3.14 formula.
+      The PyNEST bindings and its dependencies are installed with the python@#{Language::Python.major_minor_version python3} formula.
       If you want to use PyNEST, use the Python interpreter from this path:
 
-          #{Formula["python@3.14"].bin}
+          #{python3.dirname}
 
       You may want to add this to your PATH.
     EOS
   end
 
   test do
-    # check whether NEST was compiled & linked
-    system bin/"nest", "--version"
+    system bin/"nest-config", "--version"
 
     # check whether NEST is importable form python
-    system Formula["python@3.14"].bin/"python3.14", "-c", "'import nest'"
+    system python3, "-c", "'import nest'"
   end
 end

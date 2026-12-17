@@ -1,8 +1,8 @@
 class Hl < Formula
   desc "Fast and powerful log viewer and processor"
   homepage "https://github.com/pamburus/hl"
-  url "https://github.com/pamburus/hl/archive/refs/tags/v0.36.0.tar.gz"
-  sha256 "533a33033fc15a65a3952c77466f25943a52744334dda8749e15168580f355e7"
+  url "https://github.com/pamburus/hl/archive/refs/tags/v0.36.8.tar.gz"
+  sha256 "059cb6493c6542772e027182325e8f4c3e52af2d0d8dc50f5c91f1c217c28f3d"
   license "MIT"
   head "https://github.com/pamburus/hl.git", branch: "master"
 
@@ -12,15 +12,21 @@ class Hl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "368470b373ed3e94d1c0399da6e734d77fee38f3003889ec70067e22bf8dea18"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "67b3b61531ea1ff7785f5b8906f2f48ece5c8dc2f64d75046fc4ecafb13ae326"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "ea3c2c6574a0af1e992d43d86a1d7509a9d2f2b5ff0fd508abce4163acf9c027"
-    sha256 cellar: :any_skip_relocation, sonoma:        "c24b898374873ac90daf92d03ea1a2d7cf3960f82a7350e1b307cc82d64a9186"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c3713e3f60bdacb31ed3fb0e78c3b26d7169fe5a82db9b72f075e8d039cdaa53"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7e5d6ca53dfa346c6a91721790589fd4b7b0c4b345f70eaefb6bb6288b3ad46e"
+    manifest_sha256 "b4c9ee110873eede71ded97646d28687a646f2565158bc374c888fb376460d9f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "18dba7a54a40c62ad40dfaf497d4fe30d6cbcb84170d805867c09eedead54cd4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "521deeff2f87e08b16f3481dde06ae6fee78ff2f4047afe2d05e21e351c59294"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7d0da6267a24654b35d4d3f60155a064ddbccc65531a12190295ec857db840a1"
+    sha256 cellar: :any,                 arm64_linux:       "5bcf6c43e96d7eb1afb02f352a62b37ed34133770b6daec869ed284067812f5c"
+    sha256 cellar: :any,                 x86_64_linux:      "0ce0dca7f94c21913b8336dc131f7d3113bbc1496a8ad1cbb99a61eb07183f8d"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

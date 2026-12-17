@@ -1,21 +1,28 @@
 class Gauge < Formula
   desc "Test automation tool that supports executable documentation"
   homepage "https://gauge.org"
-  url "https://github.com/getgauge/gauge/archive/refs/tags/v1.6.29.tar.gz"
-  sha256 "a7de960830b4f8ec7f4095d5acd5c6d72104c86974bc5f79ce32893d785d85b7"
+  url "https://github.com/getgauge/gauge/archive/refs/tags/v1.6.44.tar.gz"
+  sha256 "1ead8ed9d5ace1a90a5200fc5797ae0dcade5a7c6025a746fee5b2bf80402092"
   license "Apache-2.0"
   head "https://github.com/getgauge/gauge.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "573e71fc65bf53e1a13249efece101a2d95e0f148bcb646f9727328290d48d73"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "373b207fc777f34c3998434b9b49592e53a0c20d4885360b584a22c4eaf8aaef"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6d2643c042e1a05f7302673eabde2f1906e185d703d5615c853b251a0e7e10a5"
-    sha256 cellar: :any_skip_relocation, sonoma:        "35d5209d0d7348262f2979d6c2786ec2ad336e935de0096e8b63e511cc7c0740"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9d567c8ce9ac0c80c58131157296e2633ec8aec7a5c734c534eab47810c76ad8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1bd137fa5d9d9e1c5eeaf4cdbf716f94f688cbf42f5cc49267b0d6f3334acc71"
+    manifest_sha256 "984a50627d1aa08689aff0b2a3c834ff5622105fcba3ca16e456b106b41f1885"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1829163497208d75f0a2232f23a167b30457f48cea0951dd3c6f90b4be9fa0aa"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "200cd1d213f0411c088a1b5c327eafd7ef6bf37df9ac80c96a2c4f07c9f0dcb8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "515122783aea439308ac5c67efbea61f501bd90b4912791d38d63316c176c733"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "a0fa825a0e68ca2b70f344ef727ebc7d88fee2bf8559c8aaa1d16158add22b00"
+    sha256 cellar: :any,                 x86_64_linux:      "44aca34ad3d53fa3f386446ee7790ebd26a6ba0142aff19ddcab07ba60d78c72"
   end
 
   depends_on "go" => :build
+
+  # Test installs a gauge plugin
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "go", "run", "build/make.go"

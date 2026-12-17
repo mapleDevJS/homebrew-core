@@ -4,7 +4,7 @@ class Visp < Formula
   url "https://visp-doc.inria.fr/download/releases/visp-3.7.0.tar.gz"
   sha256 "997f247f3702c83f0a8a6dc2f72ff98cfe3a5dcbd82f7c9f01d37ccd3b8ea97a"
   license "GPL-2.0-or-later"
-  revision 3
+  revision 12
 
   livecheck do
     url "https://visp.inria.fr/download/"
@@ -12,23 +12,21 @@ class Visp < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e87d360a93bc731123468c94b5477f5ba0b7671d0c8e82287e5485961d75f748"
-    sha256 cellar: :any,                 arm64_sequoia: "5a29dea40e14a542420fdcfba233e619a21560e64400be603f396c02f05511f4"
-    sha256 cellar: :any,                 arm64_sonoma:  "608a5316fa9a2665061a2abfbe9250217713e3d76d607af512cb62e023885693"
-    sha256 cellar: :any,                 sonoma:        "a81d6d090c775ff46b13ff5f20907245f7e7bf9040d36a7cc7014817bf4213ee"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f3f4da4c18762977aee9a6229ce25c8548aae804e458ea5035343cc3853b647a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6917b75a0f3820248a9fedde0ccc1be313ed093ece978de18824e5ed8fb8adaa"
+    manifest_sha256 "391da577d44f0f349df1f25f35a94b4280ad92fa8912aa153aa18b24f555764a"
+    sha256 cellar: :any, arm64_golden_gate: "2dfb5d4acb5a18002ce37035a1576ca45375edc4b72d45d3345cde0d1b91ed5d"
+    sha256 cellar: :any, arm64_tahoe:       "27b6593dad57393f1aca07fbde2b317e06b03c2fecaff784753c3c2ebf3e6731"
+    sha256 cellar: :any, arm64_sequoia:     "bbde8ffa7c1f0698f170601255e599eb228d53761e48fb1c1944f589cdd68e61"
+    sha256 cellar: :any, arm64_linux:       "9ea3429de393b1db40148c089e973e1abe4563d8da37a7eee357ca18e72663ca"
+    sha256 cellar: :any, x86_64_linux:      "e16d61712a9c375d900c2a99e967ce4c7d3a10c787c2a1a338106e134082431f"
   end
 
   depends_on "cmake" => [:build, :test]
   depends_on "pkgconf" => [:build, :test]
 
-  depends_on "eigen"
-  depends_on "gsl"
+  depends_on "eigen" => :no_linkage
   depends_on "jpeg-turbo"
   depends_on "libdc1394"
   depends_on "libpng"
-  depends_on "lz4"
   depends_on "openblas"
   depends_on "opencv"
   depends_on "pcl"
@@ -38,22 +36,48 @@ class Visp < Formula
   uses_from_macos "libxml2"
 
   on_macos do
-    depends_on "boost"
-    depends_on "flann"
-    depends_on "glew"
     depends_on "libomp"
-    depends_on "libpcap"
-    depends_on "qhull"
-    depends_on "qtbase"
   end
 
-  on_linux do
-    depends_on "libnsl"
-    depends_on "zlib-ng-compat"
+  # Link OpenCV 5's relocated geometry/features modules.
+  patch do
+    url "https://github.com/lagadic/visp/commit/d57def89b50849ca191355a5d2f624e61f5d4e00.patch?full_index=1"
+    sha256 "93b53b9d44f239bc92f448b212ff14d9301773ca6acfa78dee038c1398f8a207"
+    type :backport
+    resolves "https://github.com/lagadic/visp/pull/1975"
   end
+
+  # Include OpenCV 5's relocated method headers.
+  patch do
+    url "https://github.com/lagadic/visp/commit/0c170eaeefcf5a49c631f8298997cddfd6f28fd7.patch?full_index=1"
+    sha256 "ca0893a0af556127fd18d630847b606a348ee53d21d6173b2fe4621952eef6de"
+    type :backport
+    resolves "https://github.com/lagadic/visp/pull/1962"
+  end
+
+  deny_network_access!
 
   def install
-    ENV.cxx11
+    # OpenCV 5.0.0 renamed the `3d` module to `geometry`.
+    # PR ref: https://github.com/lagadic/visp/pull/1962
+    inreplace %w[
+      modules/core/include/visp3/core/vpMeterPixelConversion.h
+      modules/core/include/visp3/core/vpPixelMeterConversion.h
+      modules/core/src/camera/vpMeterPixelConversion.cpp
+      modules/core/src/camera/vpPixelMeterConversion.cpp
+      modules/vision/include/visp3/vision/vpKeyPoint.h
+      modules/vision/src/key-point/vpKeyPoint.cpp
+    ], "HAVE_OPENCV_3D", "HAVE_OPENCV_GEOMETRY"
+    inreplace %w[
+      modules/core/src/camera/vpMeterPixelConversion.cpp
+      modules/core/src/camera/vpPixelMeterConversion.cpp
+      modules/vision/src/key-point/vpKeyPoint.cpp
+    ], "<opencv2/3d.hpp>", "<opencv2/geometry.hpp>"
+
+    # OpenCV 5.1.0 removed `Mat_` comma initializers, so build these matrices from `Matx` instead
+    # PR ref: https://github.com/lagadic/visp/pull/1962
+    inreplace "modules/vision/src/key-point/vpKeyPoint.cpp",
+              /\(cv::Mat_<(\w+)>\((\d+), (\d+)\) << ([^;]+)\);/, "cv::Mat(cv::Matx<\\1, \\2, \\3>(\\4));"
 
     # Avoid superenv shim references
     inreplace "CMakeLists.txt" do |s|
@@ -65,82 +89,63 @@ class Visp < Formula
              "C Compiler:                  #{ENV.cc}\"")
     end
 
-    system "cmake", ".", "-DBUILD_DEMOS=OFF",
-                         "-DBUILD_EXAMPLES=OFF",
-                         "-DBUILD_TESTS=OFF",
-                         "-DBUILD_TUTORIALS=OFF",
-                         "-DUSE_DC1394=ON",
-                         "-DDC1394_INCLUDE_DIR=#{Formula["libdc1394"].opt_include}",
-                         "-DDC1394_LIBRARY=#{Formula["libdc1394"].opt_lib/shared_library("libdc1394")}",
-                         "-DUSE_EIGEN3=ON",
-                         "-DEigen3_DIR=#{Formula["eigen"].opt_share}/eigen3/cmake",
-                         "-DEIGEN3_INCLUDE_DIR=#{Formula["eigen"].opt_include}/eigen3",
-                         "-DUSE_GSL=ON",
-                         "-DGSL_INCLUDE_DIR=#{Formula["gsl"].opt_include}",
-                         "-DGSL_cblas_LIBRARY=#{Formula["gsl"].opt_lib/shared_library("libgslcblas")}",
-                         "-DGSL_gsl_LIBRARY=#{Formula["gsl"].opt_lib/shared_library("libgsl")}",
-                         "-DUSE_JPEG=ON",
-                         "-DJPEG_INCLUDE_DIR=#{Formula["jpeg-turbo"].opt_include}",
-                         "-DJPEG_LIBRARY=#{Formula["jpeg-turbo"].opt_lib/shared_library("libjpeg")}",
-                         "-DUSE_LAPACK=ON",
-                         "-DUSE_LIBUSB_1=OFF",
-                         "-DUSE_OPENCV=ON",
-                         "-DOpenCV_DIR=#{Formula["opencv"].opt_share}/OpenCV",
-                         "-DUSE_PCL=ON",
-                         "-DUSE_PNG=ON",
-                         "-DPNG_PNG_INCLUDE_DIR=#{Formula["libpng"].opt_include}",
-                         "-DPNG_LIBRARY_RELEASE=#{Formula["libpng"].opt_lib/shared_library("libpng")}",
-                         "-DUSE_PTHREAD=ON",
-                         "-DUSE_PYLON=OFF",
-                         "-DUSE_REALSENSE=OFF",
-                         "-DUSE_REALSENSE2=OFF",
-                         "-DUSE_X11=OFF",
-                         "-DUSE_XML2=ON",
-                         "-DUSE_ZBAR=ON",
-                         "-DZBAR_INCLUDE_DIRS=#{Formula["zbar"].opt_include}",
-                         "-DZBAR_LIBRARIES=#{Formula["zbar"].opt_lib/shared_library("libzbar")}",
-                         "-DUSE_ZLIB=ON",
-                         "-DUSE_MAVSDK=OFF",
-                         *std_cmake_args
-
-    # Replace generated references to OpenCV's Cellar path
-    opencv = Formula["opencv"]
-    opencv_references = Dir[
-      "CMakeCache.txt",
-      "CMakeFiles/Export/lib/cmake/visp/VISPModules.cmake",
-      "VISPConfig.cmake",
-      "VISPGenerateConfigScript.info.cmake",
-      "VISPModules.cmake",
-      "modules/**/flags.make",
-      "unix-install/VISPConfig.cmake",
+    # C++17 is minimum needed by PCL
+    args = %w[
+      -DBUILD_APPS=OFF
+      -DBUILD_DEMOS=OFF
+      -DBUILD_EXAMPLES=OFF
+      -DBUILD_TESTS=OFF
+      -DBUILD_TUTORIALS=OFF
+      -DUSE_CXX_STANDARD=17
+      -DUSE_DC1394=ON
+      -DUSE_EIGEN3=ON
+      -DUSE_JPEG=ON
+      -DUSE_LAPACK=ON
+      -DUSE_LIBUSB_1=OFF
+      -DUSE_MAVSDK=OFF
+      -DUSE_OPENCV=ON
+      -DUSE_PCL=ON
+      -DUSE_PNG=ON
+      -DUSE_PTHREAD=ON
+      -DUSE_PYLON=OFF
+      -DUSE_REALSENSE2=OFF
+      -DUSE_X11=OFF
+      -DUSE_XML2=ON
+      -DUSE_ZBAR=ON
+      -DUSE_ZLIB=ON
     ]
-    inreplace opencv_references, opencv.prefix.realpath, opencv.opt_prefix
-    system "cmake", "--build", "."
-    system "cmake", "--install", "."
+    args << "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-dead_strip_dylibs" if OS.mac? # reduce overlinking
+
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
+    system "cmake", "--build", "build"
+    system "cmake", "--install", "build"
 
     # Make sure software built against visp don't reference opencv's cellar path either
+    opencv_prefix = formula_opt_prefix("opencv")
     inreplace [lib/"pkgconfig/visp.pc", lib/"cmake/visp/VISPConfig.cmake"],
-              opencv.prefix.realpath, opencv.opt_prefix
-  end
+              opencv_prefix.realpath, opencv_prefix
 
-  def post_install
-    # Replace SDK paths in bottle when pouring on different OS version than bottle OS.
-    # This avoids error like https://github.com/orgs/Homebrew/discussions/5853
-    # TODO: Consider handling this in brew, e.g. as part of keg cleaner or bottle relocation
-    if OS.mac? && (tab = Tab.for_formula(self)).poured_from_bottle
-      bottle_os = bottle&.tag&.to_macos_version
-      if bottle_os.nil? && (os_version = tab.built_on.fetch("os_version", "")[/\d+(?:\.\d+)*$/])
-        bottle_os = MacOSVersion.new(os_version).strip_patch
-      end
-      return if bottle_os.nil? || MacOS.version == bottle_os
+    # Replace versioned libraries, e.g. libopencv_core.5.1.0.dylib
+    versioned_lib_regex = if OS.mac?
+      %r{(/lib\w+)(?:\.\d+)+(\.dylib)([;"])}
+    else
+      %r{(/lib\w+)(\.so)(?:\.\d+)+([;"])}
+    end
+    inreplace lib/"cmake/visp/VISPModules.cmake", versioned_lib_regex, "\\1\\2\\3"
 
-      sdk_path_files = [
-        lib/"cmake/visp/VISPConfig.cmake",
-        lib/"cmake/visp/VISPModules.cmake",
-        lib/"pkgconfig/visp.pc",
-      ]
-      bottle_sdk_path = MacOS.sdk_for_formula(self, bottle_os).path
-      inreplace sdk_path_files, bottle_sdk_path, MacOS.sdk_for_formula(self).path, audit_result: false
+    return unless OS.mac?
+
+    # Replace versioned libraries, e.g. -lopencv_core.5.1.0
+    inreplace lib/"pkgconfig/visp.pc", /(-l\w+)(?:\.\d+)+( |$)/, "\\1\\2"
+
+    # Replace versioned SDK paths
+    audit_result = build.bottle?
+    escaped_sdk_path = Regexp.escape(MacOS.sdk_for_formula(self).path)
+    gl_path_pattern = '/System/Library/Frameworks/OpenGL\.framework/Versions/Current/Libraries/libGLU?\.tbd'
+    inreplace(lib/"pkgconfig/visp.pc", %r{ -F#{escaped_sdk_path}(/\w*)* }, " ", audit_result:)
+    inreplace lib/"cmake/visp/VISPModules.cmake" do |s|
+      s.gsub!(%r{(?<=[;"])#{escaped_sdk_path}/usr/lib/libz.tbd([;"])}, "z\\1", audit_result:)
+      s.gsub!(/(?<=[;"])#{escaped_sdk_path}#{gl_path_pattern}([;"])/, "-framework OpenGL\\1", audit_result:)
     end
   end
 

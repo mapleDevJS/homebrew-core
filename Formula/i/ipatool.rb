@@ -1,24 +1,31 @@
 class Ipatool < Formula
   desc "CLI tool for searching and downloading app packages from the iOS App Store"
   homepage "https://github.com/majd/ipatool"
-  url "https://github.com/majd/ipatool/archive/refs/tags/v2.3.0.tar.gz"
-  sha256 "36c589ad88cea989b3a5bc3cd35223e12907c609789802b59d3cfb07596a07e7"
+  url "https://github.com/majd/ipatool/archive/refs/tags/v2.8.1.tar.gz"
+  sha256 "88704a28231ac0019016c1900edebc9dea0cf14de4e5bc90aa96fd594925bdc0"
   license "MIT"
   head "https://github.com/majd/ipatool.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7ad348cdaaaa987f5e3865ebe510a871f9436daaadb20ff0466909dc1a1f9fcc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fd6e052558cd4fcd1f14acdc0c6f8cc439804ce49c0c10fa533fcb7176b8e3f8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f88e49bc09a1a88b30e740a7ae32a7dacc5e1e9d13a964d086b59dbaccae0dc1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "02cfbd05935f66f7410be475ebd6172c70aaa129b98f555477dd2d13e1adbd3b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6576f22a1a1c0ab725ca2dd65c9dc0cffb264b2b67a7fce2e5acc5866567a027"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "880c488679fcb1d9e0ca4bc6cb4105c4c74c468eb2c8ec8d50fbba6153c9ccac"
+    manifest_sha256 "6914ab46024620640d4d3b0d3af04968f5613b0146ed8e7cdb8475587a218c11"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f44cad22f936f7c7cdb306305b3687d461387c0a9dac26ce2321092920d1657d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2da81f3f87359994a13d7773524ed773abaa20ac4b56340415993a12cf1b20ec"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "49d19d0d369780dab3169bb2de88262244e9a79a98d4a28bd2b2fafa0928026d"
+    sha256 cellar: :any,                 arm64_linux:       "6965b76c1e3e68bde1525dbff85d961e3d87dd1062d2199351cb6e5ca9bb7fd9"
+    sha256 cellar: :any,                 x86_64_linux:      "ed50b74b7fa0758706ddea746f1b5d4ee925374ef6efd4f2ffc3962f830b9951"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X github.com/majd/ipatool/v2/cmd.version=#{version}")
+    ENV["CGO_ENABLED"] = "1"
+    system "go", "build", *std_go_args(ldflags: "-X github.com/majd/ipatool/v2/cmd.version=#{version}")
 
     generate_completions_from_executable(bin/"ipatool", shell_parameter_format: :cobra)
   end

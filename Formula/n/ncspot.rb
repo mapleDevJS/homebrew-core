@@ -1,43 +1,48 @@
 class Ncspot < Formula
   desc "Cross-platform ncurses Spotify client written in Rust"
   homepage "https://github.com/hrkfdn/ncspot"
-  url "https://github.com/hrkfdn/ncspot/archive/refs/tags/v1.3.3.tar.gz"
-  sha256 "26edf6f1861828452355d614349c0a2af49113b392d7cd52290ea7f180f6bfe5"
+  url "https://github.com/hrkfdn/ncspot/archive/refs/tags/v1.5.1.tar.gz"
+  sha256 "1c90dfcf33612ea408ad7af88749ee1d4f08cc242cf887337aacff18048c1aad"
   license "BSD-2-Clause"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "776c4c58d07000bb93cdce6aaaf28a6fc630376633f37b74e02d910272cfc066"
-    sha256 cellar: :any,                 arm64_sequoia: "ab7e954ab6379a59d2f5bf78894916181a88e6e212474b2a815401e17b10d2af"
-    sha256 cellar: :any,                 arm64_sonoma:  "2be213e238f4a8bc284ddc4431889b16e1060744945717edf0814f17d84e83f2"
-    sha256 cellar: :any,                 sonoma:        "d95fee3c6dd6a833b19e69f07504b70632c8b67210217a0b09505bd1e92b9508"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b97eb8a7e13415b3933d3309d886fa13db7252822803a9888a64b674abb4c8b0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3b10d3c534c0c533ddbb48ba9a746da1befcc71b4444ea941641b23176d0738e"
+    manifest_sha256 "9b094fa04fb0b485a7ae66ab7cc3af258cf462145825995b504d205a1c1c8d8c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5bb3e62aa21729cf77a320d01fa1da2bf1e89da64509e2763cf19e6075ce256f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "a3b26c770d94d045711922106ae532ee43bc58be48cb50172bf296faf16e805b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "002e88722108029f98ddbd7bfb3b852619c3d5b5fe8dba193801b05e76e8ddd0"
+    sha256 cellar: :any,                 arm64_linux:       "72cdd2892e97c6c354e0e6f7e5982726c69ecb9a6d7a118377632144225e7ddd"
+    sha256 cellar: :any,                 x86_64_linux:      "9ffc7ccc89a7d3cde68f73c4e1fc8316d50b02d6152ee8ed88c78f236bb94b5c"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "portaudio"
 
   uses_from_macos "python" => :build
-  uses_from_macos "ncurses"
 
   on_linux do
-    depends_on "alsa-lib"
-    depends_on "dbus"
-    depends_on "libxcb"
-    depends_on "openssl@3" # Uses Secure Transport on macOS
+    depends_on "openssl@4" # Uses Secure Transport on macOS
+    depends_on "pulseaudio"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
-    ENV["COREAUDIO_SDK_PATH"] = MacOS.sdk_path_if_needed if OS.mac?
-
-    features = %w[portaudio_backend cursive/pancurses-backend share_clipboard]
-    system "cargo", "install", "--no-default-features", *std_cargo_args(features:)
+    if OS.mac?
+      ENV["COREAUDIO_SDK_PATH"] = MacOS.sdk_path
+      args = %w[--no-default-features]
+      features = %w[rodio_backend cursive/pancurses-backend share_clipboard]
+    end
+    system "cargo", "install", *args, *std_cargo_args(features:)
   end
 
   test do
+    backend = OS.mac? ? "rodio" : "pulseaudio"
     assert_match version.to_s, shell_output("#{bin}/ncspot --version")
-    assert_match "portaudio", shell_output("#{bin}/ncspot --help")
+    assert_match backend, shell_output("#{bin}/ncspot --help")
 
     # Linux CI has an issue running `script`-based testcases
     if OS.mac?

@@ -1,9 +1,10 @@
 class Loki < Formula
   desc "Horizontally-scalable, highly-available log aggregation system"
-  homepage "https://grafana.com/loki"
-  url "https://github.com/grafana/loki/archive/refs/tags/v3.7.1.tar.gz"
-  sha256 "05c5d23eff751b9c4f4e49918359e35b7ba840a5b504e3eac0befe4ad94ad464"
+  homepage "https://grafana.com/oss/loki"
+  url "https://github.com/grafana/loki/archive/refs/tags/v3.7.11.tar.gz"
+  sha256 "f4aba5fa2867d60e77f08b0d9e7d65bfae79502bb85c8b56aa22206b2d3cc3d8"
   license "AGPL-3.0-only"
+  compatibility_version 1
   head "https://github.com/grafana/loki.git", branch: "main"
 
   livecheck do
@@ -12,19 +13,25 @@ class Loki < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "0721a615a9e6c1f58bf845ff76d59ff7460e85b1b299d64d68ee108169928e04"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5b6ab94353e0eba23fca400c2a2c6aad5ff7c8d48bec92049ee0022d1919a7d2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a073b3c0a081610ff3647eff70ef46a505cc84ce36188eb325b268805872b596"
-    sha256 cellar: :any_skip_relocation, sonoma:        "668547c70181344fe16bc664cc44b1a7bee46f4ed1c57ecb4e63da32e098e7c4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6a920f1f58ecfcbf27beaceb85e7844101dd4fee4ada75a97046aa6646a6f030"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9e85c71f7aa49abe94ea5c84f864dba40e3ff665aed15d2889adf30a8c375681"
+    manifest_sha256 "5cd0caa356caf944befa22db34489d1c2b9c2358eb03fd70e2cc278e8f650505"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8f4bcbfc301867c159230de2b4e477c26c8df86a608ccea6be58a1ab7b872dba"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e65c3e4c24028c7658674d20c228cb8308437985859361d2f647d8e5ca68ef8a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "76c73aeccbd781850cfe28b8bef5e01765fd2a2ce16a42d9aa4d973dff897175"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "fd10238c12e1dab363eb1a49deb82b58983dca474b20f86e2958b8928b9ecb45"
+    sha256 cellar: :any,                 x86_64_linux:      "5d36dd36134c884aa42952f11990ae6d4a51e8dfc3de4073da689a906fdaacc5"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     cd "cmd/loki" do
-      system "go", "build", *std_go_args(ldflags: "-s -w")
+      system "go", "build", *std_go_args
       inreplace "loki-local-config.yaml", "/tmp", var
       etc.install "loki-local-config.yaml"
     end
@@ -47,9 +54,9 @@ class Loki < Formula
       s.gsub! var, testpath
     end
 
-    spawn bin/"loki", "-config.file=loki-local-config.yaml"
-
-    output = shell_output("curl --silent --retry 5 --retry-connrefused localhost:#{port}/metrics")
-    assert_match "log_messages_total", output
+    with_test_process(bin/"loki", "-config.file=loki-local-config.yaml") do
+      output = shell_output("curl --silent --retry 5 --retry-connrefused localhost:#{port}/metrics")
+      assert_match "log_messages_total", output
+    end
   end
 end

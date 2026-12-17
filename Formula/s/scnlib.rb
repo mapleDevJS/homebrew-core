@@ -1,23 +1,37 @@
 class Scnlib < Formula
   desc "Scanf for modern C++"
   homepage "https://www.scnlib.dev/"
-  url "https://github.com/eliaskosunen/scnlib/archive/refs/tags/v4.0.1.tar.gz"
-  sha256 "ece17b26840894cc57a7127138fe4540929adcb297524dec02c490c233ff46a7"
   license "Apache-2.0"
-  revision 1
+  revision 2
+  compatibility_version 1
   head "https://github.com/eliaskosunen/scnlib.git", branch: "master"
 
+  stable do
+    url "https://github.com/eliaskosunen/scnlib/archive/refs/tags/v4.0.1.tar.gz"
+    sha256 "ece17b26840894cc57a7127138fe4540929adcb297524dec02c490c233ff46a7"
+
+    # Backport for newer fast_float
+    patch do
+      url "https://github.com/eliaskosunen/scnlib/commit/144a590f6c7861101579069e89dfb1db0ddfec25.patch?full_index=1"
+      sha256 "338fcb084445bc14de6bd24d4ee6f979be7581af723cd50b3545b5a9b2952be0"
+      type :backport
+    end
+  end
+
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "21cd67cc5c419b781ebb8e1bcfed7f17c78dc0cb3db21be38aa862af5e1e4467"
-    sha256 cellar: :any,                 arm64_sequoia: "134792df5a038f104e822bbe90a3df1e4a4c745c1c914f52375615910a26c5a7"
-    sha256 cellar: :any,                 arm64_sonoma:  "a69e734225cbaf3294f549698798d4e9feab4c3d3e80afa4b90bba060fee12f3"
-    sha256 cellar: :any,                 sonoma:        "3f0fc35c02be751f470426a42e2ff7f0b2ed80d2da7585dc62eb07a5905a6fa2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2b262e8c4395d69a9ce1c9e0dd08394614a0feeb865217f195c71e42ade0440c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "24fbc7d2c410792aa8499dea07e901694b4dfe712f73fa40e6f09351c75fd6df"
+    rebuild 1
+    manifest_sha256 "ba35bb0f648e70d789a55939534c41c703451b6bd1d70fb1e0ec0dabba9bf01e"
+    sha256 cellar: :any, arm64_golden_gate: "90259d8ab7c91c9ac4d9607319865c62d1f90b717bbbd48956120e2e885bfce3"
+    sha256 cellar: :any, arm64_tahoe:       "d65eaaf368f17b9a8f71ea12ea6cae05c03e7a43e8194e92f2581d6d2219d7ea"
+    sha256 cellar: :any, arm64_sequoia:     "e84eb4515aafdfa12f9fb5f0e841391da9078c5c8d2c7efb8b5ee95a75cd11fc"
+    sha256 cellar: :any, arm64_linux:       "3b46096c44c7b0c08bfa823e4b27f68fdf8ac26291afa2ade3b507d2175a4bc1"
+    sha256 cellar: :any, x86_64_linux:      "b21a59627528f203d6ed974ace5e6b57048302213767fabb1d6808a3daf0db83"
   end
 
   depends_on "cmake" => :build
-  depends_on "simdutf"
+  depends_on "fast_float" => :build
+
+  deny_network_access!
 
   def install
     args = %w[
@@ -28,7 +42,7 @@ class Scnlib < Formula
       -DSCN_BENCHMARKS=OFF
       -DSCN_BENCHMARKS_BUILDTIME=OFF
       -DSCN_BENCHMARKS_BINARYSIZE=OFF
-      -DSCN_USE_EXTERNAL_SIMDUTF=ON
+      -DSCN_USE_EXTERNAL_FAST_FLOAT=ON
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args

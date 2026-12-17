@@ -1,18 +1,17 @@
 class Gearman < Formula
   desc "Application framework to farm out work to other machines or processes"
   homepage "https://gearman.org/"
-  url "https://github.com/gearman/gearmand/releases/download/1.1.22/gearmand-1.1.22.tar.gz"
-  sha256 "c5d18f6a13625ebdd7e514596aed39e31203358eee688dfedcedd989a2f02d7a"
+  url "https://github.com/gearman/gearmand/releases/download/2.2.0/gearmand-2.2.0.tar.gz"
+  sha256 "fec69ec0e893147a9eb8bfa203e173cc5598adc372e307fea12d587d13071d75"
   license "BSD-3-Clause"
-  revision 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "5d3c72680496377b84301a11829ce50486c4303b36e6fced1fded664a3e9e884"
-    sha256 cellar: :any,                 arm64_sequoia: "9e6adef3fb88b33c1dafc83b2836780d15ec5dbca6e85426252910d74fb1328d"
-    sha256 cellar: :any,                 arm64_sonoma:  "20e8012a0a1163aec0122be7ede14c1b67d8a9f2029c48fe4b0fd31bf6a7033f"
-    sha256 cellar: :any,                 sonoma:        "34281099e7a338e50184e5297726d0fde308c108f8324cd4c8a807c2079b8525"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c334d173303374e69d753ac458fbb7499c3bf5b7730bf9a98c9b77f061569531"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3248cb1b494fc13da4014574ae3be3a88f592862de39ef275ed6a7824a996baf"
+    manifest_sha256 "9b31d5904c612ae35dd7a8e735c8c89d608b901547f65845d9f7cc28c2051609"
+    sha256 cellar: :any, arm64_golden_gate: "da498d8e5e0e1fa3fba4f9b80abbd7a16813a9927d9af78cb477d8f1a2bb0378"
+    sha256 cellar: :any, arm64_tahoe:       "032a27a02aa3dc453fbc8e53d63bb0e96fba75d3fab28c975b92f28ef09b99e4"
+    sha256 cellar: :any, arm64_sequoia:     "07bf9cfe00b8256dbef7c2675f0bf2ca775867020337163df1b0cf5abc355e54"
+    sha256 cellar: :any, arm64_linux:       "57aca997c644dbe6efabd1419d580d291e799bfd38919ea6bac498f8dbf5d486"
+    sha256 cellar: :any, x86_64_linux:      "6dbcf92bf03e5c9f8a58a644574d226a48311be20bccb3218ca80b5aa0ed27eb"
   end
 
   depends_on "pkgconf" => :build
@@ -28,14 +27,9 @@ class Gearman < Formula
     depends_on "util-linux" # for libuuid
   end
 
+  deny_network_access!
+
   def install
-    # https://bugs.launchpad.net/gearmand/+bug/1368926
-    Dir["tests/**/*.cc", "libtest/main.cc"].each do |test_file|
-      next unless File.read(test_file).include?("std::unique_ptr")
-
-      inreplace test_file, "std::unique_ptr", "std::auto_ptr"
-    end
-
     args = %W[
       --prefix=#{prefix}
       --localstatedir=#{var}
@@ -48,15 +42,12 @@ class Gearman < Formula
       --disable-libtokyocabinet
       --disable-ssl
       --enable-libmemcached
-      --with-boost=#{Formula["boost"].opt_prefix}
-      --with-memcached=#{Formula["memcached"].opt_bin}/memcached
+      --with-boost=#{formula_opt_prefix("boost")}
+      --with-memcached=#{formula_opt_bin("memcached")}/memcached
       --with-sqlite3
       --without-mysql
       --without-postgresql
     ]
-
-    ENV.append_to_cflags "-DHAVE_HTONLL"
-    ENV.append "CXXFLAGS", "-std=c++14"
 
     (var/"log").mkpath
     system "./configure", *args

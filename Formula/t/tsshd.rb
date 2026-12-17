@@ -1,23 +1,30 @@
 class Tsshd < Formula
-  desc "UDP SSH server for trzsz-ssh (tssh) with roaming support"
-  homepage "https://github.com/trzsz/tsshd"
-  url "https://github.com/trzsz/tsshd/archive/refs/tags/v0.1.6.tar.gz"
-  sha256 "a303c14bd5a41303d56254cfa97b93ca5025c0138a8ceb9d0d777eb715b0c1bd"
+  desc "UDP-based SSH server with roaming support"
+  homepage "https://trzsz.github.io/tsshd"
+  url "https://github.com/trzsz/tsshd/archive/refs/tags/v0.1.11.tar.gz"
+  sha256 "60319f03c32f63edab931ea95abbd515f34d82fe2cd961e633eae8a609d8beea"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c6403b83e9b30c8d42596f45df16ec86174ccdadb2e69c52ae8260a5429df447"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c6403b83e9b30c8d42596f45df16ec86174ccdadb2e69c52ae8260a5429df447"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c6403b83e9b30c8d42596f45df16ec86174ccdadb2e69c52ae8260a5429df447"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b62a6704693a2412827cc908035603eb2c8d84c31ab8498dca2dc6eee0e5d1db"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9e8a3dc7d6b5f3e070448a701bffd0ce05e94a708dc4ec04b529219ec38044cb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b6aec72067678c7bd8bbed61dae2a76c453c8a565aabedaffda978be35daf038"
+    manifest_sha256 "cbcc7480e3eae43608f7b66288234ec46751542dbb512ad253934b18dd27f2af"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "acf91f65451a59ae2f0f46386261206fac63146a014605aa0fc04092f6dbe4d3"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "acf91f65451a59ae2f0f46386261206fac63146a014605aa0fc04092f6dbe4d3"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "acf91f65451a59ae2f0f46386261206fac63146a014605aa0fc04092f6dbe4d3"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "bf83af76392488d10d0f180a12eb493b0ed1d98775a25cc2726c817997050b32"
+    sha256 cellar: :any,                 x86_64_linux:      "599a0b4292e403f381eda0c34dd27f68f27be0767488f1b40e77dec51e80307d"
   end
 
   depends_on "go" => :build
 
+  # `test do` block binds a local port
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/tsshd"
+    system "go", "build", *std_go_args, "./cmd/tsshd"
   end
 
   test do

@@ -1,24 +1,28 @@
 class Openspec < Formula
   desc "Spec-driven development (SDD) for AI coding assistants"
   homepage "https://openspec.dev/"
-  url "https://registry.npmjs.org/@fission-ai/openspec/-/openspec-1.2.0.tgz"
-  sha256 "2aceda94693f1db0b0d2ea3c750a2a418737eab30d026d1d066629945cde98ba"
+  url "https://registry.npmjs.org/@fission-ai/openspec/-/openspec-2.4.1.tgz"
+  sha256 "139fa6cdeeac3697c303fb40cf204a45e2f705216f317b38d4803ecc1b4035ce"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "0c823c39cb64d2319000d891886d0436db5d0bca35b92c0573c5966f77faa3b5"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0c823c39cb64d2319000d891886d0436db5d0bca35b92c0573c5966f77faa3b5"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0c823c39cb64d2319000d891886d0436db5d0bca35b92c0573c5966f77faa3b5"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f713c729e969bb162def6e0aaa2eac5b4cf13e39860d8841ec978d1c8eb12a02"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f713c729e969bb162def6e0aaa2eac5b4cf13e39860d8841ec978d1c8eb12a02"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f713c729e969bb162def6e0aaa2eac5b4cf13e39860d8841ec978d1c8eb12a02"
+    manifest_sha256 "7f9c96a2d306c02490658c24ca84932b544376dde93f9848d9e14dbf91eb491c"
+    sha256 cellar: :any_skip_relocation, all: "c8ddcb2c1d3eb0aaa7a6b22f444908d4d1af31f4f0fecea5141088af5f8d6f4a"
   end
 
   depends_on "node"
 
+  allow_network_access! :build
+
   def install
     system "npm", "install", *std_npm_args
     bin.install_symlink libexec.glob("bin/*")
+
+    # Build an `:all` bottle
+    inreplace libexec/"lib/node_modules/@fission-ai/openspec/dist/core/completions/installers/bash-installer.js",
+              "/opt/homebrew", HOMEBREW_PREFIX
+
+    generate_completions_from_executable(bin/"openspec", "completion", "generate")
   end
 
   test do

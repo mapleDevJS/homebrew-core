@@ -1,8 +1,8 @@
 class Victorialogs < Formula
   desc "Open source user-friendly database for logs from VictoriaMetrics"
   homepage "https://docs.victoriametrics.com/victorialogs/"
-  url "https://github.com/VictoriaMetrics/VictoriaLogs/archive/refs/tags/v1.49.0.tar.gz"
-  sha256 "750fd3a08ce229b20977229c83ac47af28fac94d577ff94f0df6cf61c02a0617"
+  url "https://github.com/VictoriaMetrics/VictoriaLogs/archive/refs/tags/v1.56.0.tar.gz"
+  sha256 "df394b204555e5d805209f9db9695c999bdaaf69cd5a60e5f5c9a94a75d660d9"
   license "Apache-2.0"
 
   # The Git tags are interspersed with higher versions like 1.118.0, so we check
@@ -14,18 +14,24 @@ class Victorialogs < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cb8119f4cb17766b26fe718e5dd56fad2c820cc36ed65635f62384a7e2962138"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e6573e959db4a84083da8ec26351013ed647e4e9ff48d6d12cf2d24d3a38590d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "79e313f4f7e2bd8610887ca441a47318016148cd4007d0e8cd835bf2f486d993"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e8183e94470798176aaf7575866f1b0c02a870dd36cc06e2bfe7f322099bf4ef"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bf3b30c1c315bf246b19d5f1b2f87167b74c8b92807734f92f608bb58b27564c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "dae3021f0df4389e4a08d0fc7ef32b40db72bd129264cc74f16ed473ffbc2674"
+    manifest_sha256 "b0d65e5beee40c28caea01a6b35cd754b4dbc01f8e13cd57b0ba68befd839c6b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4a32ac32871c3e054172712cf6f12cbdb6ad81fe48189d108869e22fd14344ed"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "20ff84cf1684ff422dc53533ed85371e78ad7c3a274de87d7712802fd42d2914"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "aa476f0b95cc3fbb40c937f641464d4ec5d81be3080fdf6bb1152664bb5e0442"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2559f5078e1f2b5cf7ee014bfeb4f02fc1ab299cb935e0f3de629bb46d2e8338"
+    sha256 cellar: :any,                 x86_64_linux:      "73c80c484dfe481069f33550c8ae5e4b77b5c093ece47677f68835d9a93d1f21"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/VictoriaMetrics/VictoriaMetrics/lib/buildinfo.Version=#{version}"
+    ldflags = "-X github.com/VictoriaMetrics/VictoriaMetrics/lib/buildinfo.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:, output: bin/"victoria-logs"), "./app/victoria-logs"
   end
 
@@ -43,15 +49,13 @@ class Victorialogs < Formula
   test do
     http_port = free_port
 
-    pid = spawn bin/"victoria-logs",
-                "-httpListenAddr=127.0.0.1:#{http_port}",
-                "-storageDataPath=#{testpath}/victorialogs-data"
-    sleep 5
-    assert_match "VictoriaLogs", shell_output("curl -s 127.0.0.1:#{http_port}")
+    with_test_process(bin/"victoria-logs",
+                      "-httpListenAddr=127.0.0.1:#{http_port}",
+                      "-storageDataPath=#{testpath}/victorialogs-data") do
+      sleep 5
+      assert_match "VictoriaLogs", shell_output("curl -s 127.0.0.1:#{http_port}")
 
-    assert_match version.to_s, shell_output("#{bin}/victoria-logs --version")
-  ensure
-    Process.kill("TERM", pid)
-    Process.wait(pid)
+      assert_match version.to_s, shell_output("#{bin}/victoria-logs --version")
+    end
   end
 end

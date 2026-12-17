@@ -1,24 +1,26 @@
 class JsonFortran < Formula
   desc "Fortran 2008 JSON API"
-  homepage "https://github.com/jacobwilliams/json-fortran"
-  url "https://github.com/jacobwilliams/json-fortran/archive/refs/tags/9.2.1.tar.gz"
-  sha256 "f1158a684a5328f6e5e970009ddb75284ef1fc4b85d6726e8cbfc6291a4e47a3"
+  homepage "https://jacobwilliams.github.io/json-fortran/"
+  url "https://github.com/jacobwilliams/json-fortran/archive/refs/tags/10.2.0.tar.gz"
+  sha256 "5e42aaf9b96c5c58fde9bc7f522a1f172a4402a1735096af9582d6e37b817d90"
   license "BSD-3-Clause"
   head "https://github.com/jacobwilliams/json-fortran.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "929c1b206838de37e6c22f75c00d7919e4c22d0e20ba5189cedee3dd822a43c8"
-    sha256 cellar: :any,                 arm64_sequoia: "9f1eaeec1c66713cfd135385cf75e69ab7462d43ee95a4c90a4c722a12e3d8a0"
-    sha256 cellar: :any,                 arm64_sonoma:  "f85987d41d3505338d41d570817f0ae000166b4f8bf7dfa4a2403390283b954e"
-    sha256 cellar: :any,                 sonoma:        "13964a7249baa6b829a56f49d1762d2a3dec098523a148d7d37492675ee43ca7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "31c6327981a6384db8fa92429cf52f5b0975bf1bed2957d12af9f4a3205fbc6c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5edc1d769751635aafdb8ddb00be926afc981c53c7e180edced749091cc4ecca"
+    manifest_sha256 "284a8ecf7cefa80760b120047c9220b0f1bab440e1960727154c69b66b0a030f"
+    sha256 cellar: :any, arm64_golden_gate: "0899c5ef869273fbfeed556f2f57ccdcd1bfcc9f55f16bfb4122f40c8c69cb89"
+    sha256 cellar: :any, arm64_tahoe:       "10f734c84b9e96a80e4aa4563718d15dc749be064511af51b5287fbacb013391"
+    sha256 cellar: :any, arm64_sequoia:     "a7cc1277cdf3ba39f7f79d6cc8ebff0f18105dc7746ebb2f07f8c9cbd95dac49"
+    sha256 cellar: :any, arm64_linux:       "ac6619a73eec699cceede35156832664551a8bd49a4edccb773563146c4d865c"
+    sha256 cellar: :any, x86_64_linux:      "8ca1baede41821d3235889bdf473a1f30e5ff08b9f523d60ed905a39e2bc86f8"
   end
 
   depends_on "cmake" => :build
+
   depends_on "ford" => :build
   depends_on "gcc" # for gfortran
 
+  deny_network_access!
   def install
     args = %w[
       -DUSE_GNU_INSTALL_CONVENTION:BOOL=TRUE
@@ -48,7 +50,7 @@ class JsonFortran < Formula
       if (json%failed()) error stop 'error'
       end program example
     FORTRAN
-    ENV.prepend_path "PATH", Formula["binutils"].opt_bin if OS.linux?
+    ENV.prepend_path "PATH", formula_opt_bin("binutils") if OS.linux?
     system "gfortran", "-o", "test", "json_test.f90", "-I#{include}",
                        "-L#{lib}", "-ljsonfortran"
     system "./test"

@@ -1,15 +1,18 @@
 class Whistle < Formula
   desc "HTTP, HTTP2, HTTPS, Websocket debugging proxy"
-  homepage "https://github.com/avwo/whistle"
-  url "https://registry.npmjs.org/whistle/-/whistle-2.10.2.tgz"
-  sha256 "3d5673a478dbd04e7fa5bbf25f90f34e2f9b1f74442d704fd8f24f975c825cf7"
+  homepage "https://wproxy.org/"
+  url "https://registry.npmjs.org/whistle/-/whistle-2.10.16.tgz"
+  sha256 "7a86325ee74accbd0b7ba96453d9603cef8a3b12283b18ad031ac8f86d0a4402"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "16476072fa803d9b3170cef36f945cd88f206357b3921d9803bad691e7d24230"
+    manifest_sha256 "b438a6d7aa0c54e78a5fb53739fe8c502d081f620ef22065bd1ccd7c9f49c285"
+    sha256 cellar: :any_skip_relocation, all: "a6503ae25ad4c36875599a672b93b907e8f5f7a44eebb852f0dffae5050e1470"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

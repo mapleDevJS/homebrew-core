@@ -1,24 +1,29 @@
 class Libxpm < Formula
   desc "X.Org: X Pixmap (XPM) image file format library"
   homepage "https://www.x.org/"
-  url "https://www.x.org/archive/individual/lib/libXpm-3.5.18.tar.gz"
-  sha256 "74eb57253ed3085686371a331737daf072223b77f76bba13ed65a4b3aa6cb403"
+  url "https://xorg.freedesktop.org/archive/individual/lib/libXpm-3.5.20.tar.gz"
+  sha256 "736704d843459abbf769560ff8e443a5de4e6023082e7086c9d195253ada17ff"
   license "MIT"
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "dfb4812d9570c75c744777378f7653ec3e0072cc64c1676652aba5a63ffb93be"
-    sha256 cellar: :any,                 arm64_sequoia: "d08be880b43305b277322925741f7f138c5905a36424a70f2c07d3f8a3327f92"
-    sha256 cellar: :any,                 arm64_sonoma:  "b0c7ad30c0f8032516bd5fb60ffa9901a2d93a46d91431cd4e8843b93d661f0a"
-    sha256 cellar: :any,                 sonoma:        "7fd1c8870bcb2cd60c92ec28220a3815540cf2c36330fa457843e1f10ad55da4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ba51d06c36169b8cc001fd6f284eb7a0787b1b59f621f68ff1913647ecb3a56f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "448c52d170a337416e588bc7d6b36d267de2ad1de1efe939a6b11bc48aa8fedd"
+    manifest_sha256 "c3c5d62c0dd586129bec545322abe6e97dfa61207505a381bd6d5eb68676bbd0"
+    sha256 cellar: :any, arm64_golden_gate: "bd2bede2f5d67c7738b16674aee2adda460281e5cd06d4d6ce3208cd3e56c862"
+    sha256 cellar: :any, arm64_tahoe:       "5c18c69c73b995e1f64533b6967132c366478e4655517f5a2008a3e9ebb0fe2b"
+    sha256 cellar: :any, arm64_sequoia:     "dbd4617a2e688e7ad53b4adc4ad7937180c3cb997a2aa67e15b03043e39af515"
+    sha256 cellar: :any, arm64_linux:       "145a09ecd50931329b3a247313a6ed67500e4889cc54cf5621b1cb1a666d5ea7"
+    sha256 cellar: :any, x86_64_linux:      "219a5e5e1e5b023a4b44ba0b441f99714beb7579527908e2b02654d0b9cac6c8"
   end
 
   depends_on "gettext" => :build
   depends_on "pkgconf" => :build
-  depends_on "gettext"
   depends_on "libx11"
+
+  on_macos do
+    depends_on "gettext"
+  end
+
+  deny_network_access!
 
   def install
     args = %W[
@@ -45,6 +50,5 @@ class Libxpm < Formula
       }
     C
     system ENV.cc, "test.c"
-    assert_equal 0, $CHILD_STATUS.exitstatus
   end
 end

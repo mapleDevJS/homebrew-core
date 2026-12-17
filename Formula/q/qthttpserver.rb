@@ -1,15 +1,14 @@
 class Qthttpserver < Formula
   desc "Framework for embedding an HTTP server into a Qt application"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qthttpserver-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qthttpserver-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qthttpserver-everywhere-src-6.11.0.tar.xz"
-  sha256 "2b9095a327ede86be111dc4978fe848b3fbf48f23d99138fc6c3688e2a7d989b"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qthttpserver-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qthttpserver-everywhere-src-6.12.1.tar.xz"
+  sha256 "eb2004bc8a9703f19530bc2f95e1b5ab7bbdd719ece8b8b028a7f304d623c02b"
   license all_of: [
     "GPL-3.0-only",
     "BSD-3-Clause", # *.cmake
   ]
-  compatibility_version 1
+  compatibility_version 2
   head "https://code.qt.io/qt/qthttpserver.git", branch: "dev"
 
   livecheck do
@@ -17,12 +16,12 @@ class Qthttpserver < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6069014a8adf1b780fd4c1f116c7a666a8acd01ddd41ab8fa933b644ed204f10"
-    sha256 cellar: :any,                 arm64_sequoia: "45bc114c9a61128e18db5746493aa6bbed471f3950d6ae1d2ce18224b243a23e"
-    sha256 cellar: :any,                 arm64_sonoma:  "a1fd55273942d8ecc9029c19c0fce446d8be4d35d1538b0116b94fc8a3a3cea9"
-    sha256 cellar: :any,                 sonoma:        "c1391767249f5118bb9fa2d2b08d743d108f50acf1e127001938b2f8cbd4dbe2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d38e3acec785e280abf4d5981ff6456d7ef253aaa7a64629d997c3f3c6d1b723"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4d908f421fd057aaa3fb639a59e4577398ded4d7d2efa6a19f5ca61b67f5b15c"
+    manifest_sha256 "1da088cbb23418dcbc9b5dbde42d39b5dc70cdc484f76654898ffb2d7dd16ddf"
+    sha256 cellar: :any, arm64_golden_gate: "0a8e83724dd008b40d0691f1cf6879cea28c2ee8b1b09396f9adfadc8095c9b3"
+    sha256 cellar: :any, arm64_tahoe:       "19d2baee0efec457d839c40ee7d5c2ce3507dad7aa78fe3a0cf341cc92ee8ab8"
+    sha256 cellar: :any, arm64_sequoia:     "56f4ef648e4827c0a5d0a4a9dbfbddbe4e98b489a3977274099ecfeeef47f4e6"
+    sha256 cellar: :any, arm64_linux:       "8e6967f03d7a3f8a2ca047e83b9b379c6faae3550d57b717ea455c328efd0ce7"
+    sha256 cellar: :any, x86_64_linux:      "281ecc42540449212f8d6d34c5d161bc6a6291e732b6e744570c64e97ac3e661"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -31,6 +30,8 @@ class Qthttpserver < Formula
 
   depends_on "qtbase"
   depends_on "qtwebsockets"
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -83,7 +84,7 @@ class Qthttpserver < Formula
 
     ENV.delete "CPATH" if OS.mac?
     mkdir "qmake" do
-      system Formula["qtbase"].bin/"qmake", testpath/"test.pro"
+      system formula_opt_bin("qtbase")/"qmake", testpath/"test.pro"
       system "make"
       system "./test"
     end

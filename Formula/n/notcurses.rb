@@ -1,17 +1,17 @@
 class Notcurses < Formula
   desc "Blingful character graphics/TUI library"
   homepage "https://nick-black.com/dankwiki/index.php/Notcurses"
-  url "https://github.com/dankamongmen/notcurses/archive/refs/tags/v3.0.17.tar.gz"
-  sha256 "b0fbe824984fe25b5a16770dbd00b85d44db5d09cc35bd881b95335d0db53128"
+  url "https://github.com/dankamongmen/notcurses/archive/refs/tags/v3.0.18.tar.gz"
+  sha256 "229c6ee7448019c1a4b277df2c47ec0bf3a2ea18bde4f91d96232fc9387a4ea1"
   license "Apache-2.0"
 
   bottle do
-    sha256 arm64_tahoe:   "b0b8b649a5a676859495f2061505cde8e7795e6d0be2a43133afd97f7843081d"
-    sha256 arm64_sequoia: "50bdced07494b0596889464b5e3fb272f585e54423b3759118de702684780afe"
-    sha256 arm64_sonoma:  "bbdca156fea3181ae9cab1de61a22e92ccdd91b9b7996fd05e1dcc61917726a8"
-    sha256 sonoma:        "140d9bfa2fd4c8654c96be30d3c4c513a7f24d2681d40868ce306ea13b689be2"
-    sha256 arm64_linux:   "fde4c010fb9bfa94f995ccb10f672d621cc0a704dd740bd7d643db6c0a86b82a"
-    sha256 x86_64_linux:  "57dea2e9fe2812b6028b6de3e2c7a4368248c3d3737538041c5047e30ace23ad"
+    manifest_sha256 "0e308c448ae6411d11d6165f6d93e3d7452c0709139afdc92512d27ba8459b35"
+    sha256 arm64_golden_gate: "381273091edcdb5ca166763c000fc4e05677850df16557f0becebb1d358f20fa"
+    sha256 arm64_tahoe:       "f0170e62c030c0fa543ad37a9184a548e556dfee8efbc99446957fce171222a2"
+    sha256 arm64_sequoia:     "a60640a1108331c4d2a1dc3c95a1d5473b8491c67266221147596c8794f869b2"
+    sha256 arm64_linux:       "84aca83b0de358f9210cfdedad8e66ba3d73cf00ff982f7f867489a72baacc37"
+    sha256 x86_64_linux:      "d8b593702ca46a4a15281fea718863b7fe96bc720fdc905768c20db1e97a1a6c"
   end
 
   depends_on "cmake" => :build
@@ -23,6 +23,8 @@ class Notcurses < Formula
   depends_on "libunistring"
   depends_on "ncurses"
 
+  deny_network_access!
+
   def install
     system "cmake", "-S", ".", "-B", "build", "-DCMAKE_INSTALL_RPATH=#{rpath}", *std_cmake_args
     system "cmake", "--build", "build"
@@ -30,9 +32,19 @@ class Notcurses < Formula
   end
 
   test do
-    # current homebrew CI runs with TERM=dumb. given that Notcurses explicitly
-    # does not support dumb terminals (i.e. those lacking the "cup" terminfo
-    # capability), we expect a failure here. all output will go to stderr.
-    assert_empty shell_output(bin/"notcurses-info", 1)
+    require "pty"
+
+    # Notcurses rejects dumb terminals; it opens `/dev/tty`, so give it its own PTY to avoid SIGTTOU
+    ENV["TERM"] = "dumb"
+    output_log = testpath/"output.log"
+    PTY.spawn(bin/"notcurses-info", [:out, :err] => output_log.to_s) do |r, _w, pid|
+      r.read
+    rescue Errno::EIO
+      # GNU/Linux raises EIO when read is done on closed pty
+    ensure
+      Process.wait(pid)
+    end
+    assert_equal 1, $CHILD_STATUS.exitstatus
+    assert_match "required terminfo capability 'cup' not defined", output_log.read
   end
 end

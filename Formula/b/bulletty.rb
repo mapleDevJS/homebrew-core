@@ -1,25 +1,32 @@
 class Bulletty < Formula
   desc "Pretty feed reader (ATOM/RSS) that stores articles in Markdown files"
   homepage "https://bulletty.croci.dev/"
-  url "https://github.com/CrociDB/bulletty/archive/refs/tags/v0.2.2.tar.gz"
-  sha256 "e13b5743ee66a1d62c87f1ffa791a0c290d031fbb5d9363ce2c1e81cda25682d"
+  url "https://github.com/CrociDB/bulletty/archive/refs/tags/v0.3.0.tar.gz"
+  sha256 "93b1da89b46877ee34b2f1688bcf052411c67c74d0e09299adee38ecd86309e5"
   license "MIT"
   head "https://github.com/CrociDB/bulletty.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fb415a2b4039680c6eace43e6af4763fefb71b437d9bce4d0bad199b39d087f9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7733c11190f982f7976df718bfef07ffbf3c53dd8a1311c0076abe92e0130a69"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b907e4c02067b76d345c62fa0010ac8aead5c49744e6d5dde259cb17025d3953"
-    sha256 cellar: :any_skip_relocation, sonoma:        "f2546aad4f98d0099aee5da1ae230d38f75dcd89ed5624283bf4cedd86ef9cda"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "687efab8b3c8b790dc9a8633ec163e8b6ab0dd9352f54b878a5ac461b2677b50"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b338b398b9111ad128704e0f5945fd9e7bac34b89e325ea0b902c26cf01402a5"
+    rebuild 1
+    manifest_sha256 "ac0b64c8e736c4a6f6f04cc7568f7fbef732950c984f185268853d7d14c53845"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "343c40afa97cf836303f63c6961e5ca930b84d1960f59ce61c16bf1c2f646e12"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0489b8d9ec6050527d11bd57996dee30fbff8973c4e2553c8c91fb3e5b979187"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a270ac782a1b7517824fc0775f3da86cceedc7c3d17aa5ce047ab2a0308ea5f1"
+    sha256 cellar: :any,                 arm64_linux:       "be398e9954d14e8cc4abb8d032db94736f19c419b800e632bb76939f3a787bc5"
+    sha256 cellar: :any,                 x86_64_linux:      "457d123f39b4ac2c89a230a073e0dc2afd9581a5d6e086b8afe0ab9a668e77cd"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "openssl@4"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

@@ -2,9 +2,10 @@ class InfluxdbAT2 < Formula
   desc "Time series, events, and metrics database"
   homepage "https://influxdata.com/time-series-platform/influxdb/"
   url "https://github.com/influxdata/influxdb.git",
-      tag:      "v2.8.0",
-      revision: "40a633239e25dde9efcf0f21d5950897051cf8a9"
+      tag:      "v2.10.3",
+      revision: "1f52cb7148ecb476e6b0a9f9969b14334cf99238"
   license "MIT"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -12,12 +13,12 @@ class InfluxdbAT2 < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "eac49c488c06b5fb0dac04de800ff3d793fa6893f19bac8203f15a46e2ec2f1f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "81b814b815ce01c996d4d6f74a2e640d45eaef750e30499153e1c759a736fdee"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "40514cfa58d87f940fad4fdd66d5057f8ec21097fe639db27ee722ca65e75093"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a332a795d88b9c8cea1f8c1676397097b7a5d8a008fbd483c3acfe8950a92d3b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1f7167e5c4e97f78db67e742713f84b200abce1b6d6bdaf66664aeddf1dee662"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "708c107dee67d55476b461806973c399e3afd4c49d42ea189bda0411dc6a7775"
+    manifest_sha256 "1048a7c0519a9588f028673909ffede6bd4b6bb78f62c8862c86049ea05955a6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1431f1245cddf06f47ad3bc6ed865ef2008d844ae9202462da41afb96d85cbc6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "334fc486140240cb8176cb79c1b7876911b27eff28f5a84893b1ace04bf9fb82"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "07846a070ba4c6bbe686202da97a4ac63c6fa1e9280ae676e5f4c819386642a5"
+    sha256 cellar: :any,                 arm64_linux:       "493b7c1a42c9159cde375b5dc33ffbbef998faf6aab1efa48095551c8e3f95ff"
+    sha256 cellar: :any,                 x86_64_linux:      "8e5f028a311809384e9839f7525e3123ed521c61f66260e38a32df2066c555af"
   end
 
   keg_only :versioned_formula
@@ -31,8 +32,8 @@ class InfluxdbAT2 < Formula
   # NOTE: The version here is specified in the go.mod of influxdb.
   # If you're upgrading to a newer influxdb version, check to see if this needs upgraded too.
   resource "pkg-config-wrapper" do
-    url "https://github.com/influxdata/pkg-config/archive/refs/tags/v0.2.14.tar.gz"
-    sha256 "465d2fb3fc6dab9aca60e3ee3ca623ea346f3544d53082505645f81a7c4cd6d3"
+    url "https://github.com/influxdata/pkg-config/archive/refs/tags/v0.3.1.tar.gz"
+    sha256 "11776c4f44b4d338619723cba1a6ef716573e80a358b0943ff2e2a86129ca8d5"
 
     livecheck do
       url "https://raw.githubusercontent.com/influxdata/influxdb/v#{LATEST_VERSION}/go.mod"
@@ -43,8 +44,8 @@ class InfluxdbAT2 < Formula
   # NOTE: The version/URL here is specified in scripts/fetch-ui-assets.sh in influxdb.
   # If you're upgrading to a newer influxdb version, check to see if this needs upgraded too.
   resource "ui-assets" do
-    url "https://github.com/influxdata/ui/releases/download/OSS-v2.7.12/build.tar.gz"
-    sha256 "682f8660c6b160a918f4631a791c76da1437c62de47d6a5a4cb0bd6a3a8e6800"
+    url "https://github.com/influxdata/ui/releases/download/OSS-v2.10.0/build.tar.gz"
+    sha256 "5f713c66800ff818a15ab450b0004ae0c74e170c638d9001916e8324d57d17a9"
 
     livecheck do
       url "https://raw.githubusercontent.com/influxdata/influxdb/v#{LATEST_VERSION}/scripts/fetch-ui-assets.sh"
@@ -58,7 +59,7 @@ class InfluxdbAT2 < Formula
     ENV.append_to_rustflags "--allow dead_code --allow mismatched_lifetime_syntaxes"
 
     # Workaround to avoid patchelf corruption when cgo is required (for flux)
-    if OS.linux? && Hardware::CPU.arch == :arm64
+    if OS.linux? && Hardware::CPU.arm64?
       ENV["CGO_ENABLED"] = "1"
       ENV["GO_EXTLINK_ENABLED"] = "1"
       ENV.append "GOFLAGS", "-buildmode=pie"
@@ -78,7 +79,6 @@ class InfluxdbAT2 < Formula
 
     # Build the server.
     ldflags = %W[
-      -s -w
       -X main.version=#{version}
       -X main.commit=#{Utils.git_short_head(length: 10)}
       -X main.date=#{time.iso8601}
@@ -126,20 +126,19 @@ class InfluxdbAT2 < Formula
     influx_host = "http://localhost:#{influxd_port}"
     ENV["INFLUX_HOST"] = influx_host
 
-    influxd = fork do
-      exec "#{bin}/influxd", "--bolt-path=#{testpath}/influxd.bolt",
-                             "--engine-path=#{testpath}/engine",
-                             "--http-bind-address=:#{influxd_port}",
-                             "--log-level=error"
-    end
-    sleep 30
+    args = %W[
+      --bolt-path=#{testpath}/influxd.bolt
+      --engine-path=#{testpath}/engine
+      --http-bind-address=:#{influxd_port}
+      --log-level=error
+    ]
+    with_test_process(bin/"influxd", *args) do
+      sleep 30
 
-    # Check that the server has properly bundled UI assets and serves them as HTML.
-    curl_output = shell_output("curl --silent --head #{influx_host}")
-    assert_match "200 OK", curl_output
-    assert_match "text/html", curl_output
-  ensure
-    Process.kill("TERM", influxd)
-    Process.wait influxd
+      # Check that the server has properly bundled UI assets and serves them as HTML.
+      curl_output = shell_output("curl --silent --head #{influx_host}")
+      assert_match "200 OK", curl_output
+      assert_match "text/html", curl_output
+    end
   end
 end

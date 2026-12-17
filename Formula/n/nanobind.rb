@@ -1,18 +1,23 @@
 class Nanobind < Formula
   desc "Tiny and efficient C++/Python bindings"
   homepage "https://github.com/wjakob/nanobind"
-  url "https://github.com/wjakob/nanobind/archive/refs/tags/v2.12.0.tar.gz"
-  sha256 "01f1f0cd0398743c18f33d07ae36ad410bd7f4a1e90683b508504de897d6e629"
+  url "https://github.com/wjakob/nanobind/archive/refs/tags/v3.1.0.tar.gz"
+  sha256 "39659890a112e84e7263e4a263c71dd2621f866f7a4386ce95ef410e6c0e5c2f"
   license "BSD-3-Clause"
+  revision 1
+  compatibility_version 1
   head "https://github.com/wjakob/nanobind.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "270cb01e67b63e579a811df5db9981c0b045e194d675687e0fb9c0e7ea29a41f"
+    manifest_sha256 "785cdfa9a38bdfd5c6c28c14072b2e514394849183db6f4b4ec1ed786a21fa17"
+    sha256 cellar: :any_skip_relocation, all: "41268df3f484c7c677093cd884e87f126837552113b74ae14b209dd860c2bfce"
   end
 
   depends_on "cmake" => [:build, :test]
-  depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
   depends_on "robin-map" => :no_linkage
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build",
@@ -34,8 +39,6 @@ class Nanobind < Formula
   end
 
   test do
-    python = "python3.14"
-
     (testpath/"my_ext.cpp").write <<~CPP
       #include <nanobind/nanobind.h>
 
@@ -46,7 +49,7 @@ class Nanobind < Formula
       }
     CPP
 
-    python_version = Language::Python.major_minor_version(python)
+    python_version = Language::Python.major_minor_version(python3)
 
     cmakelists = testpath/"CMakeLists.txt"
     cmakelists.write <<~CMAKE
@@ -68,11 +71,11 @@ class Nanobind < Formula
     system "cmake", "--build", "build"
 
     cd "build" do
-      assert_equal "3", shell_output("#{python} -c 'import my_ext; print(my_ext.add(1, 2))'").chomp
+      assert_equal "3", shell_output("#{python3} -c 'import my_ext; print(my_ext.add(1, 2))'").chomp
     end
 
     ENV.delete("CMAKE_PREFIX_PATH")
-    prefix_path_dirs = deps.filter_map { |dep| dep.to_formula.opt_prefix if !dep.build? || dep.test? }
+    prefix_path_dirs = deps.filter_map { |dep| dep.opt_prefix if !dep.build? || dep.test? }
     cmake_find_args = %W[
       -DCMAKE_MAKE_PROGRAM=make
       -DCMAKE_C_COMPILER=#{ENV.cc}
@@ -91,7 +94,7 @@ class Nanobind < Formula
     system "cmake", "--build", "build-python"
 
     cd "build-python" do
-      assert_equal "3", shell_output("#{python} -c 'import my_ext; print(my_ext.add(1, 2))'").chomp
+      assert_equal "3", shell_output("#{python3} -c 'import my_ext; print(my_ext.add(1, 2))'").chomp
     end
   end
 end

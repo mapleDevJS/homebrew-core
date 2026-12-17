@@ -1,19 +1,18 @@
 class Imlib2 < Formula
   desc "Image loading and rendering library"
   homepage "https://sourceforge.net/projects/enlightenment/"
-  url "https://downloads.sourceforge.net/project/enlightenment/imlib2-src/1.12.6/imlib2-1.12.6.tar.gz"
-  sha256 "59743ce82aefa9c1ec9476af608d541b74164714d2928fbd84ff5db6c4399079"
+  url "https://downloads.sourceforge.net/project/enlightenment/imlib2-src/1.13.0/imlib2-1.13.0.tar.gz"
+  sha256 "97c2ae4401f0a338d2990704a3b71af9a5a0468a8c5d387eb108f2ca1527f4ce"
   license "Imlib2"
   compatibility_version 1
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "2b91eb5c5e4b335cb4ce21ac5f9379e37c1d798a99605db3edb384a9b92f2e6a"
-    sha256 arm64_sequoia: "622ef7a95f9b20ea7521c35c7e6608ca8c69cda18f838c2bbbc35c5899c03c84"
-    sha256 arm64_sonoma:  "c12ac5662371d80fc850fa03086044ea09dec1812afee6a4febc6f52fe20a082"
-    sha256 sonoma:        "a5894661719aa0e61993021bcf5683adb5c101098872bc6e4ddcae528752425a"
-    sha256 arm64_linux:   "3f6ba4191ffc83dafc78761ac21ff667f455caf1a8a88c718510f0ba51332e53"
-    sha256 x86_64_linux:  "d86ce123067142a835df423eea2c8a2d4cb1d095ab44688c315a00297d7d6c2d"
+    manifest_sha256 "b2f3a1a048e67694b452799e79f882cf240989e86434e964eea7ca45d9121257"
+    sha256 arm64_golden_gate: "d6ebbe07332d273b036e21081b15a36ebfc39367e2a1b0e3ffa2d29b5ea1a823"
+    sha256 arm64_tahoe:       "d9dfbf6f483a2bc8c60ee8ef1bc2a0b04c39c8f0716b6600a339cd785050e1bf"
+    sha256 arm64_sequoia:     "53a037e4c07768b6b0ce5feebc078074a62bb374dc7d74f08159b27cd000f13f"
+    sha256 arm64_linux:       "bdbd9277c7e10a9cc31793a4920f282c15217481ccd3a0cff8a8e9ba124dbd37"
+    sha256 x86_64_linux:      "cae14dfcb52c6b6712409a97fe640d3d52d4a5c5d4f8830bcd672888ca03d4ae"
   end
 
   depends_on "pkgconf" => :build
@@ -32,6 +31,8 @@ class Imlib2 < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--disable-silent-rules",

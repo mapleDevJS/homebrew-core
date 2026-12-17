@@ -1,27 +1,28 @@
 class RabbitmqC < Formula
   desc "C AMQP client library for RabbitMQ"
   homepage "https://github.com/alanxz/rabbitmq-c"
-  url "https://github.com/alanxz/rabbitmq-c/archive/refs/tags/v0.15.0.tar.gz"
-  sha256 "7b652df52c0de4d19ca36c798ed81378cba7a03a0f0c5d498881ae2d79b241c2"
+  url "https://github.com/alanxz/rabbitmq-c/archive/refs/tags/v0.18.1.tar.gz"
+  sha256 "0779bd4f00175ff2f722f9dc43b542bea3bc606ed079e7099fa8a18627c2ddc9"
   license "MIT"
+  compatibility_version 1
   head "https://github.com/alanxz/rabbitmq-c.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ed808af191d028a6eff168ded49fb10a38aacfc2f8d92147e78f06b0b7f7742a"
-    sha256 cellar: :any,                 arm64_sequoia: "e101c4dc4a3661e074f43e351d755b4bf004bf0dc0c3cb89779b071a97be3324"
-    sha256 cellar: :any,                 arm64_sonoma:  "2a87e5561540b3c5b5e29907aabc4bb87b003ab1aa2359cf803ef43182b61730"
-    sha256 cellar: :any,                 arm64_ventura: "08984332c63cb740fab4eaf803679260938a20cd0d0c8a0e68f94abef6f89927"
-    sha256 cellar: :any,                 sonoma:        "3fb725256372918473d3bcfbdbab2f86f90a218f4f67e491f49fa27fe870b209"
-    sha256 cellar: :any,                 ventura:       "77ca0d167a6af5b3f22e8557336dba784305505edbae2c469b5e0d468a5bd621"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "02df84684b63e2ea8013274c96df59017f26c5ea45787eae6a7503962e5c5555"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "835505a60c65b2630a70ded7eedd09fa35a48102e5b65509a0af22a26d204a2a"
+    manifest_sha256 "c26dc6c39a21dcc68a79a38e493eb966dbdc865f02f7c38a31475405b83dd157"
+    sha256 cellar: :any, arm64_golden_gate: "0dae886d1dcdb87c121a9418521e3f876c8a47a3b813df14de62410ecfd44237"
+    sha256 cellar: :any, arm64_tahoe:       "71a0c2d2f3b8345971bdac35f5ff640d55bca66b6ba8ba2236623dc58e648b1d"
+    sha256 cellar: :any, arm64_sequoia:     "2d24f97e779ca7e0d301a3c328f25ea7298f3623355208d744fb5f93d2b36aee"
+    sha256 cellar: :any, arm64_linux:       "4a913012f58d5ce947c855d38770ef6c44740633ea4ad0f876e838cfb9589042"
+    sha256 cellar: :any, x86_64_linux:      "3a8494afac1d8ae09ff91899e3e83ca14b02e215cba840f5d97ba638e8198285"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "xmlto" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "popt"
+
+  deny_network_access!
 
   def install
     ENV["XML_CATALOG_FILES"] = etc/"xml/catalog"

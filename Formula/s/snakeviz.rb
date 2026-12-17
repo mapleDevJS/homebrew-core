@@ -6,23 +6,25 @@ class Snakeviz < Formula
   url "https://files.pythonhosted.org/packages/04/06/82f56563b16d33c2586ac2615a3034a83a4ff1969b84c8d79339e5d07d73/snakeviz-2.2.2.tar.gz"
   sha256 "08028c6f8e34a032ff14757a38424770abb8662fb2818985aeea0d9bc13a7d83"
   license "BSD-3-Clause"
-  revision 3
+  revision 8
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "caa2dfd45227bbabbd439daad82e781b673b9a02fb5843d3272bc67f8f11a580"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1d9691987dfe92ea0ff438c7b6aaab35dadf969046b006b73f059228a8bc57b6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9297c641fd38cd032da52b8da5c9c2e37d1156ff0f1971c7250e4f7fddc3583b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "279721b138f4b503ef168d7d442e725632d517e4afb800ff3c37a919318df06d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7a880cbf8ea570d83362a6165bf46da66b01a352b6f305408cd87574c89efdc3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b5a31158b1eb517ea39cae27721e1c69059651f881967666947a1c159dec4212"
+    manifest_sha256 "5fff73135936922015c6675c927a7cac6336d61091d777d78ef94b6444720a98"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "cc2ba725cce1aa3b3cda0615c358300f1883f2909884afeb59c433e176b2d1af"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "66a1f65d1e8986240638e587bba4c04a9baf896c9b980e926acb2646062a3df1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e810bc1c4857ce699045640cf75d1d56bc8a5ae51d1d58429a32c138e0e2b523"
+    sha256 cellar: :any,                 arm64_linux:       "6d475c8e426158ee69a49b159a88df5020b1e9d6bfddd0da95d5fb1969b22cb9"
+    sha256 cellar: :any,                 x86_64_linux:      "b818262bc200f6535e97a03516fbdec52c813fdbd74148a756b07f873ef6f4f1"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   resource "tornado" do
-    url "https://files.pythonhosted.org/packages/f8/f1/3173dfa4a18db4a9b03e5d55325559dab51ee653763bb8745a75af491286/tornado-6.5.5.tar.gz"
-    sha256 "192b8f3ea91bd7f1f50c06955416ed76c6b72f96779b962f07f911b91e8d30e9"
+    url "https://files.pythonhosted.org/packages/64/2b/8ff2b41620cbba0eeb0862fed21dcaa5a2ad36c6dd9bb465f9ff7a147be2/tornado-6.6.1.tar.gz"
+    sha256 "28e6311402af59c8b02e3fa0f5e7d8eb465b25081381803b127d97e6a4395d5a"
   end
+
+  allow_network_access! [:build, :test]
 
   def install
     virtualenv_install_with_resources
@@ -31,19 +33,16 @@ class Snakeviz < Formula
   test do
     require "cgi"
     system bin/"snakeviz", "--version"
-    system "python3.14", "-m", "cProfile", "-o", "output.prof", "-m", "cProfile"
+    system python3, "-m", "cProfile", "-o", "output.prof", "-m", "cProfile"
 
     port = free_port
 
     output_file = testpath/"output.prof"
 
-    pid = fork do
-      exec bin/"snakeviz", "--port", port.to_s, "--server", output_file
+    with_test_process(bin/"snakeviz", "--port", port.to_s, "--server", output_file, signal: "HUP") do
+      sleep 3
+      output = shell_output("curl -s http://localhost:#{port}/snakeviz/#{ERB::Util.url_encode output_file}")
+      assert_match "cProfile", output
     end
-    sleep 3
-    output = shell_output("curl -s http://localhost:#{port}/snakeviz/#{ERB::Util.url_encode output_file}")
-    assert_match "cProfile", output
-  ensure
-    Process.kill("HUP", pid)
   end
 end

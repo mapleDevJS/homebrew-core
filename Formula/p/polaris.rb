@@ -1,24 +1,30 @@
 class Polaris < Formula
   desc "Validation of best practices in your Kubernetes clusters"
   homepage "https://www.fairwinds.com/polaris"
-  url "https://github.com/FairwindsOps/polaris/archive/refs/tags/10.1.7.tar.gz"
-  sha256 "82885a4b37c8eec82e01b7b084671cb8fb99495c259b500fc5398a40d60241d4"
+  url "https://github.com/FairwindsOps/polaris/archive/refs/tags/v10.2.8.tar.gz"
+  sha256 "e347e6d85602439c9468ba23abb4d11269abed33449e4001037935ad97b943da"
   license "Apache-2.0"
   head "https://github.com/FairwindsOps/polaris.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "db8707ab71fca149fe4d9ee290881580b90102fa52c195b075ae538658b54820"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cee5f1db300430a319aade9ac9dcdc54d99d8c3c8ed3be006a71beef6866e200"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d08138035e659b5d9681978820874a3b785dca7380c16752b79f1850ad0a4db3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "450625d9e8b6e4276243e1335701eed8af1d14a6a22d9198446da76f3c3df14e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "93cdabcc4cb5f0fd996cffcc3c07f16d83a5eeeed16559faf60c5914179f959a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "dbacdd56665fb203f05063e356417bccfc59901bbc692638d171be8e186be363"
+    manifest_sha256 "3ec6de218f4e6dc19d8c214aaf080c2d08af7ab7c9112e1c9ba9b1bb9c6dc800"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7b2bdc23aa7a864af0066ba57fbc09ae8f552e0b57d11a65ce21951d7e17a969"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "4de59bfbcbb3851bc204fe6fdf0c84109be6abe52ac61e1c9dde68fed0608fc0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cc9fd150f8532073aaf4cc2d23ba8aed4c55db63c35dbd29e0e7381417d8c2af"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "02dbb1f1788c6566427e0eac613700fda4e21c939a45c4aa4d277b77d59de61b"
+    sha256 cellar: :any,                 x86_64_linux:      "77b678d2cf7a90d59d93082c486adcb1ea837dcee04f3f620fa753c6c381e2fc"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.Version=#{version} -X main.Commit=#{tap.user}"
+    ldflags = "-X main.Version=#{version} -X main.Commit=#{tap.user}"
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"polaris", shell_parameter_format: :cobra)

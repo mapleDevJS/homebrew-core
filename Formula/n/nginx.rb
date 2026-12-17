@@ -3,10 +3,10 @@ class Nginx < Formula
   homepage "https://nginx.org/"
   # Use "mainline" releases only (odd minor version number), not "stable"
   # See https://www.nginx.com/blog/nginx-1-12-1-13-released/ for why
-  url "https://nginx.org/download/nginx-1.29.7.tar.gz"
-  sha256 "673f8fb8c0961c44fbd9410d6161831453609b44063d3f2948253fc2b5692139"
+  url "https://nginx.org/download/nginx-1.31.11.tar.gz"
+  sha256 "70a9423c0adb82c6092ce2aed7b724c0fb5a50ca15749b1be36f5d76eb19915e"
   license "BSD-2-Clause"
-  compatibility_version 3
+  compatibility_version 16
   head "https://github.com/nginx/nginx.git", branch: "master"
 
   livecheck do
@@ -15,15 +15,15 @@ class Nginx < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "d07786c9045bb442caefda590a58b69e7bfa060603e9ac0018471906863994d0"
-    sha256 arm64_sequoia: "21bbba39cd73532cabb7af43f088a34ae80379e8a779f16361ca37a353854503"
-    sha256 arm64_sonoma:  "ee0c61a9c921ceff8dd3cef6f5d4791dab4d9318b27473940b1feba60cd1b91a"
-    sha256 sonoma:        "910aa8b00887516a4b9d52476a3d222f479d66a3c3f8c4c229477252f5a3f2e0"
-    sha256 arm64_linux:   "c1dbe50a38d0673b7e98dd1a1c297ab99fde27ea34239bacf7deaba4ad166ddd"
-    sha256 x86_64_linux:  "48758f76ee93444bf426bc72e8e56d0cb6d2e6d99969ba64ba0ec7a4cfccc9e0"
+    manifest_sha256 "b43adc991da60642ee304d37d44e782fbdbc3b8bd80e1a7deaafa9b76e202192"
+    sha256 arm64_golden_gate: "286a07f09ee4f5bd556c6a638d8fd66943615f82551cce19c841d63eb6627a3b"
+    sha256 arm64_tahoe:       "49b395ff82ebf72ba8f9515aebdfe91d810ac7d546fffe761b61d0294c88eb6b"
+    sha256 arm64_sequoia:     "00cb7cc0086a1d318740b84020207177dc7c2a92783422732c535a9869c153ec"
+    sha256 arm64_linux:       "add9c1eac69363feac203709a44f44dde923c3783dfa6f6ce9b4938bfa924b30"
+    sha256 x86_64_linux:      "bc92f70ed39143a3f2c959571cf39714cb91ebace85537b20371f851df07f761"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
 
   uses_from_macos "xz" => :build
@@ -32,6 +32,12 @@ class Nginx < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  # Allow broken symlink to be created by post install
+  skip_clean "html"
+
+  # Test starts a local nginx server
+  allow_network_access! :test
 
   def install
     # keep clean copy of source for compiling dynamic modules e.g. passenger
@@ -44,11 +50,9 @@ class Nginx < Formula
       s.gsub! "    #}\n\n}", "    #}\n    include servers/*;\n}"
     end
 
-    openssl = Formula["openssl@3"]
-    pcre = Formula["pcre2"]
-
-    cc_opt = "-I#{pcre.opt_include} -I#{openssl.opt_include}"
-    ld_opt = "-L#{pcre.opt_lib} -L#{openssl.opt_lib}"
+    openssl = dep("openssl")
+    cc_opt = "-I#{formula_opt_include("pcre2")} -I#{openssl.opt_include}"
+    ld_opt = "-L#{formula_opt_lib("pcre2")} -L#{openssl.opt_lib}"
 
     args = %W[
       --prefix=#{prefix}
@@ -109,33 +113,21 @@ class Nginx < Formula
     else
       man8.install "man/nginx.8"
     end
-  end
 
-  def post_install
-    (etc/"nginx/servers").mkpath
+    touch (etc/"nginx/servers").mkpath/".keepme"
     (var/"run/nginx").mkpath
 
     # nginx's docroot is #{prefix}/html, this isn't useful, so we symlink it
     # to #{HOMEBREW_PREFIX}/var/www. The reason we symlink instead of patching
     # is so the user can redirect it easily to something else if they choose.
-    html = prefix/"html"
-    dst = var/"www"
+    libexec.install prefix/"html"
+    prefix.install_symlink var/"www" => "html"
+  end
 
-    if dst.exist?
-      rm_r(html)
-      dst.mkpath
-    else
-      dst.dirname.mkpath
-      html.rename(dst)
+  post_install_steps do
+    unless_path_exists "{{var}}/www" do
+      move "{{libexec}}/html", "{{var}}/www"
     end
-
-    prefix.install_symlink dst => "html"
-
-    # for most of this formula's life the binary has been placed in sbin
-    # and Homebrew used to suggest the user copy the plist for nginx to their
-    # ~/Library/LaunchAgents directory. So we need to have a symlink there
-    # for such cases
-    sbin.install_symlink bin/"nginx" if rack.subdirs.any? { |d| d.join("sbin").directory? }
   end
 
   def caveats

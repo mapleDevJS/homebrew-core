@@ -1,25 +1,17 @@
 class Nedit < Formula
   desc "Fast, compact Motif/X11 plain text editor"
   homepage "https://sourceforge.net/projects/nedit/"
-  url "https://downloads.sourceforge.net/project/nedit/nedit-source/nedit-5.7-src.tar.gz"
-  sha256 "add9ac79ff973528ad36c86858238bac4f59896c27dbf285cbe6a4d425fca17a"
+  url "https://downloads.sourceforge.net/project/nedit/nedit-source/nedit-5.8.1-src.tar.gz"
+  sha256 "17d4e3833c7066bea6be3ace5b1563d799a9eb48d8630c46d8bcefbaed49d74f"
   license "GPL-2.0-or-later"
-  revision 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:    "63e38eb761dcd2a048f2cb5dcb614fcfb7c5e89b66883316628c95eeec52e35d"
-    sha256 cellar: :any,                 arm64_sequoia:  "a4e7775080f68b28a71f10c696a4a57c347d4f6620dde7e033bb3c5083db4250"
-    sha256 cellar: :any,                 arm64_sonoma:   "8f6e94981bc35788dba9284a2313b48003f8a6bb10b26f15ee4dc2f20c4ecba5"
-    sha256 cellar: :any,                 arm64_ventura:  "2ce67e319d75468e209d20d306cb6c3dcacea83feafd8114902273b1cb4b3344"
-    sha256 cellar: :any,                 arm64_monterey: "9ee06ab3c8df64e26b87d80ac63acfff12ce97286ce115f2fc8882b3e4c88605"
-    sha256 cellar: :any,                 arm64_big_sur:  "e81454f55e5a3b396abe741f65a4a2600d18e93301385edd3481d8d55cee20c0"
-    sha256 cellar: :any,                 sonoma:         "8422e83c7f1428b1188a85db7c86ede8660169ebe97c14728a45a7428908d7a7"
-    sha256 cellar: :any,                 ventura:        "4a0ede3b87a97df3bb77ef2ffaac6632cb6f3834c1208cf9c076c0b3eda751c4"
-    sha256 cellar: :any,                 monterey:       "97501b6d060c2da91ce81ff637fc9898e5f3696c0ca6005ea862d5cf3b9b59f6"
-    sha256 cellar: :any,                 big_sur:        "d39ce752a03c79732c908a3cbe93df61f413a12126f764e7e1c3d71f4106f701"
-    sha256 cellar: :any,                 catalina:       "c726811764a5d12465d4c11b273229482af935921df472f6d083a27e34b39b3f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "55378caed6582cb7f9dc529539d45ec7195c4ef042eca0d152d76663c60af47a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "cd75a55df6025af2525c13fb2657d74632fac30c2d813eda1d07ae1eea146ffa"
+    manifest_sha256 "2d02e18305d5a784f485e9741645feb2b2522a8dde3b0835f4f900f468abaa21"
+    sha256 cellar: :any, arm64_golden_gate: "bbc79c190c25002dc961691dc5d96224326c2ef57bdb6d3f174861b967cf01ea"
+    sha256 cellar: :any, arm64_tahoe:       "47ace151655ef0f93cb34997782a66940747c649a23bd9029eea941f4f93cdba"
+    sha256 cellar: :any, arm64_sequoia:     "ddbc911ffc162c5b889bf2f023eb2cea669004275d468a980d365e08755b4171"
+    sha256 cellar: :any, arm64_linux:       "f7f3af92c979c1a1674f87d65457c578ab05d4c1a56fe1af82a91fc27233a558"
+    sha256 cellar: :any, x86_64_linux:      "45ba7971a8bb50f935de56473febc9591603c2afc30fafa20b56ccff18f73802"
   end
 
   depends_on "libice"
@@ -32,6 +24,8 @@ class Nedit < Formula
   depends_on "openmotif"
 
   uses_from_macos "bison" => :build
+
+  deny_network_access!
 
   def install
     os = OS.mac? ? "macosx" : OS.kernel_name.downcase

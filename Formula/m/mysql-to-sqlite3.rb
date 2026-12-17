@@ -2,33 +2,41 @@ class MysqlToSqlite3 < Formula
   include Language::Python::Virtualenv
 
   desc "Transfer data from MySQL to SQLite"
-  homepage "https://github.com/techouse/mysql-to-sqlite3"
-  url "https://files.pythonhosted.org/packages/e9/a3/86a1d09b7fa439fb8b0ae2366a193f71a5abe47904f8da7e110923fd83a0/mysql_to_sqlite3-2.5.6.tar.gz"
-  sha256 "d0d0e3cc6d8749eff0a0fcbd955d55b980f689baa20d5690849036ac8b7ca3ac"
+  homepage "https://techouse.github.io/mysql-to-sqlite3/"
+  url "https://files.pythonhosted.org/packages/bb/6d/b54e03a421bb7fe15ca46bcd432bd843007e4d8ab4a3db484b87b6b9b964/mysql_to_sqlite3-2.6.1.tar.gz"
+  sha256 "6966d3ed22b7a981303c87b8692449f81cea1a1f7405b28588a10043d55fe148"
   license "MIT"
+  revision 1
   head "https://github.com/techouse/mysql-to-sqlite3.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bdb0d813141aff75fd42857d899e5081d7294754f8a3c4f62e69ba4f1ad4ce89"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "92c85ab67d9cba7c8509ee97d3a8b33bb32a4e40a77cb7a07f422e150e0565fa"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cb1e52afa8b16905c6b4dfe51776faa8498298de491bcddd9a2fe930f531bb58"
-    sha256 cellar: :any_skip_relocation, sonoma:        "925f32f08e50b67695f8f08b9933d19bc53d08ebd24d3c60f069fc810d953f4b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0982f4eb2fb936dc48b9a25bd3f09b875fb799eea8f145d05a6cb8c9df632003"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9e7296cb7a477e35100f43fdd2771b1cb709c565001355a9c99ceff4d7e2f697"
+    manifest_sha256 "c4f85013639fc6433fbbdb7231c9139bd14709510bd49c100ace4a8394f882dd"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "fd86bee03ef39490931b67755798ac84579c4aced133aa9c8759812eb520de8c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "44da317d2fa5a2c070dc7043ea963d0c90c4ee56e2ebe9809ac7ee5458301f9c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "28fc6f750942efe84c2e283fc320bad2c7ee46ccccecf0c58a6233b557112b17"
+    sha256 cellar: :any,                 arm64_linux:       "60a6d53dbafeac4de7c1001c9c85cf94830dde791a149e13a11c35a284bf920c"
+    sha256 cellar: :any,                 x86_64_linux:      "71928c2c354ab8a2acbb5bba62c1254b9a80cbdaebc8aa84b08748d1ebd06947"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   uses_from_macos "sqlite"
 
   resource "click" do
-    url "https://files.pythonhosted.org/packages/3d/fa/656b739db8587d7b5dfa22e22ed02566950fbfbcdc20311993483657a5c0/click-8.3.1.tar.gz"
-    sha256 "12ff4785d337a1bb490bb7e9c2b1ee5da3112e94a8622f26a6c77f5d2fc6842a"
+    url "https://files.pythonhosted.org/packages/c7/0e/7fa0ef50764b67090eca4114772a2abf8b6148198475e54c660b97caeee6/click-8.5.0.tar.gz"
+    sha256 "ba0d2089de75ea0310e2dde03160e6ca10009947fb95a182f9b54021bb272e34"
   end
 
   resource "mysql-connector-python" do
-    url "https://files.pythonhosted.org/packages/6f/6e/c89babc7de3df01467d159854414659c885152579903a8220c8db02a3835/mysql_connector_python-9.6.0.tar.gz"
-    sha256 "c453bb55347174d87504b534246fb10c589daf5d057515bf615627198a3c7ef1"
+    url "https://files.pythonhosted.org/packages/f2/ce/a53b169388f8c6a595cfa9a653138381f3afef1d2af60f5c1972d015f52f/mysql_connector_python-26.7.0.tar.gz"
+    sha256 "d8ff5ee236ea46661ee639336323e124ed868e37f3ea991bdc5de5a146f39fd5"
+
+    # Apply Fedora patch to support OpenSSL 4 / Python 3.15
+    # https://src.fedoraproject.org/rpms/mysql-connector-python/blob/rawhide/f/mysql-connector-python-python315-ssl.patch
+    patch :p2 do
+      file "Patches/mysql-connector-python/mysql-connector-python-python315-ssl.patch"
+      type :unofficial
+    end
   end
 
   resource "python-dateutil" do
@@ -37,8 +45,8 @@ class MysqlToSqlite3 < Formula
   end
 
   resource "python-slugify" do
-    url "https://files.pythonhosted.org/packages/87/c7/5e1547c44e31da50a460df93af11a535ace568ef89d7a811069ead340c4a/python-slugify-8.0.4.tar.gz"
-    sha256 "59202371d1d05b54a9e7720c5e038f928f45daaffe41dd10822f3907b937c856"
+    url "https://files.pythonhosted.org/packages/d8/ca/5740963aa82f2c9dd025d71f1b6cce2159545f9e60dcb86a447d1cf92252/python_slugify-9.1.0.tar.gz"
+    sha256 "3f02e8a0639c61e37eca5a783aae09112796d15d331ee3d5372241b61ee05f1c"
   end
 
   resource "pytimeparse2" do
@@ -47,8 +55,8 @@ class MysqlToSqlite3 < Formula
   end
 
   resource "simplejson" do
-    url "https://files.pythonhosted.org/packages/41/f4/a1ac5ed32f7ed9a088d62a59d410d4c204b3b3815722e2ccfb491fa8251b/simplejson-3.20.2.tar.gz"
-    sha256 "5fe7a6ce14d1c300d80d08695b7f7e633de6cd72c80644021874d985b3393649"
+    url "https://files.pythonhosted.org/packages/f1/e3/1cc7dbf4deebc16e9dc42db37f473b5b612d021eb10e69974be308425171/simplejson-4.1.2.tar.gz"
+    sha256 "6ae4186f90362e9c03c80a1cd5062a20f3a11ac9d391f7ee0ef0701a0e2b7394"
   end
 
   resource "six" do
@@ -57,8 +65,8 @@ class MysqlToSqlite3 < Formula
   end
 
   resource "sqlglot" do
-    url "https://files.pythonhosted.org/packages/d7/ae/afee950eff42a9c8ceab4a2e25abfeaa8278c578f967201824287cf530ce/sqlglot-30.1.0.tar.gz"
-    sha256 "7593aea85349c577b269d540ba245024f91464afdcf61c6ef7765f4691c46ef8"
+    url "https://files.pythonhosted.org/packages/e4/73/5b5ce3e23b3ded3ea1986c2c2991217460d5fd5161b3e00a8425f5dcb8a3/sqlglot-30.18.0.tar.gz"
+    sha256 "e57e1b205e341979d1df5b1212c1435c598a0437e4619e3f428b15d5bc3a5cc6"
   end
 
   resource "tabulate" do
@@ -72,9 +80,11 @@ class MysqlToSqlite3 < Formula
   end
 
   resource "tqdm" do
-    url "https://files.pythonhosted.org/packages/09/a9/6ba95a270c6f1fbcd8dac228323f2777d886cb206987444e4bce66338dd4/tqdm-4.67.3.tar.gz"
-    sha256 "7d825f03f89244ef73f1d4ce193cb1774a8179fd96f31d7e1dcde62092b960bb"
+    url "https://files.pythonhosted.org/packages/0d/ea/b2a5bd54b28a324dae8211928b2d730b6547500342c7e6c6dea08bd0a485/tqdm-4.70.1.tar.gz"
+    sha256 "cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4"
   end
+
+  allow_network_access! [:build, :test]
 
   def install
     virtualenv_install_with_resources

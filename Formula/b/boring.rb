@@ -1,33 +1,39 @@
 class Boring < Formula
   desc "Simple command-line SSH tunnel manager that just works"
-  homepage "https://github.com/alebeck/boring"
-  url "https://github.com/alebeck/boring/archive/refs/tags/v0.12.0.tar.gz"
-  sha256 "3d256a1b9bc8af30782377fafd8fa04c9d7d5bd8141b7a66ededfcd551876a76"
+  homepage "https://alebeck.github.io/boring/"
+  url "https://github.com/alebeck/boring/archive/refs/tags/v0.18.3.tar.gz"
+  sha256 "3312fd5730bf31d9cf2bd38d9ebb8d0136f20f96d02a42e5bb0eb28512be4b1f"
   license "MIT"
   head "https://github.com/alebeck/boring.git", branch: "main"
 
   no_autobump! because: :bumped_by_upstream
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "82d7a181b1bcb7115556412c386c6618cd0008c9d0f29d57797765651544e2c9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "82d7a181b1bcb7115556412c386c6618cd0008c9d0f29d57797765651544e2c9"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "82d7a181b1bcb7115556412c386c6618cd0008c9d0f29d57797765651544e2c9"
-    sha256 cellar: :any_skip_relocation, sonoma:        "46b81c339e326c67b686284c304b3813783cef478e7f17ef3d5fdf90cbff8d25"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6a76d714a17e63ca3cd1edc43ddad69dc984a419d4eb4809f8bfd3cd55283b0c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7aca59fda3df3f2d38b1e6b3d790abaa95aefe4476235929a29717ebb0f29cf2"
+    manifest_sha256 "8ac5a6034e8773d51a5af30c1e56bc332b0492c4f70e8f387c8faa742a6c73f0"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8b3575ca05245970a3e05d3a2f4059696da0eff9de90027af73f632e42c42880"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8b3575ca05245970a3e05d3a2f4059696da0eff9de90027af73f632e42c42880"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8b3575ca05245970a3e05d3a2f4059696da0eff9de90027af73f632e42c42880"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ed12258ffaadb642fe2257f8a516b5d5ec4a249ade5c3b62848bd0ed40586d75"
+    sha256 cellar: :any,                 x86_64_linux:      "d91c483315980d76b9a111325cfc05bd81294356a2aa2e98c27ce2a2f1ae9ebd"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/alebeck/boring/internal/buildinfo.Version=#{version}"
+    ldflags = "-X github.com/alebeck/boring/internal/buildinfo.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:), "./cmd/boring"
 
     generate_completions_from_executable(bin/"boring", "--shell")
   end
 
-  def post_install
-    quiet_system "killall", "boring"
+  post_install_steps do
+    terminate_process "boring", must_succeed: false
   end
 
   test do
@@ -41,6 +47,8 @@ class Boring < Formula
       host = "dev-server"
     TOML
 
+    # Keep the daemon socket inside testpath, the only place the test sandbox allows unix sockets
+    ENV["BORING_SOCK"] = testpath/"boringd.sock"
     assert_match "dev   9000   ->  localhost:9000  dev-server", shell_output("#{bin}/boring list")
   end
 end

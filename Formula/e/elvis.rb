@@ -1,8 +1,8 @@
 class Elvis < Formula
   desc "Erlang Style Reviewer"
   homepage "https://github.com/inaka/elvis"
-  url "https://github.com/inaka/elvis/archive/refs/tags/5.0.2.tar.gz"
-  sha256 "a8dd3aa92da9f7a12314d3bde9241383b583f2fe5eca77c2bae477f725d2277a"
+  url "https://github.com/inaka/elvis/archive/refs/tags/6.0.1.tar.gz"
+  sha256 "f5df9d5dd9aac9830e7c3dd4a5f0fc3cbc519c139980b8b8dd4736433e98ffa1"
   license "Apache-2.0"
   head "https://github.com/inaka/elvis.git", branch: "master"
 
@@ -12,16 +12,22 @@ class Elvis < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1cf87c68bb955d1b9d65bbb1b2732053486e7148ae8a3908ba28831da6efbfba"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "13bf8e6b24e90e901a6e41afd5df15218f4957fd0bb343dabfc09cd563ffc527"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "db41f1ab4748593ea1737c6ea31ee51f626d17efc0f3ce610fc6b583b02ea143"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d02766dbc8b1f777fd2301ce80a3ead1fa54885863ed955993109b6a47db15f3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f621b6628aac44d90e702ac097f6762f4f7a424bfcde477ef13209d076adcc99"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "dafc70374b5bd621925cd7cb28e51b8398cfdbcfcdeae6339a38cf6c6da16c2e"
+    manifest_sha256 "a959f5c1146a3e33c11857950c5189e01c4d957bfe8dfaf9f03dcd7ef0251a28"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b9d53ec317b16e7562497d9fb21005bc5ce7e8e0c40e86b277fafaeff2d3fc3f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0f59b046b0749bb3821c26f500c2bcc5c7d09a2c437a109d24c3b1c75aa729c6"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "54dc47e7c8fc03c3f1008dd9d8d3a012f97830dff3cbe0ff14331e56db7bcdc8"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "c63de3451b3f3d84c35727d42b441647068fabc875ca8acdaf3c10d9112d4d9d"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "eb72399dcf57f8731535501cfcd63413b652ff553612698be56364ec5e05ee55"
   end
 
   depends_on "rebar3" => :build
   depends_on "erlang"
+
+  deny_network_access!
+
+  def fetch
+    system "rebar3", "get-deps"
+  end
 
   def install
     system "rebar3", "escriptize"

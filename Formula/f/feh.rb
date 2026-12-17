@@ -1,9 +1,10 @@
 class Feh < Formula
   desc "X11 image viewer"
   homepage "https://feh.finalrewind.org/"
-  url "https://feh.finalrewind.org/feh-3.11.4.tar.bz2"
-  sha256 "0f689c8e48b1ca662e0b44af61c020b1f26135aa898dc4ff5928e2f630917cb6"
+  url "https://feh.finalrewind.org/feh-3.13.1.tar.bz2"
+  sha256 "785cd3bf51e05f6bb86ab0d649b7ed20e31892eb635bc5a25c963bf934088445"
   license "MIT-feh"
+  compatibility_version 1
 
   livecheck do
     url :homepage
@@ -11,12 +12,12 @@ class Feh < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "ed136a967a5d08e8bead729065b3f10d04bbe02ede5b5e11a053516330c2f039"
-    sha256 arm64_sequoia: "65822c97678d0a141c09ca19852d7a6cedbefaaba064d2e4c9cce8adf2110d0f"
-    sha256 arm64_sonoma:  "6a54dca81dabf5846eaaf9f1f4d6ae0c7f90cd012aebca0595d7e00613cd7999"
-    sha256 sonoma:        "e04586f092a3b6285b92253909ceb2fea0477706449c6803c77380a9d18fd417"
-    sha256 arm64_linux:   "1a261a8e42b08b33dd9d89f68ed5473ea5c2fb29463aaea635a0317e1005fbf9"
-    sha256 x86_64_linux:  "ae71827e2402f521fe6655b2a2e5f2c3609a1f8db589f62c6a45aeacff9299e6"
+    manifest_sha256 "7b8143b449763e4590887816309579177ca9c3e894dc0b69dc0fa379a897939e"
+    sha256 arm64_golden_gate: "360d1466646f27866e144c886dca69a4a568d1b75e1cbf05c672329ae91e1c91"
+    sha256 arm64_tahoe:       "46ef1f9f762e8bd2ba0077408ba00e5e952eaebb72167940e830501931e3a66d"
+    sha256 arm64_sequoia:     "913591bd7662f4d6097be1fb66255af9f912bd79a0c9e5fa1cb4be2a9494f3b3"
+    sha256 arm64_linux:       "8181d653eba7264cdaa72786f735fac24aa30e3d841a3326debcdc9770f37d6a"
+    sha256 x86_64_linux:      "d45fb5284f44125499f4a0dd2aa2184c7bdf28b3b91564c17d8bacf878fa603a"
   end
 
   depends_on "imlib2"
@@ -27,6 +28,8 @@ class Feh < Formula
   depends_on "libxt"
 
   uses_from_macos "curl"
+
+  deny_network_access!
 
   def install
     system "make", "PREFIX=#{prefix}", "verscmp=0", "exif=1"

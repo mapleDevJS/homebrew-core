@@ -1,32 +1,25 @@
 class Fastga < Formula
   desc "Pairwise whole genome aligner"
   homepage "https://github.com/thegenemyers/FASTGA"
+  url "https://github.com/thegenemyers/FASTGA/archive/refs/tags/v1.5.2.tar.gz"
+  sha256 "7e8374a79445165f63a3104040f7d87271c2742b4ebc0fbc35f9231dc306e2f6"
   license all_of: ["BSD-3-Clause", "MIT"]
   head "https://github.com/thegenemyers/FASTGA.git", branch: "main"
 
-  stable do
-    url "https://github.com/thegenemyers/FASTGA/archive/refs/tags/v1.5.tar.gz"
-    sha256 "c12e8f54ff69f76e872a8878a5a2e68c4a7bce18f91e246d2e06b21871477a0e"
-
-    # Backport fix for bad free()
-    patch do
-      url "https://github.com/thegenemyers/FASTGA/commit/6de7b91e6ee92ff3973af63255e51f08d9f77e35.patch?full_index=1"
-      sha256 "3cf4c88286b7fe37fa3305c819b80aacb094da97cb30b8c227c62b7b79c0d1b0"
-    end
-  end
-
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "dc7e3ef73e130726949e4e4634d3bd7aa78d1fb22c5fd9bde34123417ced18b4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fc1497b72cdebea582d06375aa7ececc525046644bf998556ca6079c059599aa"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "24ad4e0719c6e0989bde3418e81a4d351ff23e777a031f097366a26b9134614f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "93ff80dce20906e24e09a813db8d110535e3e6c7ea7bfdd140023ab14dfb3d58"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "af70dcfdb57ed0d5da744ff2b4e436eda1a41d0c0280d0f173cd78b711393091"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "483d64fefe5df9f673614f9b122cd4326a3af4742780a03021ee3937cc1bce1f"
+    manifest_sha256 "90cd345eb922508a3df93626ca2382ec101e6008685465b3ac0e4a8bfd232588"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "177877f3ed9df790192df3e5dae03417d061cb7a32786fc34fc3c096bc9ed640"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0ae5f59a5c720e29ac44b586975e91fa99b3d41777753c6cb21243958e7d7db4"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "fdfd0efab9ef32081bc91f33a78ced0385f4a2f497c36c3450260f8c37534959"
+    sha256 cellar: :any,                 arm64_linux:       "18c3a2c46c52bc28d6738a642306fb41e2f269ace20a0413c9a05d82760ad20c"
+    sha256 cellar: :any,                 x86_64_linux:      "9e7c9dfbce4ba7fb07aa47c65ba4ff7f3b80307533fa2ea426be73e59b4262ad"
   end
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     bin.mkpath

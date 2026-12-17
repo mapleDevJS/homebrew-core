@@ -1,18 +1,18 @@
 class PostgresLanguageServer < Formula
   desc "Language Server for Postgres"
   homepage "https://pg-language-server.com/"
-  url "https://github.com/supabase-community/postgres-language-server/archive/refs/tags/0.22.1.tar.gz"
-  sha256 "2f6891c32d85e52fea11645b273670f99bade9ebf6b90f2a90eb4c3560a38969"
+  url "https://github.com/supabase-community/postgres-language-server/archive/refs/tags/0.28.2.tar.gz"
+  sha256 "738f169880dffae0c219c88b5c2dae3d2b79fca147e4804f4f4d3362d210afcd"
   license "MIT"
   head "https://github.com/supabase-community/postgres-language-server.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a537e0821c71ea60d362e82fb2e1d994a2cc7ef2ab1a407243e82e028b336bc8"
-    sha256 cellar: :any,                 arm64_sequoia: "aa4a513a516e86673f67a70caa82b5cb813f564d2d441009a7da219351ecf445"
-    sha256 cellar: :any,                 arm64_sonoma:  "774827907bbd4cc013c5fe7e463d6316ec48a221204c66e9a54615b5496d2cd9"
-    sha256 cellar: :any,                 sonoma:        "1388a1fc1ea0c1f710f9bdb9648a4cb188696fd514137b65915a1ce21f23f3a6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3119fe0190eb7a3a80eeded39900c1a4e632b4f23919b72b0f3df06d422dd31c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "61a0bcff6656e26c54002584a89f86dffb42456340b09227e2bca1847e951d61"
+    manifest_sha256 "8145c2ee4a65fe52ffac4160c836f57175d695b222b36ed25702a2e27e2690e9"
+    sha256 cellar: :any, arm64_golden_gate: "148e9bcf6dea74b59138c694409424846a8f6e7edbc19a6b376e72492b520b9c"
+    sha256 cellar: :any, arm64_tahoe:       "3817d7842961d5442d57dc11f2a38831b9b1403bc79222652af11f0ea1e73b8d"
+    sha256 cellar: :any, arm64_sequoia:     "03de79694525f082a47b9c52dc33ef5e3b1a7841634aa2e5f89bbb4b7c7feaa5"
+    sha256 cellar: :any, arm64_linux:       "c6313684b9394ecd6eb308fa818aca5f29de61eaa62778839f0969247258d5f7"
+    sha256 cellar: :any, x86_64_linux:      "e31396321e8b62c4838ecbe118483a4008b3da10f0306ae0f2ada29e4df519e9"
   end
 
   depends_on "llvm" => :build
@@ -22,9 +22,15 @@ class PostgresLanguageServer < Formula
   depends_on "tree-sitter-cli" => :build
   depends_on "libpg_query"
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     ENV["PGLS_VERSION"] = version.to_s
-    ENV["LIBPG_QUERY_PATH"] = Formula["libpg_query"].opt_prefix
+    ENV["LIBPG_QUERY_PATH"] = formula_opt_prefix("libpg_query")
     system "cargo", "install", *std_cargo_args(path: "crates/pgls_cli")
   end
 

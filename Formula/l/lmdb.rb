@@ -1,8 +1,9 @@
 class Lmdb < Formula
   desc "Lightning memory-mapped database: key-value data store"
-  homepage "https://www.symas.com/symas-embedded-database-lmdb"
-  url "https://git.openldap.org/openldap/openldap/-/archive/LMDB_0.9.35/openldap-LMDB_0.9.35.tar.bz2"
-  sha256 "98e28ab0a5c23fb2eb8ad12c12d7ad5fc5e4c3563f41d0b91e9420a075974d6f"
+  homepage "https://www.symas.com/lmdb.php"
+  url "https://git.openldap.org/openldap/openldap/-/archive/LMDB_1.0.4/openldap-LMDB_1.0.4.tar.bz2"
+  mirror "https://ftp2.osuosl.org/pub/blfs/conglomeration/LMDB/openldap-LMDB_1.0.4.tar.bz2"
+  sha256 "844c2417d258d4a525fa8072631e597366d819427d4f4a3ba949cba0b908fc3e"
   license "OLDAP-2.8"
   version_scheme 1
   compatibility_version 1
@@ -14,30 +15,31 @@ class Lmdb < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ff8ea47014d75d42bf16d283dadd6b342953175fda71ec580cba3751ffbf14c9"
-    sha256 cellar: :any,                 arm64_sequoia: "5fd57c67d053246fc8f47f996feb06226fb6532f7ee474b4e4ed125b4b647b85"
-    sha256 cellar: :any,                 arm64_sonoma:  "7f3c10a0579bd56cc9d0d73ca40c908ab67c9c428e1e4357b3610da9359e46d5"
-    sha256 cellar: :any,                 sonoma:        "74efd6cfd1355ccd8f1ea00232c9a163b939999fb209fc04111f622c9a59231b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "438f6fde81f43d28c4774ab7e5bfcc907c5c2093b5fdf636aa3ef4e4af75adb3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "aedd3488e577959f8e83ad4d26329e3d5c878e3c6be837d5d09ae7e5012756ff"
+    manifest_sha256 "785250ca626ee26a096dfef60e14bea12d0f7d1c7595d6fd9f53f8c6d5cae19c"
+    sha256 cellar: :any, arm64_golden_gate: "ad0ca4903beec482644cd667eecc75f4bdd509a45093f49631856c28c7fa3a65"
+    sha256 cellar: :any, arm64_tahoe:       "3cdc7105a482e91ca92549fef002c40a021afe6c60e4f09414ad3f64fc0430c9"
+    sha256 cellar: :any, arm64_sequoia:     "4878a8057e2ec8d74aaad8b82a90e5caab03db9cd308c60af1601814b26d71fc"
+    sha256 cellar: :any, arm64_linux:       "ec2ba68b9d96b3c0e257b222ef2ff0c4b575b08af919d947745aff2801d1b3c1"
+    sha256 cellar: :any, x86_64_linux:      "3e757a532201c260b340692d720658395aa0193f11fb78ddebbf0cb88696704f"
   end
 
   depends_on "pkgconf" => :test
 
+  deny_network_access!
+
   def install
     cd "libraries/liblmdb" do
       args = []
-      args << "SOEXT=.dylib" if OS.mac?
+      if OS.mac?
+        args << "SOEXT=.dylib"
+        # Apple's ld has no -soname; upstream suggests this alternative in the Makefile
+        args << "VERSION_OPT=-Wl,-compatibility_version,$(LIBVER) -Wl,-current_version,$(VEREXT)"
+      end
       system "make", *args
       system "make", "install", *args, "prefix=#{prefix}"
     end
 
-    (lib/"pkgconfig/lmdb.pc").write pc_file
-    (lib/"pkgconfig").install_symlink "lmdb.pc" => "liblmdb.pc"
-  end
-
-  def pc_file
-    <<~EOS
+    (lib/"pkgconfig/lmdb.pc").write <<~PC
       prefix=#{opt_prefix}
       exec_prefix=${prefix}
       libdir=${prefix}/lib
@@ -49,7 +51,8 @@ class Lmdb < Formula
       Version: #{version}
       Libs: -L${libdir} -llmdb
       Cflags: -I${includedir}
-    EOS
+    PC
+    (lib/"pkgconfig").install_symlink "lmdb.pc" => "liblmdb.pc"
   end
 
   test do

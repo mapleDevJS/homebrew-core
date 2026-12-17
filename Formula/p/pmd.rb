@@ -1,8 +1,8 @@
 class Pmd < Formula
   desc "Source code analyzer for Java, JavaScript, and more"
   homepage "https://pmd.github.io"
-  url "https://github.com/pmd/pmd/releases/download/pmd_releases%2F7.23.0/pmd-dist-7.23.0-bin.zip"
-  sha256 "d099c3b46e0cc6564d3dfeae02449b8e0f75ea2fb061f072273b39927204e1be"
+  url "https://github.com/pmd/pmd/releases/download/pmd_releases%2F7.30.0/pmd-dist-7.30.0-bin.zip"
+  sha256 "14fbf34dbcb51e895e27c33898cd6d7e9d028b1cc22ae23a5e8b100f7538446e"
   license "BSD-4-Clause"
 
   livecheck do
@@ -11,10 +11,13 @@ class Pmd < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "36bcf9c91a4fde5dc117ad670f961f90237b939885fb91d13c60b86356e16b4f"
+    manifest_sha256 "47b14fc76a3c3fa5f0779831a49f2b757a9f7558b656c1fcbf7b582b0498677e"
+    sha256 cellar: :any_skip_relocation, all: "95a5356eebfc2310c202e7adcc1a199b011809e47fad5c855b68a754b76f78dc"
   end
 
   depends_on "openjdk"
+
+  deny_network_access!
 
   def install
     rm Dir["bin/*.bat"]
@@ -23,7 +26,7 @@ class Pmd < Formula
   end
 
   test do
-    (testpath/"java/testClass.java").write <<~JAVA
+    (testpath/"java/BrewTestClass.java").write <<~JAVA
       public class BrewTestClass {
         // dummy constant
         public String SOME_CONST = "foo";

@@ -1,8 +1,8 @@
 class Ocp < Formula
   desc "UNIX port of the Open Cubic Player"
   homepage "https://stian.cubic.org/project-ocp.php"
-  url "https://stian.cubic.org/ocp/ocp-3.2.0.tar.xz"
-  sha256 "c2f6fe7edc89a2625ae22f88628f9bc294621cb49efaacb1cd42a4005920098a"
+  url "https://stian.cubic.org/ocp/ocp-3.5.0.tar.xz"
+  sha256 "914e6ed4ae7702fed569c72bac778ddec377150767c5942aa9aa491f08818eec"
   license "GPL-2.0-or-later"
   head "https://github.com/mywave82/opencubicplayer.git", branch: "master"
 
@@ -12,12 +12,14 @@ class Ocp < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "414fcd1dcc5e1a3fc03bcb53c0f3eec4044fd87b8df8bb1273f34540d73e9637"
-    sha256 arm64_sequoia: "40b1ae9d29fcf9bcb03a876451cbc1d06b8157aab4827b5faae29f8672f2b587"
-    sha256 arm64_sonoma:  "29a2049d72156bee3b6277264f48cb9491359caaa5cf1145496adf3ef035905f"
-    sha256 sonoma:        "17c7965a78768c612d9b836dc36904b9fc4b1985ceea69ae4945648a1429e365"
-    sha256 arm64_linux:   "94ab3e17dd820d8408243bed7b41d25a27ea6099139c19dfdbcb7b1c40d41fd6"
-    sha256 x86_64_linux:  "7f2e230299f3db23ac72465114fe0f74eb0693227c18a6ef73bcaeaf9c6f93a7"
+    manifest_sha256 "97e15dfd4f16fa9fe62827f0b98a0459cc2c50757568caf9d038057adb9e23ef"
+    sha256 arm64_golden_gate: "105092c94082b21c1afe42ce61818d95f2241cdd142ce7d8b6bd815d2a8d77b7"
+    sha256 arm64_tahoe:       "7f029bd8a9ea98c6a85482757e87978c7abdca9ac088ceda8b3b46d328815381"
+    sha256 arm64_sequoia:     "6500942cdd655aedbde7a7d187215bb8e5e0969a3073fe17c277ca6a92d4d0d6"
+    sha256 arm64_sonoma:      "5f3bd8bfdec82a2914ee872553fec8f45c705990b8b8d689553ef3f63b1af8d2"
+    sha256 sonoma:            "48f7c62aa7f0b6120c1171cd645766ba9180e439f21a88bbf8ecfa7997ed19d2"
+    sha256 arm64_linux:       "df9e75706cb63e6c3f0164bc70d671e399d2a3dcc5a0c13093961f230d1a10ba"
+    sha256 x86_64_linux:      "bc4e8d0a25baabe06d61d3c16cf3af0ea861341a5181536376648cc17d23abc1"
   end
 
   depends_on "pkgconf" => :build
@@ -30,6 +32,7 @@ class Ocp < Formula
   depends_on "game-music-emu"
   depends_on "jpeg-turbo"
   depends_on "libdiscid"
+  depends_on "libogg"
   depends_on "libpng"
   depends_on "libvorbis"
   depends_on "mad"
@@ -38,27 +41,24 @@ class Ocp < Formula
   uses_from_macos "bzip2"
   uses_from_macos "ncurses"
 
-  on_macos do
-    depends_on "libogg"
-  end
-
   on_linux do
     depends_on "util-linux" => :build # for `hexdump`
     depends_on "alsa-lib"
+    depends_on "opus"
     depends_on "zlib-ng-compat"
   end
 
-  # https://github.com/mywave82/opencubicplayer/blob/master/mingw/versionsconf.sh#L20
   resource "unifont" do
-    url "https://ftpmirror.gnu.org/gnu/unifont/unifont-17.0.03/unifont-17.0.03.tar.gz"
-    sha256 "9a26aa9adfa8eb1f91b0cd9b83e7f95ea9e14c6e85be71aa3ab0df5cb4e69c35"
+    url "https://ftpmirror.gnu.org/unifont/unifont-17.0.05/unifont-17.0.05.tar.gz"
+    sha256 "f287cffb26e22723aa36e6684869b0f3ff3bfb822c4b01008bd847911ec1b631"
+
+    livecheck do
+      url "https://raw.githubusercontent.com/mywave82/opencubicplayer/refs/heads/master/mingw/versionsconf.sh"
+      regex(/^UNIFONT_VERSION="(\d+(?:\.\d+)+)"$/i)
+    end
   end
 
-  # Fix clang parse failure for declarations after labels, upstream PR ref, https://github.com/mywave82/opencubicplayer/pull/168
-  patch do
-    url "https://github.com/mywave82/opencubicplayer/commit/af5e034a317abbf5e352fd371308fae47d0d1e58.patch?full_index=1"
-    sha256 "1c0d58d4097e1d439718b0eddfdf46c60f53721f3b66c9bf180b566de3f342f0"
-  end
+  deny_network_access!
 
   def install
     # Required for SDL3
@@ -83,6 +83,7 @@ class Ocp < Formula
     # We do not use *std_configure_args here since
     # `--prefix` is the only recognized option we pass
     system "./configure", *args
+    ENV.deparallelize
     system "make"
     system "make", "install"
   end

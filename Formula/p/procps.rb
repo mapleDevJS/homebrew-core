@@ -1,14 +1,16 @@
 class Procps < Formula
   desc "Utilities for browsing procfs"
   homepage "https://gitlab.com/procps-ng/procps"
-  url "https://gitlab.com/procps-ng/procps/-/archive/v4.0.6/procps-v4.0.6.tar.gz"
-  sha256 "1bbe8ff21dcd05a6adcda99a67d2e99cbd515c9e3a78fd3cc915b12aeb330d40"
+  url "https://gitlab.com/procps-ng/procps/-/archive/v4.0.8/procps-v4.0.8.tar.gz"
+  sha256 "b6deed79d141033e745409e4dca20bb520952272e0bd758d8315e9245f7443e4"
   license "GPL-2.0-or-later"
+  compatibility_version 1
   head "https://gitlab.com/procps-ng/procps.git", branch: "master"
 
   bottle do
-    sha256 arm64_linux:  "c0d42a966b121bb5adc0ae6fbd70ad38061fdda92f4e49ecc55ed5ece21bfb03"
-    sha256 x86_64_linux: "a1a5259bfa1c75975bab8e502dfe76958c9a4e812ae652a8268c72aa5e4ec984"
+    manifest_sha256 "1f5cf0d325d477852bd1aa1023d752d57e9ecc7f41d62b4a01da3deb7000d12e"
+    sha256 arm64_linux:  "95bb8d2cae3fc847fd8b8840ed5a019da7a2aa3d9f4085cc7a26040fa0a4491b"
+    sha256 x86_64_linux: "329b9a5281dd808ee693e0da661a7699e979785356d18e64baaf8794b801814b"
   end
 
   depends_on "autoconf" => :build
@@ -18,6 +20,8 @@ class Procps < Formula
   depends_on "pkgconf" => :build
   depends_on :linux
   depends_on "ncurses"
+
+  deny_network_access!
 
   def install
     system "./autogen.sh"

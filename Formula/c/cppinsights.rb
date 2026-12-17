@@ -1,44 +1,40 @@
 class Cppinsights < Formula
   desc "See your source code with the eyes of a compiler"
   homepage "https://cppinsights.io/"
-  url "https://github.com/andreasfertig/cppinsights/archive/refs/tags/v_20.1.tar.gz"
-  sha256 "672ecc237bc0231510025c9662c0f4880feebb076af46d16840adfb16e8fc4e8"
+  url "https://github.com/andreasfertig/cppinsights/archive/refs/tags/v_23.1.tar.gz"
+  sha256 "2c2ac2f96612e8e789c96305031dd55af3d399a572989827d1657c388cdbdbb6"
   license "MIT"
-  revision 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d5c9c97206cb629ff2c8cf50b1887e49ef2e0e8609e26be97303e9b207059c4b"
-    sha256 cellar: :any,                 arm64_sequoia: "9dac7d041487c65d0a6fa2162d5dfd29f99e025df2bb0cdf967ef63c028f3308"
-    sha256 cellar: :any,                 arm64_sonoma:  "b43c96e5aab90cc4145b8e095421669c51e8a1c14e52f0cb0f153c500910cd16"
-    sha256 cellar: :any,                 arm64_ventura: "f251f47deb6a56d12b091c7f08d7677e1082466aca2ea495e4c35b486f17c73d"
-    sha256 cellar: :any,                 sonoma:        "d76e33b7686ef11f0b351c0a4ef632f5463d7fc38757558ed76a12b39d45b355"
-    sha256 cellar: :any,                 ventura:       "6f215532b131c95676f95194a0f93d1f450143b68953124ee8fe59cd5cc77c59"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e66e5256dd17aa4f719f90514fdf2f6be53b55c591e9f1355e64389a72005e03"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "532cca65ef3d681fd80b71e4c0d7140bea31c37916d727357ceb0fdbe23a46cf"
+    manifest_sha256 "89e9fbe859d8063697cd5f3aab31d943c440db0179875297fcb535a3bd357b1c"
+    sha256 cellar: :any, arm64_golden_gate: "b5633c0e313c6fd70f9410ffd5a10617ecbbaaa152713b912d5da69cfa814863"
+    sha256 cellar: :any, arm64_tahoe:       "30982f0823a19c63dc716f05d93eaa5c7ac2597d7a31de8234160b90d9de5eb6"
+    sha256 cellar: :any, arm64_sequoia:     "3e791d40ac93afe5c9fef513e43f01c5ab05dd6eb5bd98d5c95c9adfba99824f"
+    sha256 cellar: :any, arm64_linux:       "ad14e8ac3e990a2361d68aeee61268b7c2df80df4df147191bfee0b858a2384f"
+    sha256 cellar: :any, x86_64_linux:      "b8122edafbeda16ff1136088b5a8c8d0174340ec7e24ac48d11c04566141661a"
   end
 
   depends_on "cmake" => :build
-  depends_on "llvm@20"
+  depends_on "llvm"
 
-  # TODO: Restore compiler selection when using unversioned `llvm`
-  # fails_with :clang do
-  #   build 1500
-  #   cause "Requires Clang > 15.0"
-  # end
+  fails_with :clang do
+    build 1500
+    cause "Requires Clang > 15.0"
+  end
+
+  fails_with :gcc do
+    version "14"
+    cause "GNU version must be at least 15.1"
+  end
+
+  deny_network_access!
 
   def install
-    llvm = Formula["llvm@20"]
-
-    # TODO: Remove following when using unversioned `llvm`
-    if OS.mac? && DevelopmentTools.clang_build_version <= 1500
-      ENV["CC"] = llvm.opt_bin/"clang"
-      ENV["CXX"] = llvm.opt_bin/"clang++"
-      inreplace "CMakeLists.txt", "add_definitions(-Werror)", ""
-    end
-
     args = %W[
-      -DINSIGHTS_LLVM_CONFIG=#{llvm.opt_bin}/llvm-config
+      -DINSIGHTS_LLVM_CONFIG=#{formula_opt_bin("llvm")}/llvm-config
       -DINSIGHTS_USE_SYSTEM_INCLUDES=OFF
+      -DCLANG_LINK_CLANG_DYLIB=ON
+      -DLLVM_LINK_LLVM_DYLIB=ON
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args

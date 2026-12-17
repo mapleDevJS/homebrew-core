@@ -1,8 +1,8 @@
 class Liblerc < Formula
   desc "Esri LERC library (Limited Error Raster Compression)"
   homepage "https://github.com/Esri/lerc"
-  url "https://github.com/Esri/lerc/archive/refs/tags/v4.1.0.tar.gz"
-  sha256 "f05b24d2368becab9144873878655bb718910631550d4f786262378c16ab94a7"
+  url "https://github.com/Esri/lerc/archive/refs/tags/v4.3.1.tar.gz"
+  sha256 "38daedd29f8ad4648fe7176a5a0a846b6b9472d26ada08c626dde899cece0806"
   license "Apache-2.0"
   compatibility_version 1
 
@@ -12,15 +12,17 @@ class Liblerc < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "0d21cbef16be89be5460c4fdad546a31aa2d2cc907d2161bb76f127a6dc0a920"
-    sha256 cellar: :any,                 arm64_sequoia: "ff8cc036d09c0ce5d2464ad76f353bf46957e4fec0f8c0b05d1b2aa270412cfa"
-    sha256 cellar: :any,                 arm64_sonoma:  "c09e34fec6f3dd2f8da22cdedd27ce19c67cd4f97d1251d4b05fbb6dc6549010"
-    sha256 cellar: :any,                 sonoma:        "a7c50bd0ab0a08ab6672afb039320277c2a108c6ab57a3eac0c21b8afa9bb040"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f63b22612265d2098e10f4b662a749c4629b4e133ef95c0fe9397247c13a7dbe"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "80485b7993bf590f462d552d34c2dafd4911382c91006959171d2bdeede5ddad"
+    manifest_sha256 "7e56356b95060d4dfc53c52268c4f1211a514408caf3163bd8414fff6c3a6caa"
+    sha256 cellar: :any, arm64_golden_gate: "a9d9127b6878770e0142a713bfeebf58b7aa07f8eaabb1a98259454dedfefa4d"
+    sha256 cellar: :any, arm64_tahoe:       "2ed389212ab061acd501e8fcf6a056578c705a3a8a2b874a1c2718d5d540bcfd"
+    sha256 cellar: :any, arm64_sequoia:     "88f967270be38ffd5d04c36f76066d7cabf81fd694c94131b1886192d45b334f"
+    sha256 cellar: :any, arm64_linux:       "74fe3ee059223e3a0243e6f6e4976ed90bb7a869eddf633a11e7225b2b1ddd30"
+    sha256 cellar: :any, x86_64_linux:      "7f51fa8e9e05cbc57da83e3aae71e0a5699104afa9e43ac76b755e0d8f0bf4ca"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

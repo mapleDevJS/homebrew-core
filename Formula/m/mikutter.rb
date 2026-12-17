@@ -1,20 +1,20 @@
 class Mikutter < Formula
   desc "Extensible Twitter client"
   homepage "https://mikutter.hachune.net/"
-  url "https://mikutter.hachune.net/bin/mikutter-5.1.1.tar.gz"
-  sha256 "ddff538aae249bd636604128bac1ccb526a4ed5c32f00b45d3c3c1dbcdb655de"
+  url "https://mikutter.hachune.net/bin/mikutter-5.1.2.tar.gz"
+  sha256 "ac5d5cc386dd03d544d34a2fd2e5c73e38985eb2fcbe98e7137931de04bb6433"
   license "MIT"
-  revision 1
   head "git://mikutter.hachune.net/mikutter.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "e322500fe59264b6d359eb84689553329d2bd6eb256fe2a50299bf820a8a6e5b"
-    sha256 cellar: :any,                 arm64_sequoia: "531a0e55be090c3f16209bf6d9dd5c699d24f624e979f470606d97bd530e07de"
-    sha256 cellar: :any,                 arm64_sonoma:  "906ecd678693e181a4117c962ce0f9bb36bd00cdbab3b59041a463e7dacb789d"
-    sha256 cellar: :any,                 sonoma:        "3e85adaf09e0ee1c33ebdf2865b96a0f1763ebfcdca90cc3138e5596c0c404d7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2707a48772a913e137c39e9e4927b718685bcaec5e13033f26caad85901d7c83"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2b74497a2473777e1c3ad642e346afe6117e41cb1a3695987b48051085968f17"
+    manifest_sha256 "9cc0eb7c0873e764d157a9de69f6f953346cbce2c001a772d5b7a6272d9bca09"
+    sha256 cellar: :any,                 arm64_golden_gate: "6a499ea9a2fe473f16789cf449aa8de5368627e14df997e6a8675a542d1a57af"
+    sha256 cellar: :any,                 arm64_tahoe:       "7490c04f633cb2be02befd113c2808f4157c64d8e4916d84c2c8db1f531a4c2e"
+    sha256 cellar: :any,                 arm64_sequoia:     "6d80163010cc21ea16cac7c096b33a687c2616e6fbe6bba46b00aed1ff5b0819"
+    sha256 cellar: :any,                 arm64_sonoma:      "06fc511c670b0568aee83aae0cf53fcb6be315352eaf2812a4583db75a99747b"
+    sha256 cellar: :any,                 sonoma:            "64d58bcd68598dac0653ba362eb283ac2379cc07ccf4c460971788e679085ecc"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "5ff0a19b16293983110f8b9af06464a1aecf6322c185981a72a168e6184cd5fa"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "4bdc4b967cf1ae1fc24f59b9407a11b36b1cc9c53768015fad2f6625c4a686ed"
   end
 
   depends_on "at-spi2-core"
@@ -42,7 +42,8 @@ class Mikutter < Formula
     depends_on "zlib-ng-compat"
   end
 
-  # check `plugin/gtk3/Gemfile` for `gtk3` gem version
+  # `gtk3` 4.2.1 from upstream fails to build against current glib releases.
+  # Keep the ruby-gnome stack in sync.
 
   resource "addressable" do
     url "https://rubygems.org/downloads/addressable-2.8.6.gem"
@@ -50,8 +51,8 @@ class Mikutter < Formula
   end
 
   resource "atk" do
-    url "https://rubygems.org/downloads/atk-4.2.1.gem"
-    sha256 "b8040ed25cb206b2d54354ba8f95f365b6db16149b29fd1ab7ca8edcce8b8c86"
+    url "https://rubygems.org/downloads/atk-4.3.6.gem"
+    sha256 "b0ca3352c70ba17ec7a99a3a11454c5261bd5b24e7a3e9711d86f6dd32aa74fa"
   end
 
   resource "cairo" do
@@ -60,8 +61,8 @@ class Mikutter < Formula
   end
 
   resource "cairo-gobject" do
-    url "https://rubygems.org/downloads/cairo-gobject-4.2.1.gem"
-    sha256 "fa1735e69c14714fa09e4f647ac56c486baf69d39663ac1789ef2a62d54fc91b"
+    url "https://rubygems.org/downloads/cairo-gobject-4.3.6.gem"
+    sha256 "66e8b6ed3f78d8c7bb389b08a6b68e756ac95df02ed2433cc94ac03101a4abc3"
   end
 
   resource "delayer" do
@@ -90,13 +91,13 @@ class Mikutter < Formula
   end
 
   resource "gdk3" do
-    url "https://rubygems.org/downloads/gdk3-4.2.1.gem"
-    sha256 "74e511471be1ddc70b63272ed37702dbb690bf1b3fded9544c1928355edd7f59"
+    url "https://rubygems.org/downloads/gdk3-4.3.6.gem"
+    sha256 "8567ed324de1226fa7cfb5ee2e51e70adc589822c0e277f40276b6d9abc48e8b"
   end
 
   resource "gdk_pixbuf2" do
-    url "https://rubygems.org/downloads/gdk_pixbuf2-4.2.1.gem"
-    sha256 "caa2a3df21d50e6f0ee3ed718161eacc47f064645aba8a1a0505d0a2cd033ad3"
+    url "https://rubygems.org/downloads/gdk_pixbuf2-4.3.6.gem"
+    sha256 "c2565b92f1ea79063625dc3c36e17cfe7d9d536751d4ab79cffde05d2c221bc6"
   end
 
   resource "gettext" do
@@ -105,23 +106,23 @@ class Mikutter < Formula
   end
 
   resource "gio2" do
-    url "https://rubygems.org/downloads/gio2-4.2.1.gem"
-    sha256 "bfede5ef3af50ddd9ac786a25065d342a8ef0e405d9eea533c33d3b87c38fffe"
+    url "https://rubygems.org/downloads/gio2-4.3.6.gem"
+    sha256 "51d37db1614124b4dc0f7fd967cf90a37afb36e12e61de532cd9c21492ded5a5"
   end
 
   resource "glib2" do
-    url "https://rubygems.org/downloads/glib2-4.2.1.gem"
-    sha256 "63bb28d488d4cf6923080c5b37d15a24d043f1ee21100b43407c06f1e5987b51"
+    url "https://rubygems.org/downloads/glib2-4.3.6.gem"
+    sha256 "d21cec76d847363b4c1864aeb848133e705a0dbc35dbc4753016822dcf80e1cc"
   end
 
   resource "gobject-introspection" do
-    url "https://rubygems.org/downloads/gobject-introspection-4.2.1.gem"
-    sha256 "535bae9fa07a109e47f57e220e63517e61aed502a9d74a960eae498b1e5cda23"
+    url "https://rubygems.org/downloads/gobject-introspection-4.3.6.gem"
+    sha256 "6f09f66555bec243e258238be76b5d530604e88c1ba069d76a1b6613bc75876b"
   end
 
   resource "gtk3" do
-    url "https://rubygems.org/downloads/gtk3-4.2.1.gem"
-    sha256 "8d07a7930585cafea15790f9acfc0d6ec5629c91ed9698bfdc2c7ee6ab5560c2"
+    url "https://rubygems.org/downloads/gtk3-4.3.6.gem"
+    sha256 "aded2114051b3290ebbe9170287de6dfcc06ddc5127d56543ebedd2e80a69c99"
   end
 
   resource "httpclient" do
@@ -181,8 +182,8 @@ class Mikutter < Formula
   end
 
   resource "pango" do
-    url "https://rubygems.org/downloads/pango-4.2.1.gem"
-    sha256 "9e8431164dbce8a151f4994b8996809fb83b9b95753e7d33c23938f1e824f4d2"
+    url "https://rubygems.org/downloads/pango-4.3.6.gem"
+    sha256 "04ebb355a78b20fac0153d320452b5e2d4c3624ed35ce54c526c90df767cbedc"
   end
 
   resource "pkg-config" do
@@ -236,11 +237,17 @@ class Mikutter < Formula
     sha256 "891fa1de2cdccad5f9e03936569c3c15d413d8c6658e2edfe439d9386d169b62"
   end
 
-  # This is annoying - if the gemfile lists test group gems at all,
-  # even if we've explicitly requested to install without them,
-  # bundle install --cache will fail because it can't find those gems.
-  # Handle this by modifying the gemfile to remove these gems.
-  def gemfile_remove_test!
+  def install
+    (lib/"mikutter/vendor").mkpath
+    (buildpath/"vendor/cache").mkpath
+    resources.each do |r|
+      r.unpack buildpath/"vendor/cache"
+    end
+
+    # This is annoying - if the gemfile lists test group gems at all,
+    # even if we've explicitly requested to install without them,
+    # bundle install --cache will fail because it can't find those gems.
+    # Handle this by modifying the gemfile to remove these gems.
     gemfile_lines = []
     test_group = false
     File.read("Gemfile").each_line do |line|
@@ -270,16 +277,9 @@ class Mikutter < Formula
       # Unmarked dependency of atk
       gemfile.puts "gem 'rake','>= 13.0.1'"
     end
-  end
-
-  def install
-    (lib/"mikutter/vendor").mkpath
-    (buildpath/"vendor/cache").mkpath
-    resources.each do |r|
-      r.unpack buildpath/"vendor/cache"
-    end
-
-    gemfile_remove_test!
+    # mikutter's plugin Gemfile hard-pins gtk3 4.2.1, so Bundler will ignore
+    # the updated vendored ruby-gnome resources unless we rewrite that pin.
+    inreplace "plugin/gtk3/Gemfile", "'4.2.1'", "'4.3.6'"
     system "bundle", "config", "build.nokogiri", "--use-system-libraries"
     system "bundle", "config", "set", "--local", "path", "#{lib}/mikutter/vendor"
     system "bundle", "install"
@@ -295,7 +295,7 @@ class Mikutter < Formula
       GTK_PATH:              HOMEBREW_PREFIX/"lib/gtk-2.0",
     }
 
-    (bin/"mikutter").write_env_script Formula["ruby"].opt_bin/"ruby", "#{libexec}/mikutter.rb", env
+    (bin/"mikutter").write_env_script formula_opt_bin("ruby")/"ruby", "#{libexec}/mikutter.rb", env
     pkgshare.install_symlink libexec/"core/skin"
 
     # enable other formulae to install plugins

@@ -1,24 +1,32 @@
 class Dnspyre < Formula
   desc "CLI tool for a high QPS DNS benchmark"
   homepage "https://tantalor93.github.io/dnspyre/"
-  url "https://github.com/Tantalor93/dnspyre/archive/refs/tags/v3.11.0.tar.gz"
-  sha256 "11acf25d9c7b948302816d26230417b366c4c4433845c9f6f743f38ca6380f1d"
+  url "https://github.com/Tantalor93/dnspyre/archive/refs/tags/v3.12.0.tar.gz"
+  sha256 "a7f227edcb297659aad5d4f235e6aa82c8990e004d69fb69b6c81d2371dc46d5"
   license "MIT"
   head "https://github.com/Tantalor93/dnspyre.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "dfc3316fb5efca91707889859ade829e6b979ed7ac1f8dafdd9f8d0cf15b790d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ae7dde165905b2aa44fa82b49c259d972ec3908850fe5dd7aaf94c7487cdbdff"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "58ce6ca840aa64b073760b90864f574a41886434fc5530ac1e12d4ca1a45da86"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e80db98a04bacc0eed625b1203d461f0a51928c6f73a598824e947ed05e6f380"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5eb7ba7e94a3802395b73e854af2d2b42c3558478a0907936eee93bc561b27e1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fb071dd5a615f8951c2883526604fe2f435f2242a3b851eceb99a98d1bcaf778"
+    manifest_sha256 "a48db20f2e9ef5eb1fb72702b5ea6905587a32745d9baab3300c861d278c684a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3992a5b65b65adba31f0bb6f4cd4e27640505e879249654c8e6c7f0f3b2327bd"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "060c75ec44e639b249ac75d745f7e64082b1a034e223d3cc816a4c7e47349a82"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4eede3a1c70216af7d0e1cd6c3ee84a7f6609f5b066d273dc942048f8d5eb50a"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "1e9ad9b1a211479227c62a3debb0d7f97f0513bf199cfa6cec65e64b27fdf3c3"
+    sha256 cellar: :any_skip_relocation, sonoma:            "328b3d91fc68bc7abc7a64047d895c58fa20d2a3d201e50d71c95dead58ae61a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0645060effaf8fbeebb4e47daad10755e193432a737ffa9ac4e2bf390385193d"
+    sha256 cellar: :any,                 x86_64_linux:      "c697c9cf6201ebf0d852fbc2276b6f117b722b5ffbc81a7d9cd37f792fb4d600"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/tantalor93/dnspyre/v#{version.major}/cmd.Version=#{version}"
+    ldflags = "-X github.com/tantalor93/dnspyre/v#{version.major}/cmd.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:)
   end
 

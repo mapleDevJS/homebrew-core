@@ -1,20 +1,22 @@
 class Basti < Formula
   desc "Securely connect to RDS, Elasticache, and other AWS resources in VPCs"
-  homepage "https://github.com/basti-app/basti"
-  url "https://registry.npmjs.org/basti/-/basti-1.7.2.tgz"
-  sha256 "92937b3bf012ea34a0435b21dce634ecff724c9a1580ecf0a3850f1365ce5e7e"
+  homepage "https://www.basti.app"
+  url "https://registry.npmjs.org/basti/-/basti-1.8.1.tgz"
+  sha256 "cfcda8ebe4f095a5b891a471174787d7ea07c5ea6c06fdd02e44803d42d5e358"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c93ea7546c6c4ed6f890169f332f28810658e4b68d864f965f2e77214e7b445b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c93ea7546c6c4ed6f890169f332f28810658e4b68d864f965f2e77214e7b445b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c93ea7546c6c4ed6f890169f332f28810658e4b68d864f965f2e77214e7b445b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5a5cc4bd8ada263464e590c898b0dd980e35b8d53fa68a5fce9fde2897e5d6ce"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "04d05f5fab473c324a8e001be4b880ba1c129e0e3b15e766c71179787352b784"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ebb576e2bda22c4bf10be9e06b9f2d5ba2ddd906cb53580ca2113865f6b6539f"
+    manifest_sha256 "484e340f823a69f2e642b1e9fc78394cf552adf1c4da7407ce972259875ca898"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "59fc015b7eddf0fbbee6f2958303dc5783db3b5a08e34bda33f561e3300eb4c8"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "59fc015b7eddf0fbbee6f2958303dc5783db3b5a08e34bda33f561e3300eb4c8"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "59fc015b7eddf0fbbee6f2958303dc5783db3b5a08e34bda33f561e3300eb4c8"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "5f8a98b169a32f582d666126efc0407ab6e30acb567cd8343ec2ebae8bd755c8"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "e510536da45e982b9387c062e5a18a1e2db89ac8c0f93145ceed8907e2ec2a8f"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

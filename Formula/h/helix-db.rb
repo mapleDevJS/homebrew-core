@@ -1,42 +1,40 @@
 class HelixDb < Formula
   desc "Open-source graph-vector database built from scratch in Rust"
   homepage "https://helix-db.com"
-  url "https://github.com/HelixDB/helix-db/archive/refs/tags/v2.3.4.tar.gz"
-  sha256 "9e18fca307763d13798332507adbb19d2fc1ef77d2fc022f3be01769d4ad47c3"
-  license "AGPL-3.0-only"
+  url "https://github.com/HelixDB/helix-db/archive/refs/tags/v3.10.0.tar.gz"
+  sha256 "248d6b440421f5ac7bb70ae1871e741a0534afec0159f2fcaac7f0380aed569e"
+  license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "04ba6df0ab32b8743bc4a88e90c68164b99c3cc80b09383850f63ca431f3779a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "29077fc0125cb6a7eddd23bf197ffdb9df8e22823bfdf1e3faad95cb39a4247d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "37db147e17cfb316f2f86977b6268b0d092b6b8b84de0b466678c5dabd639643"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9b8377a99c121bf9f84548f8d7ebca60e447b0f2ffca5e7f1eeb6ce37e6a1d10"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "712acc409087490443bb52a562fa7df17971e4ed8f52be0ad1cc455db18702db"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2e541ada036d3f575c97480c75b0452a5ddb47394cfffd9676b9b67000e10449"
+    manifest_sha256 "62b2973a36a5e6ee329bd7a34b5a6deae99379f3fa39b8c919eceee1d145b7fa"
+    sha256 arm64_golden_gate: "38501ce8385ea27a0adda4f0676422dd15ed983b98f7fc62f38c19e086d682a6"
+    sha256 arm64_tahoe:       "d7ffc5f821db7967115b230e00b002946aef271b032e95f58bde3d9728557418"
+    sha256 arm64_sequoia:     "cdf5a0c7240ab6363ec55ebd17836b99b1a6eabd65d58c5a4afe93e58257c3f7"
+    sha256 arm64_linux:       "7926a51513f9c92c5f1d749b11980d4eb90960333042e6412bd0b2b6a4599e30"
+    sha256 x86_64_linux:      "92271c96db1d1fb9d6161e90c4e35878fd7c2e8e9ee5db946bdb11fd72a46645"
   end
 
   depends_on "rust"
 
-  on_linux do
-    depends_on "openssl@3"
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
-    system "cargo", "install", *std_cargo_args(path: "helix-cli")
+    system "cargo", "install", *std_cargo_args(path: "crates/cli")
   end
 
   test do
     project = testpath.to_s.split("/").last
-    assert_match "Initialized '#{project}' successfully", shell_output("#{bin}/helix init")
+    assert_match "Initialized #{project}", shell_output("#{bin}/helix init 2>&1")
 
     assert_path_exists testpath/"helix.toml"
-    assert_path_exists testpath/"db"
-    assert_path_exists testpath/"db/queries.hx"
-    assert_path_exists testpath/"db/schema.hx"
 
-    assert_match "Added '#{project}' successfully", shell_output("#{bin}/helix add local 2>&1")
-    assert_match "already exists in helix.toml", shell_output("#{bin}/helix add local 2>&1", 1)
+    assert_match "Added test", shell_output("#{bin}/helix add local --name test 2>&1")
+    assert_match "already exists in helix.toml", shell_output("#{bin}/helix add local --name test 2>&1", 1)
 
-    (testpath/"db/schema.hx ").write "N::User { name: String }"
-    assert_match "error: helix.toml already exists in #{testpath}", shell_output("#{bin}/helix init 2>&1", 1)
+    assert_match "helix.toml already exists in #{testpath}", shell_output("#{bin}/helix init 2>&1", 1)
   end
 end

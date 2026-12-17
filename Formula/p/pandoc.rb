@@ -1,19 +1,20 @@
 class Pandoc < Formula
   desc "Swiss-army knife of markup format conversion"
   homepage "https://pandoc.org/"
-  url "https://github.com/jgm/pandoc/archive/refs/tags/3.9.0.2.tar.gz"
-  sha256 "c300c60ae4d47da6e5d265e93f89b896324cdc84ccbb504b88a9855bacd6b5d7"
+  url "https://github.com/jgm/pandoc/archive/refs/tags/3.14.tar.gz"
+  sha256 "e4c4292642531b94793c2f5dea38f3b8d5424b2d048818a4d047f8b8320b999a"
   license "GPL-2.0-or-later"
-  compatibility_version 3
+  compatibility_version 10
   head "https://github.com/jgm/pandoc.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "40762c24f0337d9dc07466e365c0c3e0cb6023122bca9a6b36dcc0dd962f0b04"
-    sha256 cellar: :any,                 arm64_sequoia: "94e1a3309022f75f42f7aba3c9d17f14fa743ad6704c469090e555f30c1c2552"
-    sha256 cellar: :any,                 arm64_sonoma:  "400988089c12d7a44b9aa4f06214362ef3afd861a9fb2ef880787f287a91b989"
-    sha256 cellar: :any,                 sonoma:        "61e744c37e05f28910e506d594e4304ded58c5785a5ea81dd9a42ba2c9a4b73f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0ff02fb459c083ca44395eb4cc5be0926a9623ef555eeb775181d7b6f8a88461"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "918d76d5425b6e862faa3eebb5f2cf3d1ccbc28fb63eb51623bea89c4947f90a"
+    rebuild 1
+    manifest_sha256 "d11c80c8347948c330e665b3c58c65e0f7ed9c87ef155059d081bbd74f413ade"
+    sha256 cellar: :any, arm64_golden_gate: "dd525712bb5fe0f15e52333429d3867332e44a42c3267208ca616f56600d44ba"
+    sha256 cellar: :any, arm64_tahoe:       "c5195af2764e9e8d22536274d2f5cbe2b644628f3c0797357db155afb015bda2"
+    sha256 cellar: :any, arm64_sequoia:     "df8d1aa5821db72c7fcbfd4ba831df7a79d910d9d8d16616648c60a113842630"
+    sha256 cellar: :any, arm64_linux:       "f8919ff37c911816719f560617262e73e65ef9679341f2032e736ea28c799c4f"
+    sha256 cellar: :any, x86_64_linux:      "ec0627a2cfc07c35848ce77d1d1e69ae5f28081f3d91d712947fa8bd5b761d68"
   end
 
   depends_on "cabal-install" => :build
@@ -27,12 +28,19 @@ class Pandoc < Formula
     depends_on "zlib-ng-compat"
   end
 
-  def install
-    # Workaround to build aeson with GHC 9.14, https://github.com/haskell/aeson/issues/1155
-    args = ["--allow-newer=base,containers,template-haskell"]
+  deny_network_access!
 
+  def fetch
+    # Disable bundled zlib
+    inreplace "cabal.project", "flags: +bundled-c-zlib", "flags: -bundled-c-zlib"
+
+    system "cabal", "v2-configure", "--constraint=pandoc +http"
     system "cabal", "v2-update"
-    system "cabal", "v2-install", *args, *std_cabal_v2_args, "pandoc-cli"
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args, "pandoc-cli"
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args, "pandoc-cli"
     generate_completions_from_executable(bin/"pandoc", "--bash-completion",
                                          shells: [:bash], shell_parameter_format: :none)
     man1.install "pandoc-cli/man/pandoc.1"

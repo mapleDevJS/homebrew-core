@@ -1,18 +1,18 @@
 class Awk < Formula
   desc "Text processing scripting language"
   homepage "https://www.cs.princeton.edu/~bwk/btl.mirror/"
-  url "https://github.com/onetrueawk/awk/archive/refs/tags/20251225.tar.gz"
-  sha256 "626d7d19f8e4ceae70f60e2e662291789e0f54ab86945317a3d5693c30f847a2"
+  url "https://github.com/onetrueawk/awk/archive/refs/tags/20261106.tar.gz"
+  sha256 "1b354fe6fa0089a959ef912085e7a064236d15a7d3c9e6ce86456c3b87d3f464"
   license "SMLNJ"
   head "https://github.com/onetrueawk/awk.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7f7b544085ef1748054d2608fcf47960b075e7019d0ac02ce1ccffbc253d475a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e98fa35d38461d102fc7d495567653f0e5f480cb76371d5d3a1ba5d51e5dc0c0"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6212f1398e2060973ae7162c8065ffcc43626faf85f2546b1e843ac6df8c603a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "26ad610e1d59ff73a5ef82043fd65532ffd823887d557b0ae0d6aee4118e9546"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "68a2fadd6010beaf7e19ce1043d24e726ef67662a9ed8e4a5a626a45ba849e87"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f21ff67369791acd4905ac3b9bde948e67060901b6c25df4404fc03ef4406d8c"
+    manifest_sha256 "dba35d248ddbaa83ca683be7a003d0ed48579a8a644937110f06c63c039d728a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "51eca89676822cd75a52f56835af91a404dd0dd27fed0e3ace1db3cc94fad2eb"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b93f9eeeee4d904d12c6175f4195551b098c1a9063030e602107d4ab6bd80359"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8312fd473efaa88c7553e68cdfc67e6644685ff7d30f0ea4d84b4704a473c3a1"
+    sha256 cellar: :any,                 arm64_linux:       "b2a92fafe75c38e4deb38b350e847919be7fa3b31b64afe31f8e4e13abb7c9a6"
+    sha256 cellar: :any,                 x86_64_linux:      "64d3733d6bc965e101f2a26d87ad42866b309615d426e80913dc778a87018aa0"
   end
 
   uses_from_macos "bison" => :build
@@ -20,6 +20,8 @@ class Awk < Formula
   on_linux do
     conflicts_with "gawk", because: "both install an `awk` executable"
   end
+
+  deny_network_access!
 
   def install
     system "make", "CC=#{ENV.cc}", "CFLAGS=#{ENV.cflags}"

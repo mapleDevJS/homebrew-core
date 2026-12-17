@@ -1,25 +1,30 @@
 class Doctl < Formula
   desc "Command-line tool for DigitalOcean"
-  homepage "https://github.com/digitalocean/doctl"
-  url "https://github.com/digitalocean/doctl/archive/refs/tags/v1.154.0.tar.gz"
-  sha256 "9163b6d91b6d5b045eea61c13c99ae50e4b4e2862d629f95767da511069aa84d"
+  homepage "https://docs.digitalocean.com/reference/doctl/"
+  url "https://github.com/digitalocean/doctl/archive/refs/tags/v2.19.0.tar.gz"
+  sha256 "4e8e21a7705d2f193dd6235d83fa2bc449057e04769f6076546e1c174a75ceb3"
   license "Apache-2.0"
   head "https://github.com/digitalocean/doctl.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "963614430a6bbc3deab5b0953f10f680c207ab06f198bc6edd1a7f4f3c004682"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "963614430a6bbc3deab5b0953f10f680c207ab06f198bc6edd1a7f4f3c004682"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "963614430a6bbc3deab5b0953f10f680c207ab06f198bc6edd1a7f4f3c004682"
-    sha256 cellar: :any_skip_relocation, sonoma:        "13d4dbed9d3a9874bbff234549959441cbee91cb25a9f14daacfa4c38a08a33a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2ae23acc0120a360f8016b540480476f47c101a57587d72e20aeff010145686f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7b913901d15e985820dddd93d5aebb4fa57b9d4325f509ad69e9cd96e49e58e6"
+    manifest_sha256 "172174ec14967d12a1105bffcee230ef72778a564d20bd94e19f25954c59c5b8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7129eb6650d10e4c134d616125dfa3742207134f291829f1444ad208be6a0e08"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7129eb6650d10e4c134d616125dfa3742207134f291829f1444ad208be6a0e08"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7129eb6650d10e4c134d616125dfa3742207134f291829f1444ad208be6a0e08"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "910d58ab2b5fdb6ab75705d362ddf6e55a41438293077b27751023bd5274f85c"
+    sha256 cellar: :any,                 x86_64_linux:      "2d5ec45843cf5cfb0bfd6a886a6601afcb1fcdcac81f22a79becd445c9ec1340"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/digitalocean/doctl.Major=#{version.major}
       -X github.com/digitalocean/doctl.Minor=#{version.minor}
       -X github.com/digitalocean/doctl.Patch=#{version.patch}

@@ -1,8 +1,8 @@
 class Jaq < Formula
   desc "JQ clone focussed on correctness, speed, and simplicity"
   homepage "https://github.com/01mf02/jaq"
-  url "https://github.com/01mf02/jaq/archive/refs/tags/v3.0.0.tar.gz"
-  sha256 "c56948c90d0c3566c8b33eedd9fa61587ffbb2feef7d78172955876d6e10a315"
+  url "https://github.com/01mf02/jaq/archive/refs/tags/v3.2.0.tar.gz"
+  sha256 "5478dd880f98abe4fdf13e7c38289aaa98b25e063ba40e8b9e69b22e2dc64ce7"
   license "MIT"
   head "https://github.com/01mf02/jaq.git", branch: "main"
 
@@ -12,17 +12,23 @@ class Jaq < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "53f2edf4b3fa3da6b77deeb1960a8889ca0f6fb539fd041a0a30d4aa6b61804f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5d19a263d0983a297a3bb112a32cd739128353bf702f08ecfacde13f9ae616d8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1e753b14777e29346896f1d37493df5a4482bd4e859b100ba4c063e7daeda495"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b661d5054a5e3793d16ef811bb1454f7611974530f46e068ab0b02e5fefce503"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3b882046025138feaa16e593e9aefac9d18939b0b96723420b68f51c54775f10"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5b90f22a7e618f081712d286da22e27b44bb70ba96faa72028ed5cc164ae8aba"
+    manifest_sha256 "24215b112fb60d10a892289f978c0272f8b4ad0aa0c27a7e013b9b9b3ba46569"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3582ed3de6504b8c3c77878761ffc2fcf81cac7c4e2db8c4767674a0dca14906"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "894e0dec12bfe5fd8f69e630e3eb0540d5e3f35ae23cc5731b81d10c9669212d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "63370d88f77df893070c6a1637aaf42d24452da22768013c58af2bc750ed26a0"
+    sha256 cellar: :any,                 arm64_linux:       "4ddaeca1db11f9320b14cedc8c7a7bbd7d4f2c984b422f8737574786031ab0df"
+    sha256 cellar: :any,                 x86_64_linux:      "756ffd9ae4d58d96abc75b4ceaafa036836fee2ec050ff09b8caebc0844ade51"
   end
 
   depends_on "rust" => :build
 
   conflicts_with "json2tsv", because: "both install `jaq` binaries"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "jaq")

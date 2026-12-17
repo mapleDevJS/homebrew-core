@@ -1,39 +1,39 @@
 class Pop < Formula
   desc "Send emails from your terminal"
   homepage "https://github.com/charmbracelet/pop"
-  url "https://github.com/charmbracelet/pop/archive/refs/tags/v0.2.0.tar.gz"
-  sha256 "360db66ff46cf6331b2851f53477b7bf3a49303b0b46aaacff3d6c1027bf3f40"
+  url "https://github.com/charmbracelet/pop/archive/refs/tags/v0.5.0.tar.gz"
+  sha256 "c577d4f3edf403e34832013b79ddc159c1eec938e0bd452b2623c853f752a75c"
   license "MIT"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f9daaf2bd102ae4cfa8ef52a81f956d5ec03b1554497c3c227605c2c75eb48d7"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f9daaf2bd102ae4cfa8ef52a81f956d5ec03b1554497c3c227605c2c75eb48d7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f9daaf2bd102ae4cfa8ef52a81f956d5ec03b1554497c3c227605c2c75eb48d7"
-    sha256 cellar: :any_skip_relocation, sonoma:        "3751ae162f97749c387f4b0962a231a2f70b616ab21e45396c1cb5a3049256c8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b43d251eab1371931673e69267d5e1efec1afec1f892cb88e35136d06d9dcfd1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6bb612af3210b31359c2c083f7e72fd37663ea3c15c9de1f5e4ab06f46854e86"
+    manifest_sha256 "193a51493484e7626a1787bb599131c495345548ca42a2c15394988646e2dc92"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4d61534133d1051db43b4ae91b9dedf2948634ac22f8717a5500ceef8957384a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "14e534422878d8bd5f21a115f639daaf9fe0b90f0b81fe8204fc481ec4b25463"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "14e534422878d8bd5f21a115f639daaf9fe0b90f0b81fe8204fc481ec4b25463"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "14e534422878d8bd5f21a115f639daaf9fe0b90f0b81fe8204fc481ec4b25463"
+    sha256 cellar: :any_skip_relocation, sonoma:            "0ff5ac45ee5e933a2c2735a0ddfa214a49f2734b90a24655558db9a94774a375"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "759abf4c656a319cc362fa83cbaec47e3ba3d74036038bf92d120c25f4e53477"
+    sha256 cellar: :any,                 x86_64_linux:      "cb685c08066b7924e262f99c717e2531835a177cdbf84bc6f9dacb097a676b5b"
   end
 
   depends_on "go" => :build
 
-  # patch error status code, remove in next release
-  patch do
-    url "https://github.com/charmbracelet/pop/commit/65b34a366addd90a9d4da32ac8e5d22268ec16bd.patch?full_index=1"
-    sha256 "386fda7d26240d5574b7f402595d01497d7c2d3254e6ad9276a8dd02de0513b7"
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
   end
 
   def install
-    ldflags = "-s -w -X main.Version=#{version}"
-    system "go", "build", *std_go_args(ldflags:)
+    system "go", "build", *std_go_args(ldflags: "-X main.Version=#{version}")
 
     generate_completions_from_executable(bin/"pop", shell_parameter_format: :cobra)
     (man1/"pop.1").write Utils.safe_popen_read(bin/"pop", "man")
   end
 
   test do
-    assert_match "environment variable is required",
-      shell_output("#{bin}/pop --body 'hi' --subject 'Hello'", 1).chomp
+    assert_match " Charm Pop  Hello!",
+      shell_output("#{bin}/pop --body 'hi' --subject 'Hello' 2>&1", 1).chomp
 
     assert_match version.to_s, shell_output("#{bin}/pop --version")
   end

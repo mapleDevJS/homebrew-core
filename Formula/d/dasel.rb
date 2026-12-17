@@ -1,25 +1,35 @@
 class Dasel < Formula
   desc "JSON, YAML, TOML, XML, and CSV query and modification tool"
-  homepage "https://github.com/TomWright/dasel"
-  url "https://github.com/TomWright/dasel/archive/refs/tags/v3.4.1.tar.gz"
-  sha256 "7fb73efd7378a784ce5cda960930ef8da01a9966e42ecc8904713a18b65e8f1a"
+  homepage "https://daseldocs.tomwright.me"
+  url "https://github.com/TomWright/dasel/archive/refs/tags/v3.12.1.tar.gz"
+  sha256 "3f0357137f49afa6239a153082491042f8b196023b6c726bd496f7f45ce62402"
   license "MIT"
   head "https://github.com/TomWright/dasel.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6de4e0eb93742ab07d97b3308dd7676afcc3070ea113df704faa002ba81a3f25"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6de4e0eb93742ab07d97b3308dd7676afcc3070ea113df704faa002ba81a3f25"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6de4e0eb93742ab07d97b3308dd7676afcc3070ea113df704faa002ba81a3f25"
-    sha256 cellar: :any_skip_relocation, sonoma:        "44c7696a089c73d1be94963aadb3ae97200395ec677c1464dbdbc164d88f1f1e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cbcc6832827b7d4d7640d8e4805ee5275255823de4201e62c92de0d4990fbd77"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "aa2e168dec4701a26a11409a2e4a458666afa89b1d18559b6fa1c55a3bd76e82"
+    manifest_sha256 "9579ca1b8488d0481b8d5a188d6c1a248880b5b01c043d265f40ca47b79710a1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "36d38d28c6b8877c02aa405a9012896708cb60f54a3f9cba998d34b76a39dcb3"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "36d38d28c6b8877c02aa405a9012896708cb60f54a3f9cba998d34b76a39dcb3"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "36d38d28c6b8877c02aa405a9012896708cb60f54a3f9cba998d34b76a39dcb3"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f74b902d846714cb496e42976e4c00834be2f0b4994c77ca262ec07f6ed679e9"
+    sha256 cellar: :any,                 x86_64_linux:      "6fafd359ac8a1410c9c33d55bbc156c4b07a7220df3e15e2a0be5471f8e9a728"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/tomwright/dasel/v#{version.major}/internal.Version=#{version}"
+    ldflags = "-X github.com/tomwright/dasel/v#{version.major}/internal.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:), "./cmd/dasel"
+
+    generate_completions_from_executable(bin/"dasel", "completion", shells: [:bash, :zsh, :fish, :pwsh])
+
+    (man1/"dasel.1").write Utils.safe_popen_read(bin/"dasel", "man")
   end
 
   test do

@@ -1,19 +1,30 @@
 class Wget < Formula
   desc "Internet file retriever"
   homepage "https://www.gnu.org/software/wget/"
-  url "https://ftpmirror.gnu.org/gnu/wget/wget-1.25.0.tar.gz"
-  sha256 "766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784"
   license "GPL-3.0-or-later"
+  revision 2
   compatibility_version 1
 
+  stable do
+    url "https://ftpmirror.gnu.org/wget/wget-1.25.0.tar.gz"
+    mirror "https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz"
+    sha256 "766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784"
+
+    # Backport support for OpenSSL 4
+    patch do
+      url "https://gitlab.com/gnuwget/wget/-/commit/aaec8d52a06c46eeab570b8ef3e10760ebc66b7a.diff"
+      sha256 "96aa2923ce9a12dbc2c82969705da4f72792816b087dbee19c04cd2cb2769ea8"
+      type :backport
+    end
+  end
+
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "03be72d23a113a3273245b3e071667b611ea5d81dab6f52e995a84420d0ed734"
-    sha256 arm64_sequoia: "d620e085be7df7e93c7a8e6dc98e71b7a2faedbb40e83daae9b823374ee9b09e"
-    sha256 arm64_sonoma:  "0611b16c2d24332fbb48cf1d75717b3ac3fc579a6ddac33ee1acaa791ff12e8e"
-    sha256 sonoma:        "91995d4d44951e981c36879505e8e294d15e46bbd3ef3965caf94d55424e165b"
-    sha256 arm64_linux:   "6c291dba1e71dcfada741192dbf78790c60488d927fa15c82f4bd0901edfa014"
-    sha256 x86_64_linux:  "09603bb2a51e4bdc94a9f4f3e66442ef6e401a2a2d244213066c58cceb686f95"
+    manifest_sha256 "86645106ea591ef6135b4bef31035e26f0d51c077510538ebcec87515139b7a7"
+    sha256 arm64_golden_gate: "d89ea78fbc8ec79a80d52c7dcaa28e50c2bb435acd1470ee2cae4ef7646eff7e"
+    sha256 arm64_tahoe:       "38024004cafd418d1ce2e2cd6b11ecf8a5e6a24d2641ba624dd016bb650d2240"
+    sha256 arm64_sequoia:     "899cfc98a094aa22f54d7b46762f2e9529dfa621bc2103d2612747ad251c633c"
+    sha256 arm64_linux:       "ba2ac22093f8e594a55574c7bf86a488dfe0a539faf5370d20fab3a3872d4254"
+    sha256 x86_64_linux:      "32d971ac2d28eb31c50812004d459c597fbdd6691db82129e244b5e80c06f952"
   end
 
   head do
@@ -26,7 +37,8 @@ class Wget < Formula
 
   depends_on "pkgconf" => :build
   depends_on "libidn2"
-  depends_on "openssl@3"
+  depends_on "libpsl"
+  depends_on "openssl@4"
 
   on_macos do
     depends_on "gettext"
@@ -38,20 +50,27 @@ class Wget < Formula
     depends_on "zlib-ng-compat"
   end
 
+  # Test downloads from the network
+  allow_network_access! :test
+
   def install
     system "./bootstrap", "--skip-po" if build.head?
-    system "./configure", "--prefix=#{prefix}",
-                          "--sysconfdir=#{etc}",
+    openssl_prefix = dep("openssl").opt_prefix
+    system "./configure", "--sysconfdir=#{etc}",
                           "--with-ssl=openssl",
-                          "--with-libssl-prefix=#{Formula["openssl@3"].opt_prefix}",
+                          "--with-libssl-prefix=#{openssl_prefix}",
                           "--disable-pcre",
                           "--disable-pcre2",
-                          "--without-libpsl",
-                          "--without-included-regex"
+                          "--with-libpsl",
+                          "--without-included-regex",
+                          *std_configure_args
     system "make", "install"
   end
 
   test do
     system bin/"wget", "-O", File::NULL, "https://google.com"
+
+    # Verify PSL support is built in via libpsl
+    assert_match "+psl", shell_output("#{bin}/wget --version")
   end
 end

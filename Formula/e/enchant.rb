@@ -1,18 +1,18 @@
 class Enchant < Formula
   desc "Spellchecker wrapping library"
   homepage "https://rrthomas.github.io/enchant/"
-  url "https://github.com/rrthomas/enchant/releases/download/v2.8.15/enchant-2.8.15.tar.gz"
-  sha256 "d3fd9e4170bfb5110b0bda577fe764a38fb606b3c25d2f0c3840234521ff1252"
+  url "https://github.com/rrthomas/enchant/releases/download/v2.8.22/enchant-2.8.22.tar.gz"
+  sha256 "f3e79415f72d9a164093fda774f38744549ce7ce8203e644e3034d858204b32d"
   license "LGPL-2.1-or-later"
   compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "b425927ed1f2cb4137b768acee1f4d8cb8bdc96f91af90edb17f6fd8c72ab86a"
-    sha256 arm64_sequoia: "1d88a945284e60b55266cc421446bdd1edb48fae2665d5b0ab3abe75194e2f1d"
-    sha256 arm64_sonoma:  "1927d4b59d0ad535e927fc78e09997e1fe94142a7e2a24c17cb4b5e712c156ea"
-    sha256 sonoma:        "8103b1c3162c60927d99e64e8dab6f019434e784bb711230acad5248c5850152"
-    sha256 arm64_linux:   "51932cee025f0838333ab3f3e27211b638fe464d17d8348160deeaf5d3afce72"
-    sha256 x86_64_linux:  "60fa6904781a17dcb6344df28d80fe643d44257ac8868deb11e2da21130ff3fc"
+    manifest_sha256 "82b5ec6a411e57409ccf680050ec25acb7af601cc172340729a2d7ce9d4c56cd"
+    sha256 arm64_golden_gate: "d9a7e9bcbc44a6acf80a485d7682644e6d53af96845085ee1ae56eec0c6a19ca"
+    sha256 arm64_tahoe:       "cba90969ccb5916ed09d2965ffaf421c8a2fdbe8cfb270457696a7dbf34d3947"
+    sha256 arm64_sequoia:     "fa38def77500668291ad3fe9d5f5c064460029e35efd927b6583a98c406cc094"
+    sha256 arm64_linux:       "72cc8bc21a46780ada5b8bdcf1622de0b7021e4850f80c62ec789a425cfddd32"
+    sha256 x86_64_linux:      "fa3a316739f159da30e124400277851db5e2b8585049234da460b72a9705baa8"
   end
 
   depends_on "pkgconf" => :build
@@ -28,6 +28,8 @@ class Enchant < Formula
   on_system :linux, macos: :ventura_or_newer do
     depends_on "groff" => :build
   end
+
+  deny_network_access!
 
   def install
     # mandoc is only available since Ventura, but groff is available for older macOS

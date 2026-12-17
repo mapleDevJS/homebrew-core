@@ -1,8 +1,8 @@
 class Onednn < Formula
   desc "Basic building blocks for deep learning applications"
   homepage "https://www.oneapi.io/open-source/"
-  url "https://github.com/uxlfoundation/oneDNN/archive/refs/tags/v3.11.2.tar.gz"
-  sha256 "890ce734737b6f6b356bbbad211b2beaa74496a941a99e3f45bff9cad8ce0077"
+  url "https://github.com/uxlfoundation/oneDNN/archive/refs/tags/v3.14.2.tar.gz"
+  sha256 "ed509c84b9d73bacabff00e6aaedbde570568e26dedb129030fee9c8c196f168"
   license "Apache-2.0"
   head "https://github.com/uxlfoundation/oneDNN.git", branch: "main"
 
@@ -12,18 +12,22 @@ class Onednn < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "97eedea76bd095bd06d642fd755c6296cb04412ed48592359f6d221b01d9141f"
-    sha256 cellar: :any,                 arm64_sequoia: "89cb0b4f4b8951bba832ff252e63d2839a4a164c7307e982b9e00679b4e1aed7"
-    sha256 cellar: :any,                 arm64_sonoma:  "dd304924a4b20c26650345e0cffb2354635f05b4695485f518d7eabfb05877ba"
-    sha256 cellar: :any,                 sonoma:        "b85b44ce490a3f599e41b42239a11a24e2aff88a3519d37ac402628de6b620f6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "52f689a413a5f2851ad8f43231a5202ee4d96880345837e8179ecec677801ffc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5a0c7db7f364aa7ddd5e307a824d68df0c7d95bae6dcfb1377ecac2398d6a39f"
+    manifest_sha256 "2c8f2827ae6c8eb5a1ba56073b7475f8e8f621b230e029dd8b5430696a8d3cd8"
+    sha256 cellar: :any, arm64_golden_gate: "6f62cd1d15b04302e5bbb64354767b35260ad3312f1db47ee26fc999154a465d"
+    sha256 cellar: :any, arm64_tahoe:       "7a01f0f127e6c7fa1984d8a4638a087fc24ec7d9d8aa1a867404d5e472ce416e"
+    sha256 cellar: :any, arm64_sequoia:     "a060e6a5e61114830fed6d8a8e66e63e9d9ed4792ddecb4366b26d1fe926233f"
+    sha256 cellar: :any, arm64_linux:       "fb204f365237fc62e07788f5f1297c8903067cacdb6d699d856954e1a999bca8"
+    sha256 cellar: :any, x86_64_linux:      "00abe0dc32e28cfb98ec5a6959105ad09e9ae2dfd3e15bfe89692280afa9a39c"
   end
 
   depends_on "cmake" => :build
-  depends_on "doxygen" => :build
+
+  deny_network_access!
 
   def install
+    # Keep KleidiAI's per-target `-march=...+fp16/+sve/+sme` flags; kernels are selected at runtime
+    ENV.runtime_cpu_detection if Hardware::CPU.arm?
+
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"

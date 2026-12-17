@@ -1,10 +1,10 @@
 class Z3 < Formula
   desc "High-performance theorem prover"
   homepage "https://github.com/Z3Prover/z3"
-  url "https://github.com/Z3Prover/z3/archive/refs/tags/z3-4.15.4.tar.gz"
-  sha256 "dae526252cb0585c8c863292ebec84cace4901a014b190a73f14087dd08d252b"
+  url "https://github.com/Z3Prover/z3/archive/refs/tags/z3-5.5.0.tar.gz"
+  sha256 "9de78863789c12a2ff50e6498634aee51590b022593cddbf03c5b645c53c9ff2"
   license "MIT"
-  compatibility_version 1
+  compatibility_version 7
   head "https://github.com/Z3Prover/z3.git", branch: "master"
 
   livecheck do
@@ -14,22 +14,32 @@ class Z3 < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "9f57f90f63a0995a9b56b6f4c94a1c29bd8fd9a474e09f78cba7f64aaf25708c"
-    sha256 cellar: :any,                 arm64_sequoia: "df9a167ac9c51be88180cbe464e09c46315c6145e775ca8da76de4d4e261354c"
-    sha256 cellar: :any,                 arm64_sonoma:  "734ca95d3bcb87f5c62e27294ea3485698ac160a8bc0cb6eafa68ca73f792ce0"
-    sha256 cellar: :any,                 sonoma:        "daa3779a2ee08f218dd714c80ce78e9451b81340c65efee8a1f44f16dee8aa07"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "02148c88d3b6adc67f7cb43fc1eb3f8a1a7317838a567e7de95c60cffc4fd208"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "aecd2a8e5cc6512f5ad5cc3ba78602236642ac02d4471fc9635383976012236d"
+    manifest_sha256 "40dedc4f1d5f1d6c729177547b7fcb732a48d8d24056e44aade7d46c2128a21d"
+    sha256 cellar: :any, arm64_golden_gate: "3f701b128694e43b8470d3214d48656055521c99f36c27921e179387e1d7053e"
+    sha256 cellar: :any, arm64_tahoe:       "09411c294eee312bdb0344e2cfce2496f3e7033755811edde68ddd6295672662"
+    sha256 cellar: :any, arm64_sequoia:     "9d81b4530fdd9a5c98cd0874f992f960fecc1408c2f367784b6ac513706d2326"
+    sha256 cellar: :any, arm64_linux:       "cda485742d609b711df8d358450043c5bc054417c1cc87e6ff34e0f7bcbaa8fe"
+    sha256 cellar: :any, x86_64_linux:      "047b780652ebb32e12b5e384945343145f00af789cea376df4048a5bf8924875"
   end
 
   depends_on "cmake" => :build
   # Has Python bindings but are supplementary to the main library
   # which does not need Python.
-  depends_on "python@3.14" => [:build, :test]
+  depends_on "python@3.15" => [:build, :test]
 
-  def python3
-    which("python3.14")
+  # The following macOS conditional should be the inverse of LLVM's Z3 conditional
+  on_ventura :or_older do
+    fails_with :clang do
+      cause "Requires C++20 std::format, https://developer.apple.com/xcode/cpp/#c++20"
+    end
   end
+
+  fails_with :gcc do
+    version "12"
+    cause "Requires C++20 std::format, https://gcc.gnu.org/gcc-13/changes.html#libstdcxx"
+  end
+
+  deny_network_access!
 
   def install
     args = %W[

@@ -1,26 +1,27 @@
 class Mapserver < Formula
   desc "Publish spatial data and interactive mapping apps to the web"
   homepage "https://mapserver.org/"
-  url "https://download.osgeo.org/mapserver/mapserver-8.6.1.tar.gz"
-  sha256 "ff4c33271e91b46ba4d2b24990dc480bc3839e203e534102b2094a6166446c4b"
+  url "https://download.osgeo.org/mapserver/mapserver-8.6.7.tar.gz"
+  sha256 "b92b14d13ffbfbd2f7ab821757eb5b16cc9eb1898ff3b220db7728324637b4a7"
   license "MIT"
 
   livecheck do
-    url "https://mapserver.org/download.html"
+    url "https://download.osgeo.org/mapserver/"
     regex(/href=.*?mapserver[._-]v?(\d+(?:\.\d+)+)\.t/i)
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "d7ccc611fbf8a8c35c35788bc9c60a409827336d31d37c679fdd4ddb4ee55e30"
-    sha256 cellar: :any,                 arm64_sequoia: "a4713a357c004074b30acb944dd15b7f576d1e87f63270172a8102f62b0fb67a"
-    sha256 cellar: :any,                 arm64_sonoma:  "865e609806c8d2247a8c027b82213d9e2d03d6719675e3900e74563afeb3f442"
-    sha256 cellar: :any,                 sonoma:        "38163fab7c929ac03d3b98a79b7c7a4bf510d8d1ce6f58bb601dda4150d83aae"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f0e1006f32db71a47a72f6352dc35b95e3c5f3c5f1fa2cff848548c47041b12a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3e12f8a85b33b5e23c0c387c0c6ca8c42600aa12038e15512e0eacf2ad16dec3"
+    manifest_sha256 "5eccff8a96c03659de445154cfe7a7dcb3db2cbab4cb9f51d280952965908c20"
+    sha256 cellar: :any, arm64_golden_gate: "a898637cd813f9e63a5bbf02528fece5d8538b2235a0730d6277e2b4e564df8e"
+    sha256 cellar: :any, arm64_tahoe:       "51e443711b804a97ac6e4aaef118cc9cf7023ee1f89d5806d8b0b32b5445da05"
+    sha256 cellar: :any, arm64_sequoia:     "b2aad0d2175d2afd8ba359246131ff9fd33d8edef2bea0fc1d893dbca91b108c"
+    sha256 cellar: :any, arm64_linux:       "853663fc59c64f04c0e5b4bf998e255c2fd54e2eb8f304e983b0c8672f5508c7"
+    sha256 cellar: :any, x86_64_linux:      "56fa0b5362360cb60c6bf43cfbadef9b3927d3606003c440abd190797a7cfdc7"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
+  depends_on "python-setuptools" => :build
   depends_on "swig" => :build
   depends_on "cairo"
   depends_on "fcgi"
@@ -35,13 +36,11 @@ class Mapserver < Formula
   depends_on "pcre2"
   depends_on "proj"
   depends_on "protobuf-c"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   uses_from_macos "curl"
 
-  def python3
-    "python3.14"
-  end
+  deny_network_access!
 
   def install
     if OS.mac?
@@ -51,29 +50,31 @@ class Mapserver < Formula
                                                        "-Wl,-undefined,dynamic_lookup,-rpath,#{mapscript_rpath}"
     end
 
-    system "cmake", "-S", ".", "-B", "build",
-                    "-DCMAKE_INSTALL_RPATH=#{rpath}",
-                    "-DWITH_CLIENT_WFS=ON",
-                    "-DWITH_CLIENT_WMS=ON",
-                    "-DWITH_CURL=ON",
-                    "-DWITH_FCGI=ON",
-                    "-DWITH_FRIBIDI=OFF",
-                    "-DWITH_GDAL=ON",
-                    "-DWITH_GEOS=ON",
-                    "-DWITH_HARFBUZZ=OFF",
-                    "-DWITH_KML=ON",
-                    "-DWITH_OGR=ON",
-                    "-DWITH_POSTGIS=ON",
-                    "-DWITH_PYTHON=ON",
-                    "-DWITH_SOS=ON",
-                    "-DWITH_WFS=ON",
-                    "-DPython_EXECUTABLE=#{which(python3)}",
-                    "-DPHP_EXTENSION_DIR=#{lib}/php/extensions",
-                    *std_cmake_args
+    args = %W[
+      -DCMAKE_INSTALL_RPATH=#{rpath}
+      -DWITH_CLIENT_WFS=ON
+      -DWITH_CLIENT_WMS=ON
+      -DWITH_CURL=ON
+      -DWITH_FCGI=ON
+      -DWITH_FRIBIDI=OFF
+      -DWITH_GDAL=ON
+      -DWITH_GEOS=ON
+      -DWITH_HARFBUZZ=OFF
+      -DWITH_KML=ON
+      -DWITH_OGR=ON
+      -DWITH_POSTGIS=ON
+      -DWITH_PYTHON=ON
+      -DWITH_SOS=ON
+      -DWITH_WFS=ON
+      -DPython_EXECUTABLE=#{python3}
+      -DPHP_EXTENSION_DIR=#{lib}/php/extensions
+    ]
+
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
 
-    system python3, "-m", "pip", "install", *std_pip_args(build_isolation: true), "./build/src/mapscript/python"
+    system python3, "-m", "pip", "install", *std_pip_args, "./build/src/mapscript/python"
   end
 
   test do

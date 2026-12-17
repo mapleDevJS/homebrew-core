@@ -1,31 +1,52 @@
 class Libxo < Formula
   desc "Allows an application to generate text, XML, JSON, and HTML output"
   homepage "https://juniper.github.io/libxo/libxo-manual.html"
-  url "https://github.com/Juniper/libxo/releases/download/1.7.5/libxo-1.7.5.tar.gz"
-  sha256 "d12249ffad3ef04b160e6419adf1bbe7e593a60bb23f0a0a077fa780b214934a"
+  url "https://github.com/Juniper/libxo/releases/download/2.3.0/libxo-2.3.0.tar.gz"
+  sha256 "f688acfbad07ba14826871437b0431bc0425d5732457013af5aff07236810f65"
   license "BSD-2-Clause"
 
   bottle do
-    sha256 arm64_tahoe:    "c68c67c6e39b78400523b00d29533997b73c324847c4a0682fc3409c9bd7ca58"
-    sha256 arm64_sequoia:  "1dd19ecfae3f49f288fda04ded88e72b735284a1bb904e9df2e6c5ae64f26d50"
-    sha256 arm64_sonoma:   "4c55e5145b840b968e7a3b02b7806034c7a7a463d0761ad405594518a3ba52ef"
-    sha256 arm64_ventura:  "d032a1e05fa91f2d0ffc90c86361f9fcf3239ae11dc053583ef9d1d964d86c55"
-    sha256 arm64_monterey: "7efad6f78bca7183e0ed73dbaa895d6e545e60b58e3b2e1cb9e18593a835c2c4"
-    sha256 sonoma:         "9176bd1a62a3c7e3781cdfd1c2fd2f8958b468d08f6086a4229741e4f32e4229"
-    sha256 ventura:        "0f9aa2f3a1257b686116e9a936662759fb7f5b61134fb810f1d30085951e6f54"
-    sha256 monterey:       "c9beeccc9174bba7cdf02f3455e1984b2c4c37d67b8330e8a9a18101b7239f06"
-    sha256 arm64_linux:    "17647ad9619b33d7dd984b9c04312e5d717a6bd078608be42b17882ed6ad4237"
-    sha256 x86_64_linux:   "5fa4473b566e7039ec3b98394c7ce6c863cbe3f4eeacc000012976a4cde4ea83"
+    manifest_sha256 "94fc84d1b98c1facbbf761a78211f0ed8f6f16bfd7c5db997c9e8fdc3cc7c45c"
+    sha256 arm64_golden_gate: "993d69ecea33c90ce8ca56bbc59e0dcaa7c5621dc9e7303da30a6cd5bf264803"
+    sha256 arm64_tahoe:       "3c5fdbc2f23f278007e9e68f41750c77c4ed86875768c1e563103fe2d1471568"
+    sha256 arm64_sequoia:     "78ef1247dfcdaade32b8c7eef1fc9275da1a332b1cd6f38d3850c4632a8c3607"
+    sha256 arm64_linux:       "e1b98119fbe8ae0b60e9825d7c760156bb6728330a14c1de8a6fc76da11fecc9"
+    sha256 x86_64_linux:      "4b509b71b671a369211275a8b3fc3e69c872460c772eb487cd5ccd7a7db98d24"
   end
 
+  depends_on "byacc" => :build # the XPath parser needs byacc, not bison
   depends_on "libtool" => :build
+  depends_on "gettext"
+
+  # Only include `bsd/string.h` in the gettext test when configure found it
+  patch do
+    url "https://github.com/Juniper/libxo/commit/dc0017cb7cea89363a27721f6ab4593305167b61.patch?full_index=1"
+    sha256 "37f0bf7e9e01a94f185dbd59af3785688eaf4267bf4b8a76d92b1cbe6cfc5413"
+    type :unofficial
+    resolves "https://github.com/Juniper/libxo/pull/119"
+  end
+
+  deny_network_access!
 
   def install
+    # Nothing uses libcrypto, but finding it adds -lcrypto to every link
+    ENV["ac_cv_lib_crypto_MD5_Init"] = "no"
+
+    # configure only looks for gettext in /usr, /opt/local and /usr/local
     system "./configure", "--disable-debug",
                           "--disable-dependency-tracking",
                           "--disable-silent-rules",
+                          "--with-gettext=#{formula_opt_prefix("gettext")}",
                           "--prefix=#{prefix}"
-    system "make", "install"
+
+    # glibc 2.38+ has `strlcpy` but does not declare it, so libxo leaves it
+    # undefined in `libxo.so`; resolve it at load time (keeping the `-ldl` the
+    # Makefile sets). Not needed on macOS, where `strlcpy` is in libc.
+    if OS.linux?
+      system "make", "install", "LDFLAGS=-ldl -Wl,--allow-shlib-undefined"
+    else
+      system "make", "install"
+    end
   end
 
   test do

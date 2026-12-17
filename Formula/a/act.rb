@@ -1,21 +1,27 @@
 class Act < Formula
   desc "Run your GitHub Actions locally"
-  homepage "https://github.com/nektos/act"
-  url "https://github.com/nektos/act/archive/refs/tags/v0.2.87.tar.gz"
-  sha256 "e04dcdcbc56741e2a5426814ae7c330e41f708d466838ad6e42622690b80af23"
+  homepage "https://nektosact.com"
+  url "https://github.com/nektos/act/archive/refs/tags/v0.2.99.tar.gz"
+  sha256 "4dd92764a93c82e8a6a088424677b8eac4f77456e52d3de2b91bb9b21f43232c"
   license "MIT"
-  head "https://github.com/nektos/act.git", branch: "master"
+  head "https://github.com/nektos/act.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "31e04ddd1a5fc0ec333004ebbd4e99453ca4993fca875f8b3056cbf097990f41"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e1a968907ae281da480d5d964c9f771f4f786746816bf4548771558fd1a51efa"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "42eb590baec1fc6e3f783c2254d82c058578b787e3c02b85a4bcaeea97a8cf5e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9506505c76e66d02bbab12fd3046b0683ddd44768fd27c779cd7fae50307c987"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cdd693ca3f5c3b9f1720609da00ca7f4ce69969d2152440a2ee943467d1ba899"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "75dd3e14d13a5fea2a70d04c5ce4360d38f614f0f9583b849758e60f2ba8d859"
+    manifest_sha256 "2734e0f6e71aadd5923651385923ec137cb36a82742756f4f5278ac562eb013f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "566e93d083f933aa4dee9c48fb91d71e684e655550f197b4b8631f8332ac3a03"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "54e1c0ec76c032aef7413523785006cc0828572431894af7340a3945d566ff6f"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c22154f9e4f20c3af6cccc49ed89c1e432497f95d1700499442a6713b7878329"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f47eda75ac9b9c6144dac104bca7a142434a6c7323ad51c38e1f88cec02373a4"
+    sha256 cellar: :any,                 x86_64_linux:      "56d4fc96de83debc1ceb8212e78d38bce13ff1b73c8fb059c71e16ebdbb769af"
   end
 
   depends_on "go" => :build
+
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "make", "build", "VERSION=#{version}"

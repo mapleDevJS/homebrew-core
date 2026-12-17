@@ -2,22 +2,22 @@ class MediaControl < Formula
   desc "Control and observe media playback from the command-line"
   homepage "https://github.com/ungive/media-control"
   url "https://github.com/ungive/media-control.git",
-      tag:      "v0.7.2",
-      revision: "7f2b6107eab208ac6f7dd206232c7a8eb5c34aca"
+      tag:      "v0.9.1",
+      revision: "b80ad0489268cdd9cc47b00410e133e5efcec49b"
   license "BSD-3-Clause"
   head "https://github.com/ungive/media-control.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "5d30162759b982c646ca3223f2edd5891e28dc73debfe336e0ae8307c81eec05"
-    sha256 cellar: :any, arm64_sequoia: "b19b1fb4cabe60ff109d6cda49c4e672cc4dd6cebdda68b058360ca613c22adf"
-    sha256 cellar: :any, arm64_sonoma:  "74a0f658133dc87eb38de4622fd6492da586914aa4d7a91db9777b2826d23523"
-    sha256 cellar: :any, arm64_ventura: "c66d4d35ce48365ad154df1549ac24a5a51ad01e7410357dae2f4e4afea46c79"
-    sha256 cellar: :any, sonoma:        "302a37ed8cd23fd9e78546f31247b25cf87460c49ce8e87d9966be4966e835c9"
-    sha256 cellar: :any, ventura:       "0ad7f71a81a3fb6956bec6974aa83413982410b1e74400192499126a78801975"
+    manifest_sha256 "0959c992342f235531625d494d0447956028f18fcf97fa639a3b229cb5cbb349"
+    sha256 cellar: :any, arm64_golden_gate: "15d8d463bfb11c304e4dc52dfc23019077c8dfa65318cc8332d83f6457d58a59"
+    sha256 cellar: :any, arm64_tahoe:       "f89184ccb3585b3558fda4f14d35a31041917cfc6fd7d83ba1f9431114c6ca64"
+    sha256 cellar: :any, arm64_sequoia:     "6d4157ae2d89e89e2e911a215b672b46d17e28ff38ee443f86c1def353af8e52"
   end
 
   depends_on "cmake" => :build
   depends_on :macos
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args
@@ -27,6 +27,7 @@ class MediaControl < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/media-control version")
-    system bin/"media-control", "test"
+    # `test` needs `mediaremoted`, which the `brew test` sandbox blocks, so only check the framework loads
+    assert_equal "null", shell_output("#{bin}/media-control get").chomp
   end
 end

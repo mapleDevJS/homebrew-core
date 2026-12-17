@@ -9,6 +9,7 @@ class GhcAT910 < Formula
     "MIT", # libffi
     any_of: ["LGPL-3.0-or-later", "GPL-2.0-or-later"], # GMP
   ]
+  compatibility_version 1
 
   livecheck do
     url "https://gitlab.haskell.org/ghc/ghc/-/wikis/GHC%20Status#all-released-ghc-versions"
@@ -16,30 +17,25 @@ class GhcAT910 < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "030bfb684494c0b7f5d13dcf23ad531a529e8ec3ee27ed638a876f41f33fa485"
-    sha256 cellar: :any,                 arm64_sequoia: "772bc175945ab38b79bf88cb7d9d2ba028ae7c6cde1391671540f926f9008ff8"
-    sha256 cellar: :any,                 arm64_sonoma:  "1f2e1c66ef293b3deb66e3a244d9a4b9690dea30b905fa7609528877830fd072"
-    sha256 cellar: :any,                 sonoma:        "84afe9e1dab2daab8a716e161aa580a09b26d62ac7ebbdd4bde7e13ae480c1ca"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fe1cd3d4f0d246f2c6d8e311a6cde3d6d5a4d99926baecc60565db68520188bd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "af406c8bff2ccb59d78ea00dcdf56250359f2e0a20c2a02f2634c6fc36de3075"
+    rebuild 3
+    manifest_sha256 "613936486f01281f6d69226bba2a925d440b157f0b0f69b022e66248f68b7a60"
+    sha256 cellar: :any, arm64_golden_gate: "0b09d754f86551d012b098faa24bb62cc10dfc38803dd4cba45cf40c97e57106"
+    sha256 cellar: :any, arm64_tahoe:       "f9f79ec44ee0a4187321782b5c96ee9301b91b86858b671d65dd2808bf6acffd"
+    sha256 cellar: :any, arm64_sequoia:     "cbcfaea28ed8efe45ad4c097588bad4205ab6988666e8b7e062e5c36b93a090f"
+    sha256 cellar: :any, arm64_linux:       "917e0464433deb2f4fc12c2e9ad29d451db8bba2e02b6ac97a499156ba484259"
+    sha256 cellar: :any, x86_64_linux:      "f045a837421abe1aef66c847fdfe267edac6098c3042ec033c6bcbbe67773748"
   end
 
   keg_only :versioned_formula
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
-  depends_on "python@3.14" => :build
+  depends_on "python@3.15" => :build
   depends_on "sphinx-doc" => :build
   depends_on "xz" => :build
 
   uses_from_macos "m4" => :build
   uses_from_macos "ncurses"
-
-  # Build uses sed -r option, which is not available in Catalina shipped sed.
-  on_catalina :or_older do
-    depends_on "gnu-sed" => :build
-  end
 
   on_linux do
     depends_on "gmp" => :build
@@ -92,6 +88,57 @@ class GhcAT910 < Formula
     end
   end
 
+  # Remove RTS `-undefined dynamic_lookup` use broken by macOS 26 linkers, from 9.10.4 backports (GHC MR !16079)
+  # TODO: Try removing in 9.10.4
+  patch do
+    url "https://gitlab.haskell.org/ghc/ghc/-/commit/6db1e81c76b338ca18677906c9767e5f60e9ff0e.diff"
+    sha256 "48f8a2bdb6af1c060f6f4d976744c9d9d1c3297c9f8f26ca39f65a18dab7f81c"
+    type :backport
+    resolves "https://gitlab.haskell.org/ghc/ghc/-/issues/26166"
+  end
+
+  patch do
+    url "https://gitlab.haskell.org/ghc/ghc/-/commit/d0966d3753da095dc76f2c314b2eb0dcbc828b65.diff"
+    sha256 "229cf8ebf7c3228a4addf1c6dc40d79b1d4892fad4e9ca339dfc393fbc1cac2e"
+    type :backport
+    resolves "https://gitlab.haskell.org/ghc/ghc/-/issues/26166"
+  end
+
+  patch do
+    url "https://gitlab.haskell.org/ghc/ghc/-/commit/4ab3132f1318f36b84e7a9382bb7f26144e22388.diff"
+    sha256 "cbe091d1c20473b6e1eb7e0a86674f09a336cd2fffb094656d19bd3b21aea6f4"
+    type :backport
+    resolves "https://gitlab.haskell.org/ghc/ghc/-/issues/26166"
+  end
+
+  patch do
+    url "https://gitlab.haskell.org/ghc/ghc/-/commit/31db96c597a6427c49de52def42883e7a3352569.diff"
+    sha256 "cb5e5e7028891293927a2e2daa730dee33bfa0458f2d386cb724d0f55b22e187"
+    type :backport
+    resolves "https://gitlab.haskell.org/ghc/ghc/-/issues/26166"
+  end
+
+  patch do
+    url "https://gitlab.haskell.org/ghc/ghc/-/commit/2c27a1e1a39b45816323b9b0cda8585599625b63.diff"
+    sha256 "399415d688a941ffcd5d22027cb3529ca2808ad9ced5e7b9a1ab9605f6bcfbe2"
+    type :backport
+    resolves "https://gitlab.haskell.org/ghc/ghc/-/issues/26166"
+  end
+
+  patch do
+    url "https://gitlab.haskell.org/ghc/ghc/-/commit/e1911282f61806b41fe78024b784b2d4daf4a1f8.diff"
+    sha256 "60a363e1edcdf4242a8e1113b53f9545a118aa10a465c0513abfa09faa58a398"
+    type :backport
+    resolves "https://gitlab.haskell.org/ghc/ghc/-/issues/26166"
+  end
+
+  patch do
+    url "https://gitlab.haskell.org/ghc/ghc/-/commit/062c10a7cb68ee95ff52ae76552d6c4ff01b1d66.diff"
+    sha256 "a28682b246f66900d450c877ede7b44f31b11d1a619ed692fb0ed99fea291642"
+    type :backport
+    resolves "https://gitlab.haskell.org/ghc/ghc/-/issues/26166"
+  end
+
   def install
     # ENV.cc and ENV.cxx return specific compiler versions on Ubuntu, e.g.
     # gcc-11 and g++-11 on Ubuntu 22.04. Using such values effectively causes
@@ -103,19 +150,20 @@ class GhcAT910 < Formula
     ENV["CC"] = ENV["ac_cv_path_CC"] = OS.linux? ? "cc" : ENV.cc
     ENV["CXX"] = ENV["ac_cv_path_CXX"] = OS.linux? ? "c++" : ENV.cxx
     ENV["LD"] = ENV["MergeObjsCmd"] = "ld"
-    ENV["PYTHON"] = which("python3.14")
+    ENV["PYTHON"] = python3
 
-    # Workaround for https://gitlab.haskell.org/ghc/ghc/-/issues/26166
-    if DevelopmentTools.ld64_version >= "1221.4"
-      inreplace "rts/rts.cabal", /("-Wl,-undefined,dynamic_lookup)"/, "\\1,-ld_classic\""
+    # macOS `patch` ignores the git renames in the backported diffs, so finish moving these files
+    # TODO: Try removing in 9.10.4
+    %w[atomic bitrev bswap clz ctz longlong mulIntMayOflo pdep popcnt word2float].each do |file|
+      mv "libraries/ghc-prim/cbits/#{file}.c", "rts/prim" unless File.exist?("rts/prim/#{file}.c")
     end
 
     binary = buildpath/"binary"
     resource("binary").stage do
       binary_args = []
       if OS.linux?
-        binary_args << "--with-gmp-includes=#{Formula["gmp"].opt_include}"
-        binary_args << "--with-gmp-libraries=#{Formula["gmp"].opt_lib}"
+        binary_args << "--with-gmp-includes=#{formula_opt_include("gmp")}"
+        binary_args << "--with-gmp-libraries=#{formula_opt_lib("gmp")}"
       end
 
       system "./configure", "--prefix=#{binary}", *binary_args
@@ -123,17 +171,14 @@ class GhcAT910 < Formula
     end
 
     ENV.prepend_path "PATH", binary/"bin"
-    # Build uses sed -r option, which is not available in Catalina shipped sed.
-    ENV.prepend_path "PATH", Formula["gnu-sed"].libexec/"gnubin" if OS.mac? && MacOS.version <= :catalina
-
     resource("cabal-install").stage { (binary/"bin").install "cabal" }
     system "cabal", "v2-update"
 
     args = []
     if OS.mac?
       # https://gitlab.haskell.org/ghc/ghc/-/issues/22595#note_468423
-      args << "--with-ffi-libraries=#{MacOS.sdk_path_if_needed}/usr/lib"
-      args << "--with-ffi-includes=#{MacOS.sdk_path_if_needed}/usr/include/ffi"
+      args << "--with-ffi-libraries=#{MacOS.sdk_path}/usr/lib"
+      args << "--with-ffi-includes=#{MacOS.sdk_path}/usr/include/ffi"
       args << "--with-system-libffi"
     end
 
@@ -146,6 +191,10 @@ class GhcAT910 < Formula
       --docs=no-sphinx-html
       --docs=no-sphinx-pdfs
     ]
+    # Build PIC so static libraries can be used to build PIE in dependents. This is the default on ARM:
+    # https://gitlab.haskell.org/ghc/ghc/-/blob/ghc-9.14.1-release/compiler/GHC/Driver/DynFlags.hs#L1275-1300
+    hadrian_args << "*.*.ghc.*.opts += -fPIC -fexternal-dynamic-refs" if OS.linux? && !Hardware::CPU.arm?
+
     # Let hadrian handle its own parallelization
     ENV.deparallelize { system "hadrian/build", "install", *hadrian_args }
 
@@ -154,8 +203,8 @@ class GhcAT910 < Formula
     (lib/"ghc-#{version}/lib/package.conf.d/package.cache.lock").unlink
   end
 
-  def post_install
-    system bin/"ghc-pkg", "recache"
+  post_install_steps do
+    run "ghc-pkg", args: ["recache"], base: :bin
   end
 
   test do

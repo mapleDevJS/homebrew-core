@@ -1,25 +1,31 @@
 class Kafkactl < Formula
   desc "CLI for managing Apache Kafka"
   homepage "https://deviceinsight.github.io/kafkactl/"
-  url "https://github.com/deviceinsight/kafkactl/archive/refs/tags/v5.18.0.tar.gz"
-  sha256 "f07b27c973412651dc35fc09e0db8644da0575e1293f1c85689feda19d917ef0"
+  url "https://github.com/deviceinsight/kafkactl/archive/refs/tags/v5.22.0.tar.gz"
+  sha256 "3937e7ca40e42435238ae5ec7fb3eb7b7a3e7a2ec8be79305d26b0593962ce25"
   license "Apache-2.0"
+  compatibility_version 1
   head "https://github.com/deviceinsight/kafkactl.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4281fec8deef02f0999cf85c76239496d84e6f2bc570e8fc78dc5a1fbe424665"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4281fec8deef02f0999cf85c76239496d84e6f2bc570e8fc78dc5a1fbe424665"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "4281fec8deef02f0999cf85c76239496d84e6f2bc570e8fc78dc5a1fbe424665"
-    sha256 cellar: :any_skip_relocation, sonoma:        "cf2c04d06546043f4e4079e480d7e3a48f12c4a0f14e98c8df47f8f24f075eb2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "45730352148fd6b5d21fec66f97339eb49d7886d78ccf244ea77013ffefbd8e0"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "36cfecee236a47e0abfbdfb126edb31a6d5cf5fc1223e9c78d96eeda132ce09d"
+    manifest_sha256 "bad21cfe962f09e90501c945b2b68d19269316f9e5aae60a6b1fb06e2e76a887"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "61711851afebe757bdf9bc3df4e1bdd2c4120de4909c89e8388e47caac569ef2"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "61711851afebe757bdf9bc3df4e1bdd2c4120de4909c89e8388e47caac569ef2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "61711851afebe757bdf9bc3df4e1bdd2c4120de4909c89e8388e47caac569ef2"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2a289fb140ac04c1a0157d1eda326684223efa288c4edd388e428b981a2de909"
+    sha256 cellar: :any,                 x86_64_linux:      "38327f65be336d907fb12d5ba67474c9efdb99aa58428633f53ac9078b79926b"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/deviceinsight/kafkactl/v5/cmd.Version=v#{version}
       -X github.com/deviceinsight/kafkactl/v5/cmd.GitCommit=#{tap.user}
       -X github.com/deviceinsight/kafkactl/v5/cmd.BuildTime=#{time.iso8601}

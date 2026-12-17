@@ -1,37 +1,48 @@
 class Wayback < Formula
   desc "Archiving tool integrated with various archival services"
   homepage "https://docs.wabarc.eu.org"
-  url "https://github.com/wabarc/wayback/archive/refs/tags/v0.20.1.tar.gz"
-  sha256 "b65833d8aa5c19ab8971c0b97bd96bdda235a6e420259aabe0daa5adf098d972"
+  url "https://github.com/wabarc/wayback/archive/refs/tags/v0.21.1.tar.gz"
+  sha256 "b52cf015420852b99246cde0d0183ec746a1c851ff2e9ebbed80e05be7eccfa7"
   license "GPL-3.0-or-later"
 
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "fe100d437e6f95b6b155fa8dd323d29a4a301c6343480f4191cbd44a674bb564"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a0684a17257ce53249c7e55249bc6e66aeccb68958f5697cfd5434fb70efc63f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a0684a17257ce53249c7e55249bc6e66aeccb68958f5697cfd5434fb70efc63f"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "a0684a17257ce53249c7e55249bc6e66aeccb68958f5697cfd5434fb70efc63f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "774972e3cf80db6e0a99bb29997108faa51cab0a713874425cbeb9b30756c41c"
-    sha256 cellar: :any_skip_relocation, ventura:       "774972e3cf80db6e0a99bb29997108faa51cab0a713874425cbeb9b30756c41c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "461f5975a3cd35c91ef71f73115fb5d08f3b392c2a33d88aa882cefb651f41cf"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7fe1fcf1dcb7230f7399e58a45cc4e5e4e80c5dccca06d40469d2d23a4b772e9"
+    rebuild 1
+    manifest_sha256 "ee02bc4041a1e8f367d693b2ec0cc28de47ece3a87e6484f51e4a2324dca3611"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e1e00be038a571de0c3fc1fa545f6b961818aad104ed0e1196339baedcba7814"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "03fae71874bcdcc610263082f1850786599abf830c4f7a11bde7c82b8fed5c69"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d67fb8d25ce19684648df9a7c5e41ca21af11c92e51f104cf0e36c1a8c5ad22a"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "ed30d6c06e3b3007c1dc002572b8bae31b517cee3ade1d0e7b535652edec29b5"
+    sha256 cellar: :any,                 x86_64_linux:      "c86646a86fd54554d3835c003c2c74589e1f1ba6df2ef036c136b2f8bab388b3"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/wabarc/wayback/version.Version=#{version}
       -X github.com/wabarc/wayback/version.Commit=#{tap.user}
       -X github.com/wabarc/wayback/version.BuildDate=#{time.iso8601}
     ]
     system "go", "build", *std_go_args(ldflags:), "./cmd/wayback"
+    generate_completions_from_executable(bin/"wayback", shell_parameter_format: :cobra)
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/wayback --version")
 
-    output = shell_output("#{bin}/wayback --ia https://brew.sh 2>&1")
-    assert_match(%r{https://web\.archive\.org/web/\d{14}/https://brew\.sh/}, output)
+    (testpath/"wayback.conf").write "WAYBACK_POOLING_SIZE=9\n"
+    output = shell_output("#{bin}/wayback --print --config #{testpath}/wayback.conf 2>&1")
+    assert_match "poolingSize: (int) 9", output
   end
 end

@@ -1,23 +1,29 @@
 class Xplr < Formula
   desc "Hackable, minimal, fast TUI file explorer"
-  homepage "https://github.com/sayanarijit/xplr"
-  url "https://github.com/sayanarijit/xplr/archive/refs/tags/v1.1.0.tar.gz"
-  sha256 "7948683c546fdf374f6bec7855726cf4e3f1bc4abf1c2a292cbdfa6ff16f6143"
+  homepage "https://xplr.dev"
+  url "https://github.com/sayanarijit/xplr/archive/refs/tags/v1.2.2.tar.gz"
+  sha256 "25029a01d5c849cede183ec7bccc6c8bdb4e68c8070d573b288169671dc3ee3e"
   license "MIT"
   head "https://github.com/sayanarijit/xplr.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "81fd46b952f4e77c21f80a2ed0846d6eab2f427448b6c419968e035134cebc45"
-    sha256 cellar: :any,                 arm64_sequoia: "d45b3241a18aa1600ac9f7a28e91aeddd802c0276c5e60c684a83e5df7d84248"
-    sha256 cellar: :any,                 arm64_sonoma:  "3ebef346bbdf33d58fee01f749fbc82cf3da11815573df193baaef401d8071ce"
-    sha256 cellar: :any,                 sonoma:        "3d3e87f43f39d456b01d425f102d4cdc6e775c131b515a7d8e2571a00be46d75"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "eb602d89f46080d0da072cdc9496fb9e150c86aa15bc8defe3aff9cab9ef887f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "580c25a69c5e025bc2ca4c26a6c9ceb0344ddbef285d87589d3df58d7a221b4c"
+    manifest_sha256 "126b38212d2b133ed9c5a87b9dd42098317cc90173af991f85db3eec06bca414"
+    sha256 cellar: :any, arm64_golden_gate: "c49b4cf0cd872bdcf451a12eede23634f338f1f6ebd72f6f4ec933c548780e00"
+    sha256 cellar: :any, arm64_tahoe:       "92895a7d0f1891b03c1b346156b53ff6c2ca571dbfee47a607424290eabb0b59"
+    sha256 cellar: :any, arm64_sequoia:     "fc30d537eb34fad2c3716bd78109d1bbf7a8734e2eb59cd3492e3dbf8b34aa52"
+    sha256 cellar: :any, arm64_linux:       "a5e2ad47c5a58f7826ec2af8aea1a2cdbf7050b3b13332981d69ea7ba437ad1f"
+    sha256 cellar: :any, x86_64_linux:      "26b3866701e1006078cc8b512e7f1a21422ee9c19851337c8240ad9b6508c5a6"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "luajit"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", "--no-default-features", *std_cargo_args
@@ -39,7 +45,7 @@ class Xplr < Formula
     end
 
     assert Utils.binary_linked_to_library?(bin/"xplr",
-                                Formula["luajit"].opt_lib/shared_library("libluajit")),
+                                formula_opt_lib("luajit")/shared_library("libluajit")),
            "No linkage with libluajit! Cargo is likely using a vendored version."
   end
 end

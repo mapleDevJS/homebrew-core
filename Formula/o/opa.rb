@@ -1,27 +1,30 @@
 class Opa < Formula
   desc "Open source, general-purpose policy engine"
   homepage "https://www.openpolicyagent.org"
-  url "https://github.com/open-policy-agent/opa/archive/refs/tags/v1.15.1.tar.gz"
-  sha256 "1d68813fe71025bb7730aca44221543a98568965366a4d197a2d2d97de8ad234"
+  url "https://github.com/open-policy-agent/opa/archive/refs/tags/v1.23.3.tar.gz"
+  sha256 "7bb693a6243252a5ebc02fa3e1e96defc4a53a4f2e2d17fdeec4241b5a21d0e8"
   license "Apache-2.0"
   head "https://github.com/open-policy-agent/opa.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2da18aa7a40ae7c3c0f8066389344023451f6a30e35cf2395fe8ef750c326249"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "1698c00fa2656b843ed9c2dbc991e5f495a4953a65dbbd757b4ac725e4b494b6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2c5eeccf7aab12f8bd475b97c7e907db131ba5910421d7a35b829a9cbc0ad69b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a68139cef87cedf4e136a05c899d77274e881bc9aabe2470d539315dccddb0c3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "98aae3dd3febea27133ca1e209423a6a63902eed02b039eb4aa934ee8b3daf86"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "025be8bae4e8cc780859d6ba64927b90e3928ebfbc9809bc8f19fb131b0537a3"
+    manifest_sha256 "e9e9bbda492c56f2e4455ff548d85a797485732390ad4ba4ec03dd66bafe6fe1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0700f1e5da3f6a0fb4589c3cf9207da889f3b8fdc3b7bd93d0c1a2f26c74562a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "83a26d9611f542b1bb269741af6dc5750b044e1e5d4037ce7227c1e90e25cd7d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8262bf83ad0f47437b55f277bbbe11e05fdaf48e44b5ece8da09170f171dae18"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2594cada5b75c0061f52f745b079b4add015d2deb46a8255408d9d656314c0fb"
+    sha256 cellar: :any,                 x86_64_linux:      "3ef012a6aebe02a11910018ea294174fdd805309517e9055fa8f717c9cc6dc38"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X github.com/open-policy-agent/opa/version.Version=#{version}
-    ]
+    ldflags = %W[-X github.com/open-policy-agent/opa/version.Version=#{version}]
     system "go", "build", *std_go_args(ldflags:)
     system "./build/gen-man.sh", "man1"
     man.install "man1"

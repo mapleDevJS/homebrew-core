@@ -1,8 +1,8 @@
 class Haproxy < Formula
   desc "Reliable, high performance TCP/HTTP load balancer"
   homepage "https://www.haproxy.org/"
-  url "https://www.haproxy.org/download/3.3/src/haproxy-3.3.6.tar.gz"
-  sha256 "e69cb5dc59e4eb1ff72bcebf30d55f0919803c686e428c0c3a5903f2cf7c1fb6"
+  url "https://www.haproxy.org/download/3.5/src/haproxy-3.5.0.tar.gz"
+  sha256 "0b020ef39f9dc4eaa1e27bbb66c857666bbf0564530153fe4adf66fd62924d6c"
   license "GPL-2.0-or-later" => { with: "openvpn-openssl-exception" }
 
   livecheck do
@@ -11,15 +11,15 @@ class Haproxy < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "19630bf11f8300bb55a3ba3fbcca86210aab593ea6676098c3f5bcdb50b0935e"
-    sha256 cellar: :any,                 arm64_sequoia: "9a8d5a7272ad4c0b85423ef1e3de44f62d81ec865e289e7a849a050ebe705f4d"
-    sha256 cellar: :any,                 arm64_sonoma:  "f95c2fa3ed19772e1229000226d6e0bd5e8cf44f77d5bdde004302e503af0106"
-    sha256 cellar: :any,                 sonoma:        "952e4d099400bac65496c339f6d458ba94b92b10ecaf73d7d680ddae0d814f9f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "96f5eaa1ac429e984deba5d7358585a2b309c8d15c783b40bcf034622069e2ac"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6c264d0f7aa95cdeb4c969595941784eec01bb5a245aa2a9ca52eb5b0121d727"
+    manifest_sha256 "8ed074e81a8d6f391856baa0dd11b3e226e8445e565d29b68c57f16a559ec454"
+    sha256 cellar: :any, arm64_golden_gate: "f6e3f0d4a80ca0dd33ed276448868287d7b183e2847a2020c01665d52b26fcf6"
+    sha256 cellar: :any, arm64_tahoe:       "effd5dd00c40d550f3efcc1e518599c95d79e9f2708e2e4c09a620ce520fcacb"
+    sha256 cellar: :any, arm64_sequoia:     "1b4600ddf3a764f7e18859990397b34ad4a34f0ef9394ea36960ea704ef497fa"
+    sha256 cellar: :any, arm64_linux:       "6e7305797509e52ca1a1a1f0789d9b118057e6bec42c7f0eed83b5632ecba332"
+    sha256 cellar: :any, x86_64_linux:      "cd60be45a4bd3a779fa5a3a22d47d1bf7e11bd4e6c98000610f020f1605dcd37"
   end
 
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
 
   uses_from_macos "libxcrypt"
@@ -28,12 +28,15 @@ class Haproxy < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     args = %w[
       USE_PCRE2=1
       USE_PCRE2_JIT=1
       USE_OPENSSL=1
       USE_PROMEX=1
+      USE_QUIC=1
       USE_ZLIB=1
     ]
 

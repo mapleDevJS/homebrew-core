@@ -1,44 +1,49 @@
 class Rizin < Formula
   desc "UNIX-like reverse engineering framework and command-line toolset"
   homepage "https://rizin.re"
-  url "https://github.com/rizinorg/rizin/releases/download/v0.8.2/rizin-src-v0.8.2.tar.xz"
-  sha256 "1630ca52bae86f2ff37eb220699fc82f951b5b18080edfa3f50dd36a526c2d95"
+  url "https://github.com/rizinorg/rizin/releases/download/v0.9.1/rizin-src-v0.9.1.tar.xz"
+  sha256 "7ac1cd7daca7afdda742e15478b1f747fc1f813e496fee71839d1e109e543dca"
   license "LGPL-3.0-only"
+  revision 2
   head "https://github.com/rizinorg/rizin.git", branch: "dev"
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "b46c736276c060f36dccbb6bafc5216d7010b8ec4d5864b5f4ec8536d611bfde"
-    sha256 arm64_sequoia: "72fb388c5879904773c4e4da645ede12114e1c0e678fd20019477256d6b58f1c"
-    sha256 arm64_sonoma:  "9fe0bec7ad14cf2256eb8161792dc4e7c7652e7356d404726c19b2eea0c645d1"
-    sha256 sonoma:        "4af3b7d816afea6cd2c8410faed4ba8b4239820b1927eb599f4633a7d3f6318c"
-    sha256 arm64_linux:   "c7546ce2d1464e6f8650a589e503466e789aacf59c368ba076ea9d66021fd12e"
-    sha256 x86_64_linux:  "07d86a1c8573f66cc6b7f0f76a7cc04dc98a1d46d4788986ad8a644458ee6be0"
+    manifest_sha256 "625161dc1367f4b2a867ce7676ebcec369f1bfa55243afa808ef32aecb5b710c"
+    sha256 arm64_golden_gate: "0ac456ddf4091f012260a63fc9b14a408fc06bc9ea6b3833bd42f96b8ec7a395"
+    sha256 arm64_tahoe:       "ce7a6a0d2970e512721ed5a8f5f541e62a6ee3dec0072b55e4300e5646c19fc0"
+    sha256 arm64_sequoia:     "79a65682c26d17f9c9e347ec3ca681728d9467242e2127269e566e7e9303b2b6"
+    sha256 arm64_linux:       "a9fa1e59b124a6229775a74a0b1c6cb1eb7302ef9949be01bda2a0c2af8ce18e"
+    sha256 x86_64_linux:      "a769d7926bfd33df56538c5f7ab0d83799ee4725602aa5a38a484b17c336c185"
   end
 
   depends_on "cmake" => :build
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
+  depends_on "blake3"
   depends_on "capstone"
   depends_on "libmagic"
   depends_on "libzip"
   depends_on "lz4"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "tree-sitter"
   depends_on "xxhash"
   depends_on "xz" # for lzma
   depends_on "zstd"
+  depends_on "zydis"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     args = %W[
       -Dpackager=#{tap.user}
       -Dpackager_version=#{pkg_version}
+      -Duse_sys_blake3=enabled
       -Duse_sys_capstone=enabled
       -Duse_sys_libzip_openssl=true
       -Duse_sys_libzip=enabled
@@ -48,16 +53,16 @@ class Rizin < Formula
       -Duse_sys_magic=enabled
       -Duse_sys_openssl=enabled
       -Duse_sys_pcre2=enabled
+      -Duse_sys_tree_sitter=enabled
       -Duse_sys_xxhash=enabled
       -Duse_sys_zlib=enabled
-      -Duse_sys_tree_sitter=enabled
+      -Duse_sys_zydis=enabled
       -Dextra_prefix=#{HOMEBREW_PREFIX}
       -Denable_tests=false
       -Denable_rz_test=false
-      --wrap-mode=nodownload
     ]
 
-    fallback = %w[rzgdb rzwinkd rzar rzqnx tree-sitter-c rzspp rizin-shell-parser rzheap]
+    fallback = %w[blake2 rzgdb rzwinkd rzar rzqnx rzspp rizin-shell-parser rzheap]
     fallback << "ptrace-wrap" unless OS.mac?
     args << "--force-fallback-for=#{fallback.join(",")}"
 
@@ -66,8 +71,8 @@ class Rizin < Formula
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    (HOMEBREW_PREFIX/"lib/rizin/plugins").mkpath
+  post_install_steps do
+    mkdir_p "{{HOMEBREW_PREFIX}}/lib/rizin/plugins"
   end
 
   def caveats

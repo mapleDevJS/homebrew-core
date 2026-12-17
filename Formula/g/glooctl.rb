@@ -1,8 +1,8 @@
 class Glooctl < Formula
   desc "Envoy-Powered API Gateway"
   homepage "https://docs.solo.io/gloo-edge/main/reference/cli/glooctl/"
-  url "https://github.com/solo-io/gloo/archive/refs/tags/v1.21.2.tar.gz"
-  sha256 "6aa2b6313694f74195eca0f7e0cf81ae65774272ec132dcdd5ef3125dce1c323"
+  url "https://github.com/solo-io/gloo/archive/refs/tags/v1.22.11.tar.gz"
+  sha256 "86cc193c238c6e208b0ec37cac4ee84e5f2be22f8799739180e01e4fcd145705"
   license "Apache-2.0"
   head "https://github.com/solo-io/gloo.git", branch: "main"
 
@@ -16,18 +16,27 @@ class Glooctl < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5219d5742d85dc5071c19654a399f6c9e1e943d553be7c5ca24b74bba6346abb"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "29090d0abc62f49b53a1f538a1f17eb16f292af37a6f12a9669d9bea2f8f8715"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "008ad7ea2d26eabe15d7f694332247f747b3cd5d24b9bf0ebe6b96126afbd1fe"
-    sha256 cellar: :any_skip_relocation, sonoma:        "079f0117b62f03e764d8e4cb27bd1171ae62a8bf85bf61f2b641ba19a50bb696"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0f7ad4704cd1cb37559eabb6282ab2328a7baf0cdf2215863a40c31dfd8eb5da"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a77b664c726cab90ba7257a02e5c241f132c7dfa6b8918d88dd690305a0ebcc4"
+    manifest_sha256 "f4cfe07af9fbc63cedced9d41980b47449a9376cb23f6b724fd6ddbe8e83b91a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "56ead759a9e8e5e74144b624738c2b5156dd8636ace17a00795e4678097ceef6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0e6dea3c00f790603edc9aa11683d49e0b98f37c891531fd2d81fa6259f026a0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "69add6f923c472cbbbc8c6ef5137559d9755c38c7253101a37c8be719b4a510e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f4b0a1d41c1f931fdbc73db18f897e75ea67293a13c21a06f1e7f29f8cffbd60"
+    sha256 cellar: :any,                 x86_64_linux:      "be0876d63d61a7fbadfd03a472dfbcb19744b1601f390c7ac4f7ac196c6e1f95"
   end
+
+  deprecate! date: "2026-12-31", because: :deprecated_upstream
+  disable! date: "2027-12-31", because: :deprecated_upstream
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X github.com/solo-io/gloo/pkg/version.Version=#{version}"
+    ldflags = "--X github.com/solo-io/gloo/pkg/version.Version=#{version}"
     system "go", "build", *std_go_args(ldflags:), "./projects/gloo/cli/cmd"
 
     generate_completions_from_executable(bin/"glooctl", "completion", shells: [:bash, :zsh])

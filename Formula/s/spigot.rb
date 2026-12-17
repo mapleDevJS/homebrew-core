@@ -1,25 +1,23 @@
 class Spigot < Formula
   desc "Command-line streaming exact real calculator"
   homepage "https://www.chiark.greenend.org.uk/~sgtatham/spigot/"
-  url "https://www.chiark.greenend.org.uk/~sgtatham/spigot/spigot-20260114.ed81b83.tar.gz"
-  version "20260114"
-  sha256 "40a1bcfc52d6c581ae67b2a1456ec9f28b959789a00faf487cd06b4585576e67"
+  url "https://www.chiark.greenend.org.uk/~sgtatham/spigot/spigot-20261009.b2c2295.tar.gz"
+  version "20261009.b2c2295"
+  sha256 "2433c4e1f64248f6ed65aacc79f5607360412e9aca01cd52eabec8a06ec331ae"
   license "MIT"
 
   livecheck do
     url :homepage
-    regex(/href=.*?spigot[._-]v?(\d+(?:\.\d+)*)(?:[._-][\da-z]+)?\.t/i)
+    regex(/href=.*?spigot[._-]v?((?:\d+(?:\.\d+)*)(?:[._-][\da-z]+))\.t/i)
   end
 
-  no_autobump! because: :incompatible_version_format
-
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "796c91a6f26abde3e8b1e7442dc494ac9565d9b713abd90364dc8f3b5f4d8201"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d646d7a7573059b0c84a2b400308c3a9bb3c9e36ae4e37bcbc45c714accc873a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7dffcdd0a5c8cf6b69da95b6b0bf5ec3a5ab21c4cfeb38a95662774710263cda"
-    sha256 cellar: :any_skip_relocation, sonoma:        "2d0a76572b40b8b54901a3f783d6cdda0192ecdde9c9509dbd65545525fe6c1a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f5bfffdc5199f78db2f9300a5e2cec93fcb5e02e24d6a7e081603db12c28278b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "eb0e856d59ab1089a7681eb42de24233ab637699b51dc1471735fae61e579d22"
+    manifest_sha256 "32029ad1c4e986d9adf3b43af3d33d6eae5f9641ba3547b6991e78ef812dcd65"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6b4b302bd7d0b164553345e4e551a0a5776b1be1599593f1b0546445648c45ed"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "818f98f323835497f1deac7da157f6c788042fc816ae15b2fc32764d544c34b3"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "921cfc9e039f02c27304e953a2281aee9c1594238067f842eaa0f0bff5511a74"
+    sha256 cellar: :any,                 arm64_linux:       "f2afc82630c54eb1a392a2c542aba412624a1957517adaf8f2a384c26a479cef"
+    sha256 cellar: :any,                 x86_64_linux:      "b6deee6ef0650b9b50d7bbe17d83ddf9823ed22b38f301c36905ca25620eac41"
   end
 
   depends_on "cmake" => :build
@@ -29,6 +27,8 @@ class Spigot < Formula
   on_linux do
     depends_on "gmp"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

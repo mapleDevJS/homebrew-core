@@ -1,8 +1,8 @@
 class Libarchive < Formula
   desc "Multi-format archive and compression library"
   homepage "https://www.libarchive.org"
-  url "https://www.libarchive.org/downloads/libarchive-3.8.6.tar.xz"
-  sha256 "8ac57c1f5e99550948d1fe755c806d26026e71827da228f36bef24527e372e6f"
+  url "https://www.libarchive.org/downloads/libarchive-3.8.11.tar.xz"
+  sha256 "a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2"
   license "BSD-2-Clause"
   compatibility_version 1
 
@@ -12,12 +12,13 @@ class Libarchive < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8928abf6f08744b1e63ba64835fc48bd2077de1258bbc6b66ebdc8388bdf0f65"
-    sha256 cellar: :any,                 arm64_sequoia: "28a7abe201188cad3f92e61c211323a47bc1cf0f47b863a6745fb60dfbeaf2b9"
-    sha256 cellar: :any,                 arm64_sonoma:  "6f7f2f34f07ee0bac4c2108d8f37b9aa69ff847c3d8b7a4638e98510b39c8a87"
-    sha256 cellar: :any,                 sonoma:        "4d795f0ee2fe6b7daf5306da687fbc9e7a8eef4036fe139a4a7379ed6529adcc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4e86739a2b5b4b76ad38f5c5b779fef50a0a60e53a76ebf2e2b70428af6ee815"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d05b8ad5c9b587a6e3f0a702105c2132e7dd79a684f83c87a811afa3ebcc8971"
+    rebuild 1
+    manifest_sha256 "669cced76c57d773acf6a11c6ef04c2257be5fcbca7488b9eb4ebeb6db33f4c1"
+    sha256 cellar: :any, arm64_golden_gate: "80ad35d8783fa7650af7f21d58473d6a9eaa1b9939de5d2da2c916b9e9d92f30"
+    sha256 cellar: :any, arm64_tahoe:       "ae94cc6cd4ecd7bed1cc80889b704806eba9d43c6e9afefc7f5ce7191f64ee92"
+    sha256 cellar: :any, arm64_sequoia:     "93fd0ff4cb92c465817383520120baae8d404fb1c97e7bd1c48ed2d23687ab4e"
+    sha256 cellar: :any, arm64_linux:       "fa164450c9f8f5d97e5293c232a91526a20f1cbc81d3851665ef1c8dbabf962e"
+    sha256 cellar: :any, x86_64_linux:      "36c26b84101e382d1e7035423167ab1e4584b68085782a14c1d3c346bdbbb502"
   end
 
   keg_only :provided_by_macos
@@ -31,8 +32,11 @@ class Libarchive < Formula
   uses_from_macos "expat"
 
   on_linux do
+    depends_on "acl"
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     args = [

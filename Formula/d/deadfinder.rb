@@ -1,48 +1,50 @@
 class Deadfinder < Formula
   desc "Finds broken links"
-  homepage "https://rubygems.org/gems/deadfinder"
-  url "https://github.com/hahwul/deadfinder/archive/refs/tags/1.10.0.tar.gz"
-  sha256 "8309c720ffa76c6588c5bc8f8dc169b6633059a9d8d68cb75cc8488667d81c01"
+  homepage "https://deadfinder.hahwul.com"
+  url "https://github.com/hahwul/deadfinder/archive/refs/tags/2.1.0.tar.gz"
+  sha256 "ae2364f33c1b94f9d2183162b6dd42ae33a68dbda970a1e67c9080ee1681c7d9"
   license "MIT"
+  revision 1
   head "https://github.com/hahwul/deadfinder.git", branch: "main"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "550ef54a29d20b3e71cd5a2b9d557919152369dac8a4d2dc962fe8a044d0898e"
-    sha256 cellar: :any,                 arm64_sequoia: "337cb4234cb6d861f02862fd393372b18405aa904c3589b9e6161c017551b4b8"
-    sha256 cellar: :any,                 arm64_sonoma:  "92fe261089fb4925d0229e07e85a3d70cbe1fb25e57e91da6bbd67dc2cb7bc33"
-    sha256 cellar: :any,                 sonoma:        "1ee62850abad8485e5327ec0579d30f24fb884e773eef673dab7b36c01564f30"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1c3a23a3d8a2e3b19b636939a182bd3da1a01d065674637d8589cbda09cc2cfe"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d68f0537ef47c062571f77b1a5b6e7ca55b0d318ca5ad7d3f303c51fc608a5af"
+    manifest_sha256 "93491cb029d70283f603ade2dfc44e5d40e01edd4538b798563e5ad126856030"
+    sha256 cellar: :any, arm64_golden_gate: "f14092874a87bac2119594d0648b5650bda38f4e867bb48258e4e6eb3bcaa593"
+    sha256 cellar: :any, arm64_tahoe:       "6bb11ef4b2d3756b6ad005cb547e3b9b890151f25696f1249d153ea4bcd5ff44"
+    sha256 cellar: :any, arm64_sequoia:     "34a1f7bcc759aa07b2486dcb6bc3412367180c8f57924f12bc4e4b1eb87b02ce"
+    sha256 cellar: :any, arm64_linux:       "5a1b427df0f88a764d114a8c288ade0fb42098254d3e309a5ff1eb39b5e799a0"
+    sha256 cellar: :any, x86_64_linux:      "a247599a12a2cf6b08d299b9e44bbba99893cb7343036b1a4a107d6b27bdffbb"
   end
 
+  depends_on "crystal" => :build
+  depends_on "lexbor" => :build
   depends_on "pkgconf" => :build
-  depends_on "ruby"
+  depends_on "bdw-gc"
+  depends_on "libevent"
+  depends_on "libyaml"
+  depends_on "openssl@4"
+  depends_on "pcre2"
 
-  uses_from_macos "libffi"
   uses_from_macos "libxml2"
-  uses_from_macos "libxslt"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
+  allow_network_access! :test
+
+  def fetch
+    system "shards", "install", "--production", "--skip-postinstall"
+  end
+
   def install
-    ENV["BUNDLE_FORCE_RUBY_PLATFORM"] = "1"
-    ENV["BUNDLE_VERSION"] = "system" # Avoid installing Bundler into the keg
-    ENV["BUNDLE_WITHOUT"] = "development test"
-    ENV["GEM_HOME"] = libexec
-    ENV["NOKOGIRI_USE_SYSTEM_LIBRARIES"] = "1"
+    # Use our lexbor as long as compatible with https://github.com/kostya/lexbor
+    (buildpath/"lib/lexbor/src/ext/lexbor-c/build").install_symlink formula_opt_lib("lexbor")/"liblexbor_static.a"
 
-    system "bundle", "install"
-    system "gem", "build", "#{name}.gemspec"
-    system "gem", "install", "#{name}-#{version}.gem"
+    system "shards", "build", *std_shards_args
+    bin.install "bin/deadfinder"
 
-    bin.install libexec/"bin/#{name}"
-    bin.env_script_all_files(libexec/"bin", GEM_HOME: ENV["GEM_HOME"])
-
-    # Remove mkmf.log files to avoid shims references
-    rm Dir["#{libexec}/extensions/*/*/*/mkmf.log"]
+    generate_completions_from_executable(bin/"deadfinder", "completion")
   end
 
   test do

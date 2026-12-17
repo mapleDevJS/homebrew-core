@@ -1,24 +1,30 @@
 class Stern < Formula
   desc "Tail multiple Kubernetes pods & their containers"
   homepage "https://github.com/stern/stern"
-  url "https://github.com/stern/stern/archive/refs/tags/v1.33.1.tar.gz"
-  sha256 "24101b69a65e5fcfa459806c9628540c8085e8427fb44a28b6daf8c865215878"
+  url "https://github.com/stern/stern/archive/refs/tags/v1.35.0.tar.gz"
+  sha256 "c75ba288b84379a39cffd2e4d27d5cb1d46643f9f7810a391670844727051006"
   license "Apache-2.0"
   head "https://github.com/stern/stern.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "af35aecefbd4c2b1be1e461142d3564e5b99560c4d219e3341298d2c7f0c33cf"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "2b6dc5128e378f0c30fb217ca3942ac5a417500ab44f3afcb0d866b8312abf55"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c9400bab425c16eb532dfe42f78d7b031a83585a5b0e581266776a1f30593339"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e4f18fd2df16ec8934441ca211882cbb6a0786df1382f2bf19aa60ce7698d14f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "09a7ad11ceae2bd689efa18a06031b9256cc2cce00906f12d97d3aafc71fb3dc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9ae5e78ab281417f4028b95007dac56edcd8ad20b630a9086529de253ab81671"
+    manifest_sha256 "d2030865b84d5ec819d4a44c71ca1fa5515523e5d04618a08a1933caead5161d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2fe74cbba15cc2c937963f741bb5a1d128d5a7575e4481d0ef9df0a88aa5eba4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d06b2477251a8f9d547f36205b615585c1eefa08a9a373800c3ad7ec325b0dae"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "36829a090fbd50a32d63a47e73a438358c3040d8ed050c25352cc78cff7bf90f"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b12aaf51669d1cd3f33b645fcab6687e88028b8fca069c005460e01584819859"
+    sha256 cellar: :any,                 x86_64_linux:      "1a5e0c15ff08bc9d6a30849b2a9b125380c479b9452efd269be29ffa410fd782"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X github.com/stern/stern/cmd.version=#{version}")
+    system "go", "build", *std_go_args(ldflags: "-X github.com/stern/stern/cmd.version=#{version}")
 
     # Install shell completion
     generate_completions_from_executable(bin/"stern", "--completion")

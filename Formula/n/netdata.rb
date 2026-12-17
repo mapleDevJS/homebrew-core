@@ -1,10 +1,10 @@
 class Netdata < Formula
   desc "Diagnose infrastructure problems with metrics, visualizations & alarms"
   homepage "https://www.netdata.cloud/"
-  url "https://github.com/netdata/netdata/releases/download/v2.9.0/netdata-v2.9.0.tar.gz"
-  sha256 "e3f2933aabf46970c31186a85078b5aff437bbb84fa8985d801575d40b1ad5e5"
+  url "https://github.com/netdata/netdata/releases/download/v2.13.0/netdata-v2.13.0.tar.gz"
+  sha256 "510db7699c76c44f3d4bcebec854d5a29ecdc3cf3bfadfe78e27ee7ea87f8491"
   license "GPL-3.0-or-later"
-  revision 2
+  revision 1
 
   livecheck do
     url :stable
@@ -13,12 +13,12 @@ class Netdata < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "82ea24fab9ca5c40711247f4a562cb6febdc8de78e1324a351b8ef408a9ac138"
-    sha256 arm64_sequoia: "63bd88c24fe6904de6b014b1888ad4b708d0a6dfa1e9dfe1c73f112aa7b6204e"
-    sha256 arm64_sonoma:  "3bd28d68bb0742b525573160d17069ef76476516fa764b2363e66088cdd012b2"
-    sha256 sonoma:        "714b5c8c0359d81fa61fbc38d27ff5a9d0c58ff61ae5740f389bcc33b0404ffc"
-    sha256 arm64_linux:   "66f817fe2443dfb169f580896f2976825a4e68403530ba6b3e00a9b0e04603d6"
-    sha256 x86_64_linux:  "239873b313a6c365e08fe03622a3daa8ea635ff8ee661fe538f81b2920b054b5"
+    manifest_sha256 "46139c06edaf8f0b8e76a13e40b9306229b5dd4f66f09cffc7f4b1d12aab080a"
+    sha256 arm64_golden_gate: "e714510275e304d4575d76003a76bb577149c7fd11588815858c99d750b27909"
+    sha256 arm64_tahoe:       "d3ac511abc56df7ddff182465d2e226f65f688c36162dc4bda05133f797e271c"
+    sha256 arm64_sequoia:     "77acc61c9fb94d288431c92925566c6597ee424d479e8ceea70765a465223cb5"
+    sha256 arm64_linux:       "070b6f30496e1c5a12c393675d895eaf0abd2961b21f09bed3dd9328fca28f9b"
+    sha256 x86_64_linux:      "4443dde35a361540686edf9909bbea98a171cb8fe703234435a7d7586a12a8af"
   end
 
   depends_on "cmake" => :build
@@ -27,12 +27,13 @@ class Netdata < Formula
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "abseil"
+  depends_on "brotli"
   depends_on "dlib"
   depends_on "json-c"
   depends_on "libuv"
   depends_on "libyaml"
   depends_on "lz4"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "protobuf"
   depends_on "snappy"
@@ -43,7 +44,6 @@ class Netdata < Formula
   on_linux do
     depends_on "bison" => :build
     depends_on "flex" => :build
-    depends_on "brotli"
     depends_on "elfutils"
     depends_on "freeipmi"
     depends_on "libcap"
@@ -54,6 +54,9 @@ class Netdata < Formula
   end
 
   def install
+    # Work around superenv breaking aws-lc-sys `-O0` needed to build CPU Jitter RNG
+    ENV["AWS_LC_SYS_NO_JITTER_ENTROPY"] = "1"
+
     # Fix to error: no member named 'tcps_sc_zonefail' in 'struct tcpstat'
     # Issue ref: https://github.com/netdata/netdata/issues/20985
     if OS.mac? && MacOS.version >= :tahoe
@@ -63,19 +66,22 @@ class Netdata < Formula
     end
 
     # Install files using Homebrew's directory layout rather than relative to root.
-    inreplace "packaging/cmake/Modules/NetdataEBPFLegacy.cmake", "DESTINATION usr/", "DESTINATION "
-    inreplace "CMakeLists.txt" do |s|
-      s.gsub! %r{(\s"?(?:\$\{NETDATA_RUNTIME_PREFIX\}/)?)usr/}, "\\1"
-      s.gsub! %r{(\s"?)(?:\$\{NETDATA_RUNTIME_PREFIX\}/)?etc/}, "\\1#{etc}/"
-      s.gsub! %r{(\s"?)(?:\$\{NETDATA_RUNTIME_PREFIX\}/)?var/}, "\\1#{var}/"
-      # Fix not to use `fetchContent` for `dlib` library
-      # Issue ref: https://github.com/netdata/netdata/issues/20147
-      s.gsub! "netdata_bundle_dlib()", "find_package(dlib REQUIRED)"
-      s.gsub! "netdata_add_dlib_to_target(netdata)", ""
+    inreplace "CMakeLists.txt", "set(BINDIR usr/sbin)", "set(BINDIR sbin)"
+    inreplace %w[InstallLayout Options SystemFiles].map { |m| "packaging/cmake/Modules/Netdata#{m}.cmake" },
+              '"usr/', '"'
+    inreplace "packaging/cmake/Modules/NetdataInstallLayout.cmake" do |s|
+      s.gsub! '"etc/', "\"#{etc}/"
+      s.gsub! '"var/', "\"#{var}/"
+      s.gsub! %r{\$\{NETDATA_RUNTIME_PREFIX\}/(\$\{(?:CACHE|CONFIG|LOG|VARLIB)_DEST\})}, "\\1"
     end
 
+    # Fix not to use `fetchContent` for `dlib` library
+    # Issue ref: https://github.com/netdata/netdata/issues/20147
+    inreplace "CMakeLists.txt", "netdata_bundle_dlib()", "find_package(dlib REQUIRED)"
+    inreplace "packaging/cmake/Modules/NetdataDaemon.cmake", "netdata_add_dlib_to_target(netdata)", ""
+
     args = %w[
-      -DBUILD_FOR_PACKAGING=ON
+      -DNETDATA_PACKAGE_KIND=deb
       -DENABLE_PLUGIN_NFACCT=OFF
       -DENABLE_PLUGIN_XENSTAT=OFF
     ]

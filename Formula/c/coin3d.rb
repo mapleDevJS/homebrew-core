@@ -2,10 +2,11 @@ class Coin3d < Formula
   desc "Open Inventor 2.1 API implementation (Coin)"
   homepage "https://coin3d.github.io/"
   license "BSD-3-Clause"
+  compatibility_version 1
 
   stable do
-    url "https://github.com/coin3d/coin/releases/download/v4.0.8/coin-4.0.8-src.tar.gz"
-    sha256 "aff6c7edf24cfb935edba46574ec5f83b543c47ff79e40c21fb92dc709b0f2c4"
+    url "https://github.com/coin3d/coin/releases/download/v4.0.10/coin-4.0.10-src.tar.gz"
+    sha256 "13fe68831292e7e725e7db1c6909d2b4fe5802080474c229fcac14ddf6445188"
 
     resource "soqt" do
       url "https://github.com/coin3d/soqt/releases/download/v1.6.4/soqt-1.6.4-src.tar.gz"
@@ -19,12 +20,14 @@ class Coin3d < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "c99f420721e92e91139456224982baac1eb95863a36880bcff3d7892f96dc777"
-    sha256 cellar: :any,                 arm64_sequoia: "e370d24b0e20aff5f37a7ddfa10cd4b262661863172f3a76d437e73b24ef9875"
-    sha256 cellar: :any,                 arm64_sonoma:  "45e831f7434645b2eb8ac03b66088fe24aec3792abe5ccf6cf08ddb81fca624c"
-    sha256 cellar: :any,                 sonoma:        "c97ccb81514a19c8e18fb1144e60cde5e9cb6979e2a0eb11a62030dc647073fe"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "75155d00c26b9df819b006d8a4b0abfbeda5fffbde5f4dbc8ad09bedcc52b4dc"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d44311b6e8b687dcd7010a3aac45c37ee96f50586a0283712cb23405771e1582"
+    manifest_sha256 "1f752e234f53c65b7df0c25d9fe621fe79db4b720aa9b8dfbe2952ec1728259a"
+    sha256 cellar: :any, arm64_golden_gate: "7644df270bc1d7a7ed61560b4d7731003aa91cfc7e03c62f2221adbaef42b16a"
+    sha256 cellar: :any, arm64_tahoe:       "1df1994743016c28aa47a458e72cee88fe56fb4572ca846c73ea61f4de50af87"
+    sha256 cellar: :any, arm64_sequoia:     "2e4a7cec5eea666534b2336bb2cffc67efe004d644f647562b56890a17af47f2"
+    sha256 cellar: :any, arm64_sonoma:      "5f771d531c837a014672c8b8dc64a748551de93921492f8578c4501c9a0c91c0"
+    sha256 cellar: :any, sonoma:            "d0dc3298fbc4f9ee7ab712ef0df5cf1d69aafa1bec22bca96e191081d380ddf1"
+    sha256 cellar: :any, arm64_linux:       "b369aad80e2dba01a8913bf4ffe08cbf8f8c9a58b258b83e47be96151c7f13cc"
+    sha256 cellar: :any, x86_64_linux:      "67597aab0907765b048a72969d991c6614ba285a49a56a3dc79ddd5dd9bb12dd"
   end
 
   head do
@@ -49,9 +52,7 @@ class Coin3d < Formula
     depends_on "mesa-glu"
   end
 
-  def python3
-    "python3.13"
-  end
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "_build",
@@ -92,7 +93,7 @@ class Coin3d < Formula
     opengl_flags = if OS.mac?
       ["-Wl,-framework,OpenGL"]
     else
-      ["-L#{Formula["mesa"].opt_lib}", "-lGL"]
+      ["-L#{formula_opt_lib("mesa")}", "-lGL"]
     end
 
     system ENV.cc, "test.cpp", "-L#{lib}", "-lCoin", *opengl_flags, "-o", "test"

@@ -1,25 +1,30 @@
 class Staticcheck < Formula
   desc "State of the art linter for the Go programming language"
   homepage "https://staticcheck.dev/"
-  url "https://github.com/dominikh/go-tools/archive/refs/tags/2026.1.tar.gz"
-  sha256 "4b20d65194e5462264c784f2968de65fcd7aba8e9efa37aa9b1fadc13b29699b"
+  url "https://github.com/dominikh/go-tools/archive/refs/tags/2026.2.2.tar.gz"
+  sha256 "f957eca5ee25bba46711433bfc320e0e900304ebb89641264bde256031926139"
   license "MIT"
-  revision 1
   head "https://github.com/dominikh/go-tools.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "0fa0ac41e6937024a35eab5898dc9eb8e4b41f43731bceee0178e2378da10346"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0fa0ac41e6937024a35eab5898dc9eb8e4b41f43731bceee0178e2378da10346"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0fa0ac41e6937024a35eab5898dc9eb8e4b41f43731bceee0178e2378da10346"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5f4983b0d88419bb1bddef21a2e98cb5cc5d5171faa8d47d2f9bb1fdd1f306fa"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b8d2b9ad713c3bee4b7fefee00cb443b1c1d3b4f805bddeb2b111f8eb851d94d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2def87a1599efe047520b5d4fafd00fba2d3df954cbeffdddeb1586b254968c5"
+    manifest_sha256 "abf13f10651ebc45296dd00b6dc60cbd7fedeec741837f22aee37918073f4d5d"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8f9dd05553e1faf09714fb5bbfbed2fa228577d5a55c1457233d0280652dcaa1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8f9dd05553e1faf09714fb5bbfbed2fa228577d5a55c1457233d0280652dcaa1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8f9dd05553e1faf09714fb5bbfbed2fa228577d5a55c1457233d0280652dcaa1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "4a257e28f6c5bee671cd36d6f8c29c0761182068884dd21117c0fe9fcca4fe6f"
+    sha256 cellar: :any,                 x86_64_linux:      "83c06e974ea0d97b299d45604efd8ca585b6a4db887e84ceb17de662ac61dc7c"
   end
 
   depends_on "go"
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/staticcheck"
+    system "go", "build", *std_go_args, "./cmd/staticcheck"
   end
 
   test do

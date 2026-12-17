@@ -4,21 +4,20 @@ class Prjtrellis < Formula
   url "https://github.com/YosysHQ/prjtrellis/archive/refs/tags/1.4.tar.gz"
   sha256 "46fe9d98676953e0cccf1d6332755d217a0861e420f1a12dabfda74d81ccc147"
   license all_of: ["ISC", "MIT"]
-  revision 8
+  revision 10
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "36912b5c1a3ef5ce08ab7debc15ab3a008b08414a278ea427e2aaac4c680f7f0"
-    sha256 cellar: :any,                 arm64_sequoia: "946ddd11b4243cb585ca98ca0ab7bd5761d8902c520f2e6e3d5627db9a7a0579"
-    sha256 cellar: :any,                 arm64_sonoma:  "4991ec64518c08ee6a0dfa8e96c4c8f6d7639c7833fe1d3cf36534da23746ba2"
-    sha256 cellar: :any,                 sonoma:        "6d6c1a930acb39324a74a5b2b8fdc95a7ff0557121051e57b1e83b0206fe32f1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "94308fe20b1a9d6924cd1a3576b1f1b1eddc39e2ea6844a2575b07c1b6606482"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "85f2fc246b54917d76e6dd898ab68b56fa8311482ad8db4f817cdae537cd81a1"
+    manifest_sha256 "eca5bd17565169472a61dad134dd3e3bc2677233f85dc4953f3385d3a765a459"
+    sha256 cellar: :any, arm64_golden_gate: "6430f4541d908c19834b67477da8d756230469e040d0b66d5ebfaf4a90c30bc3"
+    sha256 cellar: :any, arm64_tahoe:       "57266af60eccbcdad436dbd72412e267fca9694936a0cf039e2a6d88e879f673"
+    sha256 cellar: :any, arm64_sequoia:     "a431c3b257ba19d73d658611309c74b3a83189a9d44478f3168fd0be3ac7a88c"
+    sha256 cellar: :any, arm64_linux:       "bc230beabaf50eed71be3f6f5f152e0f7c41c805f608af9e8342916ec8ecd3b7"
+    sha256 cellar: :any, x86_64_linux:      "b0f8c2c083a4fb6ebfc23ed1c93918436af4917f6d0af9a9c5ee7e755250047e"
   end
 
   depends_on "cmake" => :build
   depends_on "boost"
-  depends_on "boost-python3"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   resource "prjtrellis-db" do
     url "https://github.com/YosysHQ/prjtrellis/releases/download/1.4/prjtrellis-db-1.4.zip"
@@ -29,9 +28,20 @@ class Prjtrellis < Formula
     end
   end
 
-  # Workaround to build with Boost 1.89.0 until fixed upstream
-  # Issue ref: https://github.com/YosysHQ/prjtrellis/issues/251
-  patch :DATA
+  resource "homeebrew-ecp-config", :test do
+    url "https://www.trabucayre.com/blink.config"
+    sha256 "394d71ba416517cceee5135b853dd1e94f99b07d5e9a809760618fa820d32619"
+  end
+
+  # Fix build with Boost 1.89.0
+  patch do
+    url "https://github.com/YosysHQ/prjtrellis/commit/e821bcbecdc997d71766836a200e16b27535a835.patch?full_index=1"
+    sha256 "22a47fb89f4ed1b501823be12b5ea18bf03cae5f8749cd63fbe6972d8e69d764"
+    type :backport
+    resolves "https://github.com/YosysHQ/prjtrellis/issues/251"
+  end
+
+  allow_network_access! :test
 
   def install
     (buildpath/"database").install resource("prjtrellis-db")
@@ -43,11 +53,6 @@ class Prjtrellis < Formula
   end
 
   test do
-    resource "homeebrew-ecp-config" do
-      url "https://www.trabucayre.com/blink.config"
-      sha256 "394d71ba416517cceee5135b853dd1e94f99b07d5e9a809760618fa820d32619"
-    end
-
     testpath.install resource("homeebrew-ecp-config")
 
     system bin/"ecppack", testpath/"blink.config", testpath/"blink.bit"
@@ -63,18 +68,3 @@ class Prjtrellis < Formula
     assert_path_exists testpath/"ram.hex"
   end
 end
-
-__END__
-diff --git a/libtrellis/CMakeLists.txt b/libtrellis/CMakeLists.txt
-index b4f02c7..02242d2 100644
---- a/libtrellis/CMakeLists.txt
-+++ b/libtrellis/CMakeLists.txt
-@@ -46,7 +46,7 @@ if (WASI)
-     endif()
- endif()
- 
--set(boost_libs filesystem program_options system)
-+set(boost_libs filesystem program_options)
- if (Threads_FOUND)
-     list(APPEND boost_libs thread)
- else()

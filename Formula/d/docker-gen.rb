@@ -1,25 +1,30 @@
 class DockerGen < Formula
   desc "Generate files from docker container metadata"
   homepage "https://github.com/nginx-proxy/docker-gen"
-  url "https://github.com/nginx-proxy/docker-gen/archive/refs/tags/0.16.2.tar.gz"
-  sha256 "22a8a6a647fb5e405abbc904f6453145ead1905c335ec5f6832a1e02c32f63c7"
+  url "https://github.com/nginx-proxy/docker-gen/archive/refs/tags/0.18.0.tar.gz"
+  sha256 "abfe428a64997c1333911845efece7c83facea0fec86091136d985f027368c5f"
   license "MIT"
   head "https://github.com/nginx-proxy/docker-gen.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4788abb89cac4c67bdb00d4e36f0a4e99f92e2af5a495d0ca585086cadf46a5a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4788abb89cac4c67bdb00d4e36f0a4e99f92e2af5a495d0ca585086cadf46a5a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "4788abb89cac4c67bdb00d4e36f0a4e99f92e2af5a495d0ca585086cadf46a5a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1243875666b91b334b8e68d2ccb902216dba1cf37cfbd4d671c014b3a780f260"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a9d08d30eee0f19c1d87bbb07defa3b86d74069fd1a7905535ef0a36817f5824"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d3c3799499f4f3283d76d098d1268e7c30cf38ab0a6019fb6fbee859037f2de6"
+    manifest_sha256 "616de425dc0c1663790a66cf19dfedd61084e158d3a433e9e86d6b5964a90cd6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1243e74a4c9fe25bbc65db3c6b399db299661706e6830ab6076a8d76c7911139"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1243e74a4c9fe25bbc65db3c6b399db299661706e6830ab6076a8d76c7911139"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1243e74a4c9fe25bbc65db3c6b399db299661706e6830ab6076a8d76c7911139"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "604b075422f454b9ffe757fc5d6e693e3fff07a792040ff16d68a7c165916920"
+    sha256 cellar: :any,                 x86_64_linux:      "b59005ef2f517ea5f822fd44e2c7cecfb3b14e8c48656645b591ce537047b268"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.buildVersion=#{version}"
-    system "go", "build", *std_go_args(ldflags:), "./cmd/docker-gen"
+    system "go", "build", *std_go_args(ldflags: "-X main.buildVersion=#{version}"), "./cmd/docker-gen"
   end
 
   test do

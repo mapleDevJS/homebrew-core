@@ -4,7 +4,7 @@ class Acl2 < Formula
   url "https://github.com/acl2/acl2/archive/refs/tags/8.7.tar.gz"
   sha256 "d6013c22e190cbd702870d296b5370a068c14625bf7f9d305d2d87292b594d52"
   license "BSD-3-Clause"
-  revision 1
+  revision 9
 
   livecheck do
     url :stable
@@ -12,24 +12,24 @@ class Acl2 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "5e71a151f1b20b4ac7ecc5e06c9e24230b3d56a8c9ac7c3e18772a489cdbac0f"
-    sha256 arm64_sequoia: "47224d8da3c28dfcde6365d5567678d15191e810f893aadcab8b35e014be63e3"
-    sha256 arm64_sonoma:  "90d2c2a503799b06c858978ba982846fd533b74fe527cc5e90a16b21ac0fd0d0"
-    sha256 sonoma:        "09ae0bfbc2cfee944326ccf5428ec11b3ac62cac5b6ddd93cbc808fdb042d63b"
-    sha256 x86_64_linux:  "3d77079ea4ceeb15a54b560b55270b7760fdab18317bd06a87dacae099254f0d"
+    manifest_sha256 "801a92ca29084c63b830bf137fe84a064e8df00004b00e5aad41b9032c7d4d0b"
+    sha256 arm64_golden_gate: "38180a53ffe7e4be712db068f4a9461c3cc4a4b16edccafbbe589d55e624143e"
+    sha256 arm64_tahoe:       "81327a6bac010d64159b357a7607b30d045457c7322f8658dd9c8212beaf0d1c"
+    sha256 arm64_sequoia:     "fd403d0ee6ee908710e1d5f559ae6adae53124e30a16e58d554fb13cf9dedc4c"
+    sha256 x86_64_linux:      "c29286af59fd02784fdc8acf6ab28e618de3b712567fe7e8d8b827b66bb37841"
   end
 
   depends_on "sbcl"
 
+  on_linux do
+    # ACL2 rejects a Lisp that doesn't error on floating-point overflow
+    depends_on arch: :x86_64
+  end
+
+  deny_network_access!
+
   def install
     # Remove prebuilt binaries
-    rm([
-      "books/kestrel/axe/x86/examples/popcount/popcount-macho-64.executable",
-      "books/kestrel/axe/x86/examples/factorial/factorial.macho64",
-      "books/kestrel/axe/x86/examples/tea/tea.macho64",
-      "books/kestrel/axe/x86/examples/tea/tea.elf64",
-      "books/kestrel/axe/x86/examples/add/add.elf64",
-    ])
     rm_r buildpath.glob("books/kestrel/axe/*/{examples,tests}")
 
     # Move files and then build to avoid saving build directory in files
@@ -47,8 +47,7 @@ class Acl2 < Formula
   end
 
   test do
-    (testpath/"simple.lisp").write "(+ 2 2)"
-    output = shell_output("#{bin}/acl2 < #{testpath}/simple.lisp | grep 'ACL2 !>'")
-    assert_equal "ACL2 !>4\nACL2 !>Bye.", output.strip
+    output = pipe_output(bin/"acl2", "(+ 2 2)", 0)
+    assert_match "ACL2 !>4\nACL2 !>Bye.", output.strip
   end
 end

@@ -1,23 +1,27 @@
 class Sundials < Formula
   desc "Nonlinear and differential/algebraic equations solver"
   homepage "https://computing.llnl.gov/projects/sundials"
-  url "https://github.com/llnl/sundials/releases/download/v7.6.0/sundials-7.6.0.tar.gz"
-  sha256 "0cb6f4bebd2ec13a42714a0654a58431d2cc473b759898b8e5fd8e1797c22712"
+  url "https://github.com/llnl/sundials/releases/download/v7.9.0/sundials-7.9.0.tar.gz"
+  sha256 "13f898a27b48fe3449483f9e438a800ed545abf93bc2e2ceec2d1e00ae8db5ef"
   license "BSD-3-Clause"
+  compatibility_version 1
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "b051128524fb8b2c609e35b4449028196bc24613c499bd1110e0d49f54a6b9b3"
-    sha256 cellar: :any,                 arm64_sequoia: "a8dc589a643e0381247a0b83d3084907b0ba7ee86e8403efc44fe29154d21694"
-    sha256 cellar: :any,                 arm64_sonoma:  "6f2eb069ddfafcbb491cb8b17409c32f22a884308e22fa31c26b832f95ad4af0"
-    sha256 cellar: :any,                 sonoma:        "fe7a35cecf06f0db23ead8ddba87ffae08166c2685354244ec584c964c54982f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "82ca7dc8f48310ed5d19dc8b5b21ebf6d7d0884e820e7e0ce3a765f0056d32eb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4d4449de953ce1f0ffc1eb592e178c39a2ca7bbd192672edb2c467b969f9a30f"
+    manifest_sha256 "c5319e548efe94afd10fb30f32c3f039212df260ac5aa424560245446837730f"
+    sha256 cellar: :any, arm64_golden_gate: "0bee7b3a7d89719e797e7dd0b7551ea5aef1725616baeb4c23b74bf58e4602eb"
+    sha256 cellar: :any, arm64_tahoe:       "7e73351e64d9d93d9df664b0b57233ac5fcdc3c180ff2aca85ba158af478ba08"
+    sha256 cellar: :any, arm64_sequoia:     "1851856136d77acc4d206f38a7340429d975046bcc57c92e49c934b3eb2a2955"
+    sha256 cellar: :any, arm64_sonoma:      "4ba3ce27952cedc18da261da008b6750345887675cb48d3a0bef975b8a5bdd47"
+    sha256 cellar: :any, arm64_linux:       "99c4eff4d5690e328568ff6faf650e0b72a71bc024c80e4a69f75601ee045375"
+    sha256 cellar: :any, x86_64_linux:      "41ed04d600eee6b797e58d58bbe8435248c249e313f90d02bc09cac2aea1c0a8"
   end
 
   depends_on "cmake" => :build
   depends_on "open-mpi"
   depends_on "openblas"
   depends_on "suite-sparse"
+
+  deny_network_access!
 
   def install
     args = %w[
@@ -51,7 +55,7 @@ class Sundials < Formula
       -lm
     ]
 
-    args += ["-I#{Formula["open-mpi"].opt_include}", "-L#{Formula["open-mpi"].opt_lib}"] if OS.mac?
+    args += ["-I#{formula_opt_include("open-mpi")}", "-L#{formula_opt_lib("open-mpi")}"] if OS.mac?
 
     system ENV.cc, "test_nvector.c", "test_nvector_serial.c", "-o", "test", *args
 

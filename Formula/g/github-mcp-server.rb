@@ -1,8 +1,8 @@
 class GithubMcpServer < Formula
   desc "GitHub Model Context Protocol server for AI tools"
   homepage "https://github.com/github/github-mcp-server"
-  url "https://github.com/github/github-mcp-server/archive/refs/tags/v0.33.0.tar.gz"
-  sha256 "3e93ef063a5c11dc9fa3cf4a68f56547e79b436f85de7f9ca59729fc4c4199bf"
+  url "https://github.com/github/github-mcp-server/archive/refs/tags/v2.4.1.tar.gz"
+  sha256 "858b7b9dc779e27142691997d455ab252a278cd8e59b24b9c53870144a86117a"
   license "MIT"
   head "https://github.com/github/github-mcp-server.git", branch: "main"
 
@@ -12,19 +12,24 @@ class GithubMcpServer < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5c03dd73b792f78362f60e722f96a74e25e9d5f7a3a5790480d885190542efcd"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5c03dd73b792f78362f60e722f96a74e25e9d5f7a3a5790480d885190542efcd"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5c03dd73b792f78362f60e722f96a74e25e9d5f7a3a5790480d885190542efcd"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e85ac6609e106a64d5aeb6acbcc4508bb43bb95a6c6235be86081c280e9b5614"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ee270510b8b7a40311fdb2816e0622553ffc7f6184bf7bc3fc582a6f18139ac7"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ed8810cfa50aa899f165679ae0982582e1a56543a3847eea420c0e97fadf8ed4"
+    manifest_sha256 "733e3c2f5f63fdc1fc4215ad254a1cdf3dd8e725b37eba44309a714aae75dcd2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "997bc6a7ab1e3bb097f46cf32864bf8321afaf6f80bdde9d5fec4f3ecd85b722"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "997bc6a7ab1e3bb097f46cf32864bf8321afaf6f80bdde9d5fec4f3ecd85b722"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "997bc6a7ab1e3bb097f46cf32864bf8321afaf6f80bdde9d5fec4f3ecd85b722"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "aa2263a47ae1bb98677a50e7b18cab67f9e7567125b635d280af412c229cf017"
+    sha256 cellar: :any,                 x86_64_linux:      "f580f243ff683cb738a6db4c02c5b492435b11c50241bdd375c14b3e3e239df3"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.version=#{version} -X main.commit=#{tap.user} -X main.date=#{time.iso8601}"
-    system "go", "build", *std_go_args(ldflags:), "./cmd/github-mcp-server"
+    system "go", "build", *std_go_args(ldflags: :goreleaser), "./cmd/github-mcp-server"
 
     generate_completions_from_executable(bin/"github-mcp-server", shell_parameter_format: :cobra)
   end

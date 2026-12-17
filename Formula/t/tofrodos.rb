@@ -1,18 +1,25 @@
 class Tofrodos < Formula
   desc "Converts DOS <-> UNIX text files, alias tofromdos"
   homepage "https://github.com/ChristopherHeng/tofrodos"
-  url "https://github.com/ChristopherHeng/tofrodos/archive/refs/tags/2.1.0.tar.gz"
-  sha256 "e28d52bee39b8da61d5149bd4c3af59e7b19d936172d86f3d314aa956291faf0"
+  url "https://github.com/ChristopherHeng/tofrodos/archive/refs/tags/3.0.0.tar.gz"
+  sha256 "3c2e14a33d704b48cde344540095a09e696f6b7907169ae6f2ff78ab54ad6f8d"
   license "GPL-2.0-only"
 
-  bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1c7a027d80fc364549efdb9e0a76a8805af869088a78556d857e1af913ad1cc8"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ff2ad7739ba8094a33b04811762e3ea7b2fe429832b64bbb512f3e9e0d34cb7f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "74ea91c0ae621e297b386903e16158887f6a283a3abca4b9147b3b69cb8b46bc"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8154cbd076e3ea795852d2978890a77e8255970f745de0cb52b6e262e184c497"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "145f5ede93d2c0af8b8b5896766f4cf7ad362ffc0fa01a1014b4196a01cbd6a3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "eb5d402270410856a8aca0c5a6b1489a24e015dcdfdb43c3c9c7f542eff5b428"
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
+
+  bottle do
+    manifest_sha256 "ecec2afac1d89860f46597dbfd81530668a2d4e44ec0343fcdc4fe5e3a7caf09"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "342942036f6109280bc10b0a27de08487212f40bbe71aa405a042b8123c7225f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1975780f21d7e2504649dc52b92bc234bff4e58064c0dd93c15da11acc56ed62"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e8cb6e9524618be985e77720471ffe31fe3e92b2132ed61509caefd537434ace"
+    sha256 cellar: :any,                 arm64_linux:       "c7ffd634393777ba666fe599bcf0d505a5f53d82b2378e4deab8e3b8428b033c"
+    sha256 cellar: :any,                 x86_64_linux:      "d2579e060f82887c9f9437672fb272a19721e5c78df6de434d9aa15ff82c8eac"
+  end
+
+  deny_network_access!
 
   def install
     mkdir_p [bin, man1]

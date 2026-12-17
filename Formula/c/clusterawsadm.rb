@@ -2,8 +2,8 @@ class Clusterawsadm < Formula
   desc "Home for bootstrapping, AMI, EKS, and other helpers in Cluster API Provider AWS"
   homepage "https://cluster-api-aws.sigs.k8s.io/clusterawsadm/clusterawsadm.html"
   url "https://github.com/kubernetes-sigs/cluster-api-provider-aws.git",
-      tag:      "v2.10.2",
-      revision: "999ac9ad1cf483469083fd599ab3ce89e1f6fbe4"
+      tag:      "v2.13.1",
+      revision: "6883178c3a1f426ecf70bc7dcf3ed0f4189e21a6"
   license "Apache-2.0"
   head "https://github.com/kubernetes-sigs/cluster-api-provider-aws.git", branch: "main"
 
@@ -13,15 +13,21 @@ class Clusterawsadm < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f92c24e53d1661fd010e6199291e737c8e1fa72183e8ab95b3722eb5eb291236"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0120ebc49a46c46f130ec0a07ad0be052bc01c2ea8a5722b53cad2226602472a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1eefc085a05472bfbcfd20003a884a2ef5b94cd2a9002f11743ff72db0d9a5ac"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8251e5026c5f72d32f0f75014b82d28e91535990ec7c57d00842ac7de6643624"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5a941298e0db7c32bdca8d4a713465acc2b07ecbe40ae3ea276bb9f9555f2321"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3bcab380e8e32a64350f9e7c1a55e95da25a42a4a59e6da9708807a080550655"
+    manifest_sha256 "409925c98a4efbdaa1219d6cf5539ba7c2c109d8389eecae8fd25857248424ec"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "12bb246ee0d1290bb2d60d929bd191121bc592d569c6205a2796503e6a34cc7f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2d99be941e33c25667d2dd5dfa6325fe6cac950179246c0aa0662689e48779e9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4826f2cd057fded5fd59e4e5e0fc8d47dc380bdd6095342a5a03cb421ee26210"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "87f85aefb2ed42e4e5fc87a7df938752577224b297ea6b3f0209b5bd3c6e3f52"
+    sha256 cellar: :any,                 x86_64_linux:      "7bb7f78eeef7b9948d7ae70fe9757821c84657a22bd79ca5a2f868ab9749c6ce"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "make", "clusterawsadm"

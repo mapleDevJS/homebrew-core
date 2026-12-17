@@ -1,23 +1,29 @@
 class RustlsFfi < Formula
   desc "FFI bindings for the rustls TLS library"
   homepage "https://github.com/rustls/rustls-ffi"
-  url "https://github.com/rustls/rustls-ffi/archive/refs/tags/v0.15.1.tar.gz"
-  sha256 "1a1066b4d5729469a93a0fd48c005667e836f8f56cf20361613b5a8a00684369"
+  url "https://github.com/rustls/rustls-ffi/archive/refs/tags/v0.15.7.tar.gz"
+  sha256 "7dc4335663bc904a5eae4d2a1099dff476873152b1859da16570e766a701a3bb"
   license any_of: ["Apache-2.0", "MIT", "ISC"]
   head "https://github.com/rustls/rustls-ffi.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "0b976c8716d9d2c0d1edeb08a3dde4ad3d8464e922083f15a231409f0791f741"
-    sha256 cellar: :any,                 arm64_sequoia: "d906f79e9ba90ab173affbf5ee1356c1b0bea30858eecaa4af94cc4700c9b91a"
-    sha256 cellar: :any,                 arm64_sonoma:  "63b13f19072d5b0d393321e9e1cd19efb3370e7728381611b353c5f7adc5e528"
-    sha256 cellar: :any,                 sonoma:        "80319d9cfec30a246a0a8a28cc2226a1b53085c0a5a2e80508b74107d51f43d0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b21212629d2f17df8a24c64818f485530636c53a5a2401e7844da935a440773f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4cc3adab832add8cc85b1bddb3044466c0deb4687042ba306b29d05a4ceb6a69"
+    manifest_sha256 "6809be6595d6ff9fcbf94a11993f1a5d64e959fe6b4831927d07ef38830eb41a"
+    sha256 cellar: :any, arm64_golden_gate: "962d4869e7a62c838fa28932b70dde8c5439f18612647c63c8801b146e4eaf2a"
+    sha256 cellar: :any, arm64_tahoe:       "383c8baedbbedbb1b790bdeb05c236a31ee61790619c48d3fb193633db31d65a"
+    sha256 cellar: :any, arm64_sequoia:     "39b67c1c8eea59f81bf81394c799206c1a0d4a8b9ba1f6cf3bb3794858790d24"
+    sha256 cellar: :any, arm64_linux:       "f6822afe6a7b20c6e4c6b6c79b79a66cc938a70e2332fa1efc7e84813432a3bd"
+    sha256 cellar: :any, x86_64_linux:      "7685134d0a89ba1705f464b12ec244da4b3e6169df95a6834e3da0a707cf7d37"
   end
 
   depends_on "cargo-c" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "cinstall", "--jobs", ENV.make_jobs.to_s, "--release", "--prefix", prefix, "--libdir", lib
@@ -29,7 +35,7 @@ class RustlsFfi < Formula
       #include <stdio.h>
       int main(void) {
         struct rustls_str version = rustls_version();
-        printf("%s", version.data);
+        printf("%.*s", (int)version.len, version.data);
         return 0;
       }
     C

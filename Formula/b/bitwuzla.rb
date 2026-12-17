@@ -1,9 +1,10 @@
 class Bitwuzla < Formula
   desc "SMT solver for bit-vectors, floating-points, arrays and uninterpreted functions"
   homepage "https://bitwuzla.github.io"
-  url "https://github.com/bitwuzla/bitwuzla/archive/refs/tags/0.9.0.tar.gz"
-  sha256 "e15420eaaef586c0d02d4b46cf3bdf203ba2511147b0decab99a9df9c9f115ca"
+  url "https://github.com/bitwuzla/bitwuzla/archive/refs/tags/0.11.1.tar.gz"
+  sha256 "592d0b33ac73f817df6a394b00d3483a2d3424f86527dc0caed5b7f5c23578fb"
   license "MIT"
+  compatibility_version 2
 
   livecheck do
     url :stable
@@ -11,12 +12,12 @@ class Bitwuzla < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "1aefec513dad32a1fa2276294090522577a32bb2423fe07574099d972652488b"
-    sha256 cellar: :any, arm64_sequoia: "56117956505409a4b853ce4d3feda40a26373bfe3ad615da607dbb6e6d79f0dc"
-    sha256 cellar: :any, arm64_sonoma:  "4e5aa34b585af95119fe5e4909efc00abc3cb390dda43d23ba5b81fb2160fb13"
-    sha256 cellar: :any, sonoma:        "f11a33d62af85cd1d026e685466c793bafa7e0610e889e8342963aa9d21493e3"
-    sha256               arm64_linux:   "8347a56e18adc32eef4d53e6ae3f3e7e046ff9aa592fe380c051471f5f6bc56b"
-    sha256               x86_64_linux:  "3de69500d8b2cbc2ee2c85a0a07e4be5aade0bd1b315926d3b83641f620d6c32"
+    manifest_sha256 "5d8fa4d728fca7b9071157f95fb52f14c0bbcd456484a7ab2e9ce0f0dc4eb232"
+    sha256 cellar: :any, arm64_golden_gate: "ec5d237480b787fe605b2a88b1384a71eed703b156b7718f64aa9f9444c29612"
+    sha256 cellar: :any, arm64_tahoe:       "84c27761a860ae98044a692c1758bbece5ddf17e6b117a61730f94392de7b609"
+    sha256 cellar: :any, arm64_sequoia:     "d1a9d1fe15505443e49d085370e2ac239f61eaa2f4eb9d979cd9d76958ae3112"
+    sha256 cellar: :any, arm64_linux:       "eca450356f2029719f28a3435e0d486a95545c6aa18ff898f173848e10706d5e"
+    sha256 cellar: :any, x86_64_linux:      "454b63473107d88fdc39024c7144f488e28fa103801b3e78359b7d1e0ebd5a0c"
   end
 
   depends_on "meson" => :build
@@ -24,6 +25,12 @@ class Bitwuzla < Formula
   depends_on "pkgconf" => :build
   depends_on "gmp"
   depends_on "mpfr"
+
+  deny_network_access!
+
+  def fetch
+    system "meson", "subprojects", "download", "cadical", "symfpu"
+  end
 
   def install
     # Not compatible with brew cadical (>= 3)

@@ -1,48 +1,49 @@
 class Circleci < Formula
-  desc "Enables you to reproduce the CircleCI environment locally"
-  homepage "https://circleci.com/docs/guides/toolkit/local-cli/"
+  desc "Official command-line tool for CircleCI"
+  homepage "https://cli.circleci.com"
   # Updates should be pushed no more frequently than once per week.
   url "https://github.com/CircleCI-Public/circleci-cli.git",
-      tag:      "v0.1.34950",
-      revision: "8ff907b09a4a568ed92a8b5d0036ceae5e3eefdb"
+      tag:      "v1.23.0",
+      revision: "0acdbe2d3fdbb802d2f7099fd26daef64215857a"
   license "MIT"
   head "https://github.com/CircleCI-Public/circleci-cli.git", branch: "main"
 
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cd3a617c784ff0aaae7c931765e30767b05ec4d543c99db3938d21a81a8a9fb3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d36a73bcedb3dcd31363a68de1b3f64961ab0ecda43b707afc5cedc1c79590f2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "dddaf42dcb4551164c2e27fa9f4d1ac1599cd4c58fe591b73069fb8e8cdb2a1d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "00963b28dc8f0151e90ac6602a8bb4d12a692906838d130f0fb41a1e64be15f5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0de0b2ea76fa122a9260cba2e197fc58efea9e3ef9a86f9a11c27afea0d0f0fe"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9addcb1d1f707439992e13b7aee43f7d52f0bc101b3ceb08b8eac413c987b211"
+    manifest_sha256 "c2c42bfdc51b6355465345a2cd1c75b3432d472006c5f43a17cfdce8208a284b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "794977e5f1bb3ca83219f0f399feeb1de8f7ce98b1871b1f1520a22e0b65af85"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8ab7fdc4affeabcf71bdfdc0f9943629ce4863f2ab995119a5af813325020c21"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "91ded5e3bf7b587651902d9d435bc7ee0e9a9b14b04db48ba32bd5a4b7f77e3e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "942c6907be1f6ca1561ac57ed2f2e5bef7d0e74698ece1a9e963d18931cda043"
+    sha256 cellar: :any,                 x86_64_linux:      "b4236a980ff3820e4516a279e205446c3126d8c681645dd94ccec57e7900204f"
   end
 
   depends_on "go" => :build
 
-  def install
-    ldflags = %W[
-      -s -w
-      -X github.com/CircleCI-Public/circleci-cli/version.packageManager=#{tap.user.downcase}
-      -X github.com/CircleCI-Public/circleci-cli/version.Version=#{version}
-      -X github.com/CircleCI-Public/circleci-cli/version.Commit=#{Utils.git_short_head}
-      -X github.com/CircleCI-Public/circleci-cli/telemetry.SegmentEndpoint=https://api.segment.io
-    ]
-    system "go", "build", *std_go_args(ldflags:)
+  deny_network_access!
 
-    generate_completions_from_executable(bin/"circleci", "--skip-update-check", "completion",
-                                        shells: [:bash, :zsh])
+  def fetch
+    system "go", "mod", "download"
+  end
+
+  def install
+    ldflags = "-X main.version=#{version}"
+    system "go", "build", *std_go_args(ldflags:), "./cmd/circleci"
+
+    generate_completions_from_executable(bin/"circleci", "completion")
+    system bin/"circleci", "man", "--output", man1/"circleci.1"
   end
 
   test do
-    ENV["CIRCLECI_CLI_TELEMETRY_OPTOUT"] = "1"
+    ENV["DO_NOT_TRACK"] = "1"
     # assert basic script execution
-    assert_match(/#{version}\+.{7}/, shell_output("#{bin}/circleci version").strip)
+    assert_match(/^circleci #{version} \(\h{12}\)$/, shell_output("#{bin}/circleci version").strip)
     (testpath/".circleci.yml").write("{version: 2.1}")
     output = shell_output("#{bin}/circleci config pack #{testpath}/.circleci.yml")
     assert_match "version: 2.1", output
-    # assert update is not included in output of help meaning it was not included in the build
-    assert_match(/update.+This command is unavailable on your platform/, shell_output("#{bin}/circleci help 2>&1"))
-    assert_match "update is not available because this tool was installed using homebrew.",
-      shell_output("#{bin}/circleci update")
   end
 end

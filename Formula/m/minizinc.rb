@@ -1,18 +1,18 @@
 class Minizinc < Formula
   desc "Medium-level constraint modeling language"
   homepage "https://www.minizinc.org/"
-  url "https://github.com/MiniZinc/libminizinc/archive/refs/tags/2.9.5.tar.gz"
-  sha256 "7011b512dad0967c5a7ba880152f4cecdcbe2b96abf5cb078dd676893c1065b3"
+  url "https://github.com/MiniZinc/libminizinc/archive/refs/tags/2.11.1.tar.gz"
+  sha256 "c28f63d3e1329e0eff8c2863678f0447d7668049efbbcc2d6764e0be9e41edf9"
   license "MPL-2.0"
-  head "https://github.com/MiniZinc/libminizinc.git", branch: "master"
+  head "https://github.com/MiniZinc/libminizinc.git", branch: "develop"
 
   bottle do
-    sha256 arm64_tahoe:   "b20d88d4fbe436a6438e796a9d0ee37e9b2aab540693516df2d9f29c7966b266"
-    sha256 arm64_sequoia: "24137b35c5ae38d1412564b5deea74e56c1e5a9e77502410a98d53cad0660231"
-    sha256 arm64_sonoma:  "785ece906ed28c3b6ac6980dc5cde640a109a48fdab7340cbb0f7598e1f57fb8"
-    sha256 sonoma:        "9d7b55fe7b667e34a595393ad4b1382158f64c20b564b6fa0179ac9de7c07587"
-    sha256 arm64_linux:   "a4e9507690829a4045d363b26d681760fbcc8f92c0e848a87ae31dcd0a3021dc"
-    sha256 x86_64_linux:  "a33e2a3115c58200db5d825ad5cb3e931614671d8ee82fca01543cade180ccce"
+    manifest_sha256 "a0f9328cb11b340aa5bcbbc342546ea649aa230601fd9196813a466925ea9674"
+    sha256 arm64_golden_gate: "1c741f036230fae577cbdcbb60514b47708a956694373db2b6f8414caa7a881d"
+    sha256 arm64_tahoe:       "3992c635c5e57e0abed035d3c14b75032459ec33ec8c5820e9df75eba9b0d0cb"
+    sha256 arm64_sequoia:     "b4eaba5db6bbf5b1b0ccd5beaccedfbb5358c1fde34c5e1fdb2b6ddd20c1e090"
+    sha256 arm64_linux:       "b87e26fe2fef562b096229ecfb87e81c6a5a8aa4881ff86864a89c8704441b8c"
+    sha256 x86_64_linux:      "d3b674e902e8de49759c3a001fa7ece858037b5db4a052fa7b5ace91d1bf9693"
   end
 
   depends_on "cmake" => :build
@@ -24,10 +24,42 @@ class Minizinc < Formula
   depends_on "gecode"
   depends_on "osi"
 
-  conflicts_with cask: "minizincide", because: "both install `minizinc` binaries"
+  resource "tree-sitter" do
+    url "https://github.com/tree-sitter/tree-sitter/archive/refs/tags/v0.26.12.tar.gz"
+    sha256 "428e2b182fe38eddc100d8bd851e47c96921a69281b66abafc25ba4b0aaeeeab"
+
+    livecheck do
+      url "https://raw.githubusercontent.com/MiniZinc/libminizinc/#{LATEST_VERSION}/cmake/targets/libminizinc_parser.cmake"
+      regex(%r{tree-sitter/archive/refs/tags/v?(\d+(?:\.\d+)+)\.t}i)
+    end
+  end
+
+  resource "tree-feller" do
+    url "https://github.com/Dekker1/tree-feller/archive/refs/tags/v0.1.1.tar.gz"
+    sha256 "4a6b463da95ec6a9a1014732df6e77dabdb5e20c95cd9005107d1d4596e92cf9"
+
+    livecheck do
+      url "https://raw.githubusercontent.com/MiniZinc/libminizinc/#{LATEST_VERSION}/cmake/targets/libminizinc_parser.cmake"
+      regex(%r{tree-feller/archive/refs/tags/v?(\d+(?:\.\d+)+)\.t}i)
+    end
+  end
+
+  deny_network_access!
 
   def install
-    system "cmake", "-S", ".", "-B", "build", *std_cmake_args
+    (buildpath/"tree-sitter").install resource("tree-sitter")
+    (buildpath/"tree-feller").install resource("tree-feller")
+
+    # Avoid overlinking to `qtbase` via Gecode's exported CMake targets
+    ENV.append "LDFLAGS", "-Wl,-dead_strip_dylibs" if OS.mac?
+
+    args = %W[
+      -DMZN_USE_MIMALLOC=OFF
+      -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+      -DFETCHCONTENT_SOURCE_DIR_TREE-SITTER=#{buildpath}/tree-sitter
+      -DFETCHCONTENT_SOURCE_DIR_TREE_FELLER=#{buildpath}/tree-feller
+    ]
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end

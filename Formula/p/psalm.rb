@@ -1,8 +1,8 @@
 class Psalm < Formula
   desc "PHP Static Analysis Tool"
   homepage "https://psalm.dev"
-  url "https://github.com/vimeo/psalm/releases/download/6.16.1/psalm.phar"
-  sha256 "7ace71e4f698466e7e16810679a1895ea623060579aff46fcf9fd0f1c09abe00"
+  url "https://github.com/vimeo/psalm/releases/download/7.43.0/psalm.phar"
+  sha256 "3773da7a0b38e766563bfbad678f59262ee487d786dae8083b9e3e18d52f6c1f"
   license "MIT"
 
   livecheck do
@@ -11,7 +11,8 @@ class Psalm < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "dac221bf058fb65febc3640fa45736d45a5729c4b0c54aba6a5eb41f5440d741"
+    manifest_sha256 "bb2bcc49bd3dbb167cb9d8cb15df447b0d68616f684cab2c2f416a45114dd481"
+    sha256 cellar: :any_skip_relocation, all: "bd8c8b345265268e42382a20b73ee8f83002bb17e561bcc436778bbf14227bbe"
   end
 
   depends_on "composer" => :test
@@ -24,16 +25,20 @@ class Psalm < Formula
     end
   end
 
+  allow_network_access! :test
+
   def install
     libexec.install "psalm.phar" => "psalm"
 
     (bin/"psalm").write <<~PHP
-      #!#{Formula["php"].opt_bin}/php
+      #!#{formula_opt_bin("php")}/php
       <?php require '#{libexec}/psalm';
     PHP
   end
 
   test do
+    require "rexml/document"
+
     (testpath/"composer.json").write <<~JSON
       {
         "name": "homebrew/psalm-test",
@@ -69,9 +74,6 @@ class Psalm < Formula
           $this->email = $email;
         }
 
-        /**
-        * @psalm-suppress PossiblyUnusedMethod
-        */
         public static function fromString(string $email): self
         {
           return new self($email);
@@ -96,10 +98,19 @@ class Psalm < Formula
       }
     PHP
 
+    (testpath/"src/main.php").write <<~PHP
+      <?php
+      require __DIR__ . '/../vendor/autoload.php';
+
+      echo (string) \\Homebrew\\PsalmTest\\Email::fromString('brew@example.com');
+    PHP
+
     system "composer", "install"
 
-    assert_match "Config file created successfully. Please re-run psalm.",
-                 shell_output("#{bin}/psalm --init")
+    system bin/"psalm", "--init"
+    config = REXML::Document.new((testpath/"psalm.xml").read)
+    assert_equal "src", config.root.elements["projectFiles/directory"].attributes["name"]
     system bin/"psalm", "--no-progress"
+    assert_equal "brew@example.com", shell_output("php src/main.php")
   end
 end

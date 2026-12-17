@@ -1,26 +1,30 @@
 class Oasis < Formula
   desc "CLI for interacting with the Oasis Protocol network"
   homepage "https://github.com/oasisprotocol/cli"
-  url "https://github.com/oasisprotocol/cli/archive/refs/tags/v0.18.5.tar.gz"
-  sha256 "d18e84f2de061944b2e36b6842c7841463c3c448c318c141fc70d16c92cebdcb"
+  url "https://github.com/oasisprotocol/cli/archive/refs/tags/v0.26.0.tar.gz"
+  sha256 "1fee72beb20d41341061f1433294da1bb4476d390b6da88efecbbca8e43ae650"
   license "Apache-2.0"
   head "https://github.com/oasisprotocol/cli.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "64084c58a254efa4ee65cca0ce85da5077108f260ae11026d1e2671c6b702fa8"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ab2e03f7f23391e08f11d7e3d931f9581f12db7f669f9caa8d2a4954a61a212e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "19c5c1148840be6aafe3690bc4ff89eb0d8271d2e9dfb74cbdce8763bb7d9334"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8b1fd40a83e07b223d510d671c557a3496f535b7542a229122ef4dc8d9f8c85b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a82e0e7359489d61ab8c99ba531eb46aa99bd736ed6be1fb7ede3f5dd2debb36"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4c62e6eea739061fa3fbd6404f0bff990649d364e45681f77ba4137db6e58b0f"
+    manifest_sha256 "6defcb68d19714ec12edf091e9b12d3feb1540bb91094d713b2c60aa358c1a79"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "cd1609595df6e4ea9dca1951365c4649f7d16dbdc73d21cf3440ff9153979c1b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ba1745b8af59b36920131a1f6db90753d0183d98b4ce64c702f67a715659927c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c731aa1c08bb0810c8694bcda069f84ee2d744bfd8d537687545f798a37b7c91"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "4ee36175efc9c5dfc4107bddcf1d46cad030b05fe4e4820322097306695c5d04"
+    sha256 cellar: :any,                 x86_64_linux:      "add5323883ad55850b8fc4f54e8c9cae2e0626134b92905fa2a724df4a608dc2"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/oasisprotocol/cli/version.Software=#{version}
       -X github.com/oasisprotocol/cli/cmd.DisableUpdateCmd=true
     ]

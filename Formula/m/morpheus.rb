@@ -1,9 +1,10 @@
 class Morpheus < Formula
   desc "Modeling environment for multi-cellular systems biology"
   homepage "https://morpheus.gitlab.io/"
-  url "https://gitlab.com/morpheus.lab/morpheus/-/archive/v2.3.10/morpheus-v2.3.10.tar.gz"
-  sha256 "59a7729223f80d60085deeaf61a651782ee2f8507ad93a920ef599b6af6aa279"
+  url "https://gitlab.com/morpheus.lab/morpheus/-/archive/v2.4.1/morpheus-v2.4.1.tar.gz"
+  sha256 "27da3928bfbc58c592d598a0c91b81990b97f0e37c00d1b8071fc208d91875fc"
   license "BSD-3-Clause"
+  revision 2
 
   livecheck do
     url :stable
@@ -11,12 +12,12 @@ class Morpheus < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "952cc824b7ea0a9ed9e82fdababc494f9bd6363f4316d8664e3a0318d40b8278"
-    sha256                               arm64_sequoia: "7fe5bbd9ae5a7d1381f162beb513d4e79ba49cee607e50c2ddf2cce19583b921"
-    sha256                               arm64_sonoma:  "c0b50068bbb5445e5d79059ead5db63a2526f21b82a28e7f7f308611ae97e550"
-    sha256 cellar: :any,                 sonoma:        "368f285705c7c0689022b250de7b3a8c0b5dc87fc59d60006261da563c8039d8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c37d67c8742447e3c169dd2c237d7bd9b1482b6c8877e0b77ffb54e648102cb4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a10f7f2dae6692c6cefeef44e413a5e10cf65c9f439caa3bcc76bccc8271e91a"
+    manifest_sha256 "e5c6e1c534ed793df52bc311ef4f3127437e457ff45d44caa31a1c8e225772ed"
+    sha256               arm64_golden_gate: "314c466dbdd5fda4ff9e3aa7e60f40cc5dbb48a2354a93f4d4d45446cdf3480f"
+    sha256               arm64_tahoe:       "1a6a07dda8f81959925bfeefe278ecd6ee27550110c0df3c23ab439ea63d9e16"
+    sha256               arm64_sequoia:     "b426fd86f24ae833f33a250a0a81add68975b9c729c361eff3a54bed68c38ff6"
+    sha256 cellar: :any, arm64_linux:       "be00f9f44f17341e73308c43eb3d38f5c0b2c53722e902c8b0857a933dae68a6"
+    sha256 cellar: :any, x86_64_linux:      "326f424366ef02644780b5e693d40ee9fd65c8c6aa4c6eec9e19b96cec027619"
   end
 
   # Can undeprecate if new release with Qt 6 support is available.
@@ -72,11 +73,19 @@ class Morpheus < Formula
 
     # Set PATH environment variable including Homebrew prefix in macOS app bundle
     inreplace "#{prefix}/Morpheus.app/Contents/Info.plist", "HOMEBREW_BIN_PATH", "#{HOMEBREW_PREFIX}/bin"
+
+    (libexec/"post-install").write <<~SH
+      #!/bin/sh
+      [ "$(uname -m)" = "arm64" ] || exit 0
+      exec /usr/bin/codesign -f -s - "#{opt_prefix}/Morpheus.app"
+    SH
+    chmod 0755, libexec/"post-install"
   end
 
-  def post_install
-    # Sign to ensure proper execution of the app bundle
-    system "/usr/bin/codesign", "-f", "-s", "-", "#{prefix}/Morpheus.app" if OS.mac? && Hardware::CPU.arm?
+  post_install_steps do
+    on_macos do
+      run "post-install", base: :libexec
+    end
   end
 
   test do

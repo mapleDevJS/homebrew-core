@@ -1,27 +1,32 @@
 class Crane < Formula
   desc "Tool for interacting with remote images and registries"
   homepage "https://github.com/google/go-containerregistry"
-  url "https://github.com/google/go-containerregistry/archive/refs/tags/v0.21.3.tar.gz"
-  sha256 "5043dc8f756fb1a4931c755a0615122ad355d155d07e385cccd736d046e77d0c"
+  url "https://github.com/google/go-containerregistry/archive/refs/tags/v0.22.1.tar.gz"
+  sha256 "a52cc7d61f8b2f043b7f0be1febecead5fceb791543c4790d699440f12d6b370"
   license "Apache-2.0"
   head "https://github.com/google/go-containerregistry.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7990f976a09f5dd54f1a3713f2e984fc86f04fceda2a3de048ab0e5c749fdc89"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7990f976a09f5dd54f1a3713f2e984fc86f04fceda2a3de048ab0e5c749fdc89"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "7990f976a09f5dd54f1a3713f2e984fc86f04fceda2a3de048ab0e5c749fdc89"
-    sha256 cellar: :any_skip_relocation, sonoma:        "2b2d934d41ee2ef7efbd60eed4be2cf6f58f7a627a472b0ff16537160b92f8fe"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "90e21d9ffedadf86705f53ba4a7827d3f25a22d6e5deb7f67a4afbd20045040f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "972c8664c8e41a31682199b7c7e5a229758414a21c97e28e1cbfd09d4e05fe5c"
+    manifest_sha256 "65cab03fa0797aa82dae483d8f1bf8f5e5f1de8f4ba63a05bc4aafd38bb9b4c5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "52b52a75d91903ce0526e221a68b366f26ade0bf6cd6cedcc5907bcb2ad0c31e"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "52b52a75d91903ce0526e221a68b366f26ade0bf6cd6cedcc5907bcb2ad0c31e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "52b52a75d91903ce0526e221a68b366f26ade0bf6cd6cedcc5907bcb2ad0c31e"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "52b52a75d91903ce0526e221a68b366f26ade0bf6cd6cedcc5907bcb2ad0c31e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "3e07ecca62971afe18487ee4baf56f355c4ce260ad5b7af7bdccdb789c534987"
+    sha256 cellar: :any,                 x86_64_linux:      "d7a4c5af9ce9a22c91eb826e7de63caf79e3fd646119f396dea1cdac4599718d"
   end
 
   depends_on "go" => :build
 
+  # `test do` block fetches a manifest from gcr.io
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X github.com/google/go-containerregistry/cmd/crane/cmd.Version=#{version}
-    ]
+    ldflags = %W[-X github.com/google/go-containerregistry/cmd/crane/cmd.Version=#{version}]
 
     system "go", "build", *std_go_args(ldflags:), "./cmd/crane"
 

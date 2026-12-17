@@ -1,27 +1,33 @@
 class Libchewing < Formula
   desc "Intelligent phonetic input method library"
   homepage "https://chewing.im/"
-  url "https://github.com/chewing/libchewing/releases/download/v0.11.0/libchewing-0.11.0.tar.zst"
-  sha256 "b2dc134f994db524d735c014c7ff41285ab439c3f7a437bb5f0e446a63b7220d"
+  url "https://codeberg.org/chewing/libchewing/releases/download/v0.13.1/libchewing-0.13.1.tar.zst"
+  sha256 "c897a5d0aadfdeb07784e1411ceac0efef2c97bea8143fb3b1dcde8274e14fc0"
   license "LGPL-2.1-only"
+  head "https://codeberg.org/chewing/libchewing.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ed3ecdbd9b626a1416b759d92545511acd3134f1d70ccbc0e8881a11868ad2d3"
-    sha256 cellar: :any,                 arm64_sequoia: "7988b3043cd55bb94ea1b044371ed2f320006df97406e6ef261f32c1150afe10"
-    sha256 cellar: :any,                 arm64_sonoma:  "8214dd0b162970d155823832199d6c61d61c02b70ffaf3f0cd006f27d62c2088"
-    sha256 cellar: :any,                 sonoma:        "e9662123cbf849b97198608b564ea106cc8cf52c30daec61f47a7fa5d23ce76e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "94021f295b0bc602de4c7735af212f7ab5dea609b786dfd2a3de88aa068c746f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c8961ede2ccf15b8dc15692704a4679367b9ce2f34af505019d1f03ce59d3fc7"
+    manifest_sha256 "6a433639f7023b8d8d9c0388c73dcb69e0cf9610b2e4c938e1ac8ca058af70e4"
+    sha256 cellar: :any, arm64_golden_gate: "d40f3a8796693535bdc3c78bd9087487d98876bf0ee1dd6f39fff90f274b9777"
+    sha256 cellar: :any, arm64_tahoe:       "523a12b90702988206afde2b19eed70b23e704c21d090139167e0d0949d3273a"
+    sha256 cellar: :any, arm64_sequoia:     "14007c3e17daecc4a41911311d6b74ca1502e11230187c2cedaae37845f2c07c"
+    sha256 cellar: :any, arm64_linux:       "28f17d077f16e1b420b8b266c6b8295ada1f5fc45339c7e09f7acad6fa7085a2"
+    sha256 cellar: :any, x86_64_linux:      "2a58739f398d09b15f2435cd803b3bc7e07e0ed61f58b22e819a25cafbb3b0a7"
   end
 
   depends_on "cmake" => :build
   depends_on "corrosion" => :build
   depends_on "rust" => :build
+  depends_on "texinfo" => :build
 
   uses_from_macos "sqlite"
 
-  on_system :linux, macos: :ventura_or_newer do
-    depends_on "texinfo" => :build
+  deny_network_access!
+
+  def fetch
+    odie "Remove `cargo generate-lockfile`!" if build.stable? && version > "0.13.1"
+    system "cargo", "generate-lockfile"
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

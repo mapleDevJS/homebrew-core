@@ -1,23 +1,27 @@
 class Fuc < Formula
   desc "Modern, performance focused unix commands"
   homepage "https://github.com/supercilex/fuc"
-  url "https://github.com/supercilex/fuc/archive/refs/tags/3.1.1.tar.gz"
-  sha256 "a26265c85d1f13fec555606a8aaa5b978d84e637de2b3cf321dd85c843339f93"
+  url "https://github.com/supercilex/fuc/archive/refs/tags/3.2.1.tar.gz"
+  sha256 "c9ee5227aa7344fae0444ff8d1da0c6f74240fea7226796dffc2438cc581aed3"
   license "Apache-2.0"
   head "https://github.com/supercilex/fuc.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9eb97d285b25f3b351a962c0337c2c8d4068623a6fded827eb1a6881823bb859"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "922d25d5722345f87db9538f0ac9f874f0c1704d9e3a5c76616542b39946f31a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b9c8e9a362bd9d9e75260e34a7dab484e6e5952837297561913e23f154adef36"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "611ecc7ae60430242540d1c9914a396e6ee3d0d332a120b13467e3cc4d8ce0c9"
-    sha256 cellar: :any_skip_relocation, sonoma:        "12eea25b2e7186591f94a4562d18de6d841bb3ae46f89a90b28d78532a762edd"
-    sha256 cellar: :any_skip_relocation, ventura:       "7721f0285f24ef46a14c0bec6e7572e949db387caecd6a9d0612b3f42b0bbade"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c03bbd8be10360367f47b2297d333c0f1bbc2f1fd9f1f993d0af6d76523ebfdf"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8a0972d6b58867a0183cd447faacc117e7900f168f8150e7a10b73dadf8520e7"
+    manifest_sha256 "0a8000883e3f7d5fa627bed7f6db903dfcc0a023dce04c4248671451bf1cba31"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7a277040eb6e83b60cc1b7b6bf5375745c103fe6287af5037e5027fadf239b0a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "d52c38582cdb059fd659e62bbd3b6015018115f857875bb9616063ce5e4addf9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "30ae888377f23bf7e5e77d3519a1b15326d35003888b9b8accf8024534f32d8c"
+    sha256 cellar: :any,                 arm64_linux:       "03012c790d3b8d1e99e2264e21a09b18bcdf69cce4166199a2b94835f0126cc0"
+    sha256 cellar: :any,                 x86_64_linux:      "42aaea9f8eb0c1ccf7788fe21dbfb6deb8bceb0d7dd6797d89fb3877fd65db57"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "cpz")

@@ -1,8 +1,8 @@
 class Scummvm < Formula
   desc "Graphic adventure game interpreter"
   homepage "https://www.scummvm.org/"
-  url "https://downloads.scummvm.org/frs/scummvm/2026.2.0/scummvm-2026.2.0.tar.xz"
-  sha256 "4e10ed977daa36780c97a9b3bd7c124842f5ed9b0bfea4e8e35eda4658fa60f3"
+  url "https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0.tar.xz"
+  sha256 "cd660b34104da7f85ed0a11b7c6c2320c629bb87ee297935711ebc1e09731f12"
   license "GPL-3.0-or-later"
   head "https://github.com/scummvm/scummvm.git", branch: "master"
 
@@ -12,14 +12,15 @@ class Scummvm < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "eafd8445aa49bbf8247d5380b5d21fafd02ed092c600091c6f029329ad1f0fb6"
-    sha256 arm64_sequoia: "01e515ec6a9adba2246458cafe739339b730b30ac24c6266dc1fc587cc7cff25"
-    sha256 arm64_sonoma:  "ff098c5d5f81416f9710d5201b1a26d1de3efcafc23ddc1f1b0937c94105abcd"
-    sha256 sonoma:        "9e261a9ae5575bf012567d412ec387b847c4171758436586f4591f9d8c8bce20"
-    sha256 arm64_linux:   "afebdf0abbb5231b0381a3246a72d083a4bdec2a00b5fbf49a02b80f590353e4"
-    sha256 x86_64_linux:  "db0f23cfe965073d71e226dcdf9e6dbbb218bf64a8ce885ca1cdfdae85ddc08e"
+    manifest_sha256 "0ba15d4673d4f1a70281986feb1864f15badc2bc28e49803181bf9366fbb1a39"
+    sha256 arm64_golden_gate: "1097c490df7279bbf4bdf14d013612be4a19b05f23af5a7e49e82789f1748439"
+    sha256 arm64_tahoe:       "5bf8ac7de6bebc8fbeabd8c50c7bf82e07b41b5eb3b73e48d6f2faf1c2da7141"
+    sha256 arm64_sequoia:     "8452599029f68673c7c99ec55a343cc93e5586b6eb803a206cd9a06711c043ed"
+    sha256 arm64_linux:       "1b333d4afa8a1b15983957261befbb0aa7a0dc19536130dfc40dd62117724bcd"
+    sha256 x86_64_linux:      "04f6102670243e1436ef9167023253f89ae8962a467ca0b76c68dbe120c5e101"
   end
 
+  depends_on "pkgconf" => :build
   depends_on "a52dec"
   depends_on "faad2"
   depends_on "flac"
@@ -35,7 +36,7 @@ class Scummvm < Formula
   depends_on "libvorbis"
   depends_on "libvpx"
   depends_on "mad"
-  depends_on "sdl2"
+  depends_on "sdl3"
   depends_on "theora"
 
   on_macos do
@@ -47,8 +48,10 @@ class Scummvm < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    system "./configure", "--enable-release", "--with-sdl-prefix=#{Formula["sdl2"].opt_prefix}", *std_configure_args
+    system "./configure", "--enable-release", "--with-sdl-prefix=#{formula_opt_prefix("sdl3")}", *std_configure_args
     system "make", "install"
 
     rm_r(share/"pixmaps")

@@ -1,8 +1,8 @@
 class XCmd < Formula
   desc "Bootstrap 1000+ command-line tools in seconds"
   homepage "https://x-cmd.com"
-  url "https://github.com/x-cmd/x-cmd/archive/refs/tags/v0.8.11.tar.gz"
-  sha256 "e8873f8cac34c35466a077cf55691b8e50dd95a6b02b05b8920dae3edb791e85"
+  url "https://github.com/x-cmd/x-cmd/archive/refs/tags/v0.10.15.tar.gz"
+  sha256 "a87fbd6fec2e2f6ce4a8991e035fffcaa01797c40328c2a8114fd61d8f977b66"
   license all_of: ["Apache-2.0", "MIT", "BSD-3-Clause"]
   head "https://github.com/x-cmd/x-cmd.git", branch: "X"
 
@@ -12,13 +12,15 @@ class XCmd < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "e4b6dbf2a29dae947ff41d3676b78c8a26adfbd1f335cceac928903b57aac4ef"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e4b6dbf2a29dae947ff41d3676b78c8a26adfbd1f335cceac928903b57aac4ef"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e4b6dbf2a29dae947ff41d3676b78c8a26adfbd1f335cceac928903b57aac4ef"
-    sha256 cellar: :any_skip_relocation, sonoma:        "64e9a0481039f50593bcc31c8fb7437755737d8961b59cd10e6b9dacb4678d93"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c7c92d8f22bb8f576fd83aea820b04c9d3cc34a29c848330b7f09522a88959b5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c7c92d8f22bb8f576fd83aea820b04c9d3cc34a29c848330b7f09522a88959b5"
+    manifest_sha256 "c41a5f68f68866b811cc5cdb74f3a455478bf1974e849d7c476e42a31684f050"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "77436aa002f8ae440f61615f90adebb9d47a39c4527e014fd9cace41c4e3a92c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "77436aa002f8ae440f61615f90adebb9d47a39c4527e014fd9cace41c4e3a92c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "77436aa002f8ae440f61615f90adebb9d47a39c4527e014fd9cace41c4e3a92c"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "cbe28ad3fb6323778f24702f5667fcc7aab0b64abe439581cf0792c406c79814"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "cbe28ad3fb6323778f24702f5667fcc7aab0b64abe439581cf0792c406c79814"
   end
+
+  deny_network_access!
 
   def install
     prefix.install Dir.glob("*")

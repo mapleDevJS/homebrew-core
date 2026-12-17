@@ -10,6 +10,7 @@ class AnsibleCmdb < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "0014a45932628eb809d16dec0e69d57af3fda4defe1ba4ab25442dccaa01542d"
     sha256 cellar: :any,                 arm64_tahoe:   "b6be47954b66a7ecc04bfff866f4417a531171c2bfa3dcf1ac7c17ed5bac7e5c"
     sha256 cellar: :any,                 arm64_sequoia: "2164c629351884de60aaa7fa684d2384ee24e81c23f5515064becc5728cb7597"
     sha256 cellar: :any,                 arm64_sonoma:  "f169a1b45de20cb12c7b2c8399fbc32e5d565a808d4a11b919d9595e02ef7175"
@@ -17,6 +18,9 @@ class AnsibleCmdb < Formula
     sha256 cellar: :any_skip_relocation, arm64_linux:   "e02eca8dd4bf47a7cb861cd1c6ee75f735a46696b1e7e665cd1eb5f2e8f9cda0"
     sha256 cellar: :any_skip_relocation, x86_64_linux:  "c82c4713092df1c5856967eb0d0d4072622d531083501e3995dfa27f10f2fbdb"
   end
+
+  deprecate! date: "2026-09-05", because: :does_not_build
+  disable! date: "2027-03-05", because: :does_not_build
 
   depends_on "libyaml"
   depends_on "python@3.14"
@@ -47,11 +51,15 @@ class AnsibleCmdb < Formula
   end
 
   # from https://github.com/fboender/ansible-cmdb/pull/260
-  # fixes imp being deprecated in python 3.12 https://github.com/fboender/ansible-cmdb/issues/259
+  # fixes imp being deprecated in python 3.12
   patch do
     url "https://github.com/fboender/ansible-cmdb/commit/02242d4eed9d4295d02cf2835a51eb4f422b18cf.patch?full_index=1"
     sha256 "5b63452cd28eb49afa2ea927e61280e864bf04edeaf830f37f5e63620169fd41"
+    type :unofficial
+    resolves "https://github.com/fboender/ansible-cmdb/issues/259"
   end
+
+  allow_network_access! :build
 
   def install
     man1.install "contrib/ansible-cmdb.man.1" => "ansible-cmdb.1"

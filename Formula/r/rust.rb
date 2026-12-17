@@ -2,43 +2,102 @@ class Rust < Formula
   desc "Safe, concurrent, practical language"
   homepage "https://www.rust-lang.org/"
   license any_of: ["Apache-2.0", "MIT"]
-
   compatibility_version 1
+  head "https://github.com/rust-lang/rust.git", branch: "main"
 
   stable do
-    url "https://static.rust-lang.org/dist/rustc-1.94.1-src.tar.gz"
-    sha256 "4c142a625f12e3cdf716c68ae19f4f60d98ad1482627b08579b15838e95ad514"
+    url "https://static.rust-lang.org/dist/rustc-1.100.1-src.tar.gz"
+    sha256 "67a6e519b177b5f62cb3685a200527fc0fc685df40a33ca2017f14bafd6bf710"
 
-    # From https://github.com/rust-lang/rust/tree/#{version}/src/tools
-    resource "cargo" do
-      url "https://github.com/rust-lang/cargo/archive/refs/tags/0.95.0.tar.gz"
-      sha256 "a646673df0564b6294d1810a33ca02a9e26c860c60c36769ca28bf58d6e73dcd"
+    # From https://github.com/rust-lang/rust/blob/#{version}/src/stage0
+    # HEAD does not use these as it needs a nightly rust
+    resource "rustc-bootstrap" do
+      on_macos do
+        on_arm do
+          url "https://static.rust-lang.org/dist/2026-10-01/rustc-1.99.0-aarch64-apple-darwin.tar.xz", using: :nounzip
+          sha256 "334a66714ca316d71bbe5efe44f71762d0b276cea73be2987374693a837f7450"
+        end
+        on_intel do
+          url "https://static.rust-lang.org/dist/2026-10-01/rustc-1.99.0-x86_64-apple-darwin.tar.xz", using: :nounzip
+          sha256 "7460910254f059b49b99ee3ddbcf7197d16b9505b59c166e14a1465ee323a81d"
+        end
+      end
+      on_linux do
+        on_arm do
+          url "https://static.rust-lang.org/dist/2026-10-01/rustc-1.99.0-aarch64-unknown-linux-gnu.tar.xz", using: :nounzip
+          sha256 "89c0f1a3a44df63c95e5d5f2ba093d0a12c5f5f57f8635f8a7a0ce50cf86600e"
+        end
+        on_intel do
+          url "https://static.rust-lang.org/dist/2026-10-01/rustc-1.99.0-x86_64-unknown-linux-gnu.tar.xz", using: :nounzip
+          sha256 "77171ba2a0345fdf2abc4fedda55d6de078dae7a68527c28be8c77dcc9604bd5"
+        end
+      end
+    end
+
+    # From https://github.com/rust-lang/rust/blob/#{version}/src/stage0
+    resource "cargo-bootstrap" do
+      on_macos do
+        on_arm do
+          url "https://static.rust-lang.org/dist/2026-10-01/cargo-1.99.0-aarch64-apple-darwin.tar.xz", using: :nounzip
+          sha256 "76abff0ad79a10a3152dff640ea0d8b3c37637d9300bf55da41b95c3ddc069c1"
+        end
+        on_intel do
+          url "https://static.rust-lang.org/dist/2026-10-01/cargo-1.99.0-x86_64-apple-darwin.tar.xz", using: :nounzip
+          sha256 "939b71952afd63ae73bc00f3517c19f0dd7ac54884b5fac16a813ee50985d14d"
+        end
+      end
+      on_linux do
+        on_arm do
+          url "https://static.rust-lang.org/dist/2026-10-01/cargo-1.99.0-aarch64-unknown-linux-gnu.tar.xz", using: :nounzip
+          sha256 "113229fcc16cc1ba004923a4cc275fbf3281dafaaf8b97269f9c00189d497fd4"
+        end
+        on_intel do
+          url "https://static.rust-lang.org/dist/2026-10-01/cargo-1.99.0-x86_64-unknown-linux-gnu.tar.xz", using: :nounzip
+          sha256 "d7674918d28093097614cd9728b6ca60db9ea3038f640f0bd1e9a4188c7568ce"
+        end
+      end
+    end
+
+    # From https://github.com/rust-lang/rust/blob/#{version}/src/stage0
+    resource "rust-std-bootstrap" do
+      on_macos do
+        on_arm do
+          url "https://static.rust-lang.org/dist/2026-10-01/rust-std-1.99.0-aarch64-apple-darwin.tar.xz", using: :nounzip
+          sha256 "a7c6de8aa21e7c31163a7656295b321bb85f5dce55ed8ea95ac9ac561202bb5b"
+        end
+        on_intel do
+          url "https://static.rust-lang.org/dist/2026-10-01/rust-std-1.99.0-x86_64-apple-darwin.tar.xz", using: :nounzip
+          sha256 "18ee81961a73c3ae966ecb1e8f6096438c90aeefece8856201a6ecc17f5bc850"
+        end
+      end
+      on_linux do
+        on_arm do
+          url "https://static.rust-lang.org/dist/2026-10-01/rust-std-1.99.0-aarch64-unknown-linux-gnu.tar.xz", using: :nounzip
+          sha256 "1cf7e2ef58ed1cfa6f1adea18e155cbf254c1951f39e5f5e3376879f55fd64a4"
+        end
+        on_intel do
+          url "https://static.rust-lang.org/dist/2026-10-01/rust-std-1.99.0-x86_64-unknown-linux-gnu.tar.xz", using: :nounzip
+          sha256 "3e58dff2d0b72196b5ea4e90536e174d400de88564a52694686b81e091169933"
+        end
+      end
     end
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6149dd55f0e8ba36fe103517e623c05f5ccc9b658f628500280d1197484c0c67"
-    sha256 cellar: :any,                 arm64_sequoia: "f56f61fc8035075563073e35a92ba988075cc67be563507fba9bbce532f24650"
-    sha256 cellar: :any,                 arm64_sonoma:  "fe0d663d497fa1b85e0122881d260b91e934a791161af1b3964e4086813e6a57"
-    sha256 cellar: :any,                 sonoma:        "eed4ecbcb5868fb9cf14adaba5c81628cada42e3cc8a538cd42e09a35240b3f5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8bef26d6d55e46e6441b76a0c839653eda9bd577bbb9e1caf8525f7d3fbd012b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "71d32fb75792834c3ce0b6e451a56c8dbf214dec0f239e4bf87c7bc9b9f05fb8"
-  end
-
-  head do
-    url "https://github.com/rust-lang/rust.git", branch: "main"
-
-    resource "cargo" do
-      url "https://github.com/rust-lang/cargo.git", branch: "master"
-    end
+    manifest_sha256 "438ce7aea791d1f3021bcec4060cd143dcf61dea68c41d982b55ec5241a2a70d"
+    sha256 cellar: :any, arm64_golden_gate: "983df8951b0dd6f842f9467bef41f6fbe5b113b01c8b51c5105a74ffe76c490c"
+    sha256 cellar: :any, arm64_tahoe:       "ec589afbb4144a2c613282760010ba6665490ccf0db6c082e9a995eda66ff130"
+    sha256 cellar: :any, arm64_sequoia:     "dc458d36dbf85969623ed67d31fcf32747d4d8d50f3afb0ea8aa9a11ff9cac65"
+    sha256 cellar: :any, arm64_linux:       "67fd8a9bd8089d1dbb8305b3e07da2facf3fd34240ced1290b7dc1eb97ff5412"
+    sha256 cellar: :any, x86_64_linux:      "98e4598ac8271f5e388b9ae8b0d394c46a42ad500702c6ccb9189ebabd59add7"
   end
 
   depends_on "libgit2"
   depends_on "libssh2"
-  depends_on "llvm@21"
-  depends_on "openssl@3"
+  depends_on "llvm"
+  depends_on "openssl@4"
   depends_on "pkgconf"
-  depends_on "zstd"
+  depends_on "sqlite"
 
   uses_from_macos "python" => :build
   uses_from_macos "curl"
@@ -50,91 +109,13 @@ class Rust < Formula
   # These used to belong in `rustfmt`.
   link_overwrite "bin/cargo-fmt", "bin/git-rustfmt", "bin/rustfmt", "bin/rustfmt-*"
 
-  # From https://github.com/rust-lang/rust/blob/#{version}/src/stage0
-  resource "rustc-bootstrap" do
-    on_macos do
-      on_arm do
-        url "https://static.rust-lang.org/dist/2026-01-22/rustc-1.93.0-aarch64-apple-darwin.tar.xz", using: :nounzip
-        sha256 "092be03c02b44c405dab1232541c84f32b2d9e8295747568c3d531dd137221dc"
-      end
-      on_intel do
-        url "https://static.rust-lang.org/dist/2026-01-22/rustc-1.93.0-x86_64-apple-darwin.tar.xz", using: :nounzip
-        sha256 "594bb293f0a4f444656cf8dec2149fcb979c606260efee9e09bcf8c9c6ed6ae7"
-      end
-    end
-
-    on_linux do
-      on_arm do
-        url "https://static.rust-lang.org/dist/2026-01-22/rustc-1.93.0-aarch64-unknown-linux-gnu.tar.xz", using: :nounzip
-        sha256 "1a9045695892ec08d8e9751bf7cf7db71fe27a6202dd12ce13aca48d0602dbde"
-      end
-      on_intel do
-        url "https://static.rust-lang.org/dist/2026-01-22/rustc-1.93.0-x86_64-unknown-linux-gnu.tar.xz", using: :nounzip
-        sha256 "00c6e6740ea6a795e33568cd7514855d58408a1180cd820284a7bbf7c46af715"
-      end
-    end
-  end
-
-  # From https://github.com/rust-lang/rust/blob/#{version}/src/stage0
-  resource "cargo-bootstrap" do
-    on_macos do
-      on_arm do
-        url "https://static.rust-lang.org/dist/2026-01-22/cargo-1.93.0-aarch64-apple-darwin.tar.xz", using: :nounzip
-        sha256 "6443909350322ad07f09bb5edfd9ff29268e6fe88c7d78bfba7a5e254248dc25"
-      end
-      on_intel do
-        url "https://static.rust-lang.org/dist/2026-01-22/cargo-1.93.0-x86_64-apple-darwin.tar.xz", using: :nounzip
-        sha256 "95a47c5ed797c35419908f04188d8b7de09946e71073c4b72632b16f5b10dfae"
-      end
-    end
-
-    on_linux do
-      on_arm do
-        url "https://static.rust-lang.org/dist/2026-01-22/cargo-1.93.0-aarch64-unknown-linux-gnu.tar.xz", using: :nounzip
-        sha256 "5998940b8b97286bb67facb1a85535eeb3d4d7a61e36a85e386e5c0c5cfe5266"
-      end
-      on_intel do
-        url "https://static.rust-lang.org/dist/2026-01-22/cargo-1.93.0-x86_64-unknown-linux-gnu.tar.xz", using: :nounzip
-        sha256 "c23de3ae709ff33eed5e4ae59d1f9bcd75fa4dbaa9fb92f7b06bfb534b8db880"
-      end
-    end
-  end
-
-  # From https://github.com/rust-lang/rust/blob/#{version}/src/stage0
-  resource "rust-std-bootstrap" do
-    on_macos do
-      on_arm do
-        url "https://static.rust-lang.org/dist/2026-01-22/rust-std-1.93.0-aarch64-apple-darwin.tar.xz", using: :nounzip
-        sha256 "8603c63715349636ed85b4fe716c4e827a727918c840e54aff5b243cedadf19b"
-      end
-      on_intel do
-        url "https://static.rust-lang.org/dist/2026-01-22/rust-std-1.93.0-x86_64-apple-darwin.tar.xz", using: :nounzip
-        sha256 "f112d41c8a31794f0f561d37fe77010ed0b405fa70284a2910891869d8c52418"
-      end
-    end
-
-    on_linux do
-      on_arm do
-        url "https://static.rust-lang.org/dist/2026-01-22/rust-std-1.93.0-aarch64-unknown-linux-gnu.tar.xz", using: :nounzip
-        sha256 "84e82ff52c39c64dfd0e1c2d58fd3d5309d1d2502378131544c0d486b44af20a"
-      end
-      on_intel do
-        url "https://static.rust-lang.org/dist/2026-01-22/rust-std-1.93.0-x86_64-unknown-linux-gnu.tar.xz", using: :nounzip
-        sha256 "a849a418d0f27e69573e41763c395e924a0b98c16fcdc55599c1c79c27c1c777"
-      end
-    end
-  end
-
-  def llvm
-    Formula["llvm@21"]
-  end
-
   def install
     # Ensure that the `openssl` crate picks up the intended library.
     # https://docs.rs/openssl/latest/openssl/#manual
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
 
     ENV["LIBGIT2_NO_VENDOR"] = "1"
+    ENV["LIBSQLITE3_SYS_USE_PKG_CONFIG"] = "1"
     ENV["LIBSSH2_SYS_USE_PKG_CONFIG"] = "1"
 
     if OS.mac?
@@ -143,23 +124,31 @@ class Rust < Formula
       # Fix build failure for compiler_builtins "error: invalid deployment target
       # for -stdlib=libc++ (requires OS X 10.7 or later)"
       ENV["MACOSX_DEPLOYMENT_TARGET"] = MacOS.version
-    end
 
-    cargo_src_path = buildpath/"src/tools/cargo"
-    rm_r(cargo_src_path)
-    resource("cargo").stage cargo_src_path
-    if OS.mac?
-      inreplace cargo_src_path/"Cargo.toml",
+      # Match the value used by Rust CI at
+      # https://github.com/rust-lang/rust/blob/main/src/ci/github-actions/jobs.yml
+      ENV["MACOSX_STD_DEPLOYMENT_TARGET"] = Hardware::CPU.arm? ? "11.0" : "10.12"
+
+      inreplace "src/tools/cargo/Cargo.toml",
                 /^curl\s*=\s*"(.+)"$/,
                 'curl = { version = "\\1", features = ["force-system-lib-on-osx"] }'
     end
 
-    cache_date = File.basename(File.dirname(resource("rustc-bootstrap").url))
-    build_cache_directory = buildpath/"build/cache"/cache_date
+    if build.stable?
+      # Verify resource versions otherwise the build script will download them
+      # TODO: `deny_network_access!` can help but will break HEAD build
+      bootstrap_version = File.read("src/stage0")[/^compiler_version=v?(\d+(?:\.\d+)+)$/, 1]
+      if (resource_version = resource("rustc-bootstrap").version) != bootstrap_version
+        odie "Expected #{bootstrap_version} for bootstrap but got #{resource_version}!"
+      end
 
-    resource("rustc-bootstrap").stage build_cache_directory
-    resource("cargo-bootstrap").stage build_cache_directory
-    resource("rust-std-bootstrap").stage build_cache_directory
+      cache_date = File.basename(File.dirname(resource("rustc-bootstrap").url))
+      build_cache_directory = buildpath/"build/cache"/cache_date
+
+      resource("rustc-bootstrap").stage build_cache_directory
+      resource("cargo-bootstrap").stage build_cache_directory
+      resource("rust-std-bootstrap").stage build_cache_directory
+    end
 
     # rust-analyzer is available in its own formula.
     tools = %w[
@@ -172,25 +161,30 @@ class Rust < Formula
       rust-demangler
       src
     ]
+    release_channel = build.head? ? "nightly" : "stable"
+    llvm_prefix = dep("llvm").opt_prefix
     args = %W[
       --prefix=#{prefix}
       --sysconfdir=#{etc}
       --tools=#{tools.join(",")}
-      --llvm-root=#{llvm.opt_prefix}
+      --llvm-root=#{llvm_prefix}
       --enable-llvm-link-shared
       --enable-profiler
       --enable-vendor
       --disable-cargo-native-static
       --disable-docs
       --disable-lld
-      --set=rust.jemalloc
+      --release-channel=#{release_channel}
       --release-description=#{tap.user}
+      --set=build.allocator=jemalloc
     ]
-    if build.head?
-      args << "--disable-rpath"
-      args << "--release-channel=nightly"
-    else
-      args << "--release-channel=stable"
+    # Restrict slower optimizations to bottling
+    # https://github.com/rust-lang/rust/blob/main/src/doc/rustc-dev-guide/src/building/optimized-build.md
+    if build.bottle?
+      args += %w[
+        --set=rust.lto=thin
+        --set=rust.codegen-units=1
+      ]
     end
 
     system "./configure", *args
@@ -210,7 +204,7 @@ class Rust < Formula
     # Replace the renamed llvm-objcopy with a symlink to make sure it can find libLLVM
     arch = Hardware::CPU.arm? ? :aarch64 : Hardware::CPU.arch
     rust_objcopy = lib/"rustlib/#{arch}-apple-darwin/bin/rust-objcopy"
-    llvm_objcopy = llvm.opt_bin/"llvm-objcopy"
+    llvm_objcopy = dep("llvm").opt_bin/"llvm-objcopy"
     rm(rust_objcopy)
     ln_sf llvm_objcopy.relative_path_from(rust_objcopy.dirname), rust_objcopy
   end
@@ -249,16 +243,15 @@ class Rust < Formula
     # We only check the tools' linkage here. No need to check rustc.
     expected_linkage = {
       bin/"cargo" => [
-        Formula["libgit2"].opt_lib/shared_library("libgit2"),
-        Formula["libssh2"].opt_lib/shared_library("libssh2"),
-        Formula["openssl@3"].opt_lib/shared_library("libcrypto"),
-        Formula["openssl@3"].opt_lib/shared_library("libssl"),
+        formula_opt_lib("libgit2")/shared_library("libgit2"),
+        formula_opt_lib("libssh2")/shared_library("libssh2"),
+        dep("openssl").opt_lib/shared_library("libssl"),
       ],
     }
-    unless OS.mac?
-      expected_linkage[bin/"cargo"] += [
-        Formula["curl"].opt_lib/shared_library("libcurl"),
-      ]
+    expected_linkage[bin/"cargo"] << if OS.mac?
+      dep("openssl").opt_lib/shared_library("libcrypto")
+    else
+      formula_opt_lib("curl")/shared_library("libcurl")
     end
     missing_linkage = []
     expected_linkage.each do |binary, dylibs|

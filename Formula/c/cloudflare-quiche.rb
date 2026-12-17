@@ -2,8 +2,8 @@ class CloudflareQuiche < Formula
   desc "Savoury implementation of the QUIC transport protocol and HTTP/3"
   homepage "https://docs.quic.tech/quiche/"
   url "https://github.com/cloudflare/quiche.git",
-      tag:      "0.28.0",
-      revision: "a9cb314563a5c13791bd7e5a1e32821e53114e75"
+      tag:      "0.30.1",
+      revision: "7ccccc7b7f4bd4ec6bc70219fdbe491024f5cb0b"
   license "BSD-2-Clause"
   head "https://github.com/cloudflare/quiche.git", branch: "master"
 
@@ -13,12 +13,12 @@ class CloudflareQuiche < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "60dc3c15924de31fcd7ff7a29dd4afaed339cbfa3c9981be83558bd7f9691dfc"
-    sha256 cellar: :any,                 arm64_sequoia: "6d21db086ac21a99e0a336d2c105827973e042e886e24363d0e8d9859ad8dbd8"
-    sha256 cellar: :any,                 arm64_sonoma:  "f594701107936b99fb074aeffd1c832353ffb084e8c6c1c7f31f9c990dc05445"
-    sha256 cellar: :any,                 sonoma:        "fa07019f1034b88de3add0eec73a59e4792e3fc87b211378de8bed167a2c6535"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0a8ff6c1a3b9206cfecea3de3087b72d46a7c06c03fbaa3340f7456368a869a3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b67f162bb94307d4f37875cdcfc246c6bb5fb49569599c113dcd708ec8f5e3f3"
+    manifest_sha256 "5168972e97f12c76bd91e89ad65b1b21e66983650c7e108485bf719aa3d00e57"
+    sha256 cellar: :any, arm64_golden_gate: "9d6c4f8b3936075503f9626cd5ae802b1d44b85df0378be5700c5446a48236b4"
+    sha256 cellar: :any, arm64_tahoe:       "58efb22f599205c17d359384e27e351e76cbda47a36f58e3255ce68ca8ef5f93"
+    sha256 cellar: :any, arm64_sequoia:     "b668d76758f8c791fa66c18636fbe25ff895e0e6f639b873bce234e030282b99"
+    sha256 cellar: :any, arm64_linux:       "0cdb5e7d2e804d0455875b71330bb5e1e88005a95c92adcea34416605d094480"
+    sha256 cellar: :any, x86_64_linux:      "a09b8f5815959a390517310067e6f911c85c69b0fec26fa03366229d4efd3126"
   end
 
   depends_on "cmake" => :build
@@ -27,6 +27,14 @@ class CloudflareQuiche < Formula
   depends_on "fontconfig"
 
   uses_from_macos "llvm" => :build
+
+  allow_network_access! :test
+
+  def fetch
+    # `Cargo.lock` files are ignored
+    system "cargo", "generate-lockfile"
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "apps")

@@ -1,23 +1,29 @@
 class Grin < Formula
   desc "Minimal implementation of the Mimblewimble protocol"
   homepage "https://grin.mw/"
-  url "https://github.com/mimblewimble/grin/archive/refs/tags/v5.4.0.tar.gz"
-  sha256 "0e1f78b59cbb05d6e010bab8b7e7ac79cf796771dd9888083c23f99b5080fbc3"
+  url "https://github.com/mimblewimble/grin/archive/refs/tags/v5.5.2.tar.gz"
+  sha256 "df68a9496db18f6f1e6e286a95ecdc5f3d25de38affe9872c650b4b004c1e2d3"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bc0fb83906434b132709f5adcce9e698b31d952325905dcf57134ee9c40f8fea"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7b51faf9437847071fb9207d07769ed617ed02d032427fcc3c3ff96e12f4341f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "747691be9c4f67f22aee54dc64df3db8061e464c871c9d332d1f98b94b1cf631"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1e6abc496d862c084be4f22cb337758b284c30934620d261ae80d9693e0ce5de"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9635e568f9f3e645241d35780e7b56a748545336b67cf15d8704b22c7f78ad3c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7c0583afa9eea22461074fe4847182493c3afec7f3558703fc33497ba2fb9dad"
+    manifest_sha256 "61d71f347beb910ba364cdeb94d86d395d28d81cdf732be11d7c0796c4741527"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4ad750e572786954155600d9390fa677c28a0bd9636e950d27088b95da650782"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3a743286e3d8034b3b49180fd7a0247f1a1dbef51d0f5d84403eebf9a9772e6f"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d3fda40993933e667d0f21ae8aa5646abac06d4e40a017be8a0d17ece10509c4"
+    sha256 cellar: :any,                 arm64_linux:       "a9d67bcf72f432f61a07636111ce825406bdf69b0935dcb332b5ccc39aaca7f4"
+    sha256 cellar: :any,                 x86_64_linux:      "a07b23cbec09bf482fc32eb253dc81105a268426451449527d06694016c0b5c5"
   end
 
   depends_on "rust" => :build
 
   uses_from_macos "llvm" => :build # for libclang
   uses_from_macos "ncurses"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

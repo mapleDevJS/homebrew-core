@@ -1,10 +1,16 @@
 class Siril < Formula
   desc "Astronomical image processing tool"
   homepage "https://www.siril.org"
-  url "https://free-astro.org/download/siril-1.4.2.tar.bz2"
-  sha256 "451915627ae461ef992ac0f83bd3ff1db5102d72ca379eee55b9be4f12b1162b"
   license "GPL-3.0-or-later"
-  head "https://gitlab.com/free-astro/siril.git", branch: "master"
+  revision 3
+
+  stable do
+    url "https://free-astro.org/download/siril-1.4.5.tar.bz2"
+    sha256 "ed30edc3535d6f8fde2cf84f23039db7c87380f16df740936bdc75362fa50a6d"
+
+    depends_on "gtk+3"
+    depends_on "gtksourceview4"
+  end
 
   livecheck do
     url "https://siril.org/download/"
@@ -12,12 +18,19 @@ class Siril < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "5f199ace91220b7f43bd12efcf51ab4b33da66c096feee738f3c015e7323b811"
-    sha256 arm64_sequoia: "ccb7efbcdd1bb193eab243028a51597084210998d168715634430fbb6e25ac8e"
-    sha256 arm64_sonoma:  "b2a74c84d13c354cc5a7061d600abebd59e49ac7e30777f5da5104c30b92b983"
-    sha256 sonoma:        "9c95d44b1d3e76166f6092fb88c88b0b2569acc8c16494c46966149678deb446"
-    sha256 arm64_linux:   "04f87cb1e750024be8f00098967e289a5826d0799edaaa7ec7f81f31b6c51ae4"
-    sha256 x86_64_linux:  "04cc15d0adddc4a30eff2ce38a215f531ee07bb6e343dab197b0b9d825b06bc4"
+    manifest_sha256 "04a177f3903ba8b8a46b9a26956289c4ee356ce4ff9d1164299d747a1f3f5914"
+    sha256 arm64_golden_gate: "8b55cfb6aa47f0dafda23eb9d51118861fc2d9e86540c5ca7a73e12903d6dd8d"
+    sha256 arm64_tahoe:       "a7cc01422f52aea1c1dcd907595a8ae9778a44dcc6b2b7e4746ae65b6fdb699b"
+    sha256 arm64_sequoia:     "fe5f360e4c6121afaca6ef14ccbcd72bc955dedf26c8ff4a8270c4af18cc7159"
+    sha256 arm64_linux:       "4cb8e3e2d87725bbcdc1f4e9cc825b0748a87052694edafc6210c67c9a540412"
+    sha256 x86_64_linux:      "9aa9c6d179c6eea36b30b5c6720338a88939e480055186221343168ebe927b21"
+  end
+
+  head do
+    url "https://gitlab.com/free-astro/siril.git", branch: "master"
+
+    depends_on "gtk4"
+    depends_on "gtksourceview5"
   end
 
   depends_on "cmake" => :build
@@ -33,22 +46,16 @@ class Siril < Formula
   depends_on "fftw"
   depends_on "gdk-pixbuf"
   depends_on "glib"
-  depends_on "gnuplot"
   depends_on "gsl"
-  depends_on "gtk+3"
-  depends_on "gtksourceview4"
   depends_on "healpix"
   depends_on "jpeg-turbo"
   depends_on "jpeg-xl"
-  depends_on "json-glib"
   depends_on "libgit2"
   depends_on "libheif"
   depends_on "libpng"
   depends_on "libraw"
-  depends_on "librsvg"
   depends_on "libtiff"
   depends_on "little-cms2"
-  depends_on "netpbm"
   depends_on "opencv"
   depends_on "pango"
   depends_on "wcslib"
@@ -62,7 +69,12 @@ class Siril < Formula
     depends_on "libomp"
   end
 
+  deny_network_access!
+
   def install
+    # OpenCV 5.1.0 removed `Mat_` comma initializers, so build these vectors from `Matx` instead
+    inreplace "src/opencv/opencv.cpp", /\(Mat_<double>\(3,1\) << ([^()]+?)\)/, "Mat(Matx31d(\\1))"
+
     args = %w[
       --force-fallback-for=kplot
       -DlibXISF=false

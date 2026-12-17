@@ -1,8 +1,8 @@
 class Ansifilter < Formula
   desc "Strip or convert ANSI codes into HTML, (La)Tex, RTF, or BBCode"
   homepage "http://andre-simon.de/doku/ansifilter/en/ansifilter.php"
-  url "https://gitlab.com/saalen/ansifilter/-/archive/2.22/ansifilter-2.22.tar.bz2"
-  sha256 "ccff41ca740b813bf9103868b5000f4243d32a75304ea929a214c49b943ecc93"
+  url "https://gitlab.com/saalen/ansifilter/-/archive/2.24/ansifilter-2.24.tar.bz2"
+  sha256 "e1f2ae665e49631c30f483e9048d4f6c7fc6f4854d945fbe3c68995c6bf5ec65"
   license "GPL-3.0-or-later"
 
   livecheck do
@@ -11,15 +11,15 @@ class Ansifilter < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b5d1fc53ad6b542fc718d161242c44adc151f7e555cdd5f511304cb6a8191e20"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c880e01b68cabf80075bc756ad604a1a8e0f22e81947245fef8ce1db551c6426"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1156071a738a3798f023c76b641f97318f4e2bf011e0e1994708672cde1302a7"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "45348d509ab10e0cc44fb3be8320ebc5443d07de35216b1dee2d88c8275a35d3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "103edd1a82bbeab8af847a4cedbc2bb8210983041ba4bd9d37ab66df777fac7b"
-    sha256 cellar: :any_skip_relocation, ventura:       "14bec805d0e50a63b56cbaa6d9793b04d164b4f3c23403dd0cdb12f0e223f7bb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9acd580fc2162cf91e862aa5a38dd9927cded50ad1c4736380725ab833bdae68"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1d5c6389358d8037984ef69e04c20707e8f0b55436e814db0f4b76ebb4e2f638"
+    manifest_sha256 "1a66d5dcd43d8415043a4edc31d71ebe16ddf768a57fb34c8ec2757323089f81"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ce2d3b8f8b9daf5eb918fc434b3b463f535e831baa3019a29bcc29342e979de6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "26ead30ff7bba9161b224ae343fe5ff3580c0d0e23e8ea700a99ff11e8fd8569"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "464237c8e8b65a55a9d0230659d8f3f6fedb67fec2803ba3b5b3802f6e8e91d1"
+    sha256 cellar: :any,                 arm64_linux:       "ee7a9eb4a413f662525810d547f672a6f57702bf58dfde372ec2193f60b8979b"
+    sha256 cellar: :any,                 x86_64_linux:      "cf3d002314bd6fa6f9ca475909141cfcc3b2bbbbf5b6b6055525a7879e0e4a50"
   end
+
+  deny_network_access!
 
   def install
     system "make", "PREFIX=#{prefix}"

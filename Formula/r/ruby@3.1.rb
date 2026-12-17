@@ -8,6 +8,7 @@ class RubyAT31 < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "b728ea6c3ae17ca83924e2b85f9e7bdd0517cf3935a893a429de3dcf71b4d2fe"
     sha256 arm64_tahoe:   "599b781fb1c4c6efb4b391ae920a91d681fb7de8b4797a4d7972bb4a13103775"
     sha256 arm64_sequoia: "40428a63bf4793b3cc0ba899ea3e8fd64c9fca1e786b77f8c5654772e3acd0d7"
     sha256 arm64_sonoma:  "1685cef921b0e3b6fbc61b910f40decf7709e858d057b12730aeda7f1ba741f2"
@@ -18,8 +19,9 @@ class RubyAT31 < Formula
 
   keg_only :versioned_formula
 
-  # EOL: 2025-03-26
+  # EOL: 2025-03-31
   deprecate! date: "2025-04-08", because: :unsupported
+  disable! date: "2026-05-07", because: :unsupported
 
   depends_on "pkgconf" => :build
   depends_on "libyaml"
@@ -57,6 +59,8 @@ class RubyAT31 < Formula
     HOMEBREW_PREFIX/"lib/ruby/gems/#{api_version}/bin"
   end
 
+  allow_network_access! [:build, :test]
+
   def install
     rm_r(%w[ext/openssl test/openssl])
     resource("openssl").stage do
@@ -73,7 +77,7 @@ class RubyAT31 < Formula
     #       https://github.com/Homebrew/brew/pull/12508
     inreplace "tool/mkconfig.rb", /^(\s+val = )'"\$\(SDKROOT\)"'\+/, "\\1"
 
-    paths = %w[libyaml openssl@3 readline].map { |f| Formula[f].opt_prefix }
+    paths = %w[libyaml openssl@3 readline].map { |f| formula_opt_prefix(f) }
     args = %W[
       --prefix=#{prefix}
       --enable-shared
@@ -152,22 +156,7 @@ class RubyAT31 < Formula
     # Customize rubygems to look/install in the global gem directory
     # instead of in the Cellar, making gems last across reinstalls
     config_file = lib/"ruby/#{api_version}/rubygems/defaults/operating_system.rb"
-    config_file.write rubygems_config
-  end
-
-  def post_install
-    # Since Gem ships Bundle we want to provide that full/expected installation
-    # but to do so we need to handle the case where someone has previously
-    # installed bundle manually via `gem install`.
-    rm(%W[
-      #{rubygems_bindir}/bundle
-      #{rubygems_bindir}/bundler
-    ].select { |file| File.exist?(file) })
-    rm_r(Dir[HOMEBREW_PREFIX/"lib/ruby/gems/#{api_version}/gems/bundler-*"])
-  end
-
-  def rubygems_config
-    <<~RUBY
+    config_file.write <<~RUBY
       module Gem
         class << self
           alias :old_default_dir :default_dir
@@ -257,10 +246,10 @@ class RubyAT31 < Formula
     ENV["GEM_HOME"] = testpath
     system bin/"gem", "install", "json"
 
-    (testpath/"Gemfile").write <<~EOS
+    (testpath/"Gemfile").write <<~RUBY
       source 'https://rubygems.org'
       gem 'github-markup'
-    EOS
+    RUBY
     system bin/"bundle", "exec", "ls" # https://github.com/Homebrew/homebrew-core/issues/53247
     system bin/"bundle", "install", "--binstubs=#{testpath}/bin"
     assert_path_exists testpath/"bin/github-markup", "github-markup is not installed in #{testpath}/bin"

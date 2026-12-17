@@ -8,10 +8,13 @@ class ZshSyntaxHighlighting < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "d3b0a8394c2a9fb28d0b443c60bd5d5b3cacee1c91faadbd4aa347e26b4b8de6"
     sha256 cellar: :any_skip_relocation, all: "3cfaa693dab68d9a576ad1ad0a018e12b250a057963263733f6fcc9b4c4ce8a6"
   end
 
   uses_from_macos "zsh" => [:build, :test]
+
+  deny_network_access!
 
   def install
     # Make the bottles uniform (modifying a comment with /usr/local path)

@@ -1,27 +1,30 @@
 class Gickup < Formula
   desc "Backup all your repositories with Ease"
   homepage "https://cooperspencer.github.io/gickup-documentation/"
-  url "https://github.com/cooperspencer/gickup/archive/refs/tags/v0.10.39.tar.gz"
-  sha256 "c8cf27a031117c648bc1b40a4b0908e4ab84646d64e6f347c930b5dbe44b68eb"
+  url "https://github.com/cooperspencer/gickup/archive/refs/tags/v0.10.48.tar.gz"
+  sha256 "234348171f531ea750c6e40d6c86734cec32f7bdc7612905e1aa8a3de8ce928a"
   license "Apache-2.0"
   head "https://github.com/cooperspencer/gickup.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c7532db70eafb1ca1ab00d9260999b11a3c10726d1ebdec3b0bd4996c9909595"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fae609f3ef78c9a069f88a83ca6b5b906ec06868e4dddbf9e7c5c0cea1012bbd"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0609476fc46af67b5463990b264bf4b99ae6e379f7a589492c2dff03225e9879"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "010143246859c06f678119c8afdc2b1b848afd290a607e3dfb5e2716da7aedbb"
-    sha256 cellar: :any_skip_relocation, sonoma:        "bc7fc82b842276e632e1482d29c57768d959d1f5961c9aa8851addd698fafd5c"
-    sha256 cellar: :any_skip_relocation, ventura:       "4b7a74b4ec817c45f921b3531c43a27e86ce2c021a8d9af52ee6c46c06132083"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8a697edea33fd125adfc77e7f63d9b3acd228876cb55db1192d11702127eb1c5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b00e25d59053339e6f46f22b20063ef17516153d09d0cf5dd62a5bfe79724d5a"
+    manifest_sha256 "664ca9b728f2b7f58468664d4bfb2502867323e6a73be3a94a56a5a725a65019"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "4fdf66acae966774066013ef5667b33b0e5be8d16727f8012b2eb4a06cfce808"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f700e79335e3cb08d4bb0f1f3ad8b1cc2c82b9fd823154df96a322f9e756071e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f9a063d98180531497c4ec9ab70b72db9ddecc05468acba96ef84876ab5cbf6e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d26564ab85a64ab2bfa6047e11fc817dbb201bcabdbe7a843de4e24933cb8243"
+    sha256 cellar: :any,                 x86_64_linux:      "3874588421b42237d6ab478292b5d791083a957acaec7b014a04afa6da8c1781"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.version=#{version}"
-    system "go", "build", *std_go_args(ldflags:)
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}")
   end
 
   test do

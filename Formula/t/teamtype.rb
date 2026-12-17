@@ -1,19 +1,18 @@
 class Teamtype < Formula
   desc "Peer-to-peer, editor-agnostic collaborative editing of local text files"
-  homepage "https://github.com/teamtype/teamtype"
-  url "https://github.com/teamtype/teamtype/archive/refs/tags/v0.9.1.tar.gz"
-  sha256 "8503411b340f00456ac6c1d586637de35a35886b7addbf2cec06816e05bc9873"
+  homepage "https://teamtype.github.io/teamtype/"
+  url "https://github.com/teamtype/teamtype/archive/refs/tags/v0.9.3.tar.gz"
+  sha256 "c018dcd454645a01b8a0db5996b4f402471bc5c6ee2ad19091b9e30bbee993c7"
   license "AGPL-3.0-or-later"
   head "https://github.com/teamtype/teamtype.git", branch: "main"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "f305fb49649d180299c2cd52a2e24c92088389058c9069cd07e272d237656019"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f3d701160add6b5f51cbd6b8dd79cee38b26ae3bd1dfeba6dd6d5f526e9d309e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "b1caebb81e31e88e9d3de8fd439293bf5078c903b021cb79d35806eb87662575"
-    sha256 cellar: :any_skip_relocation, sonoma:        "894b2d5c75a01fce4f124476df1cc0438b160a12688749bb355148162c4e20ad"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "48431d07b888a42dcac294713e26a88f72e68dc1427f9795db5ae31c9728d348"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f13a452a13a112335fece8cb2a97e23414c7164ae7d22eec8a180525ec4553b7"
+    manifest_sha256 "40a33a55887542e4befcd9d1ffa5d625cd8e24ca5b384e737b699874b191985b"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "26a9d361e16c3df573bcb67519841e7d4adf5888f36f1d01a0581d9bc6c07a21"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "14bcd3a933d5617ee1e77bf49cf4bafbeedf8115560d65b18784f85f766d4a19"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d77b5b2a78cd3daed2ec8c08f8dd4f141b63c3ccb35306fd00bffd8d34c98bcd"
+    sha256 cellar: :any,                 arm64_linux:       "88385e1e266da4be7a885ffda32cbba88c129d41a76147fedfab2992faaed312"
+    sha256 cellar: :any,                 x86_64_linux:      "af6dbe87fc8c28b22ce36928aedd156f3dea338523e5699885bab3b857be2d16"
   end
 
   depends_on "rust" => :build
@@ -22,10 +21,14 @@ class Teamtype < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
-    cd "daemon" do
-      system "cargo", "install", *std_cargo_args
-    end
+    system "cargo", "install", *std_cargo_args(path: "crates/teamtype")
   end
 
   test do

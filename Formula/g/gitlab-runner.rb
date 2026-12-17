@@ -2,8 +2,8 @@ class GitlabRunner < Formula
   desc "Official GitLab CI runner"
   homepage "https://gitlab.com/gitlab-org/gitlab-runner"
   url "https://gitlab.com/gitlab-org/gitlab-runner.git",
-      tag:      "v18.10.0",
-      revision: "ac71f4d8afb8063ac1cfdd8a8a6cb7b91bbb515c"
+      tag:      "v19.7.0",
+      revision: "9436a8e29771a01adc66d3c73ce1d4781aa3e036"
   license "MIT"
   head "https://gitlab.com/gitlab-org/gitlab-runner.git", branch: "main"
 
@@ -13,20 +13,25 @@ class GitlabRunner < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "8e64a3c822632061229f1a4180f5ae94db2e2a11da5547eae32da9e96f27d022"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "f1833da2db56ed35d51e3120510fc9a84777238417a4fb6454f6746652b3656a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "461b223472af1dcbe6c1789d618689df3ac430abcfea3ca2f8278baac219766a"
-    sha256 cellar: :any_skip_relocation, sonoma:        "97d4430c607fb4a4e98f18258bca7b5934414ad7d6d256ed90a815a6e9cbb44b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cfb1405f95e37cbcdb412ed313e62600003acdfa5f64854f0d83c628213375a3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3fb26e49a3faf353acbc8817d061d90ef40975351f9e1a77da8b736fcc3a76eb"
+    manifest_sha256 "0811c429124db1cfccc13c4ddb7804b3eb47315335a17f8aae52b0587a7afeec"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "b52738a0b52ec1beaeea4bfef3d5799e827045f0abc10bb2bf15076a49799ec7"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8f5b076f22ffde851e75530450e6d8f37b8bac8b6adcfc96ee7be721ad833714"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8f7068814d6b38d093ebf246eb39957327c4bd4f0884e501c23957a49c1c9d81"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1b14b453f1fef56ac59f2fb6a32b41501a1c07fccc35bec4eb0688f8c849de14"
+    sha256 cellar: :any,                 x86_64_linux:      "0d77b6ed251e58dc3e932be2c6651b3e96d48fc691121fae6164887904ebfbf4"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     proj = "gitlab.com/gitlab-org/gitlab-runner"
     ldflags = %W[
-      -s -w
       -X #{proj}/common.NAME=gitlab-runner
       -X #{proj}/common.VERSION=#{version}
       -X #{proj}/common.REVISION=#{Utils.git_short_head(length: 8)}

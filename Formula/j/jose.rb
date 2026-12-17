@@ -1,36 +1,30 @@
 class Jose < Formula
   desc "C-language implementation of Javascript Object Signing and Encryption"
   homepage "https://github.com/latchset/jose"
-  url "https://github.com/latchset/jose/releases/download/v14/jose-14.tar.xz"
-  sha256 "cee329ef9fce97c4c025604a8d237092f619aaa9f6d35fdf9d8c9052bc1ff95b"
+  url "https://github.com/latchset/jose/releases/download/v16/jose-16.tar.xz"
+  sha256 "fb05fb52c2d5fb06fba75bac95d75a7da90b28099fe3193fddbd2f9e0f63820c"
   license "Apache-2.0"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any, arm64_tahoe:   "67229f3071c21858f07f5a5f43072531c49e2397d161f8bf505f25ce0c9f2184"
-    sha256 cellar: :any, arm64_sequoia: "55060e0f494136495d66e48db57e1fc04aa2822e5b3777c7fcd44bc34be2302a"
-    sha256 cellar: :any, arm64_sonoma:  "03f0277a4eb033772af00607572e613da16fabaee01c6b7ff9e60dae8581b4da"
-    sha256 cellar: :any, sonoma:        "e381e6924862e4d6184176e9945f51465c25fbb5ec580e0e7d29cfbfab1087df"
-    sha256               arm64_linux:   "859ce789ed3684e96d57e5bf3c3146b63e5ae70fce3fc7d798a3f0af2e084286"
-    sha256               x86_64_linux:  "7cc9ebb45c81fced9dbfece96ad5007a334bff37817cdd93605dcecfe9d67c0f"
+    manifest_sha256 "0c83dfb92c3f1bdd1ec1aa2a8a294f270a68d0df1485553802d3c250fe03a2ac"
+    sha256 cellar: :any, arm64_golden_gate: "41a696b35ad309b15e31ffc94bd5de29a240d4eb9a7f7d8b1e2c3becf2dc7477"
+    sha256 cellar: :any, arm64_tahoe:       "b812472e51567402ee87bff4e3b5fc2bc608f26d81330adef7ef02346cb6c1b2"
+    sha256 cellar: :any, arm64_sequoia:     "399e1a53ede1e589edd0b6b0e895aee84b8bbea5aae3c0e9f8603df2433d11ea"
+    sha256 cellar: :any, arm64_linux:       "476004aef80efbe7c6e4f61265852955b99b50bf5b0ccc362f91d1fee7d2d421"
+    sha256 cellar: :any, x86_64_linux:      "314d4e4fc01d4a5feea1e477c6106d51bc85a17388828e314e3ff68be21a97b3"
   end
 
   depends_on "meson" => :build
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
   depends_on "jansson"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
-  # Apply upstream PR to fix build on macOS to use `-exported_symbol`
-  # PR ref: https://github.com/latchset/jose/pull/163
-  patch do
-    url "https://github.com/latchset/jose/commit/228d6782235238ed0d03eb2443caf530b377ffd5.patch?full_index=1"
-    sha256 "14e147b1541a915badefa46535999c17fe3f04d2ba4754775b928e4d5e97ce1a"
-  end
+  deny_network_access!
 
   def install
     system "meson", "setup", "build", *std_meson_args

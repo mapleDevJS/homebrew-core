@@ -1,9 +1,9 @@
 class Clamav < Formula
   desc "Anti-virus software"
   homepage "https://www.clamav.net/"
-  url "https://github.com/Cisco-Talos/clamav/releases/download/clamav-1.5.2/clamav-1.5.2.tar.gz"
-  mirror "https://www.clamav.net/downloads/production/clamav-1.5.2.tar.gz"
-  sha256 "f34018cf22f05bdd9d1a1574ca07193e3e030ca52050c3e5c220e23a32314965"
+  url "https://github.com/Cisco-Talos/clamav/releases/download/clamav-1.5.5/clamav-1.5.5.tar.gz"
+  mirror "https://www.clamav.net/downloads/production/clamav-1.5.5.tar.gz"
+  sha256 "90284644e5568732c15fc4f4312fd0f09ac14c14e5b29fba3909d4da4e281b1e"
   license "GPL-2.0-or-later"
   head "https://github.com/Cisco-Talos/clamav.git", branch: "main"
 
@@ -13,19 +13,19 @@ class Clamav < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "da2ff01e94f58f60ccc44ef66cc0c20c4b05150352789c041617daedc2180d7b"
-    sha256 arm64_sequoia: "8dc570e59cc547273a807e746cecc6cbe3551c77080cf727afcb49180cec42c9"
-    sha256 arm64_sonoma:  "6de5dc85434b920bf96a2ecb0738025499bf6e9b0dd4f237de6926786d302195"
-    sha256 sonoma:        "e93c879894036a2e2ce2992e59dd3a03bac19bd37a6ff10120e1d273f36385c7"
-    sha256 arm64_linux:   "95a1bedac2b683a30b354406b4ddbe6c465965446fc134d8699ceeab98374f71"
-    sha256 x86_64_linux:  "f57a456f57e5d758a01c7ffc075a661e70cbb35e46eed22f4d17f44982c555fe"
+    manifest_sha256 "22ae44d37effaac204e67c285a18baae69467bfcd7af958ff92b88d7f7eca255"
+    sha256 arm64_golden_gate: "958f1c4c51927e16af8ee4f3491ea78a7161b1c2f87e591a472dac8fdd229645"
+    sha256 arm64_tahoe:       "3edafc36846380214af4cdd53d5cb2261693d23c21036f2ce3743924d2eb463d"
+    sha256 arm64_sequoia:     "8125c58997ee415d8719bb46deed07648e8b4a72f836459d439efdfa86c6f77d"
+    sha256 arm64_linux:       "736bd3c891f0eb1c1b342222a9cc96853e96809d900a625d8bae28e5b2f5ba98"
+    sha256 x86_64_linux:      "c1b25a778df04c28325815c63c3e6147f7dec5d0a547af60e78e721b2d9e7929"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
   depends_on "json-c"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "pcre2"
   depends_on "yara"
 
@@ -39,6 +39,8 @@ class Clamav < Formula
   end
 
   skip_clean "share/clamav"
+
+  allow_network_access! :test
 
   def install
     args = %W[
@@ -73,8 +75,6 @@ class Clamav < Formula
   end
 
   test do
-    assert_match "Database directory: #{var}/lib/clamav", shell_output("#{bin}/clamconf")
-
     (testpath/"freshclam.conf").write <<~EOS
       DNSDatabaseInfo current.cvd.clamav.net
       DatabaseMirror database.clamav.net

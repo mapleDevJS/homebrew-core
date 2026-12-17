@@ -1,8 +1,8 @@
 class Pgbouncer < Formula
   desc "Lightweight connection pooler for PostgreSQL"
   homepage "https://www.pgbouncer.org/"
-  url "https://www.pgbouncer.org/downloads/files/1.25.1/pgbouncer-1.25.1.tar.gz"
-  sha256 "6e566ae92fe3ef7f6a1b9e26d6049f7d7ca39c40e29e7b38f6d5500ae15d8465"
+  url "https://www.pgbouncer.org/downloads/files/1.26.2/pgbouncer-1.26.2.tar.gz"
+  sha256 "bc3c7241160cda1648d34a89bea317b2a0be5db0a276b4232b4a880d603956d7"
   license "ISC"
 
   livecheck do
@@ -11,12 +11,12 @@ class Pgbouncer < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "f5a3fc3c60b6965b84c3726d7a2ba38abc650ccbe07a57c96de83d9b6fd330d1"
-    sha256 cellar: :any,                 arm64_sequoia: "6be837ec94647a38dd17d202a3694adf258ab90e78e5afdae17b345201dac64a"
-    sha256 cellar: :any,                 arm64_sonoma:  "b90669ff9c33f12172c202a805aad612aff2c0c29d3085165c5bb7b42750922f"
-    sha256 cellar: :any,                 sonoma:        "ca92fc4e84e84654b20e3696eedf19fc5ef394cae7ce74ffe111a43317eb90e7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5a4786998a1c81f0a7f5080626e4133800cc8f013431e9c3e350040c15db6f87"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8f8526ad5bf46f76b9b8821dd240a512452a1502020dee3ad3d0c1a7c5f99e11"
+    manifest_sha256 "6e094ec203054c9276f02382d1ad496efe90eddd880344106e9da208128ae02e"
+    sha256 cellar: :any, arm64_golden_gate: "cf97c79c077dfe2a799cf76a0c78df062d7708cf570e1347a1ab1ada75969fda"
+    sha256 cellar: :any, arm64_tahoe:       "54cfe961ae51bf483f918b3a293c9f2249149d68ca14ef78c93dd32955587a44"
+    sha256 cellar: :any, arm64_sequoia:     "46c7dd6b09b15369f7c2c31af107f9c3ec51911561763b4816bd686b80890ad0"
+    sha256 cellar: :any, arm64_linux:       "31b78948217ce28c818b1434e8cb357ad7b95c6021eb878a06b94f4951223122"
+    sha256 cellar: :any, x86_64_linux:      "bcbe2c61247887841c0872474c5bd5a56fdc575fd4825fd96e2fa29e98caf5ce"
   end
 
   head do
@@ -30,9 +30,11 @@ class Pgbouncer < Formula
   depends_on "pandoc" => :build
   depends_on "pkgconf" => :build
   depends_on "libevent"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "python" => :build
+
+  deny_network_access!
 
   def install
     system "./autogen.sh" if build.head?

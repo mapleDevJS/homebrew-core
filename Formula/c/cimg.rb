@@ -1,9 +1,10 @@
 class Cimg < Formula
   desc "C++ toolkit for image processing"
   homepage "https://cimg.eu/"
-  url "https://cimg.eu/files/CImg_3.7.4.zip"
-  sha256 "37226d24a55a00213a7899b6381ae79c51636d3aed2a7e8ac33c0373243889de"
+  url "https://cimg.eu/files/CImg_4.1.1.zip"
+  sha256 "8205d7c4dbb859cdc88bfcfb99d740f1bccc447cd2bc925a49b00a52790c3944"
   license "CECILL-2.0"
+  compatibility_version 1
 
   livecheck do
     url "https://cimg.eu/files/"
@@ -11,8 +12,11 @@ class Cimg < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "75eb6e2606a09f4cfe131619f7d3852e5924b5377a459c4866bae1ebb58462e9"
+    manifest_sha256 "8e8740f7f10d1aea0903d01a838028121fef386455c80c16db83ac90b3a438f1"
+    sha256 cellar: :any_skip_relocation, all: "1f42cc8334bcbee79b01b857652df6e0fe0054e51319cb80dfa2590327256a21"
   end
+
+  deny_network_access!
 
   def install
     include.install "CImg.h"
@@ -21,6 +25,7 @@ class Cimg < Formula
   end
 
   test do
+    ENV.append "CXX", "-std=c++17"
     cp_r pkgshare/"examples", testpath
     cp_r pkgshare/"plugins", testpath
     cp include/"CImg.h", testpath

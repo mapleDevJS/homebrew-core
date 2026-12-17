@@ -1,22 +1,24 @@
 class AwsChecksums < Formula
   desc "Cross-Platform HW accelerated CRC32c and CRC32 with fallback"
   homepage "https://github.com/awslabs/aws-checksums"
-  url "https://github.com/awslabs/aws-checksums/archive/refs/tags/v0.2.10.tar.gz"
-  sha256 "cb6509f75e42ee25c372a6d379e8582ce5179e5335183842e808f7d8abb0c314"
+  url "https://github.com/awslabs/aws-checksums/archive/refs/tags/v1.0.1.tar.gz"
+  sha256 "b24d4896e8406ddff8080037936c86d539929369918265694bedcb887cbe602b"
   license "Apache-2.0"
-  compatibility_version 1
+  compatibility_version 2
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6d445735de28c8a10112acf0aef35604333dd1e116178049cb14fac250cc2a8e"
-    sha256 cellar: :any,                 arm64_sequoia: "51f9c37d851867716d37defe9144f5835fb6278ca1f35907e911a1d586bb0072"
-    sha256 cellar: :any,                 arm64_sonoma:  "e24b9a1b71244f86bd5fa10251200429c07d8a059c0457f07adecab8ddb7f1ee"
-    sha256 cellar: :any,                 sonoma:        "a61857ac1b1680a507dc293eafaec707cb2d9f3b39f4aa8526cf802f22d53b28"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c915444ca9fc28a35b3b45d8af248c85af9e23b55d0f40e3dead889bd7f500e5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "36f9b3e8cbcd098bf0ef110583df824360ad86e71dd9265904203872f59c763f"
+    manifest_sha256 "496754cfa2561d39c2fe73e57aa98e2c93f2ffc3a4e8d3df6adfc95da80c727d"
+    sha256 cellar: :any, arm64_golden_gate: "9ce0e60dd5df71ef7cba4bdb9cd4bdecfa08a47557ff2c8fc7d262665de57942"
+    sha256 cellar: :any, arm64_tahoe:       "9fce0dae86f6403d7ed0b01c302b143031c87dc66350240a8fdc3dae6cdc6761"
+    sha256 cellar: :any, arm64_sequoia:     "f27ff2f02ea64ec556fe055173010e0d482e6306bf106d593c9e4a0255254a8a"
+    sha256 cellar: :any, arm64_linux:       "834e56c60b2fc82b73da34b21398dc9e392304ccb0d9139d9111f9c235a4b80c"
+    sha256 cellar: :any, x86_64_linux:      "69a90ac1aa866ca9b0967c51aaab8d56f065d643924c210389849eece5c8e245"
   end
 
   depends_on "cmake" => :build
   depends_on "aws-c-common"
+
+  deny_network_access!
 
   def install
     # Intel: https://github.com/awslabs/aws-checksums/commit/e03e976974d27491740c98f9132a38ee25fb27d0
@@ -45,7 +47,7 @@ class AwsChecksums < Formula
       }
     C
     system ENV.cc, "test.c", "-o", "test", "-L#{lib}", "-laws-checksums",
-                   "-L#{Formula["aws-c-common"].opt_lib}", "-laws-c-common"
+                   "-L#{formula_opt_lib("aws-c-common")}", "-laws-c-common"
     system "./test"
   end
 end

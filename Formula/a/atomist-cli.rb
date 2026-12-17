@@ -8,6 +8,7 @@ class AtomistCli < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "d867d289082143fe3e0d9bd72142cb3030270290fbc5e158e27b4bc9ee0950dc"
     sha256                               arm64_tahoe:    "9096d4a8b1d236daa97853083e811de728f31d36cca61907d27e959fb827bb1c"
     sha256                               arm64_sequoia:  "54a93f92a1ab76bd418aea3c87bede2490e9db5605238ba1b501717dd54377d4"
     sha256                               arm64_sonoma:   "6f7f8b016f46718325419bda88b5b605070f6caa951007a1479d009490f2b25e"
@@ -21,12 +22,15 @@ class AtomistCli < Formula
   end
 
   deprecate! date: "2025-08-01", because: :unmaintained
+  disable! date: "2026-08-01", because: :unmaintained
 
   depends_on "node"
 
   on_macos do
     depends_on "macos-term-size"
   end
+
+  allow_network_access! [:build, :test]
 
   def install
     system "npm", "install", *std_npm_args
@@ -40,7 +44,7 @@ class AtomistCli < Formula
       macos_dir = term_size_vendor_dir/"macos"
       macos_dir.mkpath
       # Replace the vendored pre-built term-size with one we build ourselves
-      ln_sf (Formula["macos-term-size"].opt_bin/"term-size").relative_path_from(macos_dir), macos_dir
+      ln_sf (formula_opt_bin("macos-term-size")/"term-size").relative_path_from(macos_dir), macos_dir
     end
   end
 

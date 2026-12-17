@@ -1,9 +1,10 @@
 class Ldc < Formula
   desc "Portable D programming language compiler"
   homepage "https://wiki.dlang.org/LDC"
-  url "https://github.com/ldc-developers/ldc/releases/download/v1.42.0/ldc-1.42.0-src.tar.gz"
-  sha256 "9bb0f628f869f7fc7b53c381a79742d29c17552c6f1a56b0a02aa289e65a0e3b"
+  url "https://github.com/ldc-developers/ldc/releases/download/v1.43.0/ldc-1.43.0-src.tar.gz"
+  sha256 "d655aad0daf0ce9a17b2ffffb947bb79ec6968bc7fb88bc918316dbe78c616e7"
   license "BSD-3-Clause"
+  compatibility_version 1
   head "https://github.com/ldc-developers/ldc.git", branch: "master"
 
   livecheck do
@@ -12,56 +13,55 @@ class Ldc < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "d991984a75a3d4e16e768ac1696cc01c65893a07f226b70160900ef280e5f2ae"
-    sha256                               arm64_sequoia: "b16cde9d20ef2b46b10a7469e87ef397ce0cd6182510671ef530d692233900b9"
-    sha256                               arm64_sonoma:  "81c19ed1da2c4bc40d5b97143bbcdcb8d54dfb082ff3cd67851573cc4323035c"
-    sha256                               sonoma:        "e89dbaa17a1734c3de7d83c21c9e830db35a2a65316f19dec04f14258359d598"
-    sha256                               arm64_linux:   "fcd364ba774b8952ca6e37217a458079a381cf2f3e585eefb73c20afc59e808b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "64399cdbbf80a94468e00ab0ea0377b835776da4513307b8e2b3d9f6afaa5a7d"
+    rebuild 2
+    manifest_sha256 "5d054f4ce46242e367f82cf37d0f4f9307e50795e9107dfff52a0cd8bdececdc"
+    sha256               arm64_golden_gate: "6f0db0e8746ee72a56154895c8288f7db17e42038b1663b793c9169480f8d021"
+    sha256               arm64_tahoe:       "9627b92b0980704d1b46c0417297a8d09cb9fa37c81a24586350c4110366b930"
+    sha256               arm64_sequoia:     "ee5fda073ef5e128f7094188fdbf7414cfc068dda94add93154f3cec30fdea0a"
+    sha256               arm64_linux:       "8e6bf0c42cc525fcac4ca2990a2ee1960e98101daa0383566cb001f44150c269"
+    sha256 cellar: :any, x86_64_linux:      "1538153ae6535eade9e8042e884f1de377ceb2bb7cbb3f5c51c958feed34c193"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
-  depends_on "lld@21" => :test
-  depends_on "llvm@21"
+  depends_on "lld" => :test
+  depends_on "llvm"
 
   resource "ldc-bootstrap" do
     on_macos do
       on_arm do
-        url "https://github.com/ldc-developers/ldc/releases/download/v1.41.0/ldc2-1.41.0-osx-arm64.tar.xz"
-        sha256 "157267042f10b047210619314aa719b4f0bf887601e93b1c634aa1ecb3c546e4"
+        url "https://github.com/ldc-developers/ldc/releases/download/v1.42.0/ldc2-1.42.0-osx-arm64.tar.xz"
+        sha256 "7a68e21c5305766a74f4736cc891a7942db7842a9226623209504bc85c701382"
       end
       on_intel do
-        url "https://github.com/ldc-developers/ldc/releases/download/v1.41.0/ldc2-1.41.0-osx-x86_64.tar.xz"
-        sha256 "5bcff48b63c56a45dbaacdb0c5bddc8ea6be86d4a0c7b2c7c8318e047f721181"
+        url "https://github.com/ldc-developers/ldc/releases/download/v1.42.0/ldc2-1.42.0-osx-x86_64.tar.xz"
+        sha256 "3d3d4283c2f0856f65aca4af3c1e14d25f12619808893ca755ea6f088508503e"
       end
     end
     on_linux do
       on_arm do
-        url "https://github.com/ldc-developers/ldc/releases/download/v1.41.0/ldc2-1.41.0-linux-aarch64.tar.xz"
-        sha256 "1c4b950a13d53379ed4f564366c27ec56d6261e21686880d70c7486b3e8c7ba8"
+        url "https://github.com/ldc-developers/ldc/releases/download/v1.42.0/ldc2-1.42.0-linux-aarch64.tar.xz"
+        sha256 "687707c3e20ff910528eb2d92f27a98cb0960284de3b026e6bf20284ac1c8511"
       end
       on_intel do
-        url "https://github.com/ldc-developers/ldc/releases/download/v1.41.0/ldc2-1.41.0-linux-x86_64.tar.xz"
-        sha256 "4a439457f0fe59e69d02fd6b57549fc3c87ad0f55ad9fb9e42507b6f8e327c8f"
+        url "https://github.com/ldc-developers/ldc/releases/download/v1.42.0/ldc2-1.42.0-linux-x86_64.tar.xz"
+        sha256 "a7bc9c956138f558cadf9c962352f59d41c80df6eb3ae3f8039f25be14a69303"
       end
     end
   end
 
-  def llvm
-    deps.reject { |d| d.build? || d.test? }
-        .map(&:to_formula)
-        .find { |f| f.name.match?(/^llvm(@\d+)?$/) }
-  end
+  deny_network_access!
 
   def install
     (buildpath/"ldc-bootstrap").install resource("ldc-bootstrap")
 
+    llvm = dep("llvm")
     args = %W[
       -DCMAKE_INSTALL_RPATH=#{rpath}
       -DD_COMPILER=#{buildpath}/ldc-bootstrap/bin/ldmd2
       -DINCLUDE_INSTALL_DIR=#{include}/dlang/ldc
       -DLLVM_ROOT_DIR=#{llvm.opt_prefix}
+      -DCOMPILER_RT_BASE_DIR=#{llvm.opt_lib}/clang
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
@@ -78,8 +78,8 @@ class Ldc < Formula
     D
     system bin/"ldc2", "test.d"
     assert_match "Hello, world!", shell_output("./test")
-    lld = deps.map(&:to_formula).find { |f| f.name.match?(/^lld(@\d+(\.\d+)*)?$/) }
-    with_env(PATH: "#{lld.opt_bin}:#{ENV["PATH"]}") do
+    lld_bin = dep("lld").opt_bin
+    with_env(PATH: "#{lld_bin}:#{ENV["PATH"]}") do
       system bin/"ldc2", "-flto=thin", "--linker=lld", "test.d"
       assert_match "Hello, world!", shell_output("./test")
       system bin/"ldc2", "-flto=full", "--linker=lld", "test.d"

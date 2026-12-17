@@ -12,31 +12,56 @@ class Spotifyd < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "a7a814a9c313572487129d39e54731bc17a195e4b682ae581602448272abcdd5"
-    sha256 cellar: :any,                 arm64_sequoia: "dec0ea296e4ef77db7afcc84910deea38ef162f5cadbf2d7fc2d9986a4ca5458"
-    sha256 cellar: :any,                 arm64_sonoma:  "d9d891fefbd148e3960824fc7924ed89b20d73e150adfdbc36265df529c487a2"
-    sha256 cellar: :any,                 sonoma:        "a4a0e77cd126c0eb50988c3e3c2820e963cdf9b8fe0e7fe055fb21811a01ff6b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fbfca354719211a24866dd87ac33a343191cfa0a13ff8ba8a604a288a2df891c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "aa79e425ff77b2ea640dff5d8eeeddb772bb42a39397ed111fecc59479027d25"
+    rebuild 2
+    manifest_sha256 "75c4bde78a2eb9695035edecb63f87a92185396e6b4ccc5e2964c6d62e64d521"
+    sha256 cellar: :any, arm64_golden_gate: "9ea10c41fa0b39188f05fb4c520d94bbfc32e368ff879efb68591da32782ab2d"
+    sha256 cellar: :any, arm64_tahoe:       "3e9ed5d7b835838ee4b7d51f5bb21e2cdb7f621fc275749e644344a7a321fa9a"
+    sha256 cellar: :any, arm64_sequoia:     "2af21b852dac007f969a09a5ac7341b9b6073f5afbdb4673cf4c7f909c1f0f9b"
+    sha256 cellar: :any, arm64_linux:       "421eecefe5c859c647f32cc3e555a4b3c691d89d950f9fa138727f361de4eca0"
+    sha256 cellar: :any, x86_64_linux:      "00c484f4da9e7067609a856b5778c467854f9aafd03dffd1e1f6d034237ad62f"
   end
 
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "dbus"
-  depends_on "portaudio"
+
+  on_macos do
+    depends_on "portaudio"
+  end
 
   on_linux do
-    depends_on "openssl@3"
+    depends_on "alsa-lib"
+    depends_on "dbus"
+    depends_on "openssl@4"
+    depends_on "pulseaudio"
+  end
+
+  # Apply dependabot PR to support OpenSSL 4
+  patch do
+    url "https://github.com/Spotifyd/spotifyd/commit/f6e60439a1c55d21e8889218f357c184de8b4362.patch?full_index=1"
+    sha256 "b7833b0de5182694cf1f5473eed4d0af6d20cf0951bef95ffae750eef6ebcb4b"
+    type :unofficial
+    resolves "https://github.com/Spotifyd/spotifyd/pull/1417"
+  end
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install
-    ENV["COREAUDIO_SDK_PATH"] = MacOS.sdk_path_if_needed if OS.mac?
+    if OS.mac?
+      ENV["COREAUDIO_SDK_PATH"] = MacOS.sdk_path
+      args = %w[--no-default-features]
+      features = %w[portaudio_backend]
+    end
 
-    system "cargo", "install", "--no-default-features", *std_cargo_args(features: "portaudio_backend")
+    system "cargo", "install", *args, *std_cargo_args(features:)
   end
 
   service do
-    run [opt_bin/"spotifyd", "--no-daemon", "--backend", "portaudio"]
+    # Backend should be specified in officially documented config file
+    run [opt_bin/"spotifyd", "--no-daemon"]
     keep_alive true
   end
 

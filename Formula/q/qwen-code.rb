@@ -1,21 +1,26 @@
 class QwenCode < Formula
   desc "AI-powered command-line workflow tool for developers"
   homepage "https://github.com/QwenLM/qwen-code"
-  url "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.14.0.tgz"
-  sha256 "ceb11ad9e184e905c0d89f28ba75423d45c3e8fd14181ba99d73a56f11cb7638"
+  url "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.30.3.tgz"
+  sha256 "14cdea2ea143dcc7d2057f190e167aeb1a6cbc132796d76195f0234f0679d821"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8153933398ab3c0d9d0c9e6fdd89f7ec96f793966d98bb50a821b41bc9dfcbee"
-    sha256 cellar: :any,                 arm64_sequoia: "420710b06b450f2116054481779041de01f76a82eeea63432430a419ffcb6e4a"
-    sha256 cellar: :any,                 arm64_sonoma:  "420710b06b450f2116054481779041de01f76a82eeea63432430a419ffcb6e4a"
-    sha256 cellar: :any,                 sonoma:        "0809410f2a78bb133affbc4cd708a333c4d06b1a3eea11a666019ea9ef15e7ce"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f085da8aee613d3c00f3334fc283e9f8e3535ce8b8f4810c430877cf6e9c64c4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "79d8f20ed72ff78902133b9ced6b70b04e1a1a8bb0f553dcda9cb27767c216dc"
+    manifest_sha256 "98255734fa2d798a10cb0ebbee751e7e3af3b568be2baa8fea74186b65ac223d"
+    sha256               arm64_golden_gate: "c7bf6f266d96097bc011923dd2da1522c8b846944ba0eea0c70b6d6ed02b7f41"
+    sha256               arm64_tahoe:       "c7bf6f266d96097bc011923dd2da1522c8b846944ba0eea0c70b6d6ed02b7f41"
+    sha256               arm64_sequoia:     "c7bf6f266d96097bc011923dd2da1522c8b846944ba0eea0c70b6d6ed02b7f41"
+    sha256 cellar: :any, arm64_linux:       "33880e9eb3fc03f156bd2457e5c3ce0cc1e2145a7f4f520652b4dc37c1472e3f"
+    sha256 cellar: :any, x86_64_linux:      "a43802660c051ccb692df7716d75f5dbd16dc9468d4fd1e7a75ad1e210fbabd2"
   end
 
   depends_on "node"
   depends_on "ripgrep"
+
+  # OpenTUI loads its native library by path, so keep its relocatable install name.
+  preserve_rpath
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args
@@ -23,13 +28,24 @@ class QwenCode < Formula
 
     qwen_code = libexec/"lib/node_modules/@qwen-code/qwen-code"
 
-    # Remove incompatible pre-built binaries
-    rm_r(qwen_code/"vendor/ripgrep")
-
     os = OS.mac? ? "darwin" : "linux"
     arch = Hardware::CPU.intel? ? "x64" : "arm64"
-    (qwen_code/"node_modules/node-pty/prebuilds").glob("*").each do |dir|
-      rm_r(dir) if dir.basename.to_s != "#{os}-#{arch}"
+
+    # Remove incompatible pre-built binaries
+    rm_r(qwen_code/"node_modules/@qwen-code/native-#{os}-#{arch}/vendor/ripgrep")
+
+    %w[
+      node_modules/node-pty/prebuilds/*
+      node_modules/@qwen-code/audio-capture/prebuilds/*
+      opentui-assets/@opentui/core-*
+    ].flat_map { |pattern| qwen_code.glob(pattern) }.each do |dir|
+      next if [
+        "core-#{os}-#{arch}",
+        "#{os}-#{arch}",
+        "#{arch}-#{os}",
+      ].include?(dir.basename.to_s)
+
+      rm_r dir
     end
   end
 

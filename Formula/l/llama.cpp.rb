@@ -1,38 +1,45 @@
 class LlamaCpp < Formula
   desc "LLM inference in C/C++"
-  homepage "https://github.com/ggml-org/llama.cpp"
+  homepage "https://llama.app"
   # CMake uses Git to generate version information.
   url "https://github.com/ggml-org/llama.cpp.git",
-      tag:      "b8660",
-      revision: "d006858316d4650bb4da0c6923294ccd741caefd"
+      tag:      "v1.2.0",
+      revision: "7b923e60af99239b876f33c192b736623ab573cf"
   license "MIT"
-  compatibility_version 1
+  version_scheme 1
+  compatibility_version 2
   head "https://github.com/ggml-org/llama.cpp.git", branch: "master"
 
-  # llama.cpp publishes new tags too often
-  # Having multiple updates in one day is not very convenient
-  # Update formula only after 10 new tags (1 update per ≈2 days)
-  #
-  # `throttle 10` doesn't work
   livecheck do
     url :stable
-    regex(/^v?b(\d+(?:\.\d+)*0)$/i)
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "910e42cce87616dd4c7026d70f8599e8906e49220136516afca51c24d4111ac5"
-    sha256 cellar: :any,                 arm64_sequoia: "1efa558b7f951faba79de9ef7cbec63fcbbb0256f0ff0fa468851eb14c06a6b5"
-    sha256 cellar: :any,                 arm64_sonoma:  "067d0500dae218852338f3db3af5661aa05b4917f678dac797018d2b8011b280"
-    sha256 cellar: :any,                 sonoma:        "8fa129d128668c19f7e388f188a5a06f3f3298782253b8ba23702f8c9e1f6d80"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "41d78bc95dd17d4ad859fe046cbef806c96107e77524d26f6dee68981b1d9954"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "720449849b3ebcecc15138c71bee8a45893e686ea1ca2b76991ad773b7a3beaf"
+    manifest_sha256 "71fdf7b6b963f4d8afe28f1d17acd85d7539c1a7b0c8946fab81366b70d410df"
+    sha256 cellar: :any, arm64_golden_gate: "99f5074549c5cba199774e45a98534ef2e0382e171877e754e998d5ded320db2"
+    sha256 cellar: :any, arm64_tahoe:       "3be9bc82d27393b10e7486bd95ac32fd4f81a99e4dbb91c17ac7f26ba65b9684"
+    sha256 cellar: :any, arm64_sequoia:     "bf7370553a69a70bf0d550345177b322c2ca77f1253ac39513df37a509b2d095"
+    sha256 cellar: :any, arm64_linux:       "dd0468e2850b920bd280b959330dffee49561d71718e4d3d5a6806c1b0bd9627"
+    sha256 cellar: :any, x86_64_linux:      "a35caf1529cd1d12c06a39b9093b5af760946236b5d3d325ad9367184184eb79"
   end
 
   depends_on "cmake" => [:build, :test]
+  depends_on "node" => :build
   depends_on "ggml"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
+
+  # `test do` block downloads a model from Hugging Face
+  allow_network_access! :test
+
+  def fetch
+    cd "ui/apps/chat" do
+      system "npm", "install", *std_npm_args(prefix: false)
+    end
+  end
 
   def install
+    odie("we do not want to bundle ggml") if deps.none? { |f| f.name == "ggml" }
     args = %W[
       -DBUILD_SHARED_LIBS=ON
       -DCMAKE_INSTALL_RPATH=#{rpath}
@@ -40,7 +47,10 @@ class LlamaCpp < Formula
       -DLLAMA_BUILD_TESTS=OFF
       -DLLAMA_OPENSSL=ON
       -DLLAMA_USE_SYSTEM_GGML=ON
+      -DLLAMA_BUILD_UI=ON
+      -DLLAMA_USE_PREBUILT_UI=OFF
     ]
+    args << "-DLLAMA_BUILD_IS_DEV=OFF" if build.stable?
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
@@ -61,6 +71,8 @@ class LlamaCpp < Formula
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args
     system "cmake", "--build", "build"
     system "./build/test-sampling"
+
+    assert_match "Available commands", shell_output("#{bin}/llama 2>&1")
 
     # The test below is flaky on slower hardware.
     return if OS.mac? && Hardware::CPU.intel? && MacOS.version <= :monterey

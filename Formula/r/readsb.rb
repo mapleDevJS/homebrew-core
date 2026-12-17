@@ -1,17 +1,17 @@
 class Readsb < Formula
   desc "ADS-B decoder swiss knife"
   homepage "https://github.com/wiedehopf/readsb"
-  url "https://github.com/wiedehopf/readsb/archive/refs/tags/v3.16.10.tar.gz"
-  sha256 "2e41a44a7b80f7159149410069dcc7b40694af36be135b1f6291d9a52833d4f9"
+  url "https://github.com/wiedehopf/readsb/archive/refs/tags/v3.16.22.tar.gz"
+  sha256 "52b29556674c69cdf54893c7c8445b82cbd423bcc1d08144c39117af2ab92810"
   license "GPL-3.0-or-later"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "7d7c845e293ef33793362c55a18398eb36d444923273703e130d209ef930b3e3"
-    sha256 cellar: :any,                 arm64_sequoia: "f6d9740fc8fc3afe962074f3a9ab6770b03bb117b4d77ecf5a95e55a70c1a317"
-    sha256 cellar: :any,                 arm64_sonoma:  "4d6f5cc5a67ef6ea8c438aebb4f25dd3ddf8e02a85677f9992c8c10204d94d1f"
-    sha256 cellar: :any,                 sonoma:        "6e2a9212edcd85f9a0393cd7da623b2fa12183f0db5d74dbaeaeb75476b48f05"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b83a062693b31150552368eb0d28644b0b84e1f8834a34bc57ca767c12d5bd90"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c0fff6863c5fb47de644f8a8a9d9d14debe5d3423e9395852f322e0361ab02c8"
+    manifest_sha256 "9846c9a097badf85b440eb29870903e0cba4bf113947b399e0d7c71da296be39"
+    sha256 cellar: :any, arm64_golden_gate: "8da4cd495f58575d18324b9a8aa50fd18aa25d52fbf02d03e34bfd652dc4ce1c"
+    sha256 cellar: :any, arm64_tahoe:       "4bd91218cc03b35352e39bf08edeac015efe5b6d78940f6a5e722b37c01c7cc9"
+    sha256 cellar: :any, arm64_sequoia:     "bfe4773d2ed6298cd48db4a25b9fe627d83d05b1a2f695cac713f5c7c7c3cc88"
+    sha256 cellar: :any, arm64_linux:       "5169d788855d71528f58478f1c5a84ea18a5627752a6a65a6bb9dd66c8e819c9"
+    sha256 cellar: :any, x86_64_linux:      "11a25ef0fb60a106ff417df14c00245eff48bcc50c1a7c99a9e68f17de788b04"
   end
 
   depends_on "pkgconf" => :build
@@ -28,6 +28,8 @@ class Readsb < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
     ENV["RTLSDR"] = "yes"
     system "make"
@@ -35,8 +37,6 @@ class Readsb < Formula
   end
 
   test do
-    require "base64"
-
     enc = <<~EOS
       goB/en99g4B9gH6Eg35/fICVhJl/gXx9f4F+f36Af4B/f3+AgH9+f39/gH+Af4CBf4F/f3
       9/f3+AgIGAgH9/f4F/gX9/gH+Bf4B/f3+Af4F+f359gX5/f36BgYB9fIeGm46Ig3p+mIGYfX19f
@@ -58,7 +58,7 @@ class Readsb < Formula
       J/k4CRfpVyj3mNdplbj2aAd4Njgm19hnlwdWdxd21zbnRufWw=
     EOS
 
-    (testpath/"input.bin").write Base64.decode64(enc)
+    (testpath/"input.bin").write enc.unpack1("m")
     assert_match "ICAO Address:", shell_output("#{bin}/readsb --device-type ifile --ifile input.bin 2>/dev/null", 1)
   end
 end

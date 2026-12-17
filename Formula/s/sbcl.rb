@@ -1,10 +1,10 @@
 class Sbcl < Formula
   desc "Steel Bank Common Lisp system"
   homepage "https://www.sbcl.org/"
-  url "https://downloads.sourceforge.net/project/sbcl/sbcl/2.6.3/sbcl-2.6.3-source.tar.bz2"
-  sha256 "e7432fb642952dd25a5fc0c56d218f3d0aa596ce42d33efa83091bca7d69988a"
+  url "https://downloads.sourceforge.net/project/sbcl/sbcl/2.6.11/sbcl-2.6.11-source.tar.bz2"
+  sha256 "198009fd584aa45e4a580d3f73957d50f549c4e9d98f51b08709d407ebbe634f"
   license all_of: [:public_domain, "MIT", "Xerox", "BSD-3-Clause"]
-  compatibility_version 2
+  compatibility_version 10
   head "https://git.code.sf.net/p/sbcl/sbcl.git", branch: "master"
 
   livecheck do
@@ -12,16 +12,25 @@ class Sbcl < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "827c8d74236e71fae9d70b6c12eef97a91600f1bb2b37c62d618bcc8b55a91e7"
-    sha256 cellar: :any,                 arm64_sequoia: "a058ebfe56cebf0440b3841a30e0a4b6c61b9c8a098f23bc4b75ca3e9c8fa77c"
-    sha256 cellar: :any,                 arm64_sonoma:  "b31e2c30dabddcff73d8fb93f32497918e9402f82e72c9c0728b9aa337c36b2f"
-    sha256 cellar: :any,                 sonoma:        "169bd86053af6824eaf209569084b6e0d5b8e6cbc6621fc4ac398f6ac0774e03"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "afb34e28909281ebf2f649a1c8938b6329727672eb258456af855fd8f9f7b416"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "73e15c32771621dbfafc6894b6d4e6fbfa6d46c3547138ad208bfd4b71dec3b0"
+    manifest_sha256 "eadf8069a8a7f847a9509601e1c91c5ba236f355027a028af407f4de808f936b"
+    sha256 cellar: :any, arm64_golden_gate: "13af7a02f322968c178fe0f7121c4e55464f5f68d0c9173cf4a9ce1c2565b14e"
+    sha256 cellar: :any, arm64_tahoe:       "6c30caa5845495ff504772c986a0b5181e3523cd7c0e2c3c6557501bd5d5fa3d"
+    sha256 cellar: :any, arm64_sequoia:     "5042c055b7aeac27ff16432482e703bb2851694fa388b2cbb413ed5ba0321e52"
+    sha256 cellar: :any, arm64_linux:       "439bbf8a65a5130f8f481da8d939652f362fda15e5d889329bc33a1f6e2d5edf"
+    sha256 cellar: :any, x86_64_linux:      "a8e53abc4328dbab833a05391453d7a5345c1d94d0f28c13dadbc9da493243b9"
   end
 
   depends_on "ecl" => :build
   depends_on "zstd"
+
+  # Stop passing raw SAPs through the arm64 fixed-args convention, which miscompiles
+  # UTF-8 c-string reads and hangs multi-process dependents (e.g. acl2, fricas).
+  patch do
+    file "Patches/sbcl/revert-utf8-c-string-simd-regression.patch"
+    type :unofficial
+  end
+
+  deny_network_access!
 
   def install
     # Remove non-ASCII values from environment as they cause build failures

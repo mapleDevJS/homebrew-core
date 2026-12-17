@@ -1,31 +1,38 @@
 class Classifier < Formula
-  desc "Text classification with Bayesian, LSI, Logistic Regression, and kNN"
+  desc "Text classification with Bayes, LSI, kNN, Logistic Regression, and TF-IDF"
   homepage "https://rubyclassifier.com"
-  url "https://github.com/cardmagic/classifier/archive/refs/tags/v2.3.2.tar.gz"
-  sha256 "fc4ccdb302ead4758f8a2687c815250e050aa407145745150a92be474107d93f"
+  url "https://github.com/cardmagic/classifier/archive/refs/tags/v3.2.1.tar.gz"
+  sha256 "dd4e579a5a1e74ae2f5e6d802b7ab907795e8de539a38974aac3f98f859bf2a1"
   license "LGPL-2.1-or-later"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "19c7d40ed22261b05749e5a52ff43da0ef76227ae71ab08122df19ac8a92c6a3"
-    sha256 cellar: :any,                 arm64_sequoia: "e1acfc4764c8ff12231bc6296e71b9da3053b67401d06077da86b51f840b2c7b"
-    sha256 cellar: :any,                 arm64_sonoma:  "23f71b12e668e9fe3c13df7895ce0d78ddc3185c321d4cac8beff539d193c0c7"
-    sha256 cellar: :any,                 sonoma:        "8a94fc5ddb9dd37f9b5fc70b9c235c6f0ebb6210665028008666abf1a316771c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4d3da13cbd9672dda25f43e2f21bc851c0ae68c6ba9ce2579b3856764bf46abf"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "226f342aede197ee58be92f02d971e5f03df3e9759418713c6ac9193098fa0f1"
+    manifest_sha256 "07a4aaf6a19472639850ee8252337e653ff30be587a90c3022eb7c57f2e23311"
+    sha256 cellar: :any, arm64_golden_gate: "9fddb9115b40120da7d8898513394364af241da44a4c198f844d03736bade3a9"
+    sha256 cellar: :any, arm64_tahoe:       "d67031b8f248c0e1f82d7167dec22e40f19f662317cb7a1d1c37f3249860deee"
+    sha256 cellar: :any, arm64_sequoia:     "eb9ee048e6c57395119c521dd03f4957782245143a146479ab42362d02b48737"
+    sha256 cellar: :any, arm64_linux:       "dcbb164d546a3a62933579eacf38ade199c1c7c8bd236097123e566c48da6102"
+    sha256 cellar: :any, x86_64_linux:      "c1c260ddde813642ff23be8df87f864f40e88db4536ac47c0e21e238b6b100c0"
   end
 
   depends_on "ruby"
 
+  allow_network_access! :test
+
+  def fetch
+    ENV["BUNDLE_PATH"] = ".bundle"
+
+    system "bundle", "cache", "--no-install"
+  end
+
   def install
-    ENV["BUNDLE_VERSION"] = "system"
-    ENV["BUNDLE_WITHOUT"] = "development:test"
     ENV["GEM_HOME"] = libexec
 
-    system "bundle", "install"
-    system "gem", "build", "classifier.gemspec"
-    system "gem", "install", "classifier-#{version}.gem"
+    system "bundle", "install", "--local"
+    system "gem", "build", "#{name}.gemspec"
+    system "gem", "install", "--ignore-dependencies", "#{name}-#{version}.gem"
 
     bin.install libexec/"bin/classifier"
+    bin.install libexec/"bin/keywords"
     bin.env_script_all_files(libexec/"bin", GEM_HOME: ENV["GEM_HOME"])
   end
 
@@ -38,5 +45,19 @@ class Classifier < Formula
 
     output = shell_output("#{bin}/classifier -r sms-spam-filter 'Meeting at 3pm tomorrow'")
     assert_match "ham", output.downcase
+
+    assert_match version.to_s, shell_output("#{bin}/keywords --version")
+
+    # keywords ships no pre-trained model, so fit a vocabulary first
+    (testpath/"corpus.txt").write <<~TEXT
+      Ruby is an elegant programming language
+      Python is a popular programming language
+      Machine learning uses neural networks
+    TEXT
+    system bin/"keywords", "fit", "-m", testpath/"model.json", testpath/"corpus.txt"
+    assert_path_exists testpath/"model.json"
+
+    output = shell_output("#{bin}/keywords -m #{testpath}/model.json 'elegant ruby'")
+    assert_match "elegant", output
   end
 end

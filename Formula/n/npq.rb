@@ -1,15 +1,18 @@
 class Npq < Formula
   desc "Audit npm packages before you install them"
   homepage "https://github.com/lirantal/npq"
-  url "https://registry.npmjs.org/npq/-/npq-3.16.2.tgz"
-  sha256 "1e35f2dc64f4b375c27d784a132c03c57087281512eeefff238423ae5475d74c"
+  url "https://registry.npmjs.org/npq/-/npq-3.27.9.tgz"
+  sha256 "4d8d1d8a2c6fd967c0d9c959b74fdcc7b1d9e397dbddb0304bcbe0cfeb35831c"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "7831fbccae8f5cd44303abd7f2111ba610bf19cba9fd42b95c8c8bc08844ba89"
+    manifest_sha256 "ac91626d0ac2db1681d57b4bca7c344bf80c0aa3ca8730ac5336ac1ed8e8ed28"
+    sha256 cellar: :any_skip_relocation, all: "80eed28ed1030f1c8c4d96c1d291c5e516a6100f211067ca907ff47c739b2c80"
   end
 
   depends_on "node"
+
+  allow_network_access! [:build, :test]
 
   def install
     system "npm", "install", *std_npm_args
@@ -19,7 +22,7 @@ class Npq < Formula
   test do
     assert_match version.to_s, shell_output("#{bin}/npq --version")
 
-    output = shell_output("#{bin}/npq install npq@3.5.3 --dry-run")
+    output = shell_output("#{bin}/npq install npq@3.5.3 --dry-run", 1)
     assert_match "Package Health - Detected an old package", output
   end
 end

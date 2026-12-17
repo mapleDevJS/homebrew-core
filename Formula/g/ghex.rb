@@ -1,17 +1,17 @@
 class Ghex < Formula
   desc "GNOME hex editor"
   homepage "https://wiki.gnome.org/Apps/Ghex"
-  url "https://download.gnome.org/sources/ghex/50/ghex-50.0.tar.xz"
-  sha256 "8325ca4b1fa75375cf8951e62f867fa6a842822c2dd5a46a9877360818b30212"
+  url "https://download.gnome.org/sources/ghex/50/ghex-50.4.tar.xz"
+  sha256 "e2bcf62438edaf04ca961aef8dafd35a2d208aa45f00ee557000b37214c0972e"
   license "GPL-2.0-or-later"
 
   bottle do
-    sha256 arm64_tahoe:   "9025288811efc627d6a16727f16310bd7c724b3f6f4e630434ae3f68444e4ab2"
-    sha256 arm64_sequoia: "f486dac7dced3452a419339eb788f0c90cc95962cecc9571ce7122e10fbe013a"
-    sha256 arm64_sonoma:  "3dbb99e3e6a2ed28e6a87f91d845e20dc0ec7a0a4c47e7e0f176a1ce1d9e3e32"
-    sha256 sonoma:        "328b3b8e8b031e335ce2b45e8fc75aa9d3aa9c96c7b407e74017baa27942737a"
-    sha256 arm64_linux:   "f00a8f47a02134fb42104eee47a1ea5314bc9fb67407a88bc0e767e580f1de8c"
-    sha256 x86_64_linux:  "058054534869bc6abf483a87d82bb6b1fd210d5e4d2432307f11040d3a57e1bb"
+    manifest_sha256 "982d82456d21669db0535760a20206b233d72dc9b6a7c7e2f40e75ce0c273339"
+    sha256 arm64_golden_gate: "344b6ea9969d228233571963347ddee13d8ecb5b8d3ae14441ff6429cd7a5470"
+    sha256 arm64_tahoe:       "e2037a9096186b0478c1b8b7f1456dd314be795510fb0114d5b0ce69cf9d0789"
+    sha256 arm64_sequoia:     "8f0fbe39e84ff1151871607a4a73864e4ec49b18eabb0a6b53d7c936fd16405c"
+    sha256 arm64_linux:       "5061a2df72bf3dd8ae4cc16f0df9b14118f1eb035d72a85ff0955a5ebbe75067"
+    sha256 x86_64_linux:      "17d5f4a247780b3dc91a5c483293cd267cea5263e0f67495cc2c06315879df53"
   end
 
   depends_on "desktop-file-utils" => :build
@@ -32,6 +32,8 @@ class Ghex < Formula
     depends_on "gettext"
   end
 
+  deny_network_access!
+
   def install
     args = %W[
       -Dmmap-buffer-backend=#{OS.linux?}
@@ -46,9 +48,9 @@ class Ghex < Formula
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system "#{Formula["glib"].opt_bin}/glib-compile-schemas", "#{HOMEBREW_PREFIX}/share/glib-2.0/schemas"
-    system "#{Formula["gtk4"].opt_bin}/gtk4-update-icon-cache", "-f", "-t", "#{HOMEBREW_PREFIX}/share/icons/hicolor"
+  post_install_steps do
+    compile_gsettings_schemas
+    update_gtk_icon_cache
   end
 
   test do

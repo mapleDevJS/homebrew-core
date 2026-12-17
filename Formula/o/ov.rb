@@ -1,8 +1,8 @@
 class Ov < Formula
   desc "Feature-rich terminal-based text viewer"
   homepage "https://noborus.github.io/ov/"
-  url "https://github.com/noborus/ov/archive/refs/tags/v0.51.1.tar.gz"
-  sha256 "740d018007e7da96787c057261e5a239513754102d1ad34d196e028221de0797"
+  url "https://github.com/noborus/ov/archive/refs/tags/v0.55.0.tar.gz"
+  sha256 "a715b1ef3e8a4d4525155a4d30458d44b2aab2c9741fe89dea8bfd3640691bb5"
   license "MIT"
   head "https://github.com/noborus/ov.git", branch: "master"
 
@@ -12,18 +12,24 @@ class Ov < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "430c33fb58bcd28bdfaed3f0792547949b66037d0e3ccfb7910be765c48aeb04"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "430c33fb58bcd28bdfaed3f0792547949b66037d0e3ccfb7910be765c48aeb04"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "430c33fb58bcd28bdfaed3f0792547949b66037d0e3ccfb7910be765c48aeb04"
-    sha256 cellar: :any_skip_relocation, sonoma:        "acd705415344b94a3350b86defebabc832066ee385eec8753e12d60fba3d86f3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "424dad4fd89ce7f62c0dbbe9f86bfdca02f7d5427aa6e66296f777ca07a5e748"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "8be500c3309ff5f9dde08f2279ffdcaa97ceae14bcfb207e2c965b1f6b584bfb"
+    manifest_sha256 "0f0dd19bd77c7758ebb7f7103491e7f9941fb0bb29386ab89a40cb7a313c139c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f0948571ca33114301de28bd0603d09a35544b594b97cb497366a642fb9af209"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3be862544a9f634bdd3e90abd3772887ed1a7bdd96c7043e1058cb56822c1491"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "e851911df688f51760308e6c4e97b9696d1c5b8549c807f4fceba3df92188b38"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "09845ff14a34a3c0334359d8aabbe3401a42f5461690037672a00b0d567df8f3"
+    sha256 cellar: :any,                 x86_64_linux:      "ceaeab943d1040bd609a2c485e6f11bca23adde0c4f1d285a8e597654b87ea66"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.Version=#{version} -X main.Revision=#{tap.user}"
+    ldflags = "-X main.Version=#{version} -X main.Revision=#{tap.user}"
     system "go", "build", *std_go_args(ldflags:)
 
     generate_completions_from_executable(bin/"ov", shell_parameter_format: :cobra)

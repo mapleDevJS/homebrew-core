@@ -1,9 +1,10 @@
 class Libsolv < Formula
   desc "Library for solving packages and reading repositories"
   homepage "https://github.com/openSUSE/libsolv"
-  url "https://github.com/openSUSE/libsolv/archive/refs/tags/0.7.36.tar.gz"
-  sha256 "32b8a565b70b6ba81d9ad68070de4561dfc8462be12288725a267a90423c0fa6"
+  url "https://github.com/openSUSE/libsolv/archive/refs/tags/0.7.41.tar.gz"
+  sha256 "38b4ee1924f8bd1ec0f6b2ec147e4c54c6deac132db5f90b4214b43ccd32fdd6"
   license "BSD-3-Clause"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -11,12 +12,12 @@ class Libsolv < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "87086273dce26bc433877f410f39ca4d3cf250fa8b257c4b36fc47243b3ecf78"
-    sha256 cellar: :any,                 arm64_sequoia: "e82122f9978d6b918f9188d0b4acd3e8aa31cd403863614ba63561e58db2de9a"
-    sha256 cellar: :any,                 arm64_sonoma:  "f44a274210d5f2e0f6d125d51d4e102e1a2b044e2aaba4df2f1b06195bc83a9f"
-    sha256 cellar: :any,                 sonoma:        "f35a7b2bfb6ee65e76ce62c6a2d2b6f06f0bcd97835275b15dd3140e0a893b6e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6881cb23d0096ba56eaf6a7f9d1e8721a8196dff7a79ba61c6ab33700ea683d8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "65acf2b26ea4359dfbf41daae79a079119be8926cdeffa304754db3bfa68c5f4"
+    manifest_sha256 "59b5cc5badd17a6a3afc90538c7f3423c1b0cbfbdc2d568044d3f03f13139151"
+    sha256 cellar: :any, arm64_golden_gate: "d933d98120851fcb1fac9c504692f7cf75b7671d503d1a787bab8609a4c9b984"
+    sha256 cellar: :any, arm64_tahoe:       "dc1d87aa724eabb7ab33863e237780a69df6abbb428d78fe2c87f20f713f13f7"
+    sha256 cellar: :any, arm64_sequoia:     "0811abf8219416237a8844c232b9ca687b6e61e60659bb8a1bf11b24a8fad047"
+    sha256 cellar: :any, arm64_linux:       "80095151a802734054c80f180da6c7684cec7926bfc8f88207f341b1e720c056"
+    sha256 cellar: :any, x86_64_linux:      "bacbac6a30c878bfd1819dcf756f6ce7619fa3533eec3d81c33b391818ff81a4"
   end
 
   depends_on "cmake" => :build
@@ -30,6 +31,8 @@ class Libsolv < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     args = %W[

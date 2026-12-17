@@ -1,31 +1,38 @@
 class Yozefu < Formula
   desc "TUI for exploring data in a Kafka cluster"
-  homepage "https://github.com/MAIF/yozefu"
-  url "https://github.com/MAIF/yozefu/archive/refs/tags/v0.0.28.tar.gz"
-  sha256 "9bc47f3b685d82f07b3aca0952be28eb69ab6f244d15371f2c9ea993c94eff7a"
+  homepage "https://maif.github.io/yozefu/"
+  url "https://github.com/MAIF/yozefu/archive/refs/tags/v0.0.32.tar.gz"
+  sha256 "ff2b0d57fe8c26a7bf5c957c341e2db3a0c98f1f271085bb8bff2bfb934fcf2f"
   license "Apache-2.0"
   head "https://github.com/MAIF/yozefu.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "287c5238e92d03c907b1a19d6664190227e0deda55a2fcc2fa6d08beff4bdf45"
-    sha256 cellar: :any,                 arm64_sequoia: "2a048bc261c1cc5240eb4c530e8580c48fbc68b78d2adbc1c8cc267c59308ff7"
-    sha256 cellar: :any,                 arm64_sonoma:  "4c69469b611a34872600cbf11ca9f6369f86f88fd0795e6adc8e221d069cf46d"
-    sha256 cellar: :any,                 sonoma:        "0f15e6a7b8e2402bdc0adf6144f3782e220eba04c53773de7ad23218f270dd52"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a7189db2417b6f8eba4919e420ddf9fc3ece28f86dc141db959b705d16e7da33"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1581b6cc36674fde2efaa720358a7781055ba0dcc9b03d2ccd2d3a5a6054512f"
+    rebuild 1
+    manifest_sha256 "7f7ebfbf9e36042d9f5a9cebd47522cfabab80291f5bf2b4e2b057c741b01667"
+    sha256 cellar: :any, arm64_golden_gate: "bb9063e143d001351210e40c462f9d9ee30e9372e9ecafcdd8b91d96d76a0247"
+    sha256 cellar: :any, arm64_tahoe:       "47f17cfa36c7555cf00f49c4005382e1a3a155dc727a2625251106cbb2b7f925"
+    sha256 cellar: :any, arm64_sequoia:     "7de4db2a95f0f618fe83a4afe9589aaea038a160df701eadf8595d7df2e19437"
+    sha256 cellar: :any, arm64_sonoma:      "ec2ff63fa9f94d2f11f673d27ad8044af197063d6a730815da4e8388cdccccde"
+    sha256 cellar: :any, arm64_linux:       "0e97798f2ba843c5844bde7c2f2f60f58d51624a273ed1d77377618ab3551826"
+    sha256 cellar: :any, x86_64_linux:      "b03abe99405ec7e4d86e5dcd2b3fe06e9c9e65353d1e525c13e8375dd1191e15"
   end
 
   depends_on "cmake" => :build
   depends_on "pkgconf" => :build
   depends_on "rust" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "llvm" => :build # for libclang
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     # Ensure that the `openssl` crate picks up the intended library.
-    ENV["OPENSSL_DIR"] = Formula["openssl@3"].opt_prefix
-    ENV["OPENSSL_NO_VENDOR"] = "1"
+    ENV["OPENSSL_DIR"] = dep("openssl").opt_prefix
 
     system "cargo", "install", *std_cargo_args(path: "crates/bin")
   end
@@ -39,8 +46,8 @@ class Yozefu < Formula
     assert_match "Error: There is no 'a' property in the config file", output
 
     [
-      Formula["openssl@3"].opt_lib/shared_library("libssl"),
-      Formula["openssl@3"].opt_lib/shared_library("libcrypto"),
+      dep("openssl").opt_lib/shared_library("libssl"),
+      dep("openssl").opt_lib/shared_library("libcrypto"),
     ].each do |library|
       assert Utils.binary_linked_to_library?(bin/"yozf", library),
              "No linkage with #{library.basename}! Cargo is likely using a vendored version."

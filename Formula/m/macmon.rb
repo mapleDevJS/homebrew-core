@@ -1,20 +1,27 @@
 class Macmon < Formula
   desc "Sudoless performance monitoring for Apple Silicon processors"
   homepage "https://github.com/vladkens/macmon"
-  url "https://github.com/vladkens/macmon/archive/refs/tags/v0.7.0.tar.gz"
-  sha256 "ee99781d0f1a58d21e802acaa7f5850a8a43935c86e71158dcbd07b30ffcd941"
+  url "https://github.com/vladkens/macmon/archive/refs/tags/v0.12.3.tar.gz"
+  sha256 "f0603dbd50be820b4faad2bd7d91825420160887920273fed19e43c777bfb1b3"
   license "MIT"
   head "https://github.com/vladkens/macmon.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7884846f0ee48efeb5c5d4efeb24af65e9da9148ff5deb85aa0ea4bb4ccba07b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "be1817c0edd78736907ab09b7fdb06d911888902bd81e5469e2c95f6dfe3a1a4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d63c7021e07432567e2509e3d79ea6999f35a0b3b2fea3cb1e7494a7be9d72d9"
+    manifest_sha256 "6e51120746e203d603bc0824a1818c7faccb93838f8ff0b1cb4cd3b0661c39e8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d6f4be308c643adafda19adb4d48dcb85ad604509a42ee1d77f324965f53aa59"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "be1ea008af766763c3d1d22662738eacda3e27f9c52cc34694cc5f084d449014"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4e0916bed7a7aded33444b158df2e8ab19ac919aecd3cad51c831e038859f8e2"
   end
 
   depends_on "rust" => :build
   depends_on arch: :arm64
   depends_on :macos
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args
@@ -22,6 +29,6 @@ class Macmon < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/macmon --version")
-    assert_match "Failed to get channels", shell_output("#{bin}/macmon debug 2>&1", 1)
+    assert_match "hw.nperflevels", shell_output("#{bin}/macmon debug 2>&1")
   end
 end

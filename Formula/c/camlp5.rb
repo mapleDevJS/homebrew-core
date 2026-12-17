@@ -1,10 +1,10 @@
 class Camlp5 < Formula
   desc "Preprocessor and pretty-printer for OCaml"
   homepage "https://camlp5.github.io/"
-  url "https://github.com/camlp5/camlp5/archive/refs/tags/8.04.00.tar.gz"
-  sha256 "eb8c5bc0f47ce4b9518d37bcbf8be05ee80243c38e7019f8c3808456be8f15a8"
+  url "https://github.com/camlp5/camlp5/archive/refs/tags/8.05.04.tar.gz"
+  sha256 "bb82054e68bdb6343736a7ec0c29964341b3a3cb6c183b21479bbe4fb9d8dd45"
   license "BSD-3-Clause"
-  revision 1
+  compatibility_version 1
   head "https://github.com/camlp5/camlp5.git", branch: "master"
 
   livecheck do
@@ -13,12 +13,12 @@ class Camlp5 < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "61dc0c7d0bf2a5e91afcba91ce127172c6ad3e2cd64d18950875ea6e914433f5"
-    sha256 arm64_sequoia: "2c10995a40dac4ff4e5686d498ea76a4c680b5e0ac0d2d4e26992e3488e94fa6"
-    sha256 arm64_sonoma:  "3a07acb738d7410fa991e69d9bf9ee454c152c21060a1989715c6ce8db80c4a9"
-    sha256 sonoma:        "83822f4200ee229c2d9c46b5c650efd37aba4cd0f73dc1effc815b841b649986"
-    sha256 arm64_linux:   "9037191c4e95682c02785002444fd5cbbea75035025216a49cecda6bb60b92f7"
-    sha256 x86_64_linux:  "a4411131337232c2a85b7dc0153fcc020ea43b177991952fe6bea444fd4f4cc7"
+    manifest_sha256 "8c8add55bc6df05cb4a0baacb8d201a98d419f7411d8158566666db6dd2337b2"
+    sha256 arm64_golden_gate: "6771dc7b70f5289a0a8fa81a55bbe9782b7ece975de3ddf5de026e375140d05d"
+    sha256 arm64_tahoe:       "843f00c1252c768ba1fd87f581e7ef1874f07af6e66c43e43cf560957678ff19"
+    sha256 arm64_sequoia:     "fe8c2a8c46beca27c0605b2a30e204dc611f9842f41453cfbc9f3181edd79222"
+    sha256 arm64_linux:       "68b3ed0ac70d117275dd5c6ee43d03c596df14c28dd3e8b5c0a337862648fa41"
+    sha256 x86_64_linux:      "c484f61bce9e981a355a2e87f0d916c71fda11a9f2cba2130f8ce6f2df00a695"
   end
 
   depends_on "ocaml-findlib" => :build
@@ -30,6 +30,9 @@ class Camlp5 < Formula
 
   uses_from_macos "m4" => :build
 
+  # Bootstrapping Dune fails with "Error: bind(): Operation not permitted"
+  allow_network_access! :build
+
   def install
     ENV["OPAMROOT"] = opamroot = buildpath/".opam"
     ENV["OPAMYES"] = "1"
@@ -37,7 +40,11 @@ class Camlp5 < Formula
     system "opam", "init", "--compiler=ocaml-system", "--disable-sandboxing", "--no-setup"
     system "opam", "install", ".", "--deps-only", "--yes", "--no-depexts"
 
-    system "./configure", "--prefix", prefix, "--mandir", man
+    # OCaml 5.5.0 no longer exposes opam's C stubs (e.g. dllpcre2_stubs.so) for linking.
+    # https://github.com/ocaml/opam-repository/issues/16406
+    ENV.prepend_path "CAML_LD_LIBRARY_PATH", opamroot/"ocaml-system/lib/stublibs"
+
+    system "./configure", "--prefix", prefix, "--libdir", lib/"ocaml", "--mandir", man
     system "opam", "exec", "--", "make", "world.opt"
     system "opam", "exec", "--", "make", "install"
     (lib/"ocaml/camlp5").install "etc/META"

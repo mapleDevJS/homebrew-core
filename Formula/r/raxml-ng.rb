@@ -2,17 +2,17 @@ class RaxmlNg < Formula
   desc "RAxML Next Generation: faster, easier-to-use and more flexible"
   homepage "https://cme.h-its.org/exelixis/web/software/raxml/"
   url "https://github.com/amkozlov/raxml-ng.git",
-      tag:      "2.0.0",
-      revision: "e995a54dda83e440ee15e890093c5b2718787043"
+      tag:      "2.0.4",
+      revision: "c6e3e1f42597d9b167de1d887050df2994c9207b"
   license "AGPL-3.0-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "23abe5b75f51e9b192e090d5d0be80e45ad5c19c5aa1ec54f7ff0a6113d81e22"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c06b5319a7877e62e01d672e18ca8abdedf402f1eafce1a8d3fcd26bd9ba85e2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cb756e6e32e613f364dbc9c72b6be954cd98935c6faf99162172a5e2dab84211"
-    sha256 cellar: :any_skip_relocation, sonoma:        "285955dfad46130dd32556aa964f7edb2e6a1f1fbed29ecc58347d3eebb58ec3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d549b9dfd0c03f3c39a19a1aa640da905b0ed71360d69cbee11f14a9ebc4e1c8"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e73be7c74afaab314353cc6bcc1e2fa5a76a7f1347ca789f4cde39efe260b34e"
+    manifest_sha256 "71b4f42f2cecd942eba0e800e99aa5c548b66b0e21ea29c7676ff2feab4df483"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "69f538593adc3d032ee4e3177b4aef428669606b8b493e297a3d942d25fdc176"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "73dd969d016e8229cabb33eca14a519dc8499fea54dc8776676b6b4b7f676970"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "f61e3237c383b35063a5f24ac1093bca22cf47d1111bc94c9ae05bf0b7e39ae6"
+    sha256 cellar: :any,                 arm64_linux:       "049f2b0bd2f3180278c7f22fd6d70a743d409f827a3ea701230c562a7c3ecfa7"
+    sha256 cellar: :any,                 x86_64_linux:      "35ee1827b72a447166d1757cfbb4fff2ec540994102de494d441c77e5dcfe1c0"
   end
 
   depends_on "bison" => :build # fix syntax error with `parse_utree.y`
@@ -24,6 +24,13 @@ class RaxmlNg < Formula
   on_linux do
     depends_on "open-mpi"
   end
+
+  resource "homebrew-example", :test do
+    url "https://cme.h-its.org/exelixis/resource/download/hands-on/dna.phy"
+    sha256 "c2adc42823313831b97af76b3b1503b84573f10d9d0d563be5815cde0effe0c2"
+  end
+
+  allow_network_access! :test
 
   def install
     args = %w[-DUSE_GMP=ON]
@@ -56,11 +63,6 @@ class RaxmlNg < Formula
   end
 
   test do
-    resource "homebrew-example" do
-      url "https://cme.h-its.org/exelixis/resource/download/hands-on/dna.phy"
-      sha256 "c2adc42823313831b97af76b3b1503b84573f10d9d0d563be5815cde0effe0c2"
-    end
-
     testpath.install resource("homebrew-example")
     # `--start` fails with missing `startTree` output on 2.0.0,
     # upstream issue ref, https://github.com/amkozlov/raxml-ng/issues/227.

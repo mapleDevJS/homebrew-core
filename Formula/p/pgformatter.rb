@@ -1,13 +1,21 @@
 class Pgformatter < Formula
   desc "PostgreSQL syntax beautifier"
   homepage "https://sqlformat.darold.net/"
-  url "https://github.com/darold/pgFormatter/archive/refs/tags/v5.9.tar.gz"
-  sha256 "bdff1984e9458d53c793a4cb61a55f1109fab61f488e8fc51f72e204b2cf66ca"
+  url "https://github.com/darold/pgFormatter/archive/refs/tags/v5.11.tar.gz"
+  sha256 "563619e13294b3db55d7a98a761786024ea3609d007fa94654a69a7346b8fd67"
   license "PostgreSQL"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "2b35cfff746239e90088c7b1b25de6e55c955638845072616e47c3b01ff7ab31"
+    manifest_sha256 "45bd03147e8f0934af707173fd1cbcb281437e254a70fb16cc6908eb906517bd"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ba1843b9849b308a16ac7aa0b6ab7f3ffe983614ce231fd02910a420a5b861e1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ba1843b9849b308a16ac7aa0b6ab7f3ffe983614ce231fd02910a420a5b861e1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ba1843b9849b308a16ac7aa0b6ab7f3ffe983614ce231fd02910a420a5b861e1"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "ba1843b9849b308a16ac7aa0b6ab7f3ffe983614ce231fd02910a420a5b861e1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "50dd65fd169020261191e953a65ffdf4df70565c65808b65a8ea7e78ab8d8bc0"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "50dd65fd169020261191e953a65ffdf4df70565c65808b65a8ea7e78ab8d8bc0"
   end
+
+  deny_network_access!
 
   def install
     system "perl", "Makefile.PL", "DESTDIR=.", "MAN1EXT=1"

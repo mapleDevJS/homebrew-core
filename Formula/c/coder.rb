@@ -1,8 +1,8 @@
 class Coder < Formula
   desc "Tool for provisioning self-hosted development environments with Terraform"
   homepage "https://coder.com"
-  url "https://github.com/coder/coder/archive/refs/tags/v2.30.6.tar.gz"
-  sha256 "325b45c2048e94a61d44b822ee96b348105007a8403c6791fe6de5b4a22325f3"
+  url "https://github.com/coder/coder/archive/refs/tags/v2.39.7.tar.gz"
+  sha256 "102911881c5fbbc2cef101e6f00feb37df4daf69e97d6bc0491922a24ae5e120"
   license "AGPL-3.0-only"
   head "https://github.com/coder/coder.git", branch: "main"
 
@@ -15,19 +15,25 @@ class Coder < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c2542133a05d424e1e9e83121894693efe9a7908f0899a5750976f33955c5c28"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "bedcd2779cd70c89f63877259071b4e21ee5fd75a1dd80db248013d5eef58185"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0fc29705caed747eab584f7b3670457305884ded1a506376ead23d1d1ce3d40b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "5fc8b38c30de40f2a801d5710fc57f5650002e38c36ec01fd8652a5120195968"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "8badccae91c234b18b9839cb22adb3222c71530db5a36999984f90533c69e6f1"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "45227ae0bf5d336a6274d75b814c1ea55485423cb891afd0a94e11bb98f9eb63"
+    manifest_sha256 "e444c6b59e93cffc2beb236eb0d59cd28dc017b5073faad27617d843a20918a8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f0c83a7379416643f42af35ddd9322c1b9a1ad1efd0f3d72357e1854ab0f2ef9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "32b60ae821c5219aae6495a65dd8cc3222541929625b2e229b42c247e06184eb"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8405bb0bc1f1d9db1d073860154c5b6fbc224c2850eb8c54d3ec7cad65cf6f3f"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0e1f7bb0b9c3bcbb8f634c638f4e0fb49beeda8d9e79dc0acb4c3de77e245a66"
+    sha256 cellar: :any,                 x86_64_linux:      "d336cc5802b4e3d7cf89bc9bbe9a0f931bcee356744e94c209e2dab78ee92cef"
   end
 
-  depends_on "go" => :build
+  # TODO: unpin go@1.26 when coder supports go 1.27
+  depends_on "go@1.26" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ldflags = %W[
-      -s -w
       -X github.com/coder/coder/v2/buildinfo.tag=#{version}
       -X github.com/coder/coder/v2/buildinfo.agpl=true
     ]

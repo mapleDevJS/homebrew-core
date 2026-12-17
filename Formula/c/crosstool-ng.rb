@@ -1,8 +1,8 @@
 class CrosstoolNg < Formula
   desc "Tool for building toolchains"
   homepage "https://crosstool-ng.github.io/"
-  url "https://github.com/crosstool-ng/crosstool-ng/releases/download/crosstool-ng-1.28.0/crosstool-ng-1.28.0.tar.xz"
-  sha256 "5750e29a2bda5cd8d67900592576b1670a1987a4dcd5e4f6beae09138a1f5699"
+  url "https://github.com/crosstool-ng/crosstool-ng/releases/download/crosstool-ng-1.29.0/crosstool-ng-1.29.0.tar.xz"
+  sha256 "1e0c5efcf2af674993b74a1783fe78727c8d34b500ebab07eb1bb0a45c8fcc87"
   license "GPL-2.0-only"
   head "https://github.com/crosstool-ng/crosstool-ng.git", branch: "master"
 
@@ -13,12 +13,12 @@ class CrosstoolNg < Formula
 
   bottle do
     rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "a8ff126a8c7e5be835e5b9ca34fde60183b12e038a84d6778ceb349d198b3a47"
-    sha256 cellar: :any,                 arm64_sequoia: "19ca62b038fe2d81cca3c0a7e21c3ab649a8d16c948eb779f888138cfc46abaf"
-    sha256 cellar: :any,                 arm64_sonoma:  "360739dd3cd49d742e279f6d2ad2a99db93e3980f3e10b6f150451fe58409276"
-    sha256 cellar: :any,                 sonoma:        "9416e83f34a15f21252eb6d4e91850d62477a5ecad86778ae92322153fed5312"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d4e308a1106873d2467839381200620a02112b77840187989ad730f19b5dc6bb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2cf9a85553d3767dc3f0b1d9c34958e284b5e6c948d46b63d5c81b1c216d422e"
+    manifest_sha256 "0e64ebd0f2a7ee44a4198ca1794ef4f9a31a092d3d46d06473b7c8307ea3fb6e"
+    sha256 cellar: :any, arm64_golden_gate: "68c7ffab95388303d7d4c4fb22e434929987d171cc74abe3e65b4cfb61de5514"
+    sha256 cellar: :any, arm64_tahoe:       "23e2acff54566c0a6f06bcec2aad942904aec1120b7dd8dc33dce8905ed996a9"
+    sha256 cellar: :any, arm64_sequoia:     "6c86a6ff8e127ee0bed435f09abbfd11b06139055215cec83b0fd0ac9361b9d5"
+    sha256 cellar: :any, arm64_linux:       "4ff722a9ee61a81cbe2538f850c97f114b05a2a74dded7b7a1e4c722b6c5ad89"
+    sha256 cellar: :any, x86_64_linux:      "a2060b2e8e94be69af3d2c094470507efb0ff507acc4fe5187248314db871f53"
   end
 
   depends_on "help2man" => :build
@@ -31,7 +31,7 @@ class CrosstoolNg < Formula
   depends_on "lzip"
   depends_on "m4"
   depends_on "ncurses"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
   depends_on "xz"
 
   uses_from_macos "flex" => :build
@@ -52,18 +52,20 @@ class CrosstoolNg < Formula
     depends_on "texinfo" => :build
   end
 
+  deny_network_access!
+
   def install
     system "./bootstrap" if build.head?
 
-    ENV["BISON"] = Formula["bison"].opt_bin/"bison"
-    ENV["M4"] = Formula["m4"].opt_bin/"m4"
-    ENV["PYTHON"] = Formula["python@3.14"].opt_bin/"python3.14"
+    ENV["BISON"] = formula_opt_bin("bison")/"bison"
+    ENV["M4"] = formula_opt_bin("m4")/"m4"
+    ENV["PYTHON"] = python3
 
     if OS.mac?
-      ENV["MAKE"] = Formula["make"].opt_bin/"gmake"
+      ENV["MAKE"] = formula_opt_bin("make")/"gmake"
       ENV.append "LDFLAGS", "-lintl"
     else
-      ENV.append "CFLAGS", "-I#{Formula["ncurses"].include}/ncursesw"
+      ENV.append "CFLAGS", "-I#{formula_opt_include("ncurses")}/ncursesw"
     end
 
     system "./configure", "--prefix=#{prefix}"

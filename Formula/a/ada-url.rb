@@ -1,24 +1,26 @@
 class AdaUrl < Formula
   desc "WHATWG-compliant and fast URL parser written in modern C++"
-  homepage "https://github.com/ada-url/ada"
-  url "https://github.com/ada-url/ada/archive/refs/tags/v3.4.4.tar.gz"
-  sha256 "77bc5bbc383ed098cc60266ad6ee912de2431bb62d89248c0e17c4e712dcdaf9"
+  homepage "https://ada-url.com"
+  url "https://github.com/ada-url/ada/archive/refs/tags/v4.1.1.tar.gz"
+  sha256 "ed818cfe260ec063e1f1d93fdafca4d158162ba515369bef085adc366a03a41c"
   license any_of: ["Apache-2.0", "MIT"]
-  compatibility_version 1
+  revision 1
+  compatibility_version 2
   head "https://github.com/ada-url/ada.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "14bf3540eb0d168084ff5e748077717f2824badf4697205a2f13135070b1816f"
-    sha256 cellar: :any,                 arm64_sequoia: "9e9b542074a36db6482d9d1d39c191c5410786e5bd3bec1be69489414d958f2f"
-    sha256 cellar: :any,                 arm64_sonoma:  "5cb45c0688bcfbd6d0fbbde936835b6a8ce35974373a40a25e0d3253bff89bbf"
-    sha256 cellar: :any,                 sonoma:        "af4c7c480558d2a2d941857296529606f8c921437df78d66311d0f4878de7cc1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e9b870b4f77920e0d5ed1c9d4960085b89d846597819e6e298aeeb3c9d0f151a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9e39841ea7a82f8acf968d7583c332014eeb202396fe23864ed6eb127e727509"
+    manifest_sha256 "9f3109340fc7f30baa96e03b52cb738c8459fbf1cd518ab9d5682644fbbdbe9d"
+    sha256 cellar: :any, arm64_golden_gate: "34452472e0262e9289a7fdfaf7bf14733edd8bc4391a01c75c515e1f2dfe4e85"
+    sha256 cellar: :any, arm64_tahoe:       "879ac2eb6c51c6854eedafbc76b426ff0d6e5e579c206a6fc594bcb91b88dfff"
+    sha256 cellar: :any, arm64_sequoia:     "98097de57a11f7e8a564f62ef54a2077d53eb31a62eccf5cf5fe0f40f744e1fb"
+    sha256 cellar: :any, arm64_linux:       "db1c2fec541028d14e14422e05b9ac0e9bbe707de4cf2f4951bef26805c67098"
+    sha256 cellar: :any, x86_64_linux:      "d4c7dced78e4e7b1831ec20d4966305a73bd449bcb5a9ec32fbe35740e43a3ea"
   end
 
   depends_on "cmake" => :build
   depends_on "cxxopts" => :build
   depends_on "fmt"
+  depends_on "simdutf"
 
   uses_from_macos "python" => :build
 
@@ -36,6 +38,8 @@ class AdaUrl < Formula
     cause "Requires C++20"
   end
 
+  deny_network_access!
+
   def install
     # ld: unknown options: --gc-sections
     if OS.mac? && DevelopmentTools.clang_build_version <= 1500
@@ -44,11 +48,14 @@ class AdaUrl < Formula
     # Do not statically link to libstdc++
     inreplace "tools/cli/CMakeLists.txt", 'target_link_options(adaparse PRIVATE "-static-libstdc++")', "" if OS.linux?
 
+    # CPM/FetchContent args are to allow using our newer `simdutf`
     args = %W[
       -DCMAKE_INSTALL_RPATH=#{rpath}
       -DBUILD_SHARED_LIBS=ON
       -DADA_TOOLS=ON
-      -DCPM_LOCAL_PACKAGES_ONLY=ON
+      -DADA_USE_SIMDUTF=ON
+      -DCPM_USE_LOCAL_PACKAGES=ON
+      -DHOMEBREW_ALLOW_FETCHCONTENT=ON
       -DFETCHCONTENT_FULLY_DISCONNECTED=ON
     ]
 
@@ -73,15 +80,11 @@ class AdaUrl < Formula
     system ENV.cxx, "test.cpp", "-std=c++20", "-I#{include}", "-L#{lib}", "-lada", "-o", "test"
     assert_equal "http:", shell_output("./test").chomp
 
-    if OS.mac?
-      output = shell_output("#{bin}/adaparse -d http://www.google.com/bal?a==11#fddfds")
-    else
-      require "pty"
-      PTY.spawn(bin/"adaparse", "-d", "http://www.google.com/bal?a==11#fddfds") do |r, _w, pid|
-        Process.wait(pid)
-        output = r.read_nonblock(1024)
-      end
-    end
-    assert_match "search_start 25", output
+    require "pty"
+    output_log = testpath/"output.log"
+    test_url = "http://www.google.com/bal?a==11#fddfds"
+    pid = PTY.spawn(bin/"adaparse", "-d", test_url, [:out, :err] => output_log.to_s).last
+    Process.wait(pid)
+    assert_match "search_start 25", output_log.read
   end
 end

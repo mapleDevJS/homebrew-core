@@ -3,20 +3,24 @@ class Hy < Formula
 
   desc "Dialect of Lisp that's embedded in Python"
   homepage "https://github.com/hylang/hy"
-  url "https://files.pythonhosted.org/packages/4f/65/4e9976d7dfedc2c929534de8455bafa7b78b621a6bb18e9a4d0e19b9d89d/hy-1.2.0.tar.gz"
-  sha256 "fa1a193fb2ccbe977681b15cc59094b2ee5ff4e22119fd723f8a35951003cf76"
+  url "https://files.pythonhosted.org/packages/91/1e/de3ff93dcb16de04b12b570742e03e4d741106e9721c1a5a0bb53d450e08/hy-1.3.1.tar.gz"
+  sha256 "cf7b85fc59079b5da794c7ecaafc6a6e9140f73305af03836c3d52cf978b6645"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "7cf2d933c6cd5c65016cd864911408242516bba32cba3f17a79b442569030ea8"
+    rebuild 1
+    manifest_sha256 "2a167f96fe7b0eb0b7daeb4832c56e00a0fd0835c31c98cc66b908c932da4a46"
+    sha256 cellar: :any_skip_relocation, all: "5b2111f1ad8dfb75644be9048280da1fe5f26b4b0ca8855754d31503bdb0da91"
   end
 
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   resource "funcparserlib" do
     url "https://files.pythonhosted.org/packages/93/44/a21dfd9c45ad6909257e5186378a4fedaf41406824ce1ec06bc2a6c168e7/funcparserlib-1.0.1.tar.gz"
     sha256 "a2c4a0d7942f7a0e7635c369d921066c8d4cae7f8b5bf7914466bec3c69837f4"
   end
+
+  allow_network_access! :build
 
   def install
     virtualenv_install_with_resources

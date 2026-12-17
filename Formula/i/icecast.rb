@@ -5,7 +5,7 @@ class Icecast < Formula
   mirror "https://mirror.csclub.uwaterloo.ca/xiph/releases/icecast/icecast-2.4.4.tar.gz"
   sha256 "49b5979f9f614140b6a38046154203ee28218d8fc549888596a683ad604e4d44"
   license "GPL-2.0-only"
-  revision 3
+  revision 4
 
   # Upstream has used a 999 patch version to presumably indicate an unstable
   # version. We've seen this in other projects that use a 90+ patch to indicate
@@ -17,23 +17,25 @@ class Icecast < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "4529a76a5b5c21b5214c556fb5d351df235150634aebdc35da57de778a9822b6"
-    sha256 cellar: :any,                 arm64_sequoia: "1db70e82f5d1940e4a47b197d1035fbb10e59424e93228dfce20e33b39dde16b"
-    sha256 cellar: :any,                 arm64_sonoma:  "ce404b7e770f3dc7ef5cfed40e2b6752f9104b0ffc952e6ee847ab76e7abb29c"
-    sha256 cellar: :any,                 sonoma:        "47cb310dc10fb7169072e22dd97397e7918f6ff3c7bb561b632f6f314b3374dd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "194c895b07fadfaee954a587d5129eba86923bf832c1a017f68ec87a43d82588"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1712b36a4b604ada1227303bdbcf679e4c5ab392af44cbce8f75f7b6af6b3ec0"
+    manifest_sha256 "226b73cf6b2423e9fa304623049eee511ca019329b679071fd009a46f04daccd"
+    sha256 cellar: :any, arm64_golden_gate: "fefe32bfb60ffe18efbe3035c0a2c67d673370b56fdb9a96018aba384175c91c"
+    sha256 cellar: :any, arm64_tahoe:       "b0781f681f51a39f7c40a7331259047ac989b5ddb5f72c02b7b84ebc516c3a4b"
+    sha256 cellar: :any, arm64_sequoia:     "32f81c5b48760d1dafaeb5d2731aceef27c6653926b21a090edf6af80912b635"
+    sha256 cellar: :any, arm64_linux:       "4813e7adf73f4f0db9cebcf5da2845ae15257a7814bda41e870a7214cf1b325c"
+    sha256 cellar: :any, x86_64_linux:      "eb5bca4283d7f8149c2417ad772754d9f853fcb49e5c3e735e8292724322bee7"
   end
 
   depends_on "pkgconf" => :build
 
   depends_on "libogg"
   depends_on "libvorbis"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "curl"
   uses_from_macos "libxml2"
   uses_from_macos "libxslt"
+
+  allow_network_access! :test
 
   def install
     args = %W[
@@ -47,10 +49,9 @@ class Icecast < Formula
     system "make", "install"
   end
 
-  def post_install
-    (var/"log/icecast").mkpath
-    touch var/"log/icecast/access.log"
-    touch var/"log/icecast/error.log"
+  post_install_steps do
+    touch "{{var}}/log/icecast/access.log"
+    touch "{{var}}/log/icecast/error.log"
   end
 
   test do
@@ -59,14 +60,10 @@ class Icecast < Formula
     cp etc/"icecast.xml", testpath/"icecast.xml"
     inreplace testpath/"icecast.xml", "<port>8000</port>", "<port>#{port}</port>"
 
-    pid = spawn "icecast", "-c", testpath/"icecast.xml", err: "/dev/null"
-    sleep 3
+    with_test_process("icecast", "-c", testpath/"icecast.xml", err: "/dev/null") do
+      sleep 3
 
-    begin
       assert_match "icestats", shell_output("curl localhost:#{port}/status-json.xsl")
-    ensure
-      Process.kill "TERM", pid
-      Process.wait pid
     end
   end
 end

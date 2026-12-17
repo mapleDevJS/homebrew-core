@@ -1,9 +1,10 @@
 class LibtorrentRakshasa < Formula
   desc "BitTorrent library with a focus on high performance"
   homepage "https://github.com/rakshasa/libtorrent"
-  url "https://github.com/rakshasa/libtorrent/archive/refs/tags/v0.16.8.tar.gz"
-  sha256 "8dd691bde908a6d290f36282e0af8e8daa4d3fccc811d21a78bdb3684354a56e"
+  url "https://github.com/rakshasa/libtorrent/archive/refs/tags/v0.16.29.tar.gz"
+  sha256 "768beab0a37cf7a608bea4b5a73d07bc27e4f7e1429c566987680e5a8ca4bf43"
   license "GPL-2.0-or-later"
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -11,19 +12,19 @@ class LibtorrentRakshasa < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ec1729f0950a03970d0db443dd791f62550f057334ad711f7122ebb1758589b4"
-    sha256 cellar: :any,                 arm64_sequoia: "317b575b34f1ab5a3cbf784a9496e6eb8d02212b898a253f3c0e24419973efdd"
-    sha256 cellar: :any,                 arm64_sonoma:  "2daf5746574afd0bbda4925be5ad5f191ed8c7448f84f3c40d1a4d9aefffb178"
-    sha256 cellar: :any,                 sonoma:        "154b6261a61fc316a5b6930d085d9ac106894e2bb828f75b6b2b50b11fe08ee8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cef2e1f29cc110da2b7790937b93ff236b83d63723b100a117823c49cf9a2dcb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3b3d6754329a0415fc23d0fb643dd28fd13447c96711c3614b9765e393c4e0ab"
+    manifest_sha256 "9e151efc0e3931c899914fef934d169b891c163a8d04a230266f7613c801ecd4"
+    sha256 cellar: :any, arm64_golden_gate: "dbab7c5dd132524933c8d79a21bc9ba3a52f201502d273676a2a9c306346ea62"
+    sha256 cellar: :any, arm64_tahoe:       "7e4504f9a86eb0199ae34cf0e59c8999bf0d40752e8de729bb52b03b1a38145b"
+    sha256 cellar: :any, arm64_sequoia:     "0cd9f2e20bbafb17f3c1bbec4a0bfd2bd036ff42d3aaf2cb1fd71cbed2079e44"
+    sha256 cellar: :any, arm64_linux:       "0ff8a5a0bc5cca774572a48b16e2b69e7208824c0d0c850e70fcf6a43ae9dc86"
+    sha256 cellar: :any, x86_64_linux:      "87a0fbba5ba294ce51fb6f9f3bd19bdfc9cdd06c35a186cbcc4fb866a21100c6"
   end
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "libtool" => :build
   depends_on "pkgconf" => :build
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
   uses_from_macos "curl"
 
@@ -32,6 +33,8 @@ class LibtorrentRakshasa < Formula
   end
 
   conflicts_with "libtorrent-rasterbar", because: "both use the same libname"
+
+  deny_network_access!
 
   def install
     system "autoreconf", "--force", "--install", "--verbose"
@@ -42,11 +45,11 @@ class LibtorrentRakshasa < Formula
 
   test do
     (testpath/"test.cpp").write <<~CPP
-      #include <iostream>#{"  "}
-      #include <torrent/torrent.h>
+      #include <iostream>
+      #include <torrent/runtime/runtime.h>
       int main(void)
       {
-        std::cout << torrent::version() << std::endl;
+        std::cout << torrent::runtime::version() << std::endl;
         return 0;
       }
     CPP

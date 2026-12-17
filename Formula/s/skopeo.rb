@@ -1,17 +1,17 @@
 class Skopeo < Formula
   desc "Work with remote images registries"
-  homepage "https://github.com/containers/skopeo"
-  url "https://github.com/containers/skopeo/archive/refs/tags/v1.22.0.tar.gz"
-  sha256 "dc9aa749973b10d3c2672d2839e61bac75cf32d5e5106463420b83653c9df3ff"
+  homepage "https://github.com/podman-container-tools/skopeo"
+  url "https://github.com/podman-container-tools/skopeo/archive/refs/tags/v1.25.2.tar.gz"
+  sha256 "d2ebe154195934908e2dd8d992bfda5dc554e1f5d8586c49b6a931fd69563d24"
   license "Apache-2.0"
 
   bottle do
-    sha256               arm64_tahoe:   "5136d3090106d2efd6fc03474a8f1a28b3287ff36deaa101b59cd09d5ac34c96"
-    sha256               arm64_sequoia: "ec5ae0b76bfab15be41bd9c03f3a9901b92cf215634cc522a7818016c2435056"
-    sha256               arm64_sonoma:  "0962c1966fb016658d1023d3b57bf87caae56bbfd2a1f295d4496abe92a2dce2"
-    sha256 cellar: :any, sonoma:        "86eb06061eb0750ae8af3f2ba654011d8b41b86d446b3b66cbe2723010ea93fe"
-    sha256               arm64_linux:   "3dcf123b78224f46ec524d78855c90cf0cba7e35a54ba63f5bb10eb91c773f8e"
-    sha256               x86_64_linux:  "1135babea45c4ae3d16a954d5e11872714d5d11e921dfa45259518551ac163fb"
+    manifest_sha256 "e044e067e67fec441db707d5be8755afdc914b1112ac359adab9e20d8bb64b55"
+    sha256 arm64_golden_gate: "97198a8f5aaa9b01de0b4780b0ef3edc75581ba3c0310f533e8c73dbc8d69617"
+    sha256 arm64_tahoe:       "587e70941026a0b340773891dc6e0bf15646450ae9095349cc50bcea45f8fd2d"
+    sha256 arm64_sequoia:     "6a6177e3e429105d1a33e5f17bc30528e094e431ea285c2135e6718c1e1c09c3"
+    sha256 arm64_linux:       "d1fcb02e54bdf5c40e9cd2bc8d56f2138fb771d3b2d24864d4d1be1677f49193"
+    sha256 x86_64_linux:      "33fd64e5b4dfa30fc267d154cfcf4c53978d56a65d8af4f66b391a44ef9cf325"
   end
 
   depends_on "go" => :build
@@ -23,10 +23,17 @@ class Skopeo < Formula
     depends_on "device-mapper"
   end
 
+  # `test do` block inspects an image on Docker Hub
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ENV["CGO_ENABLED"] = "1"
     ENV.append "CGO_FLAGS", ENV.cppflags
-    ENV.append "CGO_FLAGS", Utils.safe_popen_read(Formula["gpgme"].opt_bin/"gpgme-config", "--cflags")
+    ENV.append "CGO_FLAGS", Utils.safe_popen_read(formula_opt_bin("gpgme")/"gpgme-config", "--cflags")
 
     tags = [
       "containers_image_ostree_stub",
@@ -34,13 +41,14 @@ class Skopeo < Formula
       Utils.safe_popen_read("hack/libsubid_tag.sh").chomp,
     ].uniq
 
-    ldflag_prefix = "go.podman.io/image/v5"
+    ldflag_image_prefix = "go.podman.io/image/v5"
+    ldflag_storage_prefix = "go.podman.io/storage"
     ldflags = %W[
       -X main.gitCommit=
-      -X #{ldflag_prefix}/docker.systemRegistriesDirPath=#{etc}/containers/registries.d
-      -X #{ldflag_prefix}/internal/tmpdir.unixTempDirForBigFiles=/var/tmp
-      -X #{ldflag_prefix}/signature.systemDefaultPolicyPath=#{etc}/containers/policy.json
-      -X #{ldflag_prefix}/pkg/sysregistriesv2.systemRegistriesConfPath=#{etc}/containers/registries.conf
+      -X #{ldflag_image_prefix}/docker.systemRegistriesDirPath=#{etc}/containers/registries.d
+      -X #{ldflag_image_prefix}/internal/tmpdir.unixTempDirForBigFiles=/var/tmp
+      -X #{ldflag_storage_prefix}/pkg/configfile.systemConfigPath=#{etc}/containers
+      -X #{ldflag_image_prefix}/pkg/sysregistriesv2.systemRegistriesConfPath=#{etc}/containers/registries.conf
     ]
 
     system "go", "build", *std_go_args(ldflags:, tags:), "./cmd/skopeo"
@@ -59,7 +67,7 @@ class Skopeo < Formula
 
     # https://github.com/Homebrew/homebrew-core/pull/47766
     # https://github.com/Homebrew/homebrew-core/pull/45834
-    assert_match(/Invalid destination name test: Invalid image name .+, expected colon-separated transport:reference/,
-                 shell_output("#{bin}/skopeo copy docker://alpine test 2>&1", 1))
+    output = shell_output("#{bin}/skopeo copy docker://alpine test 2>&1", 1)
+    assert_match(/invalid destination name test: Invalid image name .+, expected colon-separated/i, output)
   end
 end

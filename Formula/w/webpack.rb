@@ -1,23 +1,24 @@
-require "json"
-
 class Webpack < Formula
   desc "Bundler for JavaScript and friends"
   homepage "https://webpack.js.org/"
-  url "https://registry.npmjs.org/webpack/-/webpack-5.105.4.tgz"
-  sha256 "bcb87ac5b4722d4e6a83120b117fb465cb29e218e80c98c72d41eba247b70c29"
+  url "https://registry.npmjs.org/webpack/-/webpack-5.113.0.tgz"
+  sha256 "095755cb8e271b3f38615ae794264f314b1e4dd3158c5677e8700aee9ea20bb7"
   license "MIT"
   head "https://github.com/webpack/webpack.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "efe0ea34a2da0568b70a4a392aa26a3162e2e989ac03455804049dc15ac435f6"
+    manifest_sha256 "8ad096a18b617c8282f04e6d0795d3c1b8d62409fb9ee84ece594501c0beb529"
+    sha256 cellar: :any_skip_relocation, all: "45bdf52e3b3fad78e82a36ce8f9b95c5e4d9b2a3fa5c9846b80ba091a4ccb711"
   end
 
   depends_on "node"
 
   resource "webpack-cli" do
-    url "https://registry.npmjs.org/webpack-cli/-/webpack-cli-6.0.1.tgz"
-    sha256 "f407788079854b0d48fb750da496c59cf00762dce3731520a4b375a377dec183"
+    url "https://registry.npmjs.org/webpack-cli/-/webpack-cli-7.3.1.tgz"
+    sha256 "833aab597a1f8748bd943a961763fe4a5640c7efa6c6e5c0e88a497db90c42dd"
   end
+
+  allow_network_access! :build
 
   def install
     (buildpath/"node_modules/webpack").install Dir["*"]

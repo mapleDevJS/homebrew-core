@@ -1,29 +1,40 @@
 class Roadrunner < Formula
   desc "High-performance PHP application server, load-balancer and process manager"
   homepage "https://docs.roadrunner.dev/docs"
-  url "https://github.com/roadrunner-server/roadrunner/archive/refs/tags/v2025.1.12.tar.gz"
-  sha256 "e74c7fcf0fc65e06d0640b9939d881e32f84af660e0204a6557dfbc648eadd2a"
+  url "https://github.com/roadrunner-server/roadrunner/archive/refs/tags/v3.5.0.tar.gz"
+  sha256 "8b5b7a602032bf33660cb180011d9781ce302dfce783eb94f2432752b3f05a02"
   license "MIT"
+  version_scheme 1
   head "https://github.com/roadrunner-server/roadrunner.git", branch: "master"
 
+  livecheck do
+    url :stable
+    regex(/^v?(\d{1,3}(?:\.\d+)+)$/i)
+  end
+
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bbd25fd88df1db9fd18880e50bd6a002d9f4819ec6ea58926e8b5d811e8193bd"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a2e2ecb4f7cc5e4b766bfab7c92bbbf647afadfb36c7bf69dbcf0136f4b6d393"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6518aaddbdc7a911798794013b58f44c4366b3816f35c999007360f137355549"
-    sha256 cellar: :any_skip_relocation, sonoma:        "29ad015227c84485fd4c61c7d8328410be0dd00b69d2b57a8c6e787e657fc7db"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c319dbb90655ce2cdf92aa30fe6d389bb9ccc0de221d92645a738064ac796657"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "34244543a4e4eef55eebaa904a5257b6a23026cecfed6c42cbcaaddac3d199b8"
+    manifest_sha256 "7c10bbd7251e2d2e6b80325f5ce223951b36b90c64ca55fe8564f01f0a399710"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e5e4a37f58740f9772ed994d8b89b847cc4ff6886dca2e035b27588bb068cd4b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b8129bd490f3b4dec5dd1414217de405656b1e1cf64f7a033e526803e7e697f9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "fa8d4d9168d95df17fca98145be27d452e9d01e1c964c9be383942498e66cbb7"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "44a6948492fd058dabadbdbb0998624b9985f9262d72f1f86f4f5fab7ce3bc38"
+    sha256 cellar: :any,                 x86_64_linux:      "b16f68731e459b990f52c3ddae1e636c8735567bdcbf940e0d48e07aed272b83"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X github.com/roadrunner-server/roadrunner/v#{version.major}/internal/meta.version=#{version}
       -X github.com/roadrunner-server/roadrunner/v#{version.major}/internal/meta.buildTime=#{time.iso8601}
     ]
-    system "go", "build", *std_go_args(ldflags:, tags: "aws", output: bin/"rr"), "./cmd/rr"
+    system "go", "build", *std_go_args(ldflags:, output: bin/"rr"), "./cmd/rr"
 
     generate_completions_from_executable(bin/"rr", shell_parameter_format: :cobra)
   end

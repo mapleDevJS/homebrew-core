@@ -1,26 +1,32 @@
 class AstGrep < Formula
   desc "Code searching, linting, rewriting"
-  homepage "https://github.com/ast-grep/ast-grep"
-  url "https://github.com/ast-grep/ast-grep/archive/refs/tags/0.42.1.tar.gz"
-  sha256 "3e5f6825e4ebb87d0bcd8375c4f9f0d8c158b89e96b1140035b88dc152f92999"
+  homepage "https://ast-grep.github.io/"
+  url "https://github.com/ast-grep/ast-grep/archive/refs/tags/0.51.4.tar.gz"
+  sha256 "b6a87a22016482fdb4e5850c06235c48bb30d16c21ff13947b867a800820396d"
   license "MIT"
   head "https://github.com/ast-grep/ast-grep.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "255222eb824b8c116360872af8d157fb32f6fefbfa6134c8a8b97e72334f8a10"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e4a1f28b70512cf40a633f9585fe357cba6825335477ce406e219dbe5db89ed4"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1dc90107aad1d67bebffbdae3c7e841246a0511ba8f7788c280ff3e245e4265f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "c937106333e34581b36165c4d84c9176a4ff6e4320e84e26d80abdc65db58c24"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "dc0a9c8d0e8d13d8b84832159ed51e71b3f995f6cc4aab12d16d9b1b746eae6a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "919531a7cf74dfbc21c1f6191979c4da3169909f11e2dea1ec5165312894b989"
+    manifest_sha256 "6545b06c7a1f2dd91256e222405079c41a333ba4deebe10b2c1dd52416956c8c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f1e023884c8a13640adce5ac36277c6c48984a88b698dabb102141276251c605"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "effcc83adb89348e0f37a4ab49accf1fdce213c445c3199a30f50aea7a42502b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "97219be3b45b5050ae2314e916ec19aaa990c4241323ff36fb33c55d20be8705"
+    sha256 cellar: :any,                 arm64_linux:       "7363ecc7ccf672785d56442c9fe49540738f2d7bbda1b6e49f902700bafe1a3b"
+    sha256 cellar: :any,                 x86_64_linux:      "b6a980fb326159ddad1ac1077881358bd2312822b64336bfb5785e1eb96d9f44"
   end
 
   depends_on "rust" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     system "cargo", "install", *std_cargo_args(path: "crates/cli")
 
-    generate_completions_from_executable(bin/"ast-grep", "completions")
+    generate_completions_from_executable(bin/"ast-grep", "completions", shells: [:bash, :zsh, :fish, :pwsh])
   end
 
   test do

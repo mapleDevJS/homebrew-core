@@ -1,17 +1,19 @@
 class Xsimd < Formula
   desc "Modern, portable C++ wrappers for SIMD intrinsics"
   homepage "https://xsimd.readthedocs.io/en/latest/"
-  url "https://github.com/xtensor-stack/xsimd/archive/refs/tags/14.1.0.tar.gz"
-  sha256 "8da77b66214e73565f6111ba494322c853552b7b40cff69779b42e2100eed16f"
+  url "https://github.com/xtensor-stack/xsimd/archive/refs/tags/14.3.0.tar.gz"
+  sha256 "b3d50e7a73fbf4642ceef30131c93414901d69eee41c2a5302db650b03e2c792"
   license "BSD-3-Clause"
   compatibility_version 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "fc68cc93b73e54bedb85dd372f18b7f68de97f8bbdcbbd0db8d36b2a3fb3dc9a"
+    manifest_sha256 "6ee8eef0a559a8f7b23fe17fe32e8c7eed24bd4cd263c2416c9dfe0d65c02225"
+    sha256 cellar: :any_skip_relocation, all: "1db952e59aeed56f07062c92e757d480b0809dde1939d66fcea0abc33e4013e5"
   end
 
   depends_on "cmake" => :build
 
+  deny_network_access!
   def install
     system "cmake", "-S", ".", "-B", "build", "-DBUILD_TESTS=OFF", *std_cmake_args
     system "cmake", "--build", "build"
@@ -23,7 +25,7 @@ class Xsimd < Formula
       #include <vector>
       #include <type_traits>
 
-      #include "xsimd/config/xsimd_inline.hpp"
+      #include "xsimd/config/xsimd_macros.hpp"
       #include "xsimd/memory/xsimd_alignment.hpp"
 
       using namespace xsimd;

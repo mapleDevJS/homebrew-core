@@ -1,18 +1,26 @@
 class Gerbv < Formula
   desc "Gerber (RS-274X) viewer"
   homepage "https://gerbv.github.io/"
-  url "https://github.com/gerbv/gerbv/archive/refs/tags/v2.11.1.tar.gz"
-  sha256 "b9a01ed892702f21f78b6ef4ec701e2db3220b5702d1cf93b10e843cad1e69a1"
+  url "https://github.com/gerbv/gerbv/archive/refs/tags/v2.13.0.tar.gz"
+  sha256 "0479b333efffadc118b7e3080be5621d8890fdcd2376edbe40a686d5c3642784"
   license "GPL-2.0-or-later"
 
-  bottle do
-    sha256 arm64_tahoe:   "4dc6433925aeac44a2a626ba71738c2e34758a19f4f50cad7a194e61f8052fa4"
-    sha256 arm64_sequoia: "359c1d89dffeabd88988af8a7c8d76d0decc38b25b34adeabd9b98d1e7b0dd71"
-    sha256 arm64_sonoma:  "721a75cbe5f39991039fe5a30fe70897f9054da0690f7bf9013b3d88642e7900"
-    sha256 sonoma:        "7520ca2ae7c43b1c466c3d150403cffd43815ad79c0ccfcca1d611ba8cbffdef"
-    sha256 arm64_linux:   "31c9be5a7194ec14a38eb81f4eb60ac0d8e7cef0bca37852a286d0a3c261790f"
-    sha256 x86_64_linux:  "1552e7fc822f0fb03a3768d7aa095d70c7b1bd9ebee8dfa4d6efa79b8e2155a7"
+  livecheck do
+    url :stable
   end
+
+  bottle do
+    manifest_sha256 "0accbb0ce549fbe376fa0a7bae206b5198f431c63eeb2c09e30964c863fa2eb3"
+    sha256 arm64_golden_gate: "c9f41308438d5a9ebff69e437751772ee790fa627b17d0489855016ccc816fb8"
+    sha256 arm64_tahoe:       "788e066539724b16e264114157b1aeb7f250d68fbf26209f563d3b2f615391fb"
+    sha256 arm64_sequoia:     "3a0eb6d8a1e72b1b5486a63301f7c34f4ed7e9be7c66b7ea46198d0f720e212c"
+    sha256 arm64_linux:       "7a5b0ee767f34240ebc2550311e0e7681fba7a5114b58ef4538dcaf3ce9d6e01"
+    sha256 x86_64_linux:      "dd21a26c7492e8897c49bee9fb00c46cb0ee1872184cbcd2af56b54c6d52c995"
+  end
+
+  # Can be undeprecated if upstream moves to GTK 3/4: https://github.com/gerbv/gerbv/issues/71
+  deprecate! date: "2026-08-28", because: "needs EOL `gtk+`"
+  disable! date: "2027-08-28", because: "needs EOL `gtk+`"
 
   depends_on "cmake" => :build
   depends_on "gettext" => :build
@@ -30,16 +38,12 @@ class Gerbv < Formula
     depends_on "pango"
   end
 
-  # Backport CMake fixes, upstream pr ref, https://github.com/gerbv/gerbv/pull/303
-  patch do
-    url "https://github.com/chenrui333/gerbv/commit/13e73c2767f0170cd4ff660ba0ccceac7c080573.patch?full_index=1"
-    sha256 "d1e8adc4371cfa3b2cc033b06c26daf2aa219cdd8d7a58b3fadfbdc0cbf9f920"
-  end
+  deny_network_access!
 
   def install
-    system "cmake", "-S", ".", "-B", "build", *std_cmake_args
-    # Ensure generated gettext sources exist before parallel translation build.
-    system "cmake", "--build", "build", "--target", "generated"
+    args = %w[--toolchain cmake/toolchains/macos-clang.cmake] if OS.mac?
+
+    system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end

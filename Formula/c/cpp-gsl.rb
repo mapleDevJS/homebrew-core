@@ -1,16 +1,20 @@
 class CppGsl < Formula
   desc "Microsoft's C++ Guidelines Support Library"
   homepage "https://github.com/Microsoft/GSL"
-  url "https://github.com/Microsoft/GSL/archive/refs/tags/v4.2.1.tar.gz"
-  sha256 "d959f1cb8bbb9c94f033ae5db60eaf5f416be1baa744493c32585adca066fe1f"
+  url "https://github.com/Microsoft/GSL/archive/refs/tags/v5.0.1.tar.gz"
+  sha256 "733a87a7eea56db075ee060735ba7616a27c1c55955f264d5473bf9e83294ad0"
   license "MIT"
+  compatibility_version 1
   head "https://github.com/Microsoft/GSL.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "9a2345b4b473bab384699e4373258d94f7cd324e147b80304075048a015b6cc1"
+    manifest_sha256 "53bfce928929fd82501730546ad4eadd8653472903109d39f4da089256267e00"
+    sha256 cellar: :any_skip_relocation, all: "98d286960afef25939b81793ccc8db35e11c0a8368accba6121796253ecec647"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", "-DGSL_TEST=false", *std_cmake_args

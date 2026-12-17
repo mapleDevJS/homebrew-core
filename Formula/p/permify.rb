@@ -1,24 +1,30 @@
 class Permify < Formula
   desc "Open-source authorization service & policy engine based on Google Zanzibar"
-  homepage "https://github.com/Permify/permify"
-  url "https://github.com/Permify/permify/archive/refs/tags/v1.6.7.tar.gz"
-  sha256 "90828985ba6a6331cc04e609f21ff476ae8b97f2787c7bb678b9d571b84a0a74"
+  homepage "https://permify.co/"
+  url "https://github.com/Permify/permify/archive/refs/tags/v1.7.6.tar.gz"
+  sha256 "9a1cc5b77e9929820b1e1ed10fa6d57e2c665bdd3fb0f755cb9a7499e147c37d"
   license "AGPL-3.0-only"
   head "https://github.com/Permify/permify.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "32bfd9c8a0e7cbc78ebe330ef82088dfb6764c0e3496b38492c70dddddd8e78c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "499f6f967d4a3d637d0d9a5a12891347f499b4f8a61c5f48a5e57b42ac371104"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "24abe154068b044a7ad85e25fdf575b74cacad0b2810289df742306e91a7e64e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "381ea596ed16b8c1c1e8c0fdc23cb0391de1bd19f3d9e44d9031ac020ad86b95"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "905db62f4f26ac84e9c90533e4322902de079b10e34458c6952c2621d7d0cf63"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a66bd34fe08addba9e8bf6662bab4ff4348d1c327e93f387d47c5c0b24fd8424"
+    manifest_sha256 "b4697c3b92d58f7423f4367c9842640f763f012813ca254d957d6e66956de2af"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "325a1bc8dea04da4e0fbbf196de07d86f2d94c5e69957934daaa2d1be7250e12"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "29544133d92d635f2ff3e8988b7dd16441e5158302d15e08689e8eccda114d41"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b39f73a0a9c224280cc35240afee09bca0fbe1c3589ed0aee63fd7fd0d5254d5"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "98acb456f871b6d6269b317673c515e91dcf39288d5f6cbc03e76c1e9533c8a4"
+    sha256 cellar: :any,                 x86_64_linux:      "b059540f85a8edafb417f4a2489556047b8b70b4e8168c43d469c1a1c20d7260"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/permify"
+    system "go", "build", *std_go_args, "./cmd/permify"
 
     generate_completions_from_executable(bin/"permify", shell_parameter_format: :cobra)
   end

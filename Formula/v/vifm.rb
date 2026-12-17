@@ -1,36 +1,36 @@
 class Vifm < Formula
   desc "Ncurses-based file manager with vi-like keybindings"
   homepage "https://vifm.info/"
-  url "https://github.com/vifm/vifm/releases/download/v0.14.3/vifm-0.14.3.tar.bz2"
-  sha256 "16a9be1108d6a5a09e9f947f7256375e519ba41ebe9473659b20739fdbf3440e"
+  url "https://github.com/vifm/vifm/releases/download/v0.14.5/vifm-0.14.5.tar.bz2"
+  sha256 "5de33fd6637ce91cdce162358ec393f6fe5e9734deb1833ea16776d619960422"
   license "GPL-2.0-or-later"
   head "https://github.com/vifm/vifm.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "fef99972b61b5f0ca5f6f5214dc9fae1d90508558fb0775e0bcdc7786dba2587"
-    sha256 arm64_sequoia: "803d2f505403b4c23e678df422bbaf2f2aa1dd6e568274b32a4eb50f0a34ee98"
-    sha256 arm64_sonoma:  "6508066db55cdff5af7884ad5ba6455a636434c4f637397981304d034651baa5"
-    sha256 arm64_ventura: "3c628a1a387e199df5b32697e171202ac2f9d3cda71d3f62f932e8366b60e50d"
-    sha256 sonoma:        "38c54361f27f82b26c461669e3bd56211d79fa229e9644214492591e5b4780b1"
-    sha256 ventura:       "f36622bdf6b5e6cde98dee0a65b5c0b8b963bf6cbc7dd0e379fb4509aa0de358"
-    sha256 arm64_linux:   "22f6ba59fbe1dc0925d355e21a4ac014f31830cd34c9405958aea1f90620e674"
-    sha256 x86_64_linux:  "a1023542a6fdad4e838d0c449365c52698690f23b901a2ddde744bdf79db0619"
+    manifest_sha256 "1abf545f76d7c9a6f6bd762d277fd6f3b64ec62133e3bffd963f750992ccd3aa"
+    sha256 arm64_golden_gate: "4c42284c284ae3d471ec352888ebd96f1c05b7875322d2b220a48319ef940f3f"
+    sha256 arm64_tahoe:       "7ff33180ccb9c5fe8a4cfbf0c13b5abfd73d4baf9a5ec972e5daec799ca3ae9f"
+    sha256 arm64_sequoia:     "b651ad7b0043153119dced70de580555b19bdeb76b47e11a6e8aae37b218c8b3"
+    sha256 arm64_linux:       "95d4b78ea9b179715d6f2a8865c3fdb556272c6af912d58f3fc1c8cb968171a8"
+    sha256 x86_64_linux:      "61a664205e4d0b405371c675eff792bc80ff6065d20122642af46c35899a1a49"
   end
 
   depends_on "ncurses"
 
   uses_from_macos "mandoc" => :build
 
-  def install
-    system "./configure", "--disable-dependency-tracking",
-                          "--prefix=#{prefix}",
-                          "--with-curses=#{Formula["ncurses"].opt_prefix}",
-                          "--without-gtk",
-                          "--without-libmagic",
-                          "--without-X11"
-    system "make"
-    system "make", "check"
+  deny_network_access!
 
+  def install
+    args = %W[
+      --with-curses=#{formula_opt_prefix("ncurses")}
+      --without-gtk
+      --without-libmagic
+      --without-X11
+    ]
+
+    system "./configure", *args, *std_configure_args
+    system "make"
     ENV.deparallelize { system "make", "install" }
   end
 

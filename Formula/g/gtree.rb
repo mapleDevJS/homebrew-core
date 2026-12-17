@@ -1,24 +1,32 @@
 class Gtree < Formula
   desc "Generate directory trees and directories using Markdown or programmatically"
   homepage "https://ddddddo.github.io/gtree/"
-  url "https://github.com/ddddddO/gtree/archive/refs/tags/v1.13.5.tar.gz"
-  sha256 "f661a1ad7b447128a122eebd1d602839ec00d1e39eb66e3224abc95d79a1ebf2"
+  url "https://github.com/ddddddO/gtree/archive/refs/tags/v1.14.9.tar.gz"
+  sha256 "fbedb935bacd045e67a2d91402fa441da0824ff67941bfb5903a653db817e623"
   license "BSD-2-Clause"
   head "https://github.com/ddddddO/gtree.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "69bbf66c6d8c4811d8a4134aaf25230f1ffeeb07b97f004f852851451a08ccbd"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "69bbf66c6d8c4811d8a4134aaf25230f1ffeeb07b97f004f852851451a08ccbd"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "69bbf66c6d8c4811d8a4134aaf25230f1ffeeb07b97f004f852851451a08ccbd"
-    sha256 cellar: :any_skip_relocation, sonoma:        "72d47fa901ac3749f0a3b4a20a561a2e94beda1d08dd8e9e7cb0c3830047d27a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5814cf19102645550b570ee7f180898bbd3123da97306e032163484e33e4450c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "10046444756484015a2b2a55f236c772e4047a46d918b1f6e6de39257cf97dec"
+    manifest_sha256 "5792662ad6cd2fd00ac1482df732dd41fcad1ddbb321aff9365ea4a001328603"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "53ff18f5c2d5da5b880e14c6bb95809c18b3ce92cf2854fa495812825a67ce6c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "bf657ac4061ee824d1e261b650ce900b1381b7a8fbab824c7d84eec2876d8a62"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "bf657ac4061ee824d1e261b650ce900b1381b7a8fbab824c7d84eec2876d8a62"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "bf657ac4061ee824d1e261b650ce900b1381b7a8fbab824c7d84eec2876d8a62"
+    sha256 cellar: :any_skip_relocation, sonoma:            "051f88324c026087969ee7411b1887a906c3760dea39ca26dd378e53df69cf24"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2db7280129a5ade6bfa0b1676904bbd38effe03c787c59e552ac899137b8133a"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "649344a16805fc4b1ace32624df9e75ffd7e0a7dab33c6495baff1e53d9fe2f1"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.Version=#{version} -X main.Revision=#{tap.user}"
+    ldflags = "-X main.Version=#{version} -X main.Revision=#{tap.user}"
     system "go", "build", *std_go_args(ldflags:), "./cmd/gtree"
   end
 

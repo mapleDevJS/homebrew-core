@@ -1,17 +1,16 @@
 class Qtpositioning < Formula
   desc "Provides access to position, satellite info and area monitoring classes"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtpositioning-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtpositioning-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtpositioning-everywhere-src-6.11.0.tar.xz"
-  sha256 "d61fd0985ede513ec34d2d1c1e92f383eb8eb46678ca9da805cf795cccb796e9"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtpositioning-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtpositioning-everywhere-src-6.12.1.tar.xz"
+  sha256 "8d8a27660c52c45ad71ab552968c1b073912cd09a4eb864ef67b7d6133e74fef"
   license all_of: [
     { any_of: ["LGPL-3.0-only", "GPL-2.0-only", "GPL-3.0-only"] },
     "BSD-3-Clause", # bundled poly2tri; *.cmake
     "BSL-1.0",      # bundled clipper
     "MIT",          # bundled clip2tri
   ]
-  compatibility_version 1
+  compatibility_version 2
   head "https://code.qt.io/qt/qtpositioning.git", branch: "dev"
 
   livecheck do
@@ -19,12 +18,12 @@ class Qtpositioning < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "58b60582704fcff5a97aa688b4e48ca3b1b757bb437d41dfbf4bf19287e1265b"
-    sha256 cellar: :any,                 arm64_sequoia: "1a76bd7c3d2a3ada2fdbcd73c8a7ce9e85131d600f625b3046c0a6ccf0f14ace"
-    sha256 cellar: :any,                 arm64_sonoma:  "bfdba2c31708b8e84edc0508b78165b3dd2672024ee5db97b1c5c916026091e3"
-    sha256 cellar: :any,                 sonoma:        "b2d4474b15fc92f82dbfbe1b8dea46dec6215e43cf40f1b2a70b082c7ce43a95"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "906ccc1d0d5d37c396de76e6220890f997a2364b7536b76d2bffbb79ddde677f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2084cfe7efae13cde78aa86981e869c1713e6de884a8ef69909459fab225523a"
+    manifest_sha256 "72d46b506f80dcfc415226466b122b5c91fe89c202010611c78c14ac680929cd"
+    sha256 cellar: :any, arm64_golden_gate: "fc8dc35c6acd1d2be3c73659d319e527dba58d71ceb8fbc61bf061c4996942f8"
+    sha256 cellar: :any, arm64_tahoe:       "d5761bcada082d655a6aefb78447e70a61f9a2588a8090a36ca20f22fd592304"
+    sha256 cellar: :any, arm64_sequoia:     "195d873863369b7f3b1f30e17e252d42a131ff28b70fee3e12db398d901c515e"
+    sha256 cellar: :any, arm64_linux:       "331fca3b85b7de4f15f084b89354b2a3a75b5073c80e45c1c04cda5742a8573e"
+    sha256 cellar: :any, x86_64_linux:      "974e8ecbefc02cf080d150e5a5272a3fda3144b1a92eeb5e8ba2bd8a17808853"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -34,6 +33,10 @@ class Qtpositioning < Formula
   depends_on "qtbase"
   depends_on "qtdeclarative"
   depends_on "qtserialport"
+
+  conflicts_with "qt@5", because: "both link conflicting binaries"
+
+  deny_network_access!
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -85,7 +88,7 @@ class Qtpositioning < Formula
 
     ENV.delete "CPATH" if OS.mac?
     mkdir "qmake" do
-      system Formula["qtbase"].bin/"qmake", testpath/"test.pro"
+      system formula_opt_bin("qtbase")/"qmake", testpath/"test.pro"
       system "make"
       system "./test"
     end

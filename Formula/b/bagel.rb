@@ -1,31 +1,36 @@
 class Bagel < Formula
   desc "CLI to audit posture and evaluate compromise blast radius"
   homepage "https://boostsecurityio.github.io/bagel/"
-  url "https://github.com/boostsecurityio/bagel/archive/refs/tags/v0.5.0.tar.gz"
-  sha256 "08ba311938a567f582d9ee075645d333e1d315e09af706aeaf5efc0af8b888e5"
+  url "https://github.com/boostsecurityio/bagel/archive/refs/tags/v0.7.2.tar.gz"
+  sha256 "4e1c2629c9a5fc503322c90e54bfd760049b95eac9766ed6d3e2c0deb726fd14"
   license "GPL-3.0-or-later"
   head "https://github.com/boostsecurityio/bagel.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "11d59fc62ceb292573b7697f19ef46e10f8ec195f8c4af312d18ae67b2d68709"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "11d59fc62ceb292573b7697f19ef46e10f8ec195f8c4af312d18ae67b2d68709"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "11d59fc62ceb292573b7697f19ef46e10f8ec195f8c4af312d18ae67b2d68709"
-    sha256 cellar: :any_skip_relocation, sonoma:        "562cbba57f84b9154b0e826285ae40e7a9c19708c88f5ebbb65946d056cf9ff4"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "13876d13a0037e92289869c269586a0f20bb7fd6c3612b4093e4085565947238"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f38c36a43b143646f10e408223b3fd05477afa35cf48595d0a6a3a3c803b75c8"
+    manifest_sha256 "0ce2e306e8276d5f6b8b67505336f570f2c94f72c2e600e2ca91efa666fda0f8"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "32c40e17301023403b42f5a8079d86b99de5108aa4fb8c7ac869038637958325"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "32c40e17301023403b42f5a8079d86b99de5108aa4fb8c7ac869038637958325"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "32c40e17301023403b42f5a8079d86b99de5108aa4fb8c7ac869038637958325"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d1f5a742be0ec56ccd0e6a2b2db40557bbc4098331139de00f28b756be394675"
+    sha256 cellar: :any,                 x86_64_linux:      "1520025d0b79ccff78374f0e43fc39c0ade0367a695393d042dad75e011595f9"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     ldflags = %W[
-      -s -w
       -X main.Version=#{version}
       -X main.Commit=#{tap.user}
       -X main.Date=#{time.iso8601}
     ]
 
-    system "go", "build", *std_go_args(ldflags: ldflags), "./cmd/bagel"
+    system "go", "build", *std_go_args(ldflags:), "./cmd/bagel"
 
     generate_completions_from_executable(bin/"bagel", "completion")
   end

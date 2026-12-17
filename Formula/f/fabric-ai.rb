@@ -1,24 +1,30 @@
 class FabricAi < Formula
   desc "Open-source framework for augmenting humans using AI"
   homepage "https://github.com/danielmiessler/fabric"
-  url "https://github.com/danielmiessler/fabric/archive/refs/tags/v1.4.442.tar.gz"
-  sha256 "bd18dabf5d758c69e2ff029b3ff4e1d2fef417c66cb2f76f2f679656048d08fe"
+  url "https://github.com/danielmiessler/fabric/archive/refs/tags/v1.4.612.tar.gz"
+  sha256 "ff07b521d385844a02b1e40aa52844c5eb473edfe5298b73c190e27d588bdadc"
   license "MIT"
   head "https://github.com/danielmiessler/fabric.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "5c3bd3b7e550648d2fa9bee229c8ffc55331987e7520452d94aaaadcafc941fb"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "5c3bd3b7e550648d2fa9bee229c8ffc55331987e7520452d94aaaadcafc941fb"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5c3bd3b7e550648d2fa9bee229c8ffc55331987e7520452d94aaaadcafc941fb"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7b6f6f61d655d08ba1889515b21b90179f9799f164e52df4c2ca26c4d3be01e2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "386fb2c02e0f556bdc794adf43641a25527fba6aaab343958b9c700635283df3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "4e7b2e726c279142712eb5a974ce5163ba54e66efba0aa85e46aea08ef5cf1b5"
+    manifest_sha256 "0aef0b49ddf6e217e4e7a96f2b82a6acf7cc1de7ed1dfa9cc7f709860da6249f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "fe0054353f7ca2abac7a2bc4a9713a39c6bf0bc4976bced3364db8cc7b3dda33"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fe0054353f7ca2abac7a2bc4a9713a39c6bf0bc4976bced3364db8cc7b3dda33"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "fe0054353f7ca2abac7a2bc4a9713a39c6bf0bc4976bced3364db8cc7b3dda33"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "3b895d167a5f867ffd1f0466fc768532353b99ca7f20574e0eaeddc801d86b4d"
+    sha256 cellar: :any,                 x86_64_linux:      "0983e25661e9b56a5b26eb5512c5e68a08b4f04bcd129f26756bae75dd7f0085"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/fabric"
+    system "go", "build", *std_go_args, "./cmd/fabric"
     # Install completions
     bash_completion.install "completions/fabric.bash" => "fabric-ai"
     fish_completion.install "completions/fabric.fish" => "fabric-ai.fish"

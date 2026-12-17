@@ -1,29 +1,31 @@
 class Ctlptl < Formula
   desc "Making local Kubernetes clusters fun and easy to set up"
   homepage "https://github.com/tilt-dev/ctlptl"
-  url "https://github.com/tilt-dev/ctlptl/archive/refs/tags/v0.9.2.tar.gz"
-  sha256 "1ae406faea06817a44859a1906d5a5ec457c1c054af05153aa0c9a768299406d"
+  url "https://github.com/tilt-dev/ctlptl/archive/refs/tags/v0.9.6.tar.gz"
+  sha256 "51af2008cf435a808cb297c9564fe94a4207da541871739bde5062a2a8ede933"
   license "Apache-2.0"
   head "https://github.com/tilt-dev/ctlptl.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "58573570be137fdefadb74059cf19bbf53e7aa8ddf33150e7a80409b4a3a5435"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c00f172c724757768721e90a09c68367c99ff6cab259dd400e7c222e1aa7d4e7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5f4debbf3cad42b9f3a62f4f21c984e25104191f74e5e346a757f13dabe3a876"
-    sha256 cellar: :any_skip_relocation, sonoma:        "da045185748bab04aa3df797798ff34354478e208cb3f69f2fd8272248a11557"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "07e4fa60c9f5fa4fe48d6587d3b9af849a987b5ff4aba0702a50ff042d4acee2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "12379ce356b1479c349e8b44fa1f4a4037459138f461bf86e0e7ed0abbd94dd5"
+    manifest_sha256 "3fbf5cb6916044ff098dc8ded734c95dabf1e7cad6a6b5cecc2be000506c9e0e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "453da89313082fcb816de563fcbe9631bcf80a3b3fcf377c11aca4388e47f624"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "9db03c353f03a046fa876cc244cd56091f6d3927adb179d228cc33aee19796f1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3c7503ccc6cd50a0df9e0ca30253a09b89d6c784f0cab5e3d953f5e5086aa686"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "1beed5579e4c6f67ac9699466173772e99d86a7f5707008aff932b302538ab77"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "12613121d8cf64647383f0323a04bc177e02e25027983f735eab27235d0e3d42"
+    sha256 cellar: :any,                 x86_64_linux:      "88bb473f040239f031c7154bd9ccfc352816cebeb9f36b0ea11b5e338cf632e1"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = %W[
-      -s -w
-      -X main.version=#{version}
-      -X main.date=#{time.iso8601}
-    ]
-    system "go", "build", *std_go_args(ldflags:), "./cmd/ctlptl"
+    system "go", "build", *std_go_args(ldflags: :goreleaser), "./cmd/ctlptl"
 
     generate_completions_from_executable(bin/"ctlptl", shell_parameter_format: :cobra)
   end

@@ -1,8 +1,8 @@
 class Brush < Formula
   desc "Bourne RUsty SHell (command interpreter)"
-  homepage "https://github.com/reubeno/brush"
-  url "https://github.com/reubeno/brush/archive/refs/tags/brush-shell-v0.3.0.tar.gz"
-  sha256 "a0dac5cf7e9d8bced9bf28ed400955750ed6b7320d1154522a14f4a74e75a056"
+  homepage "https://brush.sh"
+  url "https://github.com/reubeno/brush/archive/refs/tags/brush-shell-v0.5.0.tar.gz"
+  sha256 "c55a57d399112d5509b17518e756acb613886702bccfe9243ba2020a664fc066"
   license "MIT"
   head "https://github.com/reubeno/brush.git", branch: "main"
 
@@ -12,15 +12,21 @@ class Brush < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "4d62172c2f07ead104359fb3485595bec113dabc2b05e9dded3c2fb0ab80df9a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4ae28a423a3690aab0f163f6de5ebf15652f12cf5e11b7662e7c24095b021efd"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d8c2683da27ee0cbb7458651a9bd7b885650f8cf58d00e544b3b8f061f90f3b3"
-    sha256 cellar: :any_skip_relocation, sonoma:        "1734ad8babbaaca852bdc04f3abb8f1bc79fac949d57a2e1d695ba16542d712c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "33cc6f3f71341f1e34d73019448cb5d91f2563abbfcdc1b057df46f7ce82cedd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5ab23f77499e85c5fbe70aaeffcb521bda4f053c5be4f21cc653e5c182291909"
+    manifest_sha256 "4ae9a0290a6ce3ce6ddeec4ca4eb595161eb215412cd41d56d8f8771a53225df"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "271cb2959aaac3f697a92d09db280fec8ae2771a7a3afa5be3a5e620b5248e3d"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2ec9503a7f1eb8057747fe47ad8ff9c4d6e673bbf441450b8df08f774ee2c586"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c69a807aca6d187be89513ff7a6d1de891d31e35ad272c3a4a237426c6510950"
+    sha256 cellar: :any,                 arm64_linux:       "6daba520301a1d3260937b9217e880c80c445f082b2a8391234b8acaa3810035"
+    sha256 cellar: :any,                 x86_64_linux:      "d71b53356cd151dcc4b58ec5c83a79a7c2f82df4933bc96219b7aa5b49f6b986"
   end
 
   depends_on "rust" => :build
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
   def install
     system "cargo", "install", *std_cargo_args(path: "brush-shell")
   end

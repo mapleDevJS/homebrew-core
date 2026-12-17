@@ -1,28 +1,30 @@
 class FdkAacEncoder < Formula
   desc "Command-line encoder frontend for libfdk-aac"
   homepage "https://github.com/nu774/fdkaac"
-  url "https://github.com/nu774/fdkaac/archive/refs/tags/v1.0.6.tar.gz"
-  sha256 "ed34c8dcae3d49d385e1ceaa380c5871cda744402358c61bcb49950a25bfae58"
+  url "https://github.com/nu774/fdkaac/archive/refs/tags/v1.0.9.tar.gz"
+  sha256 "be6de0851c447d132e9bff0141068ee6fec6d37e21973ea9304480c68178058b"
   license "Zlib"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:    "e89af6a6d4d3cbfc2a5e312ca4a0f5d5eb74205fa9d328e2b8e1f197680c9779"
-    sha256 cellar: :any,                 arm64_sequoia:  "7984a593915d70746aa5802b6f4232ad56c5c5329192197fa10a45a7c4f09266"
-    sha256 cellar: :any,                 arm64_sonoma:   "e9e4f37acb4d76dc6139145cacc2c1d9799104c60ee43d650f63f1ff6bf96b94"
-    sha256 cellar: :any,                 arm64_ventura:  "fece94f860394daafbacfb656ea28592bd0f482b12227335952f84852b011094"
-    sha256 cellar: :any,                 arm64_monterey: "09cd0ffbcfe2e83c3526a2ea97ae7fac02085c4682938f2714291ce09a1d0dd9"
-    sha256 cellar: :any,                 sonoma:         "99f243a63d88d1350bc798ca8f90ed703485462aa7a99b92588aafecd2867874"
-    sha256 cellar: :any,                 ventura:        "4cc459e64c6b70274d477f223911b3f4cef20646920cd6f365d0992faae184c3"
-    sha256 cellar: :any,                 monterey:       "93b808efe4acbd0d60c1990acd03b8eebd5308c8c59350f8bd13394423a7baa6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:    "4b941b4a0be48f5ec58726a7f25547007f8085683a8b060ad24552532bd0880e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:   "5d3bcffd33552747f8c107a46e42f3cff7b500647fd2f268d688bee77ef711aa"
+    manifest_sha256 "315c7efe1ead0b65a1ba0c79395474af8d9c51023714ae9f4e62a7a2c7747221"
+    sha256 cellar: :any, arm64_tahoe:   "f1c1fa5d09f586ff7e3f04ef45245f493528edb401ce03e83f85eac867f5a7fd"
+    sha256 cellar: :any, arm64_sequoia: "0ae138a3038c2e26515b4dc174562beb546fcd2e521dbccb1cd0f1f71ead14a0"
+    sha256 cellar: :any, arm64_sonoma:  "368665916e8f662bf0ae024e7b2f0ae156e8b6af164043bcb2726bc88f909563"
+    sha256 cellar: :any, sonoma:        "e161eb23fead9c0646bf359bc34052e93dc4103c09245c40c848e107e0f4c47c"
+    sha256 cellar: :any, arm64_linux:   "b2ecbe10dbeb30842b8fc1ba8ad168677efdf5e76d8c7848c4b55b9b408e7aff"
+    sha256 cellar: :any, x86_64_linux:  "e20859b8cd9a5fc3095f7b63fa0c7b6a1ce0147958ca93a043e6ce84b510532f"
   end
+
+  deprecate! date: "2026-09-13", because: "needs `fdk-aac` which does not meet the license policy"
+  disable! date: "2026-09-13", because: "needs `fdk-aac` which does not meet the license policy"
 
   depends_on "autoconf" => :build
   depends_on "automake" => :build
   depends_on "libtool" => :build
   depends_on "pkgconf" => :build
   depends_on "fdk-aac"
+
+  allow_network_access! [:build, :test]
 
   def install
     system "autoreconf", "--force", "--install", "--verbose"

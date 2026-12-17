@@ -1,10 +1,9 @@
 class Qtlottie < Formula
   desc "Display graphics and animations exported by the Bodymovin plugin"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtlottie-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtlottie-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtlottie-everywhere-src-6.11.0.tar.xz"
-  sha256 "2f23ae6879bc652e194f3a7ba5972d13ec04f8f48226e8c00a002f3227bdcd0a"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtlottie-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtlottie-everywhere-src-6.12.1.tar.xz"
+  sha256 "90e63b85d853be7a46c05cd46bef6ed21e452aa0de77f509fe372cb165a16d34"
   license all_of: [
     "GPL-3.0-only",
     "BSD-3-Clause", # *.cmake
@@ -17,12 +16,12 @@ class Qtlottie < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6fa4b26607522c18ca6a918aae74275a6da58515ee5e3cb431c818b6c7b673e2"
-    sha256 cellar: :any,                 arm64_sequoia: "2907d4a47571bc2954ace73473e4269fa21f07ca212ceb462e42e7bb2ca8f5dc"
-    sha256 cellar: :any,                 arm64_sonoma:  "00b2b19242b0232ca68c76ccd1cf029660a87958432bfc63d96b7feeb4eb35d0"
-    sha256 cellar: :any,                 sonoma:        "1c35f1c35e67b8f3c55cd55afc89d2e902d98a87a7007bf4fde4486464e438ec"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "c8874e2bc838ed5ec9d8047d29b28cb22a61992363c4c41b5e0fdd1391f31bff"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "946f8175cb32f6bcbc4e9f099df3ea20fda567f65d21039b53bf5d090212a08d"
+    manifest_sha256 "cf8590c0b8bc3c2151bbceb691b2a76ac551ca2dcbc5a9af2d3082af4660cb05"
+    sha256 cellar: :any, arm64_golden_gate: "6064e6d0800bf50be4cb60c8bbd2206f05858772e1a7006632347b832a7e044f"
+    sha256 cellar: :any, arm64_tahoe:       "8c870985ba63475c335e6550422ba26c175e45faf6e43eb21ec04542578e8967"
+    sha256 cellar: :any, arm64_sequoia:     "9425a1070671ff3c947eed81d6ad1d009182ff0f098537baf520fa4ee92dc6d6"
+    sha256 cellar: :any, arm64_linux:       "34c5a01ad3616bfdf29ca9826a1c626a951e8f7126f8f6600c7f5b71c1933a87"
+    sha256 cellar: :any, x86_64_linux:      "28e9281e0c9e5b704e5666561ecfb69c866af6d4108308d56419607719a11c0d"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -31,6 +30,14 @@ class Qtlottie < Formula
 
   depends_on "qtbase"
   depends_on "qtdeclarative"
+  depends_on "qtquicktimeline"
+
+  resource "rect_rotate.json", :test do
+    url "https://raw.githubusercontent.com/qt/qtlottie/888fb0ca5d5e18fe5d8b88ed721544bf204ac158/tests/manual/testApp/rect_rotate.json"
+    sha256 "d0d5d2b036c04d4b2c1211d062fe1c123053ea0d4639cd33a2cec724236bf328"
+  end
+
+  allow_network_access! :test
 
   def install
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
@@ -46,10 +53,6 @@ class Qtlottie < Formula
   end
 
   test do
-    resource "rect_rotate.json" do
-      url "https://raw.githubusercontent.com/qt/qtlottie/888fb0ca5d5e18fe5d8b88ed721544bf204ac158/tests/manual/testApp/rect_rotate.json"
-      sha256 "d0d5d2b036c04d4b2c1211d062fe1c123053ea0d4639cd33a2cec724236bf328"
-    end
     testpath.install resource("rect_rotate.json")
 
     # Based on https://github.com/qt/qtlottie/blob/dev/tests/manual/testApp/main.qml
@@ -81,7 +84,7 @@ class Qtlottie < Formula
     QML
 
     ENV["LC_ALL"] = "en_US.UTF-8"
-    ENV["QT_QPA_PLATFORM"] = "minimal" if OS.linux?
-    system Formula["qtdeclarative"].bin/"qml", "test.qml"
+    ENV["QT_QPA_PLATFORM"] = "minimal"
+    system formula_opt_bin("qtdeclarative")/"qml", "test.qml"
   end
 end

@@ -1,28 +1,33 @@
 class Snowflake < Formula
   desc "Pluggable Transport using WebRTC, inspired by Flashproxy"
   homepage "https://www.torproject.org"
-  url "https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake/-/archive/v2.12.1/snowflake-v2.12.1.tar.gz"
-  sha256 "655f1daa9af141264c159ce0fe79070d7a4ca46ce43e94af2218a67f826d22d5"
+  url "https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake/-/archive/v2.15.4/snowflake-v2.15.4.tar.gz"
+  sha256 "eccdecb99db4bdb2f32d5f4988e97cb01b4b0c4ccf1a67f29b84d81bdf34f3f7"
   license "BSD-3-Clause"
   head "https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "312f4651ebff6ed9096066a3cd6b359c02d3a323da66b4cfb279cf73b843c338"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "b46893061a63894bbef1baadee580f294511875a8cfbfb4b3ac957695ddbdc74"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "dda0b235365876cca07f02b3d5e30875f8fda7ea97529c7034069af9eb5e8d33"
-    sha256 cellar: :any_skip_relocation, sonoma:        "693ff641bf1f2b20db14ed48b68ea79538e78e95c49538b799ff3b3bfbf9cac2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "00460f3cb64d1826f1c0d83356ac6e46511c2cab59128ea138583ecc704482eb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f9c729cdff9f93a9ac4c094ca81dd31633c33e1133c23a36103ca92073a7c331"
+    manifest_sha256 "dd54fad03ead9956efee188b68b57334f3cc77519ad8c6c94a83a91844738e73"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5a856a820881b2916c5858285bfc1b238da2b693096d4571ef6dc3b0c5e1cfc9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "41dd8d1e53967cba6e00993e7e589eb3bba47c135e2832945b5ef1bf5a459dd9"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "d09e0025fb7a90e4f305bad743f801b007fc2e5e1daad7a8125b23abcc001dfc"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "1996db77ca2d46ee45619b86f90c5f886a943c46a46e4ca8689a2be74fa9759d"
+    sha256 cellar: :any,                 x86_64_linux:      "3e1de001964ec90ecc9dd6f2461b3ff266e796a0f34f4c6ea533b4aea7f89a2f"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w"
-    system "go", "build", *std_go_args(ldflags:, output: bin/"snowflake-broker"), "./broker"
-    system "go", "build", *std_go_args(ldflags:, output: bin/"snowflake-client"), "./client"
-    system "go", "build", *std_go_args(ldflags:, output: bin/"snowflake-proxy"), "./proxy"
-    system "go", "build", *std_go_args(ldflags:, output: bin/"snowflake-server"), "./server"
+    system "go", "build", *std_go_args(output: bin/"snowflake-broker"), "./broker"
+    system "go", "build", *std_go_args(output: bin/"snowflake-client"), "./client"
+    system "go", "build", *std_go_args(output: bin/"snowflake-proxy"), "./proxy"
+    system "go", "build", *std_go_args(output: bin/"snowflake-server"), "./server"
 
     man1.install "doc/snowflake-client.1"
     man1.install "doc/snowflake-proxy.1"

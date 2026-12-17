@@ -12,32 +12,27 @@ class Ncdu < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "9a08dd709b18d87d90b016b8685d56f2de8d537e437ab44cf4ed92203df7a245"
-    sha256 cellar: :any,                 arm64_sequoia: "d56b0ffa80c15fa5758a8b7b59525687a1a04ce043d540936b6db917c7c14c30"
-    sha256 cellar: :any,                 arm64_sonoma:  "b86c878b672bb5a7d8644e9908c4ed1ca3fd942095becec43ceff480340d2a2b"
-    sha256 cellar: :any,                 sonoma:        "768ace20bc54c22b86ddce63d51bd8488cb04816e28e330286a2685047d5484e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2a2d143126f866ae7a7f0aeecc2d12282bde98542e1ece1203d821a8d499343b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "762c13f508d0699c363f0a3a0741a19cbd14d1ef8a86fdd1d70aeaaf2f7bd851"
+    manifest_sha256 "023483c95cc26b182db612a6df1780025607ee63957e6ea1ec6cd623eebc3123"
+    sha256 cellar: :any,                 arm64_golden_gate: "138b29744585e45a993e785bda2c8ec6133044227821878a1dd0d6fbc17321cb"
+    sha256 cellar: :any,                 arm64_tahoe:       "9a08dd709b18d87d90b016b8685d56f2de8d537e437ab44cf4ed92203df7a245"
+    sha256 cellar: :any,                 arm64_sequoia:     "d56b0ffa80c15fa5758a8b7b59525687a1a04ce043d540936b6db917c7c14c30"
+    sha256 cellar: :any,                 arm64_sonoma:      "b86c878b672bb5a7d8644e9908c4ed1ca3fd942095becec43ceff480340d2a2b"
+    sha256 cellar: :any,                 sonoma:            "768ace20bc54c22b86ddce63d51bd8488cb04816e28e330286a2685047d5484e"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "2a2d143126f866ae7a7f0aeecc2d12282bde98542e1ece1203d821a8d499343b"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "762c13f508d0699c363f0a3a0741a19cbd14d1ef8a86fdd1d70aeaaf2f7bd851"
   end
 
   depends_on "pkgconf" => :build
-  depends_on "zig" => :build
+  depends_on "zig@0.15" => :build
   # Without this, `ncdu` is unusable when `TERM=tmux-256color`.
   depends_on "ncurses"
   depends_on "zstd"
 
-  def install
-    # Fix illegal instruction errors when using bottles on older CPUs.
-    # https://github.com/Homebrew/homebrew-core/issues/92282
-    cpu = case ENV.effective_arch
-    when :arm_vortex_tempest then "apple_m1" # See `zig targets`.
-    when :armv8 then "xgene1" # Closest to `-march=armv8-a`
-    else ENV.effective_arch
-    end
+  deny_network_access!
 
+  def install
     args = []
     args << "-Dpie=true" if OS.mac?
-    args << "-Dcpu=#{cpu}" if build.bottle?
 
     # Workaround for https://github.com/Homebrew/homebrew-core/pull/141453#discussion_r1320821081
     # Remove this workaround when the same is removed in `zig.rb`.

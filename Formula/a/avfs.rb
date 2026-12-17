@@ -1,8 +1,8 @@
 class Avfs < Formula
   desc "Virtual file system that facilitates looking inside archives"
   homepage "https://avf.sourceforge.net/"
-  url "https://downloads.sourceforge.net/project/avf/avfs/1.3.0/avfs-1.3.0.tar.bz2"
-  sha256 "07cd69d4c0c7ed080e80ff040d980286405ad38a443fdc52dc395efef11c44b1"
+  url "https://downloads.sourceforge.net/project/avf/avfs/1.4.0/avfs-1.4.0.tar.bz2"
+  sha256 "d4dcdaf5afd7ba146334b6d003600340011c97307d84229ece09fe684448f98e"
   license all_of: [
     "GPL-2.0-only",
     "LGPL-2.0-only", # for shared library
@@ -16,19 +16,22 @@ class Avfs < Formula
   end
 
   bottle do
-    sha256 arm64_linux:  "d85a19151e210f1c932804b20149eb0cea8684cb4ba51796321e83c78f03f2f1"
-    sha256 x86_64_linux: "688b2dcaa878db660e2ec1a05b98376cd388aeb616bb6391cf4904f7a7625258"
+    manifest_sha256 "ac29ef955c933a9b2dbe53883bf3842b084dac7ba5781811941cd0b44611d620"
+    sha256 arm64_linux:  "ac51b01c84fbfef1e9c0772ff4461db668ef7eb1e7afe73440bb8ec77ea7ac6b"
+    sha256 x86_64_linux: "895ffb92e873e6275a5fa024d535d469679f0931cdac2841b4604eb54bb4c45b"
   end
 
   depends_on "pkgconf" => :build
   depends_on "bzip2"
-  depends_on "libfuse@2"
+  depends_on "libfuse"
   depends_on :linux # on macOS, requires closed-source macFUSE
   depends_on "xz"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "./configure", "--disable-silent-rules",

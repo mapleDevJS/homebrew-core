@@ -1,21 +1,28 @@
 class Restic < Formula
   desc "Fast, efficient and secure backup program"
   homepage "https://restic.net/"
-  url "https://github.com/restic/restic/archive/refs/tags/v0.18.1.tar.gz"
-  sha256 "4b8e2b6cb20e9707e14b9b9d92ddb6f2e913523754e1f123e2e6f3321e67f7ca"
+  url "https://github.com/restic/restic/archive/refs/tags/v0.20.0.tar.gz"
+  sha256 "7def5bbe05e62640f7b030b865b6f304701fd876f7836f5a6a603b56e1f4e30a"
   license "BSD-2-Clause"
+  compatibility_version 1
   head "https://github.com/restic/restic.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d6fd5d1ca0cacb7629f7bc480c81dfa36c551bb610e5559e9a86a0712b4bc2a9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d6fd5d1ca0cacb7629f7bc480c81dfa36c551bb610e5559e9a86a0712b4bc2a9"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d6fd5d1ca0cacb7629f7bc480c81dfa36c551bb610e5559e9a86a0712b4bc2a9"
-    sha256 cellar: :any_skip_relocation, sonoma:        "7d6d0d3486f2a8c77bef02e15e860c3ee9ecb2a78c217dffda26c125d4f0b3ff"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "cf1e673d725c5d20dd4829062da1a18710f0ce9780eb8a0f41613d913bd0397e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f787724e226c9f3ee6a6e1a94feb01262102ce1053d1a09ed18f5f8d835a6f96"
+    manifest_sha256 "8b13a781e399746e5e237e9341da6a922e358f835f354406a57f90e3d529c753"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "06f0efa7880f0985036e2ae22b3f307475a822ee1b90ea2d7502eab2cf246ed1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "06f0efa7880f0985036e2ae22b3f307475a822ee1b90ea2d7502eab2cf246ed1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "06f0efa7880f0985036e2ae22b3f307475a822ee1b90ea2d7502eab2cf246ed1"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "4a395e26058cb6397cc5bd853662f5a4758bfead4d65fa9819e5a454760625a5"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "82e9a5e826b02fc067531febab44647d39f77b3b1b85b4e2926dacf9518ccef4"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     system "go", "run", "build.go"

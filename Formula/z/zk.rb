@@ -1,10 +1,10 @@
 class Zk < Formula
   desc "Plain text note-taking assistant"
   homepage "https://zk-org.github.io/zk/"
-  url "https://github.com/zk-org/zk/archive/refs/tags/v0.15.2.tar.gz"
-  sha256 "cd8524ea3be81784336706f68edaafe9b4f21d05e0d7a968065cf685e9afefc1"
+  url "https://github.com/zk-org/zk/archive/refs/tags/v0.15.7.tar.gz"
+  sha256 "69a9f72a0b18d89b2a7ec080aa3c2fbca0e5cfb31bfa89bf47e64c3f8a2d1ad0"
   license "GPL-3.0-only"
-  head "https://github.com/zk-org/zk.git", branch: "dev"
+  head "https://github.com/zk-org/zk.git", branch: "main"
 
   livecheck do
     url :stable
@@ -12,23 +12,30 @@ class Zk < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "8dcfeea647d1c853a88db6aca94bd52bce46e25e0f7f02c8b06a1e56d0977137"
-    sha256 cellar: :any,                 arm64_sequoia: "dd10021c186a3888dfe0e160efa44871073b8c3d84b576c0315e34230425868b"
-    sha256 cellar: :any,                 arm64_sonoma:  "574126a345693003d690cabb40e5fe1e2ea0bac2980e2a2a1538a307c45b33cc"
-    sha256 cellar: :any,                 sonoma:        "c7ac813e8998a93474c1810e88ac21951fdc0287b46dda3683806ca2d61feb45"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a4e8d88d343e2003fb8fe1968a6221b5f8e30faaae00e3560841737b0bd09fb3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fa97855d2b7197753f4096ccb3a358b37503bebf031fca8d59e2df663f8fa1ae"
+    rebuild 1
+    manifest_sha256 "adeb5ce45a1c0f2a7698b03c9c7da49578af8b21bf9c8bc5cf0e362b859e3d83"
+    sha256 cellar: :any, arm64_golden_gate: "17a307b11212fbbb7a5c189ba5ef1ae9bdc40b7482636dc14bd7ab59d7c19667"
+    sha256 cellar: :any, arm64_tahoe:       "a9262d927cd99f23408ba2e2c099790b6c85e88b439cfcfaefa386ac91833ee0"
+    sha256 cellar: :any, arm64_sequoia:     "1dc6aeee97969369c46a43c08003c0b700e0b892f049232114b6a96f6e19bf41"
+    sha256 cellar: :any, arm64_linux:       "15b415f05cd374d72d696f8dbc427952714604a7295246906d8e7e00da3bac27"
+    sha256 cellar: :any, x86_64_linux:      "6f294a27742322ff5c74023be48de9408dfd3517b09efa4d7b592f993f641f80"
   end
 
   depends_on "go" => :build
 
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   uses_from_macos "sqlite"
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["CGO_ENABLED"] = "1" if OS.linux? && Hardware::CPU.arm?
 
-    ldflags = "-s -w -X main.Version=#{version} -X main.Build=#{tap.user}"
+    ldflags = "-X main.Version=#{version} -X main.Build=#{tap.user}"
     tags = %w[fts5 icu]
     system "go", "build", *std_go_args(ldflags:, tags:)
   end

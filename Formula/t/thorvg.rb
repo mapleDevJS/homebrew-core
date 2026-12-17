@@ -1,8 +1,8 @@
 class Thorvg < Formula
   desc "Lightweight portable library used for drawing vector-based scenes and animations"
   homepage "https://www.thorvg.org"
-  url "https://github.com/thorvg/thorvg/archive/refs/tags/v1.0.3.tar.gz"
-  sha256 "96bd73c9b3f063251404609757301197d63b6a75e22c1527889dcaab3d5827a0"
+  url "https://github.com/thorvg/thorvg/archive/refs/tags/v1.1.4.tar.gz"
+  sha256 "efd8162187992d2ab33851a6da1668f05e2b5e725b307b344d2c1bdff44d7b0d"
   license "MIT"
   head "https://github.com/thorvg/thorvg.git", branch: "main"
 
@@ -12,12 +12,12 @@ class Thorvg < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "583bb154cb978b9edd2613e87f64f58ea4973b6e0f0d45cc4f1646b01284f116"
-    sha256 cellar: :any,                 arm64_sequoia: "72f961c070fc684a9fa5976546a9ae1b7ef841b8b2f1834514672204710f1228"
-    sha256 cellar: :any,                 arm64_sonoma:  "8f2c259325553de0ffd82322a7058fbd6481dc0fcf9de4b63ceceea7d60a2d11"
-    sha256 cellar: :any,                 sonoma:        "5cf3161e437f92d33f25f85985ca1507d2ce6b75fdaf25bb18199403f1f9b0a3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "23ac4c4a42374bd90f47138bc6f23bf479205a8c5696c331f54fc9e65808c06c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "d843c600d7c3a4fd2db35cc50e85ec4f3caa0779485d15ab3270421f4fbfa332"
+    manifest_sha256 "2fda5b875d3e0ad02bc3054ac955ac35b00e7154f4b0f4bc6416ec5d404b3124"
+    sha256 cellar: :any, arm64_golden_gate: "0d8799fed957880c650e10837b47afc2687974f9c90d7a45aa1ef81210cbd36b"
+    sha256 cellar: :any, arm64_tahoe:       "78f29ade5ee049a38ca9a6e5a2c425734075c183abeb2368d953297f5d2227a5"
+    sha256 cellar: :any, arm64_sequoia:     "fafd4c44bdbddbc15725290560bc609927dbaa5b6a74fee20b271b2af7d9865e"
+    sha256 cellar: :any, arm64_linux:       "0b70bed6853bc1225fcedd4f078c46fcfed6192b7400225074c8aa6833a782d7"
+    sha256 cellar: :any, x86_64_linux:      "291698169504b231d92df0ce822d54ce69313993bbb8f3345698c4453ec232a6"
   end
 
   depends_on "meson" => :build
@@ -28,9 +28,11 @@ class Thorvg < Formula
     depends_on "libomp"
   end
 
+  deny_network_access!
+
   def install
     args = %w[
-      -Dengines=sw
+      -Dengines=cpu
       -Dloaders=all
       -Dsavers=all
       -Dbindings=capi

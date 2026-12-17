@@ -1,19 +1,19 @@
 class Guile < Formula
   desc "GNU Ubiquitous Intelligent Language for Extensions"
   homepage "https://www.gnu.org/software/guile/"
-  url "https://ftpmirror.gnu.org/gnu/guile/guile-3.0.11.tar.xz"
-  mirror "https://ftp.gnu.org/gnu/guile/guile-3.0.11.tar.xz"
-  sha256 "818c79d236657a7fa96fb364137cc7b41b3bdee0d65c6174ca03769559579460"
+  url "https://ftpmirror.gnu.org/guile/guile-3.0.12.tar.xz"
+  mirror "https://ftp.gnu.org/gnu/guile/guile-3.0.12.tar.xz"
+  sha256 "3054cf7d383eb94c3e197e0cfb1389c3da07d2259a918a4166eb257badba5359"
   license "LGPL-3.0-or-later"
   compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "badcd01f64dd30d067e31fa2658b3d12760c13b897616200c6e6154e946b3515"
-    sha256 arm64_sequoia: "2dec620b6eaf36a87eff83f35bf926145cc8ae8067b0d5469570c4f09bbe4ace"
-    sha256 arm64_sonoma:  "efd9a224d852b9378594099290cb21e973c92404bf4f24835e7167b51e3055ed"
-    sha256 sonoma:        "253c9d486cccc6e6a9447c484625f7498329cbf16a7c0f28c7beafdd66a24b5a"
-    sha256 arm64_linux:   "e9277ab2de50eec2a837d1d0d51456bff3a47737e787e7966df1220ba2b24b74"
-    sha256 x86_64_linux:  "be5c49d28eb86b89484e9a5dc33dc4097d9af484b67bde26aae77bf5841771b9"
+    manifest_sha256 "7ecba784272b520e1ea5a0177bb8edb199ecaab3c39ae0749878200d530aa0d7"
+    sha256 arm64_golden_gate: "d9961dd7ff57d10025a663d5edc81bbe443a944c9eb0d0357e60c7f5953e2eb1"
+    sha256 arm64_tahoe:       "9094414aeaad5518fb86a166b29337082b124bd67cab7d835f774e665198d1cb"
+    sha256 arm64_sequoia:     "c5ed470afe2a42dac0640e1d4a7e0cd34a1a06b3b4b7d107d12ed3b49687331f"
+    sha256 arm64_linux:       "0a7fc2c10bae767949bb3c99af232b0e633fb0c8847123a6de33ea16e9ff37e9"
+    sha256 x86_64_linux:      "b7e7e43ec65a494d994073078b4bf24c954ea5a9f2ec8836d5ac2741b118bb4c"
   end
 
   head do
@@ -41,18 +41,20 @@ class Guile < Formula
   uses_from_macos "libffi"
   uses_from_macos "libxcrypt"
 
+  deny_network_access!
+
   def install
     # So we can find libraries with (dlopen).
     ENV.append "LDFLAGS", "-Wl,-rpath,#{HOMEBREW_PREFIX}/lib"
 
     # Avoid superenv shim
-    inreplace "meta/guile-config.in", "@PKG_CONFIG@", Formula["pkgconf"].opt_bin/"pkg-config"
+    inreplace "meta/guile-config.in", "@PKG_CONFIG@", formula_opt_bin("pkgconf")/"pkg-config"
 
     system "./autogen.sh" unless build.stable?
 
     system "./configure", "--disable-nls",
-                          "--with-libreadline-prefix=#{Formula["readline"].opt_prefix}",
-                          "--with-libgmp-prefix=#{Formula["gmp"].opt_prefix}",
+                          "--with-libreadline-prefix=#{formula_opt_prefix("readline")}",
+                          "--with-libgmp-prefix=#{formula_opt_prefix("gmp")}",
                           *std_configure_args
     system "make", "install"
 
@@ -66,18 +68,17 @@ class Guile < Formula
     # Homebrew automatically removing Cellar paths from .pc files in favour
     # of opt_prefix usage everywhere.
     inreplace lib/"pkgconfig/guile-3.0.pc" do |s|
-      s.gsub! Formula["bdw-gc"].prefix.realpath, Formula["bdw-gc"].opt_prefix
-      s.gsub! Formula["libffi"].prefix.realpath, Formula["libffi"].opt_prefix unless OS.mac?
+      s.gsub! Formula["bdw-gc"].prefix.realpath, formula_opt_prefix("bdw-gc")
+      s.gsub! Formula["libffi"].prefix.realpath, formula_opt_prefix("libffi") unless OS.mac?
     end
 
     (share/"gdb/auto-load").install Dir["#{lib}/*-gdb.scm"]
   end
 
-  def post_install
-    # Create directories so installed modules can create links inside.
-    (HOMEBREW_PREFIX/"lib/guile/3.0/site-ccache").mkpath
-    (HOMEBREW_PREFIX/"lib/guile/3.0/extensions").mkpath
-    (HOMEBREW_PREFIX/"share/guile/site/3.0").mkpath
+  post_install_steps do
+    mkdir_p "{{HOMEBREW_PREFIX}}/lib/guile/3.0/site-ccache"
+    mkdir_p "{{HOMEBREW_PREFIX}}/lib/guile/3.0/extensions"
+    mkdir_p "{{HOMEBREW_PREFIX}}/share/guile/site/3.0"
   end
 
   def caveats

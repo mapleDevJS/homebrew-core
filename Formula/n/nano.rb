@@ -1,8 +1,8 @@
 class Nano < Formula
   desc "Free (GNU) replacement for the Pico text editor"
   homepage "https://www.nano-editor.org/"
-  url "https://www.nano-editor.org/dist/v8/nano-8.7.1.tar.xz"
-  sha256 "76f0dcb248f2e2f1251d4ecd20fd30fb400a360a3a37c6c340e0a52c2d1cdedf"
+  url "https://www.nano-editor.org/dist/v9/nano-9.4.tar.xz"
+  sha256 "f3b688f50d7458cd6cfcea1200a8dad7405fe92da7036200eb7ecf42480c99be"
   license "GPL-3.0-or-later"
 
   livecheck do
@@ -11,12 +11,25 @@ class Nano < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "035b76b35f03f3e8da0187d0a3858ba77989858b31557f1620239fe81377cc2f"
-    sha256 arm64_sequoia: "95fa0e3f88f5fd72c59c707c9482731a4903e4bfebb9db6ec01a96609d82ec34"
-    sha256 arm64_sonoma:  "509b102061e59a4b04bfdbfd01bf29b59796a03a7eef5e8d29cee766f7532c77"
-    sha256 sonoma:        "3a3bf0c2345b449c94843d0413227b3445df31b065ee8558df467a4ae627dbaf"
-    sha256 arm64_linux:   "cea02dc07e9b0311fea704cd84e75c32cfd103076caf80cb2b63b3771b68cd3c"
-    sha256 x86_64_linux:  "a0fb3781c74d1a8672c5465b490b0062deba3043421dd344f98d1d9b5175c01c"
+    manifest_sha256 "2b0273199626fdaccd4ca33d21e8afc55e0129ac18a23bbd0b239582a430f322"
+    sha256 arm64_golden_gate: "98ecf5bf6c253ffb196afa1d2d339e1e4eca6f1b185c2243cd5d5492a6980e93"
+    sha256 arm64_tahoe:       "87e35cea140dcc16bed4876aba641920c8fee2491f5664ba6286410b7ba1b332"
+    sha256 arm64_sequoia:     "7a854c68f7480f71053554de355285b3d8176450981df17991081986987fde96"
+    sha256 arm64_linux:       "6ca0391d6e2455b7c0159b561fc2a3456d36a320a76541e1d74aa41348ebea6a"
+    sha256 x86_64_linux:      "b345c16e8f0b728008d948c10412d596c6bbccaa4fa2050c71b115cd07c55c35"
+  end
+
+  head do
+    url "https://git.savannah.gnu.org/git/nano.git", branch: "master"
+
+    depends_on "autoconf" => :build
+    depends_on "automake" => :build
+    depends_on "groff" => :build
+    depends_on "texinfo" => :build
+
+    on_linux do
+      depends_on "gettext" => :build
+    end
   end
 
   depends_on "pkgconf" => :build
@@ -30,7 +43,10 @@ class Nano < Formula
     depends_on "libmagic"
   end
 
+  deny_network_access!
+
   def install
+    system "./autogen.sh" if build.head?
     system "./configure", "--enable-color",
                           "--enable-extra",
                           "--enable-multibuffer",
@@ -39,7 +55,27 @@ class Nano < Formula
                           "--sysconfdir=#{etc}",
                           *std_configure_args
     system "make", "install"
+
+    # Replace versioned paths from `sample.nanorc`
+    brew_pkgshare = HOMEBREW_PREFIX/"share"/name
+    inreplace "doc/sample.nanorc", pkgshare, brew_pkgshare
+    # Copy sample so we can install a default configuration in `etc` as well
+    cp "doc/sample.nanorc", "nanorc"
     doc.install "doc/sample.nanorc"
+
+    # Enable syntax highlighting files (including extras) by default
+    pkgshare.install Dir[pkgshare/"extra/*"]
+    inreplace "nanorc", %r{^# (include #{brew_pkgshare}/\*\.nanorc)$}o, "\\1"
+    etc.install "nanorc"
+  end
+
+  def caveats
+    <<~EOS
+      A sample configuration file is available at
+        #{HOMEBREW_PREFIX}/share/doc/#{name}/sample.nanorc
+
+      See `man nanorc` for more information.
+    EOS
   end
 
   test do

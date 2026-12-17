@@ -1,11 +1,13 @@
 class FfmpegFull < Formula
   desc "Play, record, convert, and stream many audio and video codecs"
   homepage "https://ffmpeg.org/"
-  url "https://ffmpeg.org/releases/ffmpeg-8.1.tar.xz"
-  sha256 "b072aed6871998cce9b36e7774033105ca29e33632be5b6347f3206898e0756a"
+  url "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz"
+  sha256 "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433"
   # None of these parts are used by default, you have to explicitly pass `--enable-gpl`
   # to configure to activate them. In this case, FFmpeg's license changes to GPL v2+.
-  license "GPL-2.0-or-later"
+  # Passing `--enable-version3` changes the license to GPL v3+.
+  license "GPL-3.0-or-later"
+  revision 1
   head "https://github.com/FFmpeg/FFmpeg.git", branch: "master"
 
   livecheck do
@@ -13,13 +15,12 @@ class FfmpegFull < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "a682623c2212746be339ecba18fd6f889de4ae9ed9b198d4a165fba7fc975dbc"
-    sha256 arm64_sequoia: "87c11a185968cf36f74231461c89c99e5190ea8f0e545a63c8d58e9e2b48aef5"
-    sha256 arm64_sonoma:  "ac21c7686e4d4b0f1f4bd838140b04eabd972106337d57210c57957b5943ed07"
-    sha256 sonoma:        "d06b9e91cd44842c21d4dafa2e2695c208052c9ab4ede50baf7d2a95848c3bb0"
-    sha256 arm64_linux:   "67f69ca1409acc4fa707205bbdb5220ab6d9c56d2dc6b91bc54b11b44e446be0"
-    sha256 x86_64_linux:  "a97e9104ceb0a4fdb81fb817816d63642431b0ff450741eb8ba1c5879b106ffa"
+    manifest_sha256 "3e1cccddfd5965111bbe28342413b9f8880dc3f853f468cb18f034988a875ce5"
+    sha256 arm64_golden_gate: "0ce842f2f92b8636a2dd55da14dd040c48a354d975fedbaf9128db3a037a05f7"
+    sha256 arm64_tahoe:       "e07501f16094bc37fa672a178c02183528d16632f168c4ec02c2cf9aa004647d"
+    sha256 arm64_sequoia:     "48297ed1575aab624a9eea842cbe1b7b9e4c20603059bd92f8b6083a6ef39301"
+    sha256 arm64_linux:       "d967364d7de7de3a095a5c40be09ac5baeb39e00203b9a882d5726574c44e4dc"
+    sha256 x86_64_linux:      "fc565ebb9dd99b3bf33edaaaac233de68bab0ccccc4576aaa4a96ca21ccf1d76"
   end
 
   keg_only :versioned_formula
@@ -51,9 +52,10 @@ class FfmpegFull < Formula
   depends_on "opencore-amr"
   depends_on "openjpeg"
   depends_on "opus"
+  depends_on "qrencode"
   depends_on "rav1e"
   depends_on "rubberband"
-  depends_on "sdl2"
+  depends_on "sdl2-compat"
   depends_on "snappy"
   depends_on "speex"
   depends_on "srt"
@@ -61,7 +63,7 @@ class FfmpegFull < Formula
   depends_on "tesseract"
   depends_on "theora"
   depends_on "webp"
-  depends_on "whisper-cpp"
+  depends_on "whisper.cpp"
   depends_on "x264"
   depends_on "x265"
   depends_on "xvid"
@@ -89,6 +91,8 @@ class FfmpegFull < Formula
     depends_on "nasm" => :build
   end
 
+  deny_network_access!
+
   def install
     # The new linker leads to duplicate symbol issue https://github.com/homebrew-ffmpeg/homebrew-ffmpeg/issues/140
     ENV.append "LDFLAGS", "-Wl,-ld_classic" if DevelopmentTools.ld64_version.between?("1015.7", "1022.1")
@@ -113,6 +117,7 @@ class FfmpegFull < Formula
       --enable-libmp3lame
       --enable-libopus
       --enable-libplacebo
+      --enable-libqrencode
       --enable-librav1e
       --enable-librist
       --enable-librubberband

@@ -1,22 +1,29 @@
 class ContentfulCli < Formula
   desc "Contentful command-line tools"
   homepage "https://github.com/contentful/contentful-cli"
-  url "https://registry.npmjs.org/contentful-cli/-/contentful-cli-3.10.4.tgz"
-  sha256 "344fe681d86b8eb7d2819c8ae2b2bc0e20bc0537a001fb3f5f86c3eee83481ed"
+  url "https://registry.npmjs.org/contentful-cli/-/contentful-cli-4.0.20.tgz"
+  sha256 "a98641e789a91950817ddadeb506c907250cf1cc307055140f67af37099bf977"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bfdb1185770b116b4915e8365a0769629984ef05d74fc864de74feea807345d2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "bfdb1185770b116b4915e8365a0769629984ef05d74fc864de74feea807345d2"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bfdb1185770b116b4915e8365a0769629984ef05d74fc864de74feea807345d2"
-    sha256 cellar: :any_skip_relocation, sonoma:        "bfdb1185770b116b4915e8365a0769629984ef05d74fc864de74feea807345d2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bfdb1185770b116b4915e8365a0769629984ef05d74fc864de74feea807345d2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "038db71da32617a0851b68acb73576a38a1edec88f41d36d9261c592ac5aaf56"
+    manifest_sha256 "998d476cc2ea5181eba6416cc9580b0a40c6ca062aaedd8ae831b2aecec4ed17"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5785384f2cd7b7eb455fbf6a5707668f03dd7f6e28e3c738ceb14927255b1c72"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5785384f2cd7b7eb455fbf6a5707668f03dd7f6e28e3c738ceb14927255b1c72"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "5785384f2cd7b7eb455fbf6a5707668f03dd7f6e28e3c738ceb14927255b1c72"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "5785384f2cd7b7eb455fbf6a5707668f03dd7f6e28e3c738ceb14927255b1c72"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "55d9f7ac68402eaddec341caff2b978bc91c2c6afb068386dacdf82aa90b7c46"
   end
 
   depends_on "node"
 
+  allow_network_access! :build
+
   def install
+    # The npm release is already transpiled; do not install its native build-only compiler.
+    package_json = JSON.parse((buildpath/"package.json").read)
+    package_json.fetch("dependencies").delete("typescript")
+    (buildpath/"package.json").atomic_write(JSON.generate(package_json))
+
     system "npm", "install", *std_npm_args
     bin.install_symlink libexec.glob("bin/*")
   end

@@ -1,21 +1,23 @@
 class Jhipster < Formula
   desc "Generate, develop and deploy Spring Boot + Angular/React applications"
   homepage "https://www.jhipster.tech/"
-  url "https://registry.npmjs.org/generator-jhipster/-/generator-jhipster-9.0.0.tgz"
-  sha256 "3785dd5302ca1b3ef10dd061d51320220b0b67effa5d8ba340c133d66c2c887f"
+  url "https://registry.npmjs.org/generator-jhipster/-/generator-jhipster-9.5.0.tgz"
+  sha256 "64dcdae805fe39194b735f9dc14a5f4f8094a4e15c2d9d8c63bcd3619efb6fae"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "ad22b413db1ecfc25d480d6dd863620bfaebafa9521dfee771231facf3e9f078"
-    sha256 cellar: :any,                 arm64_sequoia: "dbeaeebbe81a851ba31a2e77f23610f363248814bb753d805cc957e71bc86520"
-    sha256 cellar: :any,                 arm64_sonoma:  "dbeaeebbe81a851ba31a2e77f23610f363248814bb753d805cc957e71bc86520"
-    sha256 cellar: :any,                 sonoma:        "c296567cda4ebc31a69aafe7039b2982e952ec8b4ef43fdf357f964239b383da"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7d68bd3f1cfcc119ec15b790a978a3c71a11d4125e4236dcde02b693043a4acd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3de941726eedc92628ddea5d8fabc695dc92aea0065129e822edf6d799b9a8ed"
+    manifest_sha256 "62af082b65f724ad5df69c5c23632cd995e6c737a2052615fedc3e95654c3e99"
+    sha256 cellar: :any,                 arm64_golden_gate: "5eb4e6e9fed211ac451ff0876ad528945997e752ea2996bbd88b1302432b83ef"
+    sha256 cellar: :any,                 arm64_tahoe:       "5eb4e6e9fed211ac451ff0876ad528945997e752ea2996bbd88b1302432b83ef"
+    sha256 cellar: :any,                 arm64_sequoia:     "5eb4e6e9fed211ac451ff0876ad528945997e752ea2996bbd88b1302432b83ef"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "dc7955dfd2eb00316207b590338a3211c73ac95f74caaba2f56580878459496c"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "d869e66b2203d295e6f685a80de66421073e29dd73756f6ff477342d067df0a6"
   end
 
   depends_on "node"
   depends_on "openjdk"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args

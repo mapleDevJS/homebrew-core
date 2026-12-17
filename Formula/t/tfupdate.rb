@@ -1,24 +1,30 @@
 class Tfupdate < Formula
   desc "Update version constraints in your Terraform configurations"
   homepage "https://github.com/minamijoyo/tfupdate"
-  url "https://github.com/minamijoyo/tfupdate/archive/refs/tags/v0.9.3.tar.gz"
-  sha256 "282c5d0cb02d5bc43a4f0e7093e3ddc65ee04acf45ba9d47ec7bafbee19f7208"
+  url "https://github.com/minamijoyo/tfupdate/archive/refs/tags/v0.10.3.tar.gz"
+  sha256 "66d0aebdbd41c82d39edb6f2b241bb194fe7a03c162a555c6baa8f8ab7c794f6"
   license "MIT"
   head "https://github.com/minamijoyo/tfupdate.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3c014bd0a204f53e02c5fe523946bdd4d07174e70e9ac7bc2588d82aabb9f81c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3c014bd0a204f53e02c5fe523946bdd4d07174e70e9ac7bc2588d82aabb9f81c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3c014bd0a204f53e02c5fe523946bdd4d07174e70e9ac7bc2588d82aabb9f81c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b185c8075fdef935fee97a4a8b6e1ff5496839938c06584b96ef43e225ca2975"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f044c85acf28eb8fb06622077ecb325c6fb0393b5a72411ecfac32817ffe7b6a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5f1aa6f6d8ffe595cd9878f3ad9d269f293631e2b6aa9c08e3661095e3a29e8a"
+    manifest_sha256 "1adc58a0c17de6f04fbad4cee62d5f364f3b5e30a49faf8e2aacf984b70aba86"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1a60c2d0662fad98e211810f06420391d9135f71e0500300235ce3ce02066cba"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1a60c2d0662fad98e211810f06420391d9135f71e0500300235ce3ce02066cba"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1a60c2d0662fad98e211810f06420391d9135f71e0500300235ce3ce02066cba"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "c30a1b75e3c10f15ba647c050403f0ccba41a4b3c7bfaff2d35eae262e50015f"
+    sha256 cellar: :any,                 x86_64_linux:      "92c4bdd089aceb6d70167eea5000d87bc0481958a9b805b315180ca2ad0c034a"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
   end
 
   test do

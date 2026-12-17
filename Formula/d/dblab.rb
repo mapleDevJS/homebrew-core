@@ -1,24 +1,30 @@
 class Dblab < Formula
   desc "Database client every command-line junkie deserves"
   homepage "https://dblab.app/"
-  url "https://github.com/danvergara/dblab/archive/refs/tags/v0.36.0.tar.gz"
-  sha256 "018a57c155fc55cd79ed1fb07879b1eb4f12b408ab666d96e1e52aaa4a65c449"
+  url "https://github.com/danvergara/dblab/archive/refs/tags/v0.55.3.tar.gz"
+  sha256 "525bbfa80bf3a19584bb3850ba1cbd6ab13c89a3e893b3f760e04b9e5ee385ba"
   license "MIT"
   head "https://github.com/danvergara/dblab.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "a38d55b0f6a00773e1e201473f6593c167897a7eb49782feca06dd26b1f73bf9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0d970dcbd58e3d714521c4b7dd8207e2736f9e3d144edb637a2ec1c383e9c37a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "924e6e70d46ec80a4a11f605488d01c63de7ce50bf1cd1d273e49bcdde86d097"
-    sha256 cellar: :any_skip_relocation, sonoma:        "09bb5a7f8c2bfaae02026ab88fe6b901266aea21b985ea254f3a4dd0403f6c6a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1fae0d7a7e6c7d5865aa5a5859ac2fc673aa675437103f0917d04425352f9e15"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "9086cad1ab385ba18aed6c14960d1174bdabb07cfd3b9fdf64dd6dc092cdafef"
+    manifest_sha256 "b30203f7d4c8ae3f260cc96f5a6b7b1a6738e8d8dbb3dc83f4584caeadd7475c"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "74c31d2dbd84b05df21f4c6bd41c22d6bb7a893bf0ecf239c74e010deb244662"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "74c31d2dbd84b05df21f4c6bd41c22d6bb7a893bf0ecf239c74e010deb244662"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "74c31d2dbd84b05df21f4c6bd41c22d6bb7a893bf0ecf239c74e010deb244662"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "f29a4d576ca1d62dec7ea54bcd66fa977d9031b6affeed0e55488581221927f6"
+    sha256 cellar: :any,                 x86_64_linux:      "134fa2d36138e7fdc96cd242d16ebb4a939dfc273443ed86b641b2aaa72bb9a1"
   end
 
   depends_on "go" => :build
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.version=#{version}")
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}")
 
     generate_completions_from_executable(bin/"dblab", shell_parameter_format: :cobra)
   end

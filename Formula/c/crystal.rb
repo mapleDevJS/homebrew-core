@@ -2,22 +2,15 @@ class Crystal < Formula
   desc "Fast and statically typed, compiled language with Ruby-like syntax"
   homepage "https://crystal-lang.org/"
   license "Apache-2.0"
-  revision 1
-  compatibility_version 1
+  compatibility_version 2
 
   stable do
-    url "https://github.com/crystal-lang/crystal/archive/refs/tags/1.19.1.tar.gz"
-    sha256 "2f9cfaa6bdc872f6e89d483cfe474f35232e5dd4a33dcc05ec69e5fadb2b0257"
+    url "https://github.com/crystal-lang/crystal/archive/refs/tags/1.22.3.tar.gz"
+    sha256 "90f2613cc004d5734fe0a0364c3fcac3918e3a50e357ae33bdcb506ac44fcbb1"
 
     resource "shards" do
       url "https://github.com/crystal-lang/shards/archive/refs/tags/v0.20.0.tar.gz"
       sha256 "8655b87761016409e4411056e350b24e7fe79eae3f227b3354b181a03f14d5da"
-    end
-
-    # Backport support for LLVM 22
-    patch do
-      url "https://github.com/crystal-lang/crystal/commit/710d9a5eabd99a23534aa9c9cfde8e1c119d8730.patch?full_index=1"
-      sha256 "e9a8c66d2de582cf85f4ff713592cd58a2e772cc8764857fab74aa2a57cd44bb"
     end
   end
 
@@ -27,13 +20,12 @@ class Crystal < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "71da2d965964a9281cd93b2e5c4f3bc5050fa7fa51edfc2fb13f1c68d3e6a506"
-    sha256 cellar: :any,                 arm64_sequoia: "f0c5846d6ad69929d02e1c847dd626b9a3bdbc3d51859bfc242795ae0324cc8b"
-    sha256 cellar: :any,                 arm64_sonoma:  "d3fe185ad8dae9a1981575f058c4901b0aadb752ca39b58a798197ade8129dfd"
-    sha256 cellar: :any,                 sonoma:        "a71f7db6b80c4d581eba51666ea1be16f10802c94e6d9af0093a464f3dc8af82"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ef978bbc693bcf53d4294cff658ef5019648a10b09b7966a50e1fc2c4e319215"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "50bdb6726fba33f256ea2f0df7b3adffe7d64b6328b06c2342bd72ee858f0fea"
+    manifest_sha256 "87913be9540b0ea19a91fbaf07d31413b7463a35dee6393a219a6d0a4c190427"
+    sha256 cellar: :any, arm64_golden_gate: "2d2b742e54aa21abd3acb19669bdbc52a12cac4e7cee479a195cdb69960d1672"
+    sha256 cellar: :any, arm64_tahoe:       "1d9aed5f46f637057e04026bf4331402b3a8406cd66198eedc0a736c247d857f"
+    sha256 cellar: :any, arm64_sequoia:     "7cf4b191e1b38bf62c3d8ae1f93b6f4838dba329dc27cb0eb059e9882529e1d3"
+    sha256 cellar: :any, arm64_linux:       "1f4f5ef69c09be80182b8330a7331893b1f573cb02f89b823ca5eca4b560863f"
+    sha256 cellar: :any, x86_64_linux:      "5d71df3162571f5441b6f99c875ddd173c925cf60e30697e954c92963ed669f0"
   end
 
   head do
@@ -44,11 +36,12 @@ class Crystal < Formula
     end
   end
 
+  depends_on "asciidoctor" => :build
   depends_on "bdw-gc"
   depends_on "gmp" => :no_linkage # std uses it but it's not linked
   depends_on "libyaml"
   depends_on "llvm"
-  depends_on "openssl@3" # std uses it but it's not linked
+  depends_on "openssl@4" # std uses it but it's not linked
   depends_on "pcre2"
   depends_on "pkgconf" # @[Link] will use pkg-config if available
 
@@ -89,23 +82,19 @@ class Crystal < Formula
     end
   end
 
-  # Check version in `shard.lock` in shards repo.
-  resource "molinillo" do
-    url "https://github.com/crystal-lang/crystal-molinillo/archive/refs/tags/v0.2.0.tar.gz"
-    sha256 "e231cf2411a6a11a1538983c7fb52b19e650acc3338bd3cdf6fdb13d6463861a"
-  end
+  deny_network_access!
 
   def install
-    llvm = deps.find { |dep| dep.name.match?(/^llvm(@\d+)?$/) }
-               .to_formula
     non_keg_only_runtime_deps = deps.filter_map { |dep| dep.to_formula unless dep.build? }
                                     .reject(&:keg_only?)
 
     resource("boot").stage "boot"
     ENV.append_path "PATH", "boot/bin"
-    ENV["LLVM_CONFIG"] = llvm.opt_bin/"llvm-config"
+    ENV["LLVM_CONFIG"] = dep("llvm").opt_bin/"llvm-config"
     ENV["CRYSTAL_LIBRARY_PATH"] = ENV["HOMEBREW_LIBRARY_PATHS"]
-    ENV.append_path "CRYSTAL_LIBRARY_PATH", MacOS.sdk_path_if_needed/"usr/lib" if OS.mac? && MacOS.sdk_path_if_needed
+    if OS.mac? && (sdk_path = MacOS.sdk_path)
+      ENV.append_path "CRYSTAL_LIBRARY_PATH", sdk_path/"usr/lib"
+    end
     non_keg_only_runtime_deps.each do |dep|
       # Our just built `crystal` won't link with some dependents (e.g. `bdw-gc`, `libevent`)
       # unless they're explicitly added to `CRYSTAL_LIBRARY_PATH`. The keg-only dependencies
@@ -132,18 +121,10 @@ class Crystal < Formula
     (buildpath/".build").mkpath
     system "make", "deps"
     system "make", "crystal", *crystal_build_opts
+    system "make", "man/crystal.1"
 
     # Build shards (with recently built crystal)
     resource("shards").stage do
-      require "yaml"
-
-      shard_lock = YAML.load_file("shard.lock")
-      required_molinillo_version = shard_lock.dig("shards", "molinillo", "version")
-      available_molinillo_version = resource("molinillo").version.to_s
-      odie "`molinillo` resource is outdated!" if required_molinillo_version != available_molinillo_version
-
-      resource("molinillo").stage "lib/molinillo"
-
       shards_build_opts = release_flags + [
         "CRYSTAL=#{buildpath}/bin/crystal",
         "SHARDS=false",

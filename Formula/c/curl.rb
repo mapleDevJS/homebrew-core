@@ -2,11 +2,11 @@ class Curl < Formula
   desc "Get a file from an HTTP, HTTPS or FTP server"
   homepage "https://curl.se"
   # Don't forget to update both instances of the version in the GitHub mirror URL.
-  url "https://curl.se/download/curl-8.19.0.tar.bz2"
-  mirror "https://github.com/curl/curl/releases/download/curl-8_19_0/curl-8.19.0.tar.bz2"
-  mirror "http://fresh-center.net/linux/www/curl-8.19.0.tar.bz2"
-  mirror "http://fresh-center.net/linux/www/legacy/curl-8.19.0.tar.bz2"
-  sha256 "eba3230c1b659211a7afa0fbf475978cbf99c412e4d72d9aa92d020c460742d4"
+  url "https://curl.se/download/curl-8.24.0.tar.bz2"
+  mirror "https://github.com/curl/curl/releases/download/curl-8_24_0/curl-8.24.0.tar.bz2"
+  mirror "http://fresh-center.net/linux/www/curl-8.24.0.tar.bz2"
+  mirror "http://fresh-center.net/linux/www/legacy/curl-8.24.0.tar.bz2"
+  sha256 "ceb3210eb2fb7b7fe7f461fb128da4eb7e71214717d7418ecfd01149041e7822"
   license "curl"
   compatibility_version 1
 
@@ -16,12 +16,12 @@ class Curl < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "22a5da2b96dba56d222c6003d7b3add442b7da85b5fd6c4fe95299d3a4568b3f"
-    sha256 cellar: :any,                 arm64_sequoia: "b41905deb0ce0cd0e164af725e747d2e968cc67bcc0dfa61dbd67e69bc5f8959"
-    sha256 cellar: :any,                 arm64_sonoma:  "e51e0fef9c8c8ff821f9af07c5a055801836ead9bc6de1c88d3c9a01e0cb4117"
-    sha256 cellar: :any,                 sonoma:        "e93bbb5c8a803427c63f9842d42e4d6cda82b51c4d3af345574c15f77541250e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "13b26e6b4e2a6df75c7d427fb4149683514772e37064fcdbede143372ab24852"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "29ef3f57ed1a8cba8c2689cc8a8ca097908c40d17d4c899e16acfa95ab899b93"
+    manifest_sha256 "c184bc1b00d896c3e667d5a01ef74f47edc718cdb65b528d22e633dffd266f12"
+    sha256 cellar: :any, arm64_golden_gate: "41db9dedba9ef5a861967fec67c80e82d6fcc6b38c6a68c85d9957491b829e85"
+    sha256 cellar: :any, arm64_tahoe:       "3a70383ebdb6e616d75167c96694c1ed497ce7eba11b811cfeee62360f12f5ab"
+    sha256 cellar: :any, arm64_sequoia:     "2a71236b6923700c42a788452b6d585c628f434b182b73b1f6a0f71c39615025"
+    sha256 cellar: :any, arm64_linux:       "1f3ad6651c7c28c727d344ba4003aa62bb6eb9e26c15098205e00264e685b6fd"
+    sha256 cellar: :any, x86_64_linux:      "2bf23f476ccc79b37ee749cf2f2c17aa8eb693e40e42137bed49fcd7cfcbb537"
   end
 
   head do
@@ -39,8 +39,9 @@ class Curl < Formula
   depends_on "libnghttp2"
   depends_on "libnghttp3"
   depends_on "libngtcp2"
+  depends_on "libpsl"
   depends_on "libssh2"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "zstd"
 
   uses_from_macos "krb5"
@@ -54,8 +55,12 @@ class Curl < Formula
     depends_on "zlib-ng-compat"
   end
 
+  # Test fetches remote URLs
+  allow_network_access! :test
+
   def install
-    tag_name = "curl-#{version.to_s.tr(".", "_")}"
+    archive_version = version.to_s.tr(".", "_")
+    tag_name = "curl-#{archive_version}"
     if build.stable? && stable.mirrors.grep(%r{\Ahttps?://(www\.)?github\.com/}).first.exclude?(tag_name)
       odie "Tag name #{tag_name} is not found in the GitHub mirror URL! " \
            "Please make sure the URL is correct."
@@ -66,9 +71,10 @@ class Curl < Formula
 
     system "autoreconf", "--force", "--install", "--verbose" if build.head?
 
+    openssl_prefix = dep("openssl").opt_prefix
     args = %W[
       --disable-silent-rules
-      --with-ssl=#{Formula["openssl@3"].opt_prefix}
+      --with-ssl=#{openssl_prefix}
       --without-ca-bundle
       --without-ca-path
       --with-ca-fallback
@@ -76,7 +82,7 @@ class Curl < Formula
       --with-libssh2
       --with-nghttp3
       --with-ngtcp2
-      --without-libpsl
+      --with-libpsl
       --with-zsh-functions-dir=#{zsh_completion}
       --with-fish-functions-dir=#{fish_completion}
     ]
@@ -87,7 +93,7 @@ class Curl < Formula
         --with-gssapi
       ]
     else
-      ["--with-gssapi=#{Formula["krb5"].opt_prefix}"]
+      ["--with-gssapi=#{formula_opt_prefix("krb5")}"]
     end
 
     args += if OS.mac? && MacOS.version >= :ventura
@@ -120,7 +126,7 @@ class Curl < Formula
 
     # Check dependencies linked correctly
     curl_features = shell_output("#{bin}/curl-config --features").split("\n")
-    %w[brotli GSS-API HTTP2 HTTP3 IDN libz SSL zstd].each do |feature|
+    %w[brotli GSS-API HTTP2 HTTP3 IDN libz PSL SSL zstd].each do |feature|
       assert_includes curl_features, feature
     end
     curl_protocols = shell_output("#{bin}/curl-config --protocols").split("\n")
@@ -133,7 +139,6 @@ class Curl < Formula
     assert_path_exists testpath/"certdata.txt"
 
     ENV["PKG_CONFIG_PATH"] = lib/"pkgconfig"
-    ENV.append_path "PKG_CONFIG_PATH", Formula["zlib-ng-compat"].lib/"pkgconfig" unless OS.mac?
     system "pkgconf", "--cflags", "libcurl"
   end
 end

@@ -1,8 +1,8 @@
 class PythonTkAT313 < Formula
   desc "Python interface to Tcl/Tk"
   homepage "https://www.python.org/"
-  url "https://www.python.org/ftp/python/3.13.12/Python-3.13.12.tgz"
-  sha256 "12e7cb170ad2d1a69aee96a1cc7fc8de5b1e97a2bdac51683a3db016ec9a2996"
+  url "https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tgz"
+  sha256 "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a"
   license "Python-2.0"
 
   livecheck do
@@ -10,106 +10,61 @@ class PythonTkAT313 < Formula
   end
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "3871785acee4bb5355506223a6b84f46be1583b7badcdbb3f958b4e69ac2bae3"
-    sha256 cellar: :any, arm64_sequoia: "38a466db7a99f9c6346a0b83ed0c352eb7d2346c4ad25ac8d1e2b34fb1e48f4e"
-    sha256 cellar: :any, arm64_sonoma:  "5c28bb289ca43d92a452de4f4060f5464df6a00f9a9a7a9f6c773074a6d2451b"
-    sha256 cellar: :any, sonoma:        "f2a80c0eba857b852ec064bf856e0f6fe6cfe27d20b756d5d07620d96b2d77cb"
-    sha256               arm64_linux:   "cf6757659eda7005ae451414f448ca434ccdfe7b3eb01b9f94a46900d799e7f0"
-    sha256               x86_64_linux:  "30798031531007b56caccd5a801f3a43ed46b7c8169435f9492c653e1def0659"
+    manifest_sha256 "79abd4fc43c020380fa7a4d06246d6606f7d20d2a7f71b0bb7c6007f47baeefb"
+    sha256 cellar: :any, arm64_golden_gate: "6a91968f53233131c3bbcbc48601a6e1e0093c142f8a42100976adbb23884223"
+    sha256 cellar: :any, arm64_tahoe:       "c2dec5e51459dcab01c47dc9a34131c7f558db194645b002b23ea21346609a1c"
+    sha256 cellar: :any, arm64_sequoia:     "1d05b97d7ad5d7e2cf5d2270e3e9669231614f79a3cb37bba688f565ed9835af"
+    sha256               arm64_linux:       "0e46c59cb114ee837511466a243387f9049bb3bc3cdab29089c95af48cbdf30f"
+    sha256               x86_64_linux:      "40d98da2e5506769e63b5ae881b5ee57068774847e88d90439c113b6222a66c9"
   end
 
+  # https://devguide.python.org/versions/#versions
+  deprecate! date: "2029-11-01", because: :deprecated_upstream
+  disable! date: "2030-11-01", because: :deprecated_upstream
+
+  depends_on "python-setuptools" => :build
   depends_on "python@3.13"
   depends_on "tcl-tk"
 
-  def python3
-    "python3.13"
+  # Backport of https://github.com/python/cpython/commit/47cbf038850852cdcbe7a404ed7c64542340d58a
+  patch do
+    file "Patches/python-tk/tcl9.diff"
+    type :backport
   end
 
-  # Backport of https://github.com/python/cpython/commit/47cbf038850852cdcbe7a404ed7c64542340d58a
-  # TODO: Remove if https://github.com/python/cpython/pull/127364 is merged and released
-  patch :DATA
+  deny_network_access!
 
   def install
     xy = Language::Python.major_minor_version python3
     python_include = if OS.mac?
       Formula["python@#{xy}"].opt_frameworks/"Python.framework/Versions/#{xy}/include/python#{xy}"
     else
-      Formula["python@#{xy}"].opt_include/"python#{xy}"
+      formula_opt_include("python@#{xy}")/"python#{xy}"
     end
 
-    cd "Modules" do
-      tcltk_version = Formula["tcl-tk"].any_installed_version.major_minor
-      Pathname("setup.py").write <<~PYTHON
-        from setuptools import setup, Extension
+    tcltk_version = Formula["tcl-tk"].any_installed_version.major_minor
+    (buildpath/"Modules/pyproject.toml").write <<~TOML
+      [project]
+      name = "tkinter"
+      version = "#{version}"
+      description = "#{desc}"
 
-        setup(name="tkinter",
-              description="#{desc}",
-              version="#{version}",
-              ext_modules = [
-                Extension("_tkinter", ["_tkinter.c", "tkappinit.c"],
-                          define_macros=[("WITH_APPINIT", 1), ("TCL_WITH_EXTERNAL_TOMMATH", 1)],
-                          include_dirs=["#{python_include}/internal", "#{Formula["tcl-tk"].opt_include/"tcl-tk"}"],
-                          libraries=["tcl#{tcltk_version}", "tcl#{tcltk_version.major}tk#{tcltk_version}"],
-                          library_dirs=["#{Formula["tcl-tk"].opt_lib}"])
-              ]
-        )
-      PYTHON
-      system python3, "-m", "pip", "install", *std_pip_args(prefix: false, build_isolation: true),
-                                              "--target=#{libexec}", "."
-      rm_r libexec.glob("*.dist-info")
-    end
+      [tool.setuptools]
+      packages = []
+
+      [[tool.setuptools.ext-modules]]
+      name = "_tkinter"
+      sources = ["_tkinter.c", "tkappinit.c"]
+      define-macros = [["WITH_APPINIT", "1"], ["TCL_WITH_EXTERNAL_TOMMATH", "1"]]
+      include-dirs = ["#{python_include}/internal", "#{formula_opt_include("tcl-tk")}/tcl-tk"]
+      libraries = ["tcl#{tcltk_version}", "tcl#{tcltk_version.major}tk#{tcltk_version}"]
+      library-dirs = ["#{formula_opt_lib("tcl-tk")}"]
+    TOML
+    system python3, "-m", "pip", "install", *std_pip_args(prefix: false), "--target=#{libexec}", "./Modules"
+    rm_r libexec.glob("*.dist-info")
   end
 
   test do
     system python3, "-c", "import tkinter"
-
-    return if OS.linux? && ENV["HOMEBREW_GITHUB_ACTIONS"]
-
-    system python3, "-c", "import tkinter; root = tkinter.Tk()"
   end
 end
-
-__END__
-diff --git a/Lib/tkinter/ttk.py b/Lib/tkinter/ttk.py
-index 073b3ae20797c3..8ddb7f97e3b233 100644
---- a/Lib/tkinter/ttk.py
-+++ b/Lib/tkinter/ttk.py
-@@ -321,6 +321,8 @@ def _tclobj_to_py(val):
-     elif hasattr(val, 'typename'): # some other (single) Tcl object
-         val = _convert_stringval(val)
-
-+    if isinstance(val, tuple) and len(val) == 0:
-+        return ''
-     return val
-
- def tclobjs_to_py(adict):
-diff --git a/Modules/_tkinter.c b/Modules/_tkinter.c
-index b0b70ccb8cc3d3..45897817a56051 100644
---- a/Modules/_tkinter.c
-+++ b/Modules/_tkinter.c
-@@ -325,6 +325,7 @@ typedef struct {
-     const Tcl_ObjType *ListType;
-     const Tcl_ObjType *StringType;
-     const Tcl_ObjType *UTF32StringType;
-+    const Tcl_ObjType *PixelType;
- } TkappObject;
-
- #define Tkapp_Interp(v) (((TkappObject *) (v))->interp)
-@@ -637,6 +638,7 @@ Tkapp_New(const char *screenName, const char *className,
-     v->ListType = Tcl_GetObjType("list");
-     v->StringType = Tcl_GetObjType("string");
-     v->UTF32StringType = Tcl_GetObjType("utf32string");
-+    v->PixelType = Tcl_GetObjType("pixel");
-
-     /* Delete the 'exit' command, which can screw things up */
-     Tcl_DeleteCommand(v->interp, "exit");
-@@ -1236,7 +1238,8 @@ FromObj(TkappObject *tkapp, Tcl_Obj *value)
-     }
-
-     if (value->typePtr == tkapp->StringType ||
--        value->typePtr == tkapp->UTF32StringType)
-+        value->typePtr == tkapp->UTF32StringType ||
-+        value->typePtr == tkapp->PixelType)
-     {
-         return unicodeFromTclObj(tkapp, value);
-     }

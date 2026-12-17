@@ -1,8 +1,8 @@
 class Libgit2AT18 < Formula
   desc "C library of Git core methods that is re-entrant and linkable"
   homepage "https://libgit2.org/"
-  url "https://github.com/libgit2/libgit2/archive/refs/tags/v1.8.5.tar.gz"
-  sha256 "ec70049b8af823b21032447f91a2274fd8d91c435ef326a533dff3824e21b27f"
+  url "https://github.com/libgit2/libgit2/archive/refs/tags/v1.8.8.tar.gz"
+  sha256 "7d7fda403c2ede8adc351332725e4ae0fa0aff55b41e30638cd9d03338f7e36f"
   license "GPL-2.0-only" => { with: "GCC-exception-2.0" }
 
   livecheck do
@@ -11,15 +11,12 @@ class Libgit2AT18 < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "906d5ccc5117c9e2c7273223571961fbc1942a61c652ed31f494f85423069af2"
-    sha256 cellar: :any,                 arm64_sequoia: "9a7f4f48320b87e7067589fb218d6edf9513f7ca9d522cbc2e119b002409ce8e"
-    sha256 cellar: :any,                 arm64_sonoma:  "b062e85c407f021ec8541b55c9f08787d665e61762f0834c29fee0fce2f2558d"
-    sha256 cellar: :any,                 tahoe:         "f13c93f8f111aa5b58366fae780223237438c3486be7481b4263bbad0a23dcee"
-    sha256 cellar: :any,                 sequoia:       "7e5064dbf31f18bf27010982d08f752bd478ebedd1377ed55fb262503f16a305"
-    sha256 cellar: :any,                 sonoma:        "b1175c63eaade8f8df89fbbe12a77f45d902c72566b3e6a14b977363b19a7b7c"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1feecd76d9334b09f4a24b69eb19af77910d1e1d5b83508ea115e3c63bb50d98"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3a03d39fce85a0f92345248fcdfff263023ee9eaf6a1b0103191d4302f5bddde"
+    manifest_sha256 "ad5595935bbde67bcf229a9758c3543ef29c416695f5532b48cbb0dfaba99041"
+    sha256 cellar: :any, arm64_golden_gate: "2e8a1012c6b9263de4cdc3a4eeae2d307428b7e02e2cf7ca895e7fe17cde0c3b"
+    sha256 cellar: :any, arm64_tahoe:       "7d7d7a8fc4119a2a8d024885d97aa1daa39dcea1354ecfb9689e82c2105f3295"
+    sha256 cellar: :any, arm64_sequoia:     "b36384aa79c34333cff0d23f0fb2284785edffc8b931795dda5a5fa11034bd4a"
+    sha256 cellar: :any, arm64_linux:       "bce9bbd31a69d84f00d6049cc4c39746167f450c37f2c275e6326a945eb4801b"
+    sha256 cellar: :any, x86_64_linux:      "620444c8645debc173cf4a81c00d6cffb5d607b6c66759002f93a392d87e0024"
   end
 
   keg_only :versioned_formula
@@ -29,10 +26,11 @@ class Libgit2AT18 < Formula
   depends_on "libssh2"
 
   on_linux do
-    depends_on "openssl@3" # Uses SecureTransport on macOS.
+    depends_on "openssl@4" # Uses SecureTransport on macOS.
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
   def install
     args = %w[-DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -DUSE_SSH=ON -DUSE_BUNDLED_ZLIB=OFF]
 

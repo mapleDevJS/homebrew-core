@@ -1,15 +1,18 @@
 class N8nMcp < Formula
   desc "MCP for Claude Desktop, Claude Code, Windsurf, Cursor to build n8n workflows"
   homepage "https://www.n8n-mcp.com/"
-  url "https://registry.npmjs.org/n8n-mcp/-/n8n-mcp-2.47.1.tgz"
-  sha256 "984a0c5661d3fa3f68c0ecc4886957102981dfd046c5c37fccd1ea7011a710b4"
+  url "https://registry.npmjs.org/n8n-mcp/-/n8n-mcp-2.107.0.tgz"
+  sha256 "b69376aefa24262e273a522d1290f573a77e7179b971ac99e90809475c937243"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "4952ca0b3ceba2353e85feffe69fd0df54712c1604566137ff3308cc236e7039"
+    manifest_sha256 "3a64968923f3f40c9929cd8d49939a65bc8df84a9574e8bfb2bb1c0f5a0abde4"
+    sha256 cellar: :any_skip_relocation, all: "4cb70ed052c5f51fd275e55aa7cd8573d1ff36299c57ddf3bcb7f8ce604fb1af"
   end
 
   depends_on "node"
+
+  allow_network_access! :build
 
   def install
     system "npm", "install", *std_npm_args
@@ -17,16 +20,14 @@ class N8nMcp < Formula
   end
 
   test do
-    ENV["N8N_API_URL"] = "https://your-n8n-instance.com"
-    ENV["N8N_API_KEY"] = "your-api-key"
+    json = [
+      %Q({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"homebrew","version":"#{version}"}}}),
+      '{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}',
+      '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}',
+    ].join("\n") + "\n"
 
-    output_log = testpath/"output.log"
-    pid = spawn bin/"n8n-mcp", testpath, [:out, :err] => output_log.to_s
-    sleep 10
-    sleep 15 if OS.mac? && Hardware::CPU.intel?
-    assert_match "n8n Documentation MCP Server running on stdio transport", output_log.read
-  ensure
-    Process.kill("TERM", pid)
-    Process.wait(pid)
+    output = pipe_output(bin/"n8n-mcp", json, 0)
+    assert_match "\"name\":\"n8n-documentation-mcp\"", output
+    assert_match "\"name\":\"search_nodes\"", output
   end
 end

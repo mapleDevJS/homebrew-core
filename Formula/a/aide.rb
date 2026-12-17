@@ -1,18 +1,17 @@
 class Aide < Formula
   desc "File and directory integrity checker"
   homepage "https://aide.github.io/"
-  url "https://github.com/aide/aide/releases/download/v0.19.3/aide-0.19.3.tar.gz"
-  sha256 "6513170bb5b8c22802dd1b72f02d8aa9f432aef2b4470522db03e755212a3f47"
+  url "https://github.com/aide/aide/releases/download/v0.19.6/aide-0.19.6.tar.gz"
+  sha256 "8e7ac66ed002e79667edcbdc1ad6694f4b38a8926968367b9778919031091dbb"
   license "GPL-2.0-or-later"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "e84fe8e7cdbd88400214740e38b924ff7bdfe449b2ef2de235d4e9751e3e9225"
-    sha256 cellar: :any,                 arm64_sequoia: "810d048246d7ce9e0ddb19468037f5469af08414ab9fcfa121c0489eb0214958"
-    sha256 cellar: :any,                 arm64_sonoma:  "b65c8a523b64e3895a18a94e79c9edf0ce7190bccd07fed057671c6e3f8ca81e"
-    sha256 cellar: :any,                 sonoma:        "4ea8bb4acbd0926da91bdd8ee2ed6f6adea517aa51a3abce5f62e248425f2a89"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b2f434138bea735edc207d22050845a60d34b494161a7d2f339bad6c11acba8f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "cd4e10567325568eadfb6dcde6da800b5a682212bddc7a878554fccbdb251582"
+    manifest_sha256 "c86934cdf72ec3c1ae196b3be3fc5059cbb5d62127b423152de7916327a4e89c"
+    sha256 cellar: :any, arm64_golden_gate: "1f5ffad1ab8122ed1b2ade1a70cef6d353a50f05af78c19aba92a942f5894082"
+    sha256 cellar: :any, arm64_tahoe:       "395e40eb3a59d187ea01712d263cc20d04e18e7ddf330241c251dfde743af00e"
+    sha256 cellar: :any, arm64_sequoia:     "a051c5a3211b8cd1119285e854ebee58eb93d56b34abcd7729f9c16e639f26af"
+    sha256 cellar: :any, arm64_linux:       "c67099471dc7363fc2371a33095ea24da3e06a684c87ef656b34fac98e19fdf5"
+    sha256 cellar: :any, x86_64_linux:      "adaeda9b9363892e3aa0a264b9df8fa045b04b5dad57f8e8d8535e2f7db9fc1f"
   end
 
   head do
@@ -37,7 +36,7 @@ class Aide < Formula
     depends_on "zlib-ng-compat"
   end
 
-  conflicts_with cask: "aide-app"
+  deny_network_access!
 
   def install
     # use sdk's strnstr instead

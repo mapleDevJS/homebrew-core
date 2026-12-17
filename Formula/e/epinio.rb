@@ -1,8 +1,8 @@
 class Epinio < Formula
   desc "CLI for Epinio, the Application Development Engine for Kubernetes"
   homepage "https://epinio.io/"
-  url "https://github.com/epinio/epinio/archive/refs/tags/v1.13.9.tar.gz"
-  sha256 "c87b5c7d04bdee6f24d48b2814ece147240b1edec72331d86c4b669d399a6be4"
+  url "https://github.com/epinio/epinio/archive/refs/tags/v1.14.4.tar.gz"
+  sha256 "0b6a5506c84077fd9fa39e812e171622a2273beea3af9d1b693cb4247646a1b6"
   license "Apache-2.0"
 
   # Upstream creates a stable version tag ahead of release but a version isn't
@@ -14,18 +14,24 @@ class Epinio < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "6cfae1d834f2f7c6767e729148a7ef841b0930e561b10b780b2ce10ec0874356"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "eca1534ecd2e5eb24b54315712fe70b949f341bae5d84d575c6565ce11011ac6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3c74fd01e7da95d0dc3a15f01d470b423327bd6df4d8da9fcf09fbcd674e761f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "9bc71df548bfc304a5847648d6079b6a8c94f828d33f1d11ae7f4def7445c85b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7172c23e8b46aeccdaead2b645c444e4504d2ee38c74f1df7938d2e1ac7d149c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "12cc47d5378c19c77f5f24cc70e832514ce9fb8e0746a570df57dd023013ba39"
+    manifest_sha256 "516fbe46b31a27a47b89d60cf93f3bc4d6ee058ede1068d5ffcf19ea1635b4f1"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2a348747f0cc148ccb2f51a91595a1a311b27a0b576912033377e513893a1116"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "84b7a380de7393c897c538d5e109ad216449fba2b16ab6ba3bc6fe8bad16666b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "c072f0cb5c696c8c3ba61b9cf9abd742cc9d2344f5859f9a7a544c691b3a6424"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e42357baa4cb07ff1cc134a56e1ac0993a1194e388051f9ccdb15e63d638fba3"
+    sha256 cellar: :any,                 x86_64_linux:      "33f94a2d26d3a00655fd057341180cca3c89111218571ea0ffa08e71c42a7c93"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w -X github.com/epinio/epinio/internal/version.Version=v#{version}")
+    system "go", "build", *std_go_args(ldflags: "-X github.com/epinio/epinio/internal/version.Version=v#{version}")
 
     generate_completions_from_executable(bin/"epinio", shell_parameter_format: :cobra)
   end

@@ -1,28 +1,38 @@
 class Gdu < Formula
   desc "Disk usage analyzer with console interface written in Go"
   homepage "https://github.com/dundee/gdu"
-  url "https://github.com/dundee/gdu/archive/refs/tags/v5.35.0.tar.gz"
-  sha256 "2c0e4fe412a828e1c0f414f7c230b994e44356c4753c3546c67e8178db500535"
+  url "https://github.com/dundee/gdu/archive/refs/tags/v6.0.0.tar.gz"
+  sha256 "ab421e606b95e22b92ad281259cc36a106c6daf315210543a0ac16e720c6f448"
   license "MIT"
-  head "https://github.com/dundee/gdu.git", branch: "master"
+  head "https://github.com/dundee/gdu.git", branch: "main"
+
+  livecheck do
+    url :stable
+    regex(/^v?(\d+(:?\.\d+)+)$/i)
+  end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "d0e96d1084684d688c85055af8f0e6d1ed7b254ff895a21720e72f27995ce926"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "d0e96d1084684d688c85055af8f0e6d1ed7b254ff895a21720e72f27995ce926"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d0e96d1084684d688c85055af8f0e6d1ed7b254ff895a21720e72f27995ce926"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8132f0b4b39723c4c3b667e2962420c940a383a6409ebc53caf7dc7f4618a864"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5664395db3eef2838b323dd03e4ec76dea59b0dae6c0f8a0464fc061031f4244"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "42e9c3e08a1ca1410127b17240e645f0b4c99d155e16b68c14cb5538a39ef596"
+    manifest_sha256 "1d97940d0d6de995b8e9381cae36f66af97a51f5dea5b64efac7f1adcfc25c96"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "711d3d81dc64fc40d9808e41ae796ed3931ed5d5ea35d183be08aa6af5901ff5"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "97857314d2a370ecada659d9e883edb4a1734124eb9794f9f1d0d3b443746579"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0fcb4a46ae700dc7642a631fd2e529409c5df44a17fd94a32df08eeae08a2605"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "07ab6d0cf7d7f86b4541cfa7eacebe023521c55938485e36fcc63a948a2adb1f"
+    sha256 cellar: :any,                 x86_64_linux:      "e6e68d002023714829eb8b76ed709041d8148135f74e8e2a78f5b4cbc7ef07d4"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     user = Utils.safe_popen_read("id", "-u", "-n")
     major = version.major
 
     ldflags = %W[
-      -s -w
       -X "github.com/dundee/gdu/v#{major}/build.Version=v#{version}"
       -X "github.com/dundee/gdu/v#{major}/build.Time=#{time}"
       -X "github.com/dundee/gdu/v#{major}/build.User=#{user}"

@@ -1,21 +1,27 @@
 class CloudflareSpeedCli < Formula
   desc "Cloudflare-based speed test with optional TUI"
   homepage "https://github.com/kavehtehrani/cloudflare-speed-cli"
-  url "https://github.com/kavehtehrani/cloudflare-speed-cli/archive/refs/tags/v0.6.6.tar.gz"
-  sha256 "258158b6d8828cc692f51027c8aee51b5f56d0023022ce918aee88d6a87dbad2"
+  url "https://github.com/kavehtehrani/cloudflare-speed-cli/archive/refs/tags/v1.0.12.tar.gz"
+  sha256 "4a873aa6fe7fd66ac47df3b0a34038771b4a17b11e0894c69263138fc73208c7"
   license "GPL-3.0-only"
   head "https://github.com/kavehtehrani/cloudflare-speed-cli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "575cfba9dd3e1abb8f17f002364cbe0aa4d2ee0052351a1cfe77944f7e453be9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "23724d65182ae96879c96ed6a1ab7a33857603ad5900d3f8675b5cc21247d1ad"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "bc9d981683f75bbd8eeda690e96ebf4ab1305944751b6af7ce553caba41fb751"
-    sha256 cellar: :any_skip_relocation, sonoma:        "187fcde1f6a6e1f89aac7ec2e842d1c6ddb3237b8fc3c5ee68251cb398e1df35"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "dbff72d869cccc694bf382913062b4c6e1123d0eab3ade6257c8034f81a7fe4e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "65f34683394d1b62fb6e1c0a6807df866730d9983d0e09fd18112c29a1e150da"
+    manifest_sha256 "4c1b225bde482e6a66b0897944e3981e21226022949c39d0fe75a24e6979cb49"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "667c86eba6a8eb1af9c67fc7d6c3a4aeefb5595ee27fbc333d1698ec3e361190"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6dcd8c7dab7e6cefcb1460d70aaf3c79c00701f514ce9100165c1811f4637e26"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b4871a6cffaab7c1a314b2f9c3fc2e6610a568a9e9db64950fface2867d0a100"
+    sha256 cellar: :any,                 arm64_linux:       "efaa20bee40ea86bed3baa72574a05ca3b710635244e649b087d2c6cdcd1974d"
+    sha256 cellar: :any,                 x86_64_linux:      "255fd9acc9706a89c59658d6586f0853de20482f09ea7ea214f83a0f8b16b059"
   end
 
   depends_on "rust" => :build
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

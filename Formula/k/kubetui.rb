@@ -1,8 +1,8 @@
 class Kubetui < Formula
   desc "TUI tool for monitoring and exploration of Kubernetes resources"
   homepage "https://github.com/sarub0b0/kubetui"
-  url "https://github.com/sarub0b0/kubetui/archive/refs/tags/v1.12.1.tar.gz"
-  sha256 "ded42ad435fdbf0c6f74f426de1cf30b816099c09ab10a4292c5384bb0c53c68"
+  url "https://github.com/sarub0b0/kubetui/archive/refs/tags/v1.14.0.tar.gz"
+  sha256 "6955061c22e7994f563176132602f03a7d07821e329fd751a18ca7f5e586d77b"
   license "MIT"
   head "https://github.com/sarub0b0/kubetui.git", branch: "main"
 
@@ -12,15 +12,23 @@ class Kubetui < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "3b9305fca8648e75f022caf8dbec07371fa22d71cd629c374db95b9b06bb5842"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "201fc4c226e69bee11237fc50df623c765fa5397adcab905a4c4b87310857250"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1bb67e9a6bf8bd8f9bd6c04f5f9776bcc8545ea07f24a8fca6281d169456c0ec"
-    sha256 cellar: :any_skip_relocation, sonoma:        "eece04566a08188048e98504734454ca6702bdde056ddc686ea5326a15d60c4a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b9beca1a79a2f7870bc0ff2416270af1462da71e2dcbb4e381c7506fc8e05040"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "79a460dcbe770cc5b81653be2f241b0a229075749c71e350281d197129ea7f95"
+    manifest_sha256 "3c4a7e8bdec3db79afefeac0aa5100cd90874ccaf9579ef083da79d8c1840512"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "26b320072ae26d3b67f2922789ddf5e08ae63501d7ca245afb645c23894df559"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e058b9505808b58b02379c1bc0af6785237b2da96b7a748baaf5441a699f19e3"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "64b39231cd69738e52a20e34835c8e57a40d48e0a97f86727729709bd57724f4"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "780f49a0c37cc03768011441e5c339f3e0a2162135f0da5c8f8cc9b10b85339e"
+    sha256 cellar: :any_skip_relocation, sonoma:            "50e6330592c4da0d403ee30216578c8620b616800ac2fb58ef845b62afc79a32"
+    sha256 cellar: :any,                 arm64_linux:       "63decd6b21f71dd537f9bbb49f611fdd1f3cab1d35f58b3d7127e8fccdcafe63"
+    sha256 cellar: :any,                 x86_64_linux:      "b6ec07469118fbf52ee22e48e12555bb35fbc71e2aa35e5b5e35337d905056cb"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

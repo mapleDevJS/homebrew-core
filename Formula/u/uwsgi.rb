@@ -4,24 +4,25 @@ class Uwsgi < Formula
   url "https://files.pythonhosted.org/packages/9f/49/2f57640e889ba509fd1fae10cccec1b58972a07c2724486efba94c5ea448/uwsgi-2.0.31.tar.gz"
   sha256 "e8f8b350ccc106ff93a65247b9136f529c14bf96b936ac5b264c6ff9d0c76257"
   license "GPL-2.0-or-later"
-  revision 2
+  revision 4
   head "https://github.com/unbit/uwsgi.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "127cb65efdc4c3f17cadd41df9671470e3e46fb53cadd74f187a2731d70a5a24"
-    sha256 arm64_sequoia: "7c31e1a3dfd42985bee1cd99e9007f04eca92688d937ad93b393cdc3f1eb42f8"
-    sha256 arm64_sonoma:  "3d420cb75e801cca0931cba8eff85c88fbe079ccb80a180e53f72d299d04bfe2"
-    sha256 sonoma:        "e4b665aac3350632869764e7893dc37b097cffc8ecc859c591c6638b0ab34382"
-    sha256 arm64_linux:   "7ec886511a95fdc64f92b33c9374a134a690b03f11681ac6f6761649eefa3127"
-    sha256 x86_64_linux:  "5668da0a96c26781423fe1d489f1a52c3afbaa76aebf156d092e3b5f37e11c78"
+    rebuild 1
+    manifest_sha256 "1f1fd898847e93378034f2be8350632bab300b92f7b8514c21d5b85f7699517e"
+    sha256 arm64_golden_gate: "c3c4882b13f589ddd83b30b7a0669f3eeb865d8d97b57709244491a1c5539584"
+    sha256 arm64_tahoe:       "13c8016763b564bb5eb29276015851074a7324f85d39ebe01d3e663b3bf111fe"
+    sha256 arm64_sequoia:     "2c982164edbba34380742406043c0852215d0baf6e118e2f1620615c59fd554f"
+    sha256 arm64_linux:       "6311f021ab5137ce0f7a609899bce8a36c15b6dc18abd51b0189e247ede125b5"
+    sha256 x86_64_linux:      "0ac025b3af5d75ac1e3147ebbd95299e2d5dc395e83a14fe8c7237285de8a52a"
   end
 
   depends_on "pkgconf" => :build
-  depends_on "openssl@3"
+  depends_on "jansson"
+  depends_on "openssl@4"
   depends_on "pcre2"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
   depends_on "sqlite"
-  depends_on "yajl"
 
   uses_from_macos "curl"
   uses_from_macos "libxcrypt"
@@ -33,19 +34,17 @@ class Uwsgi < Formula
     depends_on "linux-pam"
   end
 
-  def python3
-    "python3.14"
-  end
+  allow_network_access! :test
 
   def install
-    openssl = Formula["openssl@3"]
+    openssl = Formula["openssl@4"]
     ENV.prepend "CFLAGS", "-I#{openssl.opt_include}"
     ENV.prepend "LDFLAGS", "-L#{openssl.opt_lib}"
 
     (buildpath/"buildconf/brew.ini").write <<~INI
       [uwsgi]
       ssl = true
-      json = yajl
+      json = jansson
       xml = libxml2
       yaml = embedded
       inherit = base
@@ -105,15 +104,10 @@ class Uwsgi < Formula
       --plugin python3
       -w helloworld
     ]
-    pid = spawn("#{bin}/uwsgi", *args)
-    sleep 4
-    sleep 6 if Hardware::CPU.intel?
+    with_test_process("#{bin}/uwsgi", *args, signal: "INT") do
+      sleep 4
 
-    begin
       assert_match "Hello World", shell_output("curl localhost:#{port}")
-    ensure
-      Process.kill("SIGINT", pid)
-      Process.wait(pid)
     end
   end
 end

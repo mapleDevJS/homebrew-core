@@ -1,25 +1,35 @@
 class Gonzo < Formula
   desc "Log analysis TUI"
   homepage "https://gonzo.controltheory.com/"
-  url "https://github.com/control-theory/gonzo/archive/refs/tags/v0.3.1.tar.gz"
-  sha256 "6b574c5068e39794062663e7b897d656b59928d2b3fa282b6705a73501e5e367"
+  url "https://github.com/control-theory/gonzo/archive/refs/tags/v0.5.1.tar.gz"
+  sha256 "1a8f2a1e756ac94fc0083399a292f549da42efa68be51661354af0ce742fa120"
   license "MIT"
   head "https://github.com/control-theory/gonzo.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "51e1ab31984d2108a7eed0f5d212861f5bfa5d5bdfada87da9faaf9f1204e1bc"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "51e1ab31984d2108a7eed0f5d212861f5bfa5d5bdfada87da9faaf9f1204e1bc"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "51e1ab31984d2108a7eed0f5d212861f5bfa5d5bdfada87da9faaf9f1204e1bc"
-    sha256 cellar: :any_skip_relocation, sonoma:        "6a43744dc21a25fc830eeb4293cb90db76cfa6ac678c0218d00a4433446b9e83"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "69c94e255d5b4fb2cbd03bd1882e951a8ad6abd17b834e4aa7e5215111bc96d2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c2684dc14f81b4e7f9ebc75aa60867787530f55281bc0c017550b4d3a6d2bbe3"
+    manifest_sha256 "3fb231edbe4600190eaae2c105b69f8f46161ba674e175085e5c6f38822a0a6f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "0c113992910d42d512a1bb87c7f54f8d6f8c294d38b26ab0fe1391f718652f7b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "0c113992910d42d512a1bb87c7f54f8d6f8c294d38b26ab0fe1391f718652f7b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0c113992910d42d512a1bb87c7f54f8d6f8c294d38b26ab0fe1391f718652f7b"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "d04897c702bb34a2921944695289246db0f5feb84e5e304d602e999e34aead84"
+    sha256 cellar: :any,                 x86_64_linux:      "10eb3011646c98acc6c70c03170d5afd455777a326888d069922b81359cb8c7f"
   end
 
   depends_on "go" => :build
+  depends_on "node" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "make", "web-deps"
+    system "go", "mod", "download"
+  end
 
   def install
+    # UI build
+    system "make", "web-build"
+
     ldflags = %W[
-      -s -w
       -X main.version=#{version}
       -X main.commit=#{tap.user}
       -X main.buildTime=#{time.iso8601}

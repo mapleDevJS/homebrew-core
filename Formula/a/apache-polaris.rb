@@ -1,34 +1,44 @@
 class ApachePolaris < Formula
   desc "Interoperable, open source catalog for Apache Iceberg"
   homepage "https://polaris.apache.org/"
-  url "https://github.com/apache/polaris/archive/refs/tags/apache-polaris-1.3.0-incubating.tar.gz"
-  sha256 "4a502ceb521c09a179d8a4e0f6b75ff0b76b60b707179df9535b2553a9585032"
+  url "https://github.com/apache/polaris/archive/refs/tags/apache-polaris-1.9.1.tar.gz"
+  sha256 "67f472d661ac4dea61b82bf5fc8ba2a0cf8b63727f839fdbc613c15f1a225834"
   license "Apache-2.0"
 
   livecheck do
     url "https://polaris.apache.org/downloads/"
-    regex(/href=.*?apache-polaris-(\d+(?:\.\d+)+)-incubating\.t/i)
+    regex(%r{href=.*?/releases/v?(\d+(?:\.\d+)+)/?["' >]}i)
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "7fb75b040fe393a5b225af7ce9779e619a500f55bc87a75081bf824047e8510e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fb407f578efa1ebb8693505fefaa0f810d2f8af8b6e9971b1506e6d0e648ce86"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1b9392a0b73ea4056e3b955f92ae2c152d32db3c3df49d52db14caea444c081c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e56e2613dd258ec7ee6c2029a038fed632320f207256081159177a81c98ecfc3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "35ab94550957709bdaa5443e748d94a9821fa7d09ff91c7ce2d508c5f982e9d5"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "560c8e1e3afc88b55ff8f0f6995c6d997ba53c856dcc79730e4b0671f1536fcb"
+    manifest_sha256 "06cc3bbd6cb5e0a05f28692f28424a281bd037864903d29c219a85fed713398e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e8e9cbf450f0f0d84b19ab159a172020b72d0900bda11309e82d9c114a2e92a9"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "b0774b23a6d468b5ae8b47a974fd4e16ded386ed3b7f45ff490f34be9e90678e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "8b579b9ab3127c8394c686a4e1cb6cf0e170c084ddb25de34ddca95234ad4275"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "002ca9e15830a1afa823b3cecde0f9fd360a96ef9ce9141ebba46aa04ffdea73"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "9a5887bf0072d7f24051bdcac09246a4e689e0e77eb95e701c1ceb7df0ea7333"
   end
 
   depends_on "gradle" => :build
   depends_on "openjdk"
 
+  allow_network_access! [:build, :test]
+
   def install
     ENV.delete "CI" # work around Gradle stalling on macOS CI runners
+
+    # TODO: Remove once the distribution includes the conditional Amazon transport dependency.
+    # https://github.com/apache/polaris/issues/5681
+    inreplace "runtime/common/build.gradle.kts",
+              'implementation("io.quarkiverse.amazonservices:quarkus-amazon-rds")',
+              'implementation("io.quarkiverse.amazonservices:quarkus-amazon-rds")' \
+              "\n  " \
+              'implementation("io.quarkiverse.amazonservices:quarkus-amazon-apache5-client-internal")'
 
     system "gradle", "assemble", "--no-daemon"
 
     mkdir "build" do
-      system "tar", "xzf", "../runtime/distribution/build/distributions/polaris-bin-#{version}-incubating.tgz", "--strip-components", "1"
+      system "tar", "xzf", "../runtime/distribution/build/distributions/polaris-bin-#{version}.tgz", "--strip-components", "1"
       libexec.install "admin", "bin", "server"
     end
 
@@ -46,12 +56,13 @@ class ApachePolaris < Formula
   end
 
   test do
+    ENV["QUARKUS_LOG_FILE_PATH"] = (testpath/"polaris.log").to_s
     port = free_port
     ENV["QUARKUS_HTTP_PORT"] = free_port.to_s
     ENV["QUARKUS_MANAGEMENT_PORT"] = port.to_s
-    spawn bin/"polaris-server"
-
-    output = shell_output("curl -s --retry 5 --retry-connrefused localhost:#{port}/q/health")
-    assert_match "UP", output
+    with_test_process(bin/"polaris-server") do
+      output = shell_output("curl -s --retry 5 --retry-connrefused localhost:#{port}/q/health")
+      assert_match "UP", output
+    end
   end
 end

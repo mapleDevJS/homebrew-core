@@ -1,8 +1,8 @@
 class NewrelicCli < Formula
   desc "Command-line interface for New Relic"
   homepage "https://github.com/newrelic/newrelic-cli"
-  url "https://github.com/newrelic/newrelic-cli/archive/refs/tags/v0.111.5.tar.gz"
-  sha256 "c6271d1c91bb424602bcc46ebbec078ff61fd5e7b3a35670fb541e62871b46bf"
+  url "https://github.com/newrelic/newrelic-cli/archive/refs/tags/v0.117.11.tar.gz"
+  sha256 "3192114601f77f835cdc1348d87eabdba903d2680ce467b90c2e7e9be97a8c72"
   license "Apache-2.0"
   head "https://github.com/newrelic/newrelic-cli.git", branch: "main"
 
@@ -12,15 +12,21 @@ class NewrelicCli < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "07f390081dabcceafaa7635882e223db72202d4e0c97065dcbabbb05ee4277d3"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "dba30f6ed3edd2aff4074963b2f36d4be734241731f04cfb46365dcd6b2fa81e"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5a28fca74b996c665598385435f2621fb4c05e62a43e2788aba57ff835e43b42"
-    sha256 cellar: :any_skip_relocation, sonoma:        "80459b117f2e3bd038ac262fd742a08853d09b5b7e2706fcce27b5038e64b5e2"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bd3b4a07658486b73656376df26511658d46dcc6f092041b964c9670a01871a6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c129b37c585260f4fe3f2c7c2727478e8aeec8986480bbb55d07522c8c8e6554"
+    manifest_sha256 "bbc8ac23e280296591c81ef92c4c74a1a7ee2865f4178c1f083f6421b5234af3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5f695b68dca3bfbb968463f2ea7c4c1a103a7f346126c440693ccbdba0e3f699"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3877f997acb6b9f46f6836ade96f530ffbf4714bc3d6813492488b6d233c2e50"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a4d995e6875ab3b2aef7b3026cabf69af0bc53fb9f2e0a447dbcc2688ca702b6"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "c8b0563ec5c08d2c83c81b8cb2474b6d53f553f662251df7edcc517d4f67bea8"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "f6971b5422e8ceb019130f5e3903572494834509a6ee307a78e3789d7443f4fd"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["PROJECT_VER"] = version

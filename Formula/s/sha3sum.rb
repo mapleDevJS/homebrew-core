@@ -1,20 +1,25 @@
 class Sha3sum < Formula
   desc "Keccak, SHA-3, SHAKE, and RawSHAKE checksum utilities"
   homepage "https://codeberg.org/maandree/sha3sum"
-  url "https://codeberg.org/maandree/sha3sum/archive/1.2.4.tar.gz"
-  sha256 "988a33d806ef96063c85b86919b200fa520cc97669823eb74260497609e34876"
+  url "https://codeberg.org/maandree/sha3sum/archive/1.2.5.tar.gz"
+  sha256 "58778e4ec52dadf6d9b21a9665050458db56c67dd7167978bea2464eef354f13"
   license "ISC"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "196e039dfd0a59bd58b165bb5750ca0d9aa61b3731f7186ebbf9c77a58af8f2b"
-    sha256 cellar: :any,                 arm64_sequoia: "f08834f4269895204adfddc2b0a3ae9ebf576090c3b9d1badcf30a5aa7cee398"
-    sha256 cellar: :any,                 arm64_sonoma:  "f593715239ade543fa8ea6f236d0c4dc4ea0eae3990a702ee650523bb0c43191"
-    sha256 cellar: :any,                 sonoma:        "5e7ec33ae779d189b665a2d37c3f448cd881ab52b4463cacb78236df6aace2e5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "fb109976a8f23bd0cbf029c9d27a4e7aba8e932cf559a955deb52c1a38665d4e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5067fd0fb3a94ea541cdb58f5a67e9eb1f6d5b0e84690c2d9460c9e05b5f85ce"
+    rebuild 1
+    manifest_sha256 "bbc6555d675fd661ccd37fd41c15dc8d4e270b525347f912ef406172afde47d4"
+    sha256 cellar: :any, arm64_golden_gate: "c9f9fb8097d4885e02a56f97c8082ec0b75b16a7c70ed24d37eb0beb323e805b"
+    sha256 cellar: :any, arm64_tahoe:       "6302ca9f0b19f528c9d2b8ab0b3c62698ec98a8e0d23a1fef4a516a3de28e24e"
+    sha256 cellar: :any, arm64_sequoia:     "e51c856c6039cf07f68188725a788e1e1f9881969497ce2a3145dedac7a4103a"
+    sha256 cellar: :any, arm64_sonoma:      "0a46a21a973314ad36f0ee667389a20b224063c1dd11ebcc95c38348f4163901"
+    sha256 cellar: :any, sonoma:            "537370a915f214d90e5f8c4968e97ebd57c9eb1b7c95be40973602116bebd589"
+    sha256 cellar: :any, arm64_linux:       "64bfa0f6152be1fe7659d0b41e68e82b89f171e4b08aacf9e089f9098628305d"
+    sha256 cellar: :any, x86_64_linux:      "ebe8afef7963d226e9b64463b3db4481ba6d4c8ba96a0794fbe12367561fb7cd"
   end
 
   depends_on "libkeccak"
+
+  deny_network_access!
 
   def install
     # GNU make builtin rules specify link flags in the wrong order

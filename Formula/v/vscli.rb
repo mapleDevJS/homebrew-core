@@ -1,23 +1,29 @@
 class Vscli < Formula
   desc "CLI/TUI that launches VSCode projects, with a focus on dev containers"
   homepage "https://github.com/michidk/vscli"
-  url "https://github.com/michidk/vscli/archive/refs/tags/v1.3.0.tar.gz"
-  sha256 "91384db69cf5b32af96178df79634d5707eaffaf3517a567e965d3c5a32f81fb"
+  url "https://github.com/michidk/vscli/archive/refs/tags/v1.3.3.tar.gz"
+  sha256 "0e33647b18f805ca2ddf67831df62b03de4cfd96fe1495cc0e2ad9cea3bb06a9"
   license "MIT"
   head "https://github.com/michidk/vscli.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ad8559f49092dd0c2fe1cfddf33097f92cabebb86dec9757a9a9d0766adcf7f6"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7ccb604795d27bcc966a4aa2a33100b1162c808d2ec875a6e1420e8f879e1416"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "00054eac8e8afb076cb0fdca4d5ff2eef8523963bf88ccbbb8e2a79c438813ce"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "e8c0b3a54aa8f18e0e3bdf96941855a4641f73374e4c9c282c72b2aba9decb89"
-    sha256 cellar: :any_skip_relocation, sonoma:        "367ff1a937fc6b20de3ac0f80feb8626e352bdb543ec0ac8958bd9e58a10d2c3"
-    sha256 cellar: :any_skip_relocation, ventura:       "fa1962291453a1152836cd93461515b4eef44d9ae99c70de6f4f204836e7450d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bc5eee1bdaa04dd44a7e813abc87e406ec2186f9f638399efeb9fc34b9c08ca3"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f8e75d6e48da77d6493750ce4d02c5de079d684e62908f7d3db2219477a8c250"
+    manifest_sha256 "7f76b56a17d7244945f4f9ce9dbedbeb6ed9d2aff1ef8e3f48ba0be16285c452"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3bc43cfe4279a25bae20ae915b339cd0669452bee3a442f7ce0fb088f963e67f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3e8493ee28ab2430c0dabd4d09696370349d6eac2b216228fdaa3bd54c4590fd"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "953c3b3f8177f6a161f0d9d6f16c6c5d352253224c94435196f68d05b37523d1"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma:      "be4ce227301b92660cd226c09cdc627e7b635098719c6c253d1d6f49fc78cc05"
+    sha256 cellar: :any_skip_relocation, sonoma:            "acc116db5023dfb1cdc27cd43fdd9e2f429715a7a34a47dea03830a287659b3e"
+    sha256 cellar: :any,                 arm64_linux:       "f42ebac0f93e61285a342047c30d8a9fe98b02dfe882cff0964e0afa27cf9697"
+    sha256 cellar: :any,                 x86_64_linux:      "3c137d3053e9ee76a2aad1c6ed44562cb3b9c1dda3427d9fe0766930d71385e4"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

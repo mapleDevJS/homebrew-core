@@ -1,8 +1,8 @@
 class Clifm < Formula
   desc "Command-line Interface File Manager"
   homepage "https://github.com/leo-arch/clifm"
-  url "https://github.com/leo-arch/clifm/archive/refs/tags/v1.27.1.tar.gz"
-  sha256 "a35cd1ccbb83f1261c3c5b14b5b4733cf0555be68579b3cb19fa8b36076a5339"
+  url "https://github.com/leo-arch/clifm/archive/refs/tags/v1.29.tar.gz"
+  sha256 "dfdc0f339437345d9d5d8c2cb4bd43294c05821ebc8d5f0c9abfa4eec8f6c905"
   license "GPL-2.0-or-later"
 
   # Upstream creates releases that use a stable tag (e.g., `v1.2.3`) but are
@@ -14,12 +14,12 @@ class Clifm < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "57b22f3e5ccc6a47ff0ae609316cb70e099ea9536cdc845b7f64435e926b9dba"
-    sha256 arm64_sequoia: "8a456c9d776ed4840f9861abf2ffd40fecf3023819ba836c1e0a5d429e0ada84"
-    sha256 arm64_sonoma:  "e56237bf0604fb80a5e236db4a9dabd999c1274251e7516f028295c47a0c2569"
-    sha256 sonoma:        "dab5a2b5bbfe40da5398a239c0577d82feea49ddf7b2a31b7d593c80b5e9ad6f"
-    sha256 arm64_linux:   "887bb3fe8a1292820efcd91ee00bc09fb4d130b54be2d3040d5b3210627e3523"
-    sha256 x86_64_linux:  "938a9debf2f00b7b72fb9f59e83b6c923278c89746352046367dfc9deee6be68"
+    manifest_sha256 "311148249262860dfca918df23c7c8405d8595c87e86cb471fd1ad44299daee3"
+    sha256 arm64_golden_gate: "e1cbc3fe6bbeb42e4be4bed591ea19947e17180fd1b9339b54b22d5fca2f6243"
+    sha256 arm64_tahoe:       "f0ad9c9ebb953ad5cf1e1cc4bbd2541dc40f190cc26307d27ad210a049eb8f22"
+    sha256 arm64_sequoia:     "a1102226d22fd8768f6e5fdffb32b83c249d45cd6bbb7356f7c5235e57bf3193"
+    sha256 arm64_linux:       "070825355117bcaa233e007b490e45f43bf9ec2f74715f7b2a7cb8a6bddbb1b1"
+    sha256 x86_64_linux:      "464438b7230264085f495d22fdff402e5ec19fd5e8725901dfd786177cfc2a18"
   end
 
   depends_on "cmake" => :build
@@ -36,6 +36,8 @@ class Clifm < Formula
     depends_on "acl"
     depends_on "libcap"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

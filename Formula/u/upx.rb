@@ -1,18 +1,18 @@
 class Upx < Formula
   desc "Compress/expand executable files"
   homepage "https://upx.github.io/"
-  url "https://github.com/upx/upx/releases/download/v5.1.1/upx-5.1.1-src.tar.xz"
-  sha256 "8eb914115b306fd9fd2110bd3d27ddb8ae7c5a03bb965f7d10f046a3a4ff9dfe"
+  url "https://github.com/upx/upx/releases/download/v5.3.1/upx-5.3.1-src.tar.xz"
+  sha256 "ece4a0cbbe9b6584de2e39d0d887b3ecdfd1648d5ad8e20266485a76de09c28a"
   license "GPL-2.0-or-later"
   head "https://github.com/upx/upx.git", branch: "devel"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ea9792e388feed47fb93fa3ac4445c29da427c1c58ce7d61893bfebe07b432ec"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ac81c14ccf5d7568cd7831dda33ee26adc2995f6688443e1d2c76a7034e20898"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "44cae4d0d58031d25b465bc0694db716baccca93dfbd2b436a2f76a34d54d8bf"
-    sha256 cellar: :any_skip_relocation, sonoma:        "ceace73c72ce5579b77e459c8c2cc0937dd59d996d3318239052de60b73189a0"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3e9ee8e3613ef3434dff4dfed0ff37eb87406446a6c9cd5dfff4f8beff451754"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ae12d1951368371224a793b2fefbf7f76fb25eca11eaf32caf039fcd348c0b61"
+    manifest_sha256 "dcfe5404b852864f61765fe5642104a4f620b46d0e61086516eab291c82797e2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "05ba4b8d1f7cd2a086a2a040286030869908f4abc91ea2d6d33069dff185ce06"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fe0b409ae9aca68b7444bb564f9fa4ad6370fcd4ba85dabc8e304b474bcf6b57"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "050444ba5db9f251f4caa2f37e4113a926d08cf958e939d6c7c356dcc9708189"
+    sha256 cellar: :any,                 arm64_linux:       "e9a4a532dbd7305bbb9a1c6112bae91b10218ddef6c8c0f47d3c98b26b363bbd"
+    sha256 cellar: :any,                 x86_64_linux:      "beae33c02c9a859fe4023d974785db478bdbce6954eb5ba0300cb4aad16387e0"
   end
 
   depends_on "cmake" => :build
@@ -21,6 +21,8 @@ class Upx < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build", *std_cmake_args

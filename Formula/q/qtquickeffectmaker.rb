@@ -1,10 +1,9 @@
 class Qtquickeffectmaker < Formula
   desc "Tool to create custom Qt Quick shader effects"
   homepage "https://www.qt.io/"
-  url "https://download.qt.io/official_releases/qt/6.11/6.11.0/submodules/qtquickeffectmaker-everywhere-src-6.11.0.tar.xz"
-  mirror "https://qt.mirror.constant.com/archive/qt/6.11/6.11.0/submodules/qtquickeffectmaker-everywhere-src-6.11.0.tar.xz"
-  mirror "https://mirrors.ukfast.co.uk/sites/qt.io/archive/qt/6.11/6.11.0/submodules/qtquickeffectmaker-everywhere-src-6.11.0.tar.xz"
-  sha256 "ac02813fee62de71b8857fdab51cc20f752ebbefba80fe0ea7a2d77c12d9d715"
+  url "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtquickeffectmaker-everywhere-src-6.12.1.tar.xz"
+  mirror "https://qt.mirror.constant.com/archive/qt/6.12/6.12.1/submodules/qtquickeffectmaker-everywhere-src-6.12.1.tar.xz"
+  sha256 "9dad8295b7bdd1bdb02a2d25f6c9dafb2d4bcdfcbf4de78fc0879f09f1933cb1"
   license all_of: [
     { "GPL-3.0-only" => { with: "Qt-GPL-exception-1.0" } },
     "BSD-3-Clause", # BlurHelper.qml
@@ -17,12 +16,12 @@ class Qtquickeffectmaker < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "5a5f0b3dbb30fc5f69d3664a00486a34165a6bca85a81cdedd5e86e2277e3683"
-    sha256 cellar: :any,                 arm64_sequoia: "5f64879adeff197bf46967f7de4cf96b5d4da0f27d4a789670d80b7520995d28"
-    sha256 cellar: :any,                 arm64_sonoma:  "8a6d7b9c1f465ff1dcf2e9791f4df1503723e2afe003f52dd0e45366bfb8edaa"
-    sha256 cellar: :any,                 sonoma:        "5ffeb8b51854b6c8be1be8013b67ed80987a378de0ecbfe640b9353975bc19c1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d382fccde57145db70860913d77661210f9f0eb4a254884160d9fc60834bf5eb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "b6729291906099ca167376b4543bc08c873a979ccbe944393e88645dd61d0e91"
+    manifest_sha256 "f7965f1e6f240a45e4f823823c45f5d7a66d920058d9096a0a65d417748e2ad9"
+    sha256 cellar: :any, arm64_golden_gate: "8defce3759d81f5f7359f9f1bc0f3b939f925d8496d1e50e3ca3dbb00af5d4e1"
+    sha256 cellar: :any, arm64_tahoe:       "ef445d66b58c66143bef94c9ff4aaba2864b5a3dc4f452b941ff2b84e9336eab"
+    sha256 cellar: :any, arm64_sequoia:     "37bcff9961895c6e9922988e24789d3cea236717ebdc4f33b43bc467553538e2"
+    sha256 cellar: :any, arm64_linux:       "4ef90fcf72077324fe80f4f1ef8b811fe2454ca8f47deaa970707ef26ba6c38f"
+    sha256 cellar: :any, x86_64_linux:      "566d849a8619cab818d0101be44bbc22b3811373bfcbfb447b49967b61b3be07"
   end
 
   depends_on "cmake" => :build
@@ -33,7 +32,12 @@ class Qtquickeffectmaker < Formula
   depends_on "qtquick3d"
   depends_on "qtshadertools"
 
+  deny_network_access!
+
   def install
+    # FIXME: app bundle is broken as CFBundleExecutable doesn't match after rename
+    inreplace "tools/qqem/CMakeLists.txt", 'set(EXECUTABLE "qqem")', 'set(EXECUTABLE "Qt Quick Effect Maker")'
+
     args = ["-DCMAKE_STAGING_PREFIX=#{prefix}"]
     args << "-DQT_NO_APPLE_SDK_AND_XCODE_CHECK=ON" if OS.mac?
 
@@ -49,12 +53,12 @@ class Qtquickeffectmaker < Formula
 
     bin.glob("*.app") do |app|
       libexec.install app
-      bin.write_exec_script libexec/app.basename/"Contents/MacOS"/app.stem
+      (bin/"qqem").write_env_script libexec/app.basename/"Contents/MacOS"/app.stem, {}
     end
   end
 
   test do
-    ENV["QT_QPA_PLATFORM"] = "minimal" if OS.linux? && ENV["HOMEBREW_GITHUB_ACTIONS"]
+    ENV["QT_QPA_PLATFORM"] = "minimal"
     assert_match "Qt Quick Effect Maker", shell_output("#{bin}/qqem --help")
   end
 end

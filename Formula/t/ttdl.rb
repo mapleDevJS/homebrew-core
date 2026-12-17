@@ -1,20 +1,26 @@
 class Ttdl < Formula
   desc "Terminal Todo List Manager"
   homepage "https://github.com/VladimirMarkelov/ttdl"
-  url "https://github.com/VladimirMarkelov/ttdl/archive/refs/tags/v6.0.0.tar.gz"
-  sha256 "64c76f8087b954190adc4c9a5bdaea276b3384edc9cb511cc7abd106fbc91d3b"
+  url "https://github.com/VladimirMarkelov/ttdl/archive/refs/tags/v6.2.5.tar.gz"
+  sha256 "d551fc7dfb7d9326a1ffdc44725499e880c03799b77e99026db95b24fcd82917"
   license "MIT"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bb17f564701357988e7fef1f922339e79de38bf3f75f1be21c2e32870fcc34b2"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "fdc6c2bcffd74864b94e1bd007e2f62856c7997c4e37affc7d9216983acdac4a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "f31a8a1789cced0cb8243eefc2ac174279782644128c807e5222a4eded1c1296"
-    sha256 cellar: :any_skip_relocation, sonoma:        "15a7a9447895de9fc5093f36cc219d1675acc16aa3acc78201d762251b24d5c6"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "31cef48363165273e84925df70231b15dad3778a8dd7bbd2593fbbec5b8214a6"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "277c6203f5d2a594bdefdcc9c204cd77a7e4727711109b5fc178e5ec689b4849"
+    manifest_sha256 "8313ee8a123e235a30271637b0cfd2295e84675b84c1310a4d73e058db5c45cb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "f65ff1d0c1559dc24cd8c4db2d7728a1d4d6388cec1a007178094795271e6fbe"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2da3bf541810b732f4da16193c4d962bbfe7ae4973ab272fa56a6f84e753088e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "341b8b3c1622308f8778f6b921db664b07a9be44d1cb809b0008f11e3473bc08"
+    sha256 cellar: :any,                 arm64_linux:       "f6c19740305981eb14459c98df63bf5767ce3e7a2381d2ac1c7a8ccfb2514adc"
+    sha256 cellar: :any,                 x86_64_linux:      "0d29f4bbc071a79545849caf1ecc41e38fb62fc63f03e296280d8daaed6e6f63"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

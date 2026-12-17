@@ -1,8 +1,8 @@
 class Tun2proxy < Formula
   desc "Tunnel (TUN) interface for SOCKS and HTTP proxies"
   homepage "https://github.com/tun2proxy/tun2proxy"
-  url "https://github.com/tun2proxy/tun2proxy/archive/refs/tags/v0.7.19.tar.gz"
-  sha256 "85c467d3cfd7512f16596161fd8b7da912711a7aa3a9f4cf12877ba482143f9f"
+  url "https://static.crates.io/crates/tun2proxy/tun2proxy-0.8.9.crate"
+  sha256 "992f34e4bd3b683a388350df7e50c776128cc82181483b9b6e78d143ffd683e1"
   license "MIT"
   head "https://github.com/tun2proxy/tun2proxy.git", branch: "master"
 
@@ -12,15 +12,22 @@ class Tun2proxy < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c242daa0a2c886c8346585c1777dbabb1de956d0b0e55b91b4905013db4ecdbe"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e20c9949c607fd5ce0e04ccf113b7400e55ad1769fbe2d780441d7996240b8b7"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e361a130aa02b10ac03d286f597815c364755a7b7e77c20e8d60f134403a4629"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a3305dd85bc551ac80fb7210db425c8d8264b04be45f6b610181aebadcbdb6bc"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6dcfba492c9d8923a62aa701da1a93ce459bab15893b9606df072b9a393ab840"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7ba6d9f98c511ac9b84e6d2885f2393bd67bb9df10a0139b682587be088dea7a"
+    manifest_sha256 "0a34e51d3ef65b1018fae711058c29f4eb9248252ae7768bd78af83b4a9fee69"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1209006d71f01485ab799ae84443b1b897abc93a4525c81a3cb5dc00c0a60e8a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "f8d6f6fd1e96a383f5dbedb2d72cde64d11ea71385336aa7150d376ac9737f7e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6a818445e568f269a11243b1e9df0b3a12aad16581a35831772988908e53e2ec"
+    sha256 cellar: :any,                 arm64_linux:       "b6d086676c8af0e0e617161ddd6e05ea5855cdde2269fac61f2ef480f5b95446"
+    sha256 cellar: :any,                 x86_64_linux:      "35a99f5c32d8fbc952365c4e4ea187e82f310f7a97d0d243388805f556c08a68"
   end
 
   depends_on "rust" => :build
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "generate-lockfile" if build.head?
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

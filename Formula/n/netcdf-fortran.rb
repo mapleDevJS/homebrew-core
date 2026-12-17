@@ -1,25 +1,27 @@
 class NetcdfFortran < Formula
   desc "Fortran libraries and utilities for NetCDF"
   homepage "https://www.unidata.ucar.edu/software/netcdf/"
-  url "https://github.com/Unidata/netcdf-fortran/archive/refs/tags/v4.6.2.tar.gz"
-  sha256 "44cc7b5626b0b054a8503b8fe7c1b0ac4e0a79a69dad792c212454906a9224ca"
+  url "https://github.com/Unidata/netcdf-fortran/archive/refs/tags/v4.6.4.tar.gz"
+  sha256 "fc8df99e78cd2aa5ea7b312bce5307b1bea73a118d4860b3b4358971ec376c54"
   license "NetCDF"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "7201bd78c6bdf89900c295717ec925c1a29e98d86c568efe09fab3cab906ad96"
-    sha256 cellar: :any,                 arm64_sequoia: "d91c6c35e16156f4542f17de1103e15b8471aa0fca99e94bb3762e9644e383e6"
-    sha256 cellar: :any,                 arm64_sonoma:  "5473275962edf3112c6075204d6cdf55dbd90e5677fb96d23a191683620fbf77"
-    sha256 cellar: :any,                 arm64_ventura: "46de0b263944a9043587d3786893444f54dbb156f7ee8d9e8db7bce515c6079b"
-    sha256 cellar: :any,                 sonoma:        "e6fd6c9ef98bd9a1598007909f3ce4b2d0d7fc0c36157146924197ab722d7426"
-    sha256 cellar: :any,                 ventura:       "9e56a4edce4c857dbe748e52bbef8252c7bf7fab0521159aef743a8591eb96f3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6e64fc9a9d7cdeecd02e16f6d5ecf60e6244f99ce9cdda0e49f17e4028c9f8cd"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "c43bc1f9b6084692f9dec942860261facb88aa2fff0d5c9989843d8297e6dbdd"
+    manifest_sha256 "dd1ec5ed2d4967db833ffd5ce37159dbb1fa26c6137a25589f5581b96a3e6fb1"
+    sha256 cellar: :any, arm64_golden_gate: "623bd834b1e91866f7eed54673d65f412c49563b874f071ab1d4c0bfcae1113a"
+    sha256 cellar: :any, arm64_tahoe:       "5d43404b23bc2cfd071e16c0663c0203312f22ecfa17ee4314ea859a4e5b4895"
+    sha256 cellar: :any, arm64_sequoia:     "7504b5caa759813adc88e9eb160d66667148ac018c5be906cd129c90f03d8356"
+    sha256 cellar: :any, arm64_sonoma:      "d734140af31aecbbdfaba8c798ace1da18169a6029a29570174526ffbf81cc9f"
+    sha256 cellar: :any, sonoma:            "eec55d2d27409b52787bf138030251b8feaf6b1318ce35e0b68b8b583747e2af"
+    sha256 cellar: :any, arm64_linux:       "6ac40e2f3b7bcb35355b203af4fdd1b39e4c14ee52c8c8834acb86e8c078ccc2"
+    sha256 cellar: :any, x86_64_linux:      "5ca271eb57c4a3a238e7fe75fed003bf4873db6ee3a7189a358a32c11ce2cb96"
   end
 
   depends_on "cmake" => :build
   depends_on "hdf5" => :build
   depends_on "gcc" # for gfortran
   depends_on "netcdf"
+
+  deny_network_access!
 
   def install
     args = std_cmake_args + %w[-DENABLE_TESTS=OFF -DENABLE_DOXYGEN=OFF]

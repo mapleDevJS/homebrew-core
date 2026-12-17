@@ -1,20 +1,18 @@
 class Muon < Formula
   desc "Meson-compatible build system"
   homepage "https://muon.build"
-  url "https://git.sr.ht/~lattis/muon/archive/0.5.0.tar.gz"
-  sha256 "565c1b6e1e58f7e90d8813fda0e2102df69fb493ddab4cf6a84ce3647466bee5"
+  url "https://git.sr.ht/~lattis/muon/archive/0.7.1.tar.gz"
+  sha256 "967a99ade648a850807d5637c80d55043ded34556e9dcbfec8736d6de52f96c5"
   license "GPL-3.0-only"
   head "https://git.sr.ht/~lattis/muon", branch: "master"
 
   bottle do
-    sha256 cellar: :any, arm64_tahoe:   "ee83480a39f996d669a98cec8b764ae5411b5ffb22ba81c2576a529a90d45f82"
-    sha256 cellar: :any, arm64_sequoia: "830db56ee195c9fc5541176c4ff9abaf02e255440879c089f66e91582c720915"
-    sha256 cellar: :any, arm64_sonoma:  "34a03c29eafa2fed72cd8f065b6339b562019e3a84a7d1455be2b4748c6cb57d"
-    sha256 cellar: :any, arm64_ventura: "fc1623b314de7b4d3e138d0bed0fe271ae2da205eb032bc5da2462bd6927d318"
-    sha256 cellar: :any, sonoma:        "7b84b3449e6fab539f2a740c055419775388cf9155711adf63c88f3fe140d0ad"
-    sha256 cellar: :any, ventura:       "525804c85af78bda0109ba747ec613d6089312f9bc4d157d2fd1b0dde86c9d71"
-    sha256               arm64_linux:   "23221d5b0b3fe07ec7510852ed6cd065326204d26b95bd2ac254d07507cdd07b"
-    sha256               x86_64_linux:  "333c9fadf69b0e182ccca75f781c8017e5a5dbc2f0bde8924f6e59b0b1a47ac5"
+    manifest_sha256 "690dea364fe48d6c95427480ec3822457e490977e55d4ef6727adfd4ee4ac151"
+    sha256 cellar: :any, arm64_golden_gate: "608de2f0b59f4f90f53bcb672f80fc5ef667c765fccd5fbd3b5757560c7270fe"
+    sha256 cellar: :any, arm64_tahoe:       "6a06d19a10745b5542c47fa256e1a4e2aad1ac463f26c934cd725a88e33ac100"
+    sha256 cellar: :any, arm64_sequoia:     "59f7bd9f474e181add4df42cb1f1aea5f47034a3efc9d2430945e8e01b07b525"
+    sha256 cellar: :any, arm64_linux:       "c65de661c70bcece4a36074d5d4813e19e015f5d5e18faf983c444b554695f50"
+    sha256 cellar: :any, x86_64_linux:      "19192c0d609d75bb852b84a33dca8e555f1a65200463595eacbcdd9d78daa49f"
   end
 
   depends_on "meson" => :build
@@ -24,6 +22,8 @@ class Muon < Formula
   depends_on "pkgconf"
 
   uses_from_macos "curl"
+
+  deny_network_access!
 
   def install
     args = %w[
@@ -35,7 +35,6 @@ class Muon < Formula
       -Dlibpkgconf=enabled
       -Dsamurai=disabled
       -Dtracy=disabled
-      --force-fallback-for=tinyjson
     ]
 
     system "meson", "setup", "build", *args, *std_meson_args

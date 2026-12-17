@@ -2,42 +2,70 @@ class Pcl < Formula
   desc "Library for 2D/3D image and point cloud processing"
   homepage "https://pointclouds.org/"
   license "BSD-3-Clause"
-  revision 4
-  head "https://github.com/PointCloudLibrary/pcl.git", branch: "master"
+  revision 9
+  compatibility_version 1
 
   stable do
     url "https://github.com/PointCloudLibrary/pcl/archive/refs/tags/pcl-1.15.1.tar.gz"
     sha256 "e1d862c7b6bd27a45884a825a2e509bfcbd4561307d5bfe17ce5c8a3d94a6c29"
 
+    # TODO: try switching to nanoflann in future release as FLANN is unmaintained
+    # See https://github.com/PointCloudLibrary/pcl/pull/6468
+    depends_on "flann"
+
     # Backport support for eigen 5.0.0
     patch do
       url "https://github.com/PointCloudLibrary/pcl/commit/2d6929bdcd98beaa28fa8ee3a105beb566f16347.patch?full_index=1"
       sha256 "66e6b47a2373224f6a64a87124c94fbe79d3624b4cb0d71603c4805323343b62"
+      type :backport
+      resolves "https://github.com/PointCloudLibrary/pcl/pull/6354"
     end
 
     # Apply merged, unreleased PR to fix build with Boost 1.89
-    # PR ref: https://github.com/PointCloudLibrary/pcl/pull/6330
     patch do
       url "https://github.com/PointCloudLibrary/pcl/commit/8dfb0e10ebdf4a5086328b38f854294d2d6b1627.patch?full_index=1"
       sha256 "f31c11abb6bec8864b7a109472768ba80e87ddf90533890c303294d264f389e1"
+      type :backport
+      resolves "https://github.com/PointCloudLibrary/pcl/pull/6330"
+    end
+
+    # Backport replacement of `vtkRenderer::RemoveActor2D`, removed in VTK 9.7
+    patch do
+      url "https://github.com/PointCloudLibrary/pcl/commit/4db3dc4f6588b1ba8a807087d8ed6c48d56b1a6d.patch?full_index=1"
+      sha256 "7a148236c69bfbcd1c6fca97d3285f743d800e993ae0f14a956b3bd2bfd469fe"
+      type :backport
+      resolves "https://github.com/PointCloudLibrary/pcl/pull/6394"
+    end
+
+    # vtk 9.6+ is optional to x11, it doesn't link transitively and so here we need to add it as a dependency
+    patch do
+      url "https://github.com/PointCloudLibrary/pcl/commit/490996e66d36829394e01c19089385f23fdf3c9c.patch?full_index=1"
+      sha256 "f71b64ce5e8e606a5f57b3c011d961b625ace6c0c8956a7a25db1d4db8446664"
+      type :backport
+      resolves "https://github.com/PointCloudLibrary/pcl/pull/6435"
     end
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e4c9cc4c139723b408091c01b18ef8249bbe08fe11e3d51f268d9cd908f7c750"
-    sha256 cellar: :any,                 arm64_sequoia: "fa794acfcedf3c15696c6ea696b209a57b7f869ed8946486314aa002b785dc3f"
-    sha256 cellar: :any,                 arm64_sonoma:  "7b1706e9e0e9865664ea19e0739b56d7080810e27100f49ca0b45591bee42b04"
-    sha256 cellar: :any,                 sonoma:        "83661d4af8d5ef9844d36db153b951253a27c2fed7d27c7694a2cf1f10436d09"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "4fd468daa240828c4fee288994bd82dd9ddd426726d4e8caf18b8965ef71eb9b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "37753c8c319f1738f80f5a055142384da4ed7835f89df80373f5101af6297e17"
+    manifest_sha256 "36a4ce545c11e92b29642d574b7d1aa505618540466064b59bdb860a78a2f413"
+    sha256 cellar: :any, arm64_golden_gate: "f4b3b97dce4aef0957ef117f93235e26da2c8408b6fe55deb9d655614c3f7c19"
+    sha256 cellar: :any, arm64_tahoe:       "baffacea051a9e1bbda7e787bbcc6963a8573d48b85416eda951e941ebc9efe0"
+    sha256 cellar: :any, arm64_sequoia:     "82f943253cd648c34533bbc6397e89af5d5cbcb366a7a657da18a92ebd563e94"
+    sha256 cellar: :any, arm64_linux:       "9d14eb4b1bb1837705ace40bb914301956ac28318dd5df624d05a6c7c3d32e65"
+    sha256 cellar: :any, x86_64_linux:      "e6a6a7091e2f30420a06a77f695aa4797a728903b0f68e12d068dbd764a76786"
+  end
+
+  head do
+    url "https://github.com/PointCloudLibrary/pcl.git", branch: "master"
+
+    depends_on "nanoflann" => :no_linkage
   end
 
   depends_on "cmake" => [:build, :test]
   depends_on "pkgconf" => [:build, :test]
   depends_on "boost"
   depends_on "cjson"
-  depends_on "eigen"
-  depends_on "flann"
+  depends_on "eigen" => :no_linkage
   depends_on "glew"
   depends_on "libpcap"
   depends_on "libpng"
@@ -48,7 +76,6 @@ class Pcl < Formula
   depends_on "vtk"
 
   on_macos do
-    depends_on "freetype"
     depends_on "libomp"
   end
 
@@ -58,6 +85,8 @@ class Pcl < Formula
     depends_on "mesa"
     depends_on "mesa-glu"
   end
+
+  deny_network_access!
 
   def install
     args = %w[
@@ -91,6 +120,9 @@ class Pcl < Formula
     # relocation R_AARCH64_ADR_PREL_PG_HI21 against symbol `...' which may bind
     # externally can not be used when making a shared object; recompile with -fPIC
     args << "-DCMAKE_POSITION_INDEPENDENT_CODE=ON" if OS.linux? && Hardware::CPU.arm?
+
+    # Avoid linkage to indirect dependencies like fmt and scnlib
+    args += %w[EXE SHARED].map { |type| "-DCMAKE_#{type}_LINKER_FLAGS=-Wl,-dead_strip_dylibs" } if OS.mac?
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
     system "cmake", "--build", "build"

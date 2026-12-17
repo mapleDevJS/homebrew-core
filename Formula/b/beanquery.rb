@@ -6,21 +6,22 @@ class Beanquery < Formula
   url "https://files.pythonhosted.org/packages/7c/90/801eec23a07072dcf8df061cb6f27be6045e08c12a90b287e872ce0a12d3/beanquery-0.2.0.tar.gz"
   sha256 "2d72b50a39003435c7fed183666572b8ea878b9860499d0f196b38469384cd2c"
   license "GPL-2.0-only"
+  revision 1
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b0ea637446c2d7eb8930e746b3be679eeae47b1076caf5058db7663c8a58af38"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6ca536f7312cd6167419431e34d58244102d1cdc5baa9423932b3d32bc54b60f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "45ef625aee5f37785cebbaa263bfe2dd164bdea24048c0b18692f4dedc3e8fc4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "40dd1c6d699b8e9ec7ffe963810b8dfe632d6ec400ff2a194f6f2e757af73ce5"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "39e9789b913f6c9cab4d48316faa39cf02c2f4ac679516039dde84136c7d66e2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ed19884643dbf00f34a7ed9765324a7d04d84adf58432bce9281b27629e57290"
+    rebuild 1
+    manifest_sha256 "9ca2542bf6eaf1b774f821f41c6ea2cf6296e74d9b0948930e50ef142bb9b776"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "dc5cb548f518d07830368db0034c8d4688b46f3d6feb4d56e024dfd2394b2b9c"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "1696997edb1352415a9147ca591bf3664fe9d679867bcee6aaeca1fcd93cc664"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9b973c462f3942b3f7bb0847e79a13f9fbe443cd15b9c06d2fd7f22c97dc95fd"
+    sha256 cellar: :any,                 arm64_linux:       "282b2c0d7ed2ad02e96226b1a326633f56afcbb52e7f43fe341e2209c083914a"
+    sha256 cellar: :any,                 x86_64_linux:      "2ef3d81d6cd9e3639f8c4e64f61bc5b30225d43a4c6d84fe234282d91e67576d"
   end
 
   depends_on "bison" => :build # for beancount
   depends_on "meson" => :build
   depends_on "ninja" => :build
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   uses_from_macos "flex" => :build # for beancount
 
@@ -29,13 +30,13 @@ class Beanquery < Formula
   end
 
   resource "beancount" do
-    url "https://files.pythonhosted.org/packages/57/e3/951015ad2e72917611e1a45c5fe9a33b4e2e202923d91455a9727aff441b/beancount-3.2.0.tar.gz"
-    sha256 "9f374bdcbae63328d8a0cf6d539490f81caa647f2d1cc92c9fa6117a9eb092ca"
+    url "https://files.pythonhosted.org/packages/eb/21/ed48e671a5e474c620762a7ea9c6b7f402f847d74dd2b73ceb5d2dec79a3/beancount-3.2.3.tar.gz"
+    sha256 "f52c4d237bcb092cbf02a29373d3e59d95349c2828a91491818ae437ee220f74"
   end
 
   resource "click" do
-    url "https://files.pythonhosted.org/packages/3d/fa/656b739db8587d7b5dfa22e22ed02566950fbfbcdc20311993483657a5c0/click-8.3.1.tar.gz"
-    sha256 "12ff4785d337a1bb490bb7e9c2b1ee5da3112e94a8622f26a6c77f5d2fc6842a"
+    url "https://files.pythonhosted.org/packages/c7/0e/7fa0ef50764b67090eca4114772a2abf8b6148198475e54c660b97caeee6/click-8.5.0.tar.gz"
+    sha256 "ba0d2089de75ea0310e2dde03160e6ca10009947fb95a182f9b54021bb272e34"
   end
 
   resource "python-dateutil" do
@@ -44,8 +45,8 @@ class Beanquery < Formula
   end
 
   resource "regex" do
-    url "https://files.pythonhosted.org/packages/cc/a9/546676f25e573a4cf00fe8e119b78a37b6a8fe2dc95cda877b30889c9c45/regex-2025.11.3.tar.gz"
-    sha256 "1fedc720f9bb2494ce31a58a1631f9c82df6a09b49c19517ea5cc280b4541e01"
+    url "https://files.pythonhosted.org/packages/fc/f2/af1da9d3ceed77bfcdce40427d49ba0be94e4fe84245e3bfef68c10e75b6/regex-2026.9.29.tar.gz"
+    sha256 "8b5fcc4771732191b2b7d1dd68d8f0353f47f8d90b6150f6dce58bf1112442cb"
   end
 
   resource "six" do
@@ -54,12 +55,19 @@ class Beanquery < Formula
   end
 
   resource "tatsu-lts" do
-    url "https://files.pythonhosted.org/packages/62/55/8123c70881c58d0f01f48d869378717a101149491dd8e13cd908eb06a5a4/tatsu_lts-5.13.2.tar.gz"
-    sha256 "7204dbc3075fabecedd1ec1cbe04c5f20b159d7344f63280e580a21f3c14bf9f"
+    url "https://files.pythonhosted.org/packages/d3/81/9ab714191017d23a0e73921e7d869890e5bf6a5eca89dee57d2b76c6c536/tatsu_lts-5.16.0.tar.gz"
+    sha256 "40ad376b4ed4e139a8d00d00bd6659d44c3b7546933fb3314132f776bfa1f44f"
   end
 
+  allow_network_access! :build
+
   def install
-    virtualenv_install_with_resources
+    venv = virtualenv_install_with_resources(without: "beancount")
+
+    resource("beancount").stage do
+      inreplace "pyproject.toml", /^\s*'(flex|bison)-bin.*\n/, ""
+      venv.pip_install Pathname.pwd
+    end
 
     generate_completions_from_executable(bin/"bean-query", shell_parameter_format: :click)
   end

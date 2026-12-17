@@ -1,19 +1,18 @@
 class Nixfmt < Formula
   desc "Command-line tool to format Nix language code"
   homepage "https://github.com/NixOS/nixfmt"
-  url "https://github.com/NixOS/nixfmt/archive/refs/tags/v1.2.0.tar.gz"
-  sha256 "2b148abdf3c2ae9fca2b5898709cde5e4474e09cb32b892da51651c479f1f73a"
+  url "https://github.com/NixOS/nixfmt/archive/refs/tags/v1.5.0.tar.gz"
+  sha256 "614827e269ece8055904241675f691b47f5c6468604264412c4fec2ca92d3474"
   license "MPL-2.0"
   head "https://github.com/NixOS/nixfmt.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any,                 arm64_tahoe:   "b71aff03f7696495f6aeaa305421f0e462be0c0b2562e6d5db82cd185e9a683e"
-    sha256 cellar: :any,                 arm64_sequoia: "0c2088b203f4106a6b4b1ce9a22a3708d69b7a9337c5d078c00ba67d11c3134d"
-    sha256 cellar: :any,                 arm64_sonoma:  "922ac0db5eb171679585614a696f207fa7e0d364bf533b476613d647af84513f"
-    sha256 cellar: :any,                 sonoma:        "44a612a71f335bc9596ce3186977f9921b1357520777f4a0c0254559727ebf76"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "0fbbe3f5a299fee9dd1ebb269f8a0224547245625cb249bf44f52d7e4a71b8aa"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0e25fd4284efa455be202300498501be2098a8bed7f6ea7e831902b2c5b37706"
+    manifest_sha256 "d1f66ff51e3d59b9242689f56c5d9af70fba5fd8316c3216f33d4567595f803b"
+    sha256 cellar: :any, arm64_golden_gate: "460e32c76bd3980229c081e9ab5978a62665a75e47169003673be1a0b3833c38"
+    sha256 cellar: :any, arm64_tahoe:       "f2bc27a6028ced72ce3c017931fa619175eccfce5c34e2d35b71e030e3e35140"
+    sha256 cellar: :any, arm64_sequoia:     "46e7efed8d5f8ede09cf847f026dc7608ffbdea6b58c5b9e07b68b3fbe31813f"
+    sha256 cellar: :any, arm64_linux:       "8013f77d820a6647214be0042789f615cbf822128961e6b58c32a2284ccec23d"
+    sha256 cellar: :any, x86_64_linux:      "9163b4c9f0283e565d60593ff3b16ce798c411761ef83e717c58d2316a462929"
   end
 
   depends_on "cabal-install" => :build
@@ -23,9 +22,15 @@ class Nixfmt < Formula
 
   uses_from_macos "libffi"
 
-  def install
+  deny_network_access!
+
+  def fetch
     system "cabal", "v2-update"
-    system "cabal", "v2-install", "--allow-newer=base", *std_cabal_v2_args
+    system "cabal", "v2-install", "--only-download", *std_cabal_v2_args
+  end
+
+  def install
+    system "cabal", "v2-install", *std_cabal_v2_args
   end
 
   test do

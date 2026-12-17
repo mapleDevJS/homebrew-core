@@ -1,69 +1,62 @@
 class Nagios < Formula
   desc "Network monitoring and management system"
   homepage "https://www.nagios.org/"
-  url "https://github.com/NagiosEnterprises/nagioscore/releases/download/nagios-4.5.12/nagios-4.5.12.tar.gz"
-  sha256 "9a9fd281ea6ab3d55611efda036ffb9fe76c98423083440900e28012248d5961"
+  url "https://github.com/NagiosEnterprises/nagioscore/releases/download/nagios-4.5.15/nagios-4.5.15.tar.gz"
+  sha256 "05e41aeaa8cf04e2d83ceb7a758ff2c7f83c8ba8261da167cc859bf6ede0ea5c"
   license "GPL-2.0-only"
   head "https://github.com/NagiosEnterprises/nagioscore.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "fd9b0465056e5aa9a2f5d27f6183d56899411c6b4c05266f633df22830cbc16e"
-    sha256 arm64_sequoia: "5b3cbec5507c3a164b615e839871fa67ecd617964aaad979b1ce4dfc60f8f728"
-    sha256 arm64_sonoma:  "e07a409b21a2a28beb5991075c90b90f4572d9c0c8a86936480b75d6bba146a7"
-    sha256 sonoma:        "d12a87c4482a47df4559d3a4315bbe38fb6c6cebac5e4d475b085448dcca80f1"
-    sha256 arm64_linux:   "95c81b3bc5f53b11bc87b85c60ef7a096f4595df6a893367047175df3e1ebb89"
-    sha256 x86_64_linux:  "cf7fce8e9eed42768e9e2157fb8ce7f06ddd0408836ba11f276646dfc6616222"
+    manifest_sha256 "440d0f50ee3b9ff7b77a784b347250ae99b96b65e7be848c7c8fa4b4af4ede30"
+    sha256 arm64_golden_gate: "73d6697aee96fe4f0dc3828d4504c104d107271e87c69076854c246d00f985c7"
+    sha256 arm64_tahoe:       "fb5b7b651481ca70f35e9cf48ba172b995ab87b72cd2b1ae7ec64e9f02e2bfbe"
+    sha256 arm64_sequoia:     "0857f31c7ba16f22882a99b0d479a3c52fcf6b2c7718859e0f439f65f4f0531b"
+    sha256 arm64_linux:       "1cdff24869f9ee99118226f725d8c567b28d0fccf9534ba169f9a90142e42f0f"
+    sha256 x86_64_linux:      "24df8a4df0529565d7e9f8b2e94d340878bc1e879f4456a05e5dbb2733ada1b1"
   end
 
-  depends_on xcode: :build
   depends_on "gd"
   depends_on "libpng"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
 
-  uses_from_macos "unzip"
+  uses_from_macos "unzip" => :build
 
   on_macos do
     depends_on "jpeg-turbo"
   end
 
-  def nagios_sbin
-    prefix/"cgi-bin"
+  # Use `getentropy()` instead of Linux-only `getrandom()`
+  patch do
+    url "https://github.com/NagiosEnterprises/nagioscore/commit/c2128550b18d8ae104c814d345da3e25dc03be5c.patch?full_index=1"
+    sha256 "f44d73884bc469e200562b96697d35de8de02c6e36a2b11a0731b6b9f45bc76a"
+    type :unofficial
+    resolves "https://github.com/NagiosEnterprises/nagioscore/issues/1088"
   end
 
-  def nagios_etc
-    etc/"nagios"
-  end
+  deny_network_access!
 
-  def nagios_var
-    var/"lib/nagios"
-  end
-
-  def htdocs
-    pkgshare/"htdocs"
-  end
+  def htdocs = pkgshare/"htdocs"
 
   def user
     Utils.safe_popen_read("id", "-un").chomp
   end
 
-  def group
-    Utils.safe_popen_read("id", "-gn").chomp
-  end
-
   def install
+    group_name = Utils.safe_popen_read("id", "-gn").chomp
+    openssl_prefix = dep("openssl").opt_prefix
     args = [
-      "--sbindir=#{nagios_sbin}",
-      "--sysconfdir=#{nagios_etc}",
-      "--localstatedir=#{nagios_var}",
+      "--sbindir=#{prefix}/cgi-bin",
+      "--sysconfdir=#{etc}/nagios",
+      "--localstatedir=#{var}/lib/nagios",
       "--datadir=#{htdocs}",
       "--libexecdir=#{HOMEBREW_PREFIX}/sbin", # Plugin dir
       "--with-cgiurl=/nagios/cgi-bin",
       "--with-htmurl=/nagios",
       "--with-nagios-user=#{user}",
-      "--with-nagios-group='#{group}'",
+      "--with-nagios-group='#{group_name}'",
       "--with-command-user=#{user}",
       "--with-httpd-conf=#{share}",
-      "--with-ssl=#{Formula["openssl@3"].opt_prefix}",
+      "--with-ssl=#{openssl_prefix}",
       "--disable-libtool",
     ]
     args << "--with-command-group=_www" if OS.mac?
@@ -77,14 +70,11 @@ class Nagios < Formula
     system "make", "install-webconf"
   end
 
-  def post_install
-    (var/"lib/nagios/rw").mkpath
-
-    config = etc/"nagios/nagios.cfg"
-    return unless config.exist?
-    return if config.read.include?("nagios_user=#{ENV["USER"]}")
-
-    inreplace config, /^nagios_user=.*/, "nagios_user=#{ENV["USER"]}"
+  post_install_steps do
+    mkdir_p "lib/nagios/rw", base: :var
+    if_path_exists "{{etc}}/nagios/nagios.cfg" do
+      inreplace "nagios/nagios.cfg", /^nagios_user=.*/, "nagios_user={{user}}", base: :etc, audit_result: false
+    end
   end
 
   service do

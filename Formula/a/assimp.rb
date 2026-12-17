@@ -1,8 +1,8 @@
 class Assimp < Formula
   desc "Portable library for importing many well-known 3D model formats"
   homepage "https://www.assimp.org/"
-  url "https://github.com/assimp/assimp/archive/refs/tags/v6.0.4.tar.gz"
-  sha256 "afa5487efdd285661afa842c85187cd8c541edad92e8d4aa85be4fca7476eccc"
+  url "https://github.com/assimp/assimp/archive/refs/tags/v6.0.6.tar.gz"
+  sha256 "5f7ed412b76575621df0525a762b31da5874afff352b3a890c6308db4ac7204c"
   # NOTE: BSD-2-Clause is omitted as contrib/Open3DGC/o3dgcArithmeticCodec.c is not used
   license all_of: [
     "BSD-3-Clause",
@@ -12,17 +12,16 @@ class Assimp < Formula
     "Unlicense", # contrib/zip
     "Zlib",      # contrib/unzip
   ]
-  revision 1
   compatibility_version 1
   head "https://github.com/assimp/assimp.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "0930951bcd9774b987699ee7add5fda6ac3b00e2673acce808c184aa7b61760a"
-    sha256 cellar: :any,                 arm64_sequoia: "a4e025c0806ce486f8a80f29181ac4f3d32f3d123e8a053da8be874ff99382a2"
-    sha256 cellar: :any,                 arm64_sonoma:  "18d6b231e7f26e98a0487a3b99870cae734df4beda140ad9e64ab9bdd28f089f"
-    sha256 cellar: :any,                 sonoma:        "def0ed8dc8400652de3695f530a6ac4c21c986cd0b111814d839f28ac7664f1f"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5c098bc898a711aff23c8c697e0689a1856f661d74b81c94f9ba50be348d0d81"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "3524d1c82108896fb32b8ef1fc81cf252b4c59c0669dbf3c394c0a90c846dc34"
+    manifest_sha256 "9be32ee3e655235229b05b4f3aa93630f3636008501a6867374f5de9ff6d680d"
+    sha256 cellar: :any, arm64_golden_gate: "33b634485316f645d29cf271fcdf3066af99024385edfdc942ba1f7be97318d7"
+    sha256 cellar: :any, arm64_tahoe:       "4e3c3f0573c0ff85ea12ae50d58579cd9dca6c5e5c4d5fcefd355852a38f984b"
+    sha256 cellar: :any, arm64_sequoia:     "b87f9aee5a5fd5c7ee22c6097df9be220d6fe647c8063ed8047a6324da58fcfe"
+    sha256 cellar: :any, arm64_linux:       "54fba931aad64ba799e708c517b8246957e374ab3b24e64d2664de7877a7ce01"
+    sha256 cellar: :any, x86_64_linux:      "555e2b5658d70ae1f614dc4a658f4c337e1e2cfa5f714e65cb7786caa789605c"
   end
 
   depends_on "cmake" => :build
@@ -31,6 +30,8 @@ class Assimp < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     # Ignore error on older GCC
@@ -44,7 +45,7 @@ class Assimp < Formula
       -DCMAKE_INSTALL_RPATH=#{rpath}
     ]
 
-    system "cmake", " -S", ".", "-B", "build", "-G", "Ninja", *args, *std_cmake_args
+    system "cmake", "-S", ".", "-B", "build", "-G", "Ninja", *args, *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
   end

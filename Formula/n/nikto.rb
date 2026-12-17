@@ -1,9 +1,10 @@
 class Nikto < Formula
   desc "Web server scanner"
   homepage "https://cirt.net/nikto/"
-  url "https://github.com/sullo/nikto/archive/refs/tags/2.6.0.tar.gz"
-  sha256 "656554f9aeba8c462689582b59d141369dbcadac11141cd02752887f363430ec"
+  url "https://github.com/sullo/nikto/archive/refs/tags/2.6.1.tar.gz"
+  sha256 "d1ca1acb05d81a5a6f374c0afdd76b33afa0089278631a20673c0210a71d992f"
   license "GPL-3.0-only"
+  revision 1
 
   livecheck do
     url :stable
@@ -11,24 +12,25 @@ class Nikto < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "0b25b9835dc21faf79f47275f8cb32fe189d8c93c8be6d19177831d8d095ff19"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "0b25b9835dc21faf79f47275f8cb32fe189d8c93c8be6d19177831d8d095ff19"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "0b25b9835dc21faf79f47275f8cb32fe189d8c93c8be6d19177831d8d095ff19"
-    sha256 cellar: :any_skip_relocation, sonoma:        "0b25b9835dc21faf79f47275f8cb32fe189d8c93c8be6d19177831d8d095ff19"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "81f0196a9ccf7113d62c1cb722dab0f4744a78eb88c605c36762921a49449af4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ecd1d17136bddbf40f16c1e19c92c8d5cadff0195d6710ecd1752a4883b71911"
+    rebuild 1
+    manifest_sha256 "21bb35d9213ae3d6c9dbff0a4fd8bffe51f26cc97134d186ed4e72d0f63f7f9a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "7c35f535d8885c015724569ceb2757ecb3b175f2d53f65e38aac053c73984c5b"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7c35f535d8885c015724569ceb2757ecb3b175f2d53f65e38aac053c73984c5b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "7c35f535d8885c015724569ceb2757ecb3b175f2d53f65e38aac053c73984c5b"
+    sha256 cellar: :any,                 arm64_linux:       "9c1746d64ddadf53574d7822e4cddb553cffa71b8ff5989c36dfa1ee8af14a2a"
+    sha256 cellar: :any,                 x86_64_linux:      "aa2f53f705ee66143958a1ae0d3aab24ff94b6734966975d2833797fe1c4dc28"
   end
 
   uses_from_macos "perl"
 
   on_linux do
     depends_on "zlib-ng-compat" => :build
-    depends_on "openssl@3"
+    depends_on "openssl@4"
 
     # Modules loaded in program/nikto.pl and Net::SSLeay for program/plugins/LW2.pm
     resource "JSON" do
-      url "https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/JSON-4.10.tar.gz"
-      sha256 "df8b5143d9a7de99c47b55f1a170bd1f69f711935c186a6dc0ab56dd05758e35"
+      url "https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/JSON-4.11.tar.gz"
+      sha256 "713bdbe724dbb915ed50265ffe47e079a511980cb2427aa19076788bb64c3182"
     end
 
     resource "List::Util" do
@@ -37,8 +39,8 @@ class Nikto < Formula
     end
 
     resource "Socket" do
-      url "https://cpan.metacpan.org/authors/id/P/PE/PEVANS/Socket-2.040.tar.gz"
-      sha256 "be0102fdcea8d43f1b02ef2ef94345ac4bbc7b6c66ece2ddd1a3593d8371ba1b"
+      url "https://cpan.metacpan.org/authors/id/P/PE/PEVANS/Socket-2.041.tar.gz"
+      sha256 "91f57ca9e5fcc5c7ce08e52e73841afafc56a688514d9d8b815cabe14a95b556"
     end
 
     resource "Time::Piece" do
@@ -52,15 +54,26 @@ class Nikto < Formula
     end
 
     resource "Net::SSLeay" do
-      url "https://cpan.metacpan.org/authors/id/C/CH/CHRISN/Net-SSLeay-1.94.tar.gz"
-      sha256 "9d7be8a56d1bedda05c425306cc504ba134307e0c09bda4a788c98744ebcd95d"
+      url "https://cpan.metacpan.org/authors/id/C/CH/CHRISN/Net-SSLeay-1.96.tar.gz"
+      sha256 "ab213691685fb2a576c669cbc8d9266f8165a31563ad15b7c4030b94adfc0753"
+
+      # Backport support for OpenSSL 4.0
+      patch do
+        url "https://github.com/radiator-software/p5-net-ssleay/commit/a55abab4a33b040fbd56cc18fde6c257af2928e2.patch?full_index=1"
+        sha256 "dd0fab47cfb05393ba1124f0b3fcbdf43cb346212ca145beed5aa8af9dfbd12d"
+        type :backport
+        resolves "https://github.com/radiator-software/p5-net-ssleay/pull/553"
+      end
     end
   end
+
+  deny_network_access!
 
   def install
     if OS.linux?
       ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"
       ENV["PERL_MM_USE_DEFAULT"] = "1"
+      ENV["OPENSSL_PREFIX"] = dep("openssl").opt_prefix
 
       resources.each do |r|
         r.stage do

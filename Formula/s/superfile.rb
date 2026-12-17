@@ -1,8 +1,8 @@
 class Superfile < Formula
   desc "Modern and pretty fancy file manager for the terminal"
-  homepage "https://superfile.netlify.app/"
-  url "https://github.com/yorukot/superfile/archive/refs/tags/v1.5.0.tar.gz"
-  sha256 "bb394f73817d164b9756613ccd850fb3dd5fd5ee898defd86b27eecd4cec48bf"
+  homepage "https://superfile.dev/"
+  url "https://github.com/yorukot/superfile/archive/refs/tags/v1.6.1.tar.gz"
+  sha256 "cdca43cebee4b302104274084d67de31e244b4add39a247a76ab2ae3b255e7d6"
   license "MIT"
 
   # Upstream creates releases that use a stable tag (e.g., `v1.2.3`) but are
@@ -14,18 +14,24 @@ class Superfile < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9cfacf24f1198669f8e0ff074c06449b8f96fa6480bd4e42adea6c0f77d8e232"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "4b89f425d6a6dedb21dfddc2fd5d47195ee600ec299ad095ee73e84d063d7a62"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "8f70aaa2affc93c5b80ef4c667b4fb91c8ef105d95caf076437ca08f0384e80b"
-    sha256 cellar: :any_skip_relocation, sonoma:        "b49784c62f7b740bc1f0b485c901329dd683cc0aa57e312602559d876949ec2d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "396adb5fd8b68a8ff359ca9b7921d8b49d3c396305125eca73eb5a1e21fd19ca"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6f7279a9e28eb740bb19b7b2343dfda02d04f01da0c45bf987ad85906df5bafe"
+    manifest_sha256 "429521b14bedeebc9ff793e2870b9a3ee195c366c9e5840677eb82f58388ef02"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8a02936ea1b3a238114e51669b20df6d2296cdb3413127f38cd319d3a853db4a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6ac6b9039dd9dd4775e061fc75f002d4bf1811f0bfe702ae7cc89b4291896a7c"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a39ac00b7c541b5fa21d4cdaebf73014e1733d8948bc12355f794c2cde361747"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "b71ce06b8ac29d06afb1a92558375426a8e67dd539f7300b91f97775858caa3c"
+    sha256 cellar: :any,                 x86_64_linux:      "7588cf5d0a88d5a047f328c5ce8ae1a5f5b0041d4792276127e9bf195ec65b75"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w", output: bin/"spf")
+    system "go", "build", *std_go_args(output: bin/"spf")
   end
 
   test do

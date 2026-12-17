@@ -1,8 +1,8 @@
 class StripNondeterminism < Formula
   desc "Tool for stripping bits of non-deterministic information from files"
   homepage "https://salsa.debian.org/reproducible-builds/strip-nondeterminism"
-  url "https://salsa.debian.org/reproducible-builds/strip-nondeterminism/-/archive/1.15.0/strip-nondeterminism-1.15.0.tar.bz2"
-  sha256 "cde5567a8e20f3f31ee25132d38f5803efc47c05551d321d1dd1e7666a780a07"
+  url "https://salsa.debian.org/reproducible-builds/strip-nondeterminism/-/archive/1.16.0/strip-nondeterminism-1.16.0.tar.bz2"
+  sha256 "b8eac8930701cc7a975ac69e6d74ffe58d6521ee58a2f8789299c236476fc20d"
   license "GPL-3.0-or-later"
   head "https://salsa.debian.org/reproducible-builds/strip-nondeterminism.git", branch: "master"
 
@@ -12,14 +12,12 @@ class StripNondeterminism < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "c74b1e7b349d3122995ac522942d868a2eb8d4d18914a36df9a2f2a4599e986f"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c74b1e7b349d3122995ac522942d868a2eb8d4d18914a36df9a2f2a4599e986f"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c74b1e7b349d3122995ac522942d868a2eb8d4d18914a36df9a2f2a4599e986f"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "a6bd8260e62ce02f163df584fbfd5335bf0209a2fd90d19c0abbed3a62146281"
-    sha256 cellar: :any_skip_relocation, sonoma:        "8f010fb1fe507739c9e008422a72e7d03b9574da8f3dbf40d361bab0808c028b"
-    sha256 cellar: :any_skip_relocation, ventura:       "ec0acf9bc2af17c5698806d4e4038817eb8b97f80baa4e3e1effe3987549c665"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5ff6a548bec5370e987393aa9edf3fb3a10a41409050327af3d70ae3189375a2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e32a0e8ea3c0201f2e8cc448b4b7acfc759b22f14c5315466da11c6db73e2eb3"
+    manifest_sha256 "98fd55331571a86b331e120e0dca1a715d756da0cedd3ab8010be4cad456286f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "3e9a05c00065697c154e70d2b455c2fe0bfb2b7796ffa490688054cfffdad264"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "3e9a05c00065697c154e70d2b455c2fe0bfb2b7796ffa490688054cfffdad264"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3e9a05c00065697c154e70d2b455c2fe0bfb2b7796ffa490688054cfffdad264"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "505c63dc80eb10187c97afd3099a28bf6e9b82cdba56b01f71cc24b1332da923"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "1810c2611cb7be39a234d74533e55052fc9b7ae01858ba0bebb009763dc79db1"
   end
 
   uses_from_macos "file-formula" => :test
@@ -38,6 +36,8 @@ class StripNondeterminism < Formula
       sha256 "984e185d785baf6129c6e75f8eb44411745ac00bf6122fb1c8e822a3861ec650"
     end
   end
+
+  deny_network_access!
 
   def install
     ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"

@@ -2,9 +2,10 @@ class Apt < Formula
   desc "Advanced Package Tool"
   homepage "https://wiki.debian.org/Apt"
   # Using git tarball as Debian does not retain old versions at deb.debian.org
-  url "https://salsa.debian.org/apt-team/apt/-/archive/3.1.16/apt-3.1.16.tar.bz2"
-  sha256 "4c264dd6b21bb7543294dc7c5ecca9dca1d2a7e42e708108f0a1a9cafa6d62f5"
+  url "https://salsa.debian.org/apt-team/apt/-/archive/3.3.9/apt-3.3.9.tar.bz2"
+  sha256 "a48f3c3989d50bc130bf5045a715ebccc8a441f1e2f982ae0adf2380d21a7279"
   license "GPL-2.0-or-later"
+  compatibility_version 1
 
   livecheck do
     url "https://deb.debian.org/debian/pool/main/a/apt/"
@@ -12,8 +13,9 @@ class Apt < Formula
   end
 
   bottle do
-    sha256 arm64_linux:  "1546f41f7c53e65dd6fc88c77abe102c234ee472bfa0373e6608a1b648689287"
-    sha256 x86_64_linux: "46c8307adabc6cf22e4c3c7347101d61a5699e817f5df78449033d42f3887426"
+    manifest_sha256 "d14609c1f1157e651ee245686d6c13ec9b90e56c535001ced9a3f9df46ba19d9"
+    sha256 arm64_linux:  "f0e9f6c521772d0bbdcb861ce9e59a0247079a762660ac1ca2a77cdd979861ac"
+    sha256 x86_64_linux: "42b104dd0c3da35309109903e34cfc29b432461f68ea11ee1cf778eacb09481d"
   end
 
   keg_only "it conflicts with system apt"
@@ -27,13 +29,16 @@ class Apt < Formula
   depends_on "po4a" => :build
   depends_on "w3m" => :build
 
+  # Upstream plans for replacing Berkeley DB:
+  # - https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1119193
+  # - https://salsa.debian.org/apt-team/apt/-/merge_requests/489
   depends_on "berkeley-db@5" # keep berkeley-db < 6 to avoid AGPL-3.0 restrictions
   depends_on "bzip2"
   depends_on "dpkg"
-  depends_on "gcc"
+  depends_on "json-c"
   depends_on :linux
   depends_on "lz4"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "perl"
   depends_on "sequoia-sqv"
   depends_on "systemd"
@@ -57,6 +62,8 @@ class Apt < Formula
     end
   end
 
+  deny_network_access!
+
   def install
     # Find our docbook catalog
     ENV["XML_CATALOG_FILES"] = "#{etc}/xml/catalog"
@@ -67,10 +74,11 @@ class Apt < Formula
       (buildpath/"bin").install "triehash.pl" => "triehash"
     end
 
+    berkeley_db_include = dep("berkeley-db").opt_include
     system "cmake", "-S", ".", "-B", "build",
-                    "-DDPKG_DATADIR=#{Formula["dpkg"].opt_libexec}/share/dpkg",
-                    "-DDOCBOOK_XSL=#{Formula["docbook-xsl"].opt_prefix}/docbook-xsl",
-                    "-DBERKELEY_INCLUDE_DIRS=#{Formula["berkeley-db@5"].opt_include}",
+                    "-DDPKG_DATADIR=#{formula_opt_libexec("dpkg")}/share/dpkg",
+                    "-DDOCBOOK_XSL=#{formula_opt_prefix("docbook-xsl")}/docbook-xsl",
+                    "-DBERKELEY_INCLUDE_DIRS=#{berkeley_db_include}",
                     "-DWITH_TESTS=OFF",
                     *std_cmake_args
     system "cmake", "--build", "build"
@@ -80,7 +88,7 @@ class Apt < Formula
   end
 
   test do
-    assert_match "apt does not have a stable CLI interface. Use with caution in scripts",
-                 shell_output("#{bin}/apt list 2>&1")
+    assert_match "Listing", shell_output("#{bin}/apt list 2>&1")
+    assert_match "Dir \"/\"", shell_output("#{bin}/apt-config dump")
   end
 end

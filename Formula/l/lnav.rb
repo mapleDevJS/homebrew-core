@@ -1,8 +1,8 @@
 class Lnav < Formula
   desc "Curses-based tool for viewing and analyzing log files"
   homepage "https://lnav.org/"
-  url "https://github.com/tstack/lnav/releases/download/v0.13.2/lnav-0.13.2.tar.gz"
-  sha256 "2b40158e36aafce780075e05419924faf8dd99d1c0d4ae25a15b00bc944f4d60"
+  url "https://github.com/tstack/lnav/releases/download/v0.14.1/lnav-0.14.1.tar.gz"
+  sha256 "870c896a6973e1e973007be1d66bba3aef23b2aa68411fb5cc85bb7dd21a7fb0"
   license "BSD-2-Clause"
 
   livecheck do
@@ -11,24 +11,22 @@ class Lnav < Formula
   end
 
   bottle do
-    rebuild 2
-    sha256 cellar: :any,                 arm64_tahoe:   "46095011327647eac507bcbae0974cee22f854fe5976150754d49080e81fd55a"
-    sha256 cellar: :any,                 arm64_sequoia: "945ceeaa372761b961cf7b34c64082a6a0cf3a564c732a7663b9fb2b06f73945"
-    sha256 cellar: :any,                 arm64_sonoma:  "c0c0411af0bb0c719868c7dc78043ee40459d3f7a6fd3606b0339dae73e75ec6"
-    sha256 cellar: :any,                 sonoma:        "9e7a4ea4ea60a0722141ed6ef952d2566da7487af2ff806c2373925b08700d3b"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "ed8fd3d41e2fbcb04e08ab3ce11237f9e03de50c96df1450ab85f7cffb111f7c"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "ae07d7f453c2bc9cd51abf4b11558c30216c2faaf0409c9f33700d0439b79db6"
+    manifest_sha256 "0245464bfa9c1abb56bd76323ea6fe565f83c5e2c2df8c8354ac92aa78c48b57"
+    sha256 cellar: :any, arm64_golden_gate: "ef6f34d03e77becae352f1f75ec4721d1cac128e1f75e2a0bdde8747ca27a599"
+    sha256 cellar: :any, arm64_tahoe:       "0230034ee926967b39d28585f40cd63418e5f2f32b5ce9936ab636978a1f69e9"
+    sha256 cellar: :any, arm64_sequoia:     "b9ec6ca5e69e3478371a592bf335a99244f1b039f8b718dc6a87667e93ed7f23"
+    sha256 cellar: :any, arm64_sonoma:      "f2fc7f1024bfbceb636be8c054e9a8dfadeb3125e1c6922905b261438b8ab6ef"
+    sha256 cellar: :any, arm64_linux:       "ce3466eb8d6c53a6470fcfb3b97b02656d58724dc0685522dbae572985df43d5"
+    sha256 cellar: :any, x86_64_linux:      "6a59543eba52b708612526699af3dd3542b242cb1d8ad77f30e9adae40051fef"
   end
 
   head do
     url "https://github.com/tstack/lnav.git", branch: "master"
 
+    depends_on "autoconf" => :build
+    depends_on "automake" => :build
     depends_on "re2c" => :build
   end
-
-  # TODO: Make autoconf and automake build deps on head only upon next release
-  depends_on "autoconf" => :build
-  depends_on "automake" => :build
 
   depends_on "rust" => :build
   depends_on "libarchive"
@@ -43,10 +41,18 @@ class Lnav < Formula
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
+  def fetch
+    cd "src/third-party/lnav-rs-ext" do
+      system "cargo", "fetch", *std_cargo_fetch_args
+    end
+  end
+
   def install
     system "./autogen.sh" if build.head?
-    system "./configure", "--with-sqlite3=#{Formula["sqlite"].opt_prefix}",
-                          "--with-libarchive=#{Formula["libarchive"].opt_prefix}",
+    system "./configure", "--with-sqlite3=#{formula_opt_prefix("sqlite")}",
+                          "--with-libarchive=#{formula_opt_prefix("libarchive")}",
                           *std_configure_args
     system "make", "install", "V=1"
   end

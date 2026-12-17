@@ -1,9 +1,10 @@
 class Kokkos < Formula
   desc "C++ Performance Portability Ecosystem for parallel execution and abstraction"
   homepage "https://kokkos.org"
-  url "https://github.com/kokkos/kokkos/releases/download/5.1.0/kokkos-5.1.0.tar.gz"
-  sha256 "7bdbdfc88033ed7d940c7940ed8919e1f2b78a9656c69276beb76ad45c41ec4e"
+  url "https://github.com/kokkos/kokkos/releases/download/5.3.1/kokkos-5.3.1.tar.gz"
+  sha256 "7b0f5499a9543ceb2d3741f5c7f07e02821bf1954499ded4d4223054953f8998"
   license "Apache-2.0"
+  compatibility_version 2
   head "https://github.com/kokkos/kokkos.git", branch: "develop"
 
   livecheck do
@@ -12,26 +13,32 @@ class Kokkos < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "ebc9bb6533eda8d5dbb415fb4ffb6391b589bc135e66c45ae30443fab0dbc019"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "15d0145c257dead6a87a776dafc2a5f57e17db9cc1cfd682a2a503a00df7ed9d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6896c39545540162e747fdc5a7723b259a2c55f0f10b798d4888cb6566ab25ef"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e4e100c02966347900d05d7c0425d752818347bc3e09a63878f7ae853513f9cd"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "bef9e8e1473d5359b086574b2a901278edf022b497463aa58bbec489dae82fa9"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5f628676472a178f0eff5e71f4fabfb483d539d80b5384b934ee4d0885feff07"
+    manifest_sha256 "5046e0335139a6c23cc756ac6a36f846cf0306a63fb35cd289e031003ec52f06"
+    sha256 cellar: :any, arm64_golden_gate: "4077a64565ebe2b1ecda45d2e54bd998341d29f9f3701ce029adac7798324ffb"
+    sha256 cellar: :any, arm64_tahoe:       "8971ae5c621c8db1f830771ed3a0f623ac74519973ce2dc7bb79120d847b88e8"
+    sha256 cellar: :any, arm64_sequoia:     "1810e5a10733e98eb54eb24b2cb178b30bee57a815acf78a9834c3320fdf86fd"
+    sha256 cellar: :any, arm64_linux:       "bd7bda945aadce10fb1762fc3307689c909ba9ed0b6352651f075bc34e4a49bb"
+    sha256 cellar: :any, x86_64_linux:      "38df2c847f484c407729b16ce2c739381aebd2babd2d82e99b8000a9643b29a1"
   end
 
   depends_on "cmake" => :build
+  depends_on "mdspan" => :no_linkage
 
   on_macos do
     depends_on "libomp"
   end
 
+  deny_network_access!
+
   def install
-    args = %w[
+    args = %W[
       -DKokkos_ENABLE_OPENMP=ON
       -DKokkos_ENABLE_TESTS=OFF
       -DKokkos_ENABLE_EXAMPLES=OFF
       -DKokkos_ENABLE_BENCHMARKS=OFF
+      -DKokkos_ENABLE_MDSPAN_EXTERNAL=ON
+      -DBUILD_SHARED_LIBS=ON
+      -DCMAKE_INSTALL_RPATH=#{rpath}
     ]
 
     system "cmake", "-S", ".", "-B", "build", *args, *std_cmake_args
@@ -55,7 +62,7 @@ class Kokkos < Formula
 
     # Platform-specific OpenMP linking flags
     extra_args = if OS.mac?
-      %W[-Xpreprocessor -fopenmp -I#{Formula["libomp"].opt_include} -L#{Formula["libomp"].opt_lib} -lomp]
+      %W[-Xpreprocessor -fopenmp -I#{formula_opt_include("libomp")} -L#{formula_opt_lib("libomp")} -lomp]
     else
       # Linux - use GCC's built-in OpenMP
       %w[-fopenmp]

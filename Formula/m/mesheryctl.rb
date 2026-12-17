@@ -2,29 +2,34 @@ class Mesheryctl < Formula
   desc "Command-line utility for Meshery, the cloud native management plane"
   homepage "https://meshery.io"
   url "https://github.com/meshery/meshery.git",
-      tag:      "v1.0.0",
-      revision: "6161f0b1dada5a4ca9b88da25b553cb5e653436f"
+      tag:      "v1.0.88",
+      revision: "a531bd5c6e20b9f816cae9c0f37f86ddefdfc26b"
   license "Apache-2.0"
   head "https://github.com/meshery/meshery.git", branch: "master"
 
   no_autobump! because: :bumped_by_upstream
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "87635a42fea9107d8d3470791b143dc37d9582a0bb89260b65c6667d63cfe05b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e20645d1b8ecf0d3d24209e1c9e540842160de4b29c8ee834a0076ca880a8491"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5e213c69d2ced488e8ba1f31db2f64ada3340bd97f5e4dc0e79979ef1910da6c"
-    sha256 cellar: :any_skip_relocation, sonoma:        "2222187a30a835d776d15500128af3047fc164af414a05cf78b2a83c61a08a4e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "e47e5fb2fc22514d7e93d3a1606ada2a4494513ce9d9fb5509acc8957173e705"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "42465b4b2561c6a41e3d1e7711fd0d392437daf789a770280ebf1ef19c893d87"
+    manifest_sha256 "46d5a96cb6661f7f380b5d004437a9a9116a858d1324949000f2143087266048"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5d8218d2fae2ff2a515e0a3254d4c02e4e19cecd6308e4a8f1b567fb7508ba0a"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7b9369887eaade7e1936db1aa5e3f8b5fa1e337c92cc0fe790229c906b0d463b"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "04c5f79842706595a53a1f16cb63cff6bb834121aad3f2dff623258cfeeb7f91"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "82301781f9e60dfca5bb2e01d12b2960825a6f8cc2da97b93f35b1c5e5883b41"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "b2c5694aa6f25a342f3319baae8af2fe51dc35c7a85a66e0719417c51d6b4dd3"
   end
 
   depends_on "go" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
 
   def install
     ENV["CGO_ENABLED"] = "0" if OS.linux?
 
     ldflags = %W[
-      -s -w
       -X github.com/meshery/meshery/mesheryctl/internal/cli/root/constants.version=v#{version}
       -X github.com/meshery/meshery/mesheryctl/internal/cli/root/constants.commitsha=#{Utils.git_short_head}
       -X github.com/meshery/meshery/mesheryctl/internal/cli/root/constants.releasechannel=stable

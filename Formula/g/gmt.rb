@@ -1,11 +1,10 @@
 class Gmt < Formula
   desc "Tools for manipulating and plotting geographic and Cartesian data"
   homepage "https://www.generic-mapping-tools.org/"
-  url "https://github.com/GenericMappingTools/gmt/releases/download/6.6.0/gmt-6.6.0-src.tar.xz"
-  mirror "https://mirrors.ustc.edu.cn/gmt/gmt-6.6.0-src.tar.xz"
-  sha256 "18ac98b11b8fc924463ce5138385c02e9426780fba9ff63a991e2e8ecdbd1082"
+  url "https://github.com/GenericMappingTools/gmt/archive/refs/tags/6.7.0.tar.gz"
+  mirror "https://mirrors.ustc.edu.cn/gmt/gmt-6.7.0-src.tar.xz"
+  sha256 "1a0c2ce2d1d8d19eecbff806876c37f986f442435031da56ea57d31de6579126"
   license "LGPL-3.0-or-later"
-  revision 1
   head "https://github.com/GenericMappingTools/gmt.git", branch: "master"
 
   livecheck do
@@ -14,13 +13,14 @@ class Gmt < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "62b4a61ca7facf02308e342b040410293eb975c81e41bd5d7932b5e4ef4306f2"
-    sha256 arm64_sequoia: "bccfe823ce8298c14b07cc0219578045bf84b4251ae8c80ca196d04c809cac41"
-    sha256 arm64_sonoma:  "47b6ac952bc211853f31d86fce3877eb032d35d5d62873b51328e6c2479581b0"
-    sha256 sonoma:        "4c3cb71550b8dab5896bcf74e2ca10044fd89f3c56234abfbb3816207bed4002"
-    sha256 arm64_linux:   "e57abef6646bb5644e01a895eec9477a3bb20c69c88d6ce30943e0c6a895f9be"
-    sha256 x86_64_linux:  "fce66e4f910156ba3037405cf395e388d2459f8708a8f81699fccf294100c738"
+    manifest_sha256 "cd29745fedd3a7ef29a0b7f78c8f0d905438af90cb29816e3429a2d00c189c74"
+    sha256 arm64_golden_gate: "2a47ba19f278c325a6415608196ed0962ff20c48667df9f690e087c109f3ccdd"
+    sha256 arm64_tahoe:       "8426d92d217b614cb0fd5066c486fc93191fb2cf675bd038e001c040a9284f54"
+    sha256 arm64_sequoia:     "3e935e5a493a00f309aecbea1fd3f3221350b29dfb254be5f96d76c87838bae6"
+    sha256 arm64_sonoma:      "3e3e036dd4c5240ae42368fd3e7f9cc6dd15ddbd2224e4be586558185636e5e0"
+    sha256 sonoma:            "28fab84c6fab03639ae90774f12b054daa953570d3422dd929853238c5bcbade"
+    sha256 arm64_linux:       "5584f987ee3454a4579c697642e7246bb8c1a2e529f2b62dab59f22c1a493311"
+    sha256 x86_64_linux:      "52d1c66b978f82152ebf68fc61d692f50ef7d16dd7779f0d0eb6d2f92f5044dc"
   end
 
   depends_on "cmake" => :build
@@ -50,6 +50,8 @@ class Gmt < Formula
     sha256 "f2a8a7b7365bdd17269aa1d412966a871528eefa9b2a7409815832a702ff7dcb"
   end
 
+  deny_network_access!
+
   def install
     (buildpath/"gshhg").install resource("gshhg")
     (buildpath/"dcw").install resource("dcw")
@@ -63,10 +65,10 @@ class Gmt < Formula
       -DDCW_ROOT=#{buildpath}/dcw
       -DCOPY_DCW:BOOL=TRUE
       -DPCRE_ROOT=FALSE
-      -DFFTW3_ROOT=#{Formula["fftw"].opt_prefix}
-      -DGDAL_ROOT=#{Formula["gdal"].opt_prefix}
-      -DNETCDF_ROOT=#{Formula["netcdf"].opt_prefix}
-      -DPCRE2_ROOT=#{Formula["pcre2"].opt_prefix}
+      -DFFTW3_ROOT=#{formula_opt_prefix("fftw")}
+      -DGDAL_ROOT=#{formula_opt_prefix("gdal")}
+      -DNETCDF_ROOT=#{formula_opt_prefix("netcdf")}
+      -DPCRE2_ROOT=#{formula_opt_prefix("pcre2")}
       -DFLOCK:BOOL=TRUE
       -DGMT_INSTALL_MODULE_LINKS:BOOL=FALSE
       -DGMT_INSTALL_TRADITIONAL_FOLDERNAMES:BOOL=FALSE

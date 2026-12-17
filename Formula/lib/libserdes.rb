@@ -2,24 +2,31 @@ class Libserdes < Formula
   desc "Schema ser/deserializer lib for Avro + Confluent Schema Registry"
   homepage "https://github.com/confluentinc/libserdes"
   url "https://github.com/confluentinc/libserdes.git",
-      tag:      "v8.2.0",
+      tag:      "v8.4.1",
       revision: "8cf97f7395bf5131d14bacfe896c6a5731b1f0c8"
   license "Apache-2.0"
+  compatibility_version 1
   head "https://github.com/confluentinc/libserdes.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "0a8a6ac18fe9e1283d6594b9fa6de00094e0b1bb72cbc6c57531efd26d8455d7"
-    sha256 cellar: :any,                 arm64_sequoia: "57947297d95bf856cea669a33ae3803b105985aec8f9d3541d2783107a215894"
-    sha256 cellar: :any,                 arm64_sonoma:  "4ff52c5e9d42bd93f00857fc623dcc6c6b3644cd6d705642945f77cbf7796fbb"
-    sha256 cellar: :any,                 sonoma:        "eb7ef3b627746d980c8c5caed03aa7b8dfe477dff8d4b5378c18002569927cd8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "78d3628f38a8f91f76c9456939ed8679dc2ed60e2688ebad62cb44db4a83f3cb"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "f3ff40de94f782acf63e96f3187c9069f0c5009fc4d7a6bc99d17c2370687b07"
+    manifest_sha256 "0628e2070990613d2bfeb11bb4a4360396f66b5fc0d375b93b21fc33621cbc6f"
+    sha256 cellar: :any, arm64_golden_gate: "18a15f5ff3791b88906ac2ae2380f82f5573aeaf0d135e7f6588eb2fc86b2d17"
+    sha256 cellar: :any, arm64_tahoe:       "c6197a8f2a0f351a8b82dc23d0426354c0831b6650b37e73b3134e0f38ede0d4"
+    sha256 cellar: :any, arm64_sequoia:     "053e068b00caf712ba121a87ad118ef868fcdde126b9bb5594fe51c05a0f3e22"
+    sha256 cellar: :any, arm64_linux:       "6edcdb14744b5b0511b3d4df4844be807ed7da7632b4343c01013051a3d7f49d"
+    sha256 cellar: :any, x86_64_linux:      "3ef9a2f653ce9a485ac8a17e4872269a49f1c9449c978e479850cca936fa7303"
   end
 
   depends_on "avro-c"
   depends_on "jansson"
 
   uses_from_macos "curl"
+
+  on_macos do
+    depends_on "librdkafka"
+  end
+
+  deny_network_access!
 
   def install
     system "./configure", "--prefix=#{prefix}"

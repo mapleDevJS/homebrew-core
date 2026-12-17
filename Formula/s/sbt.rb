@@ -1,10 +1,10 @@
 class Sbt < Formula
   desc "Build tool for Scala projects"
   homepage "https://www.scala-sbt.org/"
-  url "https://github.com/sbt/sbt/releases/download/v1.12.8/sbt-1.12.8.tgz"
-  mirror "https://sbt-downloads.cdnedge.bluemix.net/releases/v1.12.8/sbt-1.12.8.tgz"
-  sha256 "3c655b217a4c925372cf1975e8beff81995589a2d07efae870e8cc32573de1a6"
+  url "https://github.com/sbt/sbt/releases/download/v2.1.3/sbt-2.1.3.tgz"
+  sha256 "92ecf411faa20f338d2a51008abf02af699f1f3d179ff834493f256c9b079e55"
   license "Apache-2.0"
+  compatibility_version 1
 
   # Upstream sometimes creates releases that use a stable tag (e.g., `v1.2.3`)
   # but are labeled as "pre-release" on GitHub.
@@ -14,10 +14,13 @@ class Sbt < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "b2705d35727e378e148d8fd3e4cd9eccb68b1f2d6a18a0f52bb05ac8874c9d5b"
+    manifest_sha256 "e1dd7eb9439ac06e706790e35720006920b96d273efa6749d374b7ca3ce5ab2b"
+    sha256 cellar: :any_skip_relocation, all: "206958664af35ee9a2a2d4c93e2adb10777c4c0eef3a97a35e6eb09594d72f8d"
   end
 
   depends_on "openjdk"
+
+  allow_network_access! :test
 
   def install
     inreplace "bin/sbt" do |s|
@@ -48,7 +51,8 @@ class Sbt < Formula
 
   test do
     ENV.append "_JAVA_OPTIONS", "-Dsbt.log.noformat=true"
-    system bin/"sbt", "--sbt-create", "about"
-    assert_match version.to_s, shell_output("#{bin}/sbt sbtVersion --allow-empty")
+    touch testpath/"build.sbt"
+    system bin/"sbt", "about"
+    assert_match version.to_s, shell_output("#{bin}/sbt --version")
   end
 end

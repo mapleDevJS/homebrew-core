@@ -1,8 +1,8 @@
 class Mapnik < Formula
   desc "Toolkit for developing mapping applications"
   homepage "https://mapnik.org/"
-  url "https://github.com/mapnik/mapnik/releases/download/v4.2.2/mapnik-v4.2.2.tar.bz2"
-  sha256 "a530f03c2bcf1ea8f9e500a0dab7f8387f1a1eae3040a886c1547b3af86f5911"
+  url "https://github.com/mapnik/mapnik/releases/download/v4.4.0/mapnik-v4.4.0.tar.bz2"
+  sha256 "0f70e6eba27543b3e0b945da883856caaca91e3c75c3a2465f077e78ac089f2b"
   license "LGPL-2.1-or-later"
   head "https://github.com/mapnik/mapnik.git", branch: "master"
 
@@ -12,12 +12,12 @@ class Mapnik < Formula
   end
 
   bottle do
-    sha256                               arm64_tahoe:   "17461daa16a83cc1b68d83bddec019fe70f5ae3b2025dc96e6c452b609150856"
-    sha256                               arm64_sequoia: "7eab01ac99e1e4d5033fe6b0820c765f4116abfcbf8dcf60629eaa83020533cf"
-    sha256                               arm64_sonoma:  "d43b7a22d394246775470e7f7e1c04595950b398aa888733cc466bc578554b57"
-    sha256 cellar: :any,                 sonoma:        "2d758a5fbfa96cab450ad2f598a7911c9ffd5d675f9a1021545e4c8d89ddd7a8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "578349d989d343e7334d1d816620cadf19364e359143034064444b4a50410c73"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "773d9545c7adf7b00cddba30fc78af1ff692debb8e4388fb22f0742cc8e107b0"
+    manifest_sha256 "3db6b32ceb2823a71334c9e0313f39fb9fb8e6aa4ba682508e1948f06a8a165c"
+    sha256 cellar: :any, arm64_golden_gate: "55f7ae87eb48214cc12635c7d99a9ed9052b9b92dd54cb8ae5e3b71c6a8da379"
+    sha256 cellar: :any, arm64_tahoe:       "fc436f9a8b4087c25f6821556c167cfea515c54b44d72fc8829a2f50243e58cd"
+    sha256 cellar: :any, arm64_sequoia:     "eaf18f21f130e0a06839b1863648615571c405d59ad60ef1beb9182a850a83c4"
+    sha256 cellar: :any, arm64_linux:       "71b0b182b25d8849051a22abba504765fbba5a08f39ec6ea8c15dd0cffc2f072"
+    sha256 cellar: :any, x86_64_linux:      "20344dddb40707cdb13d4d2ac09d41134724954e99e7579feac7122948bac672"
   end
 
   depends_on "cmake" => :build
@@ -27,14 +27,14 @@ class Mapnik < Formula
   depends_on "freetype"
   depends_on "gdal"
   depends_on "harfbuzz"
-  depends_on "icu4c@78"
+  depends_on "icu4c@79"
   depends_on "jpeg-turbo"
   depends_on "libavif"
   depends_on "libpng"
   depends_on "libpq"
   depends_on "libtiff"
   depends_on "libxml2"
-  depends_on "openssl@3"
+  depends_on "openssl@4"
   depends_on "proj"
   depends_on "protozero"
   depends_on "sqlite"
@@ -46,12 +46,15 @@ class Mapnik < Formula
 
   conflicts_with "svg2png", because: "both install `svg2png` binaries"
 
+  deny_network_access!
+
   def install
+    input_rpath = rpath(source: lib/"mapnik/input")
     cmake_args = %W[
       -DBUILD_BENCHMARK:BOOL=OFF
       -DBUILD_DEMO_CPP:BOOL=OFF
       -DBUILD_DEMO_VIEWER:BOOL=OFF
-      -DCMAKE_INSTALL_RPATH:PATH=#{rpath};#{rpath(source: lib/"mapnik/input")}
+      -DCMAKE_INSTALL_RPATH:PATH=#{rpath};#{input_rpath}
       -DUSE_EXTERNAL_MAPBOX_PROTOZERO=ON
     ]
 
@@ -62,7 +65,7 @@ class Mapnik < Formula
   end
 
   test do
-    output = shell_output("#{Formula["pkgconf"].bin}/pkgconf libmapnik --variable prefix").chomp
+    output = shell_output("#{formula_opt_bin("pkgconf")}/pkgconf libmapnik --variable prefix").chomp
     assert_equal prefix.to_s, output
 
     output = shell_output("#{bin}/mapnik-index --version 2>&1", 1).chomp

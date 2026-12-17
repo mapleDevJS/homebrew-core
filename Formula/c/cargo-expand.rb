@@ -1,29 +1,35 @@
 class CargoExpand < Formula
   desc "Show what Rust code looks like with macros expanded"
   homepage "https://github.com/dtolnay/cargo-expand"
-  url "https://github.com/dtolnay/cargo-expand/archive/refs/tags/1.0.121.tar.gz"
-  sha256 "99d61908f3e2364b31e82e9fb781c80044d26cbfdb2386ab8640205f3b535325"
+  url "https://github.com/dtolnay/cargo-expand/archive/refs/tags/1.0.130.tar.gz"
+  sha256 "0b76148a916ea2af5ccd62d259aee5501b99726e9052a1db017ab1763893ecc9"
   license any_of: ["Apache-2.0", "MIT"]
   head "https://github.com/dtolnay/cargo-expand.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1f4139f4c27426889430a11fe35e5472ed5d0b6c28d74165f791ad5edd82ba2a"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "539e0e3c5c6ad1b6a8b273a501c7cb1bdb20b178aceae5b2014bb771d2f5e796"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "d4f215902b635d4562af8fe5d25a7a8205de154b10504d207e8439d5d53c15b9"
-    sha256 cellar: :any_skip_relocation, sonoma:        "a85596b5dc6a518f612ef25a33bdbba81e312040fa79fb3ff5ac1fb412092ace"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "3a6c0f2d93b324bff5723e662f358285d5ff256e5572dbd3acd9268d7397f681"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a6ca0b032a90bbdef8df0895b9558359e22f4bd9eadb625e092370a804e173a6"
+    manifest_sha256 "49fdf8be17b63bcd02948a37ed5cc4e3c312cc39c267d6c1a6462560a30f858e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e45b7dd100fc06a6ef0fbf51465d6a7c7fd7c47c9c18d4101076f0a721b3452f"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "fd9e87445ec22e1b07ede3da69933e3f8b82c887868cf68671c3bd7ead48541e"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "6c8e408106a46b5a4955f3becc46db7812715ef475f09800d3e4e5210be053b9"
+    sha256 cellar: :any,                 arm64_linux:       "f2ec6a4eeb4446af14e20742c0ebeaa87370e143b26f73007ceb4ecde3d33fd5"
+    sha256 cellar: :any,                 x86_64_linux:      "6af6770d032ba78ae5323f4fb7ec75fc194bdc1cd1bcddc5b4e9c3f75950e323"
   end
 
   depends_on "rust" => :build
   depends_on "rustup" => :test
+
+  allow_network_access! :test
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args
   end
 
   test do
-    ENV.prepend_path "PATH", Formula["rustup"].bin
+    ENV.prepend_path "PATH", formula_opt_bin("rustup")
     system "rustup", "set", "profile", "minimal"
     system "rustup", "default", "stable"
 

@@ -1,19 +1,19 @@
 class LibgeditGtksourceview < Formula
   desc "Text editor widget for code editing"
   homepage "https://gitlab.gnome.org/World/gedit/libgedit-gtksourceview"
-  url "https://gitlab.gnome.org/World/gedit/libgedit-gtksourceview/-/archive/299.7.0/libgedit-gtksourceview-299.7.0.tar.bz2"
-  sha256 "c0baf7fcf756ad0b47150ea17e5de2cacb0833bbda13c6a625f57f3d00aee0bf"
+  url "https://gitlab.gnome.org/World/gedit/libgedit-gtksourceview/-/archive/299.8.0/libgedit-gtksourceview-299.8.0.tar.bz2"
+  sha256 "0fed8e7ec13b435bae8d20d2cac68d609757517e5c6faca2f78733878e4246ce"
   license "LGPL-2.1-only"
   compatibility_version 2
   head "https://gitlab.gnome.org/World/gedit/libgedit-gtksourceview.git", branch: "main"
 
   bottle do
-    sha256 arm64_tahoe:   "eba7a448ca965a266c5a9a3969e8c94b15772a496c0eff4c50d3d7acc51dc4d0"
-    sha256 arm64_sequoia: "0b42ea6b5f592fb0bb96cccd4a547ccb9d896b4269e9796d8f863107b2afc841"
-    sha256 arm64_sonoma:  "4495cb21c41a9acbbb3a9393e2e225792aea8e9d8a97b770433c68bdd1e1f928"
-    sha256 sonoma:        "5c8b691f879716d205ee45bf1bb9f38bb922b2e13e31236f7b5ad206868f74bb"
-    sha256 arm64_linux:   "bcb0352ccb950ff2da94a53498d967f10b2e14583761bc4308b3557c69ad5928"
-    sha256 x86_64_linux:  "41b20d077bea751936bb953453dfc8e7bc7d9c93df1d0db3dabc4b2e7c2be512"
+    manifest_sha256 "5c2188cc4654d2eed27b6f22d95bbdaf127a4a3544ba39d2ec7cec1ccd59f494"
+    sha256 arm64_golden_gate: "d4e6f01ac5c1c25727ae062e715b3b94eea554eab8faf23b8d822828dac8b091"
+    sha256 arm64_tahoe:       "8612aa3f63a74a13f363f33dd1066e7a467b37b195a72551d71780684a0c1485"
+    sha256 arm64_sequoia:     "fa71cb015997703937d7a05f68254f5f64b31eb9357efeb9cd2a6001924d444b"
+    sha256 arm64_linux:       "a99edd0b1d46b4f74fbbc5c4e200504a77d74b842a800ff2a99b97dca64d4dbc"
+    sha256 x86_64_linux:      "cd8ef4543e193327d6ce78509978c6978adba23cacf7f858cef4cbffc71f9f09"
   end
 
   depends_on "gettext" => :build
@@ -33,6 +33,8 @@ class LibgeditGtksourceview < Formula
   on_macos do
     depends_on "gettext"
   end
+
+  deny_network_access!
 
   def install
     system "meson", "setup", "build", "-Dgtk_doc=false", *std_meson_args

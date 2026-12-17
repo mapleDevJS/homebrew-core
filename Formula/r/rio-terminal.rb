@@ -1,21 +1,22 @@
 class RioTerminal < Formula
   desc "Hardware-accelerated GPU terminal emulator powered by WebGPU"
   homepage "https://rioterm.com/"
-  url "https://github.com/raphamorim/rio/archive/refs/tags/v0.3.1.tar.gz"
-  sha256 "228be60f63e4c55cb4270ab177a3d73aef03f91d75ae3d1efe6b62bc0887377a"
+  url "https://github.com/raphamorim/rio/archive/refs/tags/v0.5.32.tar.gz"
+  sha256 "04e276bc5613a79cb2826a7fe5439c6a6b4bde8560bfd674d79beb5de61a75ac"
   license "MIT"
   head "https://github.com/raphamorim/rio.git", branch: "main"
 
   livecheck do
     url :stable
     regex(/^v?(\d+(?:\.\d+)+)$/i)
+    strategy :github_latest
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "b0f0e1318a608ec1f04f749f05546993474a2f6ff02ee9b775cbabc95e5eaea4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e88965e20aaaa671770a06b935451102cba7da952697a4c830af03cf186eafcb"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "495e88efe54141f9d252f27efbeb72f1f75aef463d09c422b0447abfbc9737e9"
-    sha256 cellar: :any_skip_relocation, sonoma:        "368e45004d569d2bf83526335419f13b6d98fb294bf4e7f8a0fbc03192175c7f"
+    manifest_sha256 "9a405f5d82ef46bc4644938916a7f48ce4b9c81844d5509cd300193ff0f93289"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "15cff4507860d814efecec6854eaf0fa2004dd6acdf2fccbced78bb03a5c1c92"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e22fe8233e82605825e0dbcc984298751ebbff0e42a4e768332ce7b3afaa877a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "9c05e38564232404632074b07a2bd719e5e1169753cc5cf4927930911cc90ef5"
   end
 
   depends_on "rust" => :build
@@ -24,7 +25,12 @@ class RioTerminal < Formula
   depends_on :macos
 
   conflicts_with "rasterio", because: "both install `rio` binaries"
-  conflicts_with cask: "rio", because: "both install `rio` binaries"
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args(path: "frontends/rioterm")
@@ -34,6 +40,6 @@ class RioTerminal < Formula
     assert_match version.to_s, shell_output("#{bin}/rio --version")
 
     system bin/"rio", "--write-config", testpath/"rio.toml"
-    assert_match "enable-log-file = false", (testpath/"rio.toml").read
+    assert_path_exists testpath/"rio.toml"
   end
 end

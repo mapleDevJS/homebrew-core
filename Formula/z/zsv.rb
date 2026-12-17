@@ -1,18 +1,18 @@
 class Zsv < Formula
   desc "Tabular data swiss-army knife CLI"
   homepage "https://github.com/liquidaty/zsv"
-  url "https://github.com/liquidaty/zsv/archive/refs/tags/v1.4.0.tar.gz"
-  sha256 "939fb66d4885260ebe52cc280d131a3973886a37b9ac5db0fe8be18e27c4c31c"
+  url "https://github.com/liquidaty/zsv/archive/refs/tags/v1.4.4.tar.gz"
+  sha256 "99486b6901d6b576bf15afceb0bcc888ceeb3f555a6d489547eefe67eff52079"
   license "MIT"
   head "https://github.com/liquidaty/zsv.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "9cf74a76ac5f958a5abb51420f152b54494c18024406f3ac1dc67806c6f2e6ba"
-    sha256 cellar: :any,                 arm64_sequoia: "8dac7e816ec70957c6ed14f404e95172ecdb28437cccfc26d5cb0f179a0459d9"
-    sha256 cellar: :any,                 arm64_sonoma:  "ad4d4068e736dad481ed4da93223fac5e86d1cbb1d8631bb7ace73ae7e749cf0"
-    sha256 cellar: :any,                 sonoma:        "af0128af6d66a726aed4e3fc0cdabc599eb9646b768e78bf75de9153f5430ba8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "5e9e57c23352087eca53556b2fee0d9643faeaaa523680054e5659124783c669"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "a8a977ce589211e1c35e826cec28aabb021ff58b930313087bc0a5afceefe564"
+    manifest_sha256 "67463f0e09a6cddaf6e8df316f4bfa20229e4db7d499369819d100c3f91e6575"
+    sha256 cellar: :any, arm64_golden_gate: "61cf2d5f83cda7d65589f2e3eb25075c678999ad49a5c1f7c8c981f4db63f714"
+    sha256 cellar: :any, arm64_tahoe:       "0385e07e82fb155bc58b105985655ce5bbb71d3976acf23bd1496df0063a12ef"
+    sha256 cellar: :any, arm64_sequoia:     "e6a20199421a90f61baf9b96dc9818b829ddd9828085da7b42b8cf3d7f0b93aa"
+    sha256 cellar: :any, arm64_linux:       "9944c7a7e618a09bd802d433970f78a2eaf42391f9c5e6ce20e5fcb8c63b1804"
+    sha256 cellar: :any, x86_64_linux:      "09bd764987e189b0d773102eee2831ef080cd0342e57841876adc27a8ee56b08"
   end
 
   depends_on "jq"
@@ -20,12 +20,14 @@ class Zsv < Formula
 
   uses_from_macos "ncurses"
 
+  deny_network_access!
+
   def install
     rm(Dir["app/external/{jq,pcre}*"])
 
     args = %W[
-      --jq-prefix=#{Formula["jq"].opt_prefix}
-      --pcre2-8-prefix=#{Formula["pcre2"].opt_prefix}
+      --jq-prefix=#{formula_opt_prefix("jq")}
+      --pcre2-8-prefix=#{formula_opt_prefix("pcre2")}
       --ncurses-dynamic
     ]
 

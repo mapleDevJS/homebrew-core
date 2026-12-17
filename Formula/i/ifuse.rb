@@ -1,19 +1,25 @@
 class Ifuse < Formula
   desc "FUSE module for iOS devices"
   homepage "https://libimobiledevice.org/"
-  url "https://github.com/libimobiledevice/ifuse/archive/refs/tags/1.2.0.tar.gz"
-  sha256 "29ab853037d781ef19f734936454c7f7806d1c46fbcca6e15ac179685ab37c9c"
+  url "https://github.com/libimobiledevice/ifuse/releases/download/1.2.1/ifuse-1.2.1.tar.bz2"
+  sha256 "9d490470ba6553f8052b385bb5330462e46fbe82131ebe65be47a1cc1c70e857"
   license "LGPL-2.1-or-later"
-  head "https://github.com/libimobiledevice/ifuse.git", branch: "master"
+  revision 1
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_linux:  "22167141508080750debc73ef0718dee5bcf9fa06266e7620764ce5e4d2a7c75"
-    sha256 cellar: :any_skip_relocation, x86_64_linux: "61d48166f2afbac7409f38dc618df93dd97dee916fc6d0c32410d4c112bcf282"
+    manifest_sha256 "cf42395267a45c34eb4381a8adddbddd9cdab7f36e5cd650ea9bfa9c3cd28f38"
+    sha256 cellar: :any, arm64_linux:  "fde2c9ac23dd7fe27002f7627d1831aeba02522cac8380db35f4d964c853b1d0"
+    sha256 cellar: :any, x86_64_linux: "ddf9ec56b61a314f94d8cc22570fc0ad1eb2f533f8f2658d0f85520c2bd6d47a"
   end
 
-  depends_on "autoconf" => :build
-  depends_on "automake" => :build
-  depends_on "libtool" => :build
+  head do
+    url "https://github.com/libimobiledevice/ifuse.git", branch: "master"
+
+    depends_on "autoconf" => :build
+    depends_on "automake" => :build
+    depends_on "libtool" => :build
+  end
+
   depends_on "pkgconf" => :build
   depends_on "glib"
   depends_on "libfuse"
@@ -21,12 +27,18 @@ class Ifuse < Formula
   depends_on "libplist"
   depends_on :linux # on macOS, requires closed-source macFUSE
 
-  def install
-    # This file can be generated only if `.git` directory is present
-    # Create it manually
-    (buildpath/".tarball-version").write version.to_s
+  deny_network_access!
 
-    system "./autogen.sh", *std_configure_args
+  def install
+    if build.head?
+      # This file can be generated only if `.git` directory is present
+      # Create it manually
+      (buildpath/".tarball-version").write version.to_s
+
+      system "./autogen.sh", *std_configure_args
+    else
+      system "./configure", *std_configure_args
+    end
     system "make", "install"
   end
 

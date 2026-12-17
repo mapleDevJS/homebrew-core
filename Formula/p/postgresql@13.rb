@@ -7,6 +7,7 @@ class PostgresqlAT13 < Formula
 
   bottle do
     rebuild 1
+    manifest_sha256 "2bd179f8520649bec78cb9f1aac3e964efdba0630bde36a7275b48fabc871645"
     sha256 arm64_tahoe:   "321993150b30d800bcf757467deb84273d2551865198840c1c4ac28b00703c47"
     sha256 arm64_sequoia: "9577b99ccaa6c84e58bed45d4c3ce5a44cd85b4f3bf95ed4bc1c68e3c78202ee"
     sha256 arm64_sonoma:  "00b9b7e746b34e2a61db46387b2640281fae67066308c636729ae18cb3df91c5"
@@ -41,11 +42,13 @@ class PostgresqlAT13 < Formula
     depends_on "zlib-ng-compat"
   end
 
+  allow_network_access! [:build, :test]
+
   def install
     ENV.runtime_cpu_detection
-    ENV.delete "PKG_CONFIG_LIBDIR" if OS.mac? && MacOS.version == :catalina
-    ENV.prepend "LDFLAGS", "-L#{Formula["openssl@3"].opt_lib} -L#{Formula["readline"].opt_lib}"
-    ENV.prepend "CPPFLAGS", "-I#{Formula["openssl@3"].opt_include} -I#{Formula["readline"].opt_include}"
+    openssl = dep("openssl")
+    ENV.prepend "LDFLAGS", "-L#{openssl.opt_lib} -L#{formula_opt_lib("readline")}"
+    ENV.prepend "CPPFLAGS", "-I#{openssl.opt_include} -I#{formula_opt_include("readline")}"
 
     args = %W[
       --disable-debug
@@ -95,14 +98,10 @@ class PostgresqlAT13 < Formula
               "LD = #{HOMEBREW_PREFIX}/bin/ld"
   end
 
-  def post_install
-    (var/"log").mkpath
-    postgresql_datadir.mkpath
-
+  post_install_steps do
+    mkdir_p "log", base: :var
     # Don't initialize database, it clashes when testing other PostgreSQL versions.
-    return if ENV["HOMEBREW_GITHUB_ACTIONS"]
-
-    system bin/"initdb", "--locale=en_US.UTF-8", "-E", "UTF-8", postgresql_datadir unless pg_version_exists?
+    init_data_dir "postgresql@13", using: :postgresql, base: :var
   end
 
   def postgresql_datadir
@@ -111,10 +110,6 @@ class PostgresqlAT13 < Formula
 
   def postgresql_log_path
     var/"log/#{name}.log"
-  end
-
-  def pg_version_exists?
-    (postgresql_datadir/"PG_VERSION").exist?
   end
 
   def caveats

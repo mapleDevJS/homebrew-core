@@ -1,21 +1,21 @@
 class Libwmf < Formula
   desc "Library for converting WMF (Window Metafile Format) files"
   homepage "https://github.com/caolanm/libwmf"
-  url "https://github.com/caolanm/libwmf/releases/download/v0.2.14/libwmf-0.2.14.tar.gz"
-  sha256 "a1a0affe80fb8d0e1c71eb7e99fbd17034ac575fb82d338b2c079995c25ae6ae"
+  url "https://github.com/caolanm/libwmf/releases/download/v0.2.17/libwmf-0.2.17.tar.gz"
+  sha256 "876915024b64edda8d417daf06819d03a0d18adff1fcc2f64182c69274ed0519"
   license all_of: [
-    "LGPL-2.0-or-later",
-    "GPL-2.0-or-later", # COPYING
+    "LGPL-2.1-or-later",
     "GD", # src/extra/gd
   ]
+  compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "faf6abfcf586e8a31abb4adf7742038ef80a5bc113f1f823090b6a288f660b44"
-    sha256 arm64_sequoia: "146b0bf3be1df181e0324c011bd0e4374d64cee44a227f52ab2d84fffe20b382"
-    sha256 arm64_sonoma:  "fd5547523d6825e37482df328b813d77f33406f7aeea2a623969973415991a37"
-    sha256 sonoma:        "68000eda7f0280efa360d74723365f0ec9f5e93016ec74c875db546e2a5fb594"
-    sha256 arm64_linux:   "1c911a8926c22d6b84820616bed109c7e9dcb4c1cdf20544d1a696dd11170a66"
-    sha256 x86_64_linux:  "359e45d8b108c0891d96f4db7870a7a643af455e7459fdb0fb9055ce0fcea069"
+    manifest_sha256 "ebf0f5b4b10515d060bf3a911492c4c348a5328c4a59003cacc9b4cb3ab9a775"
+    sha256 arm64_golden_gate: "006ac0141ddd8c8a424eef3c52ed99229d959db73bde36f0272946025cf8fe72"
+    sha256 arm64_tahoe:       "e54795c9422298bc45a171945a33d8a026645c88163df26c4a830f4b7bd94166"
+    sha256 arm64_sequoia:     "a5da283fa2b15f912c3a1eb51e0b754da5e29ad5da55742e63f821978b145fe8"
+    sha256 arm64_linux:       "787faeebefce484a55f480f6fbe115fa1b584efbf84f1ef62fbc4013caf2be4c"
+    sha256 x86_64_linux:      "733107730c9afef7546ad3cf374f5c5fca9ca3d12388f79fc84fe8a02f690f94"
   end
 
   depends_on "pkgconf" => :build
@@ -30,6 +30,13 @@ class Libwmf < Formula
     depends_on "zlib-ng-compat"
   end
 
+  resource "formula1.wmf", :test do
+    url "https://github.com/caolanm/libwmf/raw/3ea3a65ad1b4528ed1c5795071a0142a0e61ec7b/examples/formula1.wmf"
+    sha256 "a0d9829692eebfa3bdb23d62f474d58cc4ea2489c07c6fcb63338eb3fb2c14d2"
+  end
+
+  deny_network_access!
+
   def install
     system "./configure", "--disable-silent-rules",
                           "--with-gsfontdir=#{HOMEBREW_PREFIX}/share/ghostscript/fonts",
@@ -40,10 +47,6 @@ class Libwmf < Formula
   end
 
   test do
-    resource "formula1.wmf" do
-      url "https://github.com/caolanm/libwmf/raw/3ea3a65ad1b4528ed1c5795071a0142a0e61ec7b/examples/formula1.wmf"
-      sha256 "a0d9829692eebfa3bdb23d62f474d58cc4ea2489c07c6fcb63338eb3fb2c14d2"
-    end
     resource("formula1.wmf").stage(testpath)
 
     output = shell_output("#{bin}/wmf2svg --maxwidth=100 --maxheight=100 formula1.wmf")

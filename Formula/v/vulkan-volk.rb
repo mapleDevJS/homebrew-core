@@ -1,8 +1,8 @@
 class VulkanVolk < Formula
   desc "Meta loader for Vulkan API"
   homepage "https://github.com/zeux/volk"
-  url "https://github.com/zeux/volk/archive/refs/tags/vulkan-sdk-1.4.341.0.tar.gz"
-  sha256 "42df539c70ffdaea259e317aef73524512f4093f6f4dafb36fa6cf2680c823b9"
+  url "https://github.com/zeux/volk/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz"
+  sha256 "95a1baa6c87a59da748f16a8aa96e44e6b2a5ae37d5e4969d6a00f39a0024292"
   license "MIT"
   head "https://github.com/zeux/volk.git", branch: "master"
 
@@ -12,19 +12,19 @@ class VulkanVolk < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "2de1b4a4bd37459f8eac627af471e3026d88f516a5e428a84faa3f50557f06c7"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "34e1fc70424d67d5bf5a23000889fc2835b352f223aa3bcb4aca7b38ee4c1c90"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "fe5cfce5fbbf657db74e60f839596f8dbbcd77b2b633fe533133ec722877daca"
-    sha256 cellar: :any_skip_relocation, sonoma:        "c14f7d005be4ffed9d7737c4557b15a1d659f160f8a06a292e825a2a3a107e03"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d4a847bb24e391265d104037e86aac0fffb06a76e8d544012deede7e0a91684d"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0934296bdcdafe16ebbccf85177c538b6239058d9b5c11d235ab74654225d558"
+    manifest_sha256 "8798d3e1c00442e1a5a888547eff71c7a92835d056ffff66001c394a66f6298a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "5e5e3eabfc11689ffdd48db3a0fd7484f932a286fa80ff1be1cf316e7e813c04"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "50490fad08d878f50680caa99edeed91e03c7cc496b0d83f2b83c549827cf42d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "cdaaa83056288c58a6942af2b1e52ef03525dfa86555e537fd0a58c866aa1c9f"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "0488f6e613338bae7c7f20af25d6f7d55a291c67b12097f7674247851c338c52"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "4d45e281829f06c4f33b82dc772d3053d31bfcc6ad3ab21c3f3b7c8279e08db5"
   end
 
   depends_on "cmake" => :build
   depends_on "vulkan-headers" => [:build, :test]
   depends_on "vulkan-loader"
 
-  conflicts_with "volk" => "both install volkConfig.cmake"
+  conflicts_with "volk", because: "both install volkConfig.cmake"
 
   def volk_static_defines
     res = ""
@@ -37,12 +37,14 @@ class VulkanVolk < Formula
     res
   end
 
+  deny_network_access!
+
   def install
     system "cmake", "-S", ".", "-B", "build",
            "-DVOLK_INSTALL=ON",
-           "-DVULKAN_HEADERS_INSTALL_DIR=#{Formula["vulkan-headers"].prefix}",
+           "-DVULKAN_HEADERS_INSTALL_DIR=#{formula_opt_prefix("vulkan-headers")}",
            "-DVOLK_STATIC_DEFINES=#{volk_static_defines}",
-           "-DCMAKE_INSTALL_RPATH=#{rpath(target: Formula["vulkan-loader"].opt_lib)}",
+           "-DCMAKE_INSTALL_RPATH=#{rpath(target: formula_opt_lib("vulkan-loader"))}",
            *std_cmake_args
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
@@ -66,9 +68,9 @@ class VulkanVolk < Formula
     C
     system ENV.cc, testpath/"test.c",
            "-I#{include}", "-L#{lib}",
-           "-I#{Formula["vulkan-headers"].include}",
+           "-I#{formula_opt_include("vulkan-headers")}",
            "-lvolk", "-D#{volk_static_defines}",
-           "-Wl,-rpath,#{Formula["vulkan-loader"].opt_lib}",
+           "-Wl,-rpath,#{formula_opt_lib("vulkan-loader")}",
            "-o", testpath/"test"
     system testpath/"test"
   end

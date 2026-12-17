@@ -22,15 +22,18 @@ class Harbour < Formula
 
   bottle do
     rebuild 2
-    sha256 cellar: :any,                 arm64_tahoe:   "06c136368fdf19cd9b6a627930406bd96d06c82a60beef63d4f702000eda8e6c"
-    sha256 cellar: :any,                 arm64_sequoia: "161bee9030b1f4d9170c831ba10fb682f89d54be2d206f895d78b73ec08aa7b9"
-    sha256 cellar: :any,                 arm64_sonoma:  "d23b54efd3605e0e59fbb7ddbec4d17d990a99772af413f6643679064e346dde"
-    sha256 cellar: :any,                 sonoma:        "d9581caceab52be6bdd840f98a0f6fcc30349ce80dd3a1dca3fc88d580b8b9c7"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "a6964cc72ed89391d86c565cdcef99c45c753aa6b3196826da4ebe859280a9a4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5b07b5a9ec6f887b51a0c212a363e1943a4cb1c0059b23261ae9ea2649f274ab"
+    manifest_sha256 "fd54943ad40bf5224c3c3d7d1e75b00294fef7f52c5ef85adb9663a71ece62e3"
+    sha256 cellar: :any,                 arm64_golden_gate: "98d9c25c1b0f27205fc2493de59cb485c993a4f978b718c1580d83e5e5e734fa"
+    sha256 cellar: :any,                 arm64_tahoe:       "06c136368fdf19cd9b6a627930406bd96d06c82a60beef63d4f702000eda8e6c"
+    sha256 cellar: :any,                 arm64_sequoia:     "161bee9030b1f4d9170c831ba10fb682f89d54be2d206f895d78b73ec08aa7b9"
+    sha256 cellar: :any,                 arm64_sonoma:      "d23b54efd3605e0e59fbb7ddbec4d17d990a99772af413f6643679064e346dde"
+    sha256 cellar: :any,                 sonoma:            "d9581caceab52be6bdd840f98a0f6fcc30349ce80dd3a1dca3fc88d580b8b9c7"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "a6964cc72ed89391d86c565cdcef99c45c753aa6b3196826da4ebe859280a9a4"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "5b07b5a9ec6f887b51a0c212a363e1943a4cb1c0059b23261ae9ea2649f274ab"
   end
 
   deprecate! date: "2026-01-05", because: "uses deprecated libxdiff"
+  disable! date: "2027-01-05", because: "uses deprecated libxdiff"
 
   depends_on "jpeg-turbo"
   depends_on "libharu"
@@ -48,6 +51,8 @@ class Harbour < Formula
   on_linux do
     depends_on "zlib-ng-compat"
   end
+
+  deny_network_access!
 
   def install
     # Delete files that cause vendored libraries for minizip and expat to be built.
@@ -76,12 +81,12 @@ class Harbour < Formula
     # The vendored version of minilzo is used because the Homebrew version of lzo does not include minilzo.
     ENV["HB_INSTALL_PREFIX"] = prefix
     ENV["HB_WITH_X11"] = "no"
-    ENV["HB_WITH_JPEG"] = Formula["jpeg-turbo"].opt_include
-    ENV["HB_WITH_LIBHARU"] = Formula["libharu"].opt_include
-    ENV["HB_WITH_MINIZIP"] = Formula["minizip"].opt_include/"minizip"
-    ENV["HB_WITH_PCRE"] = Formula["pcre"].opt_include
-    ENV["HB_WITH_PNG"] = Formula["libpng"].opt_include
-    ENV["HB_WITH_XDIFF"] = Formula["libxdiff"].opt_include
+    ENV["HB_WITH_JPEG"] = formula_opt_include("jpeg-turbo")
+    ENV["HB_WITH_LIBHARU"] = formula_opt_include("libharu")
+    ENV["HB_WITH_MINIZIP"] = formula_opt_include("minizip")/"minizip"
+    ENV["HB_WITH_PCRE"] = formula_opt_include("pcre")
+    ENV["HB_WITH_PNG"] = formula_opt_include("libpng")
+    ENV["HB_WITH_XDIFF"] = formula_opt_include("libxdiff")
 
     if OS.mac?
       ENV["HB_COMPILER"] = ENV.cc
@@ -94,12 +99,12 @@ class Harbour < Formula
       ENV["HB_WITH_SQLITE3"] = MacOS.sdk_path/"usr/include"
       ENV["HB_WITH_ZLIB"] = MacOS.sdk_path/"usr/include"
     else
-      ENV["HB_WITH_BZIP2"] = Formula["bzip2"].opt_include
-      ENV["HB_WITH_CURL"] = Formula["curl"].opt_include
-      ENV["HB_WITH_CURSES"] = Formula["ncurses"].opt_include
-      ENV["HB_WITH_EXPAT"] = Formula["expat"].opt_include
-      ENV["HB_WITH_SQLITE3"] = Formula["sqlite"].opt_include
-      ENV["HB_WITH_ZLIB"] = Formula["zlib-ng-compat"].opt_include
+      ENV["HB_WITH_BZIP2"] = formula_opt_include("bzip2")
+      ENV["HB_WITH_CURL"] = formula_opt_include("curl")
+      ENV["HB_WITH_CURSES"] = formula_opt_include("ncurses")
+      ENV["HB_WITH_EXPAT"] = formula_opt_include("expat")
+      ENV["HB_WITH_SQLITE3"] = formula_opt_include("sqlite")
+      ENV["HB_WITH_ZLIB"] = formula_opt_include("zlib-ng-compat")
     end
 
     ENV.deparallelize

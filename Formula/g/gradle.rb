@@ -1,9 +1,10 @@
 class Gradle < Formula
   desc "Open-source build automation tool based on the Groovy and Kotlin DSL"
   homepage "https://www.gradle.org/"
-  url "https://services.gradle.org/distributions/gradle-9.4.1-all.zip"
-  sha256 "708d2c6ecc97ca9a11838ef64a6c2301151b8dd10387e22dc1a12c30557cab5b"
+  url "https://services.gradle.org/distributions/gradle-9.9.4-all.zip"
+  sha256 "69da9326e9172e435e986b750a438985ebd0b5ba2b908150f4e04b3be18f15d1"
   license "Apache-2.0"
+  compatibility_version 1
 
   livecheck do
     url "https://gradle.org/releases/"
@@ -11,16 +12,18 @@ class Gradle < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "21af8e92a414771d90d20dcc60dede096b38f0566f01bb079fe8a891ba469be7"
+    manifest_sha256 "e5b4ca1e7264f8f91a70f5250828861cf29bc6c1c5bb718eaafc465bc74bffc4"
+    sha256 cellar: :any_skip_relocation, all: "2e2cb0f135f337ec71b687724050615224896038857fccf890fd7b5b3faf297d"
   end
 
   depends_on "gradle-completion"
-  # https://github.com/gradle/gradle/blob/master/platforms/documentation/docs/src/docs/userguide/releases/compatibility.adoc
   depends_on "openjdk"
+
+  allow_network_access! :test
 
   def install
     rm(Dir["bin/*.bat"])
-    libexec.install %w[bin docs lib src]
+    libexec.install %w[bin lib src] # excluding 300MB+ of docs
     env = Language::Java.overridable_java_home_env
     (bin/"gradle").write_env_script libexec/"bin/gradle", env
   end

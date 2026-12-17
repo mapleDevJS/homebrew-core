@@ -1,18 +1,18 @@
 class Tgpt < Formula
   desc "AI Chatbots in terminal without needing API keys"
   homepage "https://github.com/aandrew-me/tgpt"
-  url "https://github.com/aandrew-me/tgpt/archive/refs/tags/v2.11.1.tar.gz"
-  sha256 "e7a02a0d40b7a6761e5e4550210db04baca7c6113430c3efc9643b9ebca01e32"
+  url "https://github.com/aandrew-me/tgpt/archive/refs/tags/v2.17.0.tar.gz"
+  sha256 "babeb74ba164ed9014fddf8503588b3f9750d53990b9f6253dc17a3789e21f7b"
   license "GPL-3.0-only"
   head "https://github.com/aandrew-me/tgpt.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9f170adfc7e221f022662f3890ce7c4e65096a54e89f0e299154a17783ee0666"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3447294392f618efd80f2d311c29cf4a886e31809d1444e60ded6ae2ad153a73"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "c9ed0c74f7448afc363ad31c9c12acc7ac39210d70638b93c025319a55c457f6"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e53e5ff3d4f95e69cae009c4d8bbfad4b7bc4962146bddd153fea7f49883010a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "b806032f331d56a4f7cdf09d9dff1b84940f5f03537e73270ba6519814a55e5b"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e9f5022eceab6be3bfdd87b0a5784b1df7b52de614ce3f78472631fa0f4ba2e0"
+    manifest_sha256 "116cace7d75fb6c9f41e67ab045ff2d2c8f34dbc85937a6371217bb6c5495ee2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "e6fec475ae18a4b539e32d0903210492a86a2b964d61748f91f84a8987814cd0"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "692e05864bef1d5dee33c400373351805143b2030a41415580d37a90156a054d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "552deec53bc5bdab295488d3459c5fbefc164e7eb0862c2821046b3cbb3d84b7"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "7773c5c41c071e39c3677a201d9c69a2cc6329b5742996d1f2effe2d04f8c50b"
+    sha256 cellar: :any,                 x86_64_linux:      "bc0a66f8c16f3d224035c9b0e6beef9cff34072831ee58a3b82a882025139054"
   end
 
   depends_on "go" => :build
@@ -21,14 +21,22 @@ class Tgpt < Formula
     depends_on "libx11"
   end
 
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w")
+    system "go", "build", *std_go_args
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/tgpt --version")
 
-    output = shell_output("#{bin}/tgpt --quiet --provider pollinations \"What is 1+1\"")
-    assert_match("1 + 1 = 2", output)
+    # The free default providers keep changing their access rules, so query a local port with nothing listening
+    url = "http://127.0.0.1:#{free_port}/v1/chat/completions"
+    output = shell_output("#{bin}/tgpt --quiet --provider ollama --url #{url} 'What is 1+1' 2>&1", 1)
+    assert_match "connect: connection refused", output
   end
 end

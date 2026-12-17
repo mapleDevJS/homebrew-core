@@ -1,17 +1,17 @@
 class Gnumeric < Formula
   desc "GNOME Spreadsheet Application"
   homepage "https://projects.gnome.org/gnumeric/"
-  url "https://download.gnome.org/sources/gnumeric/1.12/gnumeric-1.12.60.tar.xz"
-  sha256 "bb02feb286062805564438534e1fea459f97cebac8a090b1a7e47ca251e07467"
+  url "https://download.gnome.org/sources/gnumeric/1.12/gnumeric-1.12.62.tar.xz"
+  sha256 "89331121321b9bad72d37af5a6d13a0a636f0fbb0880f0ea1f2cf8b7ab9ae631"
   license any_of: ["GPL-3.0-only", "GPL-2.0-only"]
 
   bottle do
-    sha256                               arm64_tahoe:   "02e980a333f1147f76517adf6aef59f34d85d8e0ad5139e4d00bc726cc7bc27f"
-    sha256                               arm64_sequoia: "f56d25431c4d976c9aabb4e630a6a4f5cd3e2bce3c91a17595ca6d96b65c2a21"
-    sha256                               arm64_sonoma:  "546789bb7b3a30a6a791060bbd852eabcdc12b5a5c0dd1b6380feb6ddf251b94"
-    sha256                               sonoma:        "fbe5478953b752c3777bb6f782f69fe0d7905b7eae318aa6c97ec156ed3033b5"
-    sha256                               arm64_linux:   "8bbb3ef361de7939d9e205eee5d13e361e529ee88cf0b1ce36eaa472fa420b6f"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "758c3360118c9db83b015d1ff4713664ba68c50b48abcb122c906f5c80ad5fc5"
+    manifest_sha256 "f260b29a917046a9bfa2e117f86292257b1ff06d9cbce05e7cdd5be5822448f3"
+    sha256               arm64_golden_gate: "fa1cddbde5d32c56f9b5b40dfe610a5e6bb43aebba8b493823a2295a7d2a4983"
+    sha256               arm64_tahoe:       "d52dd5b83933ebf27018a2dbf28ef48692b1df0be7bb5f091725a64da534191b"
+    sha256               arm64_sequoia:     "2541e9e5802d4c9fbef1435cc100807773798b281a5d6c1a9fba688a90554bbe"
+    sha256               arm64_linux:       "acd2be380d54b5a0a9b5be434daa1a9c58c24c275e2cafa228777a542a5b9160"
+    sha256 cellar: :any, x86_64_linux:      "cd89ec8174d66d7eeaa79a9d3c4b693b12f571ada27f831d314ec42881678395"
   end
 
   depends_on "gettext" => :build
@@ -22,6 +22,7 @@ class Gnumeric < Formula
   depends_on "adwaita-icon-theme"
   depends_on "at-spi2-core"
   depends_on "cairo"
+  depends_on "fribidi"
   depends_on "gdk-pixbuf"
   depends_on "glib"
   depends_on "goffice"
@@ -44,12 +45,7 @@ class Gnumeric < Formula
     depends_on "zlib-ng-compat"
   end
 
-  # Replace `bool` type (which requires stdbool.h) with `gboolean`
-  # https://gitlab.gnome.org/GNOME/gnumeric/-/merge_requests/39/commits
-  patch do
-    url "https://gitlab.gnome.org/GNOME/gnumeric/-/commit/0de4c0a45f078ec211fd372da4103b09cb718b1b.diff"
-    sha256 "ac4f245417fcf2d627503ec86aa78fc73becca43c39c7c6ab7c137db55ff48b1"
-  end
+  deny_network_access!
 
   def install
     # ensures that the files remain within the keg
@@ -63,8 +59,8 @@ class Gnumeric < Formula
     system "make", "install"
   end
 
-  def post_install
-    system "#{Formula["glib"].opt_bin}/glib-compile-schemas", "#{HOMEBREW_PREFIX}/share/glib-2.0/schemas"
+  post_install_steps do
+    compile_gsettings_schemas
   end
 
   test do

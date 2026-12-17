@@ -1,8 +1,8 @@
 class Kdoctools < Formula
   desc "Create documentation from DocBook"
   homepage "https://l10n.kde.org/docs/doc-primer/"
-  url "https://download.kde.org/stable/frameworks/6.24/kdoctools-6.24.0.tar.xz"
-  sha256 "aee351c52f783813c6c114ade520c8578c570ee6dc25ecbd64c83e3d2d9660d4"
+  url "https://download.kde.org/stable/frameworks/6.32/kdoctools-6.32.0.tar.xz"
+  sha256 "431b6cb8c419576ed86d38a2488db35c26b720abf7b6f9bc2cfd28056229a10d"
   license all_of: [
     "BSD-3-Clause",
     "GPL-2.0-or-later",
@@ -17,12 +17,12 @@ class Kdoctools < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "6c70ea8cfecdfd7c9869c5fbd23b5044e8b6468945a15ed2249dc3edc083ffa4"
-    sha256 cellar: :any,                 arm64_sequoia: "1aeb61eafc698af88f6e2dadb62a8f22bf251f90e7ea8b8ed15ad68acfe3450f"
-    sha256 cellar: :any,                 arm64_sonoma:  "f933a07263bfe44337d62cc6517ccefab0ffd308e96cd5f097b2f1ea7425320e"
-    sha256 cellar: :any,                 sonoma:        "0663872f16d67d9b4d72384c87fee5759bbac812fb801b306225353d3b37b11d"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "2b3168bd0af6d7f0131074dddd8a4513374443b19931cb8d38360152d9d4b2a4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "400e2c4234e46c491d129e59ae414c7688242156a821d82cead1ac3c3db3f1ba"
+    manifest_sha256 "327928f1c7455c3fe9701bc67189005604404b5e9abb83b163f12815ebe75efa"
+    sha256 cellar: :any, arm64_golden_gate: "c0980319f3b79e89650e9dc1559ddebaed31bf43f3e818b4b9bd83f43dee4335"
+    sha256 cellar: :any, arm64_tahoe:       "94720c45505a8838e21a46deaba0a5764e0bd3c7f50249a52be83e6f42a84115"
+    sha256 cellar: :any, arm64_sequoia:     "0f0610d5ec5ce32bce253f01effde8a2735290b9b21d7e473ce98e0ae2a43778"
+    sha256 cellar: :any, arm64_linux:       "5169c9a31ef56fbafbd4cba9eff553b1320bed863cfce94c37dd3baca58425e5"
+    sha256 cellar: :any, x86_64_linux:      "436bf8b15ea331cd0ff661fe60afab085ebb6e42ee4c0c676b7e3d37aab3a3ca"
   end
 
   depends_on "cmake" => [:build, :test]
@@ -35,9 +35,9 @@ class Kdoctools < Formula
   depends_on "karchive"
   depends_on "qtbase"
 
+  uses_from_macos "perl" => :build
   uses_from_macos "libxml2"
   uses_from_macos "libxslt"
-  uses_from_macos "perl"
 
   resource "URI::Escape" do
     on_linux do
@@ -46,13 +46,14 @@ class Kdoctools < Formula
     end
   end
 
+  deny_network_access!
+
   def install
     if OS.linux?
-      ENV.prepend_create_path "PERL5LIB", libexec/"lib/perl5"
-      ENV.prepend_path "PERL5LIB", libexec/"lib"
+      ENV.prepend_create_path "PERL5LIB", buildpath/"lib/perl5"
 
       resource("URI::Escape").stage do
-        system "perl", "Makefile.PL", "INSTALL_BASE=#{libexec}"
+        system "perl", "Makefile.PL", "INSTALL_BASE=#{buildpath}"
         system "make", "install"
       end
     end

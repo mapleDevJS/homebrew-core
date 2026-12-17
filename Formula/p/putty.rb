@@ -1,20 +1,20 @@
 class Putty < Formula
   desc "Implementation of Telnet and SSH"
   homepage "https://putty.software/"
-  url "https://the.earth.li/~sgtatham/putty/0.83/putty-0.83.tar.gz"
-  sha256 "718777c13d63d0dff91fe03162bc2a05b4dfc8b0827634cd60b51cefdff631c6"
+  url "https://the.earth.li/~sgtatham/putty/0.85/putty-0.85.tar.gz"
+  sha256 "13fd4db2936d03b73812a7bcc2a658e4dd29cc776a56c3670a7fc6f1a0ee8af8"
   license "MIT"
   head "https://git.tartarus.org/simon/putty.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "4435fad45783e698f8e87ac2a9c4a99aa0341cbe7b5a3f4f200cb8e8daa6852f"
-    sha256 cellar: :any,                 arm64_sequoia: "d1f1bb98a018698957ee04e663858ef5c0ccbcb2467d611043b0e71c3f2d62f0"
-    sha256 cellar: :any,                 arm64_sonoma:  "188ad54b237bb00dfcea34a591d99fb6b6cbeb2595300b2e010c029c282194d6"
-    sha256 cellar: :any,                 arm64_ventura: "3e07713c84bc44c06f74d946194006f3f3b3e231ab2a16bd7d55bdd6663eb80b"
-    sha256 cellar: :any,                 sonoma:        "4578c6f0f69004373c7e7f99d7a5c11a46884bc361aa3817f02ea89a1a78c4bf"
-    sha256 cellar: :any,                 ventura:       "41a0e25f2b1fedad2710a1aceb2f399eb3c0b6ab52f4efb8509d3153c70aad34"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "d8ecc1dafeb153935ef7ea554f65257fa91109f67b1a569e92d750f07c4d6445"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "7401a1dd4eeb3dd9d0ff69ac9c60f88a3174cc143bbc321803b604d00249e8e2"
+    manifest_sha256 "6fd2a7ce290f560d924d3628bda99a547502224b1d62e43376d7dd673234325b"
+    sha256 cellar: :any, arm64_golden_gate: "884b067f71a01693f144585ab385120d0d5003ba388db9f93573d54db8af7099"
+    sha256 cellar: :any, arm64_tahoe:       "a4e421f1fa6345d1ac144df17dde9b51ed850ccf2f455f78c425745e18893e24"
+    sha256 cellar: :any, arm64_sequoia:     "9827f9974dab6b05e1cd8afc5b54332a91f2b070b5011452c6358631e21fa3bd"
+    sha256 cellar: :any, arm64_sonoma:      "7926b63799e359c16920b4adc709349d7643f0e3c3d8a5b5593272df227646e7"
+    sha256 cellar: :any, sonoma:            "be46bf5d09cb2255f9c31c8bb223cef56c368007c89ada9697d96bb1bac5b767"
+    sha256 cellar: :any, arm64_linux:       "6efe8b3b257063721dfd653918a6f449bf711d859dbc68abc8151847a4a8e5cc"
+    sha256 cellar: :any, x86_64_linux:      "6f2d73f3c6e67b86e2cab8dbc634c6389267f0ea693802af27f5615e701a4e46"
   end
 
   depends_on "cmake" => :build
@@ -31,9 +31,13 @@ class Putty < Formula
 
   on_linux do
     depends_on "libx11"
+    depends_on "libxrender"
   end
 
+  conflicts_with "plink1", because: "both install a `plink` binary"
   conflicts_with "pssh", because: "both install `pscp` binaries"
+
+  deny_network_access!
 
   def install
     args = ["-DPUTTY_GTK_VERSION=3"]

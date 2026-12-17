@@ -1,21 +1,23 @@
 class Zxc < Formula
   desc "High-performance asymmetric lossless compression library"
   homepage "https://github.com/hellobertrand/zxc"
-  url "https://github.com/hellobertrand/zxc/archive/refs/tags/v0.9.1.tar.gz"
-  sha256 "7abc810bb923dd3b1ed729b34fe78c4b3b39b427c118c5a567d7a033995422ed"
+  url "https://github.com/hellobertrand/zxc/archive/refs/tags/v1.1.0.tar.gz"
+  sha256 "d3a711094930c06baa2a459b4f64dc0afaf88b459d31bdbfc5fd4b102a945d85"
   license "BSD-3-Clause"
   head "https://github.com/hellobertrand/zxc.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "c717bcb1fae12feb01b74627f9008f5b9469b8040ba11b0af2be605b240fc5a7"
-    sha256 cellar: :any,                 arm64_sequoia: "0141992b3a6f39ff42ff5a4c30bbb903b384e5e0c1e3885bc4b5ef8969e6101d"
-    sha256 cellar: :any,                 arm64_sonoma:  "8418c0eb4df64947056ccf78ed8eaa7c950e06eb858ad10d66e13bb4a16ff057"
-    sha256 cellar: :any,                 sonoma:        "976fe6dea8665e7b13b7e20466ea5930f13436c79899fd879a104699b87a9399"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "21603f00acbb6ca16b9e300c3571116f059e3c005ef7903780b844d7bca1a998"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "1205eb073e25e6856361b37530ba1fef1bbcc5a713142193a0d2e824d8ea6471"
+    manifest_sha256 "fcf318bea26c4aa860b247de7aa8ab02aa035407a1215d6e78b354ac195b698c"
+    sha256 cellar: :any, arm64_golden_gate: "fa62277e465f9ce5306a17f6da21be60be083bb836277c43fcaa37307171ea4b"
+    sha256 cellar: :any, arm64_tahoe:       "becde29b146a26ced38b0d521ed6ed6faad6958ceb71c6878eaa6a1b35f5eecf"
+    sha256 cellar: :any, arm64_sequoia:     "cae929148d5bf18d220d9486bce12b4a49e25053b1550be623f423bade1a6056"
+    sha256 cellar: :any, arm64_linux:       "efdae1c3b36378aae9d65d7baf5f73b3cb38bcb9a859c7a12da3378a84f284a2"
+    sha256 cellar: :any, x86_64_linux:      "580738d6bce975f9bca4dcfd3d2c035c5c7a14bf41e7ed6b0e40f62c15c526dc"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     args = %W[

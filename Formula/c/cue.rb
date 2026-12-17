@@ -2,25 +2,30 @@ class Cue < Formula
   desc "Validate and define text-based and dynamic configuration"
   homepage "https://cuelang.org/"
   url "https://github.com/cue-lang/cue.git",
-      tag:      "v0.16.0",
-      revision: "de47a5efb4a5ee1129a470e73717f59ac03ba535"
+      tag:      "v0.18.1",
+      revision: "b2415e82bb03a0c2aa857bd7fe414ed975027673"
   license "Apache-2.0"
   head "https://github.com/cue-lang/cue.git", branch: "master"
 
   bottle do
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "283fc576a33f724a6dcc301136ed9570932302305199ff73520045152683b744"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "283fc576a33f724a6dcc301136ed9570932302305199ff73520045152683b744"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "283fc576a33f724a6dcc301136ed9570932302305199ff73520045152683b744"
-    sha256 cellar: :any_skip_relocation, sonoma:        "97ca9e03644d7282c33f5b12528876909340ecab5b279444c2e4e8512fcde323"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "356c1262b0e80ef595a17296e698953859a9ef753a5ce04d35d159a056f025f2"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2b52392d7ad11f7f9b24d615f5b92d1712c3e243a5ccab2e656ad5fe65247668"
+    manifest_sha256 "0fab2fd9c28f2b4ca705aa84b6c081f3973df202fb69442aa4edd5d57d301b5a"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "17fe3c2996eca17f20933e2ec16121131968313f6c0a02f05fc6a614ff434a33"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "17fe3c2996eca17f20933e2ec16121131968313f6c0a02f05fc6a614ff434a33"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "17fe3c2996eca17f20933e2ec16121131968313f6c0a02f05fc6a614ff434a33"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "e55d99dcec5c5ed9eab2488864dda3caa74dd96af7a7fb423fe18f57946e2eac"
+    sha256 cellar: :any,                 x86_64_linux:      "a59153d115f7f3d67c62213f894cfa801fe376887260788fcc69d36dfa5fd60f"
   end
 
   depends_on "go" => :build
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/cue"
+    system "go", "build", *std_go_args, "./cmd/cue"
 
     generate_completions_from_executable(bin/"cue", shell_parameter_format: :cobra)
   end

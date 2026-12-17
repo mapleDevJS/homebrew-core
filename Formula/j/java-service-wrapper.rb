@@ -1,9 +1,10 @@
 class JavaServiceWrapper < Formula
   desc "Simplify the deployment, launch and monitoring of Java applications"
   homepage "https://wrapper.tanukisoftware.com/"
-  url "https://download.tanukisoftware.com/wrapper/3.6.5/wrapper_3.6.5_src.tar.gz"
-  sha256 "e1368eff719f7e1e358d5a3cb4749759cbdbdc455515eebf45ade646be1f82c0"
+  url "https://download.tanukisoftware.com/wrapper/3.7.5/wrapper_3.7.5_src.tar.gz"
+  sha256 "e0dee18ece6a77389bfba74d7b646449f76986edbd3885353428af803ea81067"
   license any_of: ["GPL-2.0-only", "GPL-3.0-only"]
+  compatibility_version 1
 
   livecheck do
     url "https://download.tanukisoftware.com/wrapper/latest"
@@ -11,12 +12,12 @@ class JavaServiceWrapper < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "02d66dd4cb0b7c091065fe9a4ca074a9f1cde335a118fd78649ab83f2ef6b8a4"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "e5e79a5972a4e23d6a78762f16f5542044a507ff6bfae7f64b82a68ee9b8913b"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "a6706caef4cbceeb709a644463443c0d30d7648b2bf13205864a3bed6d71ccc4"
-    sha256 cellar: :any_skip_relocation, sonoma:        "78dfa3dd0a4ddfa5a47e120eb72ba8b7fb3f64d7f5fe466aecf1237d60e39eac"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "9fa2df42bef313633426f63cf7967f4871d9b18f1cf5ed5c4428b7206ba6618a"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e1884526297eddb52a7b9b445049fb5d58cdadb03fe6890690893a39011d011a"
+    manifest_sha256 "15020a46abfe4db1102f9d852f09690ee72aea85194883486366323910bac2d7"
+    sha256 cellar: :any, arm64_golden_gate: "b41f380e673f33e573335f45a2417755f0c926961a7b5d64512e0376910e59a1"
+    sha256 cellar: :any, arm64_tahoe:       "e14ed83e6dff107bd27fc73068971be4fcc7facae7e8b47f918001b7f1bb144b"
+    sha256 cellar: :any, arm64_sequoia:     "cc5611f1a2309f61408f57ffbb5bb7de08a290829ffa83e91fc864fb9ded49e3"
+    sha256 cellar: :any, arm64_linux:       "3a5ecf447f551eb23d439d68eba15c61172825818f10ce317311e72ae8e6f246"
+    sha256 cellar: :any, x86_64_linux:      "aea537cb13e891888c1c6edb0170e3a32f4264b864feedfca3338a772e0850a8"
   end
 
   depends_on "ant" => :build
@@ -26,21 +27,19 @@ class JavaServiceWrapper < Formula
     depends_on "cunit" => :build
   end
 
+  deny_network_access!
+
   def install
     ENV["JAVA_HOME"] = Language::Java.java_home
 
-    # Default javac target version is 1.4, use 1.8 which is the minimum available on newer openjdk
-    system "ant", "-Dbits=64", "-Djavac.target.version=1.8"
+    # Default javac target version is 1.4, use 8 which is the minimum available on newer openjdk.
+    # Build only the targets we install without test modules
+    system "ant", "jar", "compile-c", "bin", "conf", "-Dbits=64", "-Djavac.target.version=8"
 
     libexec.install "lib", "bin", "src/bin" => "scripts"
 
-    if OS.mac?
-      if Hardware::CPU.arm?
-        ln_s "libwrapper.dylib", libexec/"lib/libwrapper.jnilib"
-      else
-        ln_s "libwrapper.jnilib", libexec/"lib/libwrapper.dylib"
-      end
-    end
+    # Both arches now build libwrapper.dylib; provide the .jnilib name Java expects on macOS
+    ln_s "libwrapper.dylib", libexec/"lib/libwrapper.jnilib" if OS.mac?
   end
 
   test do

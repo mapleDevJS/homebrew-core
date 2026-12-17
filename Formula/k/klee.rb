@@ -4,36 +4,30 @@ class Klee < Formula
 
   desc "Symbolic Execution Engine"
   homepage "https://klee-se.org"
-  url "https://github.com/klee/klee/archive/refs/tags/v3.2.tar.gz"
-  sha256 "83d9b9ce0ba187e48c0e55623bf1a68b5eb61376da7ce82551c9d885715a21dd"
+  url "https://github.com/klee/klee/archive/refs/tags/v3.3.tar.gz"
+  sha256 "baa73ad3d4bc345d28434c9aa54c639bfb504cd71c26852d1da1dd7cb22bfb48"
   license "NCSA"
-  revision 2
+  revision 3
   head "https://github.com/klee/klee.git", branch: "master"
 
   bottle do
-    sha256 arm64_tahoe:   "203c689927268d04179ff379f721d67f07ed0891740c6bb594b320537e0c87bc"
-    sha256 arm64_sequoia: "fce18a6e0a204338ffab96d595a1970732f87c36f6fe5399c438da9ddee9375e"
-    sha256 arm64_sonoma:  "aec64589dcd505701a20bec26fd753302044077cb312f605c149d7d92a94748a"
-    sha256 sonoma:        "f421ee878c444e10d0baef47e564b9a4bd57172f9fbc022743c2d5aa7c98729d"
-    sha256 x86_64_linux:  "13447a3a22f6de2d472b98c971b193ed8dd89396b370c8f5184c4e1dc96cd908"
+    manifest_sha256 "bb214dfb249c747c1eae3703c55bf002df24619a9c64dead49f202bf08568712"
+    sha256 arm64_golden_gate: "cff70b24cbc1bd4c69d47a7799298e0d8490dfca28e857b1945e28e861756e80"
+    sha256 arm64_tahoe:       "b7b4d02e9c627a9421d2ccf030735328741ae23cc4a04e35781152aa9e8b084e"
+    sha256 arm64_sequoia:     "fbf067820b04d25c4b1087b58edbc7b7e45d02a7c318fa3bcc44d7e7e3d9b1ed"
+    sha256 x86_64_linux:      "03c1567fed945009212dff624f4bbad426d554f101eb46539d68c9cca356f7e6"
   end
 
   depends_on "cmake" => :build
+  depends_on "pkgconf" => :build
+  depends_on "wllvm" => :build
 
-  depends_on "cryptominisat"
   depends_on "gperftools"
-  depends_on "llvm@16" # LLVM 17+ issue: https://github.com/klee/klee/issues/1754
-  depends_on "python@3.14"
+  depends_on "llvm@19"
+  depends_on "python@3.15"
   depends_on "sqlite"
   depends_on "stp"
-  depends_on "wllvm"
   depends_on "z3"
-
-  on_macos do
-    depends_on "cryptominisat"
-    depends_on "gmp"
-    depends_on "minisat"
-  end
 
   on_linux do
     # klee seems to stall when run on arm64. May not be supported yet:
@@ -45,17 +39,26 @@ class Klee < Formula
 
   # klee needs a version of libc++ compiled with wllvm
   resource "libcxx" do
-    url "https://github.com/llvm/llvm-project/releases/download/llvmorg-16.0.6/llvm-project-16.0.6.src.tar.xz"
-    sha256 "ce5e71081d17ce9e86d7cbcfa28c4b04b9300f8fb7e78422b1feb6bc52c3028e"
+    url "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/llvm-project-19.1.7.src.tar.xz"
+    sha256 "82401fea7b79d0078043f7598b835284d6650a75b93e64b6f761ea7b63097501"
   end
 
   resource "tabulate" do
-    url "https://files.pythonhosted.org/packages/ec/fe/802052aecb21e3797b8f7902564ab6ea0d60ff8ca23952079064155d1ae1/tabulate-0.9.0.tar.gz"
-    sha256 "0095b12bf5966de529c0feb1fa08671671b3368eec77d7ef7ab114be2c068b3c"
+    url "https://files.pythonhosted.org/packages/46/58/8c37dea7bbf769b20d58e7ace7e5edfe65b849442b00ffcdd56be88697c6/tabulate-0.10.0.tar.gz"
+    sha256 "e2cfde8f79420f6deeffdeda9aaec3b6bc5abce947655d17ac662b126e48a60d"
+  end
+
+  deny_network_access!
+
+  def fetch
+    resource("tabulate").stage do
+      pip_args = std_pip_args(prefix: false, build_isolation: true) - %w[--ignore-installed --no-compile]
+      system python3, "-m", "pip", "wheel", "--wheel-dir=#{buildpath}/wheels", *pip_args, "."
+    end
   end
 
   def llvm
-    deps.map(&:to_formula).find { |f| f.name.match? "^llvm" }
+    dep("llvm").to_formula
   end
 
   def install
@@ -65,9 +68,10 @@ class Klee < Formula
 
     # Use build configuration at
     # https://github.com/klee/klee/blob/v#{version}/scripts/build/p-libcxx.inc
+    standalone = OS.mac? ? "OFF" : "ON"
     libcxx_args = std_cmake_args(install_prefix: libcxx_install_dir) + %W[
       -DRUNTIMES_CMAKE_ARGS=-DCMAKE_INSTALL_RPATH=#{rpath}
-      -DLLVM_ENABLE_RUNTIMES=libcxx;libcxxabi
+      -DLLVM_ENABLE_RUNTIMES=libcxx;libcxxabi;libunwind
       -DLLVM_ENABLE_PROJECTS=
       -DLLVM_ENABLE_PROJECTS_USED:BOOL=ON
       -DLLVM_ENABLE_THREADS:BOOL=OFF
@@ -75,8 +79,9 @@ class Klee < Formula
       -DLLVM_ENABLE_RTTI:BOOL=OFF
       -DLIBCXX_ENABLE_THREADS:BOOL=OFF
       -DLIBCXX_ENABLE_SHARED:BOOL=ON
-      -DLIBCXX_ENABLE_STATIC_ABI_LIBRARY:BOOL=#{OS.mac? ? "OFF" : "ON"}
+      -DLIBCXX_ENABLE_STATIC_ABI_LIBRARY:BOOL=#{standalone}
       -DLIBCXXABI_ENABLE_THREADS:BOOL=OFF
+      -DLIBCXXABI_USE_LLVM_UNWINDER:BOOL=ON
     ]
 
     with_env(
@@ -107,7 +112,7 @@ class Klee < Formula
       -DKLEE_LIBCXXABI_SRC_DIR=#{libcxx_src_dir}/libcxxabi
       -DLLVM_CONFIG_BINARY=#{llvm.opt_bin}/llvm-config
       -DM32_SUPPORTED=OFF
-      -DENABLE_KLEE_ASSERTS=ON
+      -DENABLE_KLEE_ASSERTS=OFF
       -DENABLE_KLEE_LIBCXX=ON
       -DENABLE_SOLVER_STP=ON
       -DENABLE_TCMALLOC=ON
@@ -126,8 +131,9 @@ class Klee < Formula
     system "cmake", "--build", "build"
     system "cmake", "--install", "build"
 
-    venv = virtualenv_create(libexec/"venv", "python3.14")
-    venv.pip_install resource("tabulate")
+    venv = virtualenv_create(libexec/"venv", python3)
+    tabulate_version = resource("tabulate").version
+    venv.pip_install buildpath/"wheels/tabulate-#{tabulate_version}-py3-none-any.whl"
     rewrite_shebang python_shebang_rewrite_info(venv.root/"bin/python"), *bin.children
   end
 
@@ -159,7 +165,7 @@ class Klee < Formula
                     "-c", "-g", "-O0", "-Xclang", "-disable-O0-optnone",
                     testpath/"get_sign.c"
 
-    total_instructions = 32
+    total_instructions = 30
     expected_output = <<~EOS
       KLEE: done: total instructions = #{total_instructions}
       KLEE: done: completed paths = 3

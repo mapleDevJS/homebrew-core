@@ -3,17 +3,19 @@ class PassGitHelper < Formula
 
   desc "Git credential helper interfacing with pass"
   homepage "https://github.com/languitar/pass-git-helper"
-  url "https://github.com/languitar/pass-git-helper/archive/refs/tags/v4.2.0.tar.gz"
-  sha256 "3c1526f1f58bce2af2d117d5313b17fafd9270df17e0ea8daa019644fe8ab186"
+  url "https://github.com/languitar/pass-git-helper/archive/refs/tags/v5.0.0.tar.gz"
+  sha256 "7b3b496f3b4c885f1a4202b773e577bc80497faca875bff38dfc822b0824b11c"
   license "LGPL-3.0-or-later"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, all: "d1c0d31502a991e46fb58de83984459333114b609b2ff2e579fa9156d7a06fb5"
+    rebuild 1
+    manifest_sha256 "7af2ed893d733928a929afecab3999b954eb93e9b7013231937410da2382f3cb"
+    sha256 cellar: :any_skip_relocation, all: "1ef9f0971b8205ff9d3da1b5b9eadd9026bf5f25d267bd98bf87788b41f35d82"
   end
 
   depends_on "gnupg" => :test
   depends_on "pass"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   pypi_packages package_name:   "",
                 extra_packages: "pyxdg"
@@ -23,13 +25,15 @@ class PassGitHelper < Formula
     sha256 "3267bb3074e934df202af2ee0868575484108581e6f3cb006af1da35395e88b4"
   end
 
+  allow_network_access! :build
+
   def install
     virtualenv_install_with_resources
   end
 
   test do
     # Generate temporary GPG key for use with pass
-    pipe_output("#{Formula["gnupg"].opt_bin}/gpg --generate-key --batch", <<~EOS, 0)
+    pipe_output("#{formula_opt_bin("gnupg")}/gpg --generate-key --batch", <<~EOS, 0)
       %no-protection
       %transient-key
       Key-Type: RSA

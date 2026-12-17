@@ -1,10 +1,11 @@
 class Maxima < Formula
   desc "Computer algebra system"
   homepage "https://maxima.sourceforge.io/"
-  url "https://downloads.sourceforge.net/project/maxima/Maxima-source/5.49.0-source/maxima-5.49.0.tar.gz"
-  sha256 "6d401a4aa307cd3a5a9cadca4fa96c4ef0e24ff95a18bb6a8f803e3d2114adee"
+  url "https://downloads.sourceforge.net/project/maxima/Maxima-source/5.50.0-source/maxima-5.50.0.tar.gz"
+  sha256 "0bc4b5e11fe153ef20b24a3a816b668ece5378cc738fa24ca426b62fd6d8fc37"
   license "GPL-2.0-only"
   revision 4
+  compatibility_version 1
 
   livecheck do
     url :stable
@@ -12,12 +13,12 @@ class Maxima < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "74d28224184ec701e4706e5a2fdd94fbc611d953d0493214787f5bf560318cbf"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "77a786865f0926fa8afff706100ec6b752bd5d0fb9c7ae6cd363f36faae2290c"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "5176702c5155255475eaca239df84cfc6f4e9109cbc026f5d0a55c1d0f87928f"
-    sha256 cellar: :any_skip_relocation, sonoma:        "e052a154e150c444af1df1d8dd34a5062d5732dbdef1642de12876830b2312d1"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "933610065fab7e81de832297ca9f971ab336d869bef32331df901a31df862c76"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6b360daf9cd088d52a88feb81f7f58aca9320180c3137e8776a8bf6b1ac07022"
+    manifest_sha256 "d3803ef67fb8ac0ffbda2bb49558c7549dffaa78be780020b6f3473b5438d9fa"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1161f56a908b84a34c5d5bdbded21f12b34a9e69c78af82f1fd7f22fb5f6e9ee"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "2b89c93ccbe5a6a0b5036e2e43d6f56a961e2fa39f6b61c46e10f48cc9053fb1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "a9081e87e84ad98e5d2bb783fa862b70488bb4f33c5cf93edc7b99518976b350"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "5540b16a7e6a91b5e8722e02b7f5f3708ae1e5bf738e0433dc38128dafcd319c"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "db3b5143c6096e5d84b41c2c7a8e9f20d45591d04f6bef231dd612cb82602e72"
   end
 
   depends_on "gawk" => :build
@@ -33,12 +34,14 @@ class Maxima < Formula
     depends_on "gnu-sed" => :build
   end
 
+  deny_network_access!
+
   def install
     ENV["LANG"] = "C" # per build instructions
     system "./configure", "--enable-gettext",
                           "--enable-sbcl",
                           "--with-emacs-prefix=#{elisp}",
-                          "--with-sbcl=#{Formula["sbcl"].opt_bin}/sbcl",
+                          "--with-sbcl=#{formula_opt_bin("sbcl")}/sbcl",
                           *std_configure_args
     system "make"
     system "make", "install"

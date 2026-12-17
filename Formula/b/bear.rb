@@ -1,18 +1,18 @@
 class Bear < Formula
   desc "Generate compilation database for clang tooling"
   homepage "https://github.com/rizsotto/Bear"
-  url "https://github.com/rizsotto/Bear/archive/refs/tags/4.1.1.tar.gz"
-  sha256 "58665614e59f3b7f7127e6a6fe4c94ddc64b81e80a4c160ecbd7e44b9171308f"
+  url "https://github.com/rizsotto/Bear/archive/refs/tags/4.3.1.tar.gz"
+  sha256 "1d52c381e4b21f78f59c79d9732cae7df65d60c516e418cd193fb6516404a103"
   license "GPL-3.0-or-later"
   head "https://github.com/rizsotto/Bear.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "303b147afe71ec87067b48a1ac5f4e34add746abe5f60061c6c3f5066a13414e"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c64e2d1bc0fe311705b1f2edc96500eec2dda1d8f4518e0fb475200ed1764517"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6104e5b2d2afb61371e607b70466fc3f3e2d72035b63449676bf072e1cacb7bd"
-    sha256 cellar: :any_skip_relocation, sonoma:        "43fd5a936bba402659fb5a021d3ad9907a76e31d160a2034b47508a46755bba3"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "246c58d533db6b18c339211ffdb8bdfff029b1777ca8db73ba012429d6e83894"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "5512f8683b3348cc16d17c235b47b860ea29eb3e6df09c6e3dcede312045a5d2"
+    manifest_sha256 "c06c56bf16839abd1231365327bee7a099439f1367fb4a6ed860658a8629d0c7"
+    sha256 cellar: :any, arm64_golden_gate: "8eb79b813d5556702aeb7b2605b14c94142792b77c7eae255b1742c4c2370c06"
+    sha256 cellar: :any, arm64_tahoe:       "bd737ce14e70d653be30e30954c8cb391d2283a310236b6ac1fbd134422dfe6b"
+    sha256 cellar: :any, arm64_sequoia:     "c197d1eb445cd75337e9a2f1e66e809ccb470b7ad9b1f491fd66978e2a51596a"
+    sha256 cellar: :any, arm64_linux:       "e23371dc2910861b890c14aad3b636388a71e5070bcc4e85f7af9128e55f0934"
+    sha256 cellar: :any, x86_64_linux:      "e8d4fadcbb341ef95ebf815290bd58007b70835c359869b7e29e11a56887ab2b"
   end
 
   depends_on "pkgconf" => :build
@@ -23,14 +23,19 @@ class Bear < Formula
     depends_on "llvm" => :test
   end
 
-  def install
-    system "cargo", "install", *std_cargo_args(path: "bear")
+  allow_network_access! :test
 
-    if OS.linux?
-      ENV.append_to_rustflags "-C link-arg=-fuse-ld=lld"
-      system "cargo", "build", "--release", "--lib", "--manifest-path=intercept-preload/Cargo.toml"
-      (libexec/"lib").install "target/release/libexec.so"
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
+
+  def install
+    %w[driver wrapper].each do |crate|
+      # Install binaries to `target/release` because `scripts/install.sh` expects them here
+      system "cargo", "install", *std_cargo_args(root: "target/release", path: "crates/bear-#{crate}")
     end
+    ENV.append_to_rustflags "-C link-arg=-fuse-ld=lld" if OS.linux?
+    system "cargo", "build", "--jobs", ENV.make_jobs, "--lib", "--release"
 
     with_env(PREFIX: prefix) do
       system "scripts/install.sh"

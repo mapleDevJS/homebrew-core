@@ -1,29 +1,41 @@
 class Gjs < Formula
   desc "JavaScript Bindings for GNOME"
   homepage "https://gitlab.gnome.org/GNOME/gjs/wikis/Home"
-  url "https://download.gnome.org/sources/gjs/1.88/gjs-1.88.0.tar.xz"
-  sha256 "30a0b9f3317e8e60b1896db2903c70e8b0cd33df953c328755803a75191dc453"
+  url "https://download.gnome.org/sources/gjs/1.90/gjs-1.90.2.tar.xz"
+  sha256 "f52c8e3d4185a6436dde44f9f2311684c9afa7eb68a5b2a98e3355343ba6f261"
   license all_of: ["LGPL-2.0-or-later", "MIT"]
+  # TODO: Move to latest `spidermonkey` once gjs supports mozjs-153.
+  # Also set deprecation date on `spidermonkey@140`.
+  compatibility_version 1
   head "https://gitlab.gnome.org/GNOME/gjs.git", branch: "master"
 
-  bottle do
-    sha256 arm64_tahoe:   "812b6a7f5c6131bc34c59ec5c31bb2fba45d74729b4062565ec8704cfee017fc"
-    sha256 arm64_sequoia: "4809c33460fed027d9fce6c63a5c4ff93733944b7e25eda3e54b5af293c36d71"
-    sha256 arm64_sonoma:  "85972643a8124ccdb5fcc2006029322b46dd1932b6809808b3a8e57457e64e91"
-    sha256 sonoma:        "77ef68855a431351639f441fe0bd1d9ea868df24a7e26e43df73e47f006eb418"
-    sha256 arm64_linux:   "0c39907f6fce1361e240a49a84f118bf9cfae1031cb5fac2e835d874ba84122b"
-    sha256 x86_64_linux:  "79b3c19b526140b65ff193f2710d5aed8c9e242e1dec065a6ca8fad482d4b8c6"
+  # This regex is intended to avoid the `Gnome` strategy's version filtering
+  # logic while maintaining the "even-numbered minor is stable" behavior, as
+  # minor versions >= 90 are still stable in this case.
+  livecheck do
+    url :stable
+    regex(/gjs[._-]v?(\d+\.\d*[02468](?:\.\d+)*)\.t/i)
   end
 
+  bottle do
+    manifest_sha256 "147d3f333b0db0b9eb37ae2644b5c9fad1685b4e8089b8d42043651cf49cbe61"
+    sha256 arm64_golden_gate: "7d18102d51a2d1ecfe24bda60f92b6697c7c69847148cb933d7a5cdd95f2b270"
+    sha256 arm64_tahoe:       "d2e6167902aaaa5f76043f2b2852b22eb4f4d2302d490df0bd7ba4ac6eb4ac87"
+    sha256 arm64_sequoia:     "585b58a6feaccea2921e71468e71f49f1e01063358bbd9a8ac0b77b35d8b5023"
+    sha256 arm64_linux:       "e903ab014d730dfd95bd566a11129d961a40f84c0668c0617b9941d565c512fe"
+    sha256 x86_64_linux:      "7de67e24c33aaf0a614398e24d49fe97526f591f7dfbb8dcc6e5496eb0fc0a4c"
+  end
+
+  depends_on "gobject-introspection" => :build # for generate_gir
   depends_on "meson" => :build
   depends_on "ninja" => :build
+  depends_on "pkgconf" => :build
 
   depends_on "cairo"
   depends_on "glib"
-  depends_on "gobject-introspection"
   depends_on "libx11"
   depends_on "readline"
-  depends_on "spidermonkey"
+  depends_on "spidermonkey@140"
 
   uses_from_macos "libffi"
 
@@ -31,12 +43,14 @@ class Gjs < Formula
     depends_on "gettext"
   end
 
+  deny_network_access!
+
   def install
     # ensure that we don't run the meson post install script
     ENV["DESTDIR"] = "/"
 
-    # work around "Failed to load shared library 'libgobject-2.0.0.dylib'"
-    ENV.append "LDFLAGS", "-Wl,-rpath,#{rpath(target: Formula["glib"].opt_lib)}" if OS.mac?
+    # allow GJS to find and load shared libraries
+    ENV.append "LDFLAGS", "-Wl,-rpath,#{rpath(target: HOMEBREW_PREFIX/"lib")}" if OS.mac?
 
     args = %w[
       -Dprofiler=disabled
@@ -52,15 +66,18 @@ class Gjs < Formula
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system "#{Formula["glib"].opt_bin}/glib-compile-schemas", "#{HOMEBREW_PREFIX}/share/glib-2.0/schemas"
+  post_install_steps do
+    compile_gsettings_schemas
   end
 
   test do
     (testpath/"test.js").write <<~JS
       #!/usr/bin/env gjs
       const GLib = imports.gi.GLib;
+      const Gio = imports.gi.Gio;
       if (31 != GLib.Date.get_days_in_month(GLib.DateMonth.JANUARY, 2000))
+        imports.system.exit(1)
+      if (!Gio.File.new_for_path("/").query_exists(null))
         imports.system.exit(1)
     JS
     system bin/"gjs", "test.js"

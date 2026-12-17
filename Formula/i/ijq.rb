@@ -1,18 +1,18 @@
 class Ijq < Formula
   desc "Interactive jq"
   homepage "https://codeberg.org/gpanders/ijq"
-  url "https://codeberg.org/gpanders/ijq/archive/v1.3.0.tar.gz"
-  sha256 "b65cf7f5285affe3ab9a1887d12e6c313f437b18a5cf2b52add6cfd7e76dd2c7"
+  url "https://codeberg.org/gpanders/ijq/archive/v1.4.2.tar.gz"
+  sha256 "1c19df50facbf5374fbd6fc04edb20437e2605c712b592a8fb5dfed033fead5c"
   license "GPL-3.0-or-later"
   head "https://codeberg.org/gpanders/ijq.git", branch: "master"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1f71e8a5e46903cb8f61ad5177ac882d6c652d427c2a11170772835216a4a025"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6934f0c8a0ae8352ab44ab1bf4d1ed2d5eb79d59d8709371152d3f64f9101805"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "1eb043ea52bdb123f3e673f084152606d02e35bec68a65231c97c7bea9b4426e"
-    sha256 cellar: :any_skip_relocation, sonoma:        "bf74ff77d3d2af3f69e4d8f271bcbd39f4a42aed9802fc74e82eff9be044dd3e"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "6a091da8484e89d2cf988973d8c44af367fd59de321382fe50f96c91473a3f89"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "252b73640ebef012fae413591033b3a90a820a96a0f8e6195b874cc05e4425fc"
+    manifest_sha256 "68e7525bdeff13db49d35ccedd4c72e1275fea38f4fbd0334cb743d24de44692"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "8c7cd4f3ad5a4b423396510d1f871c9d5c2162c1333fb8dee4e1daa74dd898ca"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "58a34da35d3b607e8badcac6544903c3460b4eb3be4e4a5dc5a7581e12cf1a16"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "430a888f17b6e28fe8bcb42200ca82d1c568c349acbd5f14088c571231c3fdd4"
+    sha256 cellar: :any_skip_relocation, arm64_linux:       "82cd5a99240fd415074a4e8e09e94976b35d0cba7ff88a2ef25bbb4de11aca0a"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:      "10148fe94e083ff69693bac5f80d797cc0a7a4ad8f47c5b12d6f8355b70b63c1"
   end
 
   depends_on "go" => :build
@@ -20,18 +20,28 @@ class Ijq < Formula
 
   uses_from_macos "jq", since: :sequoia
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
     system "make", "prefix=#{prefix}", "install"
   end
 
   test do
+    assert_match version.to_s, shell_output("#{bin}/ijq -V")
+
     ENV["TERM"] = "xterm"
 
     (testpath/"filterfile.jq").write '["foo", "bar", "baz"] | sort | add'
+    output_log = testpath/"output.log"
 
     require "expect"
     require "pty"
-    PTY.spawn("#{bin}/ijq -H '' -M -n -f filterfile.jq > result") do |r, w, pid|
+    PTY.spawn(bin/"ijq", "-H", "", "-M", "-n", "-f", "filterfile.jq",
+              [:out, :err] => output_log.to_s) do |r, w, pid|
       refute_nil r.expect("barbazfoo", 5), "Expected barbazfoo"
       w.write "\r"
       r.read
@@ -42,6 +52,6 @@ class Ijq < Formula
       w.close
       Process.wait(pid)
     end
-    assert_equal "\"barbazfoo\"\n", (testpath/"result").read
+    assert_match "\"barbazfoo\"", output_log.read
   end
 end

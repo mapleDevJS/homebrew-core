@@ -1,8 +1,8 @@
 class HyperMcp < Formula
   desc "MCP server that extends its capabilities through WebAssembly plugins"
   homepage "https://github.com/hyper-mcp-rs/hyper-mcp"
-  url "https://github.com/hyper-mcp-rs/hyper-mcp/archive/refs/tags/v0.5.3.tar.gz"
-  sha256 "2006f69c007d2d69ed956c730f51a6a67620fc18dce880b4464cc1e46155ce49"
+  url "https://github.com/hyper-mcp-rs/hyper-mcp/archive/refs/tags/v0.8.3.tar.gz"
+  sha256 "fe4fbd44e26d81c2537aa6c82a619d0b88636bb32907fa3ff7c96e2493f5de06"
   license "Apache-2.0"
   head "https://github.com/hyper-mcp-rs/hyper-mcp.git", branch: "main"
 
@@ -12,19 +12,26 @@ class HyperMcp < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "973dbbfec6fc9d82fbe8f6ca18331e57556326c32d91b3b4f222136c5af1d803"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a008bbf4dacaa873ac308b8a29d03a62b9689ab8925b63c87010ca562953ef85"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "6c165100a489e7909550f7a8c6edf5144ff3831a5eda9c590c641f4fcec798c1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "279e21e1656d59c8a088f73a9617889d22cf1383471de1806754c04b0b5a22ee"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "7ca2bb41b2f460a00ea0325972f147f4670d0ee49d5102a715297e75acafd949"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "0b7eb339416000f3003df5d38b1229428f60d1301c2fdf91e7052a5293ef3365"
+    rebuild 1
+    manifest_sha256 "45d04bdcc5a541523f732fbb43151d282fd145e1f07c2ff18c68ad5891de040e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "09b7ad4ff52e8e7f54e81c467976c2d926db93ea5f37fb77551a6e10f2322114"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5ab6b007bdb1b691d9edf3312cb828b2325014583ecb1560a374bf6f5ebfd43a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "980278ec3c0f8be2510d30449a1998e68585291416ec0c763454751ccf350ff4"
+    sha256 cellar: :any,                 arm64_linux:       "955da75a07472ad82dccf4892e33766bc038531b227656f6c9f6097a320a34ae"
+    sha256 cellar: :any,                 x86_64_linux:      "4bf54ad5f40180f7ff9d3ceb3793d7f80b015b5b66840e608e6b9d292e1e785b"
   end
 
   depends_on "rust" => :build
 
   on_linux do
     depends_on "pkgconf" => :build
-    depends_on "openssl@3"
+    depends_on "openssl@4"
+  end
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
   end
 
   def install

@@ -1,25 +1,37 @@
 class Xcodes < Formula
-  desc "Best command-line tool to install and switch between multiple versions of Xcode"
+  desc "Command-line tool to install and switch between multiple versions of Xcode"
   homepage "https://github.com/XcodesOrg/xcodes"
-  url "https://github.com/XcodesOrg/xcodes/archive/refs/tags/1.6.2.tar.gz"
-  sha256 "0c38a39ecd527d15c3343da9b9bc57c9f0d5217f4c9d36fc3879c3ae423b1295"
+  url "https://github.com/XcodesOrg/xcodes/archive/refs/tags/2.2.1.tar.gz"
+  sha256 "b498c1fc59e649a771a48631d45a978e6d8feadebc6de13b99cc737343e181a6"
   license "MIT"
 
-  bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "dfc27a53e26ae6745593dbf7acb43f6165ddf918cfa1a2bac73666f974c7ba3c"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6f0d1d4136c44d6bce3a29a6161d91282397175b811d8346486ff281267106f6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "2cb68620e49151d770433566d23d52a2605a0b9783d0f957c9fa3deda6825cdf"
-    sha256 cellar: :any_skip_relocation, arm64_ventura: "79aea527da63cec15cc7e775b1a380f446ac096b425915e281f8dee6ba60ac74"
-    sha256 cellar: :any_skip_relocation, sonoma:        "147e32b89cab5d9e267170902e4a858b00fd45f0cb8b2f2b43ae98a5c3e3a1ae"
-    sha256 cellar: :any_skip_relocation, ventura:       "c374aa5034bb5d66ec537b6096318472a9f49f584e4a727647c44962fb504183"
+  livecheck do
+    url :stable
+    strategy :github_latest
   end
 
-  depends_on xcode: ["13.3", :build]
-  depends_on :macos
+  bottle do
+    manifest_sha256 "3d0b36181b434f15c2cceb50a86b197c234ac70cf0f1687ff6d9cbf57e572bb5"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d777effdc52421eb8a02fe7aafbb2d29d1c91fa48b5b3da3bc2235bf70a42ab1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "782c02a9dc9ededdaf4e6a0ed4c26a9fd47fd10be6e4f049add8e3d502248444"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "03c72ff6484f60faf9b0108fd6de11fd40067d49c5a3a2ce1ba46bcd9c283612"
+  end
+
+  depends_on macos: :sequoia # older SDK fail to build on non-'Sendable' type 'Logger'
+
   uses_from_macos "swift"
 
+  # `test do` block fetches the list of available Xcode versions
+  allow_network_access! :test
+
+  def fetch
+    # SwiftPM tries to apply its own sandbox, which cannot nest inside the
+    # build sandbox; Homebrew's sandbox still confines the whole process.
+    system "swift", "package", "resolve", "--disable-sandbox"
+  end
+
   def install
-    system "swift", "build", "--disable-sandbox", "--configuration", "release"
+    system "swift", "build", *std_swift_args
     bin.install ".build/release/xcodes"
     generate_completions_from_executable(bin/"xcodes", "--generate-completion-script")
   end

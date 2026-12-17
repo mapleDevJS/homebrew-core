@@ -1,9 +1,8 @@
 class Gettext < Formula
   desc "GNU internationalization (i18n) and localization (l10n) library"
   homepage "https://www.gnu.org/software/gettext/"
-  url "https://ftpmirror.gnu.org/gnu/gettext/gettext-1.0.tar.gz"
+  url "https://ftpmirror.gnu.org/gettext/gettext-1.0.tar.gz"
   mirror "https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.gz"
-  mirror "http://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.gz"
   sha256 "85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a"
   license all_of: [
     "GPL-3.0-or-later",
@@ -12,22 +11,27 @@ class Gettext < Formula
   compatibility_version 1
 
   bottle do
-    sha256 arm64_tahoe:   "1f98400343132c8e469ed475157f8f4d0f516ea86bd4600552e8b75ab638fcf9"
-    sha256 arm64_sequoia: "982f3a3cc24df4f552efc1b6ed6303d2920b2d5b1c1975fe3d9bd7418b8fa532"
-    sha256 arm64_sonoma:  "f9ea4eed738746ea4150a4f83e8dd11ca21ca3de5bb113995c25eec409bb5749"
-    sha256 sonoma:        "2cc112cce103be3beb13cc8ba67f521d4e972c4082fd69868d34920d63120c09"
-    sha256 arm64_linux:   "0d24ef468ab6683610fb866973cbdf899165be653b42c68689b70743be5ce695"
-    sha256 x86_64_linux:  "ed30be09f5f328a974e51e34966a502496e0623c7ecde0faf7559143cbd02255"
+    rebuild 2
+    manifest_sha256 "29a0b516e4dc4e72afb122a72bb27eb09b0f5e979bcf32f6781e99c41ceb7574"
+    sha256 arm64_golden_gate: "4db034aa2ae4b1f18d86906707ece14c895198090ad028d2fb1ae4fbeb3ca6fd"
+    sha256 arm64_tahoe:       "3af5392939e50a6ef73e42799fc3ead6ef72fe0040c0a45183d04a4008306d6a"
+    sha256 arm64_sequoia:     "98a116d35792ccd730360ffc8c0d8fc5799b2282b96bb7696192c573f064a331"
+    sha256 arm64_linux:       "3cad13274e2b89d4b625623c0e6553b341dc04f2f24465892c511332dc80c2d2"
+    sha256 x86_64_linux:      "2d8896fdb7fe81fc987cefd609ddcd3696f99b71b7b6b60508a2c53f0e99eb5a"
   end
 
+  depends_on "json-c" # for spit
   depends_on "libunistring"
 
+  uses_from_macos "curl" # for spit
   uses_from_macos "libxml2"
   uses_from_macos "ncurses"
 
   on_linux do
     depends_on "acl"
   end
+
+  deny_network_access!
 
   def install
     # Workaround for newer Clang
@@ -38,7 +42,7 @@ class Gettext < Formula
     ENV["am_cv_func_iconv_works"] = "yes" if OS.mac? && MacOS.version >= :sequoia
 
     args = [
-      "--with-libunistring-prefix=#{Formula["libunistring"].opt_prefix}",
+      "--with-libunistring-prefix=#{formula_opt_prefix("libunistring")}",
       "--disable-silent-rules",
       "--with-included-glib",
       "--with-included-libcroco",
@@ -59,7 +63,7 @@ class Gettext < Formula
       # your system somehow.
       "--with-included-gettext"
     else
-      "--with-libxml2-prefix=#{Formula["libxml2"].opt_prefix}"
+      "--with-libxml2-prefix=#{formula_opt_prefix("libxml2")}"
     end
 
     system "./configure", *std_configure_args, *args
@@ -70,5 +74,6 @@ class Gettext < Formula
 
   test do
     system bin/"gettext", "test"
+    assert_match "spit: missing --model option\n", shell_output("#{bin}/spit 2>&1", 1)
   end
 end

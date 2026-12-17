@@ -10,10 +10,11 @@
 class Mutt < Formula
   desc "Mongrel of mail user agents (part elm, pine, mush, mh, etc.)"
   homepage "http://www.mutt.org/"
-  url "https://ftp.osuosl.org/pub/mutt/mutt-2.3.1.tar.gz"
-  mirror "http://ftp.mutt.org/pub/mutt/mutt-2.3.1.tar.gz"
-  sha256 "470d7b0e3d134a05fb8064dedd74771b06bcd639c80fccd7773dc322aafbb7b6"
+  url "https://ftp.osuosl.org/pub/mutt/mutt-2.4.3.tar.gz"
+  mirror "http://ftp.mutt.org/pub/mutt/mutt-2.4.3.tar.gz"
+  sha256 "ce9154e3afede622d98b90a22c87d06f32051c930a9afb2b7ef41656c4dbc948"
   license "GPL-2.0-or-later"
+  revision 1
 
   livecheck do
     url "http://www.mutt.org/download.html"
@@ -21,12 +22,12 @@ class Mutt < Formula
   end
 
   bottle do
-    sha256 arm64_tahoe:   "b492a0d6b74fb1dbb1477a327c55b26cc8eaa8451c867b837d6e49b5181acd6d"
-    sha256 arm64_sequoia: "f09b1a41cc515b3d29eb77ff21e8e0ca7ae512420812f9a55836ad8d6d69fe13"
-    sha256 arm64_sonoma:  "2e173621795ea192e4160e2a14b10e40379331e8e71f62b6066a5ed0e141b602"
-    sha256 sonoma:        "f7456438cf78303733ab16e7ebbf8f99a216963e6a7fd14a1ecd64061dd126f5"
-    sha256 arm64_linux:   "8c2aeb33074a52410e91c6937b9cffcc0d3a4ed104df826834131e8af0d0e371"
-    sha256 x86_64_linux:  "1b4c6b177722724195f77220714a5c8aed80ae28cc5e5fa0bab09fc5bf5e05cc"
+    manifest_sha256 "462c4f3579829d7920ec5006547d36ff9ce78c8decae5ca5ec4886fd41c02f42"
+    sha256 arm64_golden_gate: "919e6e5ba8d967a2b36270c11a19b2b1f77e6713c4a276342a0f148b7b9a5443"
+    sha256 arm64_tahoe:       "3eb26fc7b2b55bbb084c710489952b428070d952829243538f742b4f916268bf"
+    sha256 arm64_sequoia:     "b0627a57334416c3a042c4a622958099d908dfa472aeafa49eb1f309371e0bf3"
+    sha256 arm64_linux:       "292c17925597fd7c6d17cb5ed73db5ffdd4dd9ed28e434243af4f1f7080780a3"
+    sha256 x86_64_linux:      "6ddb3d4329a6d6d04be1a49709fe21b1dd328f788044b4791cd0e73cb422c52a"
   end
 
   head do
@@ -43,9 +44,9 @@ class Mutt < Formula
   depends_on "gpgme"
   depends_on "libgpg-error"
   depends_on "libidn2"
+  depends_on "lmdb"
   depends_on "ncurses"
-  depends_on "openssl@3"
-  depends_on "tokyo-cabinet"
+  depends_on "openssl@4"
 
   uses_from_macos "bzip2"
   uses_from_macos "cyrus-sasl"
@@ -62,10 +63,17 @@ class Mutt < Formula
 
   conflicts_with "tin", because: "both install mmdf.5 and mbox.5 man pages"
 
+  deny_network_access!
+
   def install
     user_in_mail_group = Etc.getgrnam("mail").mem.include?(ENV["USER"])
     effective_group = Etc.getgrgid(Process.egid).name
 
+    # NOTE: For hcache backend choice:
+    # * Kyoto Cabinet, Tokyo Cabinet, QDBM and Berkeley DB may be unmaintained or low maintenance
+    # * Remaining options are GDBM and LMDB. NeoMutt (fork) now recommends LMDB. Gentoo also
+    #   recommends LMDB as fastest for Mutt, https://wiki.gentoo.org/wiki/Mutt#Header_cache_backends
+    openssl_prefix = dep("openssl").opt_prefix
     args = %W[
       --disable-warnings
       --enable-gpgme
@@ -76,9 +84,9 @@ class Mutt < Formula
       --enable-smtp
       --with-gss
       --with-idn2
+      --with-lmdb
       --with-sasl
-      --with-ssl=#{Formula["openssl@3"].opt_prefix}
-      --with-tokyocabinet
+      --with-ssl=#{openssl_prefix}
     ]
 
     configure = build.head? ? "./prepare" : "./configure"

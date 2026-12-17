@@ -1,30 +1,38 @@
 class Dtop < Formula
   desc "Terminal dashboard for Docker monitoring across multiple hosts"
   homepage "https://dtop.dev/"
-  url "https://github.com/amir20/dtop/archive/refs/tags/v0.7.2.tar.gz"
-  sha256 "e3a21fde14497c97f98721ae24c8334148f48bd3eb5f08b6a688bc018a360cea"
+  url "https://github.com/amir20/dtop/archive/refs/tags/v0.11.4.tar.gz"
+  sha256 "88bdc359149367a2037dfe5dc13ce9881358ae45d03036a27946fff3753d6720"
   license "MIT"
-  head "https://github.com/amir20/dtop.git", branch: "master"
+  head "https://github.com/amir20/dtop.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1b60f06e8146c89ad0e1451e41b86b6c3198acca6ae5cb6fb73a32fd3b6c3525"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "3e1f9a20721093d8f5f1c3a458163919118c8641b2cc649b17a00e5496f80df6"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "415b586e8dcc10a4a59ba0aa8885fe7591058efb16f7530174264e089f2560c1"
-    sha256 cellar: :any_skip_relocation, sonoma:        "d2d591bd89827906c868b0443f733177f188f7a1453f8f0dd1f2da0e78905e22"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "f60389498340a23338a3b10ebe9aa6cec6905bb5d70ce490664094d0424958a4"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "fa9677ecd056b7687b639d1f8df8ef7f691060305db2bca40d68ecde97bfdc77"
+    manifest_sha256 "4404c92ea4e668ece3aa1325c18a31ce66c441295b75887c31373044b14b9fd6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "99cab94915e491aae342f8bd59bb1158311b4e1b92632f717e04914342d33686"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e68ee2728ce92476f287d82c033000ff0249c26719fe983bf04088606d5eabe0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "b08963ab7d4d0252a71db266ab43437c7a808d5d775569e2911e4eedb5d6aeda"
+    sha256 cellar: :any,                 arm64_linux:       "40a0e80153b20bedbab56c49b9fd26b2406c3448261ad4d1d9d6afcfe71d9a01"
+    sha256 cellar: :any,                 x86_64_linux:      "b592a93e1c1cc170d7484b54a763b251dcde860f21f5d3c88aad6d9b6989a3ec"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args
   end
 
   test do
+    ENV["DOCKER_HOST"] = "unix://#{testpath}/invalid.sock"
+
     assert_match version.to_s, shell_output("#{bin}/dtop --version")
 
     output = shell_output("#{bin}/dtop 2>&1", 1)
-    assert_match "Failed to connect to Docker host", output
+    assert_match "Socket not found: #{testpath}/invalid.sock", output
   end
 end

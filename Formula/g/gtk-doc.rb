@@ -3,10 +3,10 @@ class GtkDoc < Formula
 
   desc "GTK+ documentation tool"
   homepage "https://gitlab.gnome.org/GNOME/gtk-doc"
-  url "https://download.gnome.org/sources/gtk-doc/1.36/gtk-doc-1.36.0.tar.xz"
-  sha256 "3b84bac36efbe59017469040dfee58f17cf0853b5f54dfae26347daf55b6d337"
+  url "https://download.gnome.org/sources/gtk-doc/1.37/gtk-doc-1.37.1.tar.xz"
+  sha256 "2dfab35ba4568b979590af2a7694714ed964bffff0ae0e22a1b64e8d73ddbae0"
   license "GPL-2.0-or-later"
-  revision 1
+  compatibility_version 1
 
   # We use a common regex because gtk-doc doesn't use GNOME's
   # "even-numbered minor is stable" version scheme.
@@ -16,12 +16,12 @@ class GtkDoc < Formula
   end
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bda10d6a7806c4a3b900203c0ebc0f450d1c07d22b6d42ebc498a05a7b488cf1"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "7786664f1459fd909ce570c0db2e2fb609b74f2a7455407d49750848a530b1d8"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "9e96303cfc6156115bd58e7fb591cc2366d19d917021c3f0e06b4c12286661ea"
-    sha256 cellar: :any_skip_relocation, sonoma:        "34cd092117725bb031c2c67ad8fde6a199058e8dc2b5e768e166df2bd4264d85"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "21626866a4655a070d0a14c02c41c7216ad9580e2f6bd60a5a351ac448546046"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "6d92a564d508bc96a26399e8885f52ce849df7f336de73bb2be8e6fb6d59eb09"
+    manifest_sha256 "29917e4cd42ac78885778f1d40163e678d57873aa6c3be8951639b25792a2e6f"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "6863b7077f689bc75e6c37ea7a9dc5e5fd660cad4a1bde7be37c6df6779439d6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7846bac6c284abdd01a7f0ba1b6a4b79f3f08629259034d78977dd447b97aca2"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "4aeadf8dea3bc567c86812b01b8ba2153a6e86c8b8e4c2df330f8d6cff80dad8"
+    sha256 cellar: :any,                 arm64_linux:       "529ad78b63b3023611e887c97f78929a6225ca25a06f8b06a42d7348fbd81de2"
+    sha256 cellar: :any,                 x86_64_linux:      "7df86f5643b6c6e2c66e3fe4c5458ee2b9c0da1fbc99b8390fe1daea35557feb"
   end
 
   depends_on "meson" => :build
@@ -29,7 +29,7 @@ class GtkDoc < Formula
   depends_on "pkgconf" => :build
   depends_on "docbook"
   depends_on "docbook-xsl"
-  depends_on "python@3.14"
+  depends_on "python@3.15"
 
   uses_from_macos "libxml2", since: :ventura
   uses_from_macos "libxslt"
@@ -38,20 +38,22 @@ class GtkDoc < Formula
                 extra_packages: %w[lxml pygments]
 
   resource "lxml" do
-    url "https://files.pythonhosted.org/packages/aa/88/262177de60548e5a2bfc46ad28232c9e9cbde697bd94132aeb80364675cb/lxml-6.0.2.tar.gz"
-    sha256 "cd79f3367bd74b317dda655dc8fcfa304d9eb6e4fb06b7168c5cf27f96e0cd62"
+    url "https://files.pythonhosted.org/packages/2e/42/3757a054edc6945e7934a1d8fff607eb8c105883f4ccdae5fc68e5dfab87/lxml-6.2.0.tar.gz"
+    sha256 "07f185a5757e24bef8ebfe1eeeae4ea903f0a168b647f2b9bd1c88193ca0c412"
   end
 
   resource "pygments" do
-    url "https://files.pythonhosted.org/packages/c3/b2/bc9c9196916376152d655522fdcebac55e66de6603a76a02bca1b6414f6c/pygments-2.20.0.tar.gz"
-    sha256 "6757cd03768053ff99f3039c1a36d6c0aa0b263438fcab17520b30a303a82b5f"
+    url "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz"
+    sha256 "610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c"
   end
+
+  allow_network_access! :build
 
   def install
     # To avoid recording pkg-config shims path
-    ENV.prepend_path "PATH", Formula["pkgconf"].bin
+    ENV.prepend_path "PATH", formula_opt_bin("pkgconf")
 
-    venv = virtualenv_create(libexec, "python3.14")
+    venv = virtualenv_create(libexec, python3)
     venv.pip_install resources
     ENV.prepend_path "PATH", libexec/"bin"
 

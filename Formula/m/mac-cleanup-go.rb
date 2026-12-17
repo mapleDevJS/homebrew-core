@@ -1,24 +1,29 @@
 class MacCleanupGo < Formula
   desc "TUI macOS cleaner that scans caches/logs and lets you select what to delete"
   homepage "https://github.com/2ykwang/mac-cleanup-go"
-  url "https://github.com/2ykwang/mac-cleanup-go/archive/refs/tags/v1.4.2.tar.gz"
-  sha256 "a67c5b57ff5904ec32257e3e2652dc9783133fa50cf7d63e87d1e68d79fd2fdd"
+  url "https://github.com/2ykwang/mac-cleanup-go/archive/refs/tags/v2.0.0.tar.gz"
+  sha256 "bcb836a1ca6b2dba8acb2927ee8d9c07a0ceb51fa01e1901a68922fdd323adb2"
   license "MIT"
   head "https://github.com/2ykwang/mac-cleanup-go.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "cb4d3b2c920380391acf597e5877726d0eaf8420f618efeb909ad9bc33f4932d"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "cb4d3b2c920380391acf597e5877726d0eaf8420f618efeb909ad9bc33f4932d"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "cb4d3b2c920380391acf597e5877726d0eaf8420f618efeb909ad9bc33f4932d"
-    sha256 cellar: :any_skip_relocation, sonoma:        "bf634113a24084e37ce132c936abd4721917fac3f032e501b3778aede4131fc1"
+    manifest_sha256 "b395a7dbda325c320a5ec9f2ce3f7320693108d0c462ea435ddd22620af04351"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "503ec71e283291b1a45524ffb332da60616e95e6a9143a706bb39132bac06eea"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "7f19cbe40f27971d619b6576c8fb3535502fba1248a967b1f65d749341949118"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "1f325530492f951b874e27b852bfcf7feca99ce40a669ac4abbe0631396028d5"
   end
 
   depends_on "go" => :build
   depends_on :macos
 
+  deny_network_access!
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
   def install
-    ldflags = "-s -w -X main.version=#{version}"
-    system "go", "build", *std_go_args(ldflags:, output: bin/"mac-cleanup")
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}", output: bin/"mac-cleanup")
   end
 
   test do

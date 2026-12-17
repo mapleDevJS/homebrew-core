@@ -1,8 +1,8 @@
 class Libksba < Formula
   desc "X.509 and CMS library"
   homepage "https://www.gnupg.org/related_software/libksba/"
-  url "https://gnupg.org/ftp/gcrypt/libksba/libksba-1.6.8.tar.bz2"
-  sha256 "0f4510f1c7a679c3545990a31479f391ad45d84e039176309d42f80cf41743f5"
+  url "https://gnupg.org/ftp/gcrypt/libksba/libksba-1.9.2.tar.bz2"
+  sha256 "c7e7cf0fa8c556bcd80758bf2dc842bc023fd07461ea684789029db4252c1122"
   license any_of: ["LGPL-3.0-or-later", "GPL-2.0-or-later"]
   compatibility_version 1
 
@@ -12,15 +12,17 @@ class Libksba < Formula
   end
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "e215941d6b5de0e4f42f1befd1dca741d8892c2d4bbf0b111279d4c407867cc9"
-    sha256 cellar: :any,                 arm64_sequoia: "2b47d6ac53379c370b6d9a03cafea11eb1e95e8bf9dcf11769f8c3c20e046a4b"
-    sha256 cellar: :any,                 arm64_sonoma:  "3d6a334dba80647d80cb84875d2e78ca20170bcb7da7b03ea4ebdeb435d18029"
-    sha256 cellar: :any,                 sonoma:        "82ecf77c9ae90005a5ac695f034b352dcdb75ec0b846dafb17c4746c81ae8d5a"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "470de20803e3d667949abd7e9f6d80057cb3859d88faf040c7009b2e0c416941"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "31eb43893e7dff26f077fc9670f8b6180af7d84aefaf1e1d6883c238eb5e91e0"
+    manifest_sha256 "fde93838f51c8068231c91c5ff78ff896246a8039141c15f79156bb8e76e7621"
+    sha256 cellar: :any, arm64_golden_gate: "13d2770972d7d3ebb6320b6ba12c1aaa7d74625284c1645e16ea2e3a67880a4d"
+    sha256 cellar: :any, arm64_tahoe:       "5072fbea28186f99786679e69cb63263c4ea01134147ed82ca2d091c5cc21eaa"
+    sha256 cellar: :any, arm64_sequoia:     "ad8ea6de9d005f55ffa96edef63cdca7d6ad6670aec99f9cfa1b97b0e499f091"
+    sha256 cellar: :any, arm64_linux:       "ed159621b1c8430a445b5b688b775cf842c39e9c198be27981be57a6f8190000"
+    sha256 cellar: :any, x86_64_linux:      "8b3ca3ea058946717828412be754e7774ac3f4947af8ec8815408cd46e151b94"
   end
 
   depends_on "libgpg-error"
+
+  deny_network_access!
 
   def install
     system "./configure", "--disable-dependency-tracking",

@@ -1,35 +1,39 @@
 class Flow < Formula
   desc "Static type checker for JavaScript"
   homepage "https://flow.org/"
-  url "https://github.com/facebook/flow/archive/refs/tags/v0.308.0.tar.gz"
-  sha256 "141dc2a133de6974a1886b537f76a397df3303af6abdeb0818896658f995b1dd"
+  url "https://github.com/meta/flow/archive/refs/tags/v0.347.0.tar.gz"
+  sha256 "43fbd9cabd0f122a83aa683345cca5ecdc881e45c301c948a3234f5ea05a558f"
   license "MIT"
-  head "https://github.com/facebook/flow.git", branch: "main"
-
-  no_autobump! because: :bumped_by_upstream
+  head "https://github.com/meta/flow.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "bbe92230376ee258fc148b7bf02e5bbbfe1d365e183426250c5017ecf4311f6b"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "897eb769cbcc6f9d944e042adb41be002466fdff8cca4bff4afa00b6eff3439a"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "e7909417772ec2fb57489168f1fa6bddebc1bdc56e30dbaa79065698a9ae6d64"
-    sha256 cellar: :any_skip_relocation, sonoma:        "57f659db0b1279809c114086d8875be3ceca3edc9b594e475f23553be78fb0ec"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1af55d439c5e342cd48dbc82a621959277f0f4e6e2cd1c9443e2f5513a1883fa"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "e312b6d0efb0bdde256c30cb2f6227a4c1de94e877157ec46ed062aaed2c35c3"
+    manifest_sha256 "202311d67ff17829e7e5dc1a5fc40cc603653327dfb7af04e5424bf8cda9e26e"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9ec034cd2a998d4c641d5112e5f3372a9867a4d42e21ad2bcc66aa4b5c8938c4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "70b962576ddb0e8e0869c76d6af606f5fa933f19d5a2d9f7d0772a9ac4d4a312"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "3e2c218dc98e852a5165a35f62a88826e97d34e563d25c9c95ce236f97844607"
+    sha256 cellar: :any,                 arm64_linux:       "10f5ecb07ea58c8371d1aff23abdf70ca1d97d41e48f60ad5639d17c9de839d4"
+    sha256 cellar: :any,                 x86_64_linux:      "103202942d6cc2718ea4f926f4036c313018b9b6ae084d6146181f58d6a89d04"
   end
 
-  depends_on "ocaml" => :build
-  depends_on "opam" => :build
+  depends_on "rust" => :build
 
-  uses_from_macos "m4" => :build
-  uses_from_macos "rsync" => :build
-  uses_from_macos "unzip" => :build
+  conflicts_with "flow-cli", "flow-control", because: "both install `flow` binaries"
 
-  conflicts_with "flow-cli", because: "both install `flow` binaries"
+  allow_network_access! :test
+
+  def fetch
+    # TODO: Try removing generate-lockfile in next release. cargo fails with current Cargo.lock.
+    system "cargo", "generate-lockfile", "--manifest-path", "rust_port/crates/flow_cli/Cargo.toml"
+    system "cargo", "fetch", *std_cargo_fetch_args, "--manifest-path", "rust_port/crates/flow_cli/Cargo.toml"
+  end
 
   def install
-    system "make", "all-homebrew"
+    ENV["RUSTC_BOOTSTRAP"] = "1"
+    system "cargo", "install", *std_cargo_args(path: "rust_port/crates/flow_cli")
 
-    bin.install "bin/flow"
+    # Resulting binary name is `flow_cli` but in the release artifacts it is renamed to `flow`
+    # https://github.com/meta/flow/blob/main/.github/workflows/build_and_test.yml
+    mv bin/"flow_cli", bin/"flow"
 
     bash_completion.install "resources/shell/bash-completion" => "flow-completion.bash"
     zsh_completion.install_symlink bash_completion/"flow-completion.bash" => "_flow"

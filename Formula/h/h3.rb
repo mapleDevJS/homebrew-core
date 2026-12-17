@@ -1,20 +1,22 @@
 class H3 < Formula
   desc "Hexagonal hierarchical geospatial indexing system"
   homepage "https://uber.github.io/h3/"
-  url "https://github.com/uber/h3/archive/refs/tags/v4.4.1.tar.gz"
-  sha256 "9df719eb878f218c203e424dc5ffca9b98eca4d78ba83928773987649ead404d"
+  url "https://github.com/uber/h3/archive/refs/tags/v4.6.0.tar.gz"
+  sha256 "071be536307b9d6c84e3c024ed9aa4b35f8af5a1eff7f1238c04831fa4a77e68"
   license "Apache-2.0"
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "68636ef86a67e8737e4c2803218fd9d0148c2dae7c1827b3e9873f4ef2755851"
-    sha256 cellar: :any,                 arm64_sequoia: "0328b7e8d86e51153623a95e9207966eca223ac9832b54e769d1597807beb48c"
-    sha256 cellar: :any,                 arm64_sonoma:  "14d7541ec9d1099be12c1b66ca1a9eeac3d7cc170d6663ec3cc9d1f8c647d24b"
-    sha256 cellar: :any,                 sonoma:        "dc4b1ab1840bed0128839ae704c27909d11fe02a5bf31065ad7ca75793431098"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "549cd280f37fe31ce96f36deb4d212000e17ece12a8f7b7dce395e1b90fce120"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "2471501e51c265e88b78973fc2234ebccfd7d4d4210bddddb8744c619060d0a1"
+    manifest_sha256 "eb3d8b0013bcb1f838358cb87ba53d953bf91c7968c01abb6b7b674ab5da4eae"
+    sha256 cellar: :any, arm64_golden_gate: "88374021e91f01aaaeef212a80075469e1f46427850aec9c651e52031900213f"
+    sha256 cellar: :any, arm64_tahoe:       "86f52938236e1da805e4e320640424344cc5af442a8e03e9619f67ad17db0b46"
+    sha256 cellar: :any, arm64_sequoia:     "0e5233913a9b529316cf04bc3c212f5d477e0bec6de6522dd002e974ac47e380"
+    sha256 cellar: :any, arm64_linux:       "3fb578b16d9cf684415c22423e3f8babbbd2a7ee436b8a2e8a6a36bddc6927b9"
+    sha256 cellar: :any, x86_64_linux:      "5f12a97189905085fdbd136d3894af8e95c5f068ea42e84bd74eeaea3943fd2a"
   end
 
   depends_on "cmake" => :build
+
+  deny_network_access!
 
   def install
     system "cmake", "-S", ".", "-B", "build",

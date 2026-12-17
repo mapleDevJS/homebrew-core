@@ -4,19 +4,21 @@ class OcamlNum < Formula
   url "https://github.com/ocaml/num/archive/refs/tags/v1.6.tar.gz"
   sha256 "b5cce325449aac746d5ca963d84688a627cca5b38d41e636cf71c68b60495b3e"
   license "LGPL-2.1-only" => { with: "OCaml-LGPL-linking-exception" }
-  revision 1
+  revision 4
 
   bottle do
-    sha256 cellar: :any,                 arm64_tahoe:   "76c722dd8ad6f12ccdda09f952f5f6b0ac5d240c4bbb4ded7d78915cea582c3f"
-    sha256 cellar: :any,                 arm64_sequoia: "6e7f4d21c10922367590c1edce13ed4864b6aa7b75ed33d5533f0b08f9b3c101"
-    sha256 cellar: :any,                 arm64_sonoma:  "93da978a25ffe78f43852b07dd2dee9c06de67534ffaf389e96e8b5d3d152a2b"
-    sha256 cellar: :any,                 sonoma:        "b7eb0c9fbb0d0c9fc3234011c0954abea2c44774aeda331094897ed1363f37d8"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1582f04ba6900e23021d99ef4450ae945935fde491e4fae1a24f05c22a690417"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "594ea85e889f5063ea86712ffc6930e71597c8b438b5d82663e925fdfdebd47b"
+    manifest_sha256 "ab3d4e6aa4138ca3094130fcd400d57d2463d60c9132b2052d8b8114eff24713"
+    sha256 cellar: :any, arm64_golden_gate: "8349429bb4a3cdb4f9b0e738059f01514795d86f33ef261674282370abbb1338"
+    sha256 cellar: :any, arm64_tahoe:       "ef15b3831114422acc88995db4eec4e9aee44ad456f55c7c3f60c34396f1abc6"
+    sha256 cellar: :any, arm64_sequoia:     "02ac14d66bc42588f9a2cf29e41cb21fe1b7b3809704ccb7bdbe848f4ea1308a"
+    sha256 cellar: :any, arm64_linux:       "68e1f62ca8dd2ab506a736ab3ee0d7856dd99a9fea748dd90d48c3b295350cb5"
+    sha256 cellar: :any, x86_64_linux:      "4ba99c3802dcf641cbdc8340b580f02ef33033d1ae23bc6cf65c6ecd191a3d81"
   end
 
   depends_on "ocaml-findlib" => :build
   depends_on "ocaml"
+
+  deny_network_access!
 
   def install
     ENV["OCAMLFIND_DESTDIR"] = lib/"ocaml"
@@ -25,7 +27,7 @@ class OcamlNum < Formula
     inreplace "src/Makefile", "cp META.num META", "mv META.num META"
 
     (lib/"ocaml").mkpath
-    cp Formula["ocaml"].opt_lib/"ocaml/Makefile.config", lib/"ocaml"
+    cp formula_opt_lib("ocaml")/"ocaml/Makefile.config", lib/"ocaml"
 
     # install in #{lib}/ocaml not #{HOMEBREW_PREFIX}/lib/ocaml
     inreplace lib/"ocaml/Makefile.config" do |s|
@@ -43,8 +45,8 @@ class OcamlNum < Formula
 
   test do
     cp_r pkgshare/"test/.", "."
-    system Formula["ocaml"].opt_bin/"ocamlopt", "-I", lib/"ocaml", "-I",
-           Formula["ocaml"].opt_lib/"ocaml", "-o", "test", "nums.cmxa",
+    system formula_opt_bin("ocaml")/"ocamlopt", "-I", lib/"ocaml", "-I",
+           formula_opt_lib("ocaml")/"ocaml", "-o", "test", "nums.cmxa",
            "test.ml", "test_nats.ml", "test_big_ints.ml", "test_ratios.ml",
            "test_nums.ml", "test_io.ml", "end_test.ml"
     assert_match "1... 2... 3", shell_output("./test")

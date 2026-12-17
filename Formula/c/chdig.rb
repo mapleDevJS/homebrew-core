@@ -1,21 +1,27 @@
 class Chdig < Formula
   desc "Dig into ClickHouse with TUI interface"
   homepage "https://github.com/azat/chdig"
-  url "https://github.com/azat/chdig/archive/refs/tags/v26.3.1.tar.gz"
-  sha256 "b26c11c647ed2789cbc5c87d2cdf7c601d838aee4a57dfd76b9622209dff5ade"
+  url "https://github.com/azat/chdig/archive/refs/tags/v26.12.1.tar.gz"
+  sha256 "679e243c93dab65410e0c7d284074c3f85d5e12e7c76d80e7a363f10670e4bbc"
   license "MIT"
   head "https://github.com/azat/chdig.git", branch: "main"
 
   bottle do
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "1490a29742ecb082617467c7337d44b2a22d6017358fa1fd841c48d68203f193"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "9d020a81e69b0972c4fe0d7c4040d9f5eafb23ae10b9a29bd5eccf968319d9be"
-    sha256 cellar: :any_skip_relocation, arm64_sonoma:  "3038b709b9c922640476e1f9c64ec6d23c62c8dc18e4fc04a1e30642bc01ada7"
-    sha256 cellar: :any_skip_relocation, sonoma:        "2ede0202a4c5990961a406c84099cef7870af558c6f86d2f2dcd24af5a9f9efb"
-    sha256 cellar: :any_skip_relocation, arm64_linux:   "1471e8ae7f4596c924cd13e60ab48ed824651ed76c4e1984ba1934e7f4cfa83e"
-    sha256 cellar: :any_skip_relocation, x86_64_linux:  "86c40d6c1aa6a5b2bd713fd0bf736fd8502be29434f89d28e2fcc48da81358bd"
+    manifest_sha256 "03958992681b690e2ebd584857c9036ab3a2a5f73413555e856995470bf863cb"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "43553b135fb9e79c461aa974f5c013de4005fec34bec719545ccd44e986f94fb"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "ac80f1f265060da70fe919b96627019ff7c6ef27b5656b26aab25a8a4668362a"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "15e8f38d573a2d6bcf31930f030ef783c3331aa83f820beb29966fd48e4ba2c3"
+    sha256 cellar: :any,                 arm64_linux:       "49d0f8f5bdf6da2db85297b59636009204046e5220ac16151abf71f02994be6a"
+    sha256 cellar: :any,                 x86_64_linux:      "8002895bba858ea8be3c85803ca65b73dac08ba4c84ac855d523e058666f31a8"
   end
 
   depends_on "rust" => :build
+
+  deny_network_access!
+
+  def fetch
+    system "cargo", "fetch", *std_cargo_fetch_args
+  end
 
   def install
     system "cargo", "install", *std_cargo_args

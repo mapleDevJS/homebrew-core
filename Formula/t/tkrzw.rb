@@ -1,8 +1,8 @@
 class Tkrzw < Formula
   desc "Set of implementations of DBM"
   homepage "https://dbmx.net/tkrzw/"
-  url "https://dbmx.net/tkrzw/pkg/tkrzw-1.0.32.tar.gz"
-  sha256 "d3404dfac6898632b69780c0f0994c5f6ba962191a61c9b0f4b53ba8bb27731c"
+  url "https://dbmx.net/tkrzw/pkg/tkrzw-1.0.34.tar.gz"
+  sha256 "afe894c1532feda086b7a94672f412f801758cbe81431fd3c88514fa27ebe369"
   license "Apache-2.0"
 
   livecheck do
@@ -11,28 +11,40 @@ class Tkrzw < Formula
   end
 
   bottle do
-    rebuild 1
-    sha256 arm64_tahoe:   "4b7d88b7e147b4f11a63156fe098d9e2a3d725598291e8bb1626e500f8726e8e"
-    sha256 arm64_sequoia: "201f3d9038e118ffdad673c1207ec72f10e2c63d743520b35189385032ec3775"
-    sha256 arm64_sonoma:  "c556c2a940a0535b5eb78005b6612c108fc31987fb0a8ecec3bdde9f2ca4f83e"
-    sha256 sonoma:        "f6f4257aff9c7fccc0ff8c2bb6f6ae9723d0c85e406a4331ed27e900d22e1223"
-    sha256 arm64_linux:   "a7ef046fc7c1fbfe96ecf02e483fd60563372f83a6615daa227b8150be5a88ea"
-    sha256 x86_64_linux:  "a0bbd8fd655b6360e7cf7fab8fc05b19f58c9eb4aff8a91ac0d075b1afaeec12"
+    manifest_sha256 "a073666b23a4871d396a1a7e8dfc57dd42d9bf371327837f16145ea8083bffdd"
+    sha256 arm64_golden_gate: "b5fd8f8ff3959243226ee5d12be2b6f3b535e3e66856d9873d5e8628fcd59337"
+    sha256 arm64_tahoe:       "4db2a070e0ca33c21217ffb4cce28b1f5b71f3e2849ff83ab0b5cf4a01d1252a"
+    sha256 arm64_sequoia:     "a6611d96c46410a3dde875ad04e6d701c900536ace362b03fd01f7e79877089b"
+    sha256 arm64_linux:       "b34f8d0eb4c8a2f0b4c2c9414156950e4167e229abee378d6a5c05919b66d9b3"
+    sha256 x86_64_linux:      "fab697d85f404064bfd922066084bb78357f93a0574c73413c239944aae82565"
   end
+
+  depends_on "lz4"
+  depends_on "xz"
+  depends_on "zstd"
 
   on_linux do
     depends_on "zlib-ng-compat"
   end
 
+  deny_network_access!
+
   def install
-    if OS.linux?
-      ENV.append_to_cflags "-I#{Formula["zlib-ng-compat"].opt_include}"
-      ENV.append "LDFLAGS", "-L#{Formula["zlib-ng-compat"].opt_lib}"
-    end
     # Don't add -lstdc++ to tkrzw_build_util and tkrzw.pc
     ENV["ac_cv_lib_stdcpp_main"] = "no" if ENV.compiler == :clang
 
-    system "./configure", "--enable-zlib", *std_configure_args
+    # zstd support is needed by dependents. Other features are for indirect dependencies.
+    # Also force shim path for CC/CXX as configure seems to use a different PATH
+    args = %W[
+      --enable-lz4
+      --enable-lzma
+      --enable-zlib
+      --enable-zstd
+      CC=#{which(ENV.cc)}
+      CXX=#{which(ENV.cxx)}
+    ]
+
+    system "./configure", *args, *std_configure_args
     system "make"
     system "make", "install"
   end
@@ -52,7 +64,7 @@ class Tkrzw < Formula
 
     cflags = shell_output("#{bin}/tkrzw_build_util config -i").chomp.split
     ldflags = shell_output("#{bin}/tkrzw_build_util config -l").chomp.split
-    ldflags.unshift "-L#{Formula["zlib-ng-compat"].opt_lib}" if OS.linux?
+    ldflags.unshift "-L#{HOMEBREW_PREFIX}/lib"
     system ENV.cxx, "-std=c++17", "test.cpp", "-o", "test", *cflags, *ldflags
     assert_equal "world\n", shell_output("./test")
   end

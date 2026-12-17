@@ -1,18 +1,18 @@
 class Gedit < Formula
   desc "GNOME text editor"
   homepage "https://gedit-technology.github.io/apps/gedit/"
-  url "https://gitlab.gnome.org/World/gedit/gedit/-/archive/50.0/gedit-50.0.tar.bz2"
-  sha256 "c2d064001b95196f046a6f9705245e3a02dc427265f4e24af9bd2d5f3cb619ee"
+  url "https://gitlab.gnome.org/World/gedit/gedit/-/archive/51.1/gedit-51.1.tar.bz2"
+  sha256 "7e99664c8c37818cd2bd39d06ba0806eae0d8719772404253b648fa689782def"
   license "GPL-2.0-or-later"
-  revision 1
+  head "https://gitlab.gnome.org/World/gedit/gedit.git", branch: "main"
 
   bottle do
-    sha256 arm64_tahoe:   "7ab23f8b77bacabdc5c44b8dbd1a723d6e3466520ec79efba32c317992b9780e"
-    sha256 arm64_sequoia: "37c41e7231cf0347a22679a0e93538a583256f18ec8f6e80e2dacc746b98abad"
-    sha256 arm64_sonoma:  "9c557f5e3353b2f47bed28cb382f154ddbe00e9093756e848bf5c9accd5d4fb5"
-    sha256 sonoma:        "c0de076352635b54021b8f2071a7b165560bce4d38c71080da5a9bd9a4462420"
-    sha256 arm64_linux:   "b67918659a932d7e8773cfce2841874fd440811ec088abefd89da0518901a1ca"
-    sha256 x86_64_linux:  "2e2bb9743758ec4e03af79652116c9ed9a52957360bcf9eaea61aecab70b4c3a"
+    manifest_sha256 "e272a1aa6b2de8b30c6c5f0dbc1f7ec5cd8dd454d7d9a57284c891d5fe2bdd24"
+    sha256 arm64_golden_gate: "bd924bff8335ccf08401a5b0865b97c7640273447825199b266cc39e1d7c2a03"
+    sha256 arm64_tahoe:       "28126b2fa23011ebad5c01a6d506b6fb4be2881864acff4f0e0a929353481cf2"
+    sha256 arm64_sequoia:     "209a80c3534e2cc8468703ad8ca3a411ad123b1e5821048f1a3c46d1b5727e0e"
+    sha256 arm64_linux:       "1bfcaae2f712eeb2beb38088ec9d568ea3d59fe4ce8efded41f45edff5166179"
+    sha256 x86_64_linux:      "879f89739b60e56f83310356275e2119aa4584097c8aaa83df26f12d7220a6bc"
   end
 
   depends_on "desktop-file-utils" => :build # for update-desktop-database
@@ -44,25 +44,11 @@ class Gedit < Formula
     depends_on "gtk-mac-integration"
   end
 
-  resource "libgd" do
-    url "https://gitlab.gnome.org/GNOME/libgd/-/archive/c7c7ff4e05d3fe82854219091cf116cce6b19de0.tar.bz2"
-    version "c7c7ff4e05d3fe82854219091cf116cce6b19de0"
-    sha256 "343abb090461d011dfb1bce5b5da1dfbc9f6c7b6b3223a1b322adb33675212c1"
-
-    livecheck do
-      url "https://gitlab.gnome.org/api/v4/projects/World%2Fgedit%2Fgedit/repository/files/subprojects%2Flibgd?ref=#{LATEST_VERSION}"
-      strategy :json do |json|
-        json["blob_id"]
-      end
-    end
-  end
+  deny_network_access!
 
   def install
-    resource("libgd").stage buildpath/"subprojects/libgd"
-
     ENV["DESTDIR"] = "/"
     ENV["XML_CATALOG_FILES"] = "#{etc}/xml/catalog"
-    ENV.append_to_cflags "-Wno-implicit-function-declaration"
     ENV.append "LDFLAGS", "-Wl,-rpath,#{lib}/gedit" if OS.linux?
 
     system "meson", "setup", "build", *std_meson_args
@@ -70,14 +56,14 @@ class Gedit < Formula
     system "meson", "install", "-C", "build"
   end
 
-  def post_install
-    system Formula["glib"].opt_bin/"glib-compile-schemas", HOMEBREW_PREFIX/"share/glib-2.0/schemas"
-    system Formula["gtk+3"].opt_bin/"gtk3-update-icon-cache", "-qtf", HOMEBREW_PREFIX/"share/icons/hicolor"
+  post_install_steps do
+    compile_gsettings_schemas
+    update_gtk_icon_cache
   end
 
   test do
-    ENV.prepend_path "PKG_CONFIG_PATH", Formula["icu4c"].opt_lib/"pkgconfig" if OS.mac?
-    ENV.prepend_path "PKG_CONFIG_PATH", Formula["libpeas@1"].opt_lib/"pkgconfig"
+    ENV.prepend_path "PKG_CONFIG_PATH", formula_opt_lib("icu4c")/"pkgconfig" if OS.mac?
+    ENV.prepend_path "PKG_CONFIG_PATH", dep("libpeas").opt_lib/"pkgconfig"
 
     # main executable test
     system bin/"gedit", "--version"
